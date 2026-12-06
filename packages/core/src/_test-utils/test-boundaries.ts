@@ -129,6 +129,8 @@ export const boundaries = {
   "@zoonk/ai/tasks/plans/plan-edit-intent": { interpretPlanEdit: vi.fn() },
   "@zoonk/ai/tasks/plans/plan-routine-fit": { fitPlanToRoutineFacts: vi.fn() },
   "@zoonk/ai/tasks/plans/topic-skill-names": { nameTopicSkills: vi.fn() },
+  "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
+  "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },
   "@zoonk/ai/tasks/quality/challenge-quality-check": { checkChallengeQuality: vi.fn() },
   "@zoonk/ai/tasks/quality/lesson-quality-check": { checkLessonQuality: vi.fn() },
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },

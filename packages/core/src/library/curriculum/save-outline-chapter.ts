@@ -66,6 +66,7 @@ async function resolveChapter({
     : await resolveLibraryIdentity({
         analytics,
         request: {
+          audience: scope.audience,
           course,
           description: chapter.description,
           goal: scope.generalGoal,
@@ -129,6 +130,7 @@ async function createKeyedLessons({
   const skills = await Promise.all(
     [...named].map(async ([name, description]) => {
       const { skill } = await createSkill({
+        audience: scope.audience,
         description,
         example: null,
         identityKey: keys.skill(name),

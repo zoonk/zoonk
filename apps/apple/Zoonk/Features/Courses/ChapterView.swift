@@ -112,8 +112,7 @@ private struct ChapterLandingList: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        PlanLine(
-          start: startsHere ? .chapter : course?.course.isExam == true ? .examCourse : .course)
+        PlanLine(start: startsHere ? .chapter : .course)
 
         ChapterStart(
           chapter: chapter, hasLesson: hasLesson, startsHere: startsHere,

@@ -1,5 +1,9 @@
 import "server-only";
-import { type LessonQuestionGetPayload, type LessonQuestionThreadGetPayload } from "@zoonk/db";
+import {
+  type LessonQuestionGetPayload,
+  type LessonQuestionThreadGetPayload,
+  prisma,
+} from "@zoonk/db";
 import { changeGoalSelect, toPlanChangeView } from "../../plans/_utils/plan-change-view";
 import {
   type LessonQuestionContextSummary,
@@ -57,6 +61,22 @@ function withoutLessonVariety(value: unknown): unknown {
 function readToolOffer(value: unknown): TutorToolOffer | null {
   const parsed = tutorToolOfferSchema.safeParse(withoutLessonVariety(value));
   return parsed.success ? parsed.data : null;
+}
+
+export async function findQuestionPlanChange(
+  questionId: string,
+): Promise<LessonQuestionResource["planChange"]> {
+  const question = await prisma.lessonQuestion.findUnique({
+    ...lessonQuestionResourceQuery,
+    where: { id: questionId },
+  });
+
+  if (!question) {
+    return null;
+  }
+
+  const resource = await toLessonQuestionResource(question);
+  return resource.planChange;
 }
 
 export async function toLessonQuestionResource(

@@ -5,7 +5,8 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { hasCountryReading } from "../../../goals/_utils/goal-content-country";
 import { saveMetadataInTransaction } from "../../../goals/_utils/goal-metadata";
-import { readCourseProbes } from "../../../learner/placement/_utils/course-placement-bank";
+import { oweGoalCurriculumRebuild } from "../../../goals/goal-rebuild-follow-up";
+import { getPlacementPreparation } from "../../../learner/placement/_utils/placement-preparation";
 import { oweExamCountryResearch } from "../../../library/exams/exam-country";
 import { parsePlanGraph } from "../../../plans/planner/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
@@ -86,40 +87,15 @@ async function saveGoalAnswer({ current, data, input, own, tx }: AnswerGoal): Pr
   }
 
   const placement =
-    input.question === "level" &&
-    current.plan &&
-    parsePlanGraph(current.plan.graph).skills.length > 0
-      ? current.plan
-      : null;
+    input.question === "level"
+      ? await getPlacementPreparation({ goal: current, plan: current.plan, tx })
+      : [];
 
-  if (placement) {
-    await tx.plan.update({ data: { placementPreparedAt: null }, where: { id: placement.id } });
+  await oweFollowUps({ db: tx, followUps: placement, userId: current.userId });
+
+  if (needsCurriculumRebuild({ current, data, input })) {
+    await oweGoalCurriculumRebuild({ db: tx, goal: current });
   }
-
-  const placementTopics =
-    placement && current.kind === "learn" ? await readCourseProbes(current, tx) : null;
-
-  await oweFollowUps({
-    db: tx,
-    followUps: [
-      ...(placement
-        ? [
-            {
-              input: {
-                goalId: current.id,
-                ...(placementTopics && { skillIds: placementTopics.ids }),
-                waitsForNotice: current.kind === "exam",
-              },
-              kind: "preparePlacementItems" as const,
-            },
-          ]
-        : []),
-      ...(needsCurriculumRebuild({ current, data, input })
-        ? [{ input: { goalId: current.id }, kind: "rebuildGoalCurriculum" as const }]
-        : []),
-    ],
-    userId: current.userId,
-  });
 
   return true;
 }

@@ -53,6 +53,23 @@ type NewGoalCountry = {
   source: CountrySource;
 };
 
+export function getCountryDetails(country: NewGoalCountry, details: Record<string, unknown>) {
+  const answered = Array.isArray(details.answered)
+    ? details.answered.filter((value): value is string => typeof value === "string")
+    : [];
+
+  return country.countryDependent === null
+    ? {}
+    : {
+        contentCountrySource: country.source,
+        countryDependent: country.countryDependent,
+        ...(country.examCountries && { examCountries: country.examCountries }),
+        ...(country.source !== "default" && {
+          answered: [...new Set([...answered, "contentCountry"])],
+        }),
+      };
+}
+
 /**
  * The countries whose exam the reading said the goal's could be, when it asks whose it is: from a
  * goal's details or the stored card's goal entry.

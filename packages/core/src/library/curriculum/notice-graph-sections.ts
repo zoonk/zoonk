@@ -116,6 +116,7 @@ export function extendNoticeFrame({
     const existing = courses.find(
       (item) =>
         item.countrySpecific === course.countrySpecific &&
+        Boolean(item.practitioner) === Boolean(course.practitioner) &&
         normalizeString(item.title) === normalizeString(course.title),
     );
 

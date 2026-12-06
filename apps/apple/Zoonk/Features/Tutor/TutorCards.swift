@@ -143,7 +143,10 @@ struct TutorPlanChangeCard: View {
     switch change.status {
     case .unrecognized: nil
     case .applied:
-      PlanChangeWords.appliedLine(todaySession: change.todaySession?.rawValue)
+      PlanChangeWords.appliedLine(
+        todaySession: change.todaySession?.rawValue,
+        switchesAudience: (try? PracticeJSON.recode(change, as: Facts.self))?.effect?.audience
+          != nil)
     case .declined:
       String(
         localized: "Your plan stays as it was.", table: "Tutor")

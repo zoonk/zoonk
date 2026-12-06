@@ -7,10 +7,11 @@ import {
   type GoalContentInput,
   getGoalContentToken,
   goalContentWorkflow,
+  reportMissingGoal,
 } from "./goal-content-workflow";
 import {
+  admitGoalRebuildStep,
   finishGoalRebuildStep,
-  isGoalRebuildOwedStep,
   isGoalResearchPendingStep,
   readGoalGraphStateStep,
 } from "./steps/goal-build-outcome-steps";
@@ -62,7 +63,7 @@ function waitForGoalResearch(goalId: string): Promise<boolean> {
 
 /**
  * A run can start for an ask that was just done or replaced (a retry that read the row as its run
- * ended), so a run whose ask is no longer owed ends as ready and leaves the ask's row to its owner.
+ * ended). A rebuild whose ask is no longer owed, or whose allowance ran out, leaves the saved plan ready.
  */
 export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculumInput) {
   "use workflow";
@@ -75,8 +76,14 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
     await recordGoalRunStep({ clearFailure: false, followUp, generationId, goalId });
     const state = await waitForSavedGraph(goalId);
     await waitForGoalResearch(goalId);
+    const work = await admitGoalRebuildStep({ followUp, goalId });
 
-    if (!(await isGoalRebuildOwedStep({ followUp, goalId }))) {
+    if (work === "missing") {
+      outcome = "finished";
+      return await reportMissingGoal(goalId);
+    }
+
+    if (!work) {
       outcome = "notOwed";
 
       await goalProgressStep(
@@ -87,7 +94,12 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
       return { goalId, speculativeLessonIds: [], status: "ready" as const };
     }
 
-    const result = await goalContentWorkflow({ ...input, rebuild: state === "saved" });
+    const result = await goalContentWorkflow({
+      ...input,
+      audience: work.graphSaved ? undefined : work.audience,
+      rebuild: state === "saved" && !work.graphSaved,
+    });
+
     outcome = "finished";
     return result;
   } finally {

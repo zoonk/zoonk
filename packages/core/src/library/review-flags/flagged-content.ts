@@ -1,5 +1,5 @@
 import "server-only";
-import { type ItemFormat, type TransactionClient, prisma } from "@zoonk/db";
+import { type ContentAudience, type ItemFormat, type TransactionClient, prisma } from "@zoonk/db";
 import {
   type StatuteArticleText,
   isStatuteSource,
@@ -21,6 +21,7 @@ export type FlaggedDrillGroup = {
   itemIds: string[];
   language: string;
   preparedAt: Date;
+  practitioner: boolean;
   law: { shortName: string; title: string; url: string | null };
   sourceHash: string;
   sourceId: string;
@@ -34,6 +35,7 @@ type FlaggedItem = {
   id: string;
   language: string;
   source: { id: string; title: string; url: string | null } | null;
+  skill: { audience: ContentAudience | null };
   sourceCitation: string | null;
 };
 
@@ -81,6 +83,7 @@ function toDrillGroup({
     itemIds: items.map((item) => item.id),
     language: first.language,
     law: { shortName: toStatuteShortName(source.title), title: source.title, url: source.url },
+    practitioner: first.skill.audience === "practitioner",
     preparedAt,
     sourceHash: law.contentHash,
     sourceId: source.id,
@@ -111,9 +114,8 @@ async function toDrillGroups({
     ]),
   );
 
-  const groups = Map.groupBy(
-    drills,
-    (item) => `${item.source?.id}\u0000${item.sourceCitation}\u0000${item.format}`,
+  const groups = Map.groupBy(drills, (item) =>
+    JSON.stringify([item.source?.id, item.sourceCitation, item.format, item.skill.audience]),
   );
 
   return [...groups.values()].flatMap(
@@ -162,6 +164,7 @@ export async function prepareFlaggedContent({
       format: true,
       id: true,
       language: true,
+      skill: { select: { audience: true } },
       source: { select: { id: true, title: true, url: true } },
       sourceCitation: true,
     },

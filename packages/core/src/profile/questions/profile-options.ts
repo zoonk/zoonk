@@ -147,6 +147,11 @@ const en: ProfileContent = {
         label: "Natural sciences",
       },
       other: { description: null, fragment: "another field", label: "Another field" },
+      school: {
+        description: null,
+        fragment: "Middle or high school",
+        label: "Middle or high school",
+      },
       socialSciences: { description: null, fragment: "social sciences", label: "Social sciences" },
     },
     tools: {
@@ -203,7 +208,11 @@ const en: ProfileContent = {
       favorites: "Reads {favorites}",
       picks: "Reads {picks}",
     },
-    studies: { subject: "Studied {subject}" },
+    studies: {
+      school: "Is in middle or high school",
+      schoolWithSubject: "Is in middle or high school: {subject}",
+      subject: "Studied {subject}",
+    },
     tools: { both: "Uses {picks}", favorites: "Uses {favorites}", picks: "Uses {picks}" },
     watch: {
       both: "Watches {picks}, especially {favorites}",
@@ -379,6 +388,11 @@ const es: ProfileContent = {
         label: "Ciencias naturales",
       },
       other: { description: null, fragment: "otra área", label: "Otra área" },
+      school: {
+        description: null,
+        fragment: "Secundaria o bachillerato",
+        label: "Secundaria o bachillerato",
+      },
       socialSciences: {
         description: null,
         fragment: "ciencias sociales",
@@ -447,7 +461,11 @@ const es: ProfileContent = {
       favorites: "Lee {favorites}",
       picks: "Lee {picks}",
     },
-    studies: { subject: "Estudió {subject}" },
+    studies: {
+      school: "Está en secundaria o bachillerato",
+      schoolWithSubject: "Está en secundaria o bachillerato: {subject}",
+      subject: "Estudió {subject}",
+    },
     tools: { both: "Usa {picks}", favorites: "Usa {favorites}", picks: "Usa {picks}" },
     watch: {
       both: "Ve {picks}, sobre todo {favorites}",
@@ -619,6 +637,11 @@ const pt: ProfileContent = {
         label: "Ciências naturais",
       },
       other: { description: null, fragment: "outra área", label: "Outra área" },
+      school: {
+        description: null,
+        fragment: "Ensino fundamental ou médio",
+        label: "Ensino fundamental ou médio",
+      },
       socialSciences: {
         description: null,
         fragment: "ciências sociais",
@@ -687,7 +710,11 @@ const pt: ProfileContent = {
       favorites: "Lê {favorites}",
       picks: "Lê {picks}",
     },
-    studies: { subject: "Estudou {subject}" },
+    studies: {
+      school: "Está no ensino fundamental ou médio",
+      schoolWithSubject: "Está no ensino fundamental ou médio: {subject}",
+      subject: "Estudou {subject}",
+    },
     tools: { both: "Usa {picks}", favorites: "Usa {favorites}", picks: "Usa {picks}" },
     watch: {
       both: "Assiste a {picks}, principalmente {favorites}",
@@ -875,6 +902,7 @@ const fr: ProfileContent = {
         label: "Sciences naturelles",
       },
       other: { description: null, fragment: "autre domaine", label: "Autre domaine" },
+      school: { description: null, fragment: "Collège ou lycée", label: "Collège ou lycée" },
       socialSciences: {
         description: null,
         fragment: "sciences sociales",
@@ -943,7 +971,11 @@ const fr: ProfileContent = {
       favorites: "Lit {favorites}",
       picks: "Lit {picks}",
     },
-    studies: { subject: "Domaine d’études : {subject}" },
+    studies: {
+      school: "Est au collège ou au lycée",
+      schoolWithSubject: "Est au collège ou au lycée : {subject}",
+      subject: "Domaine d’études : {subject}",
+    },
     tools: { both: "Utilise {picks}", favorites: "Utilise {favorites}", picks: "Utilise {picks}" },
     watch: {
       both: "Regarde {picks}, surtout {favorites}",
@@ -1143,6 +1175,7 @@ const de: ProfileContent = {
         fragment: "etwas in einem anderen Bereich",
         label: "Anderer Bereich",
       },
+      school: { description: null, fragment: "Noch in der Schule", label: "Noch in der Schule" },
       socialSciences: {
         description: null,
         fragment: "Sozialwissenschaften",
@@ -1215,7 +1248,11 @@ const de: ProfileContent = {
       favorites: "Liest {favorites}",
       picks: "Liest {picks}",
     },
-    studies: { subject: "Hat {subject} gelernt oder studiert" },
+    studies: {
+      school: "Geht noch zur Schule",
+      schoolWithSubject: "Geht noch zur Schule: {subject}",
+      subject: "Hat {subject} gelernt oder studiert",
+    },
     tools: { both: "Nutzt {picks}", favorites: "Nutzt {favorites}", picks: "Nutzt {picks}" },
     watch: {
       both: "Schaut {picks}, vor allem {favorites}",
@@ -1403,6 +1440,11 @@ const it: ProfileContent = {
         label: "Scienze naturali",
       },
       other: { description: null, fragment: "un altro ambito", label: "Un altro ambito" },
+      school: {
+        description: null,
+        fragment: "Scuola media o superiore",
+        label: "Scuola media o superiore",
+      },
       socialSciences: { description: null, fragment: "scienze sociali", label: "Scienze sociali" },
     },
     tools: {
@@ -1463,7 +1505,11 @@ const it: ProfileContent = {
       favorites: "Legge {favorites}",
       picks: "Legge {picks}",
     },
-    studies: { subject: "Ha studiato {subject}" },
+    studies: {
+      school: "Frequenta la scuola media o superiore",
+      schoolWithSubject: "Frequenta la scuola media o superiore: {subject}",
+      subject: "Ha studiato {subject}",
+    },
     tools: { both: "Usa {picks}", favorites: "Usa {favorites}", picks: "Usa {picks}" },
     watch: {
       both: "Guarda {picks}, soprattutto {favorites}",
@@ -1619,6 +1665,7 @@ const ja: ProfileContent = {
       },
       naturalSciences: { description: null, fragment: "自然科学", label: "自然科学" },
       other: { description: null, fragment: "その他の分野", label: "その他の分野" },
+      school: { description: null, fragment: "中学・高校", label: "中学・高校" },
       socialSciences: { description: null, fragment: "社会科学", label: "社会科学" },
     },
     tools: {
@@ -1683,7 +1730,11 @@ const ja: ProfileContent = {
       favorites: "{favorites}を読む",
       picks: "{picks}を読む",
     },
-    studies: { subject: "{subject}を学んだ" },
+    studies: {
+      school: "中学・高校に在学中",
+      schoolWithSubject: "中学・高校に在学中：{subject}",
+      subject: "{subject}を学んだ",
+    },
     tools: { both: "{picks}を使う", favorites: "{favorites}を使う", picks: "{picks}を使う" },
     watch: {
       both: "{picks}を観る（特に{favorites}）",
@@ -1811,6 +1862,7 @@ const ko: ProfileContent = {
       media: { description: null, fragment: "미디어·언론", label: "미디어·언론" },
       naturalSciences: { description: null, fragment: "자연과학", label: "자연과학" },
       other: { description: null, fragment: "다른 분야", label: "다른 분야" },
+      school: { description: null, fragment: "중·고등학교", label: "중·고등학교" },
       socialSciences: { description: null, fragment: "사회과학", label: "사회과학" },
     },
     tools: {
@@ -1871,7 +1923,11 @@ const ko: ProfileContent = {
       favorites: "즐겨 읽는 것: {favorites}",
       picks: "즐겨 읽는 것: {picks}",
     },
-    studies: { subject: "공부한 분야: {subject}" },
+    studies: {
+      school: "중·고등학교 재학 중",
+      schoolWithSubject: "중·고등학교 재학 중: {subject}",
+      subject: "공부한 분야: {subject}",
+    },
     tools: {
       both: "사용하는 도구: {picks}",
       favorites: "사용하는 도구: {favorites}",
@@ -2035,6 +2091,7 @@ const tr: ProfileContent = {
       media: { description: null, fragment: "medya ve gazetecilik", label: "Medya ve gazetecilik" },
       naturalSciences: { description: null, fragment: "doğa bilimleri", label: "Doğa bilimleri" },
       other: { description: null, fragment: "başka bir alan", label: "Başka bir alan" },
+      school: { description: null, fragment: "Ortaokul veya lise", label: "Ortaokul veya lise" },
       socialSciences: { description: null, fragment: "sosyal bilimler", label: "Sosyal bilimler" },
     },
     tools: {
@@ -2103,7 +2160,11 @@ const tr: ProfileContent = {
       favorites: "Şunları okuyor: {favorites}",
       picks: "Şunları okuyor: {picks}",
     },
-    studies: { subject: "Eğitim aldığı alan: {subject}" },
+    studies: {
+      school: "Ortaokul veya lisede okuyor",
+      schoolWithSubject: "Ortaokul veya lisede okuyor: {subject}",
+      subject: "Eğitim aldığı alan: {subject}",
+    },
     tools: {
       both: "Şunları kullanıyor: {picks}",
       favorites: "Şunları kullanıyor: {favorites}",
@@ -2287,6 +2348,11 @@ const pl: ProfileContent = {
         label: "Nauki przyrodnicze",
       },
       other: { description: null, fragment: "inna dziedzina", label: "Inna dziedzina" },
+      school: {
+        description: null,
+        fragment: "Szkoła podstawowa lub średnia",
+        label: "Szkoła podstawowa lub średnia",
+      },
       socialSciences: { description: null, fragment: "nauki społeczne", label: "Nauki społeczne" },
     },
     tools: {
@@ -2355,7 +2421,11 @@ const pl: ProfileContent = {
       favorites: "Czyta {favorites}",
       picks: "Czyta {picks}",
     },
-    studies: { subject: "Kierunek nauki: {subject}" },
+    studies: {
+      school: "Chodzi do szkoły podstawowej lub średniej",
+      schoolWithSubject: "Chodzi do szkoły podstawowej lub średniej: {subject}",
+      subject: "Kierunek nauki: {subject}",
+    },
     tools: { both: "Używa: {picks}", favorites: "Używa: {favorites}", picks: "Używa: {picks}" },
     watch: {
       both: "Ogląda {picks}, zwłaszcza {favorites}",

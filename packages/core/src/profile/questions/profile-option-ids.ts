@@ -78,6 +78,7 @@ export const PROFILE_OPTION_IDS = {
     "naturalSciences",
     "education",
     "law",
+    "school",
     "other",
   ],
   tools: ["excel", "googleSheets", "word", "powerPoint", "canva", "figma", "notion", "vsCode"],

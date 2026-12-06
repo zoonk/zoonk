@@ -334,7 +334,11 @@ describe("lesson question answer route", () => {
 
     vi.mocked(streamLessonQuestionAnswer).mockImplementation(() => createTestGeneration());
 
-    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({ status: "updated" });
+    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({
+      planChange: null,
+      status: "updated",
+    });
+
     vi.mocked(rememberLessonQuestionAnswer).mockResolvedValue([]);
   });
 
@@ -401,6 +405,55 @@ describe("lesson question answer route", () => {
     expect(rememberLessonQuestionAnswer).not.toHaveBeenCalled();
   });
 
+  it("sends the learner's open audience switch under a saved shared answer", async () => {
+    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
+      answer: ANSWER,
+      planChange: PROPOSED_CHANGE,
+      questionId: QUESTION_ID,
+      status: "shared",
+    });
+
+    const response = await createAnswerResponse();
+    const body = await response.text();
+
+    expect(body.indexOf(`"delta":"${ANSWER}"`)).toBeGreaterThan(-1);
+    expect(body.indexOf('"type":"data-plan-change"')).toBeGreaterThan(body.indexOf(ANSWER));
+    expect(body).toContain(PROPOSED_CHANGE.id);
+  });
+
+  it("writes for a practitioner when the claim says so, and sends the switch saved with the answer", async () => {
+    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
+      claim: {
+        analytics: { distinctId: USER_ID },
+        contextSnapshot: LESSON_SNAPSHOT,
+        learnerMemory: [],
+        practitioner: true,
+        priorTurns: [],
+        question: "I want to go deeper",
+        questionId: QUESTION_ID,
+        revision: 1,
+        shareAnswer: false,
+      },
+      status: "ready",
+    } as never);
+
+    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({
+      planChange: PROPOSED_CHANGE,
+      status: "updated",
+    });
+
+    const response = await createAnswerResponse();
+    const body = await response.text();
+    await Promise.all(afterTasks);
+
+    expect(streamLessonQuestionAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ practitioner: true }),
+    );
+
+    expect(body.indexOf('"type":"data-plan-change"')).toBeLessThan(body.indexOf('"type":"finish"'));
+    expect(body).toContain(PROPOSED_CHANGE.id);
+  });
+
   it("finishes the answer once it's saved, then sends what it changed in memory", async () => {
     const fact = {
       category: "goals" as const,
@@ -422,7 +475,7 @@ describe("lesson question answer route", () => {
     vi.mocked(completeLessonQuestionAnswer).mockImplementation(async () => {
       await saving.promise;
       order.push("saved");
-      return { status: "updated" };
+      return { planChange: null, status: "updated" as const };
     });
 
     vi.mocked(rememberLessonQuestionAnswer).mockReturnValue(memory.promise);

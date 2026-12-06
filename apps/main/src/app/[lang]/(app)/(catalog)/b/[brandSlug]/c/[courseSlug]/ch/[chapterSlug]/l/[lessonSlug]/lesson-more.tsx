@@ -1,5 +1,6 @@
 import { ChapterLessonRows } from "@/components/public/chapter-lesson-rows";
 import { CheckItem } from "@/components/public/check-mark";
+import { LessonCountDuration } from "@/components/public/lesson-count-duration";
 import { PublicDisclosure } from "@/components/public/public-disclosure";
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { Link } from "@/i18n/navigation";
@@ -42,10 +43,7 @@ export async function LessonMore({
       )}
 
       <PublicDisclosure
-        aside={t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
-          count: chapter.lessons.length,
-          duration: durationLabel,
-        })}
+        aside={<LessonCountDuration count={chapter.lessons.length} duration={durationLabel} />}
         className="min-[72rem]:hidden"
         summary={t("Lessons in {chapter}", { chapter: chapter.title })}
       >

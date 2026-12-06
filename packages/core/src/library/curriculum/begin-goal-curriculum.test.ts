@@ -83,7 +83,11 @@ describe(beginGoalCurriculum, () => {
         input: { question: "role", role: "Engineer" },
       });
 
-      await expect(listOwed(user.id)).resolves.toHaveLength(privateScope ? 1 : 0);
+      const owed = await listOwed(user.id);
+
+      expect(owed.filter((task) => task.kind === "rebuildGoalCurriculum")).toHaveLength(
+        privateScope ? 1 : 0,
+      );
     },
   );
 

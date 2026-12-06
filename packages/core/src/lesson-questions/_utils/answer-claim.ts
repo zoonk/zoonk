@@ -1,18 +1,15 @@
-import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
 import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
 import { abandonedAnswerWhere, isAnswerAbandoned } from "./abandoned-answer";
-import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
+import { getPriorTurns, hasBlockingQuestion } from "./answer-turns";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
-import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
-import { lessonQuestionResourceOmit } from "./question-resource";
-import { getSharedAnswerKey } from "./shared-answers";
+import { lessonQuestionResourceOmit, lessonQuestionResourceQuery } from "./question-resource";
+import { getSharedAnswerKey, readSharedAnswer } from "./shared-answers";
 import { lockLessonQuestionThread } from "./thread-lock";
+import { decideTutorAudience } from "./tutor-audience";
 import { getTutorModel } from "./tutor-model";
 import { getTutorNeeds } from "./tutor-needs";
-
-const MAX_PRIOR_TURNS = 12;
 
 function isQuestionClaimable({
   now,
@@ -28,113 +25,18 @@ function isQuestionClaimable({
   );
 }
 
-function toPriorTurns(
-  questions: { answer: string | null; question: string }[],
-): LessonQuestionPriorTurn[] {
-  return questions
-    .toReversed()
-    .flatMap((question) =>
-      question.answer ? [{ answer: question.answer, question: question.question }] : [],
-    );
-}
-
-function sameStepWhere(question: { contextSnapshot: unknown; libraryStepId: string | null }) {
-  return {
-    ...mistakeQuestionWhere(getQuestionMistakeId(question.contextSnapshot)),
-    libraryStepId: question.libraryStepId,
-  };
-}
-
-/** Exclude earlier checked-answer turns while giving hints; restore them only after the question is checked again. */
-async function getPriorTurns({
-  question,
-  transaction,
-}: {
-  question: {
-    contextSnapshot: unknown;
-    createdAt: Date;
-    id: string;
-    libraryStepId: string | null;
-    threadId: string;
-  };
-  transaction: TransactionClient;
-}) {
-  const { createdAt } = question;
-
-  const aboutAnswer = await findAboutCheckedAnswer({
-    client: transaction,
-    questionIds: [question.id],
-  });
-
-  const questions = await transaction.lessonQuestion.findMany({
-    omit: lessonQuestionResourceOmit,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: MAX_PRIOR_TURNS,
-    where: {
-      OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: question.id } }],
-      answer: { not: null },
-      status: "completed",
-      ...sameStepWhere(question),
-      ...(aboutAnswer.has(question.id) ? {} : { NOT: aboutCheckedAnswerWhere }),
-      threadId: question.threadId,
-    },
-  });
-
-  return toPriorTurns(questions);
-}
-
-async function hasBlockingQuestion({
-  question,
-  transaction,
-}: {
-  question: {
-    contextSnapshot: unknown;
-    createdAt: Date;
-    id: string;
-    libraryStepId: string | null;
-    threadId: string;
-  };
-  transaction: TransactionClient;
-}) {
-  const [earlierUnfinishedQuestion, otherRunningQuestion] = await Promise.all([
-    transaction.lessonQuestion.findFirst({
-      omit: lessonQuestionResourceOmit,
-      where: {
-        OR: [
-          { createdAt: { lt: question.createdAt } },
-          { createdAt: question.createdAt, id: { lt: question.id } },
-        ],
-        status: { not: "completed" },
-        ...sameStepWhere(question),
-        threadId: question.threadId,
-      },
-    }),
-    transaction.lessonQuestion.findFirst({
-      omit: lessonQuestionResourceOmit,
-      where: {
-        id: { not: question.id },
-        status: "running",
-        ...sameStepWhere(question),
-        threadId: question.threadId,
-      },
-    }),
-  ]);
-
-  return Boolean(earlierUnfinishedQuestion || otherRunningQuestion);
-}
-
 type AnsweredQuestion = Pick<
   LessonQuestion,
   | "contextKind"
   | "contextSnapshot"
   | "createdAt"
+  | "goalId"
   | "id"
   | "libraryStepId"
   | "suggestion"
   | "threadId"
 >;
 
-/** Shared answers go only to a first-turn screen suggestion from a learner whose answer isn't personal. */
 async function readAnswerInputs({
   question,
   transaction,
@@ -147,25 +49,36 @@ async function readAnswerInputs({
   const priorTurns = await getPriorTurns({ question, transaction });
   const contextSnapshot = parseLessonQuestionContextSnapshot(question.contextSnapshot);
 
-  const tutor = await getTutorNeeds({
-    client: transaction,
-    task: contextSnapshot.scope.kind === "plan" ? "goal" : "lesson",
-    userId,
-  });
+  const [tutor, audience] = await Promise.all([
+    getTutorNeeds({
+      client: transaction,
+      task: contextSnapshot.scope.kind === "plan" ? "goal" : "lesson",
+      userId,
+    }),
+    decideTutorAudience({ question, transaction }),
+  ]);
 
-  const sharedKey = tutor.personal
-    ? null
-    : getSharedAnswerKey({ hasPriorTurns: priorTurns.length > 0, question });
+  const sharedKey =
+    tutor.personal || audience.private
+      ? null
+      : getSharedAnswerKey({ hasPriorTurns: priorTurns.length > 0, question });
 
   const shared = sharedKey
-    ? await transaction.tutorSharedAnswer.findUnique({ where: { stepSuggestion: sharedKey } })
+    ? await readSharedAnswer({ context: contextSnapshot, key: sharedKey, transaction })
     : null;
 
-  return { contextSnapshot, priorTurns, shared, sharedKey, tutor };
+  return { audience, contextSnapshot, priorTurns, shared, sharedKey, tutor };
 }
 
-function getSharedAnswerData(shared: TutorSharedAnswer) {
+function getSharedAnswerData({
+  shared,
+  switchId,
+}: {
+  shared: TutorSharedAnswer;
+  switchId: string | null;
+}) {
   return {
+    ...(switchId && { planChangeId: switchId }),
     answer: shared.answer,
     finishReason: null,
     generatedAt: shared.generatedAt,
@@ -198,12 +111,12 @@ export async function completeFromSharedAnswer({
     return null;
   }
 
-  const { shared } = await readAnswerInputs({ question, transaction, userId });
+  const { audience, shared } = await readAnswerInputs({ question, transaction, userId });
 
   return shared
     ? transaction.lessonQuestion.update({
-        data: getSharedAnswerData(shared),
-        omit: lessonQuestionResourceOmit,
+        ...lessonQuestionResourceQuery,
+        data: getSharedAnswerData({ shared, switchId: audience.switchId }),
         where: { id: question.id },
       })
     : null;
@@ -229,17 +142,19 @@ function getClaimWhere({
 /** A question charged when it was asked gets its message back, since no answer is written for it. */
 async function completeWithSharedAnswer({
   shared,
+  switchId,
   transaction,
   userId,
   where,
 }: {
   shared: TutorSharedAnswer;
+  switchId: string | null;
   transaction: TransactionClient;
   userId: string;
   where: ReturnType<typeof getClaimWhere>;
 }) {
   const completed = await transaction.lessonQuestion.updateMany({
-    data: getSharedAnswerData(shared),
+    data: getSharedAnswerData({ shared, switchId }),
     where,
   });
 
@@ -250,7 +165,12 @@ async function completeWithSharedAnswer({
   const { id: targetId } = where;
   await refundUsageInTransaction({ kind: "tutorMessage", targetId, transaction, userId });
 
-  return { answer: shared.answer, questionId: targetId, status: "shared" as const };
+  return {
+    answer: shared.answer,
+    planChangeId: switchId,
+    questionId: targetId,
+    status: "shared" as const,
+  };
 }
 
 export async function claimAnswerInTransaction({
@@ -287,17 +207,20 @@ export async function claimAnswerInTransaction({
     return { status: "conflict" as const };
   }
 
-  const { contextSnapshot, priorTurns, shared, sharedKey, tutor } = await readAnswerInputs({
-    question,
-    transaction,
-    userId,
-  });
+  const { audience, contextSnapshot, priorTurns, shared, sharedKey, tutor } =
+    await readAnswerInputs({ question, transaction, userId });
 
   const { addressForm, needs: learnerNeeds } = tutor;
   const claimWhere = getClaimWhere({ now, question, userId });
 
   if (shared) {
-    return completeWithSharedAnswer({ shared, transaction, userId, where: claimWhere });
+    return completeWithSharedAnswer({
+      shared,
+      switchId: audience.switchId,
+      transaction,
+      userId,
+      where: claimWhere,
+    });
   }
 
   const shareAnswer = sharedKey !== null;
@@ -328,6 +251,7 @@ export async function claimAnswerInTransaction({
       contextSnapshot,
       goalId: question.goalId,
       learnerNeeds,
+      practitioner: audience.practitioner,
       priorTurns,
       question: question.question,
       questionId: question.id,

@@ -31,9 +31,28 @@ async function findExactLesson({
   identityKey: string;
   request: LessonIdentityRequest;
 }): Promise<string | null> {
+  const audience = request.audience ?? null;
+  const home = { homeChapter: { homeCourse: { audience } } };
+
   const lesson = await prisma.lesson.findUnique({
     select: { id: true, ownerId: true, visibility: true },
-    where: { languageIdentity: { identityKey, language: request.language } },
+    where: {
+      languageIdentity: { identityKey, language: request.language },
+      ...(audience
+        ? {
+            OR: [
+              home,
+              {
+                AND: [
+                  { OR: [{ homeChapter: null }, { homeChapter: { homeCourse: null } }] },
+                  { skills: { some: { skill: { audience } } } },
+                ],
+              },
+            ],
+          }
+        : { OR: [home, { homeChapter: null }, { homeChapter: { homeCourse: null } }] }),
+      skills: { every: { skill: { audience } } },
+    },
   });
 
   return lesson && isInRequestScope({ ownerId: request.ownerId, row: lesson }) ? lesson.id : null;
@@ -67,11 +86,20 @@ function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
   return sql`l.language = ${request.language}
     AND NOT EXISTS (
       SELECT 1 FROM library_chapters ch JOIN courses home ON home.id = ch.home_course_id
-      WHERE ch.id = l.home_chapter_id AND home.country IS DISTINCT FROM ${getContentCountryScope(request)}
+      WHERE ch.id = l.home_chapter_id AND (home.country IS DISTINCT FROM ${getContentCountryScope(request)}
+        OR home.audience IS DISTINCT FROM ${request.audience ?? null}::"ContentAudience")
     )
+    AND (${request.audience ?? null}::"ContentAudience" IS NULL OR EXISTS (
+      SELECT 1 FROM library_chapters ch JOIN courses home ON home.id = ch.home_course_id
+      WHERE ch.id = l.home_chapter_id AND home.audience = ${request.audience ?? null}::"ContentAudience"
+    ) OR EXISTS (
+      SELECT 1 FROM lesson_skills ls JOIN skills skill ON skill.id = ls.skill_id
+      WHERE ls.lesson_id = l.id AND skill.audience = ${request.audience ?? null}::"ContentAudience"
+    ))
     AND NOT EXISTS (
       SELECT 1 FROM lesson_skills cs JOIN skills country_skill ON country_skill.id = cs.skill_id
-      WHERE cs.lesson_id = l.id AND country_skill.country IS DISTINCT FROM ${getContentCountryScope(request)}
+      WHERE cs.lesson_id = l.id AND (country_skill.country IS DISTINCT FROM ${getContentCountryScope(request)}
+        OR country_skill.audience IS DISTINCT FROM ${request.audience ?? null}::"ContentAudience")
     )
     AND l.level = ${request.level}::"CourseLevel"
     AND l.visibility = 'public'

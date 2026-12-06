@@ -1567,13 +1567,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein paar kurze Fragen, dann kommen dein Plan und deine erste Lektion."
+            "value" : "Ein paar kurze Fragen, dann bekommst du deinen Plan und deine erste Lektion."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unas preguntas rápidas y después, tu plan y tu primera lección."
+            "value" : "Unas preguntas rápidas y luego tu plan y tu primera lección."
           }
         },
         "fr" : {
@@ -1591,7 +1591,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "簡単な質問にいくつか答えると、学習計画ができ、最初のレッスンに進めます。"
+            "value" : "いくつかの簡単な質問に答えると、学習計画と最初のレッスンが用意されます。"
           }
         },
         "ko" : {
@@ -1609,13 +1609,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas perguntas rápidas, depois seu plano e sua primeira aula."
+            "value" : "Responda a algumas perguntas rápidas e receba seu plano e sua primeira aula."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birkaç kısa soru, ardından planın ve ilk dersin."
+            "value" : "Önce birkaç kısa soru, ardından planın ve ilk dersin."
           }
         }
       }
@@ -2171,7 +2171,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画を作る"
+            "value" : "学習計画を作成する"
           }
         },
         "ko" : {
@@ -2189,13 +2189,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montar meu plano"
+            "value" : "Criar meu plano"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planını oluştur"
+            "value" : "Planımı oluştur"
           }
         }
       }
@@ -2802,13 +2802,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setze deinen Plan fort"
+            "value" : "Deinen Plan fortsetzen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguir con tu plan"
+            "value" : "Continuar con tu plan"
           }
         },
         "fr" : {
@@ -2826,25 +2826,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画に戻る"
+            "value" : "学習計画を続ける"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계획 이어서 하기"
+            "value" : "계획 이어가기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wróć do planu"
+            "value" : "Kontynuuj naukę według planu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue seu plano"
+            "value" : "Continuar meu plano"
           }
         },
         "tr" : {
@@ -3853,19 +3853,78 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odkrywaj kursy"
+            "value" : "Przeglądaj kursy"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explore os cursos"
+            "value" : "Explorar cursos"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kursları keşfet"
+          }
+        }
+      }
+    },
+    "For professionals" : {
+      "comment" : "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Fachkräfte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para profesionales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les professionnels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per professionisti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "専門職向け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전문가용"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla profesjonalistów"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para profissionais"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profesyoneller için"
           }
         }
       }
@@ -6012,13 +6071,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commence gratuitement, sans compte."
+            "value" : "Commence gratuitement, sans créer de compte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia gratis, non serve un account."
+            "value" : "Inizia gratis, senza account."
           }
         },
         "ja" : {
@@ -6030,19 +6089,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정 없이 무료로 시작해 보세요."
+            "value" : "계정 없이 무료로 시작할 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz zacząć za darmo, bez konta."
+            "value" : "Zacznij za darmo, bez konta."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comece grátis, sem precisar de conta."
+            "value" : "Comece grátis, sem precisar de uma conta."
           }
         },
         "tr" : {
@@ -6118,19 +6177,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ab diesem Kapitel starten"
+            "value" : "Mit diesem Kapitel beginnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empezar desde este capítulo"
+            "value" : "Empieza desde este capítulo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer par ce chapitre"
+            "value" : "Commence par ce chapitre"
           }
         },
         "it" : {
@@ -6160,7 +6219,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Começar por este capítulo"
+            "value" : "Comece por este capítulo"
           }
         },
         "tr" : {
@@ -6987,6 +7046,180 @@
         }
       }
     },
+    "We build you a study plan for each day until your exam. It fits your time and starts from what you already know." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Lernplan für jeden Tag bis zu deiner Prüfung. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un plan de estudio para cada día hasta tu examen. Se adapta a tu tiempo y empieza con lo que ya sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous te créons un plan d’étude pour chaque jour jusqu’à ton examen. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creiamo un piano di studio per ogni giorno fino alla prova. Si adatta al tempo che hai e parte da ciò che sai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験の日までの毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험일까지 매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień aż do egzaminu. Dopasujemy go do twojego czasu i zaczniemy od tego, co już wiesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos para cada dia até a sua prova. Ele se adapta ao seu tempo e parte do que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavına kadar her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor."
+          }
+        }
+      }
+    },
+    "We build you a study plan for each day. It fits your time and starts at this chapter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und beginnt mit diesem Kapitel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un plan de estudio para cada día. Se adapta a tu tiempo y empieza en este capítulo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et commence à ce chapitre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da questo capitolo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の学習計画を作成します。学習時間に合わせて、この章から始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이 챕터부터 시작해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień. Dopasujemy go do twojego czasu i zaczniemy od tego rozdziału."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e começa neste capítulo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve bu üniteden başlıyor."
+          }
+        }
+      }
+    },
+    "We build you a study plan for each day. It fits your time and starts from what you already know." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un plan de estudio para cada día. Se adapta a tu tiempo y empieza con lo que ya sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da ciò che sai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień. Dopasujemy go do twojego czasu i zaczniemy od tego, co już wiesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e parte do que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor."
+          }
+        }
+      }
+    },
     "We couldn't switch goals. Try again." : {
       "comment" : "Continuing the plan of a goal that follows this course didn't go through",
       "localizations" : {
@@ -7632,183 +7865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın bu kursu takip ediyor"
-          }
-        }
-      }
-    },
-    "Zoonk builds you a study plan for each day until your exam. It fits your time and starts from what you already know." : {
-      "comment" : "On an exam course's page, what Zoonk does with it",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk erstellt dir einen Plan für jeden Tag bis zu deiner Prüfung. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk crea un plan de estudio para cada día hasta tu examen. Se adapta al tiempo que tienes y parte de lo que ya sabes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk te crée un plan d’étude pour chaque jour jusqu’à ton examen. Il s’adapte au temps dont tu disposes et part de ce que tu sais déjà."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk crea per te un piano per ogni giorno fino all’esame. Si adatta al tempo che hai e parte da quello che sai già."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonkが試験当日までの毎日の学習計画を作ります。学習に使える時間と、すでに知っている内容に合わせた計画です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk가 시험일까지 매일 공부할 계획을 세워 줘요. 공부할 수 있는 시간에 맞춰 이미 아는 내용을 바탕으로 시작해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk układa ci plan nauki na każdy dzień aż do egzaminu. Dostosowuje go do czasu, który masz, i zaczyna od tego, co już wiesz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Zoonk monta um plano de estudo para cada dia até a sua prova. Ele se adapta ao seu tempo e parte do que você já sabe."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk, sınavına kadar her gün için sana bir çalışma planı hazırlar. Plan, ayırabildiğin süreye uyar ve zaten bildiklerini temel alır."
-          }
-        }
-      }
-    },
-    "Zoonk builds you a study plan for each day. It fits your time and starts at this chapter." : {
-      "comment" : "On a chapter's page, what Zoonk does with it",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk erstellt dir einen Plan für jeden Tag. Er passt zu deiner verfügbaren Zeit und beginnt mit diesem Kapitel."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk crea un plan de estudio para cada día. Se adapta al tiempo que tienes y empieza en este capítulo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk te crée un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et commence par ce chapitre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk crea per te un piano per ogni giorno. Si adatta al tempo che hai e parte da questo capitolo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonkが毎日の学習計画を作ります。学習に使える時間に合わせて、この章から始めます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk가 매일 공부할 계획을 세워 줘요. 공부할 수 있는 시간에 맞춰 이 챕터부터 시작해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk układa ci plan nauki na każdy dzień. Dostosowuje go do czasu, który masz, i zaczyna od tego rozdziału."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Zoonk monta um plano de estudo para cada dia. Ele se adapta ao seu tempo e começa neste capítulo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk, her gün için sana bir çalışma planı hazırlar. Plan, ayırabildiğin süreye uyar ve bu üniteden başlar."
-          }
-        }
-      }
-    },
-    "Zoonk builds you a study plan for each day. It fits your time and starts from what you already know." : {
-      "comment" : "On a course's page, what Zoonk does with it",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk erstellt dir einen Plan für jeden Tag. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk crea un plan de estudio para cada día. Se adapta al tiempo que tienes y parte de lo que ya sabes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk te crée un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et part de ce que tu sais déjà."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk crea per te un piano per ogni giorno. Si adatta al tempo che hai e parte da quello che sai già."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonkが毎日の学習計画を作ります。学習に使える時間と、すでに知っている内容に合わせた計画です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk가 매일 공부할 계획을 세워 줘요. 공부할 수 있는 시간에 맞춰 이미 아는 내용을 바탕으로 시작해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk układa ci plan nauki na każdy dzień. Dostosowuje go do czasu, który masz, i zaczyna od tego, co już wiesz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Zoonk monta um plano de estudo para cada dia. Ele se adapta ao seu tempo e parte do que você já sabe."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk, her gün için sana bir çalışma planı hazırlar. Plan, ayırabildiğin süreye uyar ve zaten bildiklerini temel alır."
           }
         }
       }

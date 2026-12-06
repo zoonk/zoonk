@@ -15,12 +15,15 @@ import com.zoonk.android.data.Written
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.performWritten
 import com.zoonk.android.data.value
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamChoiceInput
 import com.zoonk.api.models.Goal
+import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.OwnLevelChangeInput
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanBasesAdvice
 import com.zoonk.api.models.PlanCertificates
@@ -39,7 +42,9 @@ import com.zoonk.api.models.StudyNext
 import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
 import java.io.IOException
 import java.time.ZoneId
@@ -132,6 +137,12 @@ interface PlanApi {
         goalId: UUID,
         country: String?,
     ): Goal
+
+    suspend fun setAudience(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        audience: String,
+    )
 
     suspend fun change(
         session: AuthenticatedSession,
@@ -273,6 +284,19 @@ class LivePlanApi(
         goalId: UUID,
         country: String?,
     ) = perform { api.clients(session).goals.updateGoal(goalId, buildJsonObject { put("contentCountry", country) }) }.goal
+
+    override suspend fun setAudience(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        audience: String,
+    ) {
+        perform {
+            api.clients(session).plans.updateOwnLevel(
+                goalId,
+                OwnLevelChangeInput(audience = ApiJson.decodeFromJsonElement(JsonPrimitive(audience)), timeZone = deviceTimeZone()),
+            )
+        }
+    }
 
     override suspend fun change(
         session: AuthenticatedSession,
@@ -451,10 +475,31 @@ class PlanStore(
             )
         }
 
+    suspend fun setAudience(
+        goalId: UUID,
+        audience: String,
+    ): MutationResult<Unit> =
+        saveGoal(goalId, setOf(DataDomain.Goals), { api.setAudience(it, goalId, audience) }) {
+            val current = this.audience ?: return@saveGoal this
+            val switches = current.built.value != audience
+            val picked = ApiJson.decodeFromJsonElement<GoalAudience.Choice>(JsonPrimitive(audience))
+            copy(
+                audience =
+                    current.copy(
+                        choice = picked,
+                        rebuild = if (switches) GoalAudience.Rebuild.PREPARING else current.rebuild,
+                        switching = if (switches) ApiJson.decodeFromJsonElement(JsonPrimitive(audience)) else null,
+                    ),
+            )
+        }
+
     /** Prepares the plan for the goal's country again after that failed: only from the learner's tap, since it runs models. */
     suspend fun retryCountryRebuild(goalId: UUID): MutationResult<Unit> =
         saveGoal(goalId, setOf(DataDomain.Goals), { api.rebuild(it, goalId) }) {
-            copy(contentCountry = contentCountry?.copy(rebuild = GoalContentCountry.Rebuild.PREPARING))
+            copy(
+                audience = audience?.copy(rebuild = GoalAudience.Rebuild.PREPARING),
+                contentCountry = contentCountry?.copy(rebuild = GoalContentCountry.Rebuild.PREPARING),
+            )
         }
 
     /** The summary shows what the server saved even when reading it again fails, so a pick never looks undone. */

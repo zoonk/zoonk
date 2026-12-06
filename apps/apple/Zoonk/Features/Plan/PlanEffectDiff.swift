@@ -60,6 +60,10 @@ enum PlanChangeEffect {
       return nil
     }
 
+    if let audience = effect.audience {
+      return audienceConsequence(audience)
+    }
+
     let lessons = lessonConsequence(effect, options)
 
     if lessons?.key == "notInPlan" {
@@ -68,6 +72,65 @@ enum PlanChangeEffect {
 
     return endConsequence(effect, options, today: today) ?? lessons
       ?? eventConsequence(effect, today: today)
+  }
+
+  /// A switch the app offered says what it came from in the same sentence as what it does
+  /// (Main's `useAudienceText`).
+  private static func audienceConsequence(_ audience: PlanEffect.AudienceMove)
+    -> PlanChangeConsequence
+  {
+    PlanChangeConsequence(key: "audience", text: audienceText(audience), whole: true)
+  }
+
+  private static func audienceText(_ audience: PlanEffect.AudienceMove) -> String {
+    let practitioner = audience.after == "practitioner"
+
+    switch audience.cause {
+    case "background" where practitioner:
+      return String(
+        localized:
+          "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done.",
+        table: "Plan",
+        comment:
+          "Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does"
+      )
+    case "background":
+      return String(
+        localized:
+          "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+        table: "Plan",
+        comment:
+          "Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does"
+      )
+    case "goDeeper" where practitioner:
+      return String(
+        localized:
+          "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done.",
+        table: "Plan",
+        comment:
+          "Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does"
+      )
+    case "hardLessons" where !practitioner:
+      return String(
+        localized:
+          "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done.",
+        table: "Plan",
+        comment:
+          "Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does"
+      )
+    default:
+      return practitioner
+        ? String(
+          localized:
+            "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
+          table: "Plan",
+          comment: "What switching to lessons for someone who works in the goal's field does")
+        : String(
+          localized:
+            "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+          table: "Plan",
+          comment: "What switching to lessons for someone new to the goal's field does")
+    }
   }
 
   static func rows(_ effect: PlanEffect?, _ options: PlanChangeOptions = .init(), today: String)

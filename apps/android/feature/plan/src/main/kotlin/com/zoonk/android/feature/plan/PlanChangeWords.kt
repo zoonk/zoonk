@@ -83,14 +83,19 @@ fun planChangeSentence(
     dateKind: GoalDateKind = GoalDateKind.Unknown,
 ): String = planChangeWords(change, dateKind).title
 
-/** Main's `useAppliedLine`: whether today's session took the change. */
+private const val PRACTITIONER = "practitioner"
+
 @Composable
-fun planChangeAppliedLine(todaySession: PlanChange.TodaySession?): String =
+fun planChangeAppliedLine(
+    todaySession: PlanChange.TodaySession?,
+    effect: PlanEffect? = null,
+): String =
     stringResource(
-        when (todaySession) {
-            PlanChange.TodaySession.CHANGED -> R.string.plan_change_today_changed
-            PlanChange.TodaySession.UNCHANGED -> R.string.plan_change_today_unchanged
-            PlanChange.TodaySession.UNKNOWN_DEFAULT_OPEN_API, null -> R.string.plan_change_from_now_on
+        when {
+            effect?.audience != null -> R.string.plan_change_audience_applied
+            todaySession == PlanChange.TodaySession.CHANGED -> R.string.plan_change_today_changed
+            todaySession == PlanChange.TodaySession.UNCHANGED -> R.string.plan_change_today_unchanged
+            else -> R.string.plan_change_from_now_on
         },
     )
 
@@ -358,6 +363,10 @@ private fun operationQuestion(
             stringResource(R.string.plan_ask_aim, op.aim)
         }
 
+        is PlanOp.Audience -> {
+            stringResource(if (op.audience == PRACTITIONER) R.string.plan_ask_audience_practitioner else R.string.plan_ask_audience_general)
+        }
+
         PlanOp.FitLessons -> {
             stringResource(R.string.plan_ask_fit_lessons)
         }
@@ -406,6 +415,12 @@ private fun operationStatement(
     when (op) {
         is PlanOp.Aim -> {
             stringResource(R.string.plan_change_aim, op.aim)
+        }
+
+        is PlanOp.Audience -> {
+            stringResource(
+                if (op.audience == PRACTITIONER) R.string.plan_change_audience_practitioner else R.string.plan_change_audience_general,
+            )
         }
 
         is PlanOp.DailyMinutes -> {

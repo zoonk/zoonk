@@ -52,6 +52,7 @@ type ExtendSkill = RequiredSkill & {
 };
 
 export type CourseOutlineParams = {
+  practitioner?: boolean;
   language: string;
   /** The country the course is set in; null is the language's own. */
   country: string | null;
@@ -132,6 +133,7 @@ function toPromptVariants(params: CourseOutlineParams) {
     extend: Boolean(params.extendSkills?.length),
     languageCourse: Boolean(params.targetLanguage),
     material: Boolean(params.material),
+    practitioner: Boolean(params.practitioner),
     product: Boolean(params.product),
     whatsNew: Boolean(params.whatsNew),
     withoutTools,

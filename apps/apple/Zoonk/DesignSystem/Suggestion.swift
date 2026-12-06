@@ -406,31 +406,50 @@ struct SuggestionViewButton: View {
   }
 }
 
-/// `SuggestionOpen`'s sheet: the whole suggestion, closed with its close button or by any place
-/// opened from it, such as a finished plan's next course. Its content is a `SuggestionSheetBody`, so
-/// it ends the way the app's other sheets do.
+/// `SuggestionOpen`'s sheet: the whole suggestion, as tall as what it holds, closed with its close
+/// button or by any place opened from it, such as a finished plan's next course. Its content is a
+/// `SuggestionSheetBody`, so it ends the way the app's other sheets do; taller than the screen, it
+/// stops at the top and its words scroll.
 struct SuggestionSheet<Content: View>: View {
   @Environment(\.dismiss) private var dismiss
 
   @ViewBuilder let content: Content
 
+  @State private var size = SuggestionSheetSize()
+  @State private var homeIndicator: CGFloat = 0
+
   var body: some View {
     NavigationStack {
       content
         .environment(\.isInSuggestionSheet, true)
+        .environment(size)
         .sheetClose { dismiss() }
     }
-    .presentationDetents([.medium, .large])
+    .onGeometryChange(for: CGFloat.self) {
+      $0.safeAreaInsets.bottom
+    } action: {
+      homeIndicator = $0
+    }
+    // The home indicator's room the sheet adds itself. Until its body is drawn, such as while a
+    // plan's suggestion loads, the sheet opens at half the screen.
+    .presentationDetents(size.height.map { [.height($0 - homeIndicator)] } ?? [.medium, .large])
     .closesOnNavigation()
   }
 }
 
-/// A suggestion's sheet: its words scroll and its answers are the sheet's bottom bar, the main one
-/// last, as the app's other sheets end. A failed answer is the bar's line.
+/// How tall a suggestion sheet's body is, so the sheet takes that height.
+@Observable final class SuggestionSheetSize {
+  var height: CGFloat?
+}
+
+/// A suggestion's sheet: its words scroll and its answers are the sheet's bottom bar, stacked on a
+/// phone with the main one on top, as every sheet's footer is. A failed answer is the bar's line.
 struct SuggestionSheetBody<Content: View, Actions: View>: View {
   var note: BarNote?
   @ViewBuilder let content: Content
   @ViewBuilder let actions: Actions
+
+  @Environment(SuggestionSheetSize.self) private var size: SuggestionSheetSize?
 
   var body: some View {
     ScrollView {
@@ -440,6 +459,12 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
       .controlSize(.large)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding()
+    }
+    // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
+    .onScrollGeometryChange(for: CGFloat.self) { geometry in
+      geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+    } action: { _, height in
+      size?.height = height
     }
     .bottomBar(note: note) {
       actions

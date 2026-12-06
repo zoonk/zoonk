@@ -359,7 +359,7 @@ msgstr "İndir"
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
-#: src/plan/plan-country.tsx
+#: src/plan/plan-change-dialog.tsx
 #: src/plan/plan-tool-sheet.tsx
 #: src/plan/study-everything.tsx
 msgctxt "47FYwb"
@@ -5170,6 +5170,15 @@ msgctxt "Q-aTo1"
 msgid "Exam day"
 msgstr "Sınav günü"
 
+#: src/journey/plan-top.tsx
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/plan/plan-date.tsx
+msgctxt "Humfno"
+msgid "End date"
+msgstr "Bitiş tarihi"
+
 #. Over the plan's meter of phases: which phase the learner is in, of how many, and its name.
 #: src/journey/plan-top.tsx
 msgctxt "Rc_f0i"
@@ -9372,6 +9381,12 @@ msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "Durdur ve cevaplarımı kullan"
 
+#. Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.
+#: src/onboarding/plan-receipt.tsx
+msgctxt "wLgOSY"
+msgid "Lessons for someone in the field"
+msgstr "Alanında çalışanlara yönelik dersler"
+
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -9385,14 +9400,6 @@ msgstr "Bildiklerin"
 msgctxt "xuAlmp"
 msgid "Exam date"
 msgstr "Sınav tarihi"
-
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan-diff/use-change-rows.ts
-#: src/plan/plan-date.tsx
-msgctxt "Humfno"
-msgid "End date"
-msgstr "Bitiş tarihi"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
@@ -9596,9 +9603,9 @@ msgid "Nothing, I'm just starting"
 msgstr "Hiç bilmiyorum, yeni başlıyorum"
 
 #: src/onboarding/steps/level-choices.tsx
-msgctxt "HGiiLi"
-msgid "From scratch, with everyday examples"
-msgstr "Sıfırdan, günlük hayattan örneklerle"
+msgctxt "5PIxsI"
+msgid "Start at the beginning of the topic"
+msgstr "Konuya en başından başla"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "uzFoxW"
@@ -10344,6 +10351,42 @@ msgctxt "wFp-C7"
 msgid "The Trickster will be on {day}."
 msgstr "Hilebaz, {day} günü olacak."
 
+#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "wEr1sG"
+msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri ve örnekleri kullanılacak. Tamamladığın dersler tamamlanmış olarak kalacak."
+
+#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "lHx69x"
+msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak."
+
+#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "iuXLr1"
+msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Birkaç kez konuyu daha derinlemesine işlemesini istedin; bu yüzden sonraki derslerinde alanına özgü terimler ve örnek olaylar kullanılacak. Tamamladığın dersler tamamlanmış olarak kalır."
+
+#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "Jo3L0d"
+msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "İlk derslerin zor geldiği için sonraki derslerde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak."
+
+#. What switching to lessons for someone who works in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "ftO1OT"
+msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Bundan sonraki derslerde alanın terimleri ve vaka örnekleri kullanılacak. Tamamladığın dersler tamamlanmış kalacak."
+
+#. What switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "b43RKp"
+msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Bundan sonraki derslerde alanın terimleri geçtikçe açıklanacak. Tamamladığın dersler tamamlanmış kalacak."
+
 #: src/plan-diff/use-change-rows.ts
 #: src/plan/plan-fit-suggestion.tsx
 #: src/syllabus/subject-aside.tsx
@@ -10458,6 +10501,60 @@ msgstr "Yeni kelimeler"
 msgctxt "p2OROv"
 msgid "What you practice"
 msgstr "Neler çalışacaksın"
+
+#. A choice about the learner's background: they don't work in the field of the subject they're learning.
+#: src/plan/plan-audience.tsx
+msgctxt "kzwN1S"
+msgid "I'm new to this field"
+msgstr "Bu alanda yeniyim"
+
+#. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
+#: src/plan/plan-audience.tsx
+msgctxt "_Kx9qa"
+msgid "I work in this field"
+msgstr "Bu alanda çalışıyorum"
+
+#. Confirms a new background for the goal
+#: src/plan/plan-audience.tsx
+msgctxt "ZjJ58j"
+msgid "Change background"
+msgstr "Alan deneyimini değiştir"
+
+#. Title of the question before a goal's lessons are written for another reader
+#: src/plan/plan-audience.tsx
+msgctxt "xGYlIf"
+msgid "Change your background?"
+msgstr "Alan deneyimini değiştirmek istiyor musun?"
+
+#. Under the question before switching to lessons for someone in the field
+#: src/plan/plan-audience.tsx
+msgctxt "6bzO1o"
+msgid "We'll write your next lessons for someone who works in this field. Finished lessons stay done."
+msgstr "Sonraki derslerini bu alanda çalışan biri için hazırlayacağız. Tamamladığın dersler tamamlanmış kalacak."
+
+#. Under the question before switching to lessons for a newcomer
+#: src/plan/plan-audience.tsx
+msgctxt "yKMfpb"
+msgid "We'll write your next lessons for someone new to this field. Finished lessons stay done."
+msgstr "Sonraki derslerini bu alanda yeni olan biri için hazırlayacağız. Tamamladığın dersler tamamlanmış kalacak."
+
+#. Title of a choice between working in the field of the goal's subject or being new to it
+#: src/plan/plan-audience.tsx
+msgctxt "7h1IcI"
+msgid "Your background"
+msgstr "Bu alandaki deneyimin"
+
+#. Under the choice of working in the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "Yl1z7m"
+msgid "Lessons use the field's terms and cases"
+msgstr "Derslerde alanın terimleri ve vaka örnekleri kullanılır"
+
+#. Under the choice of being new to the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "NW6zwH"
+msgid "Lessons explain the field's terms as they come up"
+msgstr "Alan terimleri derslerde geçtikçe açıklanır"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -11017,6 +11114,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "Sınav tarihini {date} civarına alalım mı?"
 
+#. The learner switched whom their lessons are written for; new ones are being written
+#: src/plan/use-change-sentence.ts
+msgctxt "nEdJ1B"
+msgid "Done. Keep studying these lessons until the new ones are ready."
+msgstr "Tamam. Yeni dersler hazır olana kadar bu derslerle çalışmaya devam et."
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11191,6 +11294,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "{level} düzeyine kadar çalışalım mı?"
 
+#. Asks to write the lessons for someone who works in the goal's field
+#: src/plan/use-operation-question.ts
+msgctxt "eBJ8OK"
+msgid "Lessons for someone in the field?"
+msgstr "Bu alanda çalışan biri için dersler?"
+
+#. Asks to write the lessons for someone new to the goal's field
+#: src/plan/use-operation-question.ts
+msgctxt "lw2vQr"
+msgid "Lessons for someone new to the field?"
+msgstr "Bu alanda yeni olan biri için dersler?"
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11353,6 +11468,18 @@ msgstr "Bundan sonra daha fazla pratik."
 msgctxt "Uk3JNb"
 msgid "More explanation from now on."
 msgstr "Bundan sonra daha fazla açıklama."
+
+#. Says the lessons are written for someone who works in the goal's field
+#: src/plan/use-operation-statement.ts
+msgctxt "aPYqUp"
+msgid "Lessons for someone in the field from now on."
+msgstr "Bundan böyle dersler bu alanda çalışan biri için hazırlanacak."
+
+#. Says the lessons are written for someone new to the goal's field
+#: src/plan/use-operation-statement.ts
+msgctxt "QthVsv"
+msgid "Lessons for someone new to the field from now on."
+msgstr "Bundan böyle dersler bu alanda yeni olan biri için hazırlanacak."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"

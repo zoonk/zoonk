@@ -103,6 +103,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
     template: fixPrompt,
     variants: {
       novice,
+      practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
       usedSituations: Boolean(params.usedSituations?.length),
     },

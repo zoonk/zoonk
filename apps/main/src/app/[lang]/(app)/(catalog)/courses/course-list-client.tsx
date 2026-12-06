@@ -2,10 +2,13 @@
 
 import { CatalogBackToTop } from "@/components/catalog/catalog-back-to-top";
 import { CourseMark } from "@/components/catalog/course-mark";
+import { ForProfessionalsMark } from "@/components/catalog/for-professionals-mark";
+import { LessonCountDuration } from "@/components/public/lesson-count-duration";
 import { Link } from "@/i18n/navigation";
 import { getTotalDuration } from "@/lib/public/total-duration";
 import { type CourseWithOrg } from "@zoonk/core/courses/list-courses";
 import { SubjectLabel, getSubject } from "@zoonk/learn/_components/subject-label";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { Button } from "@zoonk/ui/components/button";
@@ -45,20 +48,29 @@ function useDurationLabel(totalMinutes: number) {
   return `~${formatDuration(duration.hours * MINUTES_PER_HOUR)}`;
 }
 
+/**
+ * A course written for people who work in its field says so, since another course for everyone can
+ * share its title.
+ */
 function CourseMeta({ course }: { course: CourseWithOrg }) {
-  const t = useExtracted();
   const duration = useDurationLabel(course.estimatedMinutes);
+  const forProfessionals = course.audience === "practitioner";
 
-  if (course.lessonCount === 0) {
+  if (course.lessonCount === 0 && !forProfessionals) {
     return null;
   }
 
   return (
     <span className="text-muted-foreground mt-1.5 font-mono text-xs text-balance tabular-nums lg:mt-auto lg:pt-3">
-      {t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
-        count: course.lessonCount,
-        duration,
-      })}
+      <FactSegments
+        facts={[
+          course.lessonCount > 0 && {
+            content: <LessonCountDuration count={course.lessonCount} duration={duration} />,
+            key: "lessonCountDuration",
+          },
+        ]}
+        lead={forProfessionals && <ForProfessionalsMark />}
+      />
     </span>
   );
 }

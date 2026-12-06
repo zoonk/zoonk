@@ -1,8 +1,6 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
-import { type LessonQuestionAnswerCompletion } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { prisma } from "@zoonk/db";
-import { replaceEmDashes } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -14,17 +12,13 @@ import { getSession } from "../users/get-session";
 import { claimAnswerInTransaction } from "./_utils/answer-claim";
 import { markClaimedLessonQuestionAnswerFailed } from "./_utils/failed-answer";
 import { loadLearnerNames } from "./_utils/learner-names";
-import { lessonQuestionResourceOmit } from "./_utils/question-resource";
-import { getSharedAnswerKey, saveSharedAnswer } from "./_utils/shared-answers";
+import { findQuestionPlanChange, lessonQuestionResourceOmit } from "./_utils/question-resource";
+import {
+  type CompleteLessonQuestionAnswerInput,
+  saveCompletedAnswer,
+} from "./_utils/save-completed-answer";
 import { findTutorMemory, markTutorMemoryUsed, rememberTutorExchange } from "./_utils/tutor-memory";
 import { findThreadSubject } from "./_utils/tutor-subject";
-
-type CompleteLessonQuestionAnswerInput = LessonQuestionAnswerCompletion & {
-  questionId: string;
-  revision: number;
-  /** Only the claim may decide sharing; never derive it from learner input. */
-  shareAnswer?: boolean;
-};
 
 async function getQuestionAnswerAccess({
   questionId,
@@ -140,6 +134,13 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
 
   if (claimed.status === "shared") {
     revalidateCacheTags([getAllowanceCacheTag(userId)]);
+
+    return {
+      answer: claimed.answer,
+      planChange: claimed.planChangeId ? await findQuestionPlanChange(claimed.questionId) : null,
+      questionId: claimed.questionId,
+      status: "shared" as const,
+    };
   }
 
   if (claimed.status !== "ready") {
@@ -151,6 +152,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
     contextSnapshot,
     goalId,
     learnerNeeds,
+    practitioner,
     priorTurns,
     question,
     questionId,
@@ -177,6 +179,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
       /** Only use these names to exclude them from outgoing web searches. */
       learnerNames,
       learnerNeeds,
+      practitioner,
       priorTurns,
       question,
       questionId,
@@ -208,63 +211,6 @@ async function getConditionalWriteOutcome({
   return exists ? { status: "stale" as const } : { status: "notFound" as const };
 }
 
-/** Only the claimed revision may save; the stored text must match what the learner saw streamed. */
-function saveCompletedAnswer({
-  input,
-  userId,
-}: {
-  input: CompleteLessonQuestionAnswerInput;
-  userId: string;
-}) {
-  const { questionId, revision, shareAnswer, ...generated } = input;
-  const completion = { ...generated, answer: replaceEmDashes(generated.answer) };
-
-  const provenance = {
-    generatedAt: new Date(completion.generatedAt),
-    model: completion.model,
-    promptVersion: completion.promptVersion,
-    runId: completion.runId,
-  };
-
-  return writeLearnerChange({ userId }, async (transaction) => {
-    const updated = await transaction.lessonQuestion.updateMany({
-      data: {
-        ...provenance,
-        answer: completion.answer,
-        finishReason: completion.finishReason,
-        provider: completion.provider,
-        status: "completed",
-      },
-      where: {
-        generationRevision: revision,
-        id: questionId,
-        status: "running",
-        thread: { userId },
-      },
-    });
-
-    const question =
-      updated.count > 0 && shareAnswer
-        ? await transaction.lessonQuestion.findUniqueOrThrow({ where: { id: questionId } })
-        : null;
-
-    const key = question && getSharedAnswerKey({ hasPriorTurns: false, question });
-
-    if (question && key) {
-      await saveSharedAnswer({
-        answer: completion.answer,
-        key,
-        provenance,
-        question: question.question,
-        questionId,
-        transaction,
-      });
-    }
-
-    return updated.count > 0 ? updated.count : unchanged(updated.count);
-  });
-}
-
 /** Saves only the current owned revision; learn personal memory separately after completion. */
 export async function completeLessonQuestionAnswer(input: CompleteLessonQuestionAnswerInput) {
   const session = await getSession();
@@ -277,13 +223,20 @@ export async function completeLessonQuestionAnswer(input: CompleteLessonQuestion
     return { status: "notFound" as const };
   }
 
-  const updatedCount = await saveCompletedAnswer({ input, userId: session.user.id });
+  const saved = await saveCompletedAnswer({ input, userId: session.user.id });
 
-  return getConditionalWriteOutcome({
+  const outcome = await getConditionalWriteOutcome({
     questionId: input.questionId,
-    updatedCount,
+    updatedCount: saved.count,
     userId: session.user.id,
   });
+
+  return outcome.status === "updated"
+    ? {
+        planChange: saved.switchId ? await findQuestionPlanChange(input.questionId) : null,
+        status: outcome.status,
+      }
+    : outcome;
 }
 
 /** Shared, unsaved, or another learner's answers never affect memory; failures are logged without failing the answer. */

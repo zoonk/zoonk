@@ -11,11 +11,11 @@
   "country_label": "1d7f6744aba59cd5eacecd4d69260eabb92871d2be128c00c3024c17110f667d",
   "country_load_failed": "ddc522370142e28c617a53a9e681ddb79f76910718e7593ede79fdf71517357c",
   "country_no_match": "f0acce75d5e40408eda9722d30fb4dab9a3a2b2821961bb8b8f14befc7a85d67",
-  "country_rebuild_body": "c7dbb0521f02d8bff62e5e3b37ec76e9fe3133685e45861d9dea464ae9cc743b",
-  "country_rebuild_failed_body": "6ed1fca01caf4ad619f0274a1145deaa054df13a04225dfff9fa0bd58aa43682",
-  "country_rebuild_failed_title": "0a120387b3cecd65cd0ac96eb69a093cfaaa7c39ba1662455a26ae695494a05b",
+  "country_rebuild_body": "5e0db5289ca0fa2d1c14b15ab3d60727faa3602fcd7f7b93254ce5b3b124e0f1",
+  "country_rebuild_failed_body": "e74cec48c34eec1eb1cfcdc8d4782e21e57b2702716d437b13b6696c74aa383d",
+  "country_rebuild_failed_title": "f7410df53705de8640e70a8cd564f1f313ce26c377d71a61b9a0356872bb2329",
   "country_rebuild_ready": "7531c2d171ffb7fc14bb2bc5a6c3486fbb60240ad8913eaab178910c7dd16df4",
-  "country_rebuild_title": "cf1f6f3f999177fa92e5a6c74d99ee1322ec3aa16e183eed68f60f2b9a9196e7",
+  "country_rebuild_title": "6d2d330c2acbde7b189b2ac40f2612c8ce7efb0f337121b10145c7f4ce9cf147",
   "country_result_count": "759cf9cee6e6af8877e500a6c8d0cde378d1c6480c2443ca371e14c8c1c293b8",
   "country_search": "53a3f874f91c8768c117a080bb28fe23746377a9df414add9d46a2e55c2e8834",
   "country_suggested": "20241da9889c86ec7796983fd22490f46c1cf4de7c6f3b43661a21e5f3474807"
@@ -50,14 +50,9 @@
     <string name="country_change_body">新しい国：%1$s。この国に合わせた学習計画を新しく作成します。完了したレッスンは引き継がれます。</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">国を変更する</string>
-    <!-- A notice at the top of the plan while a new plan is prepared for the new content country. -->
     <string name="country_rebuild_title">新しい学習計画を準備しています</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_body">新しい学習計画ができるまで、この計画で学習を続けられます。終えたレッスンは完了済みとして引き継がれます。</string>
-    <!-- Replaces that notice once the new plan is saved and shown. -->
+    <string name="country_rebuild_body">それまでは今の計画で学習を続けてください。</string>
     <string name="country_rebuild_ready">新しい学習計画ができました。</string>
-    <!-- A notice at the top of the plan when the new plan for the new content country couldn't be prepared; a Try again button follows. -->
-    <string name="country_rebuild_failed_title">新しい学習計画を準備できませんでした</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_failed_body">学習計画のレッスンは変わっていません。</string>
+    <string name="country_rebuild_failed_title">新しい学習計画を作成できませんでした</string>
+    <string name="country_rebuild_failed_body">学習計画は変更されていません。</string>
 </resources>

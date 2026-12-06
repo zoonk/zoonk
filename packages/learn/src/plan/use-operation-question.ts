@@ -160,6 +160,18 @@ function useLessonsQuestion() {
       return t("Study up to {level}?", { level: operation.aim });
     }
 
+    if (operation.kind === "setAudience") {
+      return operation.audience === "practitioner"
+        ? t({
+            description: "Asks to write the lessons for someone who works in the goal's field",
+            message: "Lessons for someone in the field?",
+          })
+        : t({
+            description: "Asks to write the lessons for someone new to the goal's field",
+            message: "Lessons for someone new to the field?",
+          });
+    }
+
     if (operation.kind === "setExtras") {
       return operation.skillIds.length > 0
         ? t("Study exam strategy too?")

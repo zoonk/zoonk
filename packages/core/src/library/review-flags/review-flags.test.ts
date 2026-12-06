@@ -215,6 +215,7 @@ describe("the flag sweep", () => {
           title: "Lei nº 8.112, de 11 de dezembro de 1990",
           url: law.url,
         },
+        practitioner: false,
         preparedAt: expect.any(Date),
         sourceHash: law.contentHash,
         sourceId: law.id,

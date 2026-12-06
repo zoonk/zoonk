@@ -107,7 +107,10 @@ function CourseHero({
 
       {promise && <p className={HERO_LEAD_CLASS}>{promise}</p>}
 
-      <ContentCountryLine country={contentCountry} />
+      <ContentCountryLine
+        country={contentCountry}
+        forProfessionals={course.audience === "practitioner"}
+      />
 
       <PlanLine start={exam ? "exam" : "known"} />
 

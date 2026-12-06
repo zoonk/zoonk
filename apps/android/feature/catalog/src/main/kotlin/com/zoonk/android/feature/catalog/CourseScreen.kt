@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -40,6 +41,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectLabel
+import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -246,15 +248,36 @@ private fun CourseHero(
             Text(promise, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
 
-        course.contentCountry?.let {
+        // Two public courses can share a title: these facts tell them apart.
+        val professionals = course.audience?.value == PRACTITIONER
+        val country = course.contentCountry?.let { countryDisclosure(it) }
+        if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))
-            Text(countryDisclosure(it), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            CourseDisclosure(professionals, country)
         }
 
         Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = false)
+        PlanLine(startsHere = false, untilExam = exam != null)
         Spacer(Modifier.size(24.dp))
         StartActions(app, navigator, course.id.toString(), dailyMinutes = pace, onTryLesson = onTryLesson)
+    }
+}
+
+@Composable
+private fun CourseDisclosure(
+    professionals: Boolean,
+    country: String?,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = MaterialTheme.typography.bodyMedium
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        if (professionals) {
+            ForProfessionalsMark(style)
+        }
+        if (professionals && country != null) {
+            Text(FACT_SEPARATOR.trim(), color = muted, style = style, modifier = Modifier.clearAndSetSemantics {})
+        }
+        country?.let { Text(it, color = muted, style = style) }
     }
 }
 

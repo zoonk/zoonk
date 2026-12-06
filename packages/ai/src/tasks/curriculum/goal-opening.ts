@@ -6,12 +6,12 @@ import { buildProviderOptions } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { buildsBoundedPath } from "./_utils/bounded-path";
 import { chapterSchema } from "./_utils/course-outline-schema";
+import { courseSchema } from "./_utils/graph-courses";
 import { normalizeDraft } from "./_utils/graph-drafts";
 import { normalizeCourseOutline } from "./_utils/normalize-course-outline";
 import template from "./goal-opening.prompt.md";
 import {
   type SkillGraphParams,
-  courseSchema,
   formatGoalPrompt,
   skillGraphFallbackModels,
   skillGraphModel,
@@ -87,6 +87,7 @@ export async function generateGoalOpening(params: GoalOpeningParams) {
       bounded,
       field: !bounded,
       material: Boolean(params.hasMaterial),
+      practitioner: Boolean(params.practitioner),
       product: Boolean(params.product),
     },
   });

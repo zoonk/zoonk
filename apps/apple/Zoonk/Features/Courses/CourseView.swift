@@ -163,20 +163,16 @@ private struct CourseHeroSection: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        if let country = detail.course.contentCountry {
-          Text(
-            "Content country: \(country.name)", tableName: "Courses",
-            comment:
-              "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
+        if detail.course.contentCountry != nil || detail.course.audience == "practitioner" {
+          ContentCountryFacts(
+            country: detail.course.contentCountry,
+            forProfessionals: detail.course.audience == "practitioner")
         }
 
-        PlanLine(start: detail.course.isExam ? .examCourse : .course)
+        PlanLine(start: exam == nil ? .course : .examCourse)
 
         CatalogStartActions(
-          courseID: detail.course.id, goal: goal, tryLessonID: detail.tryLessonID
+          courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID
         )
         .padding(.top, 4)
       }
@@ -188,6 +184,34 @@ private struct CourseHeroSection: View {
     catalogText(detail.course.landingPage?.valueProposition)
       ?? catalogText(detail.course.description)
   }
+}
+
+/// "For professionals · Content country: Portugal" on one
+/// line when it fits, else one fact a line, so a value never wraps away from its label.
+private struct ContentCountryFacts: View {
+  let country: ContentCountry?
+  let forProfessionals: Bool
+
+  var body: some View {
+    FactSegments(facts: facts)
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+  }
+
+  private var facts: [FactSegments.Fact] {
+    [
+      forProfessionals ? forProfessionalsFact() : nil,
+      country.map { FactSegments.Fact(text: contentCountryLine($0.name)) },
+    ].compactMap(\.self)
+  }
+}
+
+private func contentCountryLine(_ name: String) -> String {
+  String(
+    localized: "Content country: \(name)", table: "Courses",
+    comment:
+      "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
+  )
 }
 
 private struct CourseExamDates: View {
@@ -246,16 +270,16 @@ struct PlanLine: View {
       switch start {
       case .chapter:
         Text(
-          "Zoonk builds you a study plan for each day. It fits your time and starts at this chapter.",
-          tableName: "Courses", comment: "On a chapter's page, what Zoonk does with it")
+          "We build you a study plan for each day. It fits your time and starts at this chapter.",
+          tableName: "Courses")
       case .course:
         Text(
-          "Zoonk builds you a study plan for each day. It fits your time and starts from what you already know.",
-          tableName: "Courses", comment: "On a course's page, what Zoonk does with it")
+          "We build you a study plan for each day. It fits your time and starts from what you already know.",
+          tableName: "Courses")
       case .examCourse:
         Text(
-          "Zoonk builds you a study plan for each day until your exam. It fits your time and starts from what you already know.",
-          tableName: "Courses", comment: "On an exam course's page, what Zoonk does with it")
+          "We build you a study plan for each day until your exam. It fits your time and starts from what you already know.",
+          tableName: "Courses")
       }
     }
     .typeStyle(.note)

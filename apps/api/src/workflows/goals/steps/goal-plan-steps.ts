@@ -9,6 +9,7 @@ import { prepareCourseGoalPlan } from "@zoonk/core/goals/prepare-course-goal-pla
 import { orderGoalCourses } from "@zoonk/core/library/curriculum/goal-course-bands";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { linkResolvedCourseEdition } from "@zoonk/core/library/curriculum/link-resolved-course-edition";
+import { type AudienceOpening } from "@zoonk/core/library/curriculum/opening-graph";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
 import { isNoticeLandingExpiredError } from "@zoonk/core/plans/notice-wait";
@@ -70,12 +71,14 @@ export async function createGoalPlanStep({
   followUp,
   initialCourseStart,
   membersChecked,
+  replacementOpening,
   waitsForNotice,
   ...input
 }: GraphPlanInput & {
   followUp?: GoalRebuildFollowUp;
   initialCourseStart?: boolean;
   membersChecked: boolean;
+  replacementOpening?: AudienceOpening;
   waitsForNotice: boolean;
 }): Promise<PlanStepOutcome<PlanSetupTask[]>> {
   "use step";
@@ -88,10 +91,11 @@ export async function createGoalPlanStep({
       followUp,
       graph: initialCourseStart ? { ...plan.graph, editionCandidate: true } : plan.graph,
       membersCheckedAt: membersChecked ? new Date() : null,
+      replacementOpening,
       waitsForNotice,
     });
 
-    if (followUp && status !== "notFound") {
+    if (followUp && !replacementOpening && status !== "notFound") {
       await recordGoalRebuildSaved({ followUp, goalId: input.goalId });
     }
 

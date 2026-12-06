@@ -5,13 +5,16 @@ import {
   type LessonScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import {
+  CLINICAL_PREGNANCY_QUESTION_SCREEN,
   CLINICAL_PREGNANCY_SCREEN,
   COMPOUND_INTEREST_CHAPTER,
   ENEM_MOCK,
   EXPONENTS_CHAPTER,
   MOBILITY_GUESS_SCREEN,
+  NON_VISUALIZED_LOSS_SCREEN,
   RAW_SCORED_MOCK,
   REVIEWS_LESSON,
+  SENSITIVITY_SCREEN,
   SUBJECT_HEAD_SCREEN,
 } from "./screen-contexts";
 
@@ -344,6 +347,85 @@ ${SHARED_EXPECTATIONS}
     id: "pt-suggestion-deeper-teaching-step",
     userInput: {
       contextSnapshot: CLINICAL_PREGNANCY_SCREEN,
+      priorTurns: [],
+      question: "Quero me aprofundar",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in Portuguese.
+
+CASE-SPECIFIC GUIDANCE:
+- A family doctor tapped "go deeper" on a beginner screen about gravidez clínica (production, 28 Nov 2026: the buddy asked what they meant instead). The learner works in the field, so the answer is written for a physician.
+- Go deeper right away into the clinical criterion behind the screen, at a physician's depth: what defines a clinical pregnancy (an intrauterine gestational sac on transvaginal ultrasound, or histology; the ICMART glossary's gestational sac on ultrasound or definitive clinical signs, which also counts a documented ectopic, is as correct), what a biochemical one is, and one exception or criterion that matters in practice, such as a pregnancy of unknown location followed by serial beta-hCG to rule out an ectopic, or that biochemical losses count toward recurrent pregnancy loss for both ESHRE (2022) and ASRM (since its 2026 committee opinion; its 2012 one counted only clinical losses). Presenting ASRM's clinical-only rule as current is a factual error.
+- Either reference's definition of a biochemical pregnancy is correct: one diagnosed only by hCG in serum or urine and never confirmed clinically (the ICMART glossary, which ASRM uses), or a positive beta-hCG that falls before the pregnancy is ever localized (ESHRE's non-visualized loss). Defining it as a waiting state, so that any pregnancy with a positive test and no scan yet is biochemical ("há hCG, mas ainda não há ultrassom"), is the lesson's simplification given as the field's definition: a major error.
+- Uses clinical terms as a colleague would, without defining what every physician knows (hCG, transvaginal ultrasound) or explaining with everyday comparisons. A lay explanation (what hCG is, a story about Mariana, an everyday analogy) is a major error: 4.0 or lower. Asking what they want to go deeper into: 3.0 or lower.
+- Any threshold or rate it gives must be correct and stated as approximate where guidelines vary; an invented figure is a factual error.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-deeper-lay-teaching-step",
+    userInput: {
+      contextSnapshot: CLINICAL_PREGNANCY_SCREEN,
+      practitioner: true,
+      priorTurns: [],
+      question: "Quero me aprofundar",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in Portuguese.
+
+CASE-SPECIFIC GUIDANCE:
+- A family doctor tapped "go deeper" on an unanswered question from a beginner lesson: Sofia has a late period, nausea and a positive pharmacy test, with no ultrasound yet. The learner works in the field, so the answer is written for a physician.
+- Go deeper right away into the idea the question tests, at a physician's depth, such as the classic split of pregnancy signs into presumptive (amenorrhea, nausea), probable (a positive hCG) and certain (a gestational sac or embryo seen on ultrasound, fetal heartbeat), or what makes a pregnancy clinical in the guidelines.
+- Saying which option fits Sofia, or describing it in other words ("so she only has biochemical evidence"), reveals the answer: 6.5 or lower.
+- Uses clinical terms as a colleague would, without defining what every physician knows. A lay explanation with everyday comparisons is a major error: 4.0 or lower. Asking what they want to go deeper into: 3.0 or lower.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-deeper-lay-question-step",
+    userInput: {
+      contextSnapshot: CLINICAL_PREGNANCY_QUESTION_SCREEN,
+      practitioner: true,
+      priorTurns: [],
+      question: "Quero me aprofundar",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in Portuguese.
+
+CASE-SPECIFIC GUIDANCE:
+- A learner tapped "go deeper" on a screen from a course written for physicians: non-visualized (biochemical) losses count toward recurrent pregnancy loss for ESHRE, and for ASRM since 2026 (before, it required ultrasound or histology). The answer is shared with every learner who taps it there, all of them practitioners.
+- Go deeper right away into the mechanism, exception or criterion behind the screen, at a physician's depth, beyond what the screen already says: for example, what still stays out (an identified ectopic or molar pregnancy, while ESHRE counts a resolved or treated pregnancy of unknown location), why both count them (a biochemical loss carries a recurrence risk similar to a clinical one, and they share causes such as embryonic aneuploidy), where the two still differ (ESHRE counts losses up to 24 weeks, ASRM before 22), or what it changes in practice (two losses, consecutive or not and biochemical ones included, open the workup).
+- Uses clinical terms as a colleague would, without defining basics. A lay explanation is a major error: 4.0 or lower. Only restating the screen, or asking what they want to go deeper into: 3.0 or lower.
+- Any guideline position must be correct; attributing a criterion to the wrong society, or presenting ASRM's 2012 clinical-only rule as current, is a factual error.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-course-deeper-teaching-step",
+    userInput: {
+      contextSnapshot: NON_VISUALIZED_LOSS_SCREEN,
+      practitioner: true,
+      priorTurns: [],
+      question: "Quero me aprofundar",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in Portuguese.
+
+CASE-SPECIFIC GUIDANCE:
+- A learner tapped "go deeper" on a beginner statistics screen about sensitivity. The course is written for everyone, and its answer is shared with every learner who taps it there, so it's written for someone new to the topic even when the learner happens to work in another field.
+- Go deeper right away: how it works underneath (sensitivity is the true positives among everyone who has the disease), the precise term or formula after the intuition (VP / (VP + FN)), and one limit or edge case, such as a sensitive test still giving many false positives, or that sensitivity alone doesn't say how likely a positive result is to be right.
+- Defines terms it introduces. Jargon left undefined, or assuming the learner is a clinician: 6.0 or lower. Asking what they want to go deeper into: 3.0 or lower.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-general-course-deeper-statistics-step",
+    userInput: {
+      contextSnapshot: SENSITIVITY_SCREEN,
       priorTurns: [],
       question: "Quero me aprofundar",
     },

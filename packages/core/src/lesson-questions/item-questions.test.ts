@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  chapterSkillFixture,
+  courseChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -26,7 +31,7 @@ vi.mock("../memory/update-memory-from-activity", () => ({ updateMemoryFromActivi
 async function practiceQuestion() {
   const user = await userFixture();
 
-  const { skills } = await learnerGoalFixture({
+  const { chapters, goal, skills } = await learnerGoalFixture({
     challengesDone: true,
     itemsPerSkill: 0,
     phases: [1],
@@ -41,7 +46,7 @@ async function practiceQuestion() {
   const mistake = await mistakeFixture({ itemId: item.id, skillId: item.skillId, userId: user.id });
 
   mockSession(user.id);
-  return { item, mistake, user };
+  return { chapter: chapters[0], goal, item, mistake, user };
 }
 
 function ask({
@@ -109,6 +114,38 @@ describe("asking the buddy about a session's or practice's question", () => {
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
     mockSession(null);
   });
+
+  it.each([true, false])(
+    "writes at practitioner depth only for items the primary course teaches (in field: %s)",
+    async (inField) => {
+      const [{ chapter, goal, item }, field] = await Promise.all([
+        practiceQuestion(),
+        courseFixture(),
+      ]);
+
+      if (!chapter) {
+        throw new Error("Expected the skill's teaching chapter.");
+      }
+
+      await Promise.all([
+        prisma.goal.update({
+          data: { audienceChoice: "practitioner", primaryCourseId: field.id },
+          where: { id: goal.id },
+        }),
+        chapterSkillFixture({ chapterId: chapter.id, skillId: item.skillId }),
+        inField ? courseChapterFixture({ chapterId: chapter.id, courseId: field.id }) : null,
+      ]);
+
+      const question = await ask({ context: { answered: false, kind: "item" }, itemId: item.id });
+
+      await expect(
+        claimLessonQuestionAnswer({ questionId: askedId(question) }),
+      ).resolves.toMatchObject({
+        claim: { practitioner: inField, shareAnswer: false },
+        status: "ready",
+      });
+    },
+  );
 
   it("shows the question without its answer before the check, and the learner's answer after it", async () => {
     const { item, user } = await practiceQuestion();

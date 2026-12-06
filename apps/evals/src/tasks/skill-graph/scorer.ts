@@ -288,15 +288,87 @@ function checkAsk({
     return { criterion: "orderAndPrerequisites", problem: "No skill names what the goal asks." };
   }
 
-  const lessonsBefore = graph.skills
-    .slice(0, askAt)
-    .reduce((total, skill) => total + skill.estimatedLessons, 0);
+  const lessonsBefore = countLessonsBefore({ graph, index: askAt });
 
   return {
     criterion: "orderAndPrerequisites",
     problem:
       lessonsBefore > within
         ? `What the goal asks first appears after ${lessonsBefore} lessons (skill ${askAt + 1}, "${graph.skills[askAt]?.name}"); expected within ${within}.`
+        : null,
+  };
+}
+
+function countLessonsBefore({ graph, index }: { graph: SkillGraphOutput; index: number }): number {
+  return graph.skills.slice(0, index).reduce((total, skill) => total + skill.estimatedLessons, 0);
+}
+
+/** A practitioner works a whole case of what they asked in their first lessons, not after its parts. */
+function checkOutcomeStart({
+  graph,
+  within,
+}: {
+  graph: SkillGraphOutput;
+  within: number;
+}): ExpectedCheck {
+  const outcomeAt = graph.skills.findIndex((skill) => skill.outcome);
+
+  if (outcomeAt === -1) {
+    return { criterion: "orderAndPrerequisites", problem: "No skill works a whole case." };
+  }
+
+  const lessonsBefore = countLessonsBefore({ graph, index: outcomeAt });
+
+  return {
+    criterion: "orderAndPrerequisites",
+    problem:
+      lessonsBefore > within
+        ? `The first whole case starts after ${lessonsBefore} lessons (skill ${outcomeAt + 1}, "${graph.skills[outcomeAt]?.name}"); expected within ${within}.`
+        : null,
+  };
+}
+
+function checkNoSkillTerms({
+  graph,
+  terms,
+}: {
+  graph: SkillGraphOutput;
+  terms: readonly string[];
+}): ExpectedCheck {
+  const found = graph.skills.filter((skill) =>
+    terms.some((term) => isAskSkill({ skill, terms: [[term]] })),
+  );
+
+  return {
+    criterion: "noFiller",
+    problem:
+      found.length > 0
+        ? `Skills the goal doesn't need: ${found.map((skill) => `"${skill.name}"`).join(", ")}.`
+        : null,
+  };
+}
+
+function checkPractitionerCourse({
+  expected,
+  graph,
+}: {
+  expected: boolean;
+  graph: SkillGraphOutput;
+}): ExpectedCheck {
+  const practitioner = graph.courses.filter((course) => course.practitioner);
+
+  if (expected) {
+    return {
+      criterion: "goalFit",
+      problem: practitioner.length === 0 ? "No course is written for practitioners." : null,
+    };
+  }
+
+  return {
+    criterion: "goalFit",
+    problem:
+      practitioner.length > 0
+        ? `Courses written for practitioners on a general path: ${practitioner.map((course) => course.title).join(", ")}.`
         : null,
   };
 }
@@ -309,11 +381,20 @@ function checkNarrowShape({
   expected: SkillGraphExpected;
   graph: SkillGraphOutput;
 }): ExpectedCheck[] {
-  const { ask, maxHours, minHours } = expected;
+  const { ask, maxHours, minHours, noSkillTerms, outcomeWithinLessons, practitionerCourse } =
+    expected;
+
   const hours = graph.estimatedHours;
 
   return [
     ...(ask ? [checkAsk({ ask, graph })] : []),
+    ...(outcomeWithinLessons === undefined
+      ? []
+      : [checkOutcomeStart({ graph, within: outcomeWithinLessons })]),
+    ...(noSkillTerms ? [checkNoSkillTerms({ graph, terms: noSkillTerms })] : []),
+    ...(practitionerCourse === undefined
+      ? []
+      : [checkPractitionerCourse({ expected: practitionerCourse, graph })]),
     ...(maxHours === undefined
       ? []
       : [

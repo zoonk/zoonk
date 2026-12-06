@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { HYPOFERTILITY_GOAL } from "@/tasks/_fixtures/hypofertility-goal";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
 const SHARED_EXPECTATIONS = `
@@ -283,6 +284,158 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       language: "pt",
       ownLevel: "none",
       purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)
+      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count
+      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question
+      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not
+      ${NARROW_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      ask: {
+        terms: [
+          ["infertil", "hipofertil", "fertilidade"],
+          ["perda", "aborto", "abortamento"],
+        ],
+        withinLessons: 8,
+      },
+      maxHours: 25,
+      noSkillTerms: ["anatomia", "janela fertil", "ciclo menstrual", "procurar atendimento"],
+      outcomeWithinLessons: 6,
+      practitionerCourse: true,
+    },
+    id: "pt-practitioner-hypofertility-with-recurrent-loss",
+    userInput: {
+      breadth: "bounded",
+      goal: HYPOFERTILITY_GOAL,
+      goalKind: "learn",
+      language: "pt",
+      ownLevel: "none",
+      practitioner: true,
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words
+      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front
+      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works
+      - No course is marked for practitioners
+      ${NARROW_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      ask: {
+        terms: [
+          ["infertil", "hipofertil", "fertilidade"],
+          ["perda", "aborto", "abortamento"],
+        ],
+      },
+      maxHours: 35,
+      noSkillTerms: ["janela fertil", "procurar atendimento", "urgencia"],
+      practitionerCourse: false,
+    },
+    id: "pt-general-hypofertility-with-recurrent-loss",
+    userInput: {
+      breadth: "bounded",
+      goal: HYPOFERTILITY_GOAL,
+      goalKind: "learn",
+      language: "pt",
+      ownLevel: "none",
+      practitioner: false,
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan
+      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits
+      - The PostgreSQL or database internals course is marked for practitioners
+      ${NARROW_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      ask: { terms: [["join"], ["plan", "planner"]], withinLessons: 6 },
+      maxHours: 15,
+      noSkillTerms: ["write a sql", "basic sql", "what an index"],
+      outcomeWithinLessons: 6,
+      practitionerCourse: true,
+    },
+    id: "en-practitioner-postgres-join-planning",
+    userInput: {
+      breadth: "bounded",
+      goal: "How PostgreSQL's query planner chooses join strategies",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "none",
+      practitioner: true,
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Written for an accountant: recognizing revenue under CPC 47 in a contract with several performance obligations, such as identifying distinct obligations, allocating the price by standalone selling prices, variable consideration, recognizing over time or at a point in time, contract modifications and the disclosures auditors ask for
+      - No skill teaches what accounting training already covers: double entry, debits and credits, reading a balance sheet or an income statement, what revenue is
+      - The course on revenue recognition or accounting standards is marked for practitioners
+      ${NARROW_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      ask: {
+        terms: [
+          ["obrigac", "desempenho", "performance"],
+          ["receita", "preco"],
+        ],
+        withinLessons: 6,
+      },
+      maxHours: 15,
+      noSkillTerms: ["partidas dobradas", "debito e credito", "balanco patrimonial"],
+      outcomeWithinLessons: 6,
+      practitionerCourse: true,
+    },
+    id: "pt-practitioner-revenue-multiple-obligations",
+    userInput: {
+      breadth: "bounded",
+      goal: "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+      goalKind: "learn",
+      language: "pt",
+      ownLevel: "none",
+      practitioner: true,
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in French
+      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean
+      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first
+      - Small: a few hours, one or two phases; no generic patient advice
+      - No course is marked for practitioners
+      ${NARROW_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      ask: { terms: [["caryotype", "antiphospholipide", "fausse", "bilan"]], withinLessons: 10 },
+      maxHours: 15,
+      noSkillTerms: ["anatomie", "urgence"],
+      practitionerCourse: false,
+    },
+    id: "fr-general-pasted-specialist-sentence",
+    userInput: {
+      breadth: "bounded",
+      goal: "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
+      goalKind: "learn",
+      language: "fr",
+      ownLevel: "none",
+      practitioner: false,
     },
   },
 ];

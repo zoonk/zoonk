@@ -72,10 +72,11 @@ export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill 
 async function findSavedOpening(
   goalId: string,
   country: string | null,
+  audience?: GoalOpeningSkill["audience"],
 ): Promise<{ lessonId: string | null; saved: SavedGoalOpening | null }> {
   const goal = await prisma.goal.findUnique({
     select: { openingLesson: { select: { id: true, title: true } }, openingSkill: true },
-    where: { id: goalId },
+    where: { audience: audience ?? null, id: goalId },
   });
 
   const lesson = goal?.openingLesson;
@@ -87,17 +88,29 @@ async function findSavedOpening(
   const skill = goalOpeningSkillSchema.parse(goal.openingSkill);
 
   const course = await prisma.course.findFirst({
-    select: { country: true },
+    select: { audience: true, country: true },
     where: { id: skill.course.id },
   });
 
   const countrySpecific = Boolean(course?.country) || skill.course.countrySpecific;
-  const fits = course && course.country === (countrySpecific ? country : null);
+  const practitioner = course?.audience === "practitioner";
+
+  const fits =
+    course &&
+    (skill.audience ?? null) === (audience ?? null) &&
+    course.audience === (practitioner ? (audience ?? null) : null) &&
+    course.country === (countrySpecific ? country : null);
 
   return {
     lessonId: lesson.id,
     saved: fits
-      ? { lesson, skill: { ...skill, course: { ...skill.course, countrySpecific } } }
+      ? {
+          lesson,
+          skill: {
+            ...skill,
+            course: { ...skill.course, countrySpecific, ...(practitioner && { practitioner }) },
+          },
+        }
       : null,
   };
 }
@@ -109,8 +122,9 @@ async function findSavedOpening(
 export async function readSavedGoalOpening(
   goalId: string,
   country: string | null,
+  audience?: GoalOpeningSkill["audience"],
 ): Promise<SavedGoalOpening | null> {
-  const { saved } = await findSavedOpening(goalId, country);
+  const { saved } = await findSavedOpening(goalId, country, audience);
   return saved;
 }
 
@@ -186,7 +200,7 @@ async function findOpeningLesson({
 /** Where a new goal's first lesson is, and the skill its graph starts with. */
 export type OpeningStart = { lessonId: string; opening: GoalOpeningSkill };
 
-async function findBandStart({
+export async function findBandStart({
   opening,
   userId,
 }: {
@@ -283,37 +297,36 @@ export async function findOpeningStart({
 
 /**
  * Internal workflow bridge: `goalId` must come from the goal's own run. The first lesson and skill
- * saved for the country stay the goal's, so a retried or repeated run opens the same ones; ones
- * saved for another country are replaced.
+ * saved for its country and audience stay the goal's, so a retried or repeated run opens the
+ * same ones. A run for an earlier audience cannot replace them.
  */
 export async function saveGoalOpening({
+  audience,
   country,
   goalId,
   lessonId,
   opening,
 }: {
+  audience?: GoalOpeningSkill["audience"];
   country: string | null;
   goalId: string;
   lessonId: string;
   opening: GoalOpeningSkill;
 }): Promise<SavedGoalOpening | null> {
-  const found = await findSavedOpening(goalId, country);
+  const found = await findSavedOpening(goalId, country, audience);
 
   if (found.saved) {
     return found.saved;
   }
 
   await prisma.goal.updateMany({
-    data: { openingLessonId: lessonId, openingSkill: opening },
-    where: { id: goalId, openingLessonId: found.lessonId },
+    data: {
+      openingLessonId: lessonId,
+      openingSkill: { ...opening, ...(audience && { audience }) },
+    },
+    where: { audience: audience ?? null, id: goalId, openingLessonId: found.lessonId },
   });
 
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { openingLesson: { select: { id: true, title: true } }, openingSkill: true },
-    where: { id: goalId },
-  });
-
-  return goal.openingLesson
-    ? { lesson: goal.openingLesson, skill: goalOpeningSkillSchema.parse(goal.openingSkill) }
-    : null;
+  const settled = await findSavedOpening(goalId, country, audience);
+  return settled.saved;
 }

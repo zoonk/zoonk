@@ -359,7 +359,7 @@ msgstr "Pobierz"
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
-#: src/plan/plan-country.tsx
+#: src/plan/plan-change-dialog.tsx
 #: src/plan/plan-tool-sheet.tsx
 #: src/plan/study-everything.tsx
 msgctxt "47FYwb"
@@ -5170,6 +5170,15 @@ msgctxt "Q-aTo1"
 msgid "Exam day"
 msgstr "Dzień egzaminu"
 
+#: src/journey/plan-top.tsx
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/plan/plan-date.tsx
+msgctxt "Humfno"
+msgid "End date"
+msgstr "Data zakończenia"
+
 #. Over the plan's meter of phases: which phase the learner is in, of how many, and its name.
 #: src/journey/plan-top.tsx
 msgctxt "Rc_f0i"
@@ -9372,6 +9381,12 @@ msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "Przerwij i użyj moich odpowiedzi"
 
+#. Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.
+#: src/onboarding/plan-receipt.tsx
+msgctxt "wLgOSY"
+msgid "Lessons for someone in the field"
+msgstr "Lekcje dla osób z branży"
+
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -9385,14 +9400,6 @@ msgstr "Co już wiesz"
 msgctxt "xuAlmp"
 msgid "Exam date"
 msgstr "Data egzaminu"
-
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan-diff/use-change-rows.ts
-#: src/plan/plan-date.tsx
-msgctxt "Humfno"
-msgid "End date"
-msgstr "Data zakończenia"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
@@ -9596,9 +9603,9 @@ msgid "Nothing, I'm just starting"
 msgstr "Nic, dopiero zaczynam"
 
 #: src/onboarding/steps/level-choices.tsx
-msgctxt "HGiiLi"
-msgid "From scratch, with everyday examples"
-msgstr "Od zera, z przykładami z życia"
+msgctxt "5PIxsI"
+msgid "Start at the beginning of the topic"
+msgstr "Zacznij od początku tematu"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "uzFoxW"
@@ -10344,6 +10351,42 @@ msgctxt "wFp-C7"
 msgid "The Trickster will be on {day}."
 msgstr "Spryciarz będzie w {day}."
 
+#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "wEr1sG"
+msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Na podstawie tego, co opowiedziano nam o twojej pracy, kolejne lekcje będą używać terminów i przykładów z tej branży. Ukończone lekcje pozostaną ukończone."
+
+#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "lHx69x"
+msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Na podstawie tego, co opowiedziano nam o twojej pracy, kolejne lekcje będą wyjaśniać terminy z tej branży, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+
+#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "iuXLr1"
+msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Kilka razy prosisz o dokładniejsze omówienie, więc w kolejnych lekcjach pojawią się pojęcia i przykłady z dziedziny związanej z twoim celem. Ukończone lekcje pozostają ukończone."
+
+#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "Jo3L0d"
+msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Pierwsze lekcje sprawiały trudność, więc kolejne będą wyjaśniać terminy z tej branży, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+
+#. What switching to lessons for someone who works in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "ftO1OT"
+msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "W kolejnych lekcjach pojawią się terminy i przykłady z tej dziedziny. Ukończone lekcje pozostaną ukończone."
+
+#. What switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "b43RKp"
+msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "W kolejnych lekcjach będziemy wyjaśniać terminy z tej dziedziny, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+
 #: src/plan-diff/use-change-rows.ts
 #: src/plan/plan-fit-suggestion.tsx
 #: src/syllabus/subject-aside.tsx
@@ -10458,6 +10501,60 @@ msgstr "Nowe słowa"
 msgctxt "p2OROv"
 msgid "What you practice"
 msgstr "Co ćwiczysz"
+
+#. A choice about the learner's background: they don't work in the field of the subject they're learning.
+#: src/plan/plan-audience.tsx
+msgctxt "kzwN1S"
+msgid "I'm new to this field"
+msgstr "Dopiero poznaję tę dziedzinę"
+
+#. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
+#: src/plan/plan-audience.tsx
+msgctxt "_Kx9qa"
+msgid "I work in this field"
+msgstr "Pracuję w tej dziedzinie"
+
+#. Confirms a new background for the goal
+#: src/plan/plan-audience.tsx
+msgctxt "ZjJ58j"
+msgid "Change background"
+msgstr "Zmień swoje doświadczenie"
+
+#. Title of the question before a goal's lessons are written for another reader
+#: src/plan/plan-audience.tsx
+msgctxt "xGYlIf"
+msgid "Change your background?"
+msgstr "Zmienić swoje doświadczenie?"
+
+#. Under the question before switching to lessons for someone in the field
+#: src/plan/plan-audience.tsx
+msgctxt "6bzO1o"
+msgid "We'll write your next lessons for someone who works in this field. Finished lessons stay done."
+msgstr "Przygotujemy kolejne lekcje dla osoby pracującej w tej dziedzinie. Ukończone lekcje pozostaną ukończone."
+
+#. Under the question before switching to lessons for a newcomer
+#: src/plan/plan-audience.tsx
+msgctxt "yKMfpb"
+msgid "We'll write your next lessons for someone new to this field. Finished lessons stay done."
+msgstr "Przygotujemy kolejne lekcje dla osoby, która dopiero poznaje tę dziedzinę. Ukończone lekcje pozostaną ukończone."
+
+#. Title of a choice between working in the field of the goal's subject or being new to it
+#: src/plan/plan-audience.tsx
+msgctxt "7h1IcI"
+msgid "Your background"
+msgstr "Twoje doświadczenie"
+
+#. Under the choice of working in the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "Yl1z7m"
+msgid "Lessons use the field's terms and cases"
+msgstr "Lekcje wykorzystują terminy i przykłady z tej dziedziny"
+
+#. Under the choice of being new to the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "NW6zwH"
+msgid "Lessons explain the field's terms as they come up"
+msgstr "Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -11017,6 +11114,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "Przesunąć termin egzaminu na około {date}?"
 
+#. The learner switched whom their lessons are written for; new ones are being written
+#: src/plan/use-change-sentence.ts
+msgctxt "nEdJ1B"
+msgid "Done. Keep studying these lessons until the new ones are ready."
+msgstr "Gotowe. Ucz się dalej z tymi lekcjami, aż przygotujemy nowe."
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11191,6 +11294,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "Uczyć się do poziomu: {level}?"
 
+#. Asks to write the lessons for someone who works in the goal's field
+#: src/plan/use-operation-question.ts
+msgctxt "eBJ8OK"
+msgid "Lessons for someone in the field?"
+msgstr "Lekcje dla osoby pracującej w tej dziedzinie?"
+
+#. Asks to write the lessons for someone new to the goal's field
+#: src/plan/use-operation-question.ts
+msgctxt "lw2vQr"
+msgid "Lessons for someone new to the field?"
+msgstr "Lekcje dla osoby, która dopiero poznaje tę dziedzinę?"
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11353,6 +11468,18 @@ msgstr "Od teraz więcej ćwiczeń."
 msgctxt "Uk3JNb"
 msgid "More explanation from now on."
 msgstr "Od teraz więcej wyjaśnień."
+
+#. Says the lessons are written for someone who works in the goal's field
+#: src/plan/use-operation-statement.ts
+msgctxt "aPYqUp"
+msgid "Lessons for someone in the field from now on."
+msgstr "Od teraz lekcje dla osoby pracującej w tej dziedzinie."
+
+#. Says the lessons are written for someone new to the goal's field
+#: src/plan/use-operation-statement.ts
+msgctxt "QthVsv"
+msgid "Lessons for someone new to the field from now on."
+msgstr "Od teraz lekcje dla osoby, która dopiero poznaje tę dziedzinę."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"

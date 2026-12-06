@@ -520,12 +520,6 @@ msgid "What you'll learn"
 msgstr "Czego się nauczysz"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, one {# lekcja} few {# lekcje} other {# lekcji}} · {duration}"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
 msgid "Lessons in {chapter}"
 msgstr "Lekcje w rozdziale: {chapter}"
@@ -2704,6 +2698,12 @@ msgstr "Kontynuuj lekcję"
 msgctxt "7U_QZr"
 msgid "You've started this lesson. It picks up where you left off."
 msgstr "Ta lekcja jest już rozpoczęta. Wznowisz ją od miejsca przerwania."
+
+#. Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
+#: src/components/catalog/for-professionals-mark.tsx
+msgctxt "MgRkLo"
+msgid "For professionals"
+msgstr "Dla profesjonalistów"
 
 #: src/components/catalog/try-lesson.tsx
 msgctxt "iHnKCj"
@@ -6854,6 +6854,11 @@ msgstr "Przykłady"
 msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
 msgstr "Brazylijski numer rejestracyjny firmy (CNPJ):"
+
+#: src/components/public/lesson-count-duration.tsx
+msgctxt "nxKjXi"
+msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
+msgstr "{count, plural, one {# lekcja} few {# lekcje} other {# lekcji}} · {duration}"
 
 #: src/components/public/not-found-message.tsx
 msgctxt "EdX_cR"

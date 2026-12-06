@@ -258,12 +258,15 @@ internal fun LineWithIcon(
 internal fun PlanLine(
     startsHere: Boolean,
     modifier: Modifier = Modifier,
+    untilExam: Boolean = false,
 ) {
-    LineWithIcon(
-        icon = R.drawable.ic_map,
-        text = stringResource(if (startsHere) R.string.catalog_plan_line_chapter else R.string.catalog_plan_line),
-        modifier = modifier,
-    )
+    val line =
+        when {
+            startsHere -> R.string.catalog_plan_line_chapter
+            untilExam -> R.string.catalog_plan_line_exam
+            else -> R.string.catalog_plan_line
+        }
+    LineWithIcon(icon = R.drawable.ic_map, text = stringResource(line), modifier = modifier)
 }
 
 /**

@@ -12,6 +12,7 @@ import { buildGoalSkillGraph } from "../goal-skill-graph";
 import { decideGoalScopeStep, keepMaterialPrivate } from "./goal-curriculum-steps";
 
 const goal = {
+  audience: null,
   contentCountry: null,
   examBlueprintId: null,
   id: "goal",
@@ -33,8 +34,12 @@ const shared = {
 describe(keepMaterialPrivate, () => {
   it("makes a goal's curriculum private when its material linked after the scope was decided", () => {
     expect(
-      keepMaterialPrivate({ inputs: { goal, hasMaterial: true }, scope: shared }),
+      keepMaterialPrivate({
+        inputs: { goal: { ...goal, audience: "practitioner" }, hasMaterial: true },
+        scope: shared,
+      }),
     ).toStrictEqual({
+      audience: "practitioner",
       country: null,
       generalGoal: null,
       language: "pt",

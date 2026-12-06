@@ -80,6 +80,7 @@ async function writeFieldItemsStep({
     format: "multipleChoice",
     language: skill.language,
     level: skill.level ?? "beginner",
+    practitioner: skill.audience === "practitioner",
     skill: { description: skill.description, example: skill.example, name: skill.name },
     usedSituations,
   });

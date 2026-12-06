@@ -15,8 +15,12 @@ import { seenQuote } from "../../plans/_test-utils/seen-quote";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { decidePlanChange } from "../../plans/decide-plan-change";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
-import { saveWhatsNewSkills } from "./release-advance";
-import { findWhatsNewChapter, offerWhatsNew, saveWhatsNewChapter } from "./release-offers";
+import {
+  findWhatsNewChapter,
+  offerWhatsNew,
+  saveWhatsNewChapter,
+  saveWhatsNewSkills,
+} from "./release-offers";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 

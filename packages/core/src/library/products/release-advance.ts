@@ -1,12 +1,8 @@
 import "server-only";
 import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
-import { normalizeString } from "@zoonk/utils/string";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { CHALLENGE_KEY_PREFIX } from "../challenges/challenge-lesson-spec";
-import { type GoalSkillRef } from "../curriculum/curriculum-scope";
-import { type OutlineKeys } from "../curriculum/save-outline-chapter";
 import { readLessonMap } from "../lessons/lesson-map";
-import { toNameKey } from "./product-keys";
 
 /** Enough of a long changelog to hold one release's notes. */
 const NOTES_WINDOW = 60_000;
@@ -183,79 +179,6 @@ export type ReleaseComparisonResult = {
   release: string;
   whatsNew: WhatsNew | null;
 };
-
-/** A release's What's new is its own: one chapter, lessons and skills per release and language. */
-export function toWhatsNewKeys(releaseId: string): OutlineKeys {
-  const prefix = `whats-new:${releaseId}`;
-
-  return { chapter: prefix, skill: (name) => `${prefix}:${toNameKey(name)}` };
-}
-
-function toSkillKeys({ releaseId, whatsNew }: { releaseId: string; whatsNew: WhatsNew }) {
-  const keys = toWhatsNewKeys(releaseId);
-  return whatsNew.skills.map((skill) => ({ ...skill, identityKey: keys.skill(skill.name) }));
-}
-
-async function findWhatsNewSkills({
-  language,
-  releaseId,
-  whatsNew,
-}: {
-  language: string;
-  releaseId: string;
-  whatsNew: WhatsNew;
-}): Promise<GoalSkillRef[]> {
-  const keys = [...new Set(toSkillKeys({ releaseId, whatsNew }).map((skill) => skill.identityKey))];
-
-  const skills = await prisma.skill.findMany({
-    select: { description: true, id: true, identityKey: true, name: true },
-    where: { identityKey: { in: keys }, language },
-  });
-
-  return keys.flatMap((key) => {
-    const skill = skills.find((row) => row.identityKey === key);
-
-    return skill
-      ? [{ description: skill.description, id: skill.id, key: skill.id, name: skill.name }]
-      : [];
-  });
-}
-
-/**
- * Internal workflow bridge. One skill per new capability, release and language, so a retried or
- * repeated update saves it once.
- */
-export async function saveWhatsNewSkills({
-  courseId,
-  provenance,
-  releaseId,
-  whatsNew,
-}: {
-  courseId: string;
-  provenance: LibraryProvenance;
-  releaseId: string;
-  whatsNew: WhatsNew;
-}): Promise<GoalSkillRef[]> {
-  const { language } = await prisma.course.findUniqueOrThrow({
-    select: { language: true },
-    where: { id: courseId },
-  });
-
-  await prisma.skill.createMany({
-    data: toSkillKeys({ releaseId, whatsNew }).map((skill) => ({
-      ...toProvenanceData(provenance),
-      description: skill.description,
-      identityKey: skill.identityKey,
-      language,
-      level: whatsNew.level,
-      name: skill.name,
-      normalizedName: normalizeString(skill.name),
-    })),
-    skipDuplicates: true,
-  });
-
-  return findWhatsNewSkills({ language, releaseId, whatsNew });
-}
 
 /** A chapter challenge's plan is written by code and names no release. A main course is shared. */
 const CHALLENGE = { identityKey: { startsWith: CHALLENGE_KEY_PREFIX } };

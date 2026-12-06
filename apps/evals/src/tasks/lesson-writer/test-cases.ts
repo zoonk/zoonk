@@ -20,6 +20,7 @@ import { MOBILITY_LESSON } from "./mobility-lesson-spec";
 import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
+import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
@@ -89,6 +90,45 @@ const BROAD_CASES: TestCase<never, LessonWriterInput>[] = Object.entries(BROAD_L
 );
 
 export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, written for physicians
+      - The hook is the plan's patient case, told in clinical words, ending on the open question the lesson answers
+      - Standard medical terms (trombose, anticoagulante, IgG, morfologia fetal, pré-eclâmpsia) are used without an everyday meaning or a comparison from daily life; only a subspecialty point the plan explains gets one short, precise sentence
+      - Checks are decisions on a patient's case, with wrong options that are mistakes physicians make (waiting for a third loss, ordering only anticardiolipin, counting any preterm birth)
+      - Every screen still reads in one glance on a phone: one idea, one or two short sentences
+      - exampleLineIdea is null on every explanation
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-antiphospholipid-writer",
+    userInput: toInput({
+      chapterTitle: "Investigação das perdas gestacionais de repetição",
+      country: "BR",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      level: "beginner",
+      practitioner: true,
+      spec: PRACTITIONER_LESSON_SPECS["pt-practitioner-antiphospholipid"],
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, written for someone with no medical training
+      - Each medical term (anticorpo, coagulação, pré-eclâmpsia, morfologia) arrives right after its everyday meaning, at most one bold term per screen
+      - Every screen reads in one glance on a phone: one idea, one or two short sentences
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-general-antiphospholipid-writer",
+    userInput: toInput({
+      chapterTitle: "Investigação das perdas gestacionais de repetição",
+      country: "BR",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      level: "beginner",
+      practitioner: false,
+      spec: PRACTITIONER_LESSON_SPECS["pt-general-antiphospholipid"],
+    }),
+  },
   {
     expectations: `
       - MUST be in European Portuguese, as Portugal writes it (tu, "estás a", autocarro, telemóvel, "recibo de vencimento"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, "está recebendo", ônibus or celular

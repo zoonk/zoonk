@@ -73,6 +73,7 @@ export type ChallengeScriptParams = Pick<
   | "language"
   | "level"
   | "model"
+  | "practitioner"
   | "reasoning"
   | "serviceTier"
   | "speed"

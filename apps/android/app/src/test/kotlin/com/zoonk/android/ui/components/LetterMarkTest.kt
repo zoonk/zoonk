@@ -55,6 +55,7 @@ class LetterMarkTest {
         RuntimeEnvironment.setFontScale(2f)
         val goal =
             LearnerSummaryGoal(
+                audience = null,
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,

@@ -66,7 +66,20 @@ function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): Rece
 
   const level = levelText(goal.details);
 
-  return level === null
+  // Lessons written for someone in the field say so beside the level, which alone reads as a
+  // beginner's course when the learner knows nothing of this topic yet.
+  const field =
+    goal.audience?.built === "practitioner"
+      ? t({
+          description:
+            "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.",
+          message: "Lessons for someone in the field",
+        })
+      : null;
+
+  const value = level ?? field;
+
+  return value === null
     ? null
     : {
         id: "level",
@@ -75,7 +88,8 @@ function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): Rece
             'Row with what the learner said they already know about their goal\'s subject, such as "I know a few things".',
           message: "What you know",
         }),
-        value: level,
+        note: level && field ? field : undefined,
+        value,
       };
 }
 

@@ -41,6 +41,7 @@ type ItemSetSkill = {
 };
 
 export type WriteItemSetParams = {
+  practitioner?: boolean;
   /** Two to four skills of one subject. */
   skills: ItemSetSkill[];
   format: ItemSetFormat;
@@ -152,7 +153,10 @@ export async function writeItemSet(params: WriteItemSetParams) {
   // The questions share the stimulus's chart; the prompt's own rules describe it.
   const setPrompt = selectPromptVariants({
     template: withPlotRule(taskPrompt),
-    variants: { usedTitles: Boolean(params.usedTitles?.length) },
+    variants: {
+      practitioner: Boolean(params.practitioner),
+      usedTitles: Boolean(params.usedTitles?.length),
+    },
   });
 
   const systemPrompt = fillPromptLanguages({

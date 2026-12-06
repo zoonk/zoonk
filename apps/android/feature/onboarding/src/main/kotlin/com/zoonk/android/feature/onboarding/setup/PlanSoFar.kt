@@ -55,7 +55,7 @@ internal data class PlanFact(
 internal fun planFacts(goal: Goal): List<PlanFact> {
     val locale = currentLocale()
     val details = goal.details
-    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_date_label)
+    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_row_deadline)
     val today = LocalDate.now(goalZone(goal.timezone))
     val date =
         goal.targetDate?.toJavaLocalDate()?.let { day ->
@@ -97,7 +97,11 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
 @Composable
 private fun levelFact(goal: Goal): PlanFact? {
     if (goal.kind != Goal.Kind.LANGUAGE) {
-        return setupLevel(goal.details)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it) }
+        // Lessons written for someone in the field say so beside the level, which alone reads as a
+        // beginner's course when the learner knows nothing of this topic yet.
+        val field = stringResource(R.string.onboarding_row_level_field).takeIf { goal.audience?.built?.value == "practitioner" }
+        val level = setupLevel(goal.details)
+        return (level ?: field)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it, note = field.takeIf { level != null }) }
     }
 
     val test = goal.details["levelTest"] as? JsonObject

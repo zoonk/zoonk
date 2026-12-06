@@ -19,6 +19,7 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   let kind: String
   var activities: [String]?
   var aim: String?
+  var audience: String?
   var anchorLessonId: String?
   var areas: [String]?
   /// `easier`, `standard`, `harder`, `moreExplanation`, `balanced` or `morePractice`.
@@ -57,6 +58,28 @@ enum PlanChangeWords {
       return Words(title: system, why: nil)
     }
 
+    let first = operations.first
+
+    if source == "ownLevel", first?.kind == "addSkills" {
+      let skills = planTopicList((first?.skills ?? []).map(\.name))
+      return Words(
+        title: String(
+          localized: "For your new level, these come first: \(skills).", table: "Plan"),
+        why: nil)
+    }
+
+    if source == "focusTest", first?.kind == "focusAreas", let areas = first?.areas,
+      !areas.isEmpty
+    {
+      return Words(
+        title: String(
+          localized:
+            "Your Focus test suggests more time for \(areas.formatted(.list(type: .and))).",
+          table: "Today", comment: "A focus the learner's Focus test answers propose; then subjects"
+        ),
+        why: nil)
+    }
+
     if ["proposed", "declined", "replaced"].contains(status) {
       return asked(
         source: source, operations: operations, reason: reason, effect: effect, dateKind: dateKind)
@@ -75,8 +98,15 @@ enum PlanChangeWords {
   }
 
   /// The line under a change once it's answered.
-  static func appliedLine(todaySession: String?) -> String {
-    switch todaySession {
+  static func appliedLine(todaySession: String?, switchesAudience: Bool = false) -> String {
+    if switchesAudience {
+      return String(
+        localized: "Done. Keep studying these lessons until the new ones are ready.", table: "Plan",
+        comment:
+          "The learner switched whom their lessons are written for; new ones are being written")
+    }
+
+    return switch todaySession {
     case "changed":
       String(
         localized: "Done. Today's lessons changed too.", table: "Plan",
@@ -379,6 +409,14 @@ enum PlanChangeWords {
       return String(
         localized: "Change your prerequisites?", table: "Plan",
         comment: "Asks to change how much of the prerequisites the plan studies")
+    case "setAudience":
+      return operation.audience == "practitioner"
+        ? String(
+          localized: "Lessons for someone in the field?", table: "Plan",
+          comment: "Asks to write the lessons for someone who works in the goal's field")
+        : String(
+          localized: "Lessons for someone new to the field?", table: "Plan",
+          comment: "Asks to write the lessons for someone new to the goal's field")
     case "setAim":
       return String(
         localized: "Study up to \(operation.aim ?? "")?", table: "Plan",
@@ -565,6 +603,14 @@ enum PlanChangeWords {
       }
     case "setBaseChoices":
       return planBaseChoicesStatement((operation.choices ?? []).map(\.choice))
+    case "setAudience":
+      return operation.audience == "practitioner"
+        ? String(
+          localized: "Lessons for someone in the field from now on.", table: "Plan",
+          comment: "Says the lessons are written for someone who works in the goal's field")
+        : String(
+          localized: "Lessons for someone new to the field from now on.", table: "Plan",
+          comment: "Says the lessons are written for someone new to the goal's field")
     case "setAim":
       return aimStatement(operation.aim ?? "")
     case "fitLessons":

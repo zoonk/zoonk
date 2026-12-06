@@ -5,6 +5,7 @@ import { courseContentLanguage } from "../../courses/_utils/course-edition-famil
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
 import { getSinglePlanCourseId } from "../../library/curriculum/goal-plan-graph";
+import { type AudienceOpening } from "../../library/curriculum/opening-graph";
 import { type PlanGraph } from "../planner/plan-state";
 
 function getPreviousCourseId(goal: Goal): string | null {
@@ -63,12 +64,14 @@ export async function savePlanPrimaryCourse({
   graph,
   isFirst,
   primaryCourseId,
+  replacementOpening,
   tx,
 }: {
   goal: Goal;
   graph: PlanGraph;
   isFirst: boolean;
   primaryCourseId?: string;
+  replacementOpening?: AudienceOpening;
   tx: TransactionClient;
 }): Promise<void> {
   const localizedName = await getLocalizedCourseGoalName({
@@ -81,7 +84,9 @@ export async function savePlanPrimaryCourse({
   const changesCourse = primaryCourseId && primaryCourseId !== goal.primaryCourseId;
   const changesStart = changesCourse && !isFirst && primaryCourseId !== getPreviousCourseId(goal);
 
-  if (changesCourse || localizedName) {
+  const audience = replacementOpening?.audience === "practitioner" ? "practitioner" : null;
+
+  if (changesCourse || localizedName || replacementOpening) {
     await tx.goal.update({
       data: {
         ...localizedName,
@@ -96,13 +101,20 @@ export async function savePlanPrimaryCourse({
           openingSkill: DbNull,
           warmUpId: null,
         }),
+        ...(replacementOpening && {
+          audience,
+          openingLessonId: replacementOpening.lessonId,
+          openingSkill: { ...replacementOpening.skill, audience },
+          sourceCourseId: null,
+          warmUpId: null,
+        }),
       },
       where: { id: goal.id },
     });
   }
 
   // The cleared deck quizzed the old course, so the goal gets one for what it now starts with.
-  if (changesStart) {
+  if (changesStart || replacementOpening) {
     await oweFollowUps({
       db: tx,
       followUps: [{ input: { goalId: goal.id }, kind: "prepareGoalWarmUp" }],

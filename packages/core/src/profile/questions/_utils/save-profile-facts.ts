@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type MemoryFact, type TransactionClient } from "@zoonk/db";
+import { type MemoryFact, type MemoryOrigin, type TransactionClient } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import { claimAssistInWrite } from "../../../entitlements/claim-usage";
@@ -16,6 +16,7 @@ export async function replaceProfileFacts({
   locale,
   viewer,
   existing,
+  origin = "said",
 }: {
   tx: TransactionClient;
   userId: string;
@@ -23,6 +24,7 @@ export async function replaceProfileFacts({
   locale: SupportedLocale;
   viewer: EntitlementViewer | null;
   existing: MemoryFact[];
+  origin?: MemoryOrigin;
 }): Promise<boolean> {
   const desired = toProfileFacts({ ...input, locale });
 
@@ -62,7 +64,7 @@ export async function replaceProfileFacts({
     data: added.map((fact) => ({
       ...fact,
       confidence: LEARNER_CONFIDENCE,
-      origin: "said",
+      origin,
       sourceRef: { id: input.question, kind: "profile" },
       userId,
     })),

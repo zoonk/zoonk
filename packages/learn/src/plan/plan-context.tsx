@@ -80,7 +80,17 @@ export type PlanContentCountry = {
   suggested: readonly SuggestedCountry[];
 };
 
+export type PlanAudience = {
+  built: "general" | "practitioner";
+  choice: "general" | "practitioner" | null;
+  onChange: (audience: "general" | "practitioner") => Promise<boolean>;
+  onRetry: () => Promise<boolean>;
+  rebuild: "failed" | "none" | "preparing";
+  switching: "general" | "practitioner" | null;
+};
+
 export type PlanGoal = {
+  audience?: PlanAudience | null;
   contentCountry?: PlanContentCountry | null;
   country?: PlanCountry | null;
   /** A general goal's lessons use this country's examples, which isn't where the learner lives. */

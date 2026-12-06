@@ -47,6 +47,7 @@ const goalSchema = z.object({
   reason: z.string().nullable(),
   role: z.string().nullable(),
   subject: z.string(),
+  subjectIsDiscipline: z.boolean(),
   targetCourse: z.string().nullable(),
   targetDate: z.string().nullable(),
   targetLanguage: z.string().nullable(),

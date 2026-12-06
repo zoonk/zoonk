@@ -71,7 +71,6 @@ extension Course {
     generationStatus: .completed,
     id: CourseSummary.testFixture.id,
     imageURL: CourseSummary.testFixture.imageURL,
-    isExam: false,
     landingPage: CourseLandingPage(
       audience: ["Anyone who looks up at night"], outcomes: ["Find the planets"],
       valueProposition: "Find your way around the night sky."),

@@ -1,12 +1,7 @@
 "use client";
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
@@ -17,6 +12,7 @@ import { useId, useState, useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { type CountryChoice } from "../country/country-choice";
 import { CountryPicker } from "../country/country-picker";
+import { PlanChangeDialog } from "./plan-change-dialog";
 import { type PlanContentCountry, usePlanScreen } from "./plan-context";
 
 function ChangeCountryDialog({
@@ -33,38 +29,26 @@ function ChangeCountryDialog({
   const t = useExtracted();
 
   return (
-    <AlertDialog
-      onOpenChange={(open) => {
-        if (!open && !saving) {
-          onCancel();
-        }
-      }}
+    <PlanChangeDialog
+      confirmLabel={t("Change country")}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
       open={country !== null}
+      saving={saving}
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("Change country?")}</AlertDialogTitle>
-          <AlertDialogDescription className="max-h-[50dvh] overflow-y-auto">
-            {t({
-              description:
-                "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
-              message:
-                "New country: {country}. We'll make a new plan for it. Finished lessons stay done.",
-              values: { country: country?.name ?? "" },
-            })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={saving}>{t("Cancel")}</AlertDialogCancel>
-          <form action={onConfirm} className="contents">
-            <AlertDialogAction busy={saving} type="submit">
-              {t("Change country")}
-            </AlertDialogAction>
-          </form>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      <AlertDialogHeader>
+        <AlertDialogTitle>{t("Change country?")}</AlertDialogTitle>
+        <AlertDialogDescription className="max-h-[50dvh] overflow-y-auto">
+          {t({
+            description:
+              "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
+            message:
+              "New country: {country}. We'll make a new plan for it. Finished lessons stay done.",
+            values: { country: country?.name ?? "" },
+          })}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+    </PlanChangeDialog>
   );
 }
 

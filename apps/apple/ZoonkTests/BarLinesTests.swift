@@ -69,4 +69,32 @@ final class BarLinesTests: XCTestCase {
       BarLinesLayout.lines(slots, width: 358, gap: 8, stacks: true).map { $0.map(\.1) },
       [[358], [306, 44]])
   }
+
+  func testASheetsFooterStacksItsAnswersWithTheMainOneOnTopOnAPhone() {
+    let slots = [Slot(oneLine: 80), Slot(oneLine: 130, isMain: true)]
+    let footer = BarLinesLayout.lines(slots, width: 358, gap: 8, isFooter: true)
+
+    XCTAssertEqual(footer.map { $0.map(\.0) }, [[1], [0]])
+    XCTAssertEqual(footer.map { $0.map(\.1) }, [[358], [358]])
+  }
+
+  func testATaskBarInASheetKeepsItsRowUnderItsWayBack() {
+    let slots = [
+      Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 135),
+      Slot(oneLine: 90, isMain: true),
+    ]
+
+    XCTAssertEqual(
+      BarLinesLayout.lines(slots, width: 358, gap: 8, isFooter: true).map { $0.map(\.0) },
+      [[1], [0, 2]])
+  }
+
+  func testAWideSheetsFooterKeepsItsAnswersInARowEndingWithTheMainOne() {
+    let slots = [Slot(oneLine: 80), Slot(oneLine: 130, isMain: true)]
+
+    XCTAssertEqual(
+      BarLinesLayout.lines(slots, width: 700, gap: 8, isWide: true, isFooter: true)
+        .map { $0.map(\.0) },
+      [[0, 1]])
+  }
 }

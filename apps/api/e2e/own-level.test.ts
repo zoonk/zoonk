@@ -83,6 +83,7 @@ test.describe("Own level API", () => {
     const raised = ownLevelChangeSchema.parse(await raise.json());
 
     expect(raised).toStrictEqual({
+      audienceChange: null,
       change: null,
       direction: "higher",
       level: "advanced",

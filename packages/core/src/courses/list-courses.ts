@@ -19,6 +19,7 @@ type ListCoursesInput = {
 type ListCoursesPageInput = Omit<ListCoursesInput, "cursor"> & { offset?: number };
 
 const COURSE_CARD_SELECT = {
+  audience: true,
   categories: {
     orderBy: { createdAt: "asc" },
     select: { category: true, createdAt: true },

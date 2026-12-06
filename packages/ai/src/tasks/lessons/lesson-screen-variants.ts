@@ -12,13 +12,23 @@ function isGuess(step: LessonQuestionStepContext | null | undefined): boolean {
   );
 }
 
-export function getLessonScreenVariants(context: {
-  scope: { kind: string };
-  step?: LessonQuestionStepContext | null;
+export function getLessonScreenVariants({
+  context,
+  practitioner = false,
+}: {
+  context: { scope: { kind: string }; step?: LessonQuestionStepContext | null };
+  practitioner?: boolean;
 }) {
   const onStep = context.scope.kind === "step";
   const guessScreen = onStep && isGuess(context.step);
   const teachingScreen = onStep && !guessScreen && context.step?.answerable === false;
 
-  return { guessScreen, questionScreen: !guessScreen && !teachingScreen, teachingScreen };
+  return {
+    general: !practitioner,
+    guessScreen,
+    practitioner,
+    questionScreen: !guessScreen && !teachingScreen,
+    teachingScreen,
+    unansweredStep: onStep && !guessScreen && !teachingScreen,
+  };
 }

@@ -96,6 +96,7 @@
 
 ## Plan terminology
 
+- The learner's “background” in a field (“Your background”, “Change background”): “経験”, not “背景”, which reads as a picture's backdrop
 - “Pace”: “ペース”; the “Up to date” status (formerly “On pace” / “Keeping pace”): “順調”
 - “Finished”: “完了”
 - “Date passed”, “Exam date passed” (formerly “Past date”): “期日を過ぎた”, not “期限切れ” or “終了”

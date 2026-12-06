@@ -1,5 +1,6 @@
 import "server-only";
 import { type Reasoning, buildProviderOptions } from "@zoonk/ai/provider-options";
+import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { generateText, streamText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration, streamTaskGeneration } from "../../provenance/run-task-generation";
@@ -57,14 +58,16 @@ function getSystemPrompt({
   addressForm,
   contextSnapshot,
   learnerNeeds,
+  practitioner,
 }: {
   addressForm?: AddressForm;
   contextSnapshot: LessonTutorContextSnapshot;
   learnerNeeds?: LearnerNeeds;
+  practitioner?: boolean;
 }): string {
-  const scopePrompt = selectPromptVariants({
-    template: SCOPE_PROMPTS[contextSnapshot.scope.kind],
-    variants: getLessonScreenVariants(contextSnapshot),
+  const tutorPrompt = selectPromptVariants({
+    template: `${systemPrompt}\n${SCOPE_PROMPTS[contextSnapshot.scope.kind]}`,
+    variants: getLessonScreenVariants({ context: contextSnapshot, practitioner }),
   });
 
   const learnerLanguage =
@@ -73,8 +76,7 @@ function getSystemPrompt({
   return fillPromptLanguages({
     learnerLanguage,
     template: [
-      systemPrompt,
-      scopePrompt,
+      tutorPrompt,
       getLearnerNeedsPrompt({ needs: learnerNeeds, template: learnerNeedsPrompt }),
       getAddressFormPrompt(addressForm),
     ]
@@ -84,8 +86,19 @@ function getSystemPrompt({
 }
 
 /** Every variant's rules, so editing any of them changes the prompt version. */
-function getPromptVersionText(contextSnapshot: LessonTutorContextSnapshot): string {
-  return [getSystemPrompt({ contextSnapshot }), learnerNeedsPrompt, addressFormTemplate].join("\n");
+function getLessonQuestionPromptVersionText(contextSnapshot: LessonTutorContextSnapshot): string {
+  return [
+    getSystemPrompt({ contextSnapshot }),
+    getSystemPrompt({ contextSnapshot, practitioner: true }),
+    learnerNeedsPrompt,
+    addressFormTemplate,
+  ].join("\n");
+}
+
+export function getLessonQuestionPromptVersion(
+  contextSnapshot: LessonTutorContextSnapshot,
+): string {
+  return getPromptVersion({ systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot) });
 }
 
 export type LessonQuestionAnswerCompletion = {
@@ -106,6 +119,8 @@ type StreamLessonQuestionAnswerParams = {
   /** Only when memory is on. */
   learnerMemory?: readonly string[];
   learnerNeeds?: LearnerNeeds;
+  /** The learner works in the field the screen teaches. A shared answer sets it from the course alone. */
+  practitioner?: boolean;
   priorTurns: readonly LessonQuestionPriorTurn[];
   question: string;
 };
@@ -117,6 +132,7 @@ export type GenerateLessonQuestionAnswerParams = {
   learnerMemory?: readonly string[];
   learnerNeeds?: LearnerNeeds;
   model?: string;
+  practitioner?: boolean;
   priorTurns: readonly LessonQuestionPriorTurn[];
   question: string;
   reasoning?: Reasoning;
@@ -191,6 +207,7 @@ function createLessonQuestionGenerationOptions({
   learnerMemory = [],
   learnerNeeds,
   model,
+  practitioner,
   priorTurns,
   question,
   reasoning,
@@ -201,13 +218,14 @@ function createLessonQuestionGenerationOptions({
   learnerMemory?: readonly string[];
   learnerNeeds?: LearnerNeeds;
   model: string;
+  practitioner?: boolean;
   priorTurns: readonly LessonQuestionPriorTurn[];
   question: string;
   reasoning?: Reasoning;
   useFallback: boolean;
 }) {
   return {
-    instructions: getSystemPrompt({ addressForm, contextSnapshot, learnerNeeds }),
+    instructions: getSystemPrompt({ addressForm, contextSnapshot, learnerNeeds, practitioner }),
     messages: createLessonQuestionMessages({
       contextSnapshot,
       learnerMemory,
@@ -234,6 +252,7 @@ export async function generateLessonQuestionAnswer({
   learnerMemory,
   learnerNeeds,
   model = LESSON_QUESTION_MODEL,
+  practitioner,
   priorTurns,
   question,
   reasoning,
@@ -245,6 +264,7 @@ export async function generateLessonQuestionAnswer({
     learnerMemory,
     learnerNeeds,
     model,
+    practitioner,
     priorTurns,
     question,
     reasoning,
@@ -254,7 +274,7 @@ export async function generateLessonQuestionAnswer({
   const { provenance, result } = await runTaskGeneration({
     analytics: { contentScope: "personal", ...analytics },
     generate: () => generateText(generationOptions),
-    systemPrompt: getPromptVersionText(contextSnapshot),
+    systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot),
     task: LESSON_QUESTION_TASK,
   });
 
@@ -281,6 +301,7 @@ export function streamLessonQuestionAnswer({
   contextSnapshot,
   learnerMemory,
   learnerNeeds,
+  practitioner,
   priorTurns,
   question,
 }: StreamLessonQuestionAnswerParams): {
@@ -301,13 +322,14 @@ export function streamLessonQuestionAnswer({
           learnerMemory,
           learnerNeeds,
           model: LESSON_QUESTION_MODEL,
+          practitioner,
           priorTurns,
           question,
           useFallback: true,
         }),
         ...answerStream.options,
       }),
-    systemPrompt: getPromptVersionText(contextSnapshot),
+    systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot),
     task: LESSON_QUESTION_TASK,
   });
 

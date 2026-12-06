@@ -1011,4 +1011,65 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "Quiero aprender Excel",
     language: "es",
   }),
+  testCase("pt-practitioner-subject-narrow-clinical-question", {
+    expected: {
+      goals: [{ breadth: "bounded", kind: "learn", subjectIsDiscipline: true }],
+      route: "goals",
+    },
+    goal: "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+    language: "pt",
+  }),
+  testCase("en-practitioner-subject-one-database-internals", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: true }], route: "goals" },
+    goal: "Get good at reading PostgreSQL query plans and why the planner picks each join",
+    language: "en",
+  }),
+  testCase("es-practitioner-subject-branch-of-law", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: true }], route: "goals" },
+    goal: "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
+    language: "es",
+  }),
+  testCase("de-practitioner-subject-tax-accounting", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: true }], route: "goals" },
+    goal: "Latente Steuern im Jahresabschluss nach HGB",
+    language: "de",
+  }),
+  testCase("pt-practitioner-subject-whoever-asks", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: true }], route: "goals" },
+    goal: "Aprender a interpretar meus exames de ferro e ferritina",
+    language: "pt",
+  }),
+  testCase("en-no-practitioner-subject-home-baking", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: false }], route: "goals" },
+    goal: "Bake sourdough bread at home",
+    language: "en",
+  }),
+  testCase("fr-no-practitioner-subject-own-budget", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: false }], route: "goals" },
+    goal: "Apprendre à gérer mon budget du mois",
+    language: "fr",
+  }),
+  testCase("it-no-practitioner-subject-hobby", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: false }], route: "goals" },
+    goal: "Coltivare pomodori sul balcone",
+    language: "it",
+  }),
+  testCase("ko-no-practitioner-subject-game", {
+    expected: { goals: [{ kind: "learn", subjectIsDiscipline: false }], route: "goals" },
+    goal: "체스 오프닝을 제대로 배우고 싶어요",
+    language: "ko",
+  }),
+  testCase("pt-no-practitioner-subject-exam", {
+    expected: {
+      goals: [{ examName: /OAB/u, kind: "exam", subjectIsDiscipline: false }],
+      route: "goals",
+    },
+    goal: "Passar na primeira fase da OAB",
+    language: "pt",
+  }),
+  testCase("ja-no-practitioner-subject-language", {
+    expected: { goals: [{ kind: "language", subjectIsDiscipline: false }], route: "goals" },
+    goal: "スペイン語を話せるようになりたい",
+    language: "ja",
+  }),
 ];

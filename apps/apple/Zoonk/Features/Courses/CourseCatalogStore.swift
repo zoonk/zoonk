@@ -97,16 +97,8 @@ final class CourseCatalogStore {
       async let loadingChapters = api.listCourseChapters(courseID: id)
       // The course first, so a missing course reads as not found whatever its chapters say.
       let (course, chapters) = try await (loadingCourse, loadingChapters)
-      let tryLessonID = try await loadCatalogSupplement { () -> String? in
-        guard let first = chapters.first else {
-          return nil
-        }
 
-        return firstWrittenLessonID(
-          try await api.listChapterLessons(CatalogChapterKey(chapterID: first.id, courseID: id)))
-      }
-
-      return CourseDetail(course: course, chapters: chapters, tryLessonID: tryLessonID ?? nil)
+      return CourseDetail(course: course, chapters: chapters)
     }
     courseDetails[id] = resource
     return resource

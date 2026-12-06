@@ -18,14 +18,18 @@ const lessonSelect = {
   estimatedMinutes: true,
   homeChapter: {
     select: {
-      homeCourse: { select: { country: true, id: true, isPinned: true, productId: true } },
+      homeCourse: {
+        select: { audience: true, country: true, id: true, isPinned: true, productId: true },
+      },
     },
   },
   homeChapterId: true,
   id: true,
   language: true,
   level: true,
-  skills: { select: { skill: { select: { country: true, id: true, name: true } } } },
+  skills: {
+    select: { skill: { select: { audience: true, country: true, id: true, name: true } } },
+  },
   targetLanguage: true,
   title: true,
 } as const;
@@ -71,15 +75,17 @@ function matchesScope({
   const home = anchor.homeChapter?.homeCourse;
   const candidateHome = row.homeChapter?.homeCourse;
 
-  const country = home
-    ? home.country
-    : (anchor.skills.find(({ skill }) => skill.id === skillId)?.skill.country ?? null);
+  const scope = home ?? anchor.skills.find(({ skill }) => skill.id === skillId)?.skill;
+
+  const fitsScope = (candidate: Pick<NonNullable<typeof scope>, "audience" | "country">) =>
+    candidate.audience === (scope?.audience ?? null) &&
+    candidate.country === (scope?.country ?? null);
 
   if (
     row.language !== anchor.language ||
     row.targetLanguage !== anchor.targetLanguage ||
-    (candidateHome && candidateHome.country !== country) ||
-    row.skills.some(({ skill }) => skill.country !== country)
+    (candidateHome && !fitsScope(candidateHome)) ||
+    row.skills.some(({ skill }) => !fitsScope(skill))
   ) {
     return false;
   }

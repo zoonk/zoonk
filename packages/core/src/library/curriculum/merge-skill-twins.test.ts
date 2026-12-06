@@ -115,6 +115,41 @@ describe(mergeGraphSkillTwins, () => {
     expect(merged.skills).toHaveLength(5);
   });
 
+  it("does not merge practitioner skills with general twins in a mixed graph", async () => {
+    const decide = mockDecision("general");
+    decide.mockClear();
+
+    const mixed = {
+      ...graph,
+      courses: [
+        ...graph.courses,
+        {
+          countrySpecific: false,
+          key: "clinical",
+          levels: [],
+          practitioner: true,
+          title: "Clinical statistics",
+        },
+      ],
+      skills: [
+        skill({ key: "general", name: "Interpretar gráficos e tabelas" }),
+        skill({
+          course: "clinical",
+          key: "clinical",
+          name: "Ler e comparar dados em gráficos e tabelas",
+        }),
+      ],
+    };
+
+    const merged = await mergeGraphSkillTwins({
+      graph: mixed,
+      scope: { ...scope, audience: "practitioner" },
+    });
+
+    expect(merged.skills.map(({ key }) => key)).toStrictEqual(["general", "clinical"]);
+    expect(decide).not.toHaveBeenCalled();
+  });
+
   it("never sends a private graph's skills to the shared decision", async () => {
     vi.mocked(decideLibraryIdentity).mockReset();
 

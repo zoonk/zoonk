@@ -1,6 +1,5 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -13,18 +12,20 @@ import {
   getMemoryCacheTag,
 } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import {
+  changesAudienceAnswers,
+  releaseGoalAudienceWaits,
+} from "../../goals/_utils/release-goal-audience-waits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSession } from "../../users/get-session";
-import { oweProfileTools } from "./_utils/owe-profile-tools";
 import { toProfileQuestionSavedEvent } from "./_utils/profile-question-event";
 import { getProfileQuestionOptions } from "./_utils/profile-question-options";
 import {
-  getQuestionFacts,
   loadProfileQuestionState,
   savedProfileAnswer,
   toProfileQuestionView,
 } from "./_utils/profile-question-state";
-import { replaceProfileFacts } from "./_utils/save-profile-facts";
+import { writeProfileAnswer } from "./_utils/write-profile-answer";
 import { parseProfileAnswer, reconcileToolAnswer } from "./profile-answer-normalization";
 import {
   PROFILE_QUESTION_VERSIONS,
@@ -51,49 +52,6 @@ function comparable(input: ProfileAnswerInput, soundsEnabled: boolean, memoryEna
   }
 
   return input.answer;
-}
-
-async function saveSettings({
-  tx,
-  userId,
-  input,
-}: {
-  tx: TransactionClient;
-  userId: string;
-  input: ProfileAnswerInput;
-}) {
-  if (input.question === "conditions") {
-    await tx.learnerCondition.deleteMany({ where: { userId } });
-
-    if (!input.answer.declined && input.answer.conditions.length > 0) {
-      await tx.learnerCondition.createMany({
-        data: input.answer.conditions.map((condition) => ({ ...condition, userId })),
-      });
-    }
-  }
-
-  if (input.question === "learningSupport") {
-    const data = {
-      learningNeeds: input.answer.declined ? [] : input.answer.needs,
-      soundsEnabled: input.answer.soundEffects,
-    };
-
-    await tx.userLearningProfile.upsert({
-      create: { userId, ...data },
-      update: data,
-      where: { userId },
-    });
-  }
-
-  if (input.question === "addressForm") {
-    const data = { addressForm: input.answer.declined ? null : input.answer.form };
-
-    await tx.userLearningProfile.upsert({
-      create: { userId, ...data },
-      update: data,
-      where: { userId },
-    });
-  }
 }
 
 export async function answerProfileQuestion({
@@ -174,46 +132,29 @@ export async function answerProfileQuestion({
         comparable(input, sounds, memoryEnabled),
       )
     ) {
-      return unchanged({
+      const result = {
         changed: false,
         checked: false,
         question: toProfileQuestionView({ locale, question: input.question, state }),
         status: "saved" as const,
-      });
+      };
+
+      if (changesAudienceAnswers([input.question])) {
+        await releaseGoalAudienceWaits({ tx, userId });
+        return result;
+      }
+
+      return unchanged(result);
     }
 
-    const checked =
-      isBiographyQuestion(input.question) || (input.question === "learningSupport" && memoryEnabled)
-        ? await replaceProfileFacts({
-            existing: getQuestionFacts({ facts: state.facts, question: input.question }),
-            input,
-            locale,
-            tx,
-            userId,
-            viewer,
-          })
-        : false;
-
-    await saveSettings({ input, tx, userId });
-
-    const data = {
-      answeredAt: new Date(),
-      outcome: input.answer.declined ? ("declined" as const) : ("answered" as const),
-      version: PROFILE_QUESTION_VERSIONS[input.question],
-    };
-
-    await tx.profileAnswer.upsert({
-      create: { question: input.question, userId, ...data },
-      update: data,
-      where: { userId_question: { question: input.question, userId } },
-    });
-
-    await oweProfileTools({
-      changedQuestions: [input.question],
+    const checked = await writeProfileAnswer({
+      input,
       locale,
       memoryEnabled,
+      state,
       tx,
       userId,
+      viewer,
     });
 
     const current = await loadProfileQuestionState({ client: tx, userId });

@@ -13,10 +13,10 @@ import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
 import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 import { type CourseStart } from "../course-start-details";
-import { type GoalBreadth, resolveNewGoalBreadth } from "../goal-breadth";
+import { type GoalBreadth, resolveNewGoalReading } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
 import { getCourseGoalIds } from "./find-course-goal";
-import { resolveNewGoalCountry } from "./goal-content-country";
+import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
 
@@ -42,27 +42,8 @@ function toScopeSettings(value: unknown): { examSubjects?: string[] } {
   return subjects.length > 0 ? { examSubjects: subjects } : {};
 }
 
-function getCountryDetails(
-  country: Awaited<ReturnType<typeof resolveNewGoalCountry>>,
-  details: Record<string, unknown>,
-) {
-  const answered = Array.isArray(details.answered)
-    ? details.answered.filter((value): value is string => typeof value === "string")
-    : [];
-
-  return country.countryDependent === null
-    ? {}
-    : {
-        contentCountrySource: country.source,
-        countryDependent: country.countryDependent,
-        ...(country.examCountries && { examCountries: country.examCountries }),
-        ...(country.source !== "default" && {
-          answered: [...new Set([...answered, "contentCountry"])],
-        }),
-      };
-}
-
 export type CourseGoalOrigin = {
+  audience?: Goal["audience"];
   country: string | null;
   details: CourseStart;
   courseId: string;
@@ -114,17 +95,18 @@ export async function insertGoalWithPlan(
     id,
     input,
     planShown = false,
-    replacesGoalId,
+    replacesGoal,
     testedLanguage,
     userId,
   }: GoalRecord & {
     /** The learner reaches this goal's plan without a reveal, so none is owed. */
     planShown?: boolean;
-    replacesGoalId?: string;
+    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
   },
 ): Promise<void> {
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const { examSubjects, ...details } = draft.details ?? {};
+  const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
 
   const country = await resolveNewGoalCountry({
     courseCountry: courseStart?.country,
@@ -133,7 +115,13 @@ export async function insertGoalWithPlan(
     userId,
   });
 
-  const breadth = await resolveNewGoalBreadth({ courseStart, draft, keptBreadth, tx, userId });
+  const { breadth, subjectIsDiscipline } = await resolveNewGoalReading({
+    courseStart,
+    draft,
+    keptBreadth,
+    tx,
+    userId,
+  });
 
   const examBlueprintId = await findCountryExamId(tx, {
     contentCountry: country.contentCountry,
@@ -143,6 +131,8 @@ export async function insertGoalWithPlan(
 
   await tx.goal.create({
     data: {
+      audience: courseStart ? courseStart.audience : audience,
+      audienceChoice,
       contentCountry: country.contentCountry,
       dailyMinutes,
       details: {
@@ -160,9 +150,10 @@ export async function insertGoalWithPlan(
       planRevealedAt: planShown ? new Date() : null,
       primaryCourseId: draft.primaryCourseId ?? null,
       prompt: draft.prompt,
-      replacesGoalId: replacesGoalId ?? null,
+      replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
-      studyTime: input.studyTime ?? null,
+      studyTime: input.studyTime,
+      subjectIsDiscipline,
       targetDate: draft.targetDate ? fromIsoDate(draft.targetDate) : null,
       targetLanguage:
         (examBlueprintId ? testedLanguage : null) ??

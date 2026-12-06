@@ -10,6 +10,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { DAYS_PER_WEEK } from "../plans/planner/plan-state";
+import { type GoalAudience } from "./audience-contract";
 import { type GoalCountryFields, countryCodeSchema } from "./country-contract";
 import {
   MAX_GOAL_DETAILS_LENGTH,
@@ -69,9 +70,11 @@ const timeZoneSchema = z
 /**
  * Only core writes these: research the notice's question formats, which shared questions read,
  * the level test its progress and result, which set the learner's skill levels, an exam goal's
- * Focus test its sitting and summary, and onboarding's reading of how much a learn goal asks for.
+ * Focus test its sitting and summary, onboarding's reading of how much a learn goal asks for, and
+ * whether a learner's background covers a goal they know nothing of yet.
  */
 const CORE_DETAILS_KEYS: ReadonlySet<string> = new Set([
+  "backgroundPlacement",
   "breadth",
   "contentCountrySource",
   "countryDependent",
@@ -268,6 +271,7 @@ export const goalUpdateInputSchema = z
 export type GoalUpdateInput = z.infer<typeof goalUpdateInputSchema>;
 
 export type GoalView = GoalCountryFields & {
+  audience: GoalAudience | null;
   displayName: string;
   createdAt: string;
   dailyMinutes: number;

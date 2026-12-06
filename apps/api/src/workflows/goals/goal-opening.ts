@@ -1,40 +1,31 @@
-import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type OpeningStart, type SavedGoalOpening } from "@zoonk/core/goals/goal-opening";
+import { type SavedGoalOpening } from "@zoonk/core/goals/goal-opening";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
+import {
+  type AudienceOpening,
+  type GoalOpeningSkill,
+} from "@zoonk/core/library/curriculum/opening-graph";
+import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
-import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
-import {
-  claimCourseOutlineStep,
-  finishCourseOutlineStep,
-} from "../courses/steps/course-outline-steps";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { readLessonStatusStep } from "../lessons/steps/read-lesson-status-step";
-import { findGoalCourses } from "./goal-courses";
+import { type Written, findOrWriteOpeningStart, writeOpening } from "./goal-opening-content";
 import { type GoalRunContext } from "./goal-run-context";
-import { saveGoalSkillsStep } from "./steps/goal-curriculum-steps";
 import {
   type OpeningLesson,
   type OpeningLessonRequest,
-  type WrittenOpening,
-  findOpeningStartStep,
+  findReusableGoalOpeningStep,
   readSavedGoalOpeningStep,
   requestOpeningLessonStep,
   saveGoalOpeningStep,
-  saveOpeningChapterStep,
-  writeGoalOpeningStep,
 } from "./steps/goal-opening-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 
 const FOLLOW_WAIT = "5s";
 const MAX_FOLLOWS = 36;
-
-/** Every model call before the first lesson's run starts is one the learner waits on. */
-const LEARNER_TIER = chooseServiceTier({ wait: "learner" });
 
 export type GoalOpening = {
   /**
@@ -59,123 +50,6 @@ export function hasOpening({
   return !rebuild && inputs.goal.kind === "learn" && !inputs.startedCourse;
 }
 
-type Written = { opening: GoalOpeningSkill; written: WrittenOpening };
-
-async function writeOpening({
-  context,
-  inputs,
-  scope,
-}: {
-  context: GoalRunContext;
-  inputs: GoalCurriculumInputs;
-  scope: CurriculumScope;
-}): Promise<Written> {
-  const written = await writeGoalOpeningStep({ ...context, inputs, scope });
-  const { graph, provenance, skill } = written;
-  const [course] = graph.courses;
-
-  if (!course) {
-    throw new Error("The goal's opening names no course.");
-  }
-
-  const [skillIds, courseIds] = await Promise.all([
-    saveGoalSkillsStep({
-      courses: graph.courses,
-      ...context,
-      provenance,
-      scope,
-      serviceTier: LEARNER_TIER,
-      skills: graph.skills,
-    }),
-    findGoalCourses({
-      ...context,
-      courses: [course],
-      goal: inputs.goal,
-      product: inputs.product,
-      provenance,
-      scope,
-      serviceTier: LEARNER_TIER,
-    }),
-  ]);
-
-  const skillId = skillIds[skill.key];
-  const courseId = courseIds[course.key];
-
-  if (!skillId || !courseId) {
-    throw new Error("The goal's opening wasn't saved to the Library.");
-  }
-
-  return {
-    opening: {
-      course: {
-        countrySpecific: course.countrySpecific,
-        id: courseId,
-        key: course.key,
-        title: course.title,
-      },
-      skill: {
-        area: skill.area,
-        description: skill.description,
-        estimatedLessons: skill.estimatedLessons,
-        id: skillId,
-        key: skill.key,
-        level: skill.level,
-        name: skill.name,
-      },
-    },
-    written,
-  };
-}
-
-/** Under the course's outline claim, as an outline writes its chapters, so two never write one band at once. */
-async function writeOpeningChapter({
-  context,
-  opening,
-  scope,
-  userId,
-}: {
-  context: GoalRunContext;
-  opening: Written;
-  scope: CurriculumScope;
-  userId: string;
-}): Promise<OpeningStart | null> {
-  const courseId = opening.opening.course.id;
-  const { workflowRunId } = context;
-
-  const claim = await deliverCourseContent(claimCourseOutlineStep({ courseId, workflowRunId }));
-
-  if (claim !== "claimed") {
-    return null;
-  }
-
-  try {
-    const written = await deliverCourseContent(
-      saveOpeningChapterStep({
-        ...context,
-        chapter: opening.written.chapter,
-        opening: opening.opening,
-        provenance: opening.written.provenance,
-        scope,
-        serviceTier: LEARNER_TIER,
-        startsSubject: opening.written.startsSubject,
-        userId,
-      }),
-    );
-
-    await deliverCourseContent(
-      finishCourseOutlineStep({ courseId, status: "completed", workflowRunId }),
-    );
-
-    return written;
-  } catch (error) {
-    await deliverCourseContent(
-      finishCourseOutlineStep({ courseId, status: "failed", workflowRunId }),
-    );
-
-    throw error;
-  }
-}
-
 async function saveOpeningLesson({
   context,
   inputs,
@@ -188,16 +62,11 @@ async function saveOpeningLesson({
   scope: CurriculumScope;
 }): Promise<SavedGoalOpening | null> {
   const { id: goalId, userId } = inputs.goal;
-
-  const openingStart =
-    (await findOpeningStartStep({
-      opening: opening.opening,
-      startsSubject: opening.written.startsSubject,
-      userId,
-    })) ?? (await writeOpeningChapter({ context, opening, scope, userId }));
+  const openingStart = await findOrWriteOpeningStart({ context, opening, scope, userId });
 
   return openingStart
     ? saveGoalOpeningStep({
+        audience: scope.audience,
         country: scope.country ?? null,
         goalId,
         lessonId: openingStart.lessonId,
@@ -241,9 +110,21 @@ async function writeOpeningLesson({
     step: "writeFirstLesson",
   });
 
+  return startOpeningLesson({ context, lessonId: lesson.id, userId });
+}
+
+async function startOpeningLesson({
+  context,
+  lessonId,
+  userId,
+}: {
+  context: GoalRunContext;
+  lessonId: string;
+  userId: string;
+}): Promise<OpeningLessonWriting> {
   const request = await requestOpeningLessonStep({
     analytics: context.analytics,
-    lessonId: lesson.id,
+    lessonId,
     userId,
   });
 
@@ -255,13 +136,13 @@ async function writeOpeningLesson({
       cache: request.cache,
       ready: async () => {
         const result = await run.returnValue;
-        return result.status === "busy" ? followLesson(lesson.id) : result.status === "ready";
+        return result.status === "busy" ? followLesson(lessonId) : result.status === "ready";
       },
     };
   }
 
   if (request.status === "generating") {
-    return { cache: request.cache, ready: () => followLesson(lesson.id) };
+    return { cache: request.cache, ready: () => followLesson(lessonId) };
   }
 
   return { cache: request.cache, ready: async () => request.status === "ready" };
@@ -296,7 +177,7 @@ export function openGoal({
   scope: CurriculumScope;
 }): GoalOpening {
   const { goal } = inputs;
-  const known = readSavedGoalOpeningStep(goal.id, scope.country ?? null);
+  const known = readSavedGoalOpeningStep(goal.id, scope.country ?? null, scope.audience);
 
   const failed = async () => {
     await trackGenerationFailedStep({
@@ -340,4 +221,47 @@ export function openGoal({
     skill: saved.then((opening) => opening?.skill ?? null),
     started: writing.catch(() => null),
   };
+}
+
+export function stageAudienceOpening({
+  audience,
+  context,
+  inputs,
+  scope,
+}: {
+  audience: GoalAudienceChoice;
+  context: GoalRunContext;
+  inputs: GoalCurriculumInputs;
+  scope: CurriculumScope;
+}): { playable: Promise<AudienceOpening>; skill: Promise<GoalOpeningSkill> } {
+  const { userId } = inputs.goal;
+
+  const started = findReusableGoalOpeningStep({ inputs, scope }).then(async (existing) => {
+    if (existing) {
+      return existing;
+    }
+
+    const opening = await writeOpening({ context, inputs, scope });
+    const openingStart = await findOrWriteOpeningStart({ context, opening, scope, userId });
+
+    if (!openingStart) {
+      throw new Error("The audience rebuild couldn't prepare a replacement opening lesson.");
+    }
+
+    return openingStart;
+  });
+
+  const playable = started.then(async ({ lessonId, opening }) => {
+    const lesson = await startOpeningLesson({ context, lessonId, userId });
+
+    if (!(await lesson.ready())) {
+      throw new Error("The audience rebuild's opening lesson isn't playable.");
+    }
+
+    return { audience, lessonId, skill: opening };
+  });
+
+  void playable.catch(() => null);
+
+  return { playable, skill: started.then(({ opening }) => opening) };
 }

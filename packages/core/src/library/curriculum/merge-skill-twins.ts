@@ -6,7 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import {
   type CurriculumAnalytics,
   type CurriculumScope,
-  getGraphCourseCountry,
+  getGraphCourseScope,
 } from "./curriculum-scope";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
@@ -38,6 +38,10 @@ async function findTwinOf({
   siblings: readonly GraphSkill[];
   skill: GraphSkill;
 }): Promise<[string, string] | null> {
+  if (siblings.length === 0) {
+    return null;
+  }
+
   const { data } = await safeAsync(() =>
     decideLibraryIdentity({
       analytics,
@@ -88,9 +92,9 @@ export async function mergeGraphSkillTwins({
     return graph;
   }
 
-  const countryOf = (skill: GraphSkill) => {
+  const scopeOf = (skill: GraphSkill) => {
     const course = graph.courses.find((candidate) => candidate.key === skill.course);
-    return course ? getGraphCourseCountry({ course, scope }) : null;
+    return getGraphCourseScope({ course, scope });
   };
 
   const decided = await Promise.all(
@@ -98,7 +102,11 @@ export async function mergeGraphSkillTwins({
       findTwinOf({
         analytics,
         scope,
-        siblings: siblings.filter((sibling) => countryOf(sibling) === countryOf(skill)),
+        siblings: siblings.filter((sibling) => {
+          const candidate = scopeOf(sibling);
+          const current = scopeOf(skill);
+          return candidate.audience === current.audience && candidate.country === current.country;
+        }),
         skill,
       }),
     ),

@@ -1,0 +1,83 @@
+package com.zoonk.android.feature.plan
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.api.models.GoalAudience
+
+private const val PRACTITIONER = "practitioner"
+private const val GENERAL = "general"
+
+private class AudienceChoice(
+    val audience: String,
+    @param:StringRes val label: Int,
+    @param:StringRes val detail: Int,
+)
+
+private val AUDIENCE_CHOICES =
+    listOf(
+        AudienceChoice(PRACTITIONER, R.string.plan_audience_practitioner, R.string.plan_audience_practitioner_detail),
+        AudienceChoice(GENERAL, R.string.plan_audience_general, R.string.plan_audience_general_detail),
+    )
+
+private val GoalAudience.shown: String
+    get() = switching?.value ?: built.value
+
+@Composable
+internal fun PlanAudienceChoice(
+    audience: GoalAudience,
+    edits: PlanEdits,
+    modifier: Modifier = Modifier,
+) {
+    var asking by rememberSaveable { mutableStateOf<String?>(null) }
+    val pending = edits.isPending(PlanPart.Audience)
+    ActOn(edits.outcomes.audienceSaved) { asking = null }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel(stringResource(R.string.plan_audience_title))
+        ChoiceRows(AUDIENCE_CHOICES, selected = { it.audience == audience.shown }) { choice ->
+            ChoiceRow(
+                label = stringResource(choice.label),
+                description = stringResource(choice.detail),
+                selected = choice.audience == audience.shown,
+                onSelect = { if (choice.audience != audience.shown) asking = choice.audience },
+                enabled = !pending,
+            )
+        }
+    }
+
+    asking?.let { picked ->
+        AlertDialog(
+            onDismissRequest = { if (!pending) asking = null },
+            title = { Text(stringResource(R.string.plan_audience_change_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (picked == PRACTITIONER) R.string.plan_audience_change_practitioner else R.string.plan_audience_change_general,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(busy = pending, enabled = !pending, onClick = { edits.setAudience(picked) }) {
+                    Text(stringResource(R.string.plan_audience_change_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { asking = null }, enabled = !pending) { Text(stringResource(R.string.plan_cancel)) }
+            },
+        )
+    }
+}

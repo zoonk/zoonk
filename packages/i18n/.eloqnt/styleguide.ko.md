@@ -99,6 +99,7 @@
 
 ## Plan terminology
 
+- The learner's “background” in a field (“Your background”, “Change background”): “경험”, not “배경”, which reads as a picture's backdrop
 - “Pace”: “페이스”; the “Up to date” status (formerly “On pace” / “Keeping pace”): “계획대로”
 - “Finished”: “완료”
 - “Date passed”, “Exam date passed” (formerly “Past date”): “날짜 지남”, not “만료” or “종료”

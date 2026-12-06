@@ -1,7 +1,7 @@
 import "server-only";
 import { type Course, type CourseLevel, type Goal, prisma } from "@zoonk/db";
 import { getOutlineWindow } from "../../lookahead/outline-window";
-import { toPlanCourseScope } from "../../lookahead/plan-outline-needs";
+import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "../../lookahead/plan-outline-needs";
 import { goalUsesTools } from "../../plans/_utils/plan-tools";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
 import { joinOptionSkills } from "../../plans/planner/option-skills";
@@ -183,7 +183,10 @@ async function loadSoonStandInSkillIds(input: Parameters<typeof getOutlineWindow
   return new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
 }
 
-type ExtensionCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility">;
+type ExtensionCourse = Pick<
+  Course,
+  "audience" | "id" | "language" | "targetLanguage" | "userId" | "visibility"
+>;
 
 function groupByBand({
   extensions,
@@ -286,10 +289,7 @@ export async function listSkillExtensions({
   }
 
   const [courses, skills, withToolChapters, lessons] = await Promise.all([
-    prisma.course.findMany({
-      select: { id: true, language: true, targetLanguage: true, userId: true, visibility: true },
-      where: { id: { in: courseIds } },
-    }),
+    prisma.course.findMany({ select: PLAN_COURSE_SCOPE_SELECT, where: { id: { in: courseIds } } }),
     prisma.skill.findMany({
       select: { description: true, id: true, name: true },
       where: { id: { in: [...soon] } },

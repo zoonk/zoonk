@@ -47,7 +47,7 @@ function useAnsweredText() {
   return ({ answer, answered }: Answered): string => {
     switch (answer) {
       case "applied":
-        return appliedLine(answered.todaySession);
+        return appliedLine(answered.todaySession, answered.effect);
       case "declined":
         return t("Your plan stays as it was.");
       case "undone":

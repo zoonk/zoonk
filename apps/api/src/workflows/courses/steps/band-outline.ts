@@ -18,6 +18,7 @@ import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content
 export type OutlineProvenance = Awaited<ReturnType<typeof generateCourseOutline>>["provenance"];
 
 export type BandPlan = {
+  audience?: CurriculumScope["audience"];
   country: string | null;
   courseTitle: string;
   level: CourseBandNeed["level"];
@@ -141,6 +142,7 @@ export function toOutlineParams({
     material: plan.material ?? undefined,
     model: getScopeModel(scope),
     otherLevelChapters: plan.otherChapterTitles,
+    practitioner: plan.audience === "practitioner",
     product: plan.product,
     // A course from the learner's material is sized to what fits before their test.
     requiredSkills: plan.skills.map(({ area, description, key, lessons, name }) => ({

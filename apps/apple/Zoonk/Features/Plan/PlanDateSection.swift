@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A month the learner named stays a month until they pick its day. Dropping an end date says what
-/// it changes first; an exam keeps its date.
+/// A month the learner named stays a month until they pick its day.
 struct PlanDateSection: View {
   @State private var isPicking = false
   @State private var picked: Date?
@@ -10,15 +9,14 @@ struct PlanDateSection: View {
   let editor: PlanEditor
   let goal: LearnerGoal
   let plan: GoalPlan
-  var asksStudyEverything = false
 
   var body: some View {
     let schedule = plan.schedule
     let isExam = goal.kind == .exam
     let namedMonth = schedule.targetDateNamedMonth && schedule.targetDate != nil
     let stored = schedule.targetDate.flatMap(PlanDate.date)
-    // A named month's first day isn't a day the learner chose.
-    let day = namedMonth ? nil : stored
+    // A named month's first day isn't a day the learner chose, nor is an estimated exam day.
+    let day = namedMonth || schedule.targetDateEstimated ? nil : stored
     let bounds = Self.bounds(today: plan.today)
 
     Section {
@@ -37,12 +35,10 @@ struct PlanDateSection: View {
           isPicking = true
         } label: {
           LabeledContent {
-            if namedMonth, let date = schedule.targetDate {
-              Text(PlanDate.text(date, today: plan.today, month: true))
-            } else if isExam {
-              Text("To be confirmed", tableName: "Plan")
-            } else {
-              Text("None set", tableName: "Plan")
+            if let finishValue {
+              Text(finishValue)
+                .typeStyle(.data)
+                .foregroundStyle(Color(.foreground))
             }
           } label: {
             label.foregroundStyle(.primary)
@@ -78,13 +74,10 @@ struct PlanDateSection: View {
           .controlSize(.small)
         }
       }
-
-      if !isExam, schedule.targetDate != nil {
-        dropDeadline()
-      }
     } footer: {
       SectionFooter {
-        if namedMonth, let date = schedule.targetDate {
+        // Main says it in the date's own sheet, so only once the learner opens the picker.
+        if isPicking, namedMonth, let date = schedule.targetDate {
           Text(
             "\(PlanDate.longText(date, month: true)) for now. Pick the day when you know it.",
             tableName: "Plan",
@@ -107,34 +100,38 @@ struct PlanDateSection: View {
     Label {
       goal.kind == .exam
         ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
-        : Text("End date", tableName: "Plan", comment: "Setting: the goal's end date")
+        : Text(
+          "Finish", tableName: "Plan",
+          comment:
+            "A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”)."
+        )
     } icon: {
       Image(systemName: "flag")
     }
+  }
+
+  /// Main's `FinishValue`: the day the learner or the exam set, else the month the plan finishes.
+  private var finishValue: String? {
+    let schedule = plan.schedule
+
+    if let date = schedule.targetDate, !schedule.targetDateEstimated {
+      return PlanDate.format(
+        date, schedule.targetDateNamedMonth ? .rowMonth : .row, today: plan.today, year: .always)
+    }
+
+    guard goal.status != .paused, plan.end == nil, let endDate = plan.estimate.endDate,
+      endDate >= plan.today
+    else {
+      return nil
+    }
+
+    return PlanDate.format(endDate, .rowMonth, today: plan.today, year: .always)
   }
 
   /// True once saved.
   @discardableResult
   private func save(_ isoDate: String) async -> Bool {
     await editor.change([.targetDate(isoDate)])
-  }
-
-  private func dropDeadline() -> some View {
-    let title = Text("Remove end date", tableName: "Plan")
-
-    return PreviewedPlanChange(
-      editor: editor, plan: plan, edits: [.targetDate(nil)], title: title, button: title,
-      what: plan.subjectsTakenOut
-        ? String(localized: "Every part of your plan, with no end date.", table: "Plan")
-        : String(
-          localized: "Every part of your goal, with no end date.", table: "Plan",
-          comment: "What dropping the goal's end date does"),
-      asksOnAppear: asksStudyEverything
-    ) { isPreviewing, ask in
-      BusyButton(isBusy: isPreviewing, isRow: true, action: ask) {
-        title
-      }
-    }
   }
 
   /// Core's `getTargetDateBounds`.
@@ -146,6 +143,35 @@ struct PlanDateSection: View {
 
   private static func clamp(_ date: Date, to bounds: ClosedRange<Date>) -> Date {
     min(max(date, bounds.lowerBound), bounds.upperBound)
+  }
+}
+
+/// Main's `StudyEverything` for a goal with an end date: dropping it says what it changes first.
+struct PlanRemoveDateSection: View {
+  let editor: PlanEditor
+  let plan: GoalPlan
+  var asks = false
+
+  var body: some View {
+    let title = Text("Remove end date", tableName: "Plan")
+
+    Section {
+      PreviewedPlanChange(
+        editor: editor, plan: plan, edits: [.targetDate(nil)], title: title, button: title,
+        what: plan.subjectsTakenOut
+          ? String(localized: "Every part of your plan, with no end date.", table: "Plan")
+          : String(
+            localized: "Every part of your goal, with no end date.", table: "Plan",
+            comment: "What dropping the goal's end date does"),
+        asksOnAppear: asks
+      ) { isPreviewing, ask in
+        BusyButton(isBusy: isPreviewing, action: ask) {
+          title
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+    }
   }
 }
 

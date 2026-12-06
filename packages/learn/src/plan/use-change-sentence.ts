@@ -34,7 +34,18 @@ function useEstimatedDateQuestion() {
 export function useAppliedLine() {
   const t = useExtracted();
 
-  return (todaySession: PlanChangeView["todaySession"]): string => {
+  return (
+    todaySession: PlanChangeView["todaySession"],
+    effect?: PlanChangeView["effect"],
+  ): string => {
+    if (effect?.audience) {
+      return t({
+        description:
+          "The learner switched whom their lessons are written for; new ones are being written",
+        message: "Done. Keep studying these lessons until the new ones are ready.",
+      });
+    }
+
     if (todaySession === "changed") {
       return t("Done. Today's lessons changed too.");
     }

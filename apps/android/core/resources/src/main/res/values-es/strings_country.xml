@@ -11,11 +11,11 @@
   "country_label": "f6dbd10d8bb3ebde0599212c8d27535569ce43f567ade69e66e6025673cf7467",
   "country_load_failed": "16fc3d97c9da27a92623449b61f53c82315eeb84a1b92cadc2388b942eebae81",
   "country_no_match": "c8bb0c94d9121fc3c3b6b5b70ca4af3410f12de5513a215294aebe46d2b76564",
-  "country_rebuild_body": "614ecfbe6feaad22a6455a882f1ff36f4693e81f35b16854c1dd5ec8cae6eab6",
-  "country_rebuild_failed_body": "5a714e8fe3abd08a6c72b673962bbede9bd348967486748a354a50d9ad4e807f",
-  "country_rebuild_failed_title": "f3939b09a5eeef04d92ff652bbfd8cb128f92a6e5a3f9381217f80ac78b3fdf4",
+  "country_rebuild_body": "f891950c990c04b27266ec94dd6241cb55d9d2279e7812c07bf3dd2cded30418",
+  "country_rebuild_failed_body": "15ccd26fe02e509d943a80df00f3084c3128b8acc78fd23b49ec42f0c9ec304c",
+  "country_rebuild_failed_title": "521fcc06e44c812c8af4d048f333fa0ae6566a6e6a58a37ca5aeb47f6e5c89e6",
   "country_rebuild_ready": "bfdb159cd2856237a8d20164850a214cc83e7658f06f3c36bde983c10be5ba4c",
-  "country_rebuild_title": "ee9a25cda0ece0d9e7db4b49c28e5f4323e6a54a2c15206f5d34731bd04db358",
+  "country_rebuild_title": "231939fbe9dfbc82c864d1c89530f495faf573756507dc7f6e6bda89d72453a7",
   "country_result_count": "6d873971d04c98dcd6773b68c1d57cb0a162a88c7e5bf7581153773720f56484",
   "country_search": "40a96eb2380d35bc0df86b495554557df5fe50f9e151670c9fb556ed2410ee95",
   "country_suggested": "e663c5547db24d5a00e50c4d361837bc380b0a40c29e9b5b572b878a0e69c157"
@@ -52,14 +52,9 @@
     <string name="country_change_body">Nuevo país: %1$s. Crearemos un nuevo plan para ese país. Las lecciones que terminaste seguirán marcadas como completadas.</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">Cambiar país</string>
-    <!-- A notice at the top of the plan while a new plan is prepared for the new content country. -->
     <string name="country_rebuild_title">Preparando tu nuevo plan</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_body">Sigue estudiando: este plan seguirá disponible hasta que el nuevo esté listo y las lecciones que terminaste seguirán completadas.</string>
-    <!-- Replaces that notice once the new plan is saved and shown. -->
+    <string name="country_rebuild_body">Sigue estudiando con este plan mientras tanto.</string>
     <string name="country_rebuild_ready">Tu nuevo plan está listo.</string>
-    <!-- A notice at the top of the plan when the new plan for the new content country couldn't be prepared; a Try again button follows. -->
     <string name="country_rebuild_failed_title">No pudimos preparar tu nuevo plan</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_failed_body">Tu plan aún tiene las mismas lecciones que antes.</string>
+    <string name="country_rebuild_failed_body">Tu plan sigue igual.</string>
 </resources>

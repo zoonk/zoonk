@@ -200,6 +200,7 @@ async function toGoalView({
       language,
       targetLanguage: goal.targetLanguage ?? null,
     }),
+    subjectIsDiscipline: goal.subjectIsDiscipline,
   };
 }
 

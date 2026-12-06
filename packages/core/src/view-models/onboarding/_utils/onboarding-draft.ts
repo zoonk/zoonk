@@ -2,6 +2,7 @@ import "server-only";
 import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
@@ -71,15 +72,23 @@ export function parseStoredUnderstanding(value: unknown): GoalUnderstandingView 
     return parsed ?? null;
   }
 
+  const storedGoals = isJsonObject(value) && Array.isArray(value.goals) ? value.goals : [];
+
   return {
     ...parsed,
-    goals: parsed.goals.map((goal) => ({
-      ...goal,
-      draft: {
-        ...goal.draft,
-        displayName: goal.draft.displayName ?? defaultDisplayName(goal.draft),
-      },
-    })),
+    goals: parsed.goals.map((goal, index) => {
+      const stored = storedGoals[index];
+      const subjectIsDiscipline = isJsonObject(stored) ? stored.subjectIsDiscipline : null;
+
+      return {
+        ...goal,
+        draft: {
+          ...goal.draft,
+          displayName: goal.draft.displayName ?? defaultDisplayName(goal.draft),
+        },
+        ...(typeof subjectIsDiscipline === "boolean" && { subjectIsDiscipline }),
+      };
+    }),
   };
 }
 
