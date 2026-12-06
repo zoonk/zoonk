@@ -7,6 +7,7 @@ import {
   isMapReview,
   isRemedialPractice,
   readBlockPayload,
+  readSayItLesson,
 } from "../block-payload";
 import { type PlannedBlock } from "../session-builder";
 
@@ -29,6 +30,8 @@ function getContent({
     JSON.stringify(block.payload.checkpoint?.unitCall),
     block.payload.checkpoint?.chapterId,
     JSON.stringify(block.payload.maps),
+    block.payload.sayIt && readSayItLesson(block.payload.sayIt).step.id,
+    JSON.stringify(block.payload.sayIt?.replacesItemIds),
     ...block.payload.mistakeIds,
     block.payload.writing?.taskKey,
     block.payload.writing?.unit,
