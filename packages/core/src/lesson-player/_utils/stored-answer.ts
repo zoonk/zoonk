@@ -1,3 +1,4 @@
+import { isJsonObject } from "@zoonk/utils/json";
 import { getReadingScripts, getStoredScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { segmentWords } from "@zoonk/utils/string";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
@@ -49,18 +50,27 @@ function getMatchTiles(exercise: SerializedStep) {
   };
 }
 
-function collectTexts(value: unknown): string[] {
-  if (typeof value === "string") {
-    return [value];
+function readStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+}
+
+/**
+ * What an activity's learner picks and sends back as text: a pattern table's endings. Glosses in
+ * the learner's own language stay out, so one that reads like a tile ("a") can't stand in for it.
+ */
+function getActivityTiles(content: unknown): string[] {
+  const fields = isJsonObject(content) && isJsonObject(content.fields) ? content.fields : null;
+
+  if (!fields) {
+    return [];
   }
 
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => collectTexts(item));
-  }
+  const rows = Array.isArray(fields.rows) ? fields.rows : [];
 
-  return typeof value === "object" && value !== null
-    ? Object.values(value).flatMap((item) => collectTexts(item))
-    : [];
+  return [
+    ...readStrings(fields.choices),
+    ...rows.flatMap((row) => (isJsonObject(row) ? readStrings([row.answer]) : [])),
+  ];
 }
 
 function toStoredTexts(value: unknown, tiles: Tiles): unknown {
@@ -79,7 +89,7 @@ function toStoredTexts(value: unknown, tiles: Tiles): unknown {
     : value;
 }
 
-/** An activity's answer echoes texts of its screen (a pattern table's ending), so each goes back to the screen's own. */
+/** An activity's answer echoes the tiles it picked (a pattern table's ending), so each goes back to the screen's own. */
 function storedActivityAnswer({
   answer,
   content,
@@ -89,7 +99,7 @@ function storedActivityAnswer({
   content: unknown;
   language: string;
 }): LessonStepAnswer {
-  const tiles = readTiles({ language, tiles: collectTexts(content) });
+  const tiles = readTiles({ language, tiles: getActivityTiles(content) });
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the walk keeps the answer's shape and only rewrites strings.
   return toStoredTexts(answer, tiles) as LessonStepAnswer;
 }

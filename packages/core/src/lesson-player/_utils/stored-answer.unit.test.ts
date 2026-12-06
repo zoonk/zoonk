@@ -82,4 +82,34 @@ describe(toStoredAnswer, () => {
       kind: "activity",
     });
   });
+
+  it("keeps a gloss that reads like a tile from standing in for it", () => {
+    const step = {
+      content: {
+        fields: {
+          choices: ["а", "о"],
+          modelMeaning: "a",
+          rows: [
+            { answer: "а", blank: "жен", label: "она", model: "мама" },
+            { answer: "о", blank: "сел", label: "оно", model: "село" },
+          ],
+        },
+        template: "patternTable",
+      },
+      id: "table",
+      kind: "activity",
+      position: 0,
+    } as unknown as PlayableActivityStep;
+
+    const answer = toStoredAnswer({
+      answer: { answer: { kind: "assignment", pairs: { "0": "a", "1": "o" } }, kind: "activity" },
+      language: "sr",
+      step,
+    });
+
+    expect(answer).toStrictEqual({
+      answer: { kind: "assignment", pairs: { "0": "а", "1": "о" } },
+      kind: "activity",
+    });
+  });
 });
