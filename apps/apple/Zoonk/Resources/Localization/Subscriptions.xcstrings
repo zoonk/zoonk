@@ -1426,163 +1426,29 @@
     "An AI study buddy: %lld messages a day" : {
       "comment" : "Free plan: the study buddy's daily messages",
       "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ein KI-Lernbuddy: %lld Nachricht pro Tag"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ein KI-Lernbuddy: %lld Nachrichten pro Tag"
-                }
-              }
-            }
-          }
-        },
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An AI study buddy: %lld message a day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An AI study buddy: %lld messages a day"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un compa de estudio con IA: %lld mensaje al día"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un compa de estudio con IA: %lld mensajes al día"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un binôme d’étude IA : %lld message par jour"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un binôme d’étude IA : %lld messages par jour"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un socio di studio con l’IA: %lld messaggio al giorno"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un socio di studio con l’IA: %lld messaggi al giorno"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "学習の相棒（AI）：1日%lldメッセージ"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "AI 공부 짝꿍: 하루 메시지 %lld개"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Kumpel do nauki z AI: %lld wiadomość dziennie"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Kumpel do nauki z AI: %lld wiadomości dziennie"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Um colega de estudos com IA: %lld mensagem por dia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Um colega de estudos com IA: %lld mensagens por dia"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Yapay zekâ ders arkadaşı: günde %lld mesaj"
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "An AI study buddy: %1$#@count@ a day"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg message"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg messages"
+                    }
+                  }
                 }
               }
             }
@@ -1592,64 +1458,32 @@
     },
     "An AI study buddy: %lld messages a day, up to %lld a month" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein KI-Lernbuddy: %1$lld Nachrichten am Tag, bis zu %2$lld im Monat"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "An AI study buddy: %1$lld messages a day, up to %2$lld a month"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un compa de estudio con IA: %1$lld mensajes al día, hasta %2$lld al mes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un binôme d’étude IA : %1$lld messages par jour, jusqu’à %2$lld par mois"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un socio di studio con l’IA: %1$lld messaggi al giorno, fino a %2$lld al mese"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習の相棒AI：メッセージは1日%1$lld通、月%2$lld通まで"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 공부 짝꿍: 하루 메시지 %1$lld개, 한 달 최대 %2$lld개"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kumpel do nauki z AI: %1$lld wiadomości dziennie, do %2$lld miesięcznie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um colega de estudos com IA: %1$lld mensagens por dia, até %2$lld por mês"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yapay zekâ ders arkadaşı: günde %1$lld mesaj, ayda en fazla %2$lld mesaj"
+            "value" : "An AI study buddy: %1$#@count@ a day, up to %2$lld a month"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg message"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg messages"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
