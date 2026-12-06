@@ -1,7 +1,7 @@
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
 import { countryCodeSchema } from "../../goals/country-contract";
 import { goalDraftSchema, targetRegionSchema } from "../../goals/goal-contract";
-import { LANGUAGE_FOCUSES } from "../../language/aims/language-focus";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 
 const STUDY_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;

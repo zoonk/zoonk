@@ -223,7 +223,6 @@ export function UnderstoodFactItem({ row }: { row: Row }) {
   );
 }
 
-/** A row whose edit is a list of choices: its button opens them, and a pick saves at once. */
 function RowOwnPicker({ onSave, row }: { onSave: (value: string) => Promise<boolean>; row: Row }) {
   const kind = row.editable?.kind;
 

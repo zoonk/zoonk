@@ -131,7 +131,6 @@ export function QuestionBlock({
   detail: StudyBlockDetail;
   exitHref: string;
   lessonHref?: LessonHref | null;
-  /** Plays the block's say-it, when it has one, in place of the questions it replaces. */
   renderSayIt?: SayItRenderer;
   tutor?: QuestionTutor | null;
 }) {

@@ -206,6 +206,8 @@
     <string name="study_block_skip_review">Skip this review for today</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">Skip this writing for today</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">Skip this call</string>
     <string name="study_block_put_back">Put back today</string>
     <string name="today_step_more_options">More options for %1$s</string>
     <string name="today_nothing_left">Nothing left for today</string>

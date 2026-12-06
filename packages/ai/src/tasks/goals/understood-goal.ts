@@ -1,3 +1,5 @@
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
+
 type GoalUnderstandingRoute = "explain" | "goals" | "instrument" | "unclear" | "unsafe";
 export type UnderstoodGoalKind = "exam" | "language" | "learn";
 type UnderstoodOwnLevel = "advanced" | "basic" | "intermediate" | "none";
@@ -5,9 +7,6 @@ type UnderstoodPurpose = "careerChange" | "deep" | "other" | "overview" | "refre
 
 /** A learn goal asks for a whole subject (`field`) or one bounded thing inside one (`bounded`). */
 type UnderstoodBreadth = "field" | "bounded";
-
-/** A language goal leans toward speaking with people (`conversation`) or every skill alike. */
-type UnderstoodLanguageFocus = "conversation" | "balanced";
 
 /** Exams that are only passed or failed have none. */
 type UnderstoodExamTarget = "admission" | "position" | "score";
@@ -34,7 +33,7 @@ export type RawUnderstoodGoal = {
   followUps: string[];
   institution: string | null;
   kind: UnderstoodGoalKind;
-  languageFocus: UnderstoodLanguageFocus | null;
+  languageFocus: LanguageFocus | null;
   level: string | null;
   nativeLanguage: string | null;
   ownLevel: UnderstoodOwnLevel | null;
@@ -97,8 +96,7 @@ export type UnderstoodGoal = {
   examYear?: number;
   institution?: string;
   kind: UnderstoodGoalKind;
-  /** Language goals only: whether the learner's words ask to speak or talk with people. */
-  languageFocus?: UnderstoodLanguageFocus;
+  languageFocus?: LanguageFocus;
   level?: string;
   nativeLanguage?: string;
   ownLevel?: UnderstoodOwnLevel;

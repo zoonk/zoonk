@@ -1,9 +1,9 @@
 import { CourseLevel } from "@zoonk/db/enums";
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { logError } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-activities";
-import { LANGUAGE_FOCUSES } from "../../language/aims/language-focus";
 import { challengeTeamSchema } from "../../library/challenges/challenge-team";
 import { MINUTES_PER_DAY } from "../daily-minutes";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "../plan-tools-contract";

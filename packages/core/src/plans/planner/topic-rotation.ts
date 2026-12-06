@@ -10,13 +10,6 @@ const TURN_LESSONS = 2;
 
 type Topic = { held: boolean; skillId: string; stays: QueueUnit[][]; stayed: number };
 
-/**
- * Under a conversation focus: the situations learners mostly talk through open before other new
- * topics of their band. `reach` caps how many waiting topics one may pass, so a course-ordered plan
- * keeps its order beyond the topics it already runs side by side. A topic the learner started
- * (`startedSkillIds`, a chapter in progress) or the one holding the plan's pinned first lesson is
- * never passed.
- */
 export type TalkFirst = {
   bands: ReadonlyMap<string, CourseLevel>;
   reach: number;
@@ -49,10 +42,6 @@ function isHeld({ talkFirst, units }: { talkFirst?: TalkFirst; units: readonly Q
   );
 }
 
-/**
- * The topic opening next: the first ready one, or under `talkFirst` a ready spoken-interaction one
- * of the same band that hasn't opened yet, when neither the first one nor any it passes is held.
- */
 function pickNext({
   isReady,
   talkFirst,

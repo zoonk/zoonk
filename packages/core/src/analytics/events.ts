@@ -128,10 +128,6 @@ type LearningEvents = {
   };
   "Writing Prompt Wait Viewed": { generation_id: string; surface: "practice" | "mock" };
   "Pronunciation Tip Shown": { skill_id: string | null; target_language: string };
-  /**
-   * A conversation-focused learner's sentence to say in practice or review, answered once: out
-   * loud, or on its listening screen and why. `charged` is a help check claimed for it.
-   */
   "Say It Answered": {
     block_kind: "practice" | "review";
     charged: boolean;

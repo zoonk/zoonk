@@ -56964,7 +56964,8 @@
                       "type": "integer",
                       "minimum": 0,
                       "exclusiveMinimum": true,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "Minutes the call takes from its study day, as Today counts it"
                     },
                     "planItemId": {
                       "nullable": true,

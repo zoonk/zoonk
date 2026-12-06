@@ -107,7 +107,6 @@ function TodayContinueStatus() {
   );
 }
 
-/** Continue names a unit's call by who the learner calls, so the button says what happens next. */
 function useContinueLabel(): string {
   const t = useExtracted();
   const { started } = useSessionState();

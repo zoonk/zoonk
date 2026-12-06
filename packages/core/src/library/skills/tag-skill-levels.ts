@@ -19,10 +19,6 @@ const SKILLS_PER_CALL = 40;
 
 const OWED_SKILLS_PER_SWEEP = 2000;
 
-/**
- * Only Library skills: a private skill comes from a learner's own material. One call tags a skill's
- * level and mode, so a skill owes it while either is empty.
- */
 const owesTag = sql`
   (cefr_level IS NULL OR main_mode IS NULL)
   AND level IS NOT NULL
@@ -202,15 +198,10 @@ async function listOwedSkills({
   return skills.map((skill) => skill.id);
 }
 
-/** Internal bridge for the daily sweep: up to a day's worth of the skills language plans use. */
 export function listOwedSkillLevels(): Promise<string[]> {
   return listOwedSkills({ limit: OWED_SKILLS_PER_SWEEP, sharedGraphs: false });
 }
 
-/**
- * Internal bridge for a staff pass: every skill still owing a tag that a language plan or a shared
- * language graph uses, so skills tagged before modes existed get theirs without waiting on sweeps.
- */
 export function listAllOwedSkillTags(): Promise<string[]> {
   return listOwedSkills({ limit: null, sharedGraphs: true });
 }

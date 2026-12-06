@@ -34,11 +34,9 @@ import {
 } from "./block-payload";
 import { type StudyBlockQuestion } from "./study-block-question";
 
-/** A say-it shows in place of the questions it replaces, which stay for apps that can't show it. */
 type StudyBlockSayIt = {
   answered: { isCorrect: boolean } | null;
   lesson: SayItLesson;
-  /** The block's questions it takes the place of, among `questions`. */
   replacesItemIds: string[];
 };
 
@@ -104,7 +102,6 @@ function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: s
     : null;
 }
 
-/** Dropped when its questions left the block unasked, since it would add work instead of swapping. */
 function toSayItView({
   answered,
   payload,

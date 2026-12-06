@@ -52,10 +52,6 @@ function useChapterTitle() {
   };
 }
 
-/**
- * A unit's call sits on its unit's stretch of the line: walked behind a finished unit, so the line
- * stays whole past a call never made, and ahead of the learner's place otherwise.
- */
 function getUnitCallRail({
   chapter,
   phaseRail,

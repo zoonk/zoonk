@@ -98,10 +98,6 @@ export type BuildPlanInput = {
   setAsideLeftWork?: boolean;
   readiness: ReadonlyMap<string, SkillReadiness>;
   settings: PlanSettings;
-  /**
-   * Under a conversation focus only, the situations learners mostly talk through (`Skill.mainMode`),
-   * which the topic rotation opens first; absent otherwise, so other plans keep their inputs key.
-   */
   spokenSkillIds?: ReadonlySet<string>;
   /** The lesson already being written for the learner to open first, which stays first while the plan holds it. */
   startLessonId?: string | null;

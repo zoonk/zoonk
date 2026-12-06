@@ -16,42 +16,21 @@ import {
 } from "@zoonk/ui/components/popover";
 import { useIsMobile } from "@zoonk/ui/hooks/use-mobile";
 import { safeAsync } from "@zoonk/utils/error";
-import { createContext, use, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { ChangeSaveError } from "./save-error";
 import { SheetHeader } from "./sheet-header";
 
-type ChoicePick = { pending: boolean; pick: (value: string) => void };
-
-const ChoicePickContext = createContext<ChoicePick | null>(null);
-
-/** Inside `ChoicePicker`'s `choices`: what a pick calls, and whether one is saving. */
-export function useChoicePick(): ChoicePick {
-  const value = use(ChoicePickContext);
-
-  if (!value) {
-    throw new Error("useChoicePick must be used within ChoicePicker");
-  }
-
-  return value;
-}
-
-/**
- * One setting's choices over the screen it's set on: a sheet on phones and a popover from its
- * trigger on wider screens. Picking saves and closes; picking what's already set only closes.
- */
 export function ChoicePicker<Value extends string>({
   children,
-  choices,
+  renderChoices,
   current,
   onOpen,
   onPick,
   title,
   trigger,
 }: {
-  /** What the trigger shows; `trigger` is the element it's drawn as. */
   children: React.ReactNode;
-  /** The choices, which pick through `useChoicePick`. */
-  choices: React.ReactNode;
+  renderChoices: (input: { pending: boolean; pick: (value: Value) => void }) => React.ReactNode;
   current: Value | null;
   onOpen?: () => void;
   /** False when it couldn't be saved, which keeps the choices open. */
@@ -72,7 +51,7 @@ export function ChoicePicker<Value extends string>({
     }
   };
 
-  const pick = (value: string) => {
+  const pick = (value: Value) => {
     if (value === current) {
       setOpen(false);
       return;
@@ -80,8 +59,7 @@ export function ChoicePicker<Value extends string>({
 
     startSaving(async () => {
       setFailed(false);
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only `choices` calls `pick`, with one of its own values.
-      const { data: saved } = await safeAsync(() => onPick(value as Value));
+      const { data: saved } = await safeAsync(() => onPick(value));
       setFailed(!saved);
 
       if (saved) {
@@ -91,10 +69,10 @@ export function ChoicePicker<Value extends string>({
   };
 
   const body = (
-    <ChoicePickContext value={{ pending: isSaving, pick }}>
-      {choices}
+    <>
+      {renderChoices({ pending: isSaving, pick })}
       {failed && <ChangeSaveError />}
-    </ChoicePickContext>
+    </>
   );
 
   if (isPhone) {

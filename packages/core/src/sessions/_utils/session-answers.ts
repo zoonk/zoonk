@@ -94,7 +94,6 @@ export async function loadSessionAnswers({
   return classifyAnswers({ answers, dueItemIds: getDueItemIds(blocks), history });
 }
 
-/** A capsule is opened by an answer to one of its questions, or by the say-it answered in its place. */
 export function countOpenedCapsules({
   own,
   payload,

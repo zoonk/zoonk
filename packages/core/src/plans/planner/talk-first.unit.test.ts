@@ -8,7 +8,6 @@ import { type PlannerLesson } from "./plan-units";
 
 const TODAY = fromIsoDate("2026-12-07");
 
-/** Each situation is one written chapter of two lessons, in the graph's order. */
 const SITUATIONS = ["menu", "sign", "bill", "weather", "station", "chat"];
 
 function skill(skillId: string, attrs: Partial<PlanGraphSkill> = {}): PlanGraphSkill {
@@ -50,7 +49,6 @@ function conversation(spoken: readonly string[], attrs: Partial<BuildPlanInput> 
   return languageInput({ spokenSkillIds: new Set(spoken), ...attrs });
 }
 
-/** The plan's lessons still to study, in the order the learner meets them. */
 function scheduledLessons(input: BuildPlanInput): string[] {
   return buildPlan(input)
     .items.filter((item) => item.kind === "lesson" && item.status === "todo")
@@ -58,7 +56,6 @@ function scheduledLessons(input: BuildPlanInput): string[] {
     .flatMap((item) => (item.lessonId ? [item.lessonId] : []));
 }
 
-/** The order situations first appear in. */
 function openingOrder(input: BuildPlanInput): string[] {
   return [...new Set(scheduledLessons(input).map((lessonId) => lessonId.split("-")[0] ?? ""))];
 }

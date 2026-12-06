@@ -67,7 +67,13 @@ function toViewCheckpoint({
     return null;
   }
 
-  const { mockQuestions: _mockQuestions, ...view } = checkpoint;
+  const {
+    callLevel: _callLevel,
+    callRegion: _callRegion,
+    mockQuestions: _mockQuestions,
+    ...view
+  } = checkpoint;
+
   return studyCheckpointSchema.parse({ ...view, call: isCallCheckpoint({ checkpoint, goalKind }) });
 }
 

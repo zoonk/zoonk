@@ -34,7 +34,6 @@ function useEstimatedDateQuestion() {
   };
 }
 
-/** Why a proposal the plan made by itself is asked, where it saved no reason of its own. */
 function useSourceReason() {
   const t = useExtracted();
 

@@ -1,3 +1,4 @@
+import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
 import { matchAreas } from "./plan-edit-areas";
@@ -23,9 +24,6 @@ export const LANGUAGE_ACTIVITIES = ["vocabulary", "listening", "writing", "speak
 const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 export const AREA_STARTS = ["pastBasics", "basics"] as const;
 export const WRITTEN_CADENCES = ["weekly", "biweekly", "finalWeeks"] as const;
-export const LANGUAGE_FOCUSES = ["conversation", "balanced"] as const;
-
-export type LanguageFocus = (typeof LANGUAGE_FOCUSES)[number];
 
 type AreaKind = "reduceAreas" | "restoreAreas" | "skipAreas";
 
@@ -231,7 +229,6 @@ function toBiasOperation(change: RawChange): PlanEditOperation | null {
   return null;
 }
 
-/** Only a goal that has a focus changes it, and only to the one it doesn't have. */
 function toFocusChange({
   change,
   context,

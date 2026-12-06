@@ -2,7 +2,6 @@ import { examChoiceViewSchema } from "@zoonk/core/exams/choices/exam-choice-cont
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/language-activities";
 import { languageAimViewSchema } from "@zoonk/core/language/aims/language-aim-schemas";
-import { LANGUAGE_FOCUSES } from "@zoonk/core/language/aims/language-focus";
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
 import { finishDisplayFields } from "@zoonk/core/plans/finish-contract";
@@ -14,6 +13,7 @@ import { TOOL_CHOICES, TOOL_SYSTEMS } from "@zoonk/core/plans/plan-tools-contrac
 import { type PlanView, planPlacementTestSchema } from "@zoonk/core/plans/plan-view-contract";
 import { writtenPracticeSchema } from "@zoonk/core/plans/written-practice-contract";
 import { GoalKind } from "@zoonk/db";
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { planAreaSchema } from "./plan-areas";

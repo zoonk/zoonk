@@ -1,4 +1,5 @@
 import "server-only";
+import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type LanguageModelUsage, Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -9,8 +10,6 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import {
   AREA_STARTS,
   LANGUAGE_ACTIVITIES,
-  LANGUAGE_FOCUSES,
-  type LanguageFocus,
   type PlanEdit,
   type PlanEditSkill,
   WRITTEN_CADENCES,
@@ -98,7 +97,6 @@ export type PlanEditInput = {
   openProposal?: OpenDeepeningProposal;
   goalKind: "exam" | "explain" | "language" | "learn";
   language: string;
-  /** A language goal's focus; absent for a goal that can't have one, such as a certificate's. */
   languageFocus?: LanguageFocus;
   /** It fills in what the request leaves open and never adds a change on its own. */
   memory?: readonly string[];

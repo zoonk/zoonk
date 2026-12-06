@@ -1,9 +1,9 @@
 import { type Goal } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamChoice } from "../../../exams/choices/exam-choices";
 import { hasCountryReading, isCountryGoal } from "../../../goals/_utils/goal-content-country";
-import { type LanguageFocus } from "../../../language/aims/language-focus";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 import { getAnsweredQuestions, getFollowUpQuestions, readExamTarget } from "../onboarding-steps";
@@ -61,7 +61,6 @@ export function getDetailChanges({
   details,
   input,
 }: {
-  /** A language goal's card focus while its plan isn't revealed, which a reason answer recomputes. */
   cardFocus?: LanguageFocus;
   details: Details;
   input: GoalAnswerInput;

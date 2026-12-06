@@ -77,14 +77,11 @@ function isSpokenLesson(value: unknown): boolean {
 const sayItLessonSchema = z.custom<SayItLesson>(isSpokenLesson);
 
 const sayItSchema = z.object({
-  /** Its one answer, spoken or listened, once given. */
   attemptId: uuidSchema().optional(),
-  /** The lesson's speaking screen as the learner met it, with its listening version (a `SayItLesson`). */
   lesson: z.json().refine(isSpokenLesson),
   /** The questions it takes the place of; they stay in the block, so apps that can't show it ask them. */
   replacesItemIds: z.array(z.string()).min(1),
   skillId: z.string(),
-  /** A sentence the learner missed saying, or one on a skill due today. */
   source: z.enum(["missed", "due"]),
 });
 
@@ -157,7 +154,6 @@ const blockPayloadSchema = z.object({
   reinforcement: z.boolean().default(false),
   replacedOnlyLesson: z.literal(true).optional(),
   returning: returningLessonSchema.nullable().default(null),
-  /** A conversation-focused learner's sentence to say out loud, decided when the block was built. */
   sayIt: sayItSchema.optional(),
   settledBySkip: z.literal(true).optional(),
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */

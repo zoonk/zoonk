@@ -5,8 +5,6 @@ import { type SpokenAudio, hearSpokenSentence } from "./hear-spoken-sentence";
 import { loadPracticeWords } from "./practice-words";
 import { getSpokenAnswerExplanation } from "./spoken-answer-explanation";
 
-export const SPOKEN_EVIDENCE_SCORE = 0.8;
-
 export async function gradeSpokenRecording({
   audio,
   cacheExplanation = true,

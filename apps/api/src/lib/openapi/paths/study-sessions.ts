@@ -28,6 +28,7 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
+import { studyAnswerConflictResponse } from "../schemas/study-answer-responses";
 import { studySessionSummaryResponseSchema } from "../schemas/study-session-results";
 import {
   startedStudyBlockResponseSchema,
@@ -171,10 +172,7 @@ export const studySessionPaths = {
           "Feedback, Hyperdrive and a pause suggestion",
         ),
         ...readErrors,
-        "409": {
-          ...conflictResponse,
-          description: `Already answered or block not started. Error codes: ${studySessionErrorCodes.alreadyAnswered}, ${studySessionErrorCodes.blockNotActive}.`,
-        },
+        "409": studyAnswerConflictResponse,
         "422": {
           ...unprocessableEntityResponse,
           description: `The question isn't in the block. Error code: ${studySessionErrorCodes.invalidItem}.`,

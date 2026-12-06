@@ -146,6 +146,11 @@ export const spokenAnswerGradeSchema = z
   })
   .meta({ id: "SpokenAnswerGrade" });
 
+export const recordingGradeSchema = spokenAnswerGradeSchema.omit({
+  attemptId: true,
+  practice: true,
+});
+
 export type SpokenAnswerGrade = z.infer<typeof spokenAnswerGradeSchema>;
 
 export type GradeSpokenAnswerResult =
