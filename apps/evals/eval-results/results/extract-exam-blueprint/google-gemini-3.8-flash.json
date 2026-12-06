@@ -1216,128 +1216,6 @@
       }
     },
     {
-      "outputHash": "64c1a81d74ed945c49ef3e0c3b3f30840f0a14aa55bd7f2167cda15a4e1c6b17",
-      "steps": [
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 62/62. problems left 1",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 62/62. problems left 1",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 62/62. problems left 1",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "subject",
-              "name": "Механика"
-            },
-            {
-              "kind": "subject",
-              "name": "Электродинамика"
-            },
-            {
-              "kind": "subject",
-              "name": "Квантовая физика"
-            },
-            {
-              "kind": "questionCount",
-              "value": 26
-            },
-            {
-              "kind": "timeLimit",
-              "minutes": 235
-            }
-          ]
-        },
-        "id": "ege-physics-paper-2027-1",
-        "language": "ru",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
-              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
-            },
-            {
-              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
-              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
-            }
-          ],
-          "exam": "ЕГЭ, Физика"
-        }
-      }
-    },
-    {
-      "outputHash": "e702d0c5065ee153ed11ebb086177fc1bb63f2b1abda1eac0811eb3b353a692f",
-      "steps": [
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 59/59. problems left 1",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 59/59. problems left 1",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 59/59. problems left 1",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "subject",
-              "name": "Механика"
-            },
-            {
-              "kind": "subject",
-              "name": "Электродинамика"
-            },
-            {
-              "kind": "subject",
-              "name": "Квантовая физика"
-            },
-            {
-              "kind": "questionCount",
-              "value": 26
-            },
-            {
-              "kind": "timeLimit",
-              "minutes": 235
-            }
-          ]
-        },
-        "id": "ege-physics-paper-2027-2",
-        "language": "ru",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
-              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
-            },
-            {
-              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
-              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
-            }
-          ],
-          "exam": "ЕГЭ, Физика"
-        }
-      }
-    },
-    {
       "outputHash": "c8342c00c16e9d4ee69ffec189aa5fe30d01da8f4288f53c9c4d4e0f809cdd25",
       "steps": [
         {
@@ -2338,118 +2216,6 @@
             }
           ],
           "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
-        }
-      }
-    },
-    {
-      "outputHash": "43dc5b9a954023e630af21f92461c4844a42f08cb6ab106c92ace2f6d94520ff",
-      "steps": [
-        {
-          "conclusion": "Facts kept 3/3 (read 2). passages found 26/26. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 3/3 (read 2). passages found 26/26. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 3/3 (read 2). passages found 26/26. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "count": 1,
-              "criterionPoints": [],
-              "drawsOn": null,
-              "handwritten": null,
-              "kind": "writtenTask",
-              "language": null,
-              "lines": 30,
-              "points": null,
-              "total": false
-            },
-            {
-              "kind": "section",
-              "minutes": 240,
-              "questions": 40
-            },
-            {
-              "kind": "sharedClock"
-            }
-          ]
-        },
-        "id": "municipal-notice-written-no-scale-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "text": "PREFEITURA MUNICIPAL DE VALE ALTO\nEDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO\n\n5 DAS PROVAS\n5.1 O concurso será composto de prova objetiva e de prova discursiva, aplicadas no mesmo dia, com duração total de 4 horas.\n5.2 A prova objetiva terá 40 questões de múltipla escolha, com cinco alternativas cada, sobre Língua Portuguesa (15 questões), Noções de Informática (10 questões) e Conhecimentos Específicos (15 questões).\n5.3 A prova discursiva consistirá na redação de um texto dissertativo, com extensão máxima de 30 linhas, sobre tema de atualidade relacionado à administração pública municipal.\n5.4 A prova discursiva será corrigida apenas para os candidatos classificados na prova objetiva até a 50ª posição.\n6 DO CRONOGRAMA\n6.1 As provas serão aplicadas em 15 de março de 2027.",
-              "title": "Edital nº 3/2026 – Prefeitura de Vale Alto"
-            }
-          ],
-          "exam": "Concurso da Prefeitura de Vale Alto, Assistente Administrativo"
-        }
-      }
-    },
-    {
-      "outputHash": "ba1fddac2b2cb9ec7fe7886ab5bca3d0566f0c845bf9f4e8319be04d25e30829",
-      "steps": [
-        {
-          "conclusion": "Facts kept 3/3 (read 2). passages found 24/24. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 3/3 (read 2). passages found 24/24. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 3/3 (read 2). passages found 24/24. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "count": 1,
-              "criterionPoints": [],
-              "drawsOn": null,
-              "handwritten": null,
-              "kind": "writtenTask",
-              "language": null,
-              "lines": 30,
-              "points": null,
-              "total": false
-            },
-            {
-              "kind": "section",
-              "minutes": 240,
-              "questions": 40
-            },
-            {
-              "kind": "sharedClock"
-            }
-          ]
-        },
-        "id": "municipal-notice-written-no-scale-2",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "text": "PREFEITURA MUNICIPAL DE VALE ALTO\nEDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO\n\n5 DAS PROVAS\n5.1 O concurso será composto de prova objetiva e de prova discursiva, aplicadas no mesmo dia, com duração total de 4 horas.\n5.2 A prova objetiva terá 40 questões de múltipla escolha, com cinco alternativas cada, sobre Língua Portuguesa (15 questões), Noções de Informática (10 questões) e Conhecimentos Específicos (15 questões).\n5.3 A prova discursiva consistirá na redação de um texto dissertativo, com extensão máxima de 30 linhas, sobre tema de atualidade relacionado à administração pública municipal.\n5.4 A prova discursiva será corrigida apenas para os candidatos classificados na prova objetiva até a 50ª posição.\n6 DO CRONOGRAMA\n6.1 As provas serão aplicadas em 15 de março de 2027.",
-              "title": "Edital nº 3/2026 – Prefeitura de Vale Alto"
-            }
-          ],
-          "exam": "Concurso da Prefeitura de Vale Alto, Assistente Administrativo"
         }
       }
     },
@@ -3525,332 +3291,6 @@
             {
               "text": "EDITAL Nº 1, DE 14 DE MAIO DE 2025. CONCURSO DE ADMISSÃO À CARREIRA DE DIPLOMATA.\n\nO concurso será realizado em duas fases, ambas de responsabilidade do Cebraspe: Primeira Fase: prova objetiva, constituída de questões do tipo CERTO ou ERRADO de Língua Portuguesa, História do Brasil, História Mundial, Geografia, Língua Inglesa, Política Internacional, Economia e Direito, de caráter eliminatório; Segunda Fase: provas escritas de Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito e um idioma adicional (Língua Espanhola ou Língua Francesa), de caráter eliminatório e classificatório.\n\nNo sistema de inscrição, o candidato deverá optar pela cidade de provas e pelo idioma adicional (Língua Espanhola ou Língua Francesa) para as provas escritas da Segunda Fase.\n\nA Segunda Fase consistirá das seguintes provas escritas: Prova | Duração | Tipo | Pontuação máxima. Língua Inglesa | 4 horas | Redação sobre tema geral, com extensão mínima de 65 linhas e máxima de 70 linhas | 70,00; Elaboração de um resumo, com extensão mínima de 15 linhas e máxima de 30 linhas | 30,00. Língua Espanhola | 4 horas | Elaboração de resumo, em espanhol, a partir de texto escrito em Língua Espanhola, com extensão mínima de 30 e máxima de 60 linhas, e de versão de um texto do português para o espanhol, com extensão mínima de 30 e máximo de 60 linhas. | 100,00. Língua Francesa | 4 horas | Elaboração de resumo, em francês, a partir de texto escrito em Língua Francesa, com extensão mínima de 30 e máxima de 60 linhas, e de versão de um texto do português para o francês, com extensão mínima de 30 e máximo de 60 linhas. | 100,00.",
               "title": "Edital nº 1, de 14 de maio de 2025 (CACD 2025, Instituto Rio Branco)"
-            }
-          ],
-          "exam": "Concurso de Admissão à Carreira de Diplomata (CACD)"
-        }
-      }
-    },
-    {
-      "outputHash": "27b0ba6a45efb7cdf7ddc0a55cafe27eb7190a81df72417eec839fc3fa3ba3fb",
-      "steps": [
-        {
-          "conclusion": "Facts kept 17/22 (read 21). passages found 148/148. problems left 0. missing: {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}",
-          "kind": "majorErrors",
-          "score": 9.272727272727273
-        },
-        {
-          "conclusion": "Facts kept 17/22 (read 21). passages found 148/148. problems left 0. missing: {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}",
-          "kind": "minorErrors",
-          "score": 9.272727272727273
-        },
-        {
-          "conclusion": "Facts kept 17/22 (read 21). passages found 148/148. problems left 0. missing: {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}",
-          "kind": "potentialImprovements",
-          "score": 9.272727272727273
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "in": "mock",
-              "kind": "questionCount",
-              "value": 240
-            },
-            {
-              "format": "trueFalse",
-              "kind": "format"
-            },
-            {
-              "kind": "wrongPenalty",
-              "value": 0.25
-            },
-            {
-              "kind": "totalMinimum",
-              "minimum": {
-                "unit": "points",
-                "value": 120
-              }
-            },
-            {
-              "date": "2026-03-29",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-04-25",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-04-26",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-05-02",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-05-03",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "day": 1,
-              "kind": "section",
-              "minutes": 210
-            },
-            {
-              "day": 2,
-              "kind": "section",
-              "minutes": 240,
-              "name": "Língua Portuguesa"
-            },
-            {
-              "day": 2,
-              "kind": "section",
-              "minutes": 300,
-              "name": "História do Brasil"
-            },
-            {
-              "day": 3,
-              "kind": "section",
-              "minutes": 240,
-              "name": "Língua Inglesa"
-            },
-            {
-              "day": 3,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Geografia"
-            },
-            {
-              "day": 4,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Política Internacional"
-            },
-            {
-              "day": 4,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Economia"
-            },
-            {
-              "day": 5,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Direito"
-            },
-            {
-              "count": 1,
-              "kind": "writtenTask",
-              "language": {
-                "factor": 0.5,
-                "method": "perError"
-              },
-              "lines": 70,
-              "points": 70
-            },
-            {
-              "count": 1,
-              "kind": "writtenTask",
-              "lines": 30,
-              "points": 30
-            },
-            {
-              "count": 2,
-              "kind": "writtenTask",
-              "lines": 60,
-              "points": 30
-            },
-            {
-              "count": 2,
-              "kind": "writtenTask",
-              "lines": 40,
-              "points": 20
-            },
-            {
-              "count": 1,
-              "kind": "writtenTask",
-              "lines": 60,
-              "points": 50
-            }
-          ]
-        },
-        "id": "cacd-2026-full-notice-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1, de 28 de janeiro de 2026 (CACD 2026, Instituto Rio Branco)",
-              "url": "https://cdn.cebraspe.org.br/concursos/irbr_26_diplomacia/arquivos/7FA89C5320E2811FDD1A8276DD6526120704864996EA8C6DED7A6DDB5D0987D7.pdf"
-            }
-          ],
-          "exam": "Concurso de Admissão à Carreira de Diplomata (CACD)"
-        }
-      }
-    },
-    {
-      "outputHash": "ab778f81ea8835165759a25e3820a12a9981d3eb75af4b7c18d5a5fe83c93a2f",
-      "steps": [
-        {
-          "conclusion": "Facts kept 7/22 (read 20). passages found 156/156. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"points\",\"value\":120}}; {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"day\":2,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Portuguesa\"}; {\"day\":2,\"kind\":\"section\",\"minutes\":300,\"name\":\"História do Brasil\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Inglesa\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":300,\"name\":\"Geografia\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Política Internacional\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Economia\"}; {\"day\":5,\"kind\":\"section\",\"minutes\":300,\"name\":\"Direito\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":60,\"points\":50}",
-          "kind": "majorErrors",
-          "score": 7.818181818181818
-        },
-        {
-          "conclusion": "Facts kept 7/22 (read 20). passages found 156/156. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"points\",\"value\":120}}; {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"day\":2,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Portuguesa\"}; {\"day\":2,\"kind\":\"section\",\"minutes\":300,\"name\":\"História do Brasil\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Inglesa\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":300,\"name\":\"Geografia\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Política Internacional\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Economia\"}; {\"day\":5,\"kind\":\"section\",\"minutes\":300,\"name\":\"Direito\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":60,\"points\":50}",
-          "kind": "minorErrors",
-          "score": 7.818181818181818
-        },
-        {
-          "conclusion": "Facts kept 7/22 (read 20). passages found 156/156. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"points\",\"value\":120}}; {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"day\":2,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Portuguesa\"}; {\"day\":2,\"kind\":\"section\",\"minutes\":300,\"name\":\"História do Brasil\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Inglesa\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":300,\"name\":\"Geografia\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Política Internacional\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Economia\"}; {\"day\":5,\"kind\":\"section\",\"minutes\":300,\"name\":\"Direito\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":60,\"points\":50}",
-          "kind": "potentialImprovements",
-          "score": 7.818181818181818
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "in": "mock",
-              "kind": "questionCount",
-              "value": 240
-            },
-            {
-              "format": "trueFalse",
-              "kind": "format"
-            },
-            {
-              "kind": "wrongPenalty",
-              "value": 0.25
-            },
-            {
-              "kind": "totalMinimum",
-              "minimum": {
-                "unit": "points",
-                "value": 120
-              }
-            },
-            {
-              "date": "2026-03-29",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-04-25",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-04-26",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-05-02",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2026-05-03",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "day": 1,
-              "kind": "section",
-              "minutes": 210
-            },
-            {
-              "day": 2,
-              "kind": "section",
-              "minutes": 240,
-              "name": "Língua Portuguesa"
-            },
-            {
-              "day": 2,
-              "kind": "section",
-              "minutes": 300,
-              "name": "História do Brasil"
-            },
-            {
-              "day": 3,
-              "kind": "section",
-              "minutes": 240,
-              "name": "Língua Inglesa"
-            },
-            {
-              "day": 3,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Geografia"
-            },
-            {
-              "day": 4,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Política Internacional"
-            },
-            {
-              "day": 4,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Economia"
-            },
-            {
-              "day": 5,
-              "kind": "section",
-              "minutes": 300,
-              "name": "Direito"
-            },
-            {
-              "count": 1,
-              "kind": "writtenTask",
-              "language": {
-                "factor": 0.5,
-                "method": "perError"
-              },
-              "lines": 70,
-              "points": 70
-            },
-            {
-              "count": 1,
-              "kind": "writtenTask",
-              "lines": 30,
-              "points": 30
-            },
-            {
-              "count": 2,
-              "kind": "writtenTask",
-              "lines": 60,
-              "points": 30
-            },
-            {
-              "count": 2,
-              "kind": "writtenTask",
-              "lines": 40,
-              "points": 20
-            },
-            {
-              "count": 1,
-              "kind": "writtenTask",
-              "lines": 60,
-              "points": 50
-            }
-          ]
-        },
-        "id": "cacd-2026-full-notice-2",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1, de 28 de janeiro de 2026 (CACD 2026, Instituto Rio Branco)",
-              "url": "https://cdn.cebraspe.org.br/concursos/irbr_26_diplomacia/arquivos/7FA89C5320E2811FDD1A8276DD6526120704864996EA8C6DED7A6DDB5D0987D7.pdf"
             }
           ],
           "exam": "Concurso de Admissão à Carreira de Diplomata (CACD)"
@@ -6385,252 +5825,6 @@
       }
     },
     {
-      "outputHash": "7dbed1806d70c192c9a94e6c116c226c7a95be12da083de48aa942afa083caee",
-      "steps": [
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 62/62. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 62/62. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 62/62. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "section",
-              "minutes": 300
-            },
-            {
-              "kind": "session",
-              "mentions": "13"
-            },
-            {
-              "count": 1,
-              "criterionPoints": [
-                5
-              ],
-              "handwritten": true,
-              "kind": "writtenTask",
-              "language": null,
-              "lines": null,
-              "points": 5,
-              "rounding": false,
-              "scales": [
-                null
-              ],
-              "total": true
-            },
-            {
-              "kind": "writtenTask",
-              "points": 5,
-              "zeroKinds": [
-                "blank",
-                "offTopic",
-                "wrongForm"
-              ],
-              "zeroing": true
-            },
-            {
-              "count": 4,
-              "criterionPoints": [
-                1.25
-              ],
-              "handwritten": true,
-              "kind": "writtenTask",
-              "lines": 30,
-              "points": 1.25,
-              "total": true
-            }
-          ]
-        },
-        "id": "oab-47-2a-fase-written-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital de abertura do 47º Exame de Ordem Unificado",
-              "url": "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf"
-            }
-          ],
-          "exam": "47º Exame de Ordem Unificado (OAB), 2ª fase: prova prático-profissional"
-        }
-      }
-    },
-    {
-      "outputHash": "687a3c134f09df4e1287be17aa05be31663dc41a3882ecaffe7b6966745df177",
-      "steps": [
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 59/59. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 59/59. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 59/59. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "section",
-              "minutes": 300
-            },
-            {
-              "kind": "session",
-              "mentions": "13"
-            },
-            {
-              "count": 1,
-              "criterionPoints": [
-                5
-              ],
-              "handwritten": true,
-              "kind": "writtenTask",
-              "language": null,
-              "lines": null,
-              "points": 5,
-              "rounding": false,
-              "scales": [
-                null
-              ],
-              "total": true
-            },
-            {
-              "kind": "writtenTask",
-              "points": 5,
-              "zeroKinds": [
-                "blank",
-                "offTopic",
-                "wrongForm"
-              ],
-              "zeroing": true
-            },
-            {
-              "count": 4,
-              "criterionPoints": [
-                1.25
-              ],
-              "handwritten": true,
-              "kind": "writtenTask",
-              "lines": 30,
-              "points": 1.25,
-              "total": true
-            }
-          ]
-        },
-        "id": "oab-47-2a-fase-written-2",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital de abertura do 47º Exame de Ordem Unificado",
-              "url": "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf"
-            }
-          ],
-          "exam": "47º Exame de Ordem Unificado (OAB), 2ª fase: prova prático-profissional"
-        }
-      }
-    },
-    {
-      "outputHash": "d8f1c0823e9396baa327673498826036355d381d863d1afb72f1327f1de18fb8",
-      "steps": [
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 47/47. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 47/47. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 5/5 (read 5). passages found 47/47. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "section",
-              "minutes": 300
-            },
-            {
-              "kind": "session",
-              "mentions": "13"
-            },
-            {
-              "count": 1,
-              "criterionPoints": [
-                5
-              ],
-              "handwritten": true,
-              "kind": "writtenTask",
-              "language": null,
-              "lines": null,
-              "points": 5,
-              "rounding": false,
-              "scales": [
-                null
-              ],
-              "total": true
-            },
-            {
-              "kind": "writtenTask",
-              "points": 5,
-              "zeroKinds": [
-                "blank",
-                "offTopic",
-                "wrongForm"
-              ],
-              "zeroing": true
-            },
-            {
-              "count": 4,
-              "criterionPoints": [
-                1.25
-              ],
-              "handwritten": true,
-              "kind": "writtenTask",
-              "lines": 30,
-              "points": 1.25,
-              "total": true
-            }
-          ]
-        },
-        "id": "oab-47-2a-fase-written-3",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital de abertura do 47º Exame de Ordem Unificado",
-              "url": "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf"
-            }
-          ],
-          "exam": "47º Exame de Ordem Unificado (OAB), 2ª fase: prova prático-profissional"
-        }
-      }
-    },
-    {
       "outputHash": "eb8fd38726d1c96e518cd7154adc60023c46ddaca8ae78fe9581fa819f8eae50",
       "steps": [
         {
@@ -7047,6 +6241,1224 @@
             }
           ],
           "exam": "EXANI-II"
+        }
+      }
+    },
+    {
+      "outputHash": "df721caceb004bc12bc85e6663147b62887f0554665d914b473a9f664553e9f9",
+      "steps": [
+        {
+          "conclusion": "Facts kept 15/15 (read 15). passages found 57/57. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 15/15 (read 15). passages found 57/57. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 15/15 (read 15). passages found 57/57. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Механика"
+            },
+            {
+              "kind": "subject",
+              "name": "Электродинамика"
+            },
+            {
+              "kind": "subject",
+              "name": "Квантовая физика"
+            },
+            {
+              "kind": "noSubject",
+              "name": "Экзаменационная работа"
+            },
+            {
+              "kind": "questionCount",
+              "value": 26
+            },
+            {
+              "in": "mock",
+              "kind": "questionCount",
+              "value": 20
+            },
+            {
+              "kind": "section",
+              "minutes": 235,
+              "questions": 20
+            },
+            {
+              "kind": "sharedClock"
+            },
+            {
+              "kind": "writtenTask",
+              "points": 2
+            },
+            {
+              "kind": "writtenTask",
+              "points": 3
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "points": 4
+            },
+            {
+              "count": 6,
+              "kind": "writtenTasks"
+            },
+            {
+              "kind": "scale",
+              "max": 100,
+              "min": 0
+            },
+            {
+              "kind": "markingRow",
+              "part": [],
+              "points": 2
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
+            }
+          ]
+        },
+        "id": "ege-physics-paper-2027-1",
+        "language": "ru",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+            }
+          ],
+          "exam": "ЕГЭ, Физика"
+        }
+      }
+    },
+    {
+      "outputHash": "e21420fa7d940c01e99b0353bcb1c03f89b82f79641a61d4f009ed143599c55b",
+      "steps": [
+        {
+          "conclusion": "Facts kept 11/15 (read 15). passages found 55/55. problems left 0. missing: {\"kind\":\"writtenTask\",\"points\":2}; {\"kind\":\"writtenTask\",\"points\":3}; {\"count\":1,\"kind\":\"writtenTask\",\"points\":4}; {\"count\":6,\"kind\":\"writtenTasks\"}",
+          "kind": "majorErrors",
+          "score": 9.146666666666667
+        },
+        {
+          "conclusion": "Facts kept 11/15 (read 15). passages found 55/55. problems left 0. missing: {\"kind\":\"writtenTask\",\"points\":2}; {\"kind\":\"writtenTask\",\"points\":3}; {\"count\":1,\"kind\":\"writtenTask\",\"points\":4}; {\"count\":6,\"kind\":\"writtenTasks\"}",
+          "kind": "minorErrors",
+          "score": 9.146666666666667
+        },
+        {
+          "conclusion": "Facts kept 11/15 (read 15). passages found 55/55. problems left 0. missing: {\"kind\":\"writtenTask\",\"points\":2}; {\"kind\":\"writtenTask\",\"points\":3}; {\"count\":1,\"kind\":\"writtenTask\",\"points\":4}; {\"count\":6,\"kind\":\"writtenTasks\"}",
+          "kind": "potentialImprovements",
+          "score": 9.146666666666667
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Механика"
+            },
+            {
+              "kind": "subject",
+              "name": "Электродинамика"
+            },
+            {
+              "kind": "subject",
+              "name": "Квантовая физика"
+            },
+            {
+              "kind": "noSubject",
+              "name": "Экзаменационная работа"
+            },
+            {
+              "kind": "questionCount",
+              "value": 26
+            },
+            {
+              "in": "mock",
+              "kind": "questionCount",
+              "value": 20
+            },
+            {
+              "kind": "section",
+              "minutes": 235,
+              "questions": 20
+            },
+            {
+              "kind": "sharedClock"
+            },
+            {
+              "kind": "writtenTask",
+              "points": 2
+            },
+            {
+              "kind": "writtenTask",
+              "points": 3
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "points": 4
+            },
+            {
+              "count": 6,
+              "kind": "writtenTasks"
+            },
+            {
+              "kind": "scale",
+              "max": 100,
+              "min": 0
+            },
+            {
+              "kind": "markingRow",
+              "part": [],
+              "points": 2
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
+            }
+          ]
+        },
+        "id": "ege-physics-paper-2027-2",
+        "language": "ru",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+            }
+          ],
+          "exam": "ЕГЭ, Физика"
+        }
+      }
+    },
+    {
+      "outputHash": "eca7c240bebd36512803fded2769aaa4f7c1e29ead90565310616486dd7fc063",
+      "steps": [
+        {
+          "conclusion": "Facts kept 15/15 (read 15). passages found 62/62. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 15/15 (read 15). passages found 62/62. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 15/15 (read 15). passages found 62/62. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Механика"
+            },
+            {
+              "kind": "subject",
+              "name": "Электродинамика"
+            },
+            {
+              "kind": "subject",
+              "name": "Квантовая физика"
+            },
+            {
+              "kind": "noSubject",
+              "name": "Экзаменационная работа"
+            },
+            {
+              "kind": "questionCount",
+              "value": 26
+            },
+            {
+              "in": "mock",
+              "kind": "questionCount",
+              "value": 20
+            },
+            {
+              "kind": "section",
+              "minutes": 235,
+              "questions": 20
+            },
+            {
+              "kind": "sharedClock"
+            },
+            {
+              "kind": "writtenTask",
+              "points": 2
+            },
+            {
+              "kind": "writtenTask",
+              "points": 3
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "points": 4
+            },
+            {
+              "count": 6,
+              "kind": "writtenTasks"
+            },
+            {
+              "kind": "scale",
+              "max": 100,
+              "min": 0
+            },
+            {
+              "kind": "markingRow",
+              "part": [],
+              "points": 2
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
+            }
+          ]
+        },
+        "id": "ege-physics-paper-2027-3",
+        "language": "ru",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+            }
+          ],
+          "exam": "ЕГЭ, Физика"
+        }
+      }
+    },
+    {
+      "outputHash": "20112ac00134e0db46e3b72a81c6d2a663b437a0fa2fa8757c76e8bf2120b2e7",
+      "steps": [
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 63/63. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 63/63. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 63/63. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "section",
+              "minutes": 300
+            },
+            {
+              "kind": "session",
+              "mentions": "13"
+            },
+            {
+              "count": 1,
+              "criterionPoints": [
+                5
+              ],
+              "handwritten": true,
+              "kind": "writtenTask",
+              "language": null,
+              "lines": null,
+              "points": 5,
+              "rounding": false,
+              "scales": [
+                null
+              ],
+              "total": true
+            },
+            {
+              "kind": "writtenTask",
+              "points": 5,
+              "zeroKinds": [
+                "blank",
+                "offTopic",
+                "wrongForm"
+              ],
+              "zeroing": true
+            },
+            {
+              "count": 4,
+              "criterionPoints": [
+                1.25
+              ],
+              "handwritten": true,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 1.25,
+              "total": true
+            }
+          ]
+        },
+        "id": "oab-47-2a-fase-written-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital de abertura do 47º Exame de Ordem Unificado",
+              "url": "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf"
+            }
+          ],
+          "exam": "47º Exame de Ordem Unificado (OAB), 2ª fase: prova prático-profissional"
+        }
+      }
+    },
+    {
+      "outputHash": "33a9edbc82e0fb0f95eb0aba34c73bc54ece5b8cf40cd08714249143d48d1709",
+      "steps": [
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 57/57. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 57/57. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 57/57. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "section",
+              "minutes": 300
+            },
+            {
+              "kind": "session",
+              "mentions": "13"
+            },
+            {
+              "count": 1,
+              "criterionPoints": [
+                5
+              ],
+              "handwritten": true,
+              "kind": "writtenTask",
+              "language": null,
+              "lines": null,
+              "points": 5,
+              "rounding": false,
+              "scales": [
+                null
+              ],
+              "total": true
+            },
+            {
+              "kind": "writtenTask",
+              "points": 5,
+              "zeroKinds": [
+                "blank",
+                "offTopic",
+                "wrongForm"
+              ],
+              "zeroing": true
+            },
+            {
+              "count": 4,
+              "criterionPoints": [
+                1.25
+              ],
+              "handwritten": true,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 1.25,
+              "total": true
+            }
+          ]
+        },
+        "id": "oab-47-2a-fase-written-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital de abertura do 47º Exame de Ordem Unificado",
+              "url": "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf"
+            }
+          ],
+          "exam": "47º Exame de Ordem Unificado (OAB), 2ª fase: prova prático-profissional"
+        }
+      }
+    },
+    {
+      "outputHash": "4962f8c00a74df538c80e9d77e35e61748fc254438c1c24e443cd13114fc624e",
+      "steps": [
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 61/61. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 61/61. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 61/61. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "section",
+              "minutes": 300
+            },
+            {
+              "kind": "session",
+              "mentions": "13"
+            },
+            {
+              "count": 1,
+              "criterionPoints": [
+                5
+              ],
+              "handwritten": true,
+              "kind": "writtenTask",
+              "language": null,
+              "lines": null,
+              "points": 5,
+              "rounding": false,
+              "scales": [
+                null
+              ],
+              "total": true
+            },
+            {
+              "kind": "writtenTask",
+              "points": 5,
+              "zeroKinds": [
+                "blank",
+                "offTopic",
+                "wrongForm"
+              ],
+              "zeroing": true
+            },
+            {
+              "count": 4,
+              "criterionPoints": [
+                1.25
+              ],
+              "handwritten": true,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 1.25,
+              "total": true
+            }
+          ]
+        },
+        "id": "oab-47-2a-fase-written-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital de abertura do 47º Exame de Ordem Unificado",
+              "url": "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf"
+            }
+          ],
+          "exam": "47º Exame de Ordem Unificado (OAB), 2ª fase: prova prático-profissional"
+        }
+      }
+    },
+    {
+      "outputHash": "845112b08576a832e31e8b3cedbef861a84f5f5518f52bf499686fb351285d19",
+      "steps": [
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 19/19. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 19/19. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 19/19. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "count": 1,
+              "criterionPoints": [],
+              "drawsOn": null,
+              "handwritten": null,
+              "kind": "writtenTask",
+              "language": null,
+              "lines": 30,
+              "points": null,
+              "total": false
+            },
+            {
+              "kind": "section",
+              "minutes": 240,
+              "questions": 40
+            },
+            {
+              "kind": "sharedClock"
+            }
+          ]
+        },
+        "id": "municipal-notice-written-no-scale-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "PREFEITURA MUNICIPAL DE VALE ALTO\nEDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO\n\n5 DAS PROVAS\n5.1 O concurso será composto de prova objetiva e de prova discursiva, aplicadas no mesmo dia, com duração total de 4 horas.\n5.2 A prova objetiva terá 40 questões de múltipla escolha, com cinco alternativas cada, sobre Língua Portuguesa (15 questões), Noções de Informática (10 questões) e Conhecimentos Específicos (15 questões).\n5.3 A prova discursiva consistirá na redação de um texto dissertativo, com extensão máxima de 30 linhas, sobre tema de atualidade relacionado à administração pública municipal.\n5.4 A prova discursiva será corrigida apenas para os candidatos classificados na prova objetiva até a 50ª posição.\n6 DO CRONOGRAMA\n6.1 As provas serão aplicadas em 15 de março de 2027.",
+              "title": "Edital nº 3/2026 – Prefeitura de Vale Alto"
+            }
+          ],
+          "exam": "Concurso da Prefeitura de Vale Alto, Assistente Administrativo"
+        }
+      }
+    },
+    {
+      "outputHash": "0fd233ba67d48e4b277560d250925473fbc9e82d87b32e94b63ba95e94b45c7c",
+      "steps": [
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 21/21. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 21/21. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 21/21. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "count": 1,
+              "criterionPoints": [],
+              "drawsOn": null,
+              "handwritten": null,
+              "kind": "writtenTask",
+              "language": null,
+              "lines": 30,
+              "points": null,
+              "total": false
+            },
+            {
+              "kind": "section",
+              "minutes": 240,
+              "questions": 40
+            },
+            {
+              "kind": "sharedClock"
+            }
+          ]
+        },
+        "id": "municipal-notice-written-no-scale-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "PREFEITURA MUNICIPAL DE VALE ALTO\nEDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO\n\n5 DAS PROVAS\n5.1 O concurso será composto de prova objetiva e de prova discursiva, aplicadas no mesmo dia, com duração total de 4 horas.\n5.2 A prova objetiva terá 40 questões de múltipla escolha, com cinco alternativas cada, sobre Língua Portuguesa (15 questões), Noções de Informática (10 questões) e Conhecimentos Específicos (15 questões).\n5.3 A prova discursiva consistirá na redação de um texto dissertativo, com extensão máxima de 30 linhas, sobre tema de atualidade relacionado à administração pública municipal.\n5.4 A prova discursiva será corrigida apenas para os candidatos classificados na prova objetiva até a 50ª posição.\n6 DO CRONOGRAMA\n6.1 As provas serão aplicadas em 15 de março de 2027.",
+              "title": "Edital nº 3/2026 – Prefeitura de Vale Alto"
+            }
+          ],
+          "exam": "Concurso da Prefeitura de Vale Alto, Assistente Administrativo"
+        }
+      }
+    },
+    {
+      "outputHash": "a10ad63d3da5c5ba6a01a2bac464585babd5578a7c122d54eaaae45045af1628",
+      "steps": [
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 23/23. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 23/23. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 3/3 (read 2). passages found 23/23. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "count": 1,
+              "criterionPoints": [],
+              "drawsOn": null,
+              "handwritten": null,
+              "kind": "writtenTask",
+              "language": null,
+              "lines": 30,
+              "points": null,
+              "total": false
+            },
+            {
+              "kind": "section",
+              "minutes": 240,
+              "questions": 40
+            },
+            {
+              "kind": "sharedClock"
+            }
+          ]
+        },
+        "id": "municipal-notice-written-no-scale-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "PREFEITURA MUNICIPAL DE VALE ALTO\nEDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO\n\n5 DAS PROVAS\n5.1 O concurso será composto de prova objetiva e de prova discursiva, aplicadas no mesmo dia, com duração total de 4 horas.\n5.2 A prova objetiva terá 40 questões de múltipla escolha, com cinco alternativas cada, sobre Língua Portuguesa (15 questões), Noções de Informática (10 questões) e Conhecimentos Específicos (15 questões).\n5.3 A prova discursiva consistirá na redação de um texto dissertativo, com extensão máxima de 30 linhas, sobre tema de atualidade relacionado à administração pública municipal.\n5.4 A prova discursiva será corrigida apenas para os candidatos classificados na prova objetiva até a 50ª posição.\n6 DO CRONOGRAMA\n6.1 As provas serão aplicadas em 15 de março de 2027.",
+              "title": "Edital nº 3/2026 – Prefeitura de Vale Alto"
+            }
+          ],
+          "exam": "Concurso da Prefeitura de Vale Alto, Assistente Administrativo"
+        }
+      }
+    },
+    {
+      "outputHash": "dc5b3a95872f0c33e2d22d96db4d65dc8f254eda4ed2e75ec90fe6080d3e4206",
+      "steps": [
+        {
+          "conclusion": "Facts kept 7/22 (read 19). passages found 154/154. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"points\",\"value\":120}}; {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"day\":2,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Portuguesa\"}; {\"day\":2,\"kind\":\"section\",\"minutes\":300,\"name\":\"História do Brasil\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Inglesa\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":300,\"name\":\"Geografia\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Política Internacional\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Economia\"}; {\"day\":5,\"kind\":\"section\",\"minutes\":300,\"name\":\"Direito\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "majorErrors",
+          "score": 7.818181818181818
+        },
+        {
+          "conclusion": "Facts kept 7/22 (read 19). passages found 154/154. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"points\",\"value\":120}}; {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"day\":2,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Portuguesa\"}; {\"day\":2,\"kind\":\"section\",\"minutes\":300,\"name\":\"História do Brasil\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Inglesa\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":300,\"name\":\"Geografia\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Política Internacional\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Economia\"}; {\"day\":5,\"kind\":\"section\",\"minutes\":300,\"name\":\"Direito\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "minorErrors",
+          "score": 7.818181818181818
+        },
+        {
+          "conclusion": "Facts kept 7/22 (read 19). passages found 154/154. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"points\",\"value\":120}}; {\"date\":\"2026-04-25\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-04-26\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-02\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-05-03\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"day\":2,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Portuguesa\"}; {\"day\":2,\"kind\":\"section\",\"minutes\":300,\"name\":\"História do Brasil\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":240,\"name\":\"Língua Inglesa\"}; {\"day\":3,\"kind\":\"section\",\"minutes\":300,\"name\":\"Geografia\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Política Internacional\"}; {\"day\":4,\"kind\":\"section\",\"minutes\":300,\"name\":\"Economia\"}; {\"day\":5,\"kind\":\"section\",\"minutes\":300,\"name\":\"Direito\"}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "potentialImprovements",
+          "score": 7.818181818181818
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "in": "mock",
+              "kind": "questionCount",
+              "value": 240
+            },
+            {
+              "format": "trueFalse",
+              "kind": "format"
+            },
+            {
+              "kind": "wrongPenalty",
+              "value": 0.25
+            },
+            {
+              "kind": "totalMinimum",
+              "minimum": {
+                "unit": "points",
+                "value": 120
+              }
+            },
+            {
+              "date": "2026-03-29",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-04-25",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-04-26",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-05-02",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-05-03",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "day": 1,
+              "kind": "section",
+              "minutes": 210
+            },
+            {
+              "day": 2,
+              "kind": "section",
+              "minutes": 240,
+              "name": "Língua Portuguesa"
+            },
+            {
+              "day": 2,
+              "kind": "section",
+              "minutes": 300,
+              "name": "História do Brasil"
+            },
+            {
+              "day": 3,
+              "kind": "section",
+              "minutes": 240,
+              "name": "Língua Inglesa"
+            },
+            {
+              "day": 3,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Geografia"
+            },
+            {
+              "day": 4,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Política Internacional"
+            },
+            {
+              "day": 4,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Economia"
+            },
+            {
+              "day": 5,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Direito"
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "language": {
+                "factor": 0.5,
+                "method": "perError"
+              },
+              "lines": 70,
+              "points": 70
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 30
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 30
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 40,
+              "points": 20
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 50
+            }
+          ]
+        },
+        "id": "cacd-2026-full-notice-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1, de 28 de janeiro de 2026 (CACD 2026, Instituto Rio Branco)",
+              "url": "https://cdn.cebraspe.org.br/concursos/irbr_26_diplomacia/arquivos/7FA89C5320E2811FDD1A8276DD6526120704864996EA8C6DED7A6DDB5D0987D7.pdf"
+            }
+          ],
+          "exam": "Concurso de Admissão à Carreira de Diplomata (CACD)"
+        }
+      }
+    },
+    {
+      "outputHash": "64cbb6ec58be5f2f3f51329fb67bdde4a78461cd14ad37c8d12795e1ebe96ef6",
+      "steps": [
+        {
+          "conclusion": "Facts kept 20/22 (read 22). passages found 128/128. problems left 0. missing: {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "majorErrors",
+          "score": 9.709090909090909
+        },
+        {
+          "conclusion": "Facts kept 20/22 (read 22). passages found 128/128. problems left 0. missing: {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "minorErrors",
+          "score": 9.709090909090909
+        },
+        {
+          "conclusion": "Facts kept 20/22 (read 22). passages found 128/128. problems left 0. missing: {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "potentialImprovements",
+          "score": 9.709090909090909
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "in": "mock",
+              "kind": "questionCount",
+              "value": 240
+            },
+            {
+              "format": "trueFalse",
+              "kind": "format"
+            },
+            {
+              "kind": "wrongPenalty",
+              "value": 0.25
+            },
+            {
+              "kind": "totalMinimum",
+              "minimum": {
+                "unit": "points",
+                "value": 120
+              }
+            },
+            {
+              "date": "2026-03-29",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-04-25",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-04-26",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-05-02",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-05-03",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "day": 1,
+              "kind": "section",
+              "minutes": 210
+            },
+            {
+              "day": 2,
+              "kind": "section",
+              "minutes": 240,
+              "name": "Língua Portuguesa"
+            },
+            {
+              "day": 2,
+              "kind": "section",
+              "minutes": 300,
+              "name": "História do Brasil"
+            },
+            {
+              "day": 3,
+              "kind": "section",
+              "minutes": 240,
+              "name": "Língua Inglesa"
+            },
+            {
+              "day": 3,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Geografia"
+            },
+            {
+              "day": 4,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Política Internacional"
+            },
+            {
+              "day": 4,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Economia"
+            },
+            {
+              "day": 5,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Direito"
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "language": {
+                "factor": 0.5,
+                "method": "perError"
+              },
+              "lines": 70,
+              "points": 70
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 30
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 30
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 40,
+              "points": 20
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 50
+            }
+          ]
+        },
+        "id": "cacd-2026-full-notice-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1, de 28 de janeiro de 2026 (CACD 2026, Instituto Rio Branco)",
+              "url": "https://cdn.cebraspe.org.br/concursos/irbr_26_diplomacia/arquivos/7FA89C5320E2811FDD1A8276DD6526120704864996EA8C6DED7A6DDB5D0987D7.pdf"
+            }
+          ],
+          "exam": "Concurso de Admissão à Carreira de Diplomata (CACD)"
+        }
+      }
+    },
+    {
+      "outputHash": "51ccb1431377ef657098d5edccd2511c884fe96f116c1a48ecd05f38424a1eb5",
+      "steps": [
+        {
+          "conclusion": "Facts kept 17/22 (read 20). passages found 164/164. problems left 0. missing: {\"kind\":\"wrongPenalty\",\"value\":0.25}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":60,\"points\":30}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "majorErrors",
+          "score": 9.272727272727273
+        },
+        {
+          "conclusion": "Facts kept 17/22 (read 20). passages found 164/164. problems left 0. missing: {\"kind\":\"wrongPenalty\",\"value\":0.25}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":60,\"points\":30}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "minorErrors",
+          "score": 9.272727272727273
+        },
+        {
+          "conclusion": "Facts kept 17/22 (read 20). passages found 164/164. problems left 0. missing: {\"kind\":\"wrongPenalty\",\"value\":0.25}; {\"day\":1,\"kind\":\"section\",\"minutes\":210}; {\"count\":1,\"kind\":\"writtenTask\",\"language\":{\"factor\":0.5,\"method\":\"perError\"},\"lines\":70,\"points\":70}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":60,\"points\":30}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":40,\"points\":20}",
+          "kind": "potentialImprovements",
+          "score": 9.272727272727273
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "in": "mock",
+              "kind": "questionCount",
+              "value": 240
+            },
+            {
+              "format": "trueFalse",
+              "kind": "format"
+            },
+            {
+              "kind": "wrongPenalty",
+              "value": 0.25
+            },
+            {
+              "kind": "totalMinimum",
+              "minimum": {
+                "unit": "points",
+                "value": 120
+              }
+            },
+            {
+              "date": "2026-03-29",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-04-25",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-04-26",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-05-02",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2026-05-03",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "day": 1,
+              "kind": "section",
+              "minutes": 210
+            },
+            {
+              "day": 2,
+              "kind": "section",
+              "minutes": 240,
+              "name": "Língua Portuguesa"
+            },
+            {
+              "day": 2,
+              "kind": "section",
+              "minutes": 300,
+              "name": "História do Brasil"
+            },
+            {
+              "day": 3,
+              "kind": "section",
+              "minutes": 240,
+              "name": "Língua Inglesa"
+            },
+            {
+              "day": 3,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Geografia"
+            },
+            {
+              "day": 4,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Política Internacional"
+            },
+            {
+              "day": 4,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Economia"
+            },
+            {
+              "day": 5,
+              "kind": "section",
+              "minutes": 300,
+              "name": "Direito"
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "language": {
+                "factor": 0.5,
+                "method": "perError"
+              },
+              "lines": 70,
+              "points": 70
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 30
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 30
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 40,
+              "points": 20
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 50
+            }
+          ]
+        },
+        "id": "cacd-2026-full-notice-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1, de 28 de janeiro de 2026 (CACD 2026, Instituto Rio Branco)",
+              "url": "https://cdn.cebraspe.org.br/concursos/irbr_26_diplomacia/arquivos/7FA89C5320E2811FDD1A8276DD6526120704864996EA8C6DED7A6DDB5D0987D7.pdf"
+            }
+          ],
+          "exam": "Concurso de Admissão à Carreira de Diplomata (CACD)"
         }
       }
     }
