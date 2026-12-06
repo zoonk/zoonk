@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -154,7 +155,12 @@ describe("audience-scoped reuse", () => {
     mockDecision(generalMedicine.id);
     mockSearchTerms([title]);
     const firstCourse = await findOrCreateGoalCourse(medicineRequest);
-    const secondCourse = await findOrCreateGoalCourse(medicineRequest);
+    const nextProvenance = { ...provenance, runId: crypto.randomUUID() };
+
+    const secondCourse = await findOrCreateGoalCourse({
+      ...medicineRequest,
+      provenance: nextProvenance,
+    });
 
     const reusedStatistics = await findOrCreateGoalCourse({
       ...medicineRequest,
@@ -199,10 +205,14 @@ describe("audience-scoped reuse", () => {
     };
 
     const first = await saveGoalSkills(input);
-    const second = await saveGoalSkills(input);
+    const second = await saveGoalSkills({ ...input, provenance: nextProvenance });
 
     expect(first).toMatchObject({ statistics: statisticsSkill.id });
-    expect(first.medicine).toStrictEqual(expect.any(String));
+
+    await expect(prisma.skill.findUnique({ where: { id: first.medicine } })).resolves.toMatchObject(
+      { audience: "practitioner" },
+    );
+
     expect(second).toStrictEqual(first);
   });
 

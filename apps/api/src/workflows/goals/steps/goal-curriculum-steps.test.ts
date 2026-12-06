@@ -34,8 +34,12 @@ const shared = {
 describe(keepMaterialPrivate, () => {
   it("makes a goal's curriculum private when its material linked after the scope was decided", () => {
     expect(
-      keepMaterialPrivate({ inputs: { goal, hasMaterial: true }, scope: shared }),
+      keepMaterialPrivate({
+        inputs: { goal: { ...goal, audience: "practitioner" }, hasMaterial: true },
+        scope: shared,
+      }),
     ).toStrictEqual({
+      audience: "practitioner",
       country: null,
       generalGoal: null,
       language: "pt",

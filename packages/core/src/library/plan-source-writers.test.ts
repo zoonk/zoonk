@@ -435,15 +435,17 @@ const REGISTRY: Record<string, Registration[]> = {
   ],
   "library/products/release-advance.ts": [
     {
-      verdict: "covered",
-      why: "a release's new skills are read only once a chapter teaching them is placed, which marks",
-      writes: ["skill.createMany"],
-    },
-    {
       fields: ["contentStatus", "specStatus"],
       verdict: "excluded",
       why: "generation claims: lessons planned for the old release plan again",
       writes: ["lesson.updateMany"],
+    },
+  ],
+  "library/products/release-offers.ts": [
+    {
+      verdict: "covered",
+      why: "a release's new skills are read only once a chapter teaching them is placed, which marks",
+      writes: ["skill.createMany"],
     },
   ],
   "library/quality/pull-lesson-for-fix.ts": [
