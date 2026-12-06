@@ -1,29 +1,30 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type GridFill, sameCell, traitCounts } from "./grid-model";
 import { type GridTraits } from "./grid-parts";
 
+/** What the caption counts: the check's result, or the right squares once checked. */
+export type GridCaptionSays = { counted: number | null; expected: readonly string[] };
+
+/** `says` in the room of the tallest of `room`, so what it says before and after the check takes the same room. */
 export function GridCaption({
-  className,
-  counted,
-  expected,
   fill,
   outputName,
+  room,
+  says,
   traits,
 }: {
-  className?: string;
-  counted: number | null;
-  expected: readonly string[];
   fill: GridFill;
   outputName: string | null;
+  room: readonly GridCaptionSays[];
+  says: GridCaptionSays | null;
   traits: GridTraits;
 }) {
   const t = useExtracted();
   const total = fill.length;
 
-  function text() {
+  function text({ counted, expected }: GridCaptionSays) {
     if (counted !== null && outputName !== null) {
       return t({
         description:
@@ -64,9 +65,20 @@ export function GridCaption({
     });
   }
 
+  const held = [...new Set(room.map((state) => text(state)))];
+
   return (
-    <p aria-live="polite" className={cn("text-muted-foreground text-sm tabular-nums", className)}>
-      {text()}
-    </p>
+    <div className="text-muted-foreground grid text-sm tabular-nums *:col-start-1 *:row-start-1">
+      {held.map((words) => (
+        <p
+          aria-hidden="true"
+          className="invisible before:content-[attr(data-label)]"
+          data-label={words}
+          key={words}
+        />
+      ))}
+
+      <p aria-live="polite">{says && text(says)}</p>
+    </div>
   );
 }

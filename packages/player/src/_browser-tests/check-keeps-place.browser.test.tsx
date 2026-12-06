@@ -58,6 +58,13 @@ const MOVES_ON_PURPOSE: readonly {
     within: "tbody td:last-child",
   },
   {
+    entries: /^activity-combinationGrid/u,
+    reason:
+      "a wrong square shows the right value where the learner's was, with theirs struck under it in a line every square holds from the start",
+    sizes: EVERY_SIZE,
+    within: "[data-slot=grid-square]",
+  },
+  {
     entries: /^activity-processOrder$/u,
     reason: "the steps slide into the right order, in a list that keeps its size",
     sizes: EVERY_SIZE,

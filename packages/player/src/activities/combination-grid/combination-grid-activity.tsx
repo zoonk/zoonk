@@ -3,14 +3,13 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { cellMatches, isFillable } from "@zoonk/core/library/activities/templates/combination-grid";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { useCanvasQuestion } from "../_utils/canvas-question";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { GridBoard } from "./grid-board";
-import { GridCaption } from "./grid-caption";
+import { GridCaption, type GridCaptionSays } from "./grid-caption";
 import {
   type GridFields,
   type GridFill,
@@ -66,32 +65,27 @@ function countedCells({
   return new Set(right.flatMap((cell, index) => (cellMatches(cell, output) ? [index] : [])));
 }
 
-/**
- * A grid shown already filled says its count only once checked, in room it holds from the start
- * (`held`, the same words unseen), so the count arriving moves nothing at any text size.
- */
-function captionRoomFor({
+/** A grid being filled always says how far it's come; a grid read, not filled, says what its check counted once checked. */
+function showsCaption({
   counts,
   fields,
+  isChecked,
   phase,
 }: {
   counts: number;
   fields: GridFields;
+  isChecked: boolean;
   phase: CombinationGridProps["phase"];
-}): "held" | "none" | "shown" {
+}): boolean {
   if (isFillable(fields) && phase !== "explore") {
-    return "shown";
+    return true;
   }
 
   if (phase === "explore") {
-    return fields.rule === "alleles" ? "shown" : "none";
+    return fields.rule === "alleles";
   }
 
-  if (counts === 0) {
-    return "none";
-  }
-
-  return phase === "checked" ? "shown" : "held";
+  return isChecked && counts > 0;
 }
 
 function initialFill(answer: CombinationGridProps["answer"], size: number): GridFill {
@@ -202,8 +196,22 @@ export function CombinationGridActivity({
 
   const counts = countedCells({ content, output, right });
   const counted = isChecked ? counts : null;
-  const captionRoom = captionRoomFor({ counts: counts.size, fields, phase });
-  const captionCount = counted ?? (captionRoom === "held" ? counts : null);
+
+  function captionAt(checked: boolean): GridCaptionSays | null {
+    if (!showsCaption({ counts: counts.size, fields, isChecked: checked, phase })) {
+      return null;
+    }
+
+    return {
+      counted: checked && content.check.kind !== "interaction" ? counts.size : null,
+      expected: checked && !isReadOnly ? right : [],
+    };
+  }
+
+  // The caption holds the room of what it says before and after the check, so the check moves nothing under it.
+  const captionRoom = (phase === "explore" ? [false] : [false, true]).flatMap(
+    (checked) => captionAt(checked) ?? [],
+  );
 
   useCanvasQuestion(fillsFirst({ answer, content, fill, isLocked }));
 
@@ -215,19 +223,19 @@ export function CombinationGridActivity({
         checked={counted ? { counted, expected: right } : null}
         columnLabel={fields.columns.label}
         fill={isChecked && isReadOnly ? cells.map(() => null) : fill}
+        holdsMiss={!isReadOnly}
         isAllele={isAllele}
         onSelectCell={isLocked ? null : setActiveCell}
         rowLabel={fields.rows.label}
         traits={traits}
       />
 
-      {captionRoom !== "none" && (
+      {captionRoom.length > 0 && (
         <GridCaption
-          className={cn(captionRoom === "held" && "invisible")}
-          counted={captionCount && content.check.kind !== "interaction" ? captionCount.size : null}
-          expected={isChecked && !isReadOnly ? right : []}
           fill={fill}
           outputName={outputName(fields, output)}
+          room={captionRoom}
+          says={captionAt(isChecked)}
           traits={traits}
         />
       )}
