@@ -60,24 +60,18 @@ function CourseMeta({ course }: { course: CourseWithOrg }) {
   }
 
   return (
-    <span className="text-muted-foreground mt-1.5 text-xs text-balance lg:mt-auto lg:pt-3">
+    <span className="text-muted-foreground mt-1.5 font-mono text-xs text-balance tabular-nums lg:mt-auto lg:pt-3">
       <FactSegments
         facts={[
-          course.lessonCount > 0 && {
-            content: (
-              <span className="font-mono tabular-nums">
-                {t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
-                  count: course.lessonCount,
-                  duration,
-                })}
-              </span>
-            ),
-            key: "size",
-          },
+          course.lessonCount > 0 &&
+            t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
+              count: course.lessonCount,
+              duration,
+            }),
         ]}
         lead={
           forProfessionals && (
-            <span className="inline-flex items-center gap-1 align-middle">
+            <span className="inline-flex items-center gap-1 align-middle font-sans">
               <BriefcaseIcon aria-hidden="true" className="size-3.5" />
               {t({
                 description:
