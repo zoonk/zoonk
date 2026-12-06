@@ -278,9 +278,6 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
           )
           .bandArrival(band)
         }
-        // At the largest text the bar is taller than the room the page offers it: at its own height
-        // it reaches up over the page, as main's does, instead of squeezing its note and its band.
-        .fixedSize(horizontal: false, vertical: true)
       } else {
         actions()
       }

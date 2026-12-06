@@ -238,6 +238,8 @@ private struct BarNoteOverVerdict: ViewModifier {
         }
       }
     }
+    // Under that cap it keeps its height: a bar short of room shrinks its band, never its note.
+    .fixedSize(horizontal: false, vertical: true)
   }
 }
 
