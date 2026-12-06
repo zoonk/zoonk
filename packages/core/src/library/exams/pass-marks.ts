@@ -7,7 +7,12 @@ const MAX_PASS_MARKS = 3;
 
 export const passMarksSchema = z
   .object({
-    language: z.string().meta({ description: "The language the texts are in: the learner's" }),
+    language: z
+      .string()
+      .meta({
+        description:
+          "The language the texts are in: the learner's when the notice's words were translated, the notice's otherwise",
+      }),
     texts: z.array(z.string()).min(1),
   })
   .meta({ id: "PassMarks" });

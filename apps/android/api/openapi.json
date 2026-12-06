@@ -67585,12 +67585,6 @@
                 },
                 "text": {
                   "type": "string"
-                },
-                "translations": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
                 }
               },
               "required": [
