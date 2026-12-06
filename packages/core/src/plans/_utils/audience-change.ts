@@ -5,7 +5,7 @@ import { z } from "zod";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type PlanOperation } from "../plan-contract";
-import { type AudienceMove, type LessonAudience } from "../planner/plan-effect";
+import { type AudienceCause, type AudienceMove, type LessonAudience } from "../planner/plan-effect";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
 import { replaceWaitingProposals } from "./replace-waiting-proposals";
@@ -66,14 +66,28 @@ async function readCurrentAudience({
   return (await readOwedAudience({ db, goal })) ?? getBuiltAudience(goal);
 }
 
+function getCause(evidence: AudienceEvidence): AudienceCause {
+  if (evidence === "goDeeper") {
+    return "goDeeper";
+  }
+
+  return evidence === "hardWindow" ? "hardLessons" : "background";
+}
+
 export function toAudienceMove({
   audience,
+  evidence,
   goal,
 }: {
   audience: LessonAudience;
+  evidence?: AudienceEvidence;
   goal: Pick<Goal, "audience">;
 }): AudienceMove {
-  return { after: audience, before: getBuiltAudience(goal) };
+  return {
+    after: audience,
+    before: getBuiltAudience(goal),
+    ...(evidence && { cause: getCause(evidence) }),
+  };
 }
 
 export function toAudienceEffect(move: AudienceMove) {
@@ -178,12 +192,12 @@ export async function writeAudienceProposal({
       payload: toPlanChangePayload({
         ...(day && { audienceDay: day }),
         audienceEvidence: evidence,
-        effect: toAudienceEffect(toAudienceMove({ audience, goal })),
+        effect: toAudienceEffect(toAudienceMove({ audience, evidence, goal })),
         operations,
         source: AUDIENCE_SOURCE,
       }),
       planId,
-      reason: `Lessons could suit a ${audience} audience better (${evidence}).`,
+      reason: `Lessons could suit a ${audience} audience better.`,
       status: "proposed",
     },
   });
