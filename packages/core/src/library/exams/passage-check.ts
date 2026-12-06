@@ -259,12 +259,18 @@ function findLeadStart({ entry, page, span }: { entry: Span; page: string; span:
 const NUMBER_BEFORE = /(?:\d+[.,])+$/u;
 const NUMBER_AFTER = /^(?:[.,]\d+)+/u;
 
+/** Longer than any count a page writes, so a long line isn't searched for each quote. */
+const MAX_NUMBER_LENGTH = 24;
+
 /** A quote that stops inside a number ("1" of "1.000") holds the whole number the page writes. */
 function widenToNumbers({ page, span }: { page: string; span: Span }): Span {
   const startsWithDigit = /\d/u.test(page[span.start] ?? "");
   const endsWithDigit = /\d/u.test(page[span.end - 1] ?? "");
-  const before = startsWithDigit ? NUMBER_BEFORE.exec(page.slice(0, span.start)) : null;
-  const after = endsWithDigit ? NUMBER_AFTER.exec(page.slice(span.end)) : null;
+  const from = Math.max(0, span.start - MAX_NUMBER_LENGTH);
+  const before = startsWithDigit ? NUMBER_BEFORE.exec(page.slice(from, span.start)) : null;
+  const after = endsWithDigit
+    ? NUMBER_AFTER.exec(page.slice(span.end, span.end + MAX_NUMBER_LENGTH))
+    : null;
 
   return {
     end: span.end + (after?.[0].length ?? 0),

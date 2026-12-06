@@ -9,6 +9,9 @@ const CELL = "|";
 const COUNT_PATTERN = /(?<![\p{L}\d.,])\d+(?:[.,]\d+)*(?![\p{L}\d])/gu;
 const LABEL_AFTER = /^[^\d,;.()|\n]*/u;
 const LABEL_BEFORE = /[^\d,;.()|\n]*:?\s*$/u;
+
+/** How far before a number its label may start, so a long line isn't searched for each number. */
+const MAX_LABEL_LENGTH = 120;
 const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 
 export function lineAt({ page, position }: { page: string; position: number }): Span {
@@ -153,7 +156,9 @@ function findLabelBeside({ number, page }: { number: Span; page: string }): stri
     return after;
   }
 
-  return LABEL_BEFORE.exec(page.slice(0, number.start))?.[0] ?? "";
+  const { start } = lineAt({ page, position: number.start });
+  const from = Math.max(start, number.start - MAX_LABEL_LENGTH);
+  return LABEL_BEFORE.exec(page.slice(from, number.start))?.[0] ?? "";
 }
 
 export function placeNumber({
