@@ -17,8 +17,8 @@ import com.zoonk.android.R
 @Composable
 fun DataNote(
     source: String?,
-    url: String? = null,
     modifier: Modifier = Modifier,
+    url: String? = null,
 ) {
     val style = MaterialTheme.typography.bodySmall
     val color = MaterialTheme.colorScheme.onSurfaceVariant

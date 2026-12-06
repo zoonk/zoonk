@@ -111,7 +111,7 @@ internal fun PlotVisual(
             }
         }
 
-        visual.source?.let { DataNote(it, visual.sourceUrl) }
+        visual.source?.let { DataNote(it, url = visual.sourceUrl) }
     }
 }
 

@@ -400,7 +400,7 @@ private fun ActivityDataNote(frame: ActivityFrame) {
         is SourcedDataValue -> {
             val source = data.value.source
             val details = listOfNotNull(source.publisher, source.year?.toString()).joinToString(", ")
-            DataNote(if (details.isEmpty()) source.title else "${source.title} ($details)", source.url?.toString())
+            DataNote(if (details.isEmpty()) source.title else "${source.title} ($details)", url = source.url?.toString())
         }
     }
 }
