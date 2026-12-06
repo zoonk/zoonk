@@ -12,6 +12,7 @@ import {
 import { claimLessonQuestionAnswer } from "@zoonk/core/lesson-questions/answer-lifecycle";
 import {
   LESSON_QUESTION_MEMORY_PART,
+  LESSON_QUESTION_PLAN_CHANGE_PART,
   LESSON_QUESTION_SAVED_ANSWER_PART,
 } from "@zoonk/core/lesson-questions/contract";
 import {
@@ -20,6 +21,7 @@ import {
   rememberTutorAnswer,
   startTutorAnswer,
 } from "@zoonk/core/lesson-questions/tutor-answer";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import {
   type UIMessageChunk,
   consumeStream,
@@ -37,12 +39,22 @@ const RESPONSE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
 };
 
-function streamSharedAnswer(answer: string) {
+function streamSharedAnswer({
+  answer,
+  planChange,
+}: {
+  answer: string;
+  planChange: PlanChangeView | null;
+}) {
   return createUIMessageStream({
     execute: ({ writer }) => {
       writer.write({ id: SHARED_ANSWER_ID, type: "text-start" });
       writer.write({ delta: answer, id: SHARED_ANSWER_ID, type: "text-delta" });
       writer.write({ id: SHARED_ANSWER_ID, type: "text-end" });
+
+      if (planChange) {
+        writer.write({ data: planChange, type: LESSON_QUESTION_PLAN_CHANGE_PART });
+      }
     },
   });
 }
@@ -77,13 +89,17 @@ function streamGeneratedAnswer({
   return chunks.pipeThrough(toClientChunks(run)).pipeThrough(
     new TransformStream<UIMessageChunk, UIMessageChunk>({
       async flush(controller) {
-        const { confirmation, saved } = await finishTutorAnswer({
+        const { confirmation, planChange, saved } = await finishTutorAnswer({
           confirmation: words && confirmToolsOnly({ run, words }),
           run,
         });
 
         if (confirmation) {
           enqueueConfirmation({ confirmation, controller });
+        }
+
+        if (planChange) {
+          controller.enqueue({ data: planChange, type: LESSON_QUESTION_PLAN_CHANGE_PART });
         }
 
         controller.enqueue({ data: { answer: saved }, type: LESSON_QUESTION_SAVED_ANSWER_PART });
@@ -136,7 +152,7 @@ async function createLessonQuestionAnswer(
   if (result.status === "shared") {
     return createUIMessageStreamResponse({
       headers: RESPONSE_HEADERS,
-      stream: streamSharedAnswer(result.answer),
+      stream: streamSharedAnswer(result),
     });
   }
 
