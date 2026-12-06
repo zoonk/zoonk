@@ -103,7 +103,19 @@ function reportConflicts(conflicts: Conflict[]) {
 }
 
 const packageName = packageAt(process.cwd());
-const translateArguments = process.argv.slice(2);
+/**
+ * `--prepare <script>` names the package script that writes its English into the catalogs (extraction), which runs
+ * under the same lock as the translation; every other argument goes to `eloqnt translate`.
+ */
+function splitArguments(args: string[]) {
+  const at = args.indexOf("--prepare");
+
+  return at === -1
+    ? { prepare: undefined, translate: args }
+    : { prepare: args[at + 1], translate: args.toSpliced(at, 2) };
+}
+
+const { prepare, translate: translateArguments } = splitArguments(process.argv.slice(2));
 
 const { values: requested } = parseArgs({
   allowPositionals: true,
@@ -124,6 +136,10 @@ if (isHelp) {
   execFileSync("eloqnt", ["translate", ...translateArguments], { stdio: "inherit" });
 } else {
   await withCatalogLock(async () => {
+    if (prepare) {
+      execFileSync("pnpm", ["run", prepare], { stdio: "inherit" });
+    }
+
     const filled = groupsOf(await readCatalogs()).flatMap((group) => fillsOf(group));
     await applySpreads(filled);
 

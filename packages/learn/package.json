@@ -299,7 +299,7 @@
   "scripts": {
     "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
-    "i18n": "eloqnt extract && translate-aligned",
+    "i18n": "translate-aligned --prepare i18n:extract",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsrs --noEmit"
