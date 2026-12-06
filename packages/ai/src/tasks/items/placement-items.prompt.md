@@ -13,6 +13,12 @@ Write questions for every skill in `SKILLS`, in {{LEARNER_LANGUAGE}}, at that sk
 {{#trueFalse}}
 - When `QUICK_FORMAT` is `trueFalse`, about half of all your statements are true, whichever skills they belong to.
 {{/trueFalse}}
+{{#practitioner}}
+
+# Written for practitioners
+
+These skills belong to a course written for practitioners of its field, people who work or trained in it. Each question is a case from their practice (a patient, a client's contract, a system in production) with the details that decide it (a result, a history, a log line), and asks for a decision a practitioner makes: the next test or step, reading a result, which explanation a finding favors, what changes the plan. Use the field's standard terms as the field does, without explaining them, at every `LEVEL`: the level sets how hard the decision is, never how plain the words are, which overrides any rule below about everyday words. Wrong options are the mistakes practitioners make: an outdated threshold, a neighboring condition or rule, a missed exception.
+{{/practitioner}}
 {{#taps}}
 
 # Tap questions
