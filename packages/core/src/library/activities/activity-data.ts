@@ -8,6 +8,7 @@ import {
   findTable,
   readCell,
 } from "../quality/_utils/table-cells";
+import { writtenActivityDataSchema } from "./activity-schemas";
 import { getActivityTemplate } from "./activity-templates";
 
 export type DrawnActivity = {
@@ -22,17 +23,6 @@ function toCitation(table: ConfirmedDataTable) {
     : `${table.publication}, ${table.period}`;
 
   return { publisher: table.publisher, title, url: table.url };
-}
-
-function readTableBinding(data: unknown): { observations: string[]; table: string } | null {
-  if (!isJsonObject(data) || typeof data.table !== "string" || !Array.isArray(data.observations)) {
-    return null;
-  }
-
-  return {
-    observations: data.observations.filter((id) => typeof id === "string"),
-    table: data.table,
-  };
 }
 
 function drawFromTable({
@@ -120,12 +110,21 @@ export function drawActivityData({
     return { content, problems: [credit], table: null };
   }
 
-  const binding = readTableBinding(data);
+  const parsed = writtenActivityDataSchema.optional().safeParse(data);
 
-  if (!binding) {
+  if (!parsed.success) {
+    return {
+      content,
+      problems: ["The activity's data must name a table and its cells or be marked as an example."],
+      table: null,
+    };
+  }
+
+  if (!parsed.data || !("table" in parsed.data)) {
     return { content, problems: [], table: null };
   }
 
+  const binding = parsed.data;
   const found = findTable({ id: binding.table, tables, what: "The activity's data" });
 
   return found.ok
