@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { getTotalDuration } from "@/lib/public/total-duration";
 import { type CourseWithOrg } from "@zoonk/core/courses/list-courses";
 import { SubjectLabel, getSubject } from "@zoonk/learn/_components/subject-label";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { Button } from "@zoonk/ui/components/button";
@@ -19,7 +20,7 @@ import {
 import { useInfiniteList } from "@zoonk/ui/hooks/use-infinite-list";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { getFirstSentence } from "@zoonk/utils/string";
-import { Loader2Icon, PencilLineIcon, RefreshCwIcon } from "lucide-react";
+import { BriefcaseIcon, Loader2Icon, PencilLineIcon, RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { loadMoreCourses } from "./actions";
 import {
@@ -45,20 +46,48 @@ function useDurationLabel(totalMinutes: number) {
   return `~${formatDuration(duration.hours * MINUTES_PER_HOUR)}`;
 }
 
+/**
+ * A course written for people who work in its field says so, since another course for everyone can
+ * share its title.
+ */
 function CourseMeta({ course }: { course: CourseWithOrg }) {
   const t = useExtracted();
   const duration = useDurationLabel(course.estimatedMinutes);
+  const forProfessionals = course.audience === "practitioner";
 
-  if (course.lessonCount === 0) {
+  if (course.lessonCount === 0 && !forProfessionals) {
     return null;
   }
 
   return (
-    <span className="text-muted-foreground mt-1.5 font-mono text-xs text-balance tabular-nums lg:mt-auto lg:pt-3">
-      {t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
-        count: course.lessonCount,
-        duration,
-      })}
+    <span className="text-muted-foreground mt-1.5 text-xs text-balance lg:mt-auto lg:pt-3">
+      <FactSegments
+        facts={[
+          course.lessonCount > 0 && {
+            content: (
+              <span className="font-mono tabular-nums">
+                {t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
+                  count: course.lessonCount,
+                  duration,
+                })}
+              </span>
+            ),
+            key: "size",
+          },
+        ]}
+        lead={
+          forProfessionals && (
+            <span className="inline-flex items-center gap-1 align-middle">
+              <BriefcaseIcon aria-hidden="true" className="size-3.5" />
+              {t({
+                description:
+                  "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.",
+                message: "For professionals",
+              })}
+            </span>
+          )
+        }
+      />
     </span>
   );
 }

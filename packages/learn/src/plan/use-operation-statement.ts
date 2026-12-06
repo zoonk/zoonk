@@ -212,6 +212,12 @@ function useLessonsStatement() {
         : t("More explanation from now on.");
     }
 
+    if (operation.kind === "setAudience") {
+      return operation.audience === "practitioner"
+        ? t("Lessons for someone in the field from now on.")
+        : t("Lessons for someone new to the field from now on.");
+    }
+
     return operation.kind === "setDifficultyBias" ? difficultySentence(operation.bias) : null;
   };
 }
