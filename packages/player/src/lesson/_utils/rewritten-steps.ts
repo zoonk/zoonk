@@ -122,7 +122,6 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
   switch (answer.kind) {
     case "fillBlank":
       return { ...answer, userAnswers: words(answer.userAnswers) };
-    case "listening":
     case "reading":
       return { ...answer, arrangedWords: words(answer.arrangedWords) };
     case "matchColumns":
@@ -142,6 +141,8 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
     case "challenge":
     case "check":
     case "hook":
+    // A listening answer arranges the translation's tiles, in the learner's language.
+    case "listening":
     case "multipleChoice":
     case "spokenAnswer":
     case "translation":
@@ -188,10 +189,12 @@ function rewriteResult(result: LessonStepResult, rewrites: Rewrites): LessonStep
 
 function mapRecord<TValue>(
   record: Record<string, TValue>,
-  map: (value: TValue) => TValue,
+  map: (value: TValue, id: string) => TValue,
 ): Record<string, TValue> {
-  return Object.fromEntries(Object.entries(record).map(([id, value]) => [id, map(value)]));
+  return Object.fromEntries(Object.entries(record).map(([id, value]) => [id, map(value, id)]));
 }
+
+const NO_REWRITES: Rewrites = { texts: new Map(), words: new Map() };
 
 /**
  * The same screens written again, such as in another script: finished screens keep their answers,
@@ -210,11 +213,17 @@ export function rewriteSteps(
     return state;
   }
 
-  const rewrites: Rewrites = { texts: new Map(), words: new Map() };
+  // Each screen's answer is written again from that screen's own texts alone, so a word another
+  // screen rewrites ("а" for "a") never reaches text in the learner's language.
+  const rewritesByStep = new Map(
+    changed.map((step) => {
+      const rewrites: Rewrites = { texts: new Map(), words: new Map() };
+      collectRewrites({ after: step, before: state.steps[step.id], rewrites });
+      return [step.id, rewrites] as const;
+    }),
+  );
 
-  changed.forEach((step) => {
-    collectRewrites({ after: step, before: state.steps[step.id], rewrites });
-  });
+  const rewritesOf = (id: string | undefined) => (id && rewritesByStep.get(id)) || NO_REWRITES;
 
   const open = getCurrentStep(state);
   const restarts = state.phase === "playing" && open && !(open.id in state.results);
@@ -223,14 +232,14 @@ export function rewriteSteps(
 
   return {
     ...state,
-    answers: mapRecord(answers, (answer) => rewriteAnswer(answer, rewrites)),
-    firstAttempts: mapRecord(state.firstAttempts, (attempt) => ({
+    answers: mapRecord(answers, (answer, id) => rewriteAnswer(answer, rewritesOf(id))),
+    firstAttempts: mapRecord(state.firstAttempts, (attempt, id) => ({
       ...attempt,
-      answer: attempt.answer && rewriteAnswer(attempt.answer, rewrites),
-      result: rewriteResult(attempt.result, rewrites),
+      answer: attempt.answer && rewriteAnswer(attempt.answer, rewritesOf(id)),
+      result: rewriteResult(attempt.result, rewritesOf(id)),
     })),
-    missedTry: state.missedTry && rewriteResult(state.missedTry, rewrites),
-    results: mapRecord(state.results, (result) => rewriteResult(result, rewrites)),
+    missedTry: state.missedTry && rewriteResult(state.missedTry, rewritesOf(open?.id)),
+    results: mapRecord(state.results, (result, id) => rewriteResult(result, rewritesOf(id))),
     rounds: { ...state.rounds, ...Object.fromEntries(rounds) },
     steps: { ...state.steps, ...Object.fromEntries(changed.map((step) => [step.id, step])) },
   };

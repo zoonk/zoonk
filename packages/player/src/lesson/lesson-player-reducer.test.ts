@@ -2275,6 +2275,36 @@ describe(lessonPlayerReducer, () => {
     ]);
   });
 
+  it("rewrites each screen's answer from its own words, never a learner-language tile", () => {
+    const answered = play(
+      [blank("and", { answer: "a", sentence: "Ti a ja." }), explanationStep("next")],
+      [
+        { answer: { kind: "fillBlank", userAnswers: ["a"] }, stepId: "and", type: "selectAnswer" },
+        { counts: true, result: stepResult(true), stepId: "and", type: "checkResolved" },
+      ],
+    );
+
+    const withEnglish = {
+      ...answered,
+      answers: {
+        ...answered.answers,
+        listen: { arrangedWords: ["I", "have", "a", "dog"], kind: "listening" as const },
+        other: { kind: "fillBlank" as const, userAnswers: ["a"] },
+      },
+    };
+
+    const cyrillic = lessonPlayerReducer(withEnglish, {
+      steps: [blank("and", { answer: "а", sentence: "Ти а ја." }), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    expect(cyrillic.answers).toStrictEqual({
+      and: { kind: "fillBlank", userAnswers: ["а"] },
+      listen: { arrangedWords: ["I", "have", "a", "dog"], kind: "listening" },
+      other: { kind: "fillBlank", userAnswers: ["a"] },
+    });
+  });
+
   it("rewrites a checked pattern table's picked ending in the new script", () => {
     const answered = play(
       [patternTable("ам"), explanationStep("next")],
