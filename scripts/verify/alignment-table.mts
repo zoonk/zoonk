@@ -54,9 +54,8 @@ const LIST_PARTS = {
   label: "[data-slot=list-row-title]",
   lead: "[data-slot=list-row-lead]",
   mark: "[data-slot=list-row-leading], [data-slot=list-row-icon]",
-  // A line under the label: a description, a progress bar, which has no words, or what a choice
-  // holds under its row, such as a failed pick's retry.
-  note: "[data-slot=list-row-description], [data-slot=coverage-bar], [data-slot=choice-attached]",
+  // A line under the label: a description, or a progress bar, which has no words.
+  note: "[data-slot=list-row-description], [data-slot=coverage-bar]",
   value: "[data-slot=list-row-trailing]",
 } satisfies WebPiece["parts"];
 
@@ -89,6 +88,8 @@ const PIECES: Piece[] = [
     web: {
       group:
         "[data-slot=radio-group]:has(> [data-slot=choice-row]), [data-slot=choice-list]:has(> [data-slot=choice-row])",
+      // What a choice holds under its row, such as a failed pick's retry: a line of that row.
+      groupParts: { note: "[data-slot=choice-attached]" },
       parts: LIST_PARTS,
       rows: ":scope > [data-slot=choice-row]",
     },
