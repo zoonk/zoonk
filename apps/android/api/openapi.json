@@ -33801,23 +33801,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -33829,7 +33812,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -35085,23 +35067,6 @@
               "exam"
             ]
           },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ],
-            "additionalProperties": false
-          },
           "rebuild": {
             "type": "string",
             "enum": [
@@ -35125,7 +35090,6 @@
           "name",
           "editable",
           "kind",
-          "lessonVariety",
           "rebuild",
           "source"
         ],
@@ -39229,23 +39193,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -39257,7 +39204,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -39576,29 +39522,11 @@
           },
           "name": {
             "type": "string"
-          },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
           "code",
-          "name",
-          "lessonVariety"
+          "name"
         ],
         "additionalProperties": false
       },
@@ -47211,23 +47139,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -47239,7 +47150,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -64020,23 +63930,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -64048,7 +63941,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -64383,23 +64275,6 @@
                     "name": {
                       "type": "string"
                     },
-                    "lessonVariety": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "language": {
-                          "type": "string"
-                        },
-                        "region": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "language",
-                        "region"
-                      ],
-                      "additionalProperties": false
-                    },
                     "tag": {
                       "nullable": true,
                       "type": "string",
@@ -64411,7 +64286,6 @@
                   "required": [
                     "code",
                     "name",
-                    "lessonVariety",
                     "tag"
                   ],
                   "additionalProperties": false
@@ -98859,23 +98733,6 @@
           },
           "languageFlag": {
             "type": "string"
-          },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -98883,8 +98740,7 @@
           "countryName",
           "goalId",
           "kind",
-          "languageFlag",
-          "lessonVariety"
+          "languageFlag"
         ],
         "additionalProperties": false
       },

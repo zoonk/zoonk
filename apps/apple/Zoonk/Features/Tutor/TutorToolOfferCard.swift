@@ -283,10 +283,6 @@ struct TutorToolOfferCard: View {
           ),
         apply: .variety(goalID: variety.goalId, region: variety.targetRegion))
     case .TutorToolOfferCountry(let country):
-      let variety = country.lessonVariety.flatMap {
-        try? PracticeJSON.recode($0, as: LessonVariety.self)
-      }
-
       switch country.kind {
       case .contentCountry:
         return Content(
@@ -297,12 +293,7 @@ struct TutorToolOfferCard: View {
               "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
           ),
           description: Text(
-            [
-              String(
-                localized: "We'll make a new plan for it. Finished lessons stay done.",
-                table: "Tutor"),
-              variety.map(lessonLanguageLine),
-            ].compactMap(\.self).joined(separator: "\n")),
+            "We'll make a new plan for it. Finished lessons stay done.", tableName: "Tutor"),
           apply: .contentCountry(country.country, goalID: country.goalId))
       case .homeCountry:
         return Content(

@@ -3352,12 +3352,6 @@ msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "Länder suchen"
 
-#. {variety} is a language with its country, such as “Portuguese (Brazil)”. It always follows the colon, so it never needs an article or a case.
-#: src/country/use-country-lines.ts
-msgctxt "J3aEI6"
-msgid "Lesson language: {variety}"
-msgstr "Sprache der Lektionen: {variety}"
-
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
 msgid "Overview"

@@ -26,6 +26,10 @@ function lineOf(context: string, label: string): string | undefined {
   return context.split("\n").find((line) => line.startsWith(`- ${label}: `));
 }
 
+function register(country: string, language: string) {
+  return lineOf(formatLocalContext({ country, language }), "Register");
+}
+
 describe(resolveContentCountry, () => {
   it("sets content in the language's own country unless it names another", () => {
     expect(resolveContentCountry({ country: null, language: "pt" })).toBe("BR");
@@ -74,7 +78,46 @@ describe(formatLocalContext, () => {
   });
 
   it.each(["PT", "ES", "GB", "MX", "DE"])("has a written pack for %s", (country) => {
-    expect(labelsOf(formatLocalContext({ country, language: "en" }))).toStrictEqual(PACK_LINES);
+    expect(
+      labelsOf(formatLocalContext({ country, language: "en" })).filter(
+        (label) => label !== "Writing",
+      ),
+    ).toStrictEqual(PACK_LINES);
+  });
+
+  it("writes content for a country of its language the way that country writes it", () => {
+    const canada = formatLocalContext({ country: "CA", language: "en" });
+
+    expect(lineOf(canada, "Writing")).toBe(
+      "- Writing: English (Canada), as people in Canada write it: its spelling, words and grammar, never another country's",
+    );
+
+    expect(lineOf(formatLocalContext({ country: "GB", language: "en" }), "Writing")).toContain(
+      "English (United Kingdom)",
+    );
+  });
+
+  it("keeps the language's own variety in its own country and where it isn't spoken", () => {
+    expect(
+      lineOf(formatLocalContext({ country: "US", language: "en" }), "Writing"),
+    ).toBeUndefined();
+
+    expect(
+      lineOf(formatLocalContext({ country: "FR", language: "en" }), "Writing"),
+    ).toBeUndefined();
+
+    expect(
+      lineOf(formatLocalContext({ country: "DE", language: "pt" }), "Writing"),
+    ).toBeUndefined();
+  });
+
+  it("addresses the reader the way the country's variety does", () => {
+    expect(register("ES", "es")).toContain('"vosotros"');
+    expect(register("AR", "es")).toContain('"vos"');
+    expect(register("CO", "es")).toContain("Colombia");
+    expect(register("MX", "es")).toContain("Mexico's vocabulary");
+    expect(register("AO", "pt")).toContain("Angola");
+    expect(register("CA", "fr")).toBe(register("FR", "fr"));
   });
 
   it("reads a regional language tag as its language, for the place and the money alike", () => {
@@ -96,7 +139,8 @@ describe(formatLocalContext, () => {
 
     expect(lineOf(context, "Place")).toBe("- Place: Portugal");
     expect(lineOf(context, "Money")).toContain("euro");
-    expect(lineOf(context, "Register")).toContain('"você"');
+    expect(lineOf(context, "Writing")).toContain("Português (Portugal)");
+    expect(lineOf(context, "Register")).toContain('"tu"');
 
     expect(formatMoneyContext({ country: "PT", language: "pt" })).toBe(
       "MONEY: 2400,00 € or 2400 €",
@@ -128,6 +172,7 @@ describe(formatLocalContext, () => {
       "Money",
       "Numbers, dates and units",
       "Facts",
+      "Writing",
       "Register",
       "Brands",
     ]);
