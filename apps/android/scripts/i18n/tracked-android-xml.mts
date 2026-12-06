@@ -50,16 +50,27 @@ export function createTrackedAndroidXmlCodec({
   reportUnwritable?: (report: string) => void;
   sourceLocale?: string;
 }) {
-  const sources: { xml?: string[]; catalogs?: ReturnType<typeof decodeXml>[] } = {};
+  const sourceCache: {
+    xml?: string[];
+    catalogs?: ReturnType<typeof decodeXml>[];
+    byId?: Map<string, ReturnType<typeof decodeXml>[number]>;
+  } = {};
 
   /**
    * Every catalog decodes against all sources, so the codec reads and decodes them once: a codec lives for one
    * command, and no command changes the English sources while it reads or writes translations.
    */
   function sourceCatalogs() {
-    sources.xml ??= readSources();
-    sources.catalogs ??= sources.xml.map((source) => decodeXml(source));
-    return { catalogs: sources.catalogs, xml: sources.xml };
+    sourceCache.xml ??= readSources();
+    sourceCache.catalogs ??= sourceCache.xml.map((source) => decodeXml(source));
+
+    sourceCache.byId ??= new Map(
+      sourceCache.catalogs.flatMap((catalog) =>
+        catalog.map((message) => [message.id, message] as const),
+      ),
+    );
+
+    return { byId: sourceCache.byId, catalogs: sourceCache.catalogs, xml: sourceCache.xml };
   }
 
   return defineCodec(() => ({
@@ -72,11 +83,7 @@ export function createTrackedAndroidXmlCodec({
 
       const fingerprints = readFingerprints(content);
 
-      const sources = new Map(
-        sourceCatalogs().catalogs.flatMap((catalog) =>
-          catalog.map((message) => [message.id, message] as const),
-        ),
-      );
+      const sources = sourceCatalogs().byId;
 
       function markStale(target: (typeof messages)[number]) {
         const source = sources.get(target.id);
