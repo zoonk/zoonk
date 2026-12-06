@@ -6067,7 +6067,7 @@ msgstr "¿Saltar 4 lecciones que ya conoces?"
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.KV-O0y"
 msgid "Practice"
-msgstr "A practicar"
+msgstr "Practicar"
 
 #. {count} is a number of wrong answers saved from a practice exam.
 #: src/components/marketing/scenes/mock-scenes.tsx

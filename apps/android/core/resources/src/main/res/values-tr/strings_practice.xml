@@ -16,7 +16,7 @@
   "practice_net_right": "7e2d3adf9f56b7868716d384d60eccea48c067249e5de90cfe903d7185b0ed12",
   "practice_net_tally": "cc48555a4ea30254a0690e79bf3336b16a6503f5d378b95619ecdf8581bc196c",
   "practice_net_wrong": "d6eefebd01c5d198165333dd5111d1f0e56d7875308b5beba29469dafcbd8f55",
-  "practice_next": "61238ac9c61c7655f7e2ed5282676c275295e59af28b834a3e1f78e9081b1884",
+  "practice_next": "130ebfce95da969e67b8ed89e1ab0b26632b6318099459007860350473c0f2bc",
   "practice_progress": "6dbecbbb71faf7a4cb1df8ece3e80fd032c625232c03917c0b716a1ae2e36182",
   "practice_save_error": "449a54577347c8d41236fa4f3fda5f76c2af89d965bca9e220b2870f0e839966",
   "practice_save_error_repeat": "20a8b32f347de67190603b3a00ac0fcaefa447f9862345431995bffaa09e2375",
@@ -32,7 +32,7 @@
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Bitir</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
-    <string name="practice_next">Sonrakine geç</string>
+    <string name="practice_next">Sonraki</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Bu cevaplarla bitir</string>
     <string name="practice_undo">Geri al</string>

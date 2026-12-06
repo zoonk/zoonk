@@ -35,7 +35,7 @@
   "mindmaps_lessons_first_plus": "d387162e42ccd430f715ef8357d08e51576f2f917ba779ff9ed18e49ddd93153",
   "mindmaps_lessons_to_write": "7faee3711fb245b146e9ad6aa4a118e7374b2467c82147cdf977ec33cf7ff818",
   "mindmaps_map_gone": "c82ece4765be89a798eac8121630990a9c39669386139a510bdfb2e278279a9b",
-  "mindmaps_next": "5d547f6015ac3fbbf2e62d662f3a03e15e0852791939680960506c8ccfd423f8",
+  "mindmaps_next": "0e5c421137a192f89eeb8f88728cfb2a2ad68139913e09bf5e14579fafd57e04",
   "mindmaps_no_longer_available": "dcfa4384b77018cb710abbab311c9f945f7d378032403f8c9e22df1229276248",
   "mindmaps_open": "05b2a0f112825e7ec7a811acb736d631928d5267cf66260c1679a741ed978d1c",
   "mindmaps_open_chapter": "85da9e6e46c7b6d7e46e0bd35096858e8831d18cdab3cc7a5185cf38567ed38a",
@@ -232,7 +232,7 @@
     <string name="mindmaps_options">Diğer seçenekler</string>
     <string name="mindmaps_previous">Öncekine dön</string>
     <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="mindmaps_next">Sonrakine geç</string>
+    <string name="mindmaps_next">Sonraki</string>
     <!-- [button] Closes the maps being studied after the last one. -->
     <string name="mindmaps_done">Tamam</string>
     <!-- In the study menu: goes back to the first map. -->

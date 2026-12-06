@@ -2019,7 +2019,7 @@ msgstr "Devam et, Kontrol et veya Başla"
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr "Sonrakine geç"
+msgstr "Sonraki"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "fMeAJ8"

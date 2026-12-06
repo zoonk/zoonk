@@ -2544,13 +2544,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questão · %@"
+                  "value" : "%lld pergunta · %@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questões · %@"
+                  "value" : "%lld perguntas · %@"
                 }
               }
             }
@@ -7767,7 +7767,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boa escolha. É melhor dizer que não tem certeza do que dar um palpite."
+            "value" : "Boa escolha. É melhor dizer que não tem certeza do que chutar."
           }
         },
         "tr" : {
@@ -9545,7 +9545,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonrakine geç"
+            "value" : "Sonraki"
           }
         }
       }
@@ -10790,7 +10790,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A practicar"
+            "value" : "Practicar"
           }
         },
         "fr" : {
@@ -10936,7 +10936,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "間違いを%lld件復習する"
+                  "value" : "間違いを%lld件練習する"
                 }
               }
             }
@@ -12951,7 +12951,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "短い%lldレッスンを終えたら、明日再戦"
+                  "value" : "明日は、短い%lldレッスンを終えると再戦できます"
                 }
               }
             }

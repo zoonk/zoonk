@@ -867,12 +867,12 @@ msgstr "nicht gesetzt"
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "nKNuOk"
 msgid "Step back"
-msgstr "Vorigen Schritt aufrufen"
+msgstr "Schritt zurück"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "VbyaoP"
 msgid "Step forward"
-msgstr "Nächsten Schritt ausführen"
+msgstr "Schritt vor"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "LQcg2H"

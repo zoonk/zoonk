@@ -7607,7 +7607,7 @@ msgstr "Você ganhou +{points} Poder Mental."
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
-msgstr "Boa escolha. É melhor dizer que não tem certeza do que dar um palpite."
+msgstr "Boa escolha. É melhor dizer que não tem certeza do que chutar."
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "AmTEu0"
@@ -8058,7 +8058,7 @@ msgstr "Continuar respondendo"
 #: src/mock/mock-intro.tsx
 msgctxt "lOV4AS"
 msgid "{count, plural, one {# question} other {# questions}} · {time}"
-msgstr "{count, plural, one {# questão} other {# questões}} · {time}"
+msgstr "{count, plural, one {# pergunta} other {# perguntas}} · {time}"
 
 #: src/mock/mock-intro.tsx
 msgctxt "onvyDn"
@@ -13018,7 +13018,7 @@ msgstr "{count, plural, one {# pergunta sobre o que tem sido mais difícil para 
 #: src/session/use-block-copy.ts
 msgctxt "JIVhM1"
 msgid "{count, plural, one {# question} other {# questions}} · {titles}"
-msgstr "{count, plural, one {# questão} other {# questões}} · {titles}"
+msgstr "{count, plural, one {# pergunta} other {# perguntas}} · {titles}"
 
 #: src/session/use-block-copy.ts
 msgctxt "BeE-47"

@@ -303,7 +303,7 @@
   "plan_mock_exams_count": "3a7263abc4bfbb012b875ed3af0dce64002a783a2170a0bbba93109d249c3ac9",
   "plan_mocks_taken": "bdecc347e8287f2dfcef9e565e319db1a51beaee3adfb4f70afa9bdbfbf7f308",
   "plan_month_estimate_spoken": "ef549b3e48c7b9718524778f344039d4f42c0c089ba6cfd4309b6490b2ead81e",
-  "plan_more": "334e28fc2dc9e0f1c4f09701d9aa1881049c038215fe0ee72a5814aaa6447321",
+  "plan_more": "d929238638a7d9ff7e8ab8a6866cf70f9b4bd1db02051e4dc43dd724711d507b",
   "plan_more_chapters": "69d9bde8d33ccc297837f35d50fbf3a64e4dc7a9df86eb88c5a5fe108d498845",
   "plan_more_lessons": "d8c4b749ae54fb46af11ce666223e5909888b5b99851b5181c622acc8828774b",
   "plan_more_lessons_fit": "b96daba869d4ec1a49ab520d48ea6eacddeec9b6d783bf3e718f3067843f3a1f",
@@ -708,7 +708,7 @@
     </plurals>
     <string name="plan_date_to_be_confirmed">Date à confirmer</string>
     <!-- [other-options] Heading for additional options on the plan. -->
-    <string name="plan_more">Plus</string>
+    <string name="plan_more">Autres options</string>
     <string name="plan_sources">Sources</string>
     <string name="plan_mind_maps">Cartes mentales</string>
     <string name="plan_your_plan">Ton plan</string>

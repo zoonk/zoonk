@@ -7695,7 +7695,7 @@ msgstr "この問題について相談する"
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "iM0Anq"
 msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
-msgstr "間違いを{count, plural, other {#件}}復習する"
+msgstr "間違いを{count, plural, other {#件}}練習する"
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "GvnPe5"

@@ -3174,13 +3174,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg questão"
+                      "value" : "%arg pergunta"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg questões"
+                      "value" : "%arg perguntas"
                     }
                   }
                 }
@@ -10062,7 +10062,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A practicar"
+            "value" : "Practicar"
           }
         },
         "fr" : {
@@ -11090,7 +11090,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejouer contre le Farceur"
+            "value" : "Prendre ta revanche sur le Farceur"
           }
         },
         "it" : {

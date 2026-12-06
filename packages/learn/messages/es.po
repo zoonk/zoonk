@@ -421,7 +421,7 @@ msgstr "Terminas aproximadamente en {date}."
 #: src/_components/finished-bar.tsx
 msgctxt "practiceButton"
 msgid "Practice"
-msgstr "A practicar"
+msgstr "Practicar"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -3176,7 +3176,7 @@ msgstr "Administrar"
 #: src/conversation/tutor-offer-card.tsx
 msgctxt "offers.KV-O0y"
 msgid "Practice"
-msgstr "A practicar"
+msgstr "Practicar"
 
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
@@ -7474,7 +7474,7 @@ msgstr "Practica {area}"
 #: src/missions/mission-copy.tsx
 msgctxt "missions.KV-O0y"
 msgid "Practice"
-msgstr "A practicar"
+msgstr "Practicar"
 
 #. [mission] Instruction to review previously studied material.
 #: src/missions/mission-copy.tsx
@@ -11343,7 +11343,7 @@ msgstr "{count, plural, one {{subjects} empieza desde lo básico.} other {{subje
 #: src/plan/use-operation-statement.ts
 msgctxt "oKdn3i"
 msgid "{count, plural, one {# with every lesson} other {# with every lesson}}"
-msgstr "{count, plural, one {# con cada lección} other {# con cada lección}}"
+msgstr "{count, plural, one {# con todas sus lecciones} other {# con todas sus lecciones}}"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "LC1sYj"
@@ -13335,7 +13335,7 @@ msgstr "Próxima fecha"
 #: src/syllabus/subject-aside.tsx
 msgctxt "skippedLessonsLabel"
 msgid "Skipped"
-msgstr "Ya conocidas"
+msgstr "Saltadas"
 
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx

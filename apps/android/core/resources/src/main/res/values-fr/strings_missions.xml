@@ -28,7 +28,7 @@
   "missions_practice": "ad5e97e9252b0db0d8b33ad69cd6b2ee14671e3bdcbe2e36fcb2dc6cfb5223d7",
   "missions_practice_area": "64522b76f9be5ae577ce81ab0a6c148fabfaeb3775d007156163260190effc77",
   "missions_pronunciation": "66ecac6e5a41f6f2d8e8aaa19ee54df7372ab7cdcff9745d328517c1f0bf4045",
-  "missions_rematch": "aa723362cbc0d39e927c20cdeca6ca30b47a92391c39e8839c479599ad15f21f",
+  "missions_rematch": "cae064cf45794ab9844a20939d263463029dfd5f0bcf447f328310541016c333",
   "missions_review": "113494f5b85244e74ef15581cece6a82ccbb65b750fb8ebab56bd53bb36a13cb",
   "missions_something_new": "a20ba832507bd9c5a2ebeb7bcbbfcb11ca38181b98ae305913ec4934734f02db"
 }
@@ -46,7 +46,7 @@
     <!-- %1$s is a chapter's title. -->
     <string name="missions_finish_chapter_named">Terminer « %1$s »</string>
     <string name="missions_finish_chapter">Terminer le chapitre</string>
-    <string name="missions_rematch">Rejouer contre le Farceur</string>
+    <string name="missions_rematch">Prendre ta revanche sur le Farceur</string>
     <string name="missions_challenge">Battre le Farceur</string>
     <string name="missions_conversation">Avoir la conversation</string>
     <string name="missions_mock">Passer l’examen blanc</string>

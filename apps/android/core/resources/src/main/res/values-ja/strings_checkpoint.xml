@@ -39,7 +39,7 @@
   "checkpoint_rematch_next": "fee7c706dac409028e359c853d2610bfa7fca85d6e62cf716f416876dfc0024b",
   "checkpoint_rematch_next_after": "670c19319c4334f26bdc39a98c37f49d175014655303ce04afd4aa31ed0912e9",
   "checkpoint_rematch_tomorrow": "e063e69c4cb4595401fca1e72d8befec6573163fd2ad699eade1cc0612ea796d",
-  "checkpoint_rematch_tomorrow_after": "1478ef8d66eb46089eac62ec9a89f72772a7eecdb41e03673d485ce49a7bc8d2",
+  "checkpoint_rematch_tomorrow_after": "089db5cb5657e4f3af534f7a6829bd352e0b4042fd675083976e1181334d606d",
   "checkpoint_rematch_week": "6b557e692bb88954638ce60520e6ad4e1e248e3156914ac4b9da7c0266c0212e",
   "checkpoint_rematch_week_after": "a2c7d482389d5e433cbd7a91c9c93ffd6a3a151c893edab462c96cd6388c562d",
   "checkpoint_rematch_won": "a4d06cedccaaeee4d95bf1b44a552d789466f0439516a9b22ec5acbf5533909a",
@@ -163,7 +163,7 @@
     <string name="checkpoint_rematch_won">再戦に勝ちました</string>
     <string name="checkpoint_rematch_tomorrow">明日再戦</string>
     <plurals name="checkpoint_rematch_tomorrow_after">
-        <item quantity="other">短い%dレッスンを終えたら、明日再戦</item>
+        <item quantity="other">明日は、短い%dレッスンを終えると再戦できます</item>
     </plurals>
     <string name="checkpoint_rematch_week">今週再戦</string>
     <plurals name="checkpoint_rematch_week_after">

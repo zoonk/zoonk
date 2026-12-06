@@ -5,7 +5,7 @@
   "pattern_done": "dad1b19d01366ded8041c5546a1f6b298fe62a1b1768b89fcc9dada61532b8d6",
   "pattern_got_it": "1cdb3ba4e13fb0c86b9260617a2d5f4670cf341ea5442e2bc7613fe82d8f9a38",
   "pattern_just_typos": "49554b07222503021994a8c2d785b26ecbcac6ce37d51fcdc9e94fcc069ba217",
-  "pattern_practice": "49c61a74c2ff0c67886bd60ab222993a74e8f5e70fe43728c5d10e6e5ce676d5",
+  "pattern_practice": "76ac33d6969750962b59ef9311709a856a517e8b2d6023d445db942024ca15f3",
   "pattern_rule": "767d96689a01ddf44a903b7b9f0b451fd1b75869e70b0805a37a924b47ba886b",
   "pattern_see_how_it_went": "ab20f311daf8b64d3937b5aa180921ed1d53ae9e7040bf3c51f7fa1e1797eb60",
   "pattern_see_rule": "172e87c00506c075ed7359d752af9fdf3eb245b9c0c79c321f35e887e7c6030f",
@@ -28,7 +28,7 @@
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
     <!-- [action] Button or mission prompting the learner to practice. -->
-    <string name="pattern_practice">A practicar</string>
+    <string name="pattern_practice">Practicar</string>
     <string name="pattern_rule">La regla</string>
     <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Dijiste</string>

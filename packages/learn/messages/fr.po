@@ -5133,7 +5133,7 @@ msgstr "{dateKind, select, month {Se termine vers {date}} year {Se termine vers 
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
 msgid "More"
-msgstr "Plus"
+msgstr "Autres options"
 
 #: src/journey/plan-sections.tsx
 #: src/saved-lessons/saved-lessons-row.tsx
@@ -7457,7 +7457,7 @@ msgstr "Terminer le chapitre"
 #: src/missions/mission-copy.tsx
 msgctxt "missions.XyU_yC"
 msgid "Rematch the Trickster"
-msgstr "Rejouer contre le Farceur"
+msgstr "Prendre ta revanche sur le Farceur"
 
 #: src/missions/mission-copy.tsx
 msgctxt "missions._N9GlC"

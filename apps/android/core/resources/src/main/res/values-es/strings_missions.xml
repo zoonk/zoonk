@@ -25,7 +25,7 @@
   "missions_open_pronunciation": "6a58030851d14e8bcad80f628a65b9279d333d266fe68b867c5b0bc2d92995c9",
   "missions_open_review": "b7fc73f1d531d907828233b3660d409102bc6e197f066c5a0af96532ac0fe987",
   "missions_points": "ce85417822edc4432d03262d0c56320b08950c2f8517ef8fda05031027566d1b",
-  "missions_practice": "868f11a2d9ad73583e8c33c2b7a70329c3465d3f03fbca41b07ceac45c88a5cd",
+  "missions_practice": "94e80c2967442a5ab4d75b4286dd24e14282b354ee0568d14105121cdf102e30",
   "missions_practice_area": "2f6ffd5b6af525b027612b3b72851cd2ee68519d21b2783fdc09fb06fbc0d3e0",
   "missions_pronunciation": "a20ca7f12377ad519b648efa1cb6f3e943806188b3cc3110bdd6b247d4b5c58d",
   "missions_rematch": "53a8960675a8bf6ab9de6843d2e2e2a04e3566fb597715ae13c72bb1323bda37",
@@ -52,7 +52,7 @@
     <string name="missions_mock">Haz el simulacro</string>
     <string name="missions_essay">Practica la redacción</string>
     <!-- [action] A verb: a mission to practice. -->
-    <string name="missions_practice">A practicar</string>
+    <string name="missions_practice">Practicar</string>
     <string name="missions_pronunciation">Practica la pronunciación</string>
     <string name="missions_call">Haz una llamada</string>
     <!-- %1$s is the learner's buddy's name. -->

@@ -65,8 +65,8 @@
   "activities_sorting_which_group": "49c0898701f0afbdc8d5b0cebb409bc398a72d2dced299e293cd6562d327843e",
   "activities_sorting_wrong_group": "f2b9fdaa1f17e2a17177dc01727aeba82d048d6a1f970980cd6688b077c3d072",
   "activities_sorting_year_and_guess": "3997c471b00ad8c6dd8c07e7878b2d02b01ecfa885b83247a3bcf8a4f32231b6",
-  "activities_sorting_year_bce": "982b4b3c7e34b3b1feb6fee6feda6d9c12b0730c00b840693c4809672416b2f7",
-  "activities_sorting_year_ce": "17472ed77214708f1afe226989983782a42195aae2ad77fa0d5efa070e03fbd1",
+  "activities_sorting_year_bce": "c33ad761d93911f946ac722dd03bf04de1b338b947d88aa9c7e77ff1047a7587",
+  "activities_sorting_year_ce": "1d7ba732011673a5232ea56a74f0a020b406cff8a5bc3585b8a08ee6a7418d18",
   "activities_sorting_years": "d1c0a27b6d06cc24d51009e1518e571e6274f02f8dbb3adb9d07cb977648fe8d",
   "activities_sorting_you_had_it_at": "c45dacbe0e835c720d4b4a3fad79748a4236b387acd6266374d5a0479e8920aa",
   "activities_sorting_your_guess": "e10615282fca7361ac3deaf5f7212ac591018b245557d6d3603cfed132222881",
@@ -158,9 +158,9 @@
     <string name="activities_sorting_remove_link">%1$sから%2$sへのつながりを削除する</string>
     <string name="activities_sorting_badge_place_in_time">時間軸に置く</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_bce">紀元前 %1$s</string>
+    <string name="activities_sorting_year_bce">紀元前%1$s年</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_ce">西暦 %1$s</string>
+    <string name="activities_sorting_year_ce">西暦%1$s年</string>
     <!-- What TalkBack reads for an event once the real dates show: its real year, then the learner's guess, like "51 BCE. Your guess: 2000 CE". -->
     <string name="activities_sorting_year_and_guess">%1$s。予想：%2$s</string>
     <!-- Where the learner placed an event, like "Your guess: 2000 CE". -->

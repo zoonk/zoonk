@@ -2747,12 +2747,12 @@ msgstr "{event}を年表に配置する"
 #: src/activities/timeline/use-format-year.ts
 msgctxt "QexIf7"
 msgid "{year} BCE"
-msgstr "紀元前 {year}"
+msgstr "紀元前{year}年"
 
 #: src/activities/timeline/use-format-year.ts
 msgctxt "1UJq-y"
 msgid "{year} CE"
-msgstr "西暦 {year}"
+msgstr "西暦{year}年"
 
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "Btkcyy"

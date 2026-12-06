@@ -22,7 +22,7 @@
   "session_block_returning_asked": "9b3cfa13d83237ae11d8da71e8c56a753194deed83bb5bbced6a47ef0353068b",
   "session_block_returning_missed": "5da4de9ad9caaabdcb77751738094b917ae0c6b3705b718ff52c2b78b0196c46",
   "session_block_review": "47bdf38494ff757f287fa60ab29d7d4b60cf98ec80b534944997d1a70d561de2",
-  "session_block_review_topics": "8b0fe3d94a88a1fc5af7c5fa23dbbc2625e91b1fc9d6ab7e6d8921f7f4eb552e",
+  "session_block_review_topics": "dd2c977b31758d1c8153d4908d010d53b1819c3ca5b8ea5155f16cd6dbcb6150",
   "session_block_weakest": "836e8e80b4ea95162415d529abd0d4beb15a433a4e8960eb428a7185397043ba",
   "session_block_weekly_call": "b2378fd6ba925aa68a60df187a6908ed13d33fc73103cba8fcb49136556f24db",
   "session_block_what_you_know": "9b5359a0466c6ad81b838068ba12c7cb8eccecf2617c2939bf4cd846dcc3a2bf",
@@ -129,9 +129,9 @@
     </plurals>
     <!-- %2$s lists the topics reviewed, such as "Fractions, Ratios and 2 more topics". -->
     <plurals name="session_block_review_topics">
-        <item quantity="one">%1$d questão · %2$s</item>
-        <item quantity="many">%1$d questões · %2$s</item>
-        <item quantity="other">%1$d questões · %2$s</item>
+        <item quantity="one">%1$d pergunta · %2$s</item>
+        <item quantity="many">%1$d perguntas · %2$s</item>
+        <item quantity="other">%1$d perguntas · %2$s</item>
     </plurals>
     <!-- %d is the review's total number of questions, not a count per topic; the review covers every topic. -->
     <plurals name="session_block_full_review_questions">

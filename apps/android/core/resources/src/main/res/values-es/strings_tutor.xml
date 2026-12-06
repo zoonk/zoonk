@@ -96,7 +96,7 @@
   "tutor_offer_plus": "c32ba82af1d33e872af81535f06c9b9dd0a7a6b3d9505bfd4a88b1a87c21637a",
   "tutor_offer_plus_description": "436434d560aa04f4832bd2c6c4b5a03c71d52899e6964683450fe8644d17b9ef",
   "tutor_offer_plus_subscribed": "73152379d1bf6a75e9222595ff2e54300392a5e38cacfeb565a78a0c2f417364",
-  "tutor_offer_practice": "88557cdb59e073a0c912859d7eb8f53e9370b8db53041d383b3d1940ec7769ca",
+  "tutor_offer_practice": "6e73ff286e97f384a8e059ae5b400d47236d72e66917dc754e03988d6262a447",
   "tutor_offer_pronunciation": "4c78826ae22d9c92854c1bb22ecda1d6ea87797b9d1f424656356d7ae4376a84",
   "tutor_offer_start_goal": "ab3bb30f16464f3491d154432dbab8f703c02e7996a58e5f4097b64d10d758c0",
   "tutor_offer_stats": "53ce5c63e0ab3258fe11c8f18b0f8951542e13edc1ebb3937173523a203b6d97",
@@ -221,7 +221,7 @@
     <string name="tutor_offer_open">Abrir</string>
     <string name="tutor_offer_choose">Elegir</string>
     <!-- [action] Button or mission prompting the learner to practice. -->
-    <string name="tutor_offer_practice">A practicar</string>
+    <string name="tutor_offer_practice">Practicar</string>
     <string name="tutor_offer_call_paused">Por ahora, las llamadas están en pausa para todos. Inténtalo de nuevo más tarde.</string>
     <string name="tutor_offer_start_goal">Crear un nuevo objetivo</string>
     <!-- The goal the learner may start, in quotes. -->

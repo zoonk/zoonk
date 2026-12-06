@@ -9143,7 +9143,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonrakine geç"
+            "value" : "Sonraki"
           }
         }
       }
@@ -12791,7 +12791,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nesnel testlerde alınabilecek toplam puanın en az %@ kadarı gerekiyor. Bu deneme sınavında nesnel testlerin hepsi yok."
+            "value" : "Çoktan seçmeli testlerin toplam puanının en az %@ kadarı gerekiyor; bu deneme sınavında bu testlerin hepsi yer almıyor."
           }
         }
       }

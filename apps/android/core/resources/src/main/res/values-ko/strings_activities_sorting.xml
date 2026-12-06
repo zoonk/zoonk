@@ -65,8 +65,8 @@
   "activities_sorting_which_group": "2455c4b436012908a9c227e7e47a6dece9ba3da95633e1ffe5003b86c3388899",
   "activities_sorting_wrong_group": "7cb99953390152b76f0984dd25f3524668e3fdb6b62470592df518a649a9f02c",
   "activities_sorting_year_and_guess": "adaf023945d3a49ee9ee64b6877a0e32f97873d5e36434da21bdef3db42d88a4",
-  "activities_sorting_year_bce": "442a9c65c12183454910afd4ed60057e7192b5d31b2d462cd0d12ed5957d45d8",
-  "activities_sorting_year_ce": "ca39a3762b1bea7e55edfa2545263356f8a2e620d938c0e84c8594915efcd019",
+  "activities_sorting_year_bce": "122a61c91de42165afd67f4232280885ca131ad3dacd49d7d43e6f2a51bf03de",
+  "activities_sorting_year_ce": "c48f569a03b510f6d2953fe8e3d9ae947b3f572ec85604ba62d3bb2b2eca2ef8",
   "activities_sorting_years": "beb21d96912d981872173dc76079f95bb5e44a16ea181f585cca2ed2055510d3",
   "activities_sorting_you_had_it_at": "93e4848c264757f9fe8bdf26a08323eceedb6b6fa5e1e3959a2bce430a02d20e",
   "activities_sorting_your_guess": "81f6eeb78a8f4df12b317e68a9ae5eae446c04bb17e7aa2f3a2b701d2944a599",
@@ -158,9 +158,9 @@
     <string name="activities_sorting_remove_link">%1$s에서 %2$s(으)로 이어지는 연결 고리 삭제하기</string>
     <string name="activities_sorting_badge_place_in_time">연표에 놓기</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_bce">기원전 %1$s</string>
+    <string name="activities_sorting_year_bce">기원전 %1$s년</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_ce">서기 %1$s</string>
+    <string name="activities_sorting_year_ce">서기 %1$s년</string>
     <!-- What TalkBack reads for an event once the real dates show: its real year, then the learner's guess, like "51 BCE. Your guess: 2000 CE". -->
     <string name="activities_sorting_year_and_guess">%1$s. 내 예상: %2$s</string>
     <!-- Where the learner placed an event, like "Your guess: 2000 CE". -->

@@ -831,7 +831,7 @@ msgstr "Bitir"
 #: src/_components/question-actions.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr "Sonrakine geç"
+msgstr "Sonraki"
 
 #: src/_components/question-actions.tsx
 #: src/writing/writing-next-step.tsx

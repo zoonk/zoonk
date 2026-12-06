@@ -89,7 +89,7 @@
   "plan_change_areas_from_basics": "de45b7b164835daa01a4ab23b28f882ccc6ddf729a026798eb5c638afa9b6cdd",
   "plan_change_areas_left_out_many": "ad01084fb3abf746987916b6394872922989fc699bbb57bf75aa30a179f29599",
   "plan_change_bases": "8799faa606a4f976fe44dd0fe816b72a51c9eb70ac004c87e498045361297dff",
-  "plan_change_bases_deep": "ca676c6ea5e3d6280b0cc50df984394989297d53ba6ae5d017671a0c1766d008",
+  "plan_change_bases_deep": "c63e04e2398368e0b731ae210a8564da4ec594d3fe2ebf47928790faae4a49d6",
   "plan_change_bases_essential": "170b65aec43a9fa442b2d79fde4f738b68048404d9e9ca5cd1fdfe5ec5e6aca7",
   "plan_change_bases_quick": "59b344a00e356b94660d3256b0181879b95e63b0f6dde5c4a94be5288cf078b7",
   "plan_change_bases_skip": "58069d475a8c017cb2cda0c2a971a45a9eaa05f883a97532656abe8c3ad5e163",
@@ -913,9 +913,9 @@
     <!-- %1$s lists how each prerequisite is studied, such as "8 with every lesson, 3 with the first lessons only and 2 skipped". -->
     <string name="plan_change_bases">Requisitos previos: %1$s.</string>
     <plurals name="plan_change_bases_deep">
-        <item quantity="one">%d con cada lección</item>
-        <item quantity="many">%d con cada lección</item>
-        <item quantity="other">%d con cada lección</item>
+        <item quantity="one">%d con todas sus lecciones</item>
+        <item quantity="many">%d con todas sus lecciones</item>
+        <item quantity="other">%d con todas sus lecciones</item>
     </plurals>
     <plurals name="plan_change_bases_essential">
         <item quantity="one">%d solo con las primeras lecciones</item>

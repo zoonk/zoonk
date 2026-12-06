@@ -419,7 +419,7 @@
   "plan_study_everything_goal_in_plan_description": "c8708ecdddea5e52dcb6eddcde6da8889653652bb66cebce194043f66c450005",
   "plan_study_next": "0232de8994fa13cc2a7a7d3129233b9d2deb7fcfe4238025e00ffcc1c39a4405",
   "plan_suggestion": "aa6ffa865f7110d52582b80c7a65bc2c26b789cdd5d431fffcc250d7921c4df8",
-  "plan_suggestion_next": "d1fae89b8a1b241f017d83b1fcba174a9ed9e1857195a57cc6239c067ecf21b9",
+  "plan_suggestion_next": "f58517b5b5126fc468a55b89249ec54a4499cd6142847a2ce298e2853175c4bd",
   "plan_suggestion_position": "985507c040237444c8713764f0b3bd42a8f9e53f851175d943ca3115d9ad25ee",
   "plan_suggestion_previous": "ddcc2149242e9bee0e0e868a646b0cf7617e9779da3392f34bf1e8d2bb1eb4b2",
   "plan_system_phone": "5a45c58e0b4dd5531591940871e38a83f12370c0e50fca1c30e9cc341a24853a",
@@ -1157,7 +1157,7 @@
     <string name="plan_not_now">Şimdi değil</string>
     <string name="plan_suggestion_previous">Öncekine dön</string>
     <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">Sonrakine geç</string>
+    <string name="plan_suggestion_next">Sonraki</string>
     <string name="plan_suggestion_position">%1$s / %2$s</string>
     <!-- The title of a plan suggestion when the plan has more lessons than days left before its date; its button adjusts the plan. -->
     <string name="plan_fit_time_left">Planını kalan süreye göre ayarlayalım</string>

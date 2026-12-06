@@ -2747,12 +2747,12 @@ msgstr "Placer {event} sur la frise chronologique"
 #: src/activities/timeline/use-format-year.ts
 msgctxt "QexIf7"
 msgid "{year} BCE"
-msgstr "{year} avant notre ère"
+msgstr "{year} av. J.-C."
 
 #: src/activities/timeline/use-format-year.ts
 msgctxt "1UJq-y"
 msgid "{year} CE"
-msgstr "{year} de notre ère"
+msgstr "{year} apr. J.-C."
 
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "Btkcyy"

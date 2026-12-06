@@ -22,7 +22,7 @@
   "goalcontent_frequency_source": "53bbae35bfb49817ecce2e956a7e38dea0e1fd04e34a3760ab908ed92cbc000b",
   "goalcontent_from_material": "4148fcd277c44d43cc62fc267c557fea7aa8b63cada4535ae71ae908480c0c2f",
   "goalcontent_known": "21e13a5feabeea546aaabd22e80be6d39463153fe704b337a91c9b3ec2aba526",
-  "goalcontent_known_before": "77fa7c906ac8e70c38d3ed51f41bcd65c764e7eeb7f6a6ab550ed1e3f5a32c99",
+  "goalcontent_known_before": "20001296f9f0aa4c44f5b4281bd2d39d3319202443e38a18f06f11a7d5a55f11",
   "goalcontent_left_out_why": "f6cc8afdfffddd25435efedc6e8519e85231543ddb1fb061c3ef344abfff594a",
   "goalcontent_lessons_known_skipped": "1b704275a2d69fc50976e98d69ed76ef06790d3aa2d7c412e6789962f93b74d0",
   "goalcontent_lessons_skipped": "c98e03f9bad45a26bcb67b44ed73245a280b3a0e2cec6e90e18652acd3b68901",
@@ -42,7 +42,7 @@
   "goalcontent_not_in_plan": "682f3e7da2a962d75a2ab207dcf75a904d2c52779463e7684d0aa325e87dc5b9",
   "goalcontent_optional_study": "74a83c67e372dc3ed0ff39138bb65cc9f5fe0a55cf53db2225d83d2868060e59",
   "goalcontent_practice": "296a7133e076e87eb7446718394d921a3c27147be544ae23429b0497d65e3d8b",
-  "goalcontent_practice_action": "fce16e8700146ab96790c686bf240e842c0da9398563a1aed87fa34f2fd06479",
+  "goalcontent_practice_action": "40ce277255b7902e9cc117b0626dadd288fe1e626bcb7cf0f2e29759f91303bc",
   "goalcontent_practice_chapter": "8dd8310524433a95ee587642f3c67b0fa81a2d712aab68a2e65bea1cd5457d41",
   "goalcontent_practice_failed": "f9b43d58cdbb9fd3167259b413c9fe030361c5b3ebfb6643bfa098d9f1838e7f",
   "goalcontent_practice_nothing": "c8c9bd0f9080987951069ba48ebf0e2c4e69b739178585cc19098c1bf5697c49",
@@ -194,7 +194,7 @@
     <!-- The next day the plan studies a subject. -->
     <string name="goalcontent_next_date">Próxima fecha</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
-    <string name="goalcontent_known_before">Ya conocidas</string>
+    <string name="goalcontent_known_before">Saltadas</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="one">%d lección</item>
         <item quantity="many">%d lecciones</item>
@@ -250,7 +250,7 @@
     <!-- [noun] Heading above the practice section in a chapter. -->
     <string name="goalcontent_practice">Práctica</string>
     <!-- [action] Button to practice a finished chapter or language unit. -->
-    <string name="goalcontent_practice_action">A practicar</string>
+    <string name="goalcontent_practice_action">Practicar</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">Siguiente capítulo</string>
     <!-- A finished language unit's main action: opens the unit the plan teaches after it. -->

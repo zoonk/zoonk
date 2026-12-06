@@ -65,8 +65,8 @@
   "activities_sorting_which_group": "b147e3b32de66da2d34d63501c01e70fc3f5f148247613ff8965f88f813b5fc6",
   "activities_sorting_wrong_group": "4bd360fecc12a4cc56bb87d1abd41ef43a1f049cddfc82579366c904b7f001e1",
   "activities_sorting_year_and_guess": "a182160268f87c28eadbcf293358d2261f384d11d2a1c4c4825bed0183b318ad",
-  "activities_sorting_year_bce": "477b2fa38b0e89ac0f84b1f5f657d0d8be2f695298955e2b01765fb8111021c7",
-  "activities_sorting_year_ce": "cb47866a61d4db024dc4ca88ca21cf4f9926380c72e6f866cfdb4e4016c2dd6f",
+  "activities_sorting_year_bce": "4f596bbaa0796b34b28b3735e4f3728439d5d99d4af52dd60999385a85c2f30a",
+  "activities_sorting_year_ce": "0fbedc0732d134740952b74baab847f582da1a463b79ccbdeb6702b395322811",
   "activities_sorting_years": "7b166bec0c991175ddf5c501885f1597e35919c07afe9702d5c9d806e0caee08",
   "activities_sorting_you_had_it_at": "d3443bbfc7849273b8c09c8a806ff288d3cab93b8975d3bb7c1af972d1727a74",
   "activities_sorting_your_guess": "a851cef36dda539c7f2616e4695806b123e5514b253849e959a8a91ee3fdfa5a",
@@ -164,9 +164,9 @@
     <string name="activities_sorting_remove_link">Supprimer le lien de %1$s à %2$s</string>
     <string name="activities_sorting_badge_place_in_time">Place dans le temps</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_bce">%1$s avant notre ère</string>
+    <string name="activities_sorting_year_bce">%1$s av. J.-C.</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_ce">%1$s de notre ère</string>
+    <string name="activities_sorting_year_ce">%1$s apr. J.-C.</string>
     <!-- What TalkBack reads for an event once the real dates show: its real year, then the learner's guess, like "51 BCE. Your guess: 2000 CE". -->
     <string name="activities_sorting_year_and_guess">%1$s. Ta réponse : %2$s</string>
     <!-- Where the learner placed an event, like "Your guess: 2000 CE". -->

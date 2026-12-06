@@ -109,7 +109,7 @@
   "mock_result_unjudged_percent": "3f9880177960344e26cac74119029272b63cd2c40d19e78ba7c3a6c18f45b41a",
   "mock_result_unjudged_points": "5303c775cc87cb3ab750757f7d0254c774be222e318863d81bb4376edb4415d9",
   "mock_result_unjudged_points_decimal": "ce246df98d274b19c2b2edb210c70f638e41de6cb1e0c47397dbe34086a99ddc",
-  "mock_result_unjudged_together_percent": "9d0088f80b77c06d2b94653a03e3b24085219db9ffb51833466c037e2c90fca0",
+  "mock_result_unjudged_together_percent": "4fc9bee7140ff2de3ce03e7d3d1517629e78f856a9e9216f7272860166ef289f",
   "mock_result_unjudged_together_points": "941cbfb196d3a7c0aba2435ca1cdfafcd8989bd12ae94328762dea7cf621d737",
   "mock_result_unjudged_together_points_decimal": "fbc95adc11f82a137a67ef7fc86fc42cf7e8b896f823e615b7a5085a0567b788",
   "mock_result_unsure_answers": "a239730246e5fd68af840f253318c1726b83706512d5c9ad1d2c80399892c11d",
@@ -261,7 +261,7 @@
     <!-- A part of the exam's mock, projected onto the whole exam. %1$s is the projected points; %2$s the exam's most points. -->
     <string name="mock_result_projected_total">Sınavın tamamında yaklaşık %1$s / %2$s puan.</string>
     <!-- A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%". -->
-    <string name="mock_result_unjudged_together_percent">Nesnel testlerde alınabilecek toplam puanın en az %1$s kadarı gerekiyor. Bu deneme sınavında nesnel testlerin hepsi yok.</string>
+    <string name="mock_result_unjudged_together_percent">Çoktan seçmeli testlerin toplam puanının en az %1$s kadarı gerekiyor; bu deneme sınavında bu testlerin hepsi yer almıyor.</string>
     <!-- A minimum this mock couldn't check. %1$s is the points the objective tests need together, possibly a decimal. -->
     <plurals name="mock_result_unjudged_together_points">
         <item quantity="one">Testlerden toplam en az %1$s puan alman gerekiyor; bu deneme sınavında testlerin hepsi yok.</item>

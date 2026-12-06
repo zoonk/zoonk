@@ -2747,12 +2747,12 @@ msgstr "연표에 {event} 배치하기"
 #: src/activities/timeline/use-format-year.ts
 msgctxt "QexIf7"
 msgid "{year} BCE"
-msgstr "기원전 {year}"
+msgstr "기원전 {year}년"
 
 #: src/activities/timeline/use-format-year.ts
 msgctxt "1UJq-y"
 msgid "{year} CE"
-msgstr "서기 {year}"
+msgstr "서기 {year}년"
 
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "Btkcyy"

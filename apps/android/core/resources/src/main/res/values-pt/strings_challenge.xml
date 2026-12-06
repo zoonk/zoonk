@@ -37,7 +37,7 @@
   "challenge_questions": "625894e55d773049babe0afd2f9d5d7f67cf93480f06511b0379140cbae07c76",
   "challenge_result_at_end": "122dab7b19f2c2b044c5cff391677ee8e031471d1519b89970cf3f8585723ddc",
   "challenge_section_questions": "e7bf536c52a0847110acae50fee84594b93f55856db44aedad01902c3c24b65d",
-  "challenge_section_size": "468220a1e0d3a376966b74d161da6b28c1b10ffbfe3fcc7db7af375d9b005d20",
+  "challenge_section_size": "b97814a52a8298a7f1203d855f1f9996ac6b04f171721acaed1edd303bb7d8e8",
   "challenge_see_result": "4f277a4848f2f2964bf1e21de6b5a8515d623dbb49a51a87a41f0514f3b8f644",
   "challenge_start": "1a25bfa6afeab602358d5ef086ad0b45d85f760ecfecbb0d3742fd41692bc72a",
   "challenge_start_failed": "0f7bc3615ae7d686c03bf497b86a3bdcc3deb36bbf5450a193195dbc8aed3a01",
@@ -107,9 +107,9 @@
     <string name="challenge_section_questions">Questões</string>
     <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
     <plurals name="challenge_section_size">
-        <item quantity="one">%1$d questão · %2$s</item>
-        <item quantity="many">%1$d questões · %2$s</item>
-        <item quantity="other">%1$d questões · %2$s</item>
+        <item quantity="one">%1$d pergunta · %2$s</item>
+        <item quantity="many">%1$d perguntas · %2$s</item>
+        <item quantity="other">%1$d perguntas · %2$s</item>
     </plurals>
     <string name="challenge_penalty_cancels">Uma resposta errada anula uma certa. Se não tiver certeza, deixe a afirmação em branco.</string>
     <!-- %1$s is the share of a right answer a wrong one costs, like 25%; %2$s is the confidence below which leaving it blank pays off, like 20%. -->

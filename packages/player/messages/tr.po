@@ -3685,7 +3685,7 @@ msgstr "Önceki haritaya dön"
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr "Sonrakine geç"
+msgstr "Sonraki"
 
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "kBuYqz"

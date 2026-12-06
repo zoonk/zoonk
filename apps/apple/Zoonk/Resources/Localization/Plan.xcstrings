@@ -10793,13 +10793,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld con cada lección"
+                  "value" : "%lld con todas sus lecciones"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld con cada lección"
+                  "value" : "%lld con todas sus lecciones"
                 }
               }
             }
@@ -23842,7 +23842,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus"
+            "value" : "Autres options"
           }
         },
         "it" : {
@@ -31091,7 +31091,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya conocidas"
+            "value" : "Saltadas"
           }
         },
         "fr" : {
@@ -31870,7 +31870,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A practicar"
+            "value" : "Practicar"
           }
         },
         "fr" : {

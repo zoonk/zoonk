@@ -4,7 +4,7 @@
   "player_action_check": "baa4248a33e2d464f660d742ec31f0d284c0f42afa5199998da9164b2e7483c1",
   "player_action_confirm": "2f8022b74816958c0fadd4716252c83c3bc3d42ded05b4409c2caac7c72ed333",
   "player_action_continue": "0ebe4de04fe13db94a959fbcc219c2cb7d4196439f264397f1229bec211662d6",
-  "player_action_next": "0d516a05a540309b0bebdd168b5f4f20e376eff284983193e6e22a4d90dfb74b",
+  "player_action_next": "7543c72bd1149ab0f212f6f2a6966641055ed6d35ed5bfc165b85c15f424ad77",
   "player_action_next_step": "a26c5bc13ffd33fbf03e1cd71999eeb6fd32df4c42f761c2e750d09284c41926",
   "player_action_see_answer": "485ccd0cff40786259da59a1faf1eeaa86870214c4d669e61610e3da18e2b629",
   "player_action_see_how_it_went": "004d76c606569168c93cf2fe678917fbe6670839cb782d39eea9e826b8f0b16e",
@@ -216,7 +216,7 @@
     <string name="player_action_confirm">Onayla</string>
     <string name="player_action_continue">Devam et</string>
     <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="player_action_next">Sonrakine geç</string>
+    <string name="player_action_next">Sonraki</string>
     <string name="player_action_next_step">Sonraki adım</string>
     <string name="player_action_see_answer">Cevabı gör</string>
     <string name="player_action_see_how_it_went">Sonucu gör</string>

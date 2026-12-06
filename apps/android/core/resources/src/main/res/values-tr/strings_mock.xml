@@ -41,7 +41,7 @@
   "mock_moves_review_changes": "8898fc3f209942d16bb732cd8ce90c3a636f9987b39409413e8c35144a352641",
   "mock_moves_review_none": "6fd377994cea47e760f6a40be55bf787c5ae85b4d74956007d955fc18587d766",
   "mock_net_score": "4e4ae87705791be9779af5db3e6e6b5633bafb74559c102c6a9846ba0dd4e61b",
-  "mock_next": "1eba6b0afded47c6db706ff4d7d86cb2a365d96a000431f927006c8e424e10b0",
+  "mock_next": "3ed6abeea32df7ef6214b1742e194c1305f0ca1b587f79821b31292403710df1",
   "mock_next_named": "7cadca0650766e03bc0a6e545bccccf2eecfe26068b446e314cb52434a8a00fb",
   "mock_next_section": "9accd0524c41c7ed9dabd437a95d03c394676217cab43dc1ae687d696acd7532",
   "mock_not_sure": "75c2dd39d3af6c2dd3819d2c609ada353f82c67e50b67325647251e9758d886b",
@@ -167,7 +167,7 @@
     <string name="mock_not_sure_tip">Teslim etmeden önce bir daha kontrol et. Sonucun bu cevapların nasıl gittiğini gösteriyor.</string>
     <string name="mock_not_sure_tip_forward_only">Sonucun bu cevapların nasıl geçtiğini gösteriyor.</string>
     <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="mock_next">Sonrakine geç</string>
+    <string name="mock_next">Sonraki</string>
     <string name="mock_hand_in_section">Oturumu teslim et</string>
     <string name="mock_moves_review_any">Gözden geçirme: istediğin soruya geri dönebilirsin.</string>
     <string name="mock_moves_review_none">Gözden geçirme: artık cevaplarını değiştiremezsin.</string>

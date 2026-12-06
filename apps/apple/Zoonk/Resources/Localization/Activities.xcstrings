@@ -148,7 +148,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ avant notre ère"
+            "value" : "%@ av. J.-C."
           }
         },
         "it" : {
@@ -160,13 +160,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "紀元前 %@"
+            "value" : "紀元前%@年"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기원전 %@"
+            "value" : "기원전 %@년"
           }
         },
         "pl" : {
@@ -272,7 +272,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de notre ère"
+            "value" : "%@ apr. J.-C."
           }
         },
         "it" : {
@@ -284,13 +284,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "西暦 %@"
+            "value" : "西暦%@年"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "서기 %@"
+            "value" : "서기 %@년"
           }
         },
         "pl" : {

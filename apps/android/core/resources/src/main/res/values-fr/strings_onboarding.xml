@@ -147,7 +147,7 @@
   "onboarding_material_unreadable_one": "d7853ddd1828b43344bbdc3b94a975558f40605b8ed27019ef8518dcf5ba072c",
   "onboarding_material_unreadable_some": "70b1977a7803af59ce45a6936191ae0a321ffe694b356c8b449a037bad1aa4f4",
   "onboarding_material_unreadable_state": "0a92836cf09968ca55f5ea3c3ecbe67b6da6d01c38e3e3ccaa96f0daccc3bd40",
-  "onboarding_more": "a4d7bfddb239958bb4f631e8bd85f5e9a37bc81d06b88a1cfa3fbab1a7505d6a",
+  "onboarding_more": "d2aabf34847f57ccf11054637c4d7d32cb18a66728e8b029257986fc61628777",
   "onboarding_musicianship_card": "5b0f5762a833cfeff58fc3ff1aa10a0259589383a3c659ac291f0a62d68bca00",
   "onboarding_musicianship_subject": "7d38b0a6944826eca6a50a18c3bdd9853fe5f42541f4de7c450b7c3162ba6802",
   "onboarding_musicianship_title": "6c5e6b273aa112219a9a3b54e32f927dce3eff2aafbac730607ed407b4467f43",
@@ -698,7 +698,7 @@
     <string name="onboarding_buddy_title">Choisis ton binôme</string>
     <string name="onboarding_buddy_description">Ton binôme grandit à mesure que tu apprends.</string>
     <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
-    <string name="onboarding_more">Plus</string>
+    <string name="onboarding_more">Autres options</string>
     <string name="onboarding_finish_later">Terminer plus tard</string>
     <string name="onboarding_finish_later_description">Tes réponses sont conservées</string>
     <string name="onboarding_start_over">Recommencer</string>

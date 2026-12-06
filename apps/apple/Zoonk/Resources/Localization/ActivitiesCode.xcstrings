@@ -2816,7 +2816,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorigen Schritt aufrufen"
+            "value" : "Schritt zurück"
           }
         },
         "es" : {
@@ -2875,7 +2875,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nächsten Schritt ausführen"
+            "value" : "Schritt vor"
           }
         },
         "es" : {

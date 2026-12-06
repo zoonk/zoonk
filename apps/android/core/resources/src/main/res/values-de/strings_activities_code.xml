@@ -86,8 +86,8 @@
   "activities_code_spreadsheet_alternative": "fccfc0dd57d1bbe90c2c1fe64d8a0ac4af90db9d7594e09bf75bec9a4c4a5596",
   "activities_code_sql_words": "2a31663e061c681226846ca859629fe8e386f8cbfe1ca95fadca18a174359b0b",
   "activities_code_start_over": "c38c09af3504f43846816448b0ecc3d59a762c5db9aeadcad60467e311cc590b",
-  "activities_code_step_back": "e43fe8681df83c99c6ab8f81b9af3c04373ffbaaa5bb8a31b020b08f6849a299",
-  "activities_code_step_forward": "b62cb1f5cd5802e607c3f593d7c99902a8e4ab59752aa7947889d7db76f7b7c1",
+  "activities_code_step_back": "597afdc3df3d9721c4545dbf450a2b317e50c1bf12f1c9d0eb0111398ecca0f7",
+  "activities_code_step_forward": "9a54c106ec7a5d581893d23208e696b7fd0e5813d0d20e90208801144b7cdb0f",
   "activities_code_step_of": "2dbcd61b72fccc98a730895a669b06d166fb33753edc59db790d1b7e4720ae24",
   "activities_code_step_to_see": "0572d53f5c3af73621469dfeff79060e39ff33ff421a05e25760fe99da8846ef",
   "activities_code_stopped_after": "9754554c9a835be537306aa119a7a711ec322d61cfb10716cb9b3f57417a6d77",
@@ -270,8 +270,8 @@
     <string name="activities_code_expected_result_in_order">Erwartetes Ergebnis in dieser Reihenfolge</string>
     <string name="activities_code_query_that_works">Eine Abfrage, die funktioniert</string>
     <string name="activities_code_badge_step_through">Schritt für Schritt</string>
-    <string name="activities_code_step_back">Vorigen Schritt aufrufen</string>
-    <string name="activities_code_step_forward">Nächsten Schritt ausführen</string>
+    <string name="activities_code_step_back">Schritt zurück</string>
+    <string name="activities_code_step_forward">Schritt vor</string>
     <!-- Where a code trace stands before any line ran. -->
     <string name="activities_code_before_first_line">Vor der ersten Zeile</string>
     <!-- Where a code trace stands, like "Step 2 of 4". -->
