@@ -488,6 +488,12 @@ msgid "Chapter {number} of {total}"
 msgstr "챕터 {number} (총 {total}개)"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "vZu-i7"
+msgid "Your plan follows this course"
+msgstr "이 코스를 따라가는 내 계획"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
 msgctxt "Ethu_P"
 msgid "Keep going with {course}"
 msgstr "{course} 이어서 배우기"
@@ -613,11 +619,6 @@ msgstr "{count, plural, other {챕터 #개}}"
 msgctxt "hAfKet"
 msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
 msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 만들어요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "vZu-i7"
-msgid "Your plan follows this course"
-msgstr "이 코스를 따라가는 내 계획"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "Sm_2tk"
@@ -2698,12 +2699,6 @@ msgstr "레슨 이어가기"
 msgctxt "7U_QZr"
 msgid "You've started this lesson. It picks up where you left off."
 msgstr "이미 시작한 레슨이에요. 마지막으로 학습한 곳부터 이어져요."
-
-#. Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
-#: src/components/catalog/for-professionals-mark.tsx
-msgctxt "MgRkLo"
-msgid "For professionals"
-msgstr "전문가용"
 
 #: src/components/catalog/try-lesson.tsx
 msgctxt "iHnKCj"
@@ -7124,6 +7119,12 @@ msgstr "Zoonk에서 학습 계획의 모든 레슨과 챌린지를 마쳐 받은
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "고급"
+
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/lib/public/public-labels.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "핵심"
 
 #: src/lib/public/public-labels.ts
 msgctxt "0H9Fkb"

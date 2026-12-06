@@ -488,6 +488,12 @@ msgid "Chapter {number} of {total}"
 msgstr "Rozdział {number} z {total}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "vZu-i7"
+msgid "Your plan follows this course"
+msgstr "Twój plan opiera się na tym kursie"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
 msgctxt "Ethu_P"
 msgid "Keep going with {course}"
 msgstr "Ucz się dalej: {course}"
@@ -613,11 +619,6 @@ msgstr "{count, plural, one {# rozdział} few {# rozdziały} many {# rozdziałó
 msgctxt "hAfKet"
 msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
 msgstr "Gdy ułożysz plan, przygotujemy lekcje z tego kursu, zaczynając od tego, co już wiesz."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "vZu-i7"
-msgid "Your plan follows this course"
-msgstr "Twój plan opiera się na tym kursie"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "Sm_2tk"
@@ -2698,12 +2699,6 @@ msgstr "Kontynuuj lekcję"
 msgctxt "7U_QZr"
 msgid "You've started this lesson. It picks up where you left off."
 msgstr "Ta lekcja jest już rozpoczęta. Wznowisz ją od miejsca przerwania."
-
-#. Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
-#: src/components/catalog/for-professionals-mark.tsx
-msgctxt "MgRkLo"
-msgid "For professionals"
-msgstr "Dla profesjonalistów"
 
 #: src/components/catalog/try-lesson.tsx
 msgctxt "iHnKCj"
@@ -7124,6 +7119,12 @@ msgstr "Przyznano za ukończenie wszystkich lekcji i wyzwań z planu nauki w Zoo
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "Zaawansowany"
+
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/lib/public/public-labels.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "Podstawy"
 
 #: src/lib/public/public-labels.ts
 msgctxt "0H9Fkb"

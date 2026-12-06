@@ -256,8 +256,8 @@
   "onboarding_row_goal": "df63a3dd49a878fe568af3ed9662f9b1c5650617168d8b89e198cad60a3d8c7c",
   "onboarding_row_language": "24ef65d33dc2b7ce030c0cf8c6c32d54eed5e49fdab27514c6b8bb85de5f21fe",
   "onboarding_row_last_cutoff": "8cc927b7ccb6a52d426eb6e8ab2fbc257863b7ef7163109d073d34c8736457e3",
+  "onboarding_row_lessons": "ced0b96e117e52a22e8bd2b20e52b1d3efc846e03ea02e03cdca6f90e2c8027e",
   "onboarding_row_level": "e39e1663c59ab9ddfe48e503e1fa8b58642feebcae753682eea3a7b0a1af3601",
-  "onboarding_row_level_field": "b6b9f6bcdd09e91357110d9cff8fbc29e8d3fc79790f98d09ebffefe51393669",
   "onboarding_row_material": "2d4bc7c0d839a031714f3a7cf9e1ff93e220287b029b67d2fbf666e1bd9e3041",
   "onboarding_row_material_all_missing_note": "18aca718bad70e3cfa590fe23cda21bcefdc48ccb8b967d8f24d286f2e32130f",
   "onboarding_row_material_all_unread_note": "1b1b624b848355db8d2fa12b1346d10b5eff50adc7034eaab64f2c59123a37da",
@@ -411,6 +411,8 @@
     <string name="onboarding_row_goal">Objetivo</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">O que você sabe</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">Aulas</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">você disse</string>
     <string name="onboarding_row_language">Idioma</string>

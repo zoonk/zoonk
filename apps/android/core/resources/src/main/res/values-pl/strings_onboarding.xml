@@ -256,8 +256,8 @@
   "onboarding_row_goal": "27fd9525645fdfe032f954c141e9f5ad89b9bbf7dc5ff24be4a1cd3d063162ff",
   "onboarding_row_language": "c4b445a3e8f0c416473a07384e9af075855f7fc2dbd15ff331306698e23453f9",
   "onboarding_row_last_cutoff": "bf7c2e469894620fa0db20e097aba2225ee7aaa21ad4fc21f8fb0f7690e4de33",
+  "onboarding_row_lessons": "712284dd1b6b9c05fbf726d898feb22460a5835465efecd425be8730c5b89ac5",
   "onboarding_row_level": "5c724f6a2063cdff723142d9df4688a3565f560be4cd095e278e725833b9c898",
-  "onboarding_row_level_field": "9435b33fab2d8bee113057811e4a25cb27ae8b7c5fecd00770b24da8284832d6",
   "onboarding_row_material": "2961931457ac6824068a721f337a1172c2178f7616cae6414aa3dcce6b48bf2d",
   "onboarding_row_material_all_missing_note": "b4db5f90751a9e2787ad4d67d6c8e9f07f3159650cc786724f0fb89c90f3ae70",
   "onboarding_row_material_all_unread_note": "d388e14fb8b604c297857f26936b318e67c940808ed855b5f09df27e05eb6566",
@@ -412,6 +412,8 @@
     <string name="onboarding_row_goal">Cel</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Co już wiesz</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">Lekcje</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">od ciebie</string>
     <string name="onboarding_row_language">Język</string>

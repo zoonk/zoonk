@@ -256,8 +256,8 @@
   "onboarding_row_goal": "a59be5c00a84e8b7311ed10456ced582af37838d60690723a2ad6e6a0314ef41",
   "onboarding_row_language": "4d74cad54cfcceff2e929fd89f1db3c584d5883bc638ffbdb1ed1494acd07ef7",
   "onboarding_row_last_cutoff": "a06407f833e34c317632076b7e9969a90ec0194f6815c1c98b9bab0a92ebb2db",
+  "onboarding_row_lessons": "7a8b1370b2e7025920aab8022662d1fc6238584add94fbb68b49c60d61effce6",
   "onboarding_row_level": "6ae6c24be1eb08fe2c72b015d6aead347bc96ead90945707dd9a373140dbdc68",
-  "onboarding_row_level_field": "3e7759073390041a3cbcaea2d8d4bcee61e14d2e5e51a36bc4df6f658c697d9c",
   "onboarding_row_material": "5115e0ca3274d96cdc10937e4c24a50fedcd7abd7ea743c9902044484a491a17",
   "onboarding_row_material_all_missing_note": "766d8a84ebedc0afdcdb53c17ba074be3a0e10ddd859a0ddd56117e0ae8eaf30",
   "onboarding_row_material_all_unread_note": "f4a2791650c6178b06a360240f45efefdf0d573c398e6309d8bb36b9963744b0",
@@ -410,6 +410,8 @@
     <string name="onboarding_row_goal">Hedef</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Bildiklerin</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">Dersler</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">sen söyledin</string>
     <string name="onboarding_row_language">Dil</string>

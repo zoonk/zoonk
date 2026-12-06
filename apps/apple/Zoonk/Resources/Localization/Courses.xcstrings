@@ -3563,6 +3563,65 @@
         }
       }
     },
+    "Essentials" : {
+      "comment" : "Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundlagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundamentos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondamentaux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondamenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基礎"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "핵심"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podstawy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundamentos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temel bilgiler"
+          }
+        }
+      }
+    },
     "Exam around %@ · %@" : {
       "comment" : "An exam course's estimated next sitting: its days, then how long until it",
       "localizations" : {
@@ -3866,6 +3925,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kursları keşfet"
+          }
+        }
+      }
+    },
+    "For everyone" : {
+      "comment" : "Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für alle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cualquier persona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour tout le monde"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per tutti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰でも学べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두를 위한"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla wszystkich"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para todo mundo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkes için"
           }
         }
       }
@@ -7868,12 +7986,6 @@
           }
         }
       }
-    },
-    "Essentials" : {
-      "comment" : "Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong"
-    },
-    "For everyone" : {
-      "comment" : "Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field."
     }
   },
   "version" : "1.0"

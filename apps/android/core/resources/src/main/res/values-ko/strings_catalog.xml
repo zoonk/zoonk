@@ -30,6 +30,7 @@
   "catalog_exam_on_today": "1e1cfbc5774eabd5a96db31f8cacc4962dbcb8b9356f335579523240337509ea",
   "catalog_example_plan": "efa575ae93e9cf8d7608714930f97afac2f5c10b2523a3df6b9a3b9cc8b742fd",
   "catalog_expand": "5a379811e2914ad5372d8a6f1bd55824059f1f486b1345aa9a4131de258138c9",
+  "catalog_for_everyone": "95fee8da4ee2b19a7811089aecd3924838bf74936d65b7a876dac2899cbb461e",
   "catalog_for_professionals": "2a8088d7870abcd4825ebc931d591cb92ac76602689faccb704aa2c1f385ac2b",
   "catalog_go_to_chapter": "804433c186e8a610bf5cb35d21dab2df3222b29062b688834e8a2c6ddd338693",
   "catalog_goal_example": "f76b56bdbddf894834ccb771c7df9f68c5227e599d6f9a318b8a4f43d93ac212",
@@ -43,6 +44,7 @@
   "catalog_lessons": "9ae90bc9cf9c7e6af44b21c90e752c964caf43fdb4e8eb4a5dd0055f93b12267",
   "catalog_level_advanced": "b6cf6fd0db5added6e916da353c32d29ca72812f989a6e13d9518d006704477c",
   "catalog_level_beginner": "d6d3700a99a0b0630517d75789ead63478a4b5ee47faed88c3346c09b086f10f",
+  "catalog_level_essentials": "2fb97a3b5a16d10bc7c0c2cab55d0a41001f9c9d555953e7809481693aa4937c",
   "catalog_level_intermediate": "4bacaf7e7f079c16d6ae5682e2dac89860832282078bbf2e648208d730fa8088",
   "catalog_level_overview": "c0863096e0cbe497d9c13609056aa12006b000635df7b998a52f959bc951e61a",
   "catalog_level_unwritten": "0c9b3906ead2e7d0da1fdb13d97b1c41b0f3e8ffc6e06f5d77cacea4820467fe",
@@ -179,6 +181,8 @@
     <string name="catalog_outline_unwritten">계획을 세우면 Zoonk가 이미 아는 내용을 바탕으로 이 코스의 레슨을 준비해요.</string>
     <string name="catalog_level_overview">개요</string>
     <string name="catalog_level_beginner">초급</string>
+    <!-- Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong -->
+    <string name="catalog_level_essentials">핵심</string>
     <string name="catalog_level_intermediate">중급</string>
     <string name="catalog_level_advanced">고급</string>
     <plurals name="catalog_show_more_chapters">
@@ -215,4 +219,6 @@
     <string name="catalog_lesson_started">이미 시작한 레슨이에요. 마지막으로 학습한 곳부터 이어져요.</string>
     <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
     <string name="catalog_for_professionals">전문가용</string>
+    <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
+    <string name="catalog_for_everyone">모두를 위한</string>
 </resources>

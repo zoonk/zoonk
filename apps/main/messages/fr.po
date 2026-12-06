@@ -488,6 +488,12 @@ msgid "Chapter {number} of {total}"
 msgstr "Chapitre {number} sur {total}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "vZu-i7"
+msgid "Your plan follows this course"
+msgstr "Ton plan suit ce cours"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
 msgctxt "Ethu_P"
 msgid "Keep going with {course}"
 msgstr "Continue avec {course}"
@@ -613,11 +619,6 @@ msgstr "{count, plural, one {# chapitre} other {# chapitres}}"
 msgctxt "hAfKet"
 msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
 msgstr "Une fois ton plan créé, nous préparons les leçons de ce cours en partant de ce que tu connais déjà."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "vZu-i7"
-msgid "Your plan follows this course"
-msgstr "Ton plan suit ce cours"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "Sm_2tk"
@@ -2698,12 +2699,6 @@ msgstr "Continuer la leçon"
 msgctxt "7U_QZr"
 msgid "You've started this lesson. It picks up where you left off."
 msgstr "Tu as commencé cette leçon. Elle reprend là où tu en étais."
-
-#. Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
-#: src/components/catalog/for-professionals-mark.tsx
-msgctxt "MgRkLo"
-msgid "For professionals"
-msgstr "Pour les professionnels"
 
 #: src/components/catalog/try-lesson.tsx
 msgctxt "iHnKCj"
@@ -7124,6 +7119,12 @@ msgstr "Décerné pour avoir terminé toutes les leçons et tous les défis d’
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "Avancé"
+
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/lib/public/public-labels.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "Fondamentaux"
 
 #: src/lib/public/public-labels.ts
 msgctxt "0H9Fkb"

@@ -55,7 +55,7 @@ const COURSE_LEVEL_NAMES: Readonly<Record<SupportedLocale, Record<LevelName, str
   ko: {
     advanced: "고급",
     beginner: "초급",
-    essentials: "기초",
+    essentials: "핵심",
     intermediate: "중급",
     overview: "개요",
   },
@@ -76,7 +76,7 @@ const COURSE_LEVEL_NAMES: Readonly<Record<SupportedLocale, Record<LevelName, str
   tr: {
     advanced: "İleri seviye",
     beginner: "Başlangıç",
-    essentials: "Temel konular",
+    essentials: "Temel bilgiler",
     intermediate: "Orta seviye",
     overview: "Genel bakış",
   },

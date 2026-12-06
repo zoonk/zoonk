@@ -256,8 +256,8 @@
   "onboarding_row_goal": "893b281b87d92e62bebea819f02f4feb73f9f5382667025855832eac11a6e936",
   "onboarding_row_language": "730a80e658f1fbc7d64c324b94c3e002b341dd6892518de6f1728ecbe37f94ba",
   "onboarding_row_last_cutoff": "d3716a7354d6d1c1d74af996e53d4d682fd6e4654a8d694684f5eea111f1e0cb",
+  "onboarding_row_lessons": "1e4ea1d7195646ff4e2881efab98530a20a81a0c8447ac659018af10bb135fdb",
   "onboarding_row_level": "073f12fbb10541d214aacb3f9fbe901b53293ed2407358616477fcd5a2f43e75",
-  "onboarding_row_level_field": "0c68f22971979ca438bd67b726545f120b1181715a4e2d27d76e1991357c9ee0",
   "onboarding_row_material": "ff51052151f49962abebee7c9083bc20dcd9ceb6224cf88fc86ae05cd16ca2b2",
   "onboarding_row_material_all_missing_note": "71aa5476176cc9c712cb2187cce13293f37dc3f610fbe9ddd47b7ca936f5ac9f",
   "onboarding_row_material_all_unread_note": "bdc8ac2fe77bb78830e1d56b3d8df0a54f3093efedd3343925414ed0b62fcb8d",
@@ -410,6 +410,8 @@
     <string name="onboarding_row_goal">Ziel</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Was du schon weißt</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">Lektionen</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">Das hast du gesagt</string>
     <string name="onboarding_row_language">Sprache</string>

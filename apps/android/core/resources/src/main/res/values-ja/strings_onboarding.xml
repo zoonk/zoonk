@@ -256,8 +256,8 @@
   "onboarding_row_goal": "27763df5d3dde695187d99974cf8b14a999a7dae62a61a698d731fb7f078ca9c",
   "onboarding_row_language": "8656dd5075ac84350060a275c8b43cc46bf626f283207d2c4e237315f3454959",
   "onboarding_row_last_cutoff": "236c9ce71d2e14a9a01b17ed2a6a994517387d5f1a5d89d4f51936fe76e4b644",
+  "onboarding_row_lessons": "2e5a39fbe8c231a3baf10d4b25faf4c2f0e224331b2a735bae74cee5363ae604",
   "onboarding_row_level": "4e9dfe12385a8026960d647f89fcc275d9d0bf334aeef0a06a3df7296de3890c",
-  "onboarding_row_level_field": "3ae74e1459d5025de0271eb723309733fb389bbfff31ac2b0fa05361c0ebe272",
   "onboarding_row_material": "48661f6d7db2428168981919916489e70e02fa581b88de513d645f7ae5b7e97d",
   "onboarding_row_material_all_missing_note": "cecdadab54b15a49a7f728d4b86790119d95290e57bf3081120704dcd1c99106",
   "onboarding_row_material_all_unread_note": "f2b8f9a9dd6c8db8bee94689e8c57dc01b43fb064b84fd1357f91689488c9556",
@@ -409,6 +409,8 @@
     <string name="onboarding_row_goal">目標</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">知っていること</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">レッスン</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">入力内容より</string>
     <string name="onboarding_row_language">言語</string>

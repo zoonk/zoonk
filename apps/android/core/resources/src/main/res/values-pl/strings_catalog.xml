@@ -30,6 +30,7 @@
   "catalog_exam_on_today": "9a73509b221d8b437d591a15fc8130e80fc0371a528a64623f45cb9b13a2ecda",
   "catalog_example_plan": "75ce81d24d37cd1032f65fcd6622bb0a4b84be4419398f640292621f60eae2be",
   "catalog_expand": "cdfa49f3d9c0fe66acd8564a309782a297fff3662551da373f4d97cff6064bf2",
+  "catalog_for_everyone": "693c72347be14ceb18079c78844c0bd6edd3b820932edca10086a14dc11ec574",
   "catalog_for_professionals": "22fcb87d125931dcaaafa3e3cf873398c8e80ac5f8315d1061be36cbdb5fc0f7",
   "catalog_go_to_chapter": "62a8f4a5eab6a9df1cf65fab2a578bb63de8a8723a529f629a9b425fb0cb2694",
   "catalog_goal_example": "017fa975422c0d7a90f3d9f9e3b6cad9da411109ed900bd5f7111bb816b0116c",
@@ -43,6 +44,7 @@
   "catalog_lessons": "77d2c23e866017dd032ba06bdbfb76af24931107730835bcea13cf9d8ffc545d",
   "catalog_level_advanced": "d04923c7e8bb8503fe8c4c8cef6c99216fdb82ddc5f4d642873b9f034096f665",
   "catalog_level_beginner": "d8b240ae2f474693f8f9b4ce80b293f65f7e1554b8f24140e0c333b25d6fd3b1",
+  "catalog_level_essentials": "35b190bb7eeb47953b5e38408745703e8e243d8d4422bff15cfcd798f4a61efc",
   "catalog_level_intermediate": "ae132d32b173d783ab8e3ecdeebe8983967a52361c86544db7b7400438418a47",
   "catalog_level_overview": "2b968b83f70e192e6051fefebaa0e2c0e504ad1553f2ba529c86914741993bb2",
   "catalog_level_unwritten": "0bacf43f59b98ce6878145ce3e74b59510986be670885432dff503b603003f41",
@@ -206,6 +208,8 @@
     <string name="catalog_outline_unwritten">Ułóż plan, a Zoonk przygotuje lekcje tego kursu dopasowane do tego, co już wiesz.</string>
     <string name="catalog_level_overview">Przegląd</string>
     <string name="catalog_level_beginner">Początkujący</string>
+    <!-- Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong -->
+    <string name="catalog_level_essentials">Podstawy</string>
     <string name="catalog_level_intermediate">Średnio zaawansowany</string>
     <string name="catalog_level_advanced">Zaawansowany</string>
     <plurals name="catalog_show_more_chapters">
@@ -251,4 +255,6 @@
     <string name="catalog_lesson_started">Ta lekcja jest już rozpoczęta. Wznowisz ją od miejsca przerwania.</string>
     <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
     <string name="catalog_for_professionals">Dla profesjonalistów</string>
+    <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
+    <string name="catalog_for_everyone">Dla wszystkich</string>
 </resources>

@@ -256,8 +256,8 @@
   "onboarding_row_goal": "396a46ebd175af56dc58cefa24b65269ad87d028c17b23c583eab1afc9c8cb00",
   "onboarding_row_language": "6839f54d5bdb5125142f77475dcd3f0ba107d854ffd3d9a9ce8b73c7255d7092",
   "onboarding_row_last_cutoff": "a79725dc42cb1234ab5d2b40ce50ba1852e3259ccb22e9e5f4cf712993ca879e",
+  "onboarding_row_lessons": "353792bd3cd1b998193e1ebdf0c23398edb0cdca9234c75ff1f5212d109e70ba",
   "onboarding_row_level": "f7e2285b7f28c9263010b21e74e3cafebc944531990ee826127123bc908e7ace",
-  "onboarding_row_level_field": "0741a9fc0a34c94ce7bff78890a6035a73ecf3a9b88745f2893efc9e22a69852",
   "onboarding_row_material": "e7d1e3985fe94a99418bb174833089583f785607b96990a8b7423be2f342dbb9",
   "onboarding_row_material_all_missing_note": "0bdb316fec39bc40eb770e5fffbea6f1cee8d01306ca2ab660bf56ad11aaa79f",
   "onboarding_row_material_all_unread_note": "fb05999f5c36ce3818f30f1f057ab891c80f6384a792d7a52331a91f9543ead4",
@@ -411,6 +411,8 @@
     <string name="onboarding_row_goal">Obiettivo</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Cosa sai</string>
+    <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
+    <string name="onboarding_row_lessons">Lezioni</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">l’hai detto tu</string>
     <string name="onboarding_row_language">Lingua</string>

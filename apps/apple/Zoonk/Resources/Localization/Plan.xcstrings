@@ -23046,6 +23046,242 @@
         }
       }
     },
+    "Lessons for everyone from now on." : {
+      "comment" : "Says the goal's lessons are now written for anyone, explaining the field's terms",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab jetzt sind deine Lektionen für alle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, las lecciones serán para cualquier persona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais, des leçons pour tout le monde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per tutti da ora in poi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後は誰でも学べるレッスンです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로는 누구나 배울 수 있는 레슨으로 제공돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od teraz lekcje dla wszystkich."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para todo mundo a partir de agora."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra dersler herkese yönelik."
+          }
+        }
+      }
+    },
+    "Lessons for everyone?" : {
+      "comment" : "Asks whether the goal's next lessons should be written for anyone, explaining the field's terms",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektionen für alle?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lecciones para cualquier persona?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des leçons pour tout le monde ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per tutti?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰でも学べるレッスン？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누구나 배울 수 있는 레슨으로 할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje dla wszystkich?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para todo mundo?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkese yönelik dersler?"
+          }
+        }
+      }
+    },
+    "Lessons for professionals from now on." : {
+      "comment" : "Says the goal's lessons are now written for people who work in its field, such as doctors",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab jetzt sind deine Lektionen für Fachleute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, las lecciones serán para profesionales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais, des leçons pour les professionnels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per professionisti da ora in poi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後は実務者向けのレッスンです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로는 전문가용 레슨으로 제공돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od teraz lekcje dla profesjonalistów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para profissionais a partir de agora."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra dersler alanında çalışanlara yönelik."
+          }
+        }
+      }
+    },
+    "Lessons for professionals?" : {
+      "comment" : "Asks whether the goal's next lessons should be written for people who work in its field, such as doctors",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektionen für Fachleute?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lecciones para profesionales?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des leçons pour les professionnels ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per professionisti?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実務者向けのレッスン？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전문가용 레슨으로 할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje dla profesjonalistów?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para profissionais?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alanında çalışanlara yönelik dersler?"
+          }
+        }
+      }
+    },
     "Lessons to redo" : {
       "localizations" : {
         "de" : {
@@ -38196,6 +38432,65 @@
         }
       }
     },
+    "Who your lessons are for" : {
+      "comment" : "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für wen deine Lektionen gedacht sind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Público de tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À qui s’adressent tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chi sono rivolte le lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンの対象"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 대상"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla kogo są lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para quem são suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerin kimlere yönelik"
+          }
+        }
+      }
+    },
     "Windows" : {
       "comment" : "A device's system",
       "localizations" : {
@@ -44594,21 +44889,6 @@
           }
         }
       }
-    },
-    "Lessons for everyone from now on." : {
-      "comment" : "Says the goal's lessons are now written for anyone, explaining the field's terms"
-    },
-    "Lessons for everyone?" : {
-      "comment" : "Asks whether the goal's next lessons should be written for anyone, explaining the field's terms"
-    },
-    "Lessons for professionals from now on." : {
-      "comment" : "Says the goal's lessons are now written for people who work in its field, such as doctors"
-    },
-    "Lessons for professionals?" : {
-      "comment" : "Asks whether the goal's next lessons should be written for people who work in its field, such as doctors"
-    },
-    "Who your lessons are for" : {
-      "comment" : "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it"
     }
   },
   "version" : "1.0"
