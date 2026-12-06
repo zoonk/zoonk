@@ -35,7 +35,6 @@ export function findAudienceOperation(
   return operations.find((operation): operation is SetAudience => operation.kind === "setAudience");
 }
 
-/** The audience a rebuild still owed is building the goal's lessons for, if it was asked for one. */
 export async function readOwedAudience({
   db,
   goal,
@@ -55,7 +54,6 @@ export async function readOwedAudience({
   return owedAudienceSchema.safeParse(owed.input).data?.audience ?? null;
 }
 
-/** The audience the goal's lessons are written for, or are being written for. */
 async function readCurrentAudience({
   db,
   goal,
@@ -111,19 +109,20 @@ async function hasSameEvidence({
   planId: string;
   tx: TransactionClient;
 }): Promise<boolean> {
-  const earlier = await tx.planChange.findMany({
-    select: { payload: true },
-    where: { payload: { equals: evidence, path: ["audienceEvidence"] }, planId },
+  const earlier = await tx.planChange.findFirst({
+    select: { id: true },
+    where: {
+      AND: [
+        { payload: { equals: evidence, path: ["audienceEvidence"] } },
+        { payload: { array_contains: [{ audience, kind: "setAudience" }], path: ["operations"] } },
+      ],
+      planId,
+    },
   });
 
-  return earlier.some(
-    (change) =>
-      findAudienceOperation(parsePlanChangePayload(change.payload).operations)?.audience ===
-      audience,
-  );
+  return earlier !== null;
 }
 
-/** An offer is the day's one change card: a day with a living-plan change or an offer has had it. */
 async function hasDayCard({
   day,
   planId,
@@ -147,10 +146,8 @@ async function hasDayCard({
 }
 
 /**
- * Internal: the caller holds the learner's lock and has read `goal` in the same transaction. Writes nothing when the lessons are
- * already (or being) written for `audience`, when the learner chose their audience and the offer
- * comes from a verdict, when the same evidence was offered before (whatever the answer was), or
- * when `day` already had its change card.
+ * Read `goal` in the same transaction under the learner's lock. An answered or replaced offer
+ * still counts as having used its evidence and study day's change card.
  */
 export async function writeAudienceProposal({
   audience,
@@ -161,7 +158,6 @@ export async function writeAudienceProposal({
   tx,
 }: {
   audience: LessonAudience;
-  /** The learner's study day the offer is for, whose one change card it takes. */
   day?: string;
   evidence: AudienceEvidence;
   goal: AudienceGoal;
@@ -247,11 +243,6 @@ export async function writeAudienceChoice({
   return true;
 }
 
-/**
- * Internal: the learner accepted an offer to switch. Lessons for another audience are written by
- * the rebuild it owes, so nothing in the plan moves yet: the current lessons stay playable until the
- * new ones are ready. Null when it applied, a conflict when the offer was already answered.
- */
 export async function acceptAudience({
   audience,
   change,

@@ -15,17 +15,14 @@ type AudienceGoal = Pick<
 type AudienceSwitch = { audience: "general" | "practitioner"; id: string; open: boolean };
 
 export type TutorAudience = {
-  /** The answer is written for someone who works in the field. */
   practitioner: boolean;
   /** Written at practitioner depth on a screen written for everyone, so it's never shared. */
   private: boolean;
-  /** The goal's open proposal to change who its lessons are written for. */
   switchId: string | null;
 };
 
 const audienceCourseSelect = { audience: true, id: true } as const;
 
-/** Where the thread's screen sits: the course its lesson or chapter belongs to, or an item's skill. */
 async function findScreenCourse({
   threadId,
   transaction,
@@ -65,7 +62,6 @@ async function findScreenCourse({
     : null;
 }
 
-/** The plan's latest proposal to change its audience that the learner answered or still can. */
 async function findAudienceSwitch({
   goalId,
   transaction,
@@ -114,7 +110,6 @@ async function toShownSwitch({
   return shown ? null : audienceSwitch.id;
 }
 
-/** The open switch to show under this question's answer, read again when the answer is saved. */
 export async function findAudienceSwitchToShow({
   question,
   transaction,
@@ -129,11 +124,6 @@ export async function findAudienceSwitchToShow({
   return toShownSwitch({ audienceSwitch, threadId: question.threadId, transaction });
 }
 
-/**
- * A plan built for everyone whose learner seems to work in its field: the judge says so or a
- * switch to practitioner lessons waits for their answer. Declining that switch, or choosing
- * general, ends it.
- */
 function leansPractitioner({
   audienceSwitch,
   goal,

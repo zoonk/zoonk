@@ -22,7 +22,6 @@ export type LearnerIdentity = {
 export type LearnerTier = "free" | "guest" | "plus";
 
 export type LearnerSummaryGoal = GoalCountryFields & {
-  /** Whom a learn goal's lessons are written for, and whether that's changing, as `GoalView` says. */
   audience: GoalAudience | null;
   displayName: string;
   /** Set only while the goal follows its course, so that course's page offers to continue it. */

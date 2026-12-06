@@ -42,10 +42,6 @@ type AnsweredQuestion = Pick<
   | "threadId"
 >;
 
-/**
- * Shared answers go only to a first-turn screen suggestion from a learner whose answer isn't
- * personal, on a screen whose audience the answer is written for.
- */
 async function readAnswerInputs({
   question,
   transaction,
@@ -79,7 +75,6 @@ async function readAnswerInputs({
   return { audience, contextSnapshot, priorTurns, shared, sharedKey, tutor };
 }
 
-/** The learner's open audience switch rides along: the shared answer itself stays the same. */
 function getSharedAnswerData({
   shared,
   switchId,

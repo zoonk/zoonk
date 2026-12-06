@@ -18,7 +18,6 @@ const SHARED_ANSWER = "The answer everyone who taps it on this screen reads.";
 
 const wordSuggestion = vi.fn(async () => "I want to go deeper");
 
-/** A teaching screen whose lesson sits in a course written for `audience`. */
 async function screenIn(audience: ContentAudience | null) {
   const course = await courseFixture({ audience });
   const chapter = await libraryChapterFixture({ homeCourseId: course.id });

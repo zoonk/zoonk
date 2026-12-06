@@ -57,7 +57,6 @@ async function saveSettings({
   }
 }
 
-/** Saves one answer and the work it owes; returns whether a fact went to the sensitivity check. */
 export async function writeProfileAnswer({
   input,
   locale,

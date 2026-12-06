@@ -24,7 +24,6 @@ export async function replaceProfileFacts({
   locale: SupportedLocale;
   viewer: EntitlementViewer | null;
   existing: MemoryFact[];
-  /** `noticed` for an answer the learner's own goal gave, rather than one they picked. */
   origin?: MemoryOrigin;
 }): Promise<boolean> {
   const desired = toProfileFacts({ ...input, locale });

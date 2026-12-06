@@ -6,7 +6,9 @@ import {
 } from "@zoonk/ai/tasks/profile/practitioner-audience";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
-import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
+import { getAllowanceCacheTag, getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
+import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
+import { claimAssistInWrite } from "../entitlements/claim-usage";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getBuiltAudience, readOwedAudience } from "../plans/_utils/audience-change";
@@ -40,6 +42,13 @@ async function claimGoalAudience(goalId: string): Promise<AudienceClaim | null> 
       return unchanged(null);
     }
 
+    const viewer = await getEntitlementViewerFor(goal.userId, tx);
+    const usage = viewer ? await claimAssistInWrite({ transaction: tx, viewer }) : null;
+
+    if (usage?.status !== "allowed") {
+      return unchanged(null);
+    }
+
     const id = randomUUID();
 
     await tx.goal.update({
@@ -56,7 +65,6 @@ async function claimGoalAudience(goalId: string): Promise<AudienceClaim | null> 
   });
 }
 
-/** Model work is claimed here, so a redelivery of the AI step cannot spend for the same evidence. */
 export async function judgeGoalAudience({
   analytics,
   goalId,
@@ -69,6 +77,8 @@ export async function judgeGoalAudience({
   if (!claim) {
     return null;
   }
+
+  revalidateCacheTags([getAllowanceCacheTag(claim.userId)]);
 
   const { data } = await judgePractitionerAudience({
     ...claim.evidence,

@@ -52,7 +52,6 @@ function readToolOffer(value: unknown): TutorToolOffer | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** The change shown under a question's answer, for a stream that sends it before the thread is read again. */
 export async function findQuestionPlanChange(
   questionId: string,
 ): Promise<LessonQuestionResource["planChange"]> {

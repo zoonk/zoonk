@@ -106,9 +106,22 @@ function offerFromWindow({
   );
 }
 
-async function askDeeper({ goalId, userId }: { goalId: string; userId: string }) {
+async function makeDeeperScreen() {
   const lesson = await libraryLessonFixture();
   const step = await libraryStepFixture({ lessonId: lesson.id });
+  return step.id;
+}
+
+async function askDeeper({
+  goalId,
+  libraryStepId,
+  userId,
+}: {
+  goalId: string;
+  libraryStepId?: string;
+  userId: string;
+}) {
+  const screenId = libraryStepId ?? (await makeDeeperScreen());
   const thread = await prisma.lessonQuestionThread.create({ data: { kind: "lesson", userId } });
 
   await prisma.lessonQuestion.create({
@@ -116,7 +129,7 @@ async function askDeeper({ goalId, userId }: { goalId: string; userId: string })
       contextKind: "lesson",
       contextSnapshot: {},
       goalId,
-      libraryStepId: step.id,
+      libraryStepId: screenId,
       question: "I want to go deeper",
       requestFingerprint: randomUUID(),
       requestId: randomUUID(),
@@ -323,7 +336,12 @@ describe("audience changes", () => {
   it("offers lessons for the field after an easy window with go-deeper taps on two screens", async () => {
     const { goal, plan, user } = await setup();
 
-    await askDeeper({ goalId: goal.id, userId: user.id });
+    const libraryStepId = await makeDeeperScreen();
+
+    await Promise.all([
+      askDeeper({ goalId: goal.id, libraryStepId, userId: user.id }),
+      askDeeper({ goalId: goal.id, libraryStepId, userId: user.id }),
+    ]);
 
     await expect(offerFromWindow({ goal, planId: plan.id, result: "easy" })).resolves.toBeNull();
 

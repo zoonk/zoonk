@@ -3,6 +3,7 @@ import { z } from "zod";
 import { deepenCardSchema } from "../deepen-card-contract";
 import { finishPrecisionSchema } from "../finish-contract";
 import { anyPlanOperationSchema } from "../plan-contract";
+import { planEffectSchema } from "../plan-effect-contract";
 import { type PlanEffect } from "../planner/plan-effect";
 import { planPreviewBasisSchema } from "./plan-preview-basis";
 
@@ -40,7 +41,7 @@ export function isUndoableChange(change: {
 
 export type PlanChangeSource = string;
 
-export const planEffectSchema = z.object({
+export const storedPlanEffectSchema = z.object({
   addedTopicsBeforeBasics: z.literal(true).optional(),
   addedTopicsStart: z.string().optional(),
   areaEnds: z
@@ -59,13 +60,7 @@ export const planEffectSchema = z.object({
       z.object({ after: z.string().nullable(), area: z.string(), before: z.string().nullable() }),
     )
     .optional(),
-  audience: z
-    .object({
-      after: z.enum(["general", "practitioner"]),
-      before: z.enum(["general", "practitioner"]),
-      cause: z.enum(["background", "goDeeper", "hardLessons"]).optional(),
-    })
-    .optional(),
+  audience: planEffectSchema.shape.audience,
   endDateAfter: z.string().nullable(),
   endDateBefore: z.string().nullable(),
   endPrecisionAfter: finishPrecisionSchema.optional(),
@@ -100,9 +95,7 @@ export const planEffectSchema = z.object({
 });
 
 const planChangePayloadSchema = z.object({
-  /** An audience offer's study day, which it takes as the day's one change card. */
   audienceDay: z.iso.date().optional(),
-  /** Why an audience switch was offered; the same evidence is never offered again. */
   audienceEvidence: z.string().optional(),
   behind: z
     .object({
@@ -117,7 +110,7 @@ const planChangePayloadSchema = z.object({
   carriedItemIds: z.array(z.string()).default([]),
   days: z.int().nullable().default(null),
   deepen: deepenCardSchema.optional(),
-  effect: planEffectSchema.nullable().default(null),
+  effect: storedPlanEffectSchema.nullable().default(null),
   fromProposal: z.boolean().default(false),
   lessonHoldKey: z.string().optional(),
   lessonsSkipped: z.int().min(0).nullable().default(null),

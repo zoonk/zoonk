@@ -207,7 +207,6 @@ export function isPlacementSkipped(goal: { details: unknown }): boolean {
   );
 }
 
-/** A learn or exam goal set up from "nothing yet", still before its placement step. */
 export function isLevelNoneOpen(
   goal: Pick<Goal, "details" | "kind" | "planRevealedAt" | "replacesGoalId">,
 ): boolean {

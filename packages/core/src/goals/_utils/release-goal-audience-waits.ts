@@ -1,10 +1,73 @@
-import { type ProfileQuestion, type TransactionClient } from "@zoonk/db";
+import { type Goal, type ProfileQuestion, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { loadProfileQuestionState } from "../../profile/questions/_utils/profile-question-state";
 import { AUDIENCE_GOALS, hasAudienceQuestions } from "./goal-audience-evidence";
 
+const GOAL_PAGE_SIZE = 50;
+
+const AUDIENCE_PAGE_SELECT = {
+  audienceBuildStartedAt: true,
+  details: true,
+  id: true,
+  kind: true,
+  language: true,
+  planRevealedAt: true,
+  replacesGoalId: true,
+} as const;
+
+type AudiencePageGoal = Pick<Goal, keyof typeof AUDIENCE_PAGE_SELECT>;
+
 export function changesAudienceAnswers(questions: readonly ProfileQuestion[]): boolean {
   return questions.includes("work") || questions.includes("studies");
+}
+
+async function forEachAudienceGoalPage({
+  afterId,
+  onPage,
+  tx,
+  userId,
+  waitingAt,
+}: {
+  afterId?: string;
+  onPage: (goals: AudiencePageGoal[]) => Promise<void>;
+  tx: TransactionClient;
+  userId: string;
+  waitingAt?: Date;
+}): Promise<void> {
+  const goals = await tx.goal.findMany({
+    orderBy: { id: "asc" },
+    select: AUDIENCE_PAGE_SELECT,
+    take: GOAL_PAGE_SIZE,
+    where: {
+      ...AUDIENCE_GOALS,
+      AND: [
+        {
+          OR: [
+            { audienceBuildStartedAt: { not: null } },
+            { planRevealedAt: { not: null } },
+            ...(waitingAt
+              ? [{ audienceWaitReleasedAt: null, audienceWaitUntil: { gt: waitingAt } }]
+              : []),
+          ],
+        },
+      ],
+      audienceChoice: null,
+      ...(afterId && { id: { gt: afterId } }),
+      userId,
+    },
+  });
+
+  const last = goals.at(-1);
+
+  if (!last) {
+    return;
+  }
+
+  await onPage(goals);
+
+  if (goals.length === GOAL_PAGE_SIZE) {
+    await forEachAudienceGoalPage({ afterId: last.id, onPage, tx, userId, waitingAt });
+  }
 }
 
 export async function releaseGoalAudienceWaits({
@@ -20,46 +83,36 @@ export async function releaseGoalAudienceWaits({
     return;
   }
 
-  const goals = await tx.goal.findMany({
-    where: {
-      ...AUDIENCE_GOALS,
-      AND: [
-        {
-          OR: [
-            { audienceBuildStartedAt: { not: null } },
-            { audienceWaitUntil: { not: null } },
-            { planRevealedAt: { not: null } },
-          ],
-        },
-      ],
-      audienceChoice: null,
-      userId,
-    },
-  });
-
-  const ready = goals.filter((goal) => !hasAudienceQuestions({ goal, state }));
   const now = new Date();
 
-  const released = ready.filter(
-    (goal) =>
-      goal.audienceWaitUntil && goal.audienceWaitUntil > now && !goal.audienceWaitReleasedAt,
-  );
+  await forEachAudienceGoalPage({
+    onPage: async (goals) => {
+      const ready = goals.filter((goal) => !hasAudienceQuestions({ goal, state }));
 
-  if (released.length > 0) {
-    await tx.goal.updateMany({
-      data: { audienceWaitReleasedAt: now },
-      where: { id: { in: released.map(({ id }) => id) } },
-    });
-  }
+      if (ready.length > 0) {
+        await tx.goal.updateMany({
+          data: { audienceWaitReleasedAt: now },
+          where: {
+            audienceWaitReleasedAt: null,
+            audienceWaitUntil: { gt: now },
+            id: { in: ready.map(({ id }) => id) },
+          },
+        });
+      }
 
-  await oweFollowUps({
-    db: tx,
-    followUps: ready.flatMap((goal) =>
-      goal.audienceBuildStartedAt || goal.planRevealedAt
-        ? [{ input: { goalId: goal.id }, kind: "judgeGoalAudience" as const }]
-        : [],
-    ),
+      await oweFollowUps({
+        db: tx,
+        followUps: ready.flatMap((goal) =>
+          goal.audienceBuildStartedAt || goal.planRevealedAt
+            ? [{ input: { goalId: goal.id }, kind: "judgeGoalAudience" as const }]
+            : [],
+        ),
+        userId,
+      });
+    },
+    tx,
     userId,
+    waitingAt: now,
   });
 }
 
@@ -90,19 +143,14 @@ export async function oweAudienceBackgroundReview({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  const goals = await tx.goal.findMany({
-    select: { id: true },
-    where: {
-      ...AUDIENCE_GOALS,
-      AND: [{ OR: [{ audienceBuildStartedAt: { not: null } }, { planRevealedAt: { not: null } }] }],
-      audienceChoice: null,
-      userId,
-    },
-  });
-
-  await oweFollowUps({
-    db: tx,
-    followUps: goals.map(({ id }) => ({ input: { goalId: id }, kind: "judgeGoalAudience" })),
+  await forEachAudienceGoalPage({
+    onPage: (goals) =>
+      oweFollowUps({
+        db: tx,
+        followUps: goals.map(({ id }) => ({ input: { goalId: id }, kind: "judgeGoalAudience" })),
+        userId,
+      }),
+    tx,
     userId,
   });
 }

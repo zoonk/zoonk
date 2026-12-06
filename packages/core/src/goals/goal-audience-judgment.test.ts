@@ -3,9 +3,11 @@ import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { updateMemorySettings } from "../memory/update-memory-settings";
 import { decidePlanChange } from "../plans/decide-plan-change";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
@@ -116,6 +118,37 @@ describe("waiting for audience evidence", () => {
     expect(judgePractitionerAudience).not.toHaveBeenCalled();
   });
 
+  it("releases eligible waits beyond the first page of goals", async () => {
+    const details = { answered: [], onboardingId: crypto.randomUUID() };
+    const { goal, user } = await setupDoctorGoal({ details });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("waiting");
+
+    const { audienceWaitUntil } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await Promise.all(
+      Array.from({ length: 50 }, () =>
+        goalFixture({
+          audienceWaitUntil,
+          details,
+          planRevealedAt: null,
+          subjectIsDiscipline: true,
+          userId: user.id,
+        }),
+      ),
+    );
+
+    await skipProfileQuestions({
+      forever: true,
+      goalId: goal.id,
+      questions: [...PROFILE_QUESTIONS],
+    });
+
+    await expect(
+      prisma.goal.count({ where: { audienceWaitReleasedAt: { not: null }, userId: user.id } }),
+    ).resolves.toBe(51);
+  });
+
   it("turning Memory off releases all the learner's waits and sends none of their background", async () => {
     const { goal, user } = await setupDoctorGoal();
     const second = await goalFixture({ planRevealedAt: null, userId: user.id });
@@ -155,6 +188,24 @@ describe("waiting for audience evidence", () => {
 });
 
 describe("judging the current evidence", () => {
+  it("can build the general plan without sending background after the AI budget runs out", async () => {
+    const { goal, user } = await setupDoctorGoal();
+    await replyWithJob("Family doctor");
+
+    await usageRecordsFixture({
+      costMicros: getDailySpendBudgetMicros("free"),
+      count: 1,
+      kind: "upload",
+      userId: user.id,
+    });
+
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+
+    await expect(judgeGoalAudience({ goalId: goal.id })).resolves.toBeNull();
+    expect(judgePractitionerAudience).not.toHaveBeenCalled();
+    await expect(startGoalAudienceBuild({ goalId: goal.id, timedOut: false })).resolves.toBeNull();
+  });
+
   it("uses the saved work answer without waiting and sends only recent non-sensitive background", async () => {
     const { goal, user } = await setupDoctorGoal();
     await replyWithJob("Family doctor");

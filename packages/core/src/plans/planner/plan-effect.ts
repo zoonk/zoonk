@@ -29,10 +29,8 @@ type ReviewFirst = { areas: string[]; date: string };
 
 export type LessonAudience = "general" | "practitioner";
 
-/** What made an audience offer: the learner's background, hard lessons, or asking to go deeper. */
 export type AudienceCause = "background" | "goDeeper" | "hardLessons";
 
-/** Whom the lessons ahead are written for, before and after: the change rewrites them. */
 export type AudienceMove = { after: LessonAudience; before: LessonAudience; cause?: AudienceCause };
 
 export type PhaseEndMove = {

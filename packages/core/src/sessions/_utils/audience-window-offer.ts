@@ -20,7 +20,6 @@ type WindowGoal = Pick<
   | "userId"
 > & { plan: { id: string } | null };
 
-/** Two different screens where the learner asked the tutor to go deeper since the window opened. */
 async function askedDeeper({
   goal,
   since,
@@ -30,9 +29,9 @@ async function askedDeeper({
   since: Date;
   tx: TransactionClient;
 }): Promise<boolean> {
-  const screens = await tx.lessonQuestion.findMany({
-    distinct: ["libraryStepId"],
-    select: { libraryStepId: true },
+  const screens = await tx.lessonQuestion.groupBy({
+    by: ["libraryStepId"],
+    orderBy: { libraryStepId: "asc" },
     take: DEEPER_SCREENS,
     where: {
       createdAt: { gte: since },
@@ -66,7 +65,6 @@ export async function offerAudienceFromWindow({
   tx,
   window,
 }: {
-  /** The window that closed before this one, null when this is the goal's first. */
   before: ClosedLivingPlanWindow | null;
   goal: WindowGoal;
   tx: TransactionClient;

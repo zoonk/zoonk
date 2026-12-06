@@ -64,7 +64,6 @@ enum GoalAudienceChoice {
 model Goal {
   /// The audience the goal's curriculum is built for. Null is general.
   audience                   ContentAudience?
-  /// The learner's explicit audience choice, if they made one.
   audienceChoice             GoalAudienceChoice?    @map("audience_choice")
   audienceJudgedPractitioner Boolean?               @map("audience_judged_practitioner")
   audienceEvidenceHash       String?                @map("audience_evidence_hash")

@@ -270,10 +270,6 @@ export const goalUpdateInputSchema = z
 export type GoalUpdateInput = z.infer<typeof goalUpdateInputSchema>;
 
 export type GoalView = GoalCountryFields & {
-  /**
-   * Whom a learn goal's lessons are written for, and whether that's changing. Null for other goals
-   * and for a subject that isn't a field someone works in, unless its lessons were written for one.
-   */
   audience: GoalAudience | null;
   displayName: string;
   createdAt: string;

@@ -31,7 +31,6 @@ function readJob(goal: Pick<Goal, "details">): string | null {
     : null;
 }
 
-/** Only what the goals say outright: a class test means school, a work goal's role means a job. */
 function inferWorkAnswer(goals: Pick<Goal, "details">[]): WorkAnswer | null {
   const studies = goals.some((goal) => isClassTest(isJsonObject(goal.details) ? goal.details : {}));
   const job = goals.map((goal) => readJob(goal)).find(Boolean) ?? null;

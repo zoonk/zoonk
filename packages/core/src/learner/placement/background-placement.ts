@@ -5,7 +5,9 @@ import { type Goal, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getGoalsCacheTag } from "../../cache/tags";
+import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
+import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
+import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   type ProfileQuestionState,
@@ -88,6 +90,15 @@ async function claimCheck({ due, goal }: { due: Due; goal: Goal }): Promise<bool
       return unchanged(false);
     }
 
+    if (due.source !== null) {
+      const viewer = await getEntitlementViewerFor(goal.userId, tx);
+      const usage = viewer ? await claimAssistInWrite({ transaction: tx, viewer }) : null;
+
+      if (usage?.status !== "allowed") {
+        return unchanged(false);
+      }
+    }
+
     await tx.goal.update({
       data: {
         details: withVerdict(
@@ -130,7 +141,6 @@ async function saveVerdict({
       const details = withVerdict(current.details, { covers, source });
       await tx.goal.update({ data: { details }, where: { id: goal.id } });
 
-      // Questions were skipped while "nothing yet" skipped placement, so they're written now.
       const preparation = covers
         ? await getPlacementPreparation({ goal: { ...current, details }, plan: current.plan, tx })
         : [];
@@ -154,6 +164,8 @@ export async function settleExamBackgroundPlacement(goalId: string): Promise<voi
   if (!goal || !due || !(await claimCheck({ due, goal })) || !due.evidence) {
     return;
   }
+
+  revalidateCacheTags([getAllowanceCacheTag(goal.userId)]);
 
   const verdict = await safeAsync(() =>
     judgeBackgroundPlacement({

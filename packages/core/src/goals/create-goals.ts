@@ -309,7 +309,6 @@ export async function createGoals(
       ? await selectNewGoals({ input, mainId, userId })
       : ((await findActiveGoalId(userId)) ?? mainId);
 
-  // A retried confirm finds the goals the first one made, so they settle here too.
   await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
   await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));
 

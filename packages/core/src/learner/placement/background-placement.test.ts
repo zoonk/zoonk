@@ -4,10 +4,12 @@ import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
+import { getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { getProfileQuestions } from "../../profile/questions/get-profile-questions";
 import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
@@ -69,7 +71,6 @@ async function answer(
   });
 }
 
-/** The nurse's answers up to the last About you screen, which the caller sends. */
 async function answerAsNurseUpToTheLastScreen(goalId: string) {
   await answer(goalId, { purpose: "deep", question: "purpose" });
   await answer(goalId, { level: "none", question: "level" });
@@ -81,7 +82,6 @@ async function answerAsNurseUpToTheLastScreen(goalId: string) {
   });
 }
 
-/** Answers like the nurse in #3569: "nothing yet", then a job and studies in health, then skips the rest. */
 async function answerAsNurse(goalId: string) {
   await answerAsNurseUpToTheLastScreen(goalId);
 
@@ -109,6 +109,24 @@ async function plannedSteps(goalId: string) {
 }
 
 describe("a background in the goal's field", () => {
+  it("finishes About you without running optional placement when the AI budget runs out", async () => {
+    mockVerdict(true);
+    const { goalId, user } = await startGoal();
+    await answerAsNurseUpToTheLastScreen(goalId);
+
+    await usageRecordsFixture({
+      costMicros: getDailySpendBudgetMicros("free"),
+      count: 1,
+      kind: "upload",
+      userId: user.id,
+    });
+
+    await answer(goalId, { forever: false, question: "skipProfile" });
+
+    expect(judgeBackgroundPlacement).not.toHaveBeenCalled();
+    await expect(plannedSteps(goalId)).resolves.not.toContain("placement");
+  });
+
   it("offers placement to a learner who knows nothing of the question yet but works in its field", async () => {
     mockVerdict(true);
     const { goalId, user } = await startGoal();
