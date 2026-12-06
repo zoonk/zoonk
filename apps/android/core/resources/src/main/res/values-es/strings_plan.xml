@@ -195,6 +195,8 @@
   "plan_effect_fewer_before_end_date": "9ac3c08340cf945803458c7e8e42ad2ade03a4f665f07ffeae595c908c5ae0c6",
   "plan_effect_fewer_before_exam": "1573f8ee84661ea306e21c9f49c91c5befacd73ba988bfb73accb8bd3482c47b",
   "plan_effect_fewer_by": "0dc68337853107c76c7d6b40bb57cf34282dbb35dc16da5f15754962cae38e79",
+  "plan_effect_fits_at": "3cf368e9601572f67406c05f4a022b4070b496280138062fcb8c3cf078f80ec2",
+  "plan_effect_fits_by": "e98e2d67b334d0dfe343a1047403ad2d2d8dda5757ac8ab79ddc648d9d179f47",
   "plan_effect_mocks_on": "97d4f263c34bdac1517052a8bc5cc810c3195a8aeca570337e24e02013e15dfe",
   "plan_effect_more": "cb80927e0d28756d7f3951944e2dd5a07fc9fe72be5e0001a155a5b4c7b46a00",
   "plan_effect_more_before_end_date": "7a254ce9fafa55d58a829f1e91eb9db9d949b0297f39ff9527d767190d0f7ab0",
@@ -273,8 +275,12 @@
   "plan_fit_time_left": "19bb6b9493b847595ac0a081273782413f8550e6ddabb546cbab5b0583de1fae",
   "plan_focus_already_in": "1a792b824003db1268c5dd95d8e6645af2d7eb3521ccef9635819db2efc302a6",
   "plan_focus_cant_move": "dabd2ded5a693df218fb2e6fc912b56ae602f56c96ae00c8f9c489e7673120bf",
+  "plan_focus_cant_move_date": "29dfdbdd99469f32a76dc7c5298e9016c02b412bcb7ae935d18e10a2be38b00b",
+  "plan_focus_cant_move_time": "abbb2ea71d133fb8f3a0ba2e12809c2c3432e6d67a92b636db58e85917f11032",
   "plan_focus_includes": "6aa8972ef920ccbf73e7aab2940bef14f949f9d8899c5a09b41cb24082a0ada2",
+  "plan_focus_move_end_date": "e2de14ee3f57d010feb616da65762729aa6f7955ffebba385d8f513d6075518d",
   "plan_focus_only": "5fefa1bf8577518b89fd8ee26b163611f7597dd49161a982afa71b7577fc6d92",
+  "plan_focus_study_time": "e445541f421d5252b2dda947d56a2e80428fcfd8a2bf95e44aa35a37ef702113",
   "plan_full_course": "f17cc996d2d2d708bdd47add7da72e74410087dd8797f26e7f549e3b8bfb8672",
   "plan_full_course_switch": "5c89bc65448653c973b6b5143b679111909534a32f99e79ac1a03e5e54d3f2be",
   "plan_go_to_today": "a8a1c772bb3c86d7450e34cbf62c2768d27e5457136bd5b2a5b029fe8f8afc42",
@@ -1170,6 +1176,12 @@
     <string name="plan_focus_only">Solo %1$s</string>
     <string name="plan_focus_already_in">No hubo cambios. Todas las lecciones de %1$s ya están en tu plan.</string>
     <string name="plan_focus_cant_move">No hubo cambios. Para incluir más de %1$s, estudia más tiempo cada día.</string>
+    <string name="plan_focus_cant_move_time">No hubo cambios. Para incluir más de %1$s, estudia %2$s al día.</string>
+    <string name="plan_focus_cant_move_date">No cambió nada. Para incluir más de %1$s, cambia la fecha de finalización a %2$s.</string>
+    <string name="plan_focus_study_time">Estudiar %1$s al día</string>
+    <string name="plan_focus_move_end_date">Cambiar la fecha de finalización a %1$s</string>
+    <string name="plan_effect_fits_at">Se ajusta con %1$s de estudio al día</string>
+    <string name="plan_effect_fits_by">Se ajusta si la fecha de finalización es %1$s</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Dejar de priorizar materias</string>
     <string name="plan_couldnt_check_changes">No pudimos revisar los cambios.</string>
