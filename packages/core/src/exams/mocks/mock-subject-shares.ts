@@ -41,6 +41,10 @@ export function splitPartShares({
   );
 
   const parts = nested.flatMap((share): CountedShare[] => {
+    if (!share.partOf) {
+      return [];
+    }
+
     const wholes = shares.filter((other) => other.name === share.partOf);
 
     if (wholes.length === 0) {
