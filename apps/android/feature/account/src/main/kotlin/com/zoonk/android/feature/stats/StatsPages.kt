@@ -994,9 +994,9 @@ private fun timeName(key: String): String =
 private fun timeIcon(key: String): Int =
     when (key) {
         "night" -> R.drawable.ic_dark_mode
-        "morning" -> R.drawable.ic_wb_twilight
+        "morning" -> R.drawable.ic_sunrise
         "afternoon" -> R.drawable.ic_sunny
-        else -> R.drawable.ic_nights_stay
+        else -> R.drawable.ic_sunset
     }
 
 /** Main's `TIME_PERIOD_HOURS`, in the learner's own time zone. */
