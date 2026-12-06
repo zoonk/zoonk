@@ -34,18 +34,18 @@ struct PlanDateSection: View {
         Button {
           isPicking = true
         } label: {
-          LabeledContent {
+          IconLabeledContent {
             if let finishValue {
               Text(finishValue)
-                .layoutPart(.value, text: Text(finishValue))
                 .typeStyle(.data)
                 .foregroundStyle(Color(.foreground))
             }
-          } label: {
-            label.foregroundStyle(.primary)
+          } title: {
+            title.foregroundStyle(.primary)
+          } icon: {
+            Image(systemName: "flag")
           }
           .disclosureChevron()
-          .layoutRow(.listGroup)
         }
       }
 
@@ -100,21 +100,22 @@ struct PlanDateSection: View {
 
   /// Main's date row: the goal's flag before its name.
   private var label: some View {
-    let title =
-      goal.kind == .exam
+    Label {
+      title.layoutPart(.label, text: title)
+    } icon: {
+      Image(systemName: "flag")
+        .layoutPart(.mark)
+    }
+  }
+
+  private var title: Text {
+    goal.kind == .exam
       ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
       : Text(
         "Finish", tableName: "Plan",
         comment:
           "A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”)."
       )
-
-    return Label {
-      title.layoutPart(.label, text: title)
-    } icon: {
-      Image(systemName: "flag")
-        .layoutPart(.mark)
-    }
   }
 
   /// Main's `FinishValue`: the day the learner or the exam set, else the month the plan finishes.
