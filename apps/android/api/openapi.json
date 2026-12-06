@@ -76300,7 +76300,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -76489,7 +76490,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -76615,7 +76617,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -76804,7 +76807,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -86419,7 +86423,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -86558,7 +86563,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -86971,7 +86977,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -87160,7 +87167,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -91099,7 +91107,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -91288,7 +91297,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -91690,7 +91700,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -91879,7 +91890,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -92072,7 +92084,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -92261,7 +92274,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -92980,7 +92994,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -93169,7 +93184,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -93530,7 +93546,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -93719,7 +93736,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -100040,7 +100058,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
@@ -100229,7 +100248,8 @@
           "sourceUrl": {
             "description": "The official page of that table; null or absent for example data",
             "nullable": true,
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "drawnFrom": {
             "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",

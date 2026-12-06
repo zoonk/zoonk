@@ -121,7 +121,7 @@ const drawnSource = {
         'Who published the official table the values were copied from, and in which publication, such as "IBGE, Censo Demográfico 2022"; null when the values are a made-up example',
     }),
   sourceUrl: z
-    .string()
+    .url({ protocol: /^https?$/u })
     .nullable()
     .optional()
     .meta({ description: "The official page of that table; null or absent for example data" }),

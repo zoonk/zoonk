@@ -35,7 +35,7 @@ export const confirmedDataTableSchema = z.object({
   title: z.string(),
   unit: z.string().nullable(),
   /** The official page a learner opens from the caption. */
-  url: z.string(),
+  url: z.url({ protocol: /^https?$/u }),
 });
 
 export type DataObservation = z.infer<typeof dataObservationSchema>;
