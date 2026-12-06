@@ -1,10 +1,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { CliError, usageError } from "./errors.ts";
-import { type StaffJobRequest } from "./staff-job.ts";
+import { STAFF_JOB_POLL_MS, type StaffJobRequest } from "./staff-job.ts";
 
 const REPAIR_PATH = "/staff/exam-name-repair";
-const POLL_MS = 5000;
 
 export type ExamNameRepairCommand = {
   name: "examNameRepair";
@@ -51,7 +50,7 @@ async function followWording(runId: string, send: StaffJobRequest) {
     }
 
     // oxlint-disable-next-line no-await-in-loop -- Wait between polls of the same run.
-    await sleep(POLL_MS);
+    await sleep(STAFF_JOB_POLL_MS);
   }
 }
 
