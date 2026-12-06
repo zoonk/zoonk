@@ -10,6 +10,7 @@ const SYLLABUS_VALID_DAYS = 365;
 
 const VALID_DAYS: Record<SourceTopic, number> = {
   data: DATA_AND_SOFTWARE_VALID_DAYS,
+  dataArtifact: DATA_AND_SOFTWARE_VALID_DAYS,
   exam: REGULATION_VALID_DAYS,
   product: WEEK_DAYS,
   regulation: REGULATION_VALID_DAYS,

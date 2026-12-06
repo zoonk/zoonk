@@ -72,13 +72,23 @@ export const reusePolicySchema = z.object({
 export type ReusePolicy = z.infer<typeof reusePolicySchema>;
 
 /** `software` is only read: rows from before products keep it, and product research writes `product`. */
-const SOURCE_TOPICS = ["data", "exam", "product", "regulation", "software", "syllabus"] as const;
+const SOURCE_TOPICS = [
+  "data",
+  "dataArtifact",
+  "exam",
+  "product",
+  "regulation",
+  "software",
+  "syllabus",
+] as const;
 
 export type SourceTopic = (typeof SOURCE_TOPICS)[number];
 
 /** Syllabi are reused for a year, and an exam's notice is checked with its blueprint. */
 export function hasOwnFreshnessChecks(topic: SourceTopic): boolean {
-  return topic === "data" || topic === "regulation" || topic === "software";
+  return (
+    topic === "data" || topic === "dataArtifact" || topic === "regulation" || topic === "software"
+  );
 }
 
 export const sourceStructureSchema = z.object({

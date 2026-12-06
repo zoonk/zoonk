@@ -40,7 +40,10 @@ export async function parseFetchedWebDocument(document: FetchedDocument, topic?:
   });
 
   return {
-    contentHash: hashDocument({ bytes: document.bytes, text: parsed.text }),
+    contentHash: hashDocument({
+      bytes: document.bytes,
+      text: topic === "dataArtifact" ? null : parsed.text,
+    }),
     contentType: document.contentType,
     document,
     parsed,
@@ -108,6 +111,7 @@ function saveChangedContent({
 }): Promise<WebSource> {
   return prisma.$transaction(async (tx) => {
     const owed = await oweSourceChangeNotice({
+      contentHash: content.contentHash,
       firstReadingHash,
       sourceId,
       text: content.extractedText,
@@ -135,7 +139,8 @@ export async function storeWebSource(
     );
   }
 
-  const identityKey = buildSourceIdentityKey({ contentHash: null, url: fetched.url });
+  const urlKey = buildSourceIdentityKey({ contentHash: null, url: fetched.url });
+  const identityKey = input.topic === "dataArtifact" ? `data-artifact:${urlKey}` : urlKey;
   const where = { languageIdentity: { identityKey, language: input.language } };
   const now = new Date();
 

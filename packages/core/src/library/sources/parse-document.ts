@@ -109,7 +109,7 @@ type Reading = {
 /** Official law sites strike through wording a later law revoked and keep it on the page. */
 function toReading(topic?: SourceTopic | null): Reading {
   return {
-    data: topic === "data",
+    data: topic === "data" || topic === "dataArtifact",
     decodesCharset: true,
     dropsStruckText: topic === "regulation",
     maxLength: getMaxTextLength(topic),

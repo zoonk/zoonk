@@ -70,7 +70,8 @@ async function storeTableDocument({
   request: Request;
   role: DataTableDocument["role"];
 }) {
-  const { data: parsed } = await safeAsync(() => parseFetchedWebDocument(document, "data"));
+  const topic = role === "artifact" ? "dataArtifact" : "data";
+  const { data: parsed } = await safeAsync(() => parseFetchedWebDocument(document, topic));
 
   if (!parsed?.parsed.text) {
     return null;
@@ -82,7 +83,7 @@ async function storeTableDocument({
       language: request.language,
       publisher: request.publisher,
       title: candidate.title,
-      topic: "data",
+      topic,
       url: document.url,
     },
     parsed,
