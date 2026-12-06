@@ -10,6 +10,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { DAYS_PER_WEEK } from "../plans/planner/plan-state";
+import { type GoalAudience } from "./audience-contract";
 import { type GoalCountryFields, countryCodeSchema } from "./country-contract";
 import {
   MAX_GOAL_DETAILS_LENGTH,
@@ -269,6 +270,11 @@ export const goalUpdateInputSchema = z
 export type GoalUpdateInput = z.infer<typeof goalUpdateInputSchema>;
 
 export type GoalView = GoalCountryFields & {
+  /**
+   * Whom a learn goal's lessons are written for, and whether that's changing. Null for other goals
+   * and for a subject that isn't a field someone works in, unless its lessons were written for one.
+   */
+  audience: GoalAudience | null;
   displayName: string;
   createdAt: string;
   dailyMinutes: number;

@@ -3,6 +3,7 @@ import { type Goal, type UserLearningProfile, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
+import { type GoalAudience } from "../audience-contract";
 import { type GoalContentCountry, type GoalCountryFields } from "../country-contract";
 import { toContentCountryView, toCountryChoice } from "./content-country-view";
 import {
@@ -79,6 +80,33 @@ function toGoalCountries({
   };
 }
 
+function readSwitching(input: unknown): GoalAudience["switching"] {
+  const audience = isJsonObject(input) ? input.audience : null;
+  return audience === "general" || audience === "practitioner" ? audience : null;
+}
+
+function toGoalAudience({
+  goal,
+  owedInput,
+  rebuild,
+}: {
+  goal: Goal;
+  owedInput: unknown;
+  rebuild: GoalAudience["rebuild"];
+}): GoalAudience | null {
+  const built = goal.audience === "practitioner" ? "practitioner" : "general";
+  const switching = rebuild === "none" ? null : readSwitching(owedInput);
+
+  const shown =
+    goal.kind === "learn" &&
+    (built === "practitioner" ||
+      goal.subjectIsDiscipline === true ||
+      goal.audienceChoice !== null ||
+      switching !== null);
+
+  return shown ? { built, choice: goal.audienceChoice, rebuild, switching } : null;
+}
+
 /** GET callers pass `readRecentCountries`; writes read the goals fresh. */
 export async function loadGoalCountryViews({
   goals,
@@ -114,6 +142,7 @@ export async function loadGoalCountryViews({
     }
 
     return {
+      audience: toGoalAudience({ goal, owedInput: owed?.input, rebuild }),
       countries: toGoalCountries({
         examCode: recent.find((row) => row.id === goal.id)?.examBlueprint?.country ?? null,
         goal,

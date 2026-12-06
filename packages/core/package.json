@@ -149,6 +149,7 @@
     "./follow-ups/follow-up-contract": "./src/follow-ups/follow-up-contract.ts",
     "./follow-ups/follow-up-rows": "./src/follow-ups/follow-up-rows.ts",
     "./follow-ups/follow-up-starter": "./src/follow-ups/follow-up-starter.ts",
+    "./goals/audience-contract": "./src/goals/audience-contract.ts",
     "./goals/continue-goal-at-next-level": "./src/goals/continue-goal-at-next-level.ts",
     "./goals/country-catalog": "./src/goals/country-catalog.ts",
     "./goals/country-contract": "./src/goals/country-contract.ts",

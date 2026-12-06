@@ -113,12 +113,14 @@ function toPlanSummary({
 
 function toGoalView({
   activeGoalId,
+  audience,
   countries,
   goal,
   plan,
   progress,
 }: {
   activeGoalId: string | null;
+  audience: GoalView["audience"];
   countries: GoalCountryFields;
   goal: Goal;
   plan: PlanRow | undefined;
@@ -126,6 +128,7 @@ function toGoalView({
 }): GoalView {
   return {
     ...countries,
+    audience,
     createdAt: goal.createdAt.toISOString(),
     dailyMinutes: goal.dailyMinutes,
     details: isJsonObject(goal.details) ? goal.details : {},
@@ -173,9 +176,10 @@ export async function loadGoalViews({
     loadGoalCountryViews({ goals, readRecentCountries }),
   ]);
 
-  return countries.map(({ countries: countryView, goal }) =>
+  return countries.map(({ audience, countries: countryView, goal }) =>
     toGoalView({
       activeGoalId,
+      audience,
       countries: countryView,
       goal,
       plan: plans.find((plan) => plan.goalId === goal.id),
