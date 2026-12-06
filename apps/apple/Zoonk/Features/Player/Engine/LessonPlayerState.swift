@@ -235,11 +235,6 @@ struct LessonPlayerState: Equatable, Sendable {
     hasMap && quickCheck == nil
   }
 
-  /// The screen whose Continue ends the lesson.
-  var isLastScreen: Bool {
-    position == queue.count - 1 && !endsWithMap
-  }
-
   var progress: Double {
     guard !queue.isEmpty else {
       return 1

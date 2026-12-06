@@ -29,7 +29,6 @@
     <string name="player_action_check">Check</string>
     <string name="player_action_confirm">Confirm</string>
     <string name="player_action_continue">Continue</string>
-    <string name="player_action_next">Next</string>
     <string name="player_action_next_step">Next step</string>
     <string name="player_action_see_answer">See answer</string>
     <string name="player_action_see_how_it_went">See result</string>

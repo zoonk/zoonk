@@ -8,7 +8,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Confirm, Continue, Next, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
+enum class PrimaryLabel { Check, Confirm, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -49,10 +49,9 @@ private const val MATCH_PAIRS = "matchPairs"
 private fun LessonAnswer?.isReady(): Boolean = this != null && (writtenText?.isNotBlank() ?: true)
 
 private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
-    if (step.content is StepContent.Unsupported) return PrimaryLabel.Continue
     val worked = step.content as? StepContent.WorkedExample
     if (worked != null && (revealed[step.id] ?: 1) < worked.content.steps.size) return PrimaryLabel.NextStep
-    return if (position == queue.size - 1 && !isMapAhead) PrimaryLabel.Continue else PrimaryLabel.Next
+    return PrimaryLabel.Continue
 }
 
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {

@@ -287,7 +287,7 @@ class LessonPlayerFlowTest {
         val back = rule.onNodeWithContentDescription(appString(R.string.player_previous_screen))
         back.assertIsNotEnabled()
 
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         rule.onNode(hasSetTextAction()).performTextInput("Because the droplets are small")
         back.assertIsEnabled()
         val before = back.getUnclippedBoundsInRoot()
@@ -383,14 +383,14 @@ class LessonPlayerFlowTest {
     @Test
     fun previousKeepsAHalfBuiltSentenceForWhenTheLearnerReturns() {
         play(listOf(explanationStep("intro"), reading("read"), summaryStep("end")))
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         rule
             .onAllNodesWithText("gato.")
             .onFirst()
             .performClick()
 
         rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
 
         rule.onNodeWithContentDescription(appString(R.string.player_language_position, 1, "gato.")).assertExists()
     }
@@ -859,7 +859,7 @@ class LessonPlayerFlowTest {
         rule.waitForIdle()
         val miss = api.checks.first().second
         tap(appString(R.string.player_action_continue))
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         tap("Right")
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
@@ -949,7 +949,7 @@ class LessonPlayerFlowTest {
     fun aScreenTheAppCantDrawIsPassedWithContinueAndNamedAtCompletion() {
         play(listOf(explanationStep("idea"), activityStep(BLANK_ID, INTERACTION_ACTIVITY_CHECK), summaryStep("end")))
 
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         rule.onNodeWithText(appString(R.string.player_unsupported_title)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.player_update_app)).assertIsDisplayed()
         tap(appString(R.string.player_action_continue))
@@ -967,7 +967,7 @@ class LessonPlayerFlowTest {
                 """["$BLANK_ID"]"""
         }
 
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         rule.onNodeWithText("One idea.").assertIsDisplayed()
     }
 
