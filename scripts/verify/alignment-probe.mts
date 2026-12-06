@@ -653,8 +653,8 @@ export function readAlignment({
    * catalog's courses beside their categories), which craft calls a column of its own, or a card
    * that holds it (Buddy's missions).
    */
-  function columnOf(element: Element) {
-    let column = element.parentElement?.closest(columns) ?? null;
+  function columnOf(element: Element, band?: Element) {
+    let column = band ?? element.parentElement?.closest(columns) ?? null;
 
     while (column && isContents(column)) {
       column = column.parentElement?.closest(columns) ?? null;
@@ -992,8 +992,14 @@ export function readAlignment({
       return area;
     }
 
-    const left = scroller.scrollLeft > 1;
-    const right = scroller.scrollLeft < scroller.scrollWidth - scroller.clientWidth - 1;
+    // Right to left, a strip starts at its right end and scrolls into negative values.
+    const rest = scroller.scrollWidth - scroller.clientWidth;
+    const rtl = getComputedStyle(scroller).direction === "rtl";
+    const scrolled = rtl ? -scroller.scrollLeft : scroller.scrollLeft;
+    const towardStart = scrolled > 1;
+    const towardEnd = scrolled < rest - 1;
+    const left = rtl ? towardEnd : towardStart;
+    const right = rtl ? towardStart : towardEnd;
 
     return {
       ...area,
@@ -1484,6 +1490,9 @@ export function readAlignment({
       right: number;
       text: string;
       wordLeft: number;
+      /** Its letters' extent, whichever way the line runs: right to left, its first letter is its rightmost. */
+      inkLeft: number;
+      inkRight: number;
     }[] = [];
 
     let spaceWidth = 0;
@@ -1531,9 +1540,13 @@ export function readAlignment({
 
             line.text += `${gap ? " " : ""}${char}`;
             line.right = rect.right;
+            line.inkLeft = Math.min(line.inkLeft, rect.left);
+            line.inkRight = Math.max(line.inkRight, rect.right);
           } else {
             lines.push({
               height: rect.height,
+              inkLeft: rect.left,
+              inkRight: rect.right,
               left: rect.left,
               right: rect.right,
               text: char,
@@ -1562,7 +1575,14 @@ export function readAlignment({
     const widest = Math.max(...sorted.map((line) => line.right - line.left));
 
     return {
-      letters: union(sorted.map((line) => ({ ...line, bottom: line.top + line.height }))),
+      letters: union(
+        sorted.map((line) => ({
+          bottom: line.top + line.height,
+          left: line.inkLeft,
+          right: line.inkRight,
+          top: line.top,
+        })),
+      ),
       lineTexts: sorted.map((line) => line.text.trim()),
       ...(before && last
         ? {
@@ -1699,7 +1719,9 @@ export function readAlignment({
       return {};
     }
 
-    const column = element.closest(columns) ? columnOf(element) : publicColumn(element);
+    // A public page's band is the outermost column; a grid's cell or a card inside it still lays out its own.
+    const band = element.closest(columns) ? undefined : (publicColumn(element) ?? undefined);
+    const column = band || element.closest(columns) ? columnOf(element, band) : null;
 
     if (!column) {
       return {};

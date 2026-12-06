@@ -144,6 +144,16 @@ describe("the page's column (craft E7)", () => {
     ]);
   });
 
+  it("names a text whose words the platform didn't hand over by its role and where it is", () => {
+    const [block] = text(0, 380).elements;
+    assert.ok(block);
+    const readout = { ...block, text: undefined, textRole: "facts" as const };
+
+    assert.deepEqual(columnMisses(fixtureCapture([readout]), "text-column"), [
+      "the readout at (0, 120) starts 20 past it and ends 20 inside it",
+    ]);
+  });
+
   it("judges a text by its letters where the capture read them, not by a box that bleeds with its row", () => {
     assert.deepEqual(columnMisses(text(10, 400, [20, 120, 200, 68]), "text-column"), []);
     assert.equal(columnMisses(text(20, 380, [12, 120, 200, 68]), "text-column").length, 1);

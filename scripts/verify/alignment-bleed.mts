@@ -137,16 +137,21 @@ export function textColumnLeads(context: Context): AlignmentFinding[] {
     .filter((text) => text.part === "text" && text.column)
     .flatMap((text) => {
       const [start = 0, end = 0] = text.column ?? [];
-      const [x, , width] = Array.isArray(text.ink) ? text.ink : text.bounds;
+      const [x, y, width] = Array.isArray(text.ink) ? text.ink : text.bounds;
       const past = { end: x + width - end, start: start - x };
 
       if (Math.max(past.start, past.end) <= EDGE) {
         return [];
       }
 
+      // A block whose words the platform didn't hand over (a readout of several parts) is named by where it is.
+      const words = text.text ?? text.name;
+      const role = text.textRole === "facts" ? "readout" : (text.textRole ?? "text");
+      const what = words ? `"${words}"` : `the ${role} at (${tenths(x)}, ${tenths(y)})`;
+
       return [
         finding(context, {
-          detail: `"${text.text ?? text.name ?? text.id}" ${side(past.start, "starts")} and ${side(past.end, "ends")}`,
+          detail: `${what} ${side(past.start, "starts")} and ${side(past.end, "ends")}`,
           level: "fail",
           measured: Math.max(past.start, past.end),
           message: "a text leaves the page's column",

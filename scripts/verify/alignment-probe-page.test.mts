@@ -110,3 +110,66 @@ test("a public page's text keeps to the container its band lays out in (#3958)",
   hero.dataset.box = "4,0,358,80";
   assert.equal(textColumnMisses().length, 1);
 });
+
+test("a right-to-left title is judged by its letters, whichever end its first one is on (#3958)", () => {
+  document.body.innerHTML = `<main data-slot="page" style="padding:0 16px; direction:rtl" data-box="0,0,390,600">
+    <h1 data-box="0,0,374,40">עברית</h1>
+  </main>`;
+
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
+    const rect = new DOMRect(200 - 50 * this.startOffset, 0, 50, 40);
+
+    return {
+      0: rect,
+      item: () => rect,
+      length: 1,
+      [Symbol.iterator]: () => [rect][Symbol.iterator](),
+    };
+  });
+
+  assert.deepEqual(
+    textColumnMisses().map((part) => part.detail),
+    ['"עברית" starts 16 past it and ends 124 inside it'],
+  );
+});
+
+test("a public page's grid splits its band into columns of their own (#3958)", () => {
+  document.body.innerHTML = `<div data-slot="public-page" data-box="0,0,1440,900">
+    <section style="max-width:1280px; padding:0 32px; display:grid; grid-template-columns:600px 444px" data-box="80,0,1280,600">
+      <div data-box="112,0,600,400"><h1 id="hero" data-box="112,0,600,80">Pass the bar exam</h1></div>
+      <div data-box="768,0,444,400"><p data-box="768,0,444,40">A plan for each day</p></div>
+    </section>
+  </div>`;
+
+  assert.deepEqual(textColumnMisses(), []);
+  const hero = document.querySelector<HTMLElement>("#hero");
+  assert.ok(hero);
+  hero.dataset.box = "112,0,700,80";
+
+  assert.deepEqual(
+    textColumnMisses().map((part) => part.detail),
+    ['"Pass the bar exam" starts on it and ends 100 past it'],
+  );
+});
+
+test("a right-to-left strip fades only toward where it continues, its left end at first (#3958)", () => {
+  document.body.innerHTML = `<main data-slot="page" style="padding:0 16px" data-box="0,0,390,600">
+    <div data-slot="sideways-scroll" style="overflow-x:auto; direction:rtl" data-box="0,0,390,40">
+      <span data-box="-210,0,600,40">שני שלישי רביעי חמישי שישי</span>
+    </div>
+  </main>`;
+
+  const strip = document.querySelector<HTMLElement>("[data-slot=sideways-scroll]");
+  assert.ok(strip);
+
+  Object.defineProperties(strip, {
+    clientWidth: { value: 390 },
+    scrollLeft: { value: 0 },
+    scrollWidth: { value: 600 },
+  });
+
+  assert.deepEqual(
+    textColumnMisses().map((part) => part.detail),
+    ['"שני שלישי רביעי חמישי שישי" starts on it and ends 16 past it'],
+  );
+});
