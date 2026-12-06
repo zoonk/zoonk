@@ -8131,10 +8131,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "実技試験を模試に含めることはできません。"
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "今回は短めの模試だったので、{name}は含まれていませんでした。"
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name}は、試験全体を通して受ける模試だけに含まれます。"
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8157,6 +8158,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "本番の試験のスコアに換算すると約{score}です（{min}〜{max}）。"
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "この模試では得点が表示されます。"
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "この模試では、本番の試験で換算される前の素点が表示されます。"
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "この模試では正解数を表示します。"
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "本番の試験の採点方法：{rule}"
@@ -8165,11 +8181,6 @@ msgstr "本番の試験の採点方法：{rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "本番では、ほかの受験者との比較で順位が決まります。"
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "この模試では正解数を表示します。"
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8538,6 +8549,12 @@ msgstr "{before}から低下"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}から上昇"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "素点"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"

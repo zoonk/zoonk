@@ -8131,10 +8131,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "실기 시험은 모의고사에 포함할 수 없어요."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "이번 모의고사는 분량이 짧아서 {name}을(를) 포함하지 않았어요."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "전체 모의고사에만 {name} 파트가 있어요."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8157,6 +8158,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "실제 시험 점수로는 약 {score}에 해당해요(범위: {min}~{max})."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "이 모의고사는 점수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "이 모의고사는 실제 시험에서 환산하기 전 원점수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "이번 모의고사에서는 맞힌 문제 수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "실제 시험의 채점 방식: {rule}"
@@ -8165,11 +8181,6 @@ msgstr "실제 시험의 채점 방식: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "실제 시험에서는 다른 응시자와 비교해 순위가 정해져요."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "이번 모의고사에서는 맞힌 문제 수를 보여 줘요."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8538,6 +8549,12 @@ msgstr "{before}에서 하락"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}에서 상승"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "원점수"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
