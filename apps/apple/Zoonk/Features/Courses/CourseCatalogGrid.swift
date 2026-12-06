@@ -144,7 +144,6 @@ private struct CourseCell: View {
     layout {
       HStack(alignment: .top) {
         CourseMark(course)
-          .layoutPart(.mark)
 
         if isColumn {
           Spacer(minLength: 8)
@@ -179,7 +178,6 @@ private struct CourseCell: View {
             .typeStyle(.data)
             .foregroundStyle(.mutedForeground)
             .padding(.top, 2)
-            .layoutPart(.note, text: Text(length))
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
