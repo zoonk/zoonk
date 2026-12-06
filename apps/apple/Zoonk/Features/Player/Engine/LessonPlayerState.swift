@@ -902,9 +902,12 @@ struct LessonPlayerState: Equatable, Sendable {
 
   /// The lesson read again in the language's other alphabet: every screen shows its new words,
   /// and each checked one its answer as the run saved it, which comes back in the new alphabet too.
-  /// The learner stays where they are; the open screen's unchecked answer goes, since what it
-  /// offered to pick was written in the other one.
+  /// A checked answer the server doesn't have yet is written the new way from the screen's own
+  /// texts. The learner stays where they are; the open screen's unchecked answer goes, since what
+  /// it offered to pick was written in the other one.
   mutating func showWords(of fresh: [LessonStep], saved: [LessonRunAnswer]) {
+    let rewrites = ScreenTextRewrites(from: steps, to: fresh)
+
     for step in fresh where steps[step.id] != nil {
       steps[step.id] = step
     }
@@ -916,13 +919,20 @@ struct LessonPlayerState: Equatable, Sendable {
       if let first = savedByStep[id]?.first {
         firstAttempts[id] = Attempt(
           answer: first.answer, result: first.result, round: attempt.round)
+      } else {
+        firstAttempts[id] = Attempt(
+          answer: attempt.answer.map(rewrites.rewrite), result: rewrites.rewrite(attempt.result),
+          round: attempt.round)
       }
     }
 
-    for (id, stepAnswers) in savedByStep where results[id] != nil {
-      if let last = stepAnswers.last {
+    for (id, result) in results {
+      if let last = savedByStep[id]?.last {
         results[id] = last.result
         answers[id] = last.answer
+      } else {
+        results[id] = rewrites.rewrite(result)
+        answers[id] = answers[id].map(rewrites.rewrite)
       }
     }
 

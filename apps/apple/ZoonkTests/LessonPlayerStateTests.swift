@@ -269,6 +269,22 @@ final class LessonPlayerStateTests: XCTestCase {
       "the earlier copy shows its first attempt in the new letters")
   }
 
+  func testAnAlphabetSwitchRewritesACheckedAnswerTheServerDoesNotHaveYet() throws {
+    var state = LessonPlayerState(lessonId: "lesson", steps: [try step(serbianBlank("сам", "Ја"))])
+    let blank = try XCTUnwrap(state.currentStep)
+    let answer = LessonAnswer.fillBlank(userAnswers: ["сам"])
+    state.select(answer, for: blank.id)
+    state.resolve(
+      blank.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(answer, step: blank))))
+
+    state.showWords(of: [try step(serbianBlank("sam", "Ja"))], saved: [])
+    XCTAssertEqual(state.answers[blank.id], .fillBlank(userAnswers: ["sam"]))
+    XCTAssertEqual(state.results[blank.id]?.isCorrect, true)
+
+    state.showWords(of: [try step(serbianBlank("сам", "Ја"))], saved: [])
+    XCTAssertEqual(state.answers[blank.id], .fillBlank(userAnswers: ["сам"]))
+  }
+
   func testPreviousGoesBackPastARetryStillToAnswerShowingItsFirstAttempt() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()
@@ -1243,6 +1259,14 @@ private let fillBlank = language(
   content:
     #"{"template": "Je [BLANK] ici.", "answers": ["suis"], "distractors": ["es"], "feedback": "Je → suis."}"#
 )
+
+private func serbianBlank(_ answer: String, _ subject: String) -> String {
+  language(
+    "blank", kind: "fillBlank",
+    content:
+      #"{"template": "\#(subject) [BLANK] ovde.", "answers": ["\#(answer)"], "distractors": [], "feedback": "\#(subject) \#(answer)."}"#
+  )
+}
 
 private let reading = language(
   "reading", kind: "reading", content: "{}",
