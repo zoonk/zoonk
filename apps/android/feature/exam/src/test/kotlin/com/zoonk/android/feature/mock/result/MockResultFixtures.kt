@@ -40,6 +40,17 @@ internal const val FULL_POINTS =
     {"asked":10,"earned":8,"max":10,"met":true,"minimum":{"unit":"percent","value":50},"projected":null,"short":null,"name":"Libras","qualifying":true}],
     "unjudged":[{"minimum":{"unit":"points","value":20},"name":"Discursive test"}]}"""
 
+/** What core sends with a result in the notice's points. */
+internal const val POINTS_NOTES = """"scoreNotes":{"counts":"points","noticeScoring":null,"relative":false,"scale":null}"""
+
+/** A scaled exam's primary points (ЕГЭ physics: 12 tasks at 1 point, 8 at 2), before the real exam converts them. */
+internal const val RAW_POINTS =
+    """"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[]}"""
+
+internal const val RAW_POINTS_NOTES =
+    """"scoreNotes":{"counts":"rawPoints","noticeScoring":null,"relative":false,
+    "scale":{"max":100,"min":0,"name":"100-point scale","passScore":null,"score":null}}"""
+
 internal fun writtenPoints(
     standing: String,
     range: String?,
