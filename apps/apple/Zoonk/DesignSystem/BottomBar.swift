@@ -43,13 +43,12 @@ struct BarBandView: View {
   /// keep their first lines, the verdict's own line and a little more.
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HeightCap(cap: windowHeight > 0 ? windowHeight / 2 : nil) {
+      BandWordsHeight(cap: windowHeight > 0 ? windowHeight / 2 : nil, floor: 4 * em) {
         ViewThatFits(in: .vertical) {
           content
           BandScroll {
             content
           }
-          .frame(minHeight: 4 * em)
         }
       }
 
@@ -105,6 +104,28 @@ private struct BarHalfWindowCap: ViewModifier {
     HeightCap(cap: windowHeight > 0 ? windowHeight / 2 : nil) {
       content
     }
+  }
+}
+
+/// The band's words: offered no more than `cap`, and never squeezed under `floor` or their own
+/// height, whichever is less, so short words keep their height and long ones their first lines.
+private struct BandWordsHeight: Layout {
+  let cap: CGFloat?
+  let floor: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let words = subviews.first else { return .zero }
+    let whole = words.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)).height
+    let offered = min(proposal.height ?? cap ?? whole, cap ?? .infinity)
+    let size = words.sizeThatFits(ProposedViewSize(width: proposal.width, height: offered))
+    return CGSize(width: size.width, height: max(size.height, min(floor, whole)))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
   }
 }
 
