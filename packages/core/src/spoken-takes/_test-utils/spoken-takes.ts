@@ -2,7 +2,7 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -102,6 +102,34 @@ export async function spokenLesson(count = 1) {
   );
 
   return { lesson, skill, steps };
+}
+
+/**
+ * The database drops the next held take's write, as a lost connection would, after its grade was
+ * saved: the take is held inside a transaction, so the write fails there.
+ */
+export function dropNextHeldTake() {
+  const transaction = prisma.$transaction.bind(prisma);
+  let dropped = false;
+
+  const dropping = (client: TransactionClient): TransactionClient =>
+    new Proxy(client, {
+      get: (target, key, receiver): unknown =>
+        key === "spokenTake" && !dropped
+          ? {
+              ...target.spokenTake,
+              createMany: () => {
+                dropped = true;
+                return Promise.reject(new Error("Connection lost"));
+              },
+            }
+          : Reflect.get(target, key, receiver),
+    });
+
+  vi.spyOn(prisma, "$transaction").mockImplementation(
+    async (callback: (tx: TransactionClient) => Promise<unknown>, options) =>
+      transaction((tx) => callback(dropping(tx)), options),
+  );
 }
 
 /** Says a lesson screen's sentence as `heard`, as a client with a retry key does. */

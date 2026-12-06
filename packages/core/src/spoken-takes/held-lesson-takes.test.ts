@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
@@ -13,7 +15,15 @@ import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { getLessonVisit, hasStartedLesson } from "../lesson-player/get-lesson-progress";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
-import { AUDIO, SENTENCE, TIME_ZONE, sayInLesson, spokenLesson } from "./_test-utils/spoken-takes";
+import {
+  AUDIO,
+  SENTENCE,
+  TIME_ZONE,
+  dropNextHeldTake,
+  sayInLesson,
+  spokenLesson,
+} from "./_test-utils/spoken-takes";
+import { holdSpokenTake } from "./_utils/held-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { countAbandonedSpokenTakes } from "./spoken-take-sweeps";
 
@@ -210,7 +220,7 @@ describe("held lesson takes", () => {
     const attemptId = crypto.randomUUID();
 
     // The database drops the first try after its grade is saved, before its take is held.
-    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+    dropNextHeldTake();
 
     await expect(sayInLesson({ attemptId, heard: MISSED, stepId: first.id })).rejects.toThrow(
       "Connection lost",
@@ -517,4 +527,60 @@ describe("held lesson takes", () => {
     expect(learnerEvents.length).toBeGreaterThan(0);
     expect(learnerEvents.every(([event]) => event.shared?.platform === null)).toBe(true);
   });
+
+  it("holds nothing again when a retry's grade arrives while the take counts", async () => {
+    const { learner, steps } = await learnerInLesson();
+    const [step] = steps;
+    assert(step);
+
+    const held = await sayInLesson({ heard: MISSED, stepId: step.id });
+    const take = await prisma.spokenTake.findUniqueOrThrow({ where: { id: held.attemptId } });
+    let retry: Promise<unknown> = Promise.resolve();
+
+    await prisma.$transaction(async (tx) => {
+      await lockLearner(tx, { userId: learner.id });
+      await tx.spokenTake.deleteMany({ where: { id: take.id } });
+
+      retry = holdSpokenTake({
+        ...take,
+        context: z.record(z.string(), z.json()).parse(take.context),
+        recording: { audioSha256: take.audioSha256, mediaType: take.mediaType },
+        saidAt: take.createdAt,
+        words: z.array(z.record(z.string(), z.json())).parse(take.words),
+      });
+
+      await vi.waitFor(() => expect(waitingOnALock()).resolves.toBe(true));
+
+      const answeredAt = new Date();
+
+      await tx.attempt.create({
+        data: {
+          answer: { text: MISSED },
+          answeredAt,
+          durationMs: 2400,
+          fromLesson: true,
+          hour: answeredAt.getUTCHours(),
+          id: take.id,
+          isCorrect: false,
+          localDate: toUTCMidnight(answeredAt),
+          stepId: step.id,
+          userId: learner.id,
+          weekday: answeredAt.getUTCDay(),
+        },
+      });
+    });
+
+    await expect(retry).resolves.toBe("counted");
+    await expect(prisma.spokenTake.count({ where: { id: take.id } })).resolves.toBe(0);
+  });
 });
+
+/** Whether another connection is waiting on a row the test's transaction holds. */
+async function waitingOnALock(): Promise<boolean> {
+  const [waiting] = await prisma.$queryRaw<{ count: bigint }[]>`
+    SELECT count(*) FROM pg_stat_activity
+    WHERE datname = current_database() AND wait_event_type = 'Lock' AND pid <> pg_backend_pid()
+  `;
+
+  return (waiting?.count ?? 0n) > 0n;
+}

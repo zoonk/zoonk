@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type SpokenTakeSurface, type TransactionClient, prisma } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { type JsonObject } from "@zoonk/utils/json";
 import { normalizeContentType } from "@zoonk/utils/upload";
 import { after } from "next/server";
@@ -72,21 +73,51 @@ export type HeldTake = {
 /**
  * Holds a take heard as wrong instead of counting it. `counted` when its recording is already an
  * attempt, as when a grade runs again after the held take counted; a retry of a take still held,
- * or already disputed, holds the same row.
+ * or already disputed, holds the same row. It looks for the attempt and holds the row under the
+ * learner's lock, which the write that counts a take also takes, so a retry never holds a take
+ * again after it counted.
  */
 export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"> {
-  const counted = await prisma.attempt.findFirst({
-    select: { id: true },
-    where: { id: take.id, userId: take.userId },
+  const count = await prisma.$transaction(async (tx) => {
+    await lockLearner(tx, { userId: take.userId });
+
+    const counted = await tx.attempt.findFirst({
+      select: { id: true },
+      where: { id: take.id, userId: take.userId },
+    });
+
+    return counted ? null : insertHeldTake(tx, take);
   });
 
-  if (counted) {
+  if (count === null) {
     return "counted";
   }
 
+  if (count > 0) {
+    if (take.surface === "lesson") {
+      revalidateCacheTags([getUserProgressCacheTag(take.userId)]);
+    }
+
+    after(() =>
+      trackLearnerEvents({
+        events: [
+          {
+            name: "Spoken Verdict Wrong",
+            properties: { surface: take.surface, target_language: take.language },
+          },
+        ],
+        userId: take.userId,
+      }),
+    );
+  }
+
+  return "held";
+}
+
+async function insertHeldTake(tx: TransactionClient, take: HeldTake): Promise<number> {
   const serialized = JSON.stringify(take.context);
 
-  const { count } = await prisma.spokenTake.createMany({
+  const { count } = await tx.spokenTake.createMany({
     data: {
       audioSha256: take.recording.audioSha256,
       context: storedContextSchema.parse(JSON.parse(serialized)),
@@ -109,25 +140,7 @@ export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"
     skipDuplicates: true,
   });
 
-  if (count > 0) {
-    if (take.surface === "lesson") {
-      revalidateCacheTags([getUserProgressCacheTag(take.userId)]);
-    }
-
-    after(() =>
-      trackLearnerEvents({
-        events: [
-          {
-            name: "Spoken Verdict Wrong",
-            properties: { surface: take.surface, target_language: take.language },
-          },
-        ],
-        userId: take.userId,
-      }),
-    );
-  }
-
-  return "held";
+  return count;
 }
 
 /**

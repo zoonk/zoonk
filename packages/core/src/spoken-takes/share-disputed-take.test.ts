@@ -10,6 +10,7 @@ import {
   AUDIO,
   OTHER_AUDIO,
   SENTENCE,
+  dropNextHeldTake,
   sayInLesson,
   sayInReplay,
   spokenLesson,
@@ -133,7 +134,7 @@ describe(shareDisputedTake, () => {
     const attemptId = crypto.randomUUID();
 
     // The database drops the request after the grade is saved, before the take is held.
-    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+    dropNextHeldTake();
 
     await expect(sayInLesson({ attemptId, heard: MISSED, stepId: step.id })).rejects.toThrow(
       "Connection lost",
@@ -165,7 +166,7 @@ describe(shareDisputedTake, () => {
     const replay = { attemptId, heard: MISSED, mistakeId: mistake.id, stepId: step.id };
 
     // The database drops the request after the grade is saved, before the take is held.
-    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+    dropNextHeldTake();
 
     await expect(sayInReplay(replay)).rejects.toThrow("Connection lost");
 
