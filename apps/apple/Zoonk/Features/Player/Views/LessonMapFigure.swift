@@ -2,8 +2,8 @@ import SwiftUI
 
 /// A thematic map in a lesson or a question, main's `MapVisualView`. Each listed region takes its
 /// class's color and the legend reads lowest first. A region tap shows its value; a legend tap
-/// leaves that class alone in color and lists its regions. In a question a tall map sits beside its
-/// legend so the options stay in view. Without its drawing the legend lists every class's regions.
+/// leaves that class alone in color, with its regions spoken inline and listed when enlarged.
+/// In a question a tall map sits beside its legend so the options stay in view. Without its drawing the legend lists every class's regions.
 struct LessonMapFigure: View {
   let map: LessonMapVisual
   var isQuestion = false
@@ -35,14 +35,18 @@ struct LessonMapFigure: View {
         if isQuestion, model.isTall(crop), !dynamicTypeSize.isAccessibilitySize {
           MapBesideLegend {
             drawing(geometry, crop: crop, model: model)
-            LessonMapLegend(model: model, selection: $selection, isColumn: true)
+            LessonMapLegend(
+              model: model, selection: $selection, isColumn: true, describesRegions: true)
           }
         } else {
           drawing(geometry, crop: crop, model: model)
-          LessonMapLegend(model: model, selection: $selection, isColumn: false)
+          LessonMapLegend(
+            model: model, selection: $selection, isColumn: false, describesRegions: true)
         }
 
-        LessonMapDetail(model: model, selection: selection)
+        if case .region = selection {
+          LessonMapDetail(model: model, selection: selection)
+        }
       } else {
         LessonMapClassList(model: model)
       }
@@ -301,6 +305,7 @@ struct LessonMapLegend: View {
   let model: LessonMapModel
   @Binding var selection: LessonMapSelection?
   let isColumn: Bool
+  var describesRegions = false
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -349,6 +354,12 @@ struct LessonMapLegend: View {
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
+    .accessibilityValue(
+      describesRegions && isChosen
+        ? entry.regions.map { region in
+          region.value == nil ? region.name : "\(region.name), \(model.reading(region))"
+        }.joined(separator: "; ") : ""
+    )
     .accessibilityAddTraits(isChosen ? [.isHeader, .isSelected] : .isHeader)
   }
 }

@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -210,13 +211,14 @@ internal fun MapFigureCard(
                             onPick,
                             columns = 1,
                             Modifier.widthIn(max = legendRoom).width(IntrinsicSize.Max),
+                            describeRegions = true,
                         )
                     }
                 } else {
                     MapDrawing(figure, pick, onPick, Modifier.fillMaxWidth())
-                    MapLegend(figure, pick, onPick, columns)
+                    MapLegend(figure, pick, onPick, columns, describeRegions = true)
                 }
-                MapReadout(figure, pick, columns)
+                if (pick is MapPick.Region) MapReadout(figure, pick, columns)
             }
         }
     }
@@ -324,8 +326,7 @@ internal fun DrawScope.drawMapShapes(
 
 /**
  * The legend, lowest range first, each entry also the control: it shows that class alone on the map
- * and lists its regions under the legend; pressing it again shows every class. For TalkBack each
- * entry opens and closes its list of regions.
+ * with its regions spoken inline and drawn in the enlarged view; pressing again shows every class.
  */
 @Composable
 internal fun MapLegend(
@@ -334,6 +335,7 @@ internal fun MapLegend(
     onPick: (MapPick?) -> Unit,
     columns: Int,
     modifier: Modifier = Modifier,
+    describeRegions: Boolean = false,
 ) {
     val tones = mapClassTones(figure.visual)
     val picked = (pick as? MapPick.Class)?.index
@@ -346,6 +348,15 @@ internal fun MapLegend(
                 row.forEach { (index, mapClass) ->
                     val isPicked = picked == index
                     val isDimmed = picked != null && !isPicked
+                    val regions =
+                        if (describeRegions && isPicked) {
+                            sortedEntries(figure.entries.values.filter { it.classIndex == index }, currentLocale())
+                                .map {
+                                    if (it.region.value == null) it.region.name else "${it.region.name}, ${regionValue(figure.visual, it)}"
+                                }.joinToString("; ")
+                        } else {
+                            null
+                        }
                     val toggle = { onPick(if (isPicked) null else MapPick.Class(index)) }
                     Row(
                         Modifier
@@ -362,6 +373,7 @@ internal fun MapLegend(
                                 },
                             ).toggleable(isPicked, role = Role.Button) { toggle() }
                             .semantics {
+                                if (regions != null) contentDescription = "${mapClass.label}. $regions"
                                 stateDescription = if (isPicked) open else closed
                                 val act = {
                                     toggle()

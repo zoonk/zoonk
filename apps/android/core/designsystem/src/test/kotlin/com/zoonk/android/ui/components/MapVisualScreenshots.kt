@@ -169,6 +169,7 @@ class MapVisualScreenshots {
                 "B1-federal-district" to MapState(MapVisualFixtures.literacy, MapPick.Region("BR-DF")),
                 "B2-legend" to MapState(MapVisualFixtures.literacy, MapPick.Class(1)),
                 "D-question" to MapState(MapVisualFixtures.literacy, question = true),
+                "D-question-legend" to MapState(MapVisualFixtures.literacy, MapPick.Class(1), question = true),
                 "D-question-region" to MapState(MapVisualFixtures.literacy, MapPick.Region("BR-PI"), question = true),
                 "D-regions" to MapState(MapVisualFixtures.brazilRegions, question = true),
                 "D-wide" to MapState(MapVisualFixtures.timeZones, question = true),
@@ -186,8 +187,8 @@ class MapVisualScreenshots {
             )
 
         val CONTRAST = setOf("A-lesson", "B1-region", "B2-legend", "E-categories")
-        val LARGE_FONT = setOf("A-lesson", "B1-region", "B2-legend", "D-question", "G-list")
+        val LARGE_FONT = setOf("A-lesson", "B1-region", "B2-legend", "D-question", "D-question-legend", "G-list")
         val RTL = setOf("A-lesson", "B2-legend", "D-question")
-        val TABLET = setOf("A-lesson", "D-question", "E-categories")
+        val TABLET = setOf("A-lesson", "D-question", "D-question-legend", "E-categories")
     }
 }
