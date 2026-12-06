@@ -446,10 +446,12 @@ private struct OutlineChapterRow: View {
       Text(chapter.position + 1, format: .number)
         .typeStyle(.data)
         .foregroundStyle(.faint)
+        .layoutPart(.lead)
 
       VStack(alignment: .leading, spacing: 4) {
         Text(chapter.title)
           .typeStyle(.body.weight(.semibold))
+          .layoutPart(.label, text: Text(chapter.title))
 
         if isHere {
           YouAreHere()
@@ -459,6 +461,7 @@ private struct OutlineChapterRow: View {
           Text(verbatim: chapter.lessons.map(\.title).joinedFacts())
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .layoutPart(.note)
         }
       }
     }
