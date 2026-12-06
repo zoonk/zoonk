@@ -1,8 +1,12 @@
+import { del, list } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
+import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { deleteInactiveGuests } from "../guests/delete-inactive-guests";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { AUDIO, SENTENCE, sayInLesson, spokenLesson } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
@@ -10,8 +14,12 @@ import { shareDisputedTake } from "./share-disputed-take";
 
 const MISSED = "How much is the hent?";
 
-async function learnerInLesson({ count = 1 } = {}) {
+async function learnerInLesson({ count = 1, guest = false } = {}) {
   const [user, { lesson, steps }] = await Promise.all([userFixture(), spokenLesson(count)]);
+
+  if (guest) {
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+  }
 
   mockSession(user.id);
   await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
@@ -66,5 +74,68 @@ describe("held take lifecycle", () => {
       recording: "notWanted",
       status: "disputed",
     });
+  });
+
+  it("an inactive-guest sweep does not erase a recording already transferred to the account", async () => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
+
+    const [{ grade, user }, account] = await Promise.all([
+      learnerInLesson({ guest: true }),
+      userFixture(),
+    ]);
+
+    const takeId = grade.attemptId;
+
+    await prisma.user.update({
+      data: { createdAt: new Date(Date.now() - 31 * MS_PER_DAY) },
+      where: { id: user.id },
+    });
+
+    const audioFolder = `audio/${user.id}/`;
+    const recordingPath = `${audioFolder}${takeId}.webm`;
+    const recordingUrl = `https://store.private.blob.vercel-storage.com/${recordingPath}`;
+    storeBlobUploads({ url: recordingUrl });
+
+    await disputeSpokenTake({ takeId });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "stored",
+    });
+
+    vi.mocked(list).mockImplementation(async (options) => {
+      if (options?.prefix !== audioFolder) {
+        return { blobs: [], hasMore: false };
+      }
+
+      await linkGuestAccount({ account, guestUserId: user.id });
+
+      return {
+        blobs: [
+          {
+            downloadUrl: recordingUrl,
+            etag: "",
+            pathname: recordingPath,
+            size: AUDIO.bytes.length,
+            uploadedAt: new Date(),
+            url: recordingUrl,
+          },
+        ],
+        hasMore: false,
+      };
+    });
+
+    const [sweep] = await Promise.allSettled([deleteInactiveGuests()]);
+
+    await expect(prisma.spokenTake.findUnique({ where: { id: takeId } })).resolves.toMatchObject({
+      recordingPath,
+      recordingUrl,
+      userId: account.id,
+    });
+
+    const deletedFiles = vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat());
+
+    expect(deletedFiles).not.toContain(recordingUrl);
+    expect(deletedFiles).not.toContain(recordingPath);
+    expect(sweep?.status).toBe("fulfilled");
   });
 });
