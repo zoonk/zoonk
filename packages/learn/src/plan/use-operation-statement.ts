@@ -214,8 +214,14 @@ function useLessonsStatement() {
 
     if (operation.kind === "setAudience") {
       return operation.audience === "practitioner"
-        ? t("Lessons for someone in the field from now on.")
-        : t("Lessons for someone new to the field from now on.");
+        ? t({
+            description: "Says the lessons are written for someone who works in the goal's field",
+            message: "Lessons for someone in the field from now on.",
+          })
+        : t({
+            description: "Says the lessons are written for someone new to the goal's field",
+            message: "Lessons for someone new to the field from now on.",
+          });
     }
 
     return operation.kind === "setDifficultyBias" ? difficultySentence(operation.bias) : null;

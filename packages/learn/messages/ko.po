@@ -359,6 +359,7 @@ msgstr "다운로드"
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
+#: src/plan/plan-audience.tsx
 #: src/plan/plan-country.tsx
 #: src/plan/plan-tool-sheet.tsx
 #: src/plan/study-everything.tsx
@@ -9374,6 +9375,12 @@ msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "그만 풀고 내 답변 반영하기"
 
+#. Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.
+#: src/onboarding/plan-receipt.tsx
+msgctxt "tN60ly"
+msgid "You work in this field"
+msgstr ""
+
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10346,6 +10353,18 @@ msgctxt "wFp-C7"
 msgid "The Trickster will be on {day}."
 msgstr "트릭스터는 {day}에 등장해요."
 
+#. What switching to lessons for someone who works in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "ftO1OT"
+msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr ""
+
+#. What switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "b43RKp"
+msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr ""
+
 #: src/plan-diff/use-change-rows.ts
 #: src/plan/plan-fit-suggestion.tsx
 #: src/syllabus/subject-aside.tsx
@@ -10460,6 +10479,60 @@ msgstr "새 어휘"
 msgctxt "p2OROv"
 msgid "What you practice"
 msgstr "연습 내용"
+
+#. A choice about the learner's background: they don't work in the field of the subject they're learning.
+#: src/plan/plan-audience.tsx
+msgctxt "kzwN1S"
+msgid "I'm new to this field"
+msgstr ""
+
+#. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
+#: src/plan/plan-audience.tsx
+msgctxt "_Kx9qa"
+msgid "I work in this field"
+msgstr ""
+
+#. Title of the question before a goal's lessons are written for another reader
+#: src/plan/plan-audience.tsx
+msgctxt "xGYlIf"
+msgid "Change your background?"
+msgstr ""
+
+#. Under the question before switching to lessons for someone in the field
+#: src/plan/plan-audience.tsx
+msgctxt "6bzO1o"
+msgid "We'll write your next lessons for someone who works in this field. Finished lessons stay done."
+msgstr ""
+
+#. Under the question before switching to lessons for a newcomer
+#: src/plan/plan-audience.tsx
+msgctxt "yKMfpb"
+msgid "We'll write your next lessons for someone new to this field. Finished lessons stay done."
+msgstr ""
+
+#. Confirms a new background for the goal
+#: src/plan/plan-audience.tsx
+msgctxt "ZjJ58j"
+msgid "Change background"
+msgstr ""
+
+#. Title of a choice between working in the field of the goal's subject or being new to it
+#: src/plan/plan-audience.tsx
+msgctxt "7h1IcI"
+msgid "Your background"
+msgstr ""
+
+#. Under the choice of working in the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "Yl1z7m"
+msgid "Lessons use the field's terms and cases"
+msgstr ""
+
+#. Under the choice of being new to the goal's field
+#: src/plan/plan-audience.tsx
+msgctxt "NW6zwH"
+msgid "Lessons explain the field's terms as they come up"
+msgstr ""
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -11019,6 +11092,30 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "시험일을 {date}쯤으로 바꿀까요?"
 
+#. Why the app offers lessons for someone in or new to the goal's field
+#: src/plan/use-change-sentence.ts
+msgctxt "d3Sogn"
+msgid "From what you told us about your work."
+msgstr ""
+
+#. Why the app offers lessons for someone who works in the goal's field
+#: src/plan/use-change-sentence.ts
+msgctxt "9HIOql"
+msgid "You asked to go deeper on a few screens."
+msgstr ""
+
+#. Why the app offers lessons for someone new to the goal's field
+#: src/plan/use-change-sentence.ts
+msgctxt "tG13ay"
+msgid "Your first lessons were hard."
+msgstr ""
+
+#. The learner switched whom their lessons are written for; new ones are being written
+#: src/plan/use-change-sentence.ts
+msgctxt "nEdJ1B"
+msgid "Done. Keep studying these lessons until the new ones are ready."
+msgstr ""
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11193,6 +11290,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "{level}까지 공부할까요?"
 
+#. Asks to write the lessons for someone who works in the goal's field
+#: src/plan/use-operation-question.ts
+msgctxt "eBJ8OK"
+msgid "Lessons for someone in the field?"
+msgstr ""
+
+#. Asks to write the lessons for someone new to the goal's field
+#: src/plan/use-operation-question.ts
+msgctxt "lw2vQr"
+msgid "Lessons for someone new to the field?"
+msgstr ""
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11355,6 +11464,18 @@ msgstr "앞으로 연습 비중이 커져요."
 msgctxt "Uk3JNb"
 msgid "More explanation from now on."
 msgstr "앞으로 설명 비중이 커져요."
+
+#. Says the lessons are written for someone who works in the goal's field
+#: src/plan/use-operation-statement.ts
+msgctxt "aPYqUp"
+msgid "Lessons for someone in the field from now on."
+msgstr ""
+
+#. Says the lessons are written for someone new to the goal's field
+#: src/plan/use-operation-statement.ts
+msgctxt "QthVsv"
+msgid "Lessons for someone new to the field from now on."
+msgstr ""
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"

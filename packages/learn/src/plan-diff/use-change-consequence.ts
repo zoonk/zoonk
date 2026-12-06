@@ -216,10 +216,6 @@ function useEventConsequence() {
   };
 }
 
-/**
- * The one thing a learner would notice about a change: what leaves the plan, else when it ends,
- * else what joins it. `whole` is false when its row says more than the sentence.
- */
 /** Whom the lessons ahead are written for: no count or date moves until they're written. */
 function useAudienceConsequence() {
   const t = useExtracted();
@@ -233,15 +229,27 @@ function useAudienceConsequence() {
       key: "audience",
       text:
         effect.audience.after === "practitioner"
-          ? t("Your next lessons will use the field's terms and cases. Finished lessons stay done.")
-          : t(
-              "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
-            ),
+          ? t({
+              description:
+                "What switching to lessons for someone who works in the goal's field does",
+              message:
+                "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
+            })
+          : t({
+              description: "What switching to lessons for someone new to the goal's field does",
+              message:
+                "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+            }),
       whole: true,
     };
   };
 }
 
+/**
+ * The one thing a learner would notice about a change: whom the lessons ahead are written for,
+ * else what leaves the plan, else when it ends, else what joins it. `whole` is false when its row
+ * says more than the sentence.
+ */
 export function usePlanChangeConsequence() {
   const audienceConsequence = useAudienceConsequence();
   const lessonConsequence = useLessonConsequence();

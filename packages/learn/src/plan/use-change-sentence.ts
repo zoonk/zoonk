@@ -38,11 +38,20 @@ function useAudienceWhy() {
   return function audienceWhy(effect: PlanChangeView["effect"]): string | null {
     switch (effect?.audience?.cause) {
       case "background":
-        return t("From what you told us about your work.");
+        return t({
+          description: "Why the app offers lessons for someone in or new to the goal's field",
+          message: "From what you told us about your work.",
+        });
       case "goDeeper":
-        return t("You asked to go deeper on a few screens.");
+        return t({
+          description: "Why the app offers lessons for someone who works in the goal's field",
+          message: "You asked to go deeper on a few screens.",
+        });
       case "hardLessons":
-        return t("Your first lessons were hard.");
+        return t({
+          description: "Why the app offers lessons for someone new to the goal's field",
+          message: "Your first lessons were hard.",
+        });
       case undefined:
         return null;
       default:
@@ -60,7 +69,11 @@ export function useAppliedLine() {
   ): string => {
     // New lessons for another reader are written after the answer; the current ones stay meanwhile.
     if (effect?.audience) {
-      return t("Done. Keep studying these lessons until the new ones are ready.");
+      return t({
+        description:
+          "The learner switched whom their lessons are written for; new ones are being written",
+        message: "Done. Keep studying these lessons until the new ones are ready.",
+      });
     }
 
     if (todaySession === "changed") {

@@ -162,8 +162,14 @@ function useLessonsQuestion() {
 
     if (operation.kind === "setAudience") {
       return operation.audience === "practitioner"
-        ? t("Lessons for someone in the field?")
-        : t("Lessons for someone new to the field?");
+        ? t({
+            description: "Asks to write the lessons for someone who works in the goal's field",
+            message: "Lessons for someone in the field?",
+          })
+        : t({
+            description: "Asks to write the lessons for someone new to the goal's field",
+            message: "Lessons for someone new to the field?",
+          });
     }
 
     if (operation.kind === "setExtras") {

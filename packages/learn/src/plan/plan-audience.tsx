@@ -60,15 +60,26 @@ function ChangeAudienceDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("Change your background?")}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t({
+              description:
+                "Title of the question before a goal's lessons are written for another reader",
+              message: "Change your background?",
+            })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {asking?.audience === "practitioner"
-              ? t(
-                  "We'll write your next lessons for someone who works in this field. Finished lessons stay done.",
-                )
-              : t(
-                  "We'll write your next lessons for someone new to this field. Finished lessons stay done.",
-                )}
+              ? t({
+                  description:
+                    "Under the question before switching to lessons for someone in the field",
+                  message:
+                    "We'll write your next lessons for someone who works in this field. Finished lessons stay done.",
+                })
+              : t({
+                  description: "Under the question before switching to lessons for a newcomer",
+                  message:
+                    "We'll write your next lessons for someone new to this field. Finished lessons stay done.",
+                })}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -76,7 +87,10 @@ function ChangeAudienceDialog({
           <AlertDialogCancel disabled={saving}>{t("Cancel")}</AlertDialogCancel>
           <form action={onConfirm} className="contents">
             <AlertDialogAction busy={saving} type="submit">
-              {t("Change background")}
+              {t({
+                description: "Confirms a new background for the goal",
+                message: "Change background",
+              })}
             </AlertDialogAction>
           </form>
         </AlertDialogFooter>
@@ -130,7 +144,7 @@ export function PlanAudienceChoice() {
       <h3 className="text-sm font-medium" id={labelId}>
         {t({
           description:
-            "Title of a choice between working in the field of the goal's subject or being new to it.",
+            "Title of a choice between working in the field of the goal's subject or being new to it",
           message: "Your background",
         })}
       </h3>
@@ -138,17 +152,27 @@ export function PlanAudienceChoice() {
       <ChoiceList
         choices={[
           {
-            description: t("Lessons use the field's terms and cases"),
+            description: t({
+              description: "Under the choice of working in the goal's field",
+              message: "Lessons use the field's terms and cases",
+            }),
             label: labels.practitioner,
             value: "practitioner",
           },
           {
-            description: t("Lessons explain the field's terms as they come up"),
+            description: t({
+              description: "Under the choice of being new to the goal's field",
+              message: "Lessons explain the field's terms as they come up",
+            }),
             label: labels.general,
             value: "general",
           },
         ]}
-        label={t("Your background")}
+        label={t({
+          description:
+            "Title of a choice between working in the field of the goal's subject or being new to it",
+          message: "Your background",
+        })}
         numberKeys={false}
         onChange={(picked) => {
           if (picked !== shown) {
