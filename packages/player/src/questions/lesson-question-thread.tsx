@@ -14,7 +14,6 @@ import { MessageScrollerContent, MessageScrollerItem } from "@zoonk/ui/component
 import { MessageSquareTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense, useState } from "react";
-import { useCallSubject } from "./call-subject";
 import { type LessonQuestionApiError } from "./lesson-question-api";
 import { QuestionErrorAction, RequestErrorMessage } from "./lesson-question-errors";
 import { useLessonQuestionNavigation } from "./lesson-question-navigation";
@@ -57,18 +56,19 @@ function ThreadLoadError({
   );
 }
 
-function useThreadLabel(contextKind: LessonQuestionController["state"]["context"]["kind"]) {
+function useThreadLabel({
+  callLabel,
+  contextKind,
+}: {
+  callLabel?: string;
+  contextKind: LessonQuestionController["state"]["context"]["kind"];
+}) {
   const t = useExtracted();
   const isModule = useModuleSubject();
-  const call = useCallSubject();
 
   switch (contextKind) {
     case "call":
-      return {
-        call: t("Questions about this call"),
-        speakingMock: t("Questions about this speaking mock"),
-        task: t("Questions about this task"),
-      }[call.about];
+      return callLabel;
     case "chapter":
       return t("Questions about this chapter");
     case "mock":
@@ -145,9 +145,10 @@ function EmptyThread({
   lessonSuggestions: readonly LessonTutorSuggestion[] | null;
   onSelect: (suggestion: OfferedSuggestion) => void;
 }) {
+  const { call } = useLessonQuestionNavigation();
   const offered = useTutorSuggestions({ context, lessonSuggestions: lessonSuggestions ?? [] });
 
-  const suggestions = lessonSuggestions ? offered : [];
+  const suggestions = lessonSuggestions ? (call?.suggestions ?? offered) : [];
 
   return (
     <TutorWelcome
@@ -192,9 +193,12 @@ function useTurnKeys(state: LessonQuestionController["state"]) {
 }
 
 function ThreadTurns({ identity }: { identity: TutorIdentity }) {
-  const { renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
+  const { call, renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
   const { answerPlanChange, state } = useLessonQuestionController();
-  const threadLabel = useThreadLabel(state.context.kind);
+  const threadLabel = useThreadLabel({
+    callLabel: call?.threadLabel,
+    contextKind: state.context.kind,
+  });
   const keys = useTurnKeys(state);
 
   return (

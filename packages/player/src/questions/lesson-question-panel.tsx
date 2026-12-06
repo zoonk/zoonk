@@ -15,11 +15,11 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
-import { useCallSubject } from "./call-subject";
 import { QuestionComposer } from "./lesson-question-composer";
 import {
   type LessonQuestionNavigation,
   LessonQuestionNavigationContext,
+  useLessonQuestionNavigation,
 } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { QuestionThread } from "./lesson-question-thread";
@@ -34,7 +34,7 @@ function LessonQuestionPanelDescription({
 }) {
   const t = useExtracted();
   const isModule = useModuleSubject();
-  const call = useCallSubject();
+  const { call } = useLessonQuestionNavigation();
 
   switch (context.kind) {
     case "answer":
@@ -42,11 +42,7 @@ function LessonQuestionPanelDescription({
     case "step":
       return t("Ask about this screen");
     case "call":
-      return {
-        call: t("Ask questions about this call"),
-        speakingMock: t("Ask questions about this speaking mock"),
-        task: t("Ask questions about this task"),
-      }[call.about];
+      return call?.description;
     case "chapter":
       return t("Ask questions about this chapter");
     case "lesson":

@@ -1,6 +1,5 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   type LessonQuestionScreenKind,
   type TutorTarget,
@@ -12,14 +11,11 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { type TutorIdentity, useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
-import { Button } from "@zoonk/ui/components/button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { createContext, use, useMemo, useState } from "react";
 import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
-import { AskTutorFace } from "./ask-tutor-face";
-import { CallSubjectContext, getCallSubject, useCallSubject } from "./call-subject";
+import { AskTutorButton, type AskTutorSize } from "./ask-tutor-button";
 import {
   LessonQuestionHostProvider,
   useLessonQuestionController,
@@ -28,7 +24,7 @@ import { ModuleSubjectContext, useModuleSubject } from "./module-subject";
 import { preloadTutorMarkdown } from "./tutor-markdown-preload";
 
 /** The plan's conversations are the buddy's page, never a drawer over another screen. */
-type ScreenKind = Exclude<LessonQuestionScreenKind, "plan">;
+type ScreenKind = Exclude<LessonQuestionScreenKind, "call" | "plan">;
 
 type ScreenTarget = Extract<TutorTarget, { kind: ScreenKind }>;
 
@@ -57,15 +53,8 @@ const PRELOAD_ON_INTENT = {
 function useAskLabel({ kind, name }: { kind: ScreenKind; name: string }) {
   const t = useExtracted();
   const isModule = useModuleSubject();
-  const call = useCallSubject();
 
   switch (kind) {
-    case "call":
-      return {
-        call: t("Ask {name} about this call", { name }),
-        speakingMock: t("Ask {name} about this speaking mock", { name }),
-        task: t("Ask {name} about this task", { name }),
-      }[call.about];
     case "chapter":
       return t("Ask {name} about this chapter", { name });
     case "mock":
@@ -78,13 +67,6 @@ function useAskLabel({ kind, name }: { kind: ScreenKind; name: string }) {
       return kind satisfies never;
   }
 }
-
-type AskTutorSize = "sm" | "task";
-
-const TASK_ASK_CLASS = cn(
-  "size-11 shrink-0 px-0 lg:w-auto lg:px-4 lg:pl-2",
-  "with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:right-frame with-aside:group-data-aside/task:bottom-[max(var(--spacing-frame),env(safe-area-inset-bottom))] with-aside:group-data-aside/task:w-[calc(var(--task-aside)-2*var(--spacing-frame)-1px)] with-aside:group-data-aside/task:justify-start",
-);
 
 function AskTutorRow({ identity, kind }: { identity: TutorIdentity; kind: ScreenKind }) {
   const openDrawer = useOpenDrawer(kind);
@@ -104,7 +86,7 @@ function AskTutorRow({ identity, kind }: { identity: TutorIdentity; kind: Screen
   );
 }
 
-function AskTutorButton({
+function ScreenAskTutorButton({
   identity,
   kind,
   size,
@@ -113,44 +95,17 @@ function AskTutorButton({
   kind: ScreenKind;
   size: AskTutorSize;
 }) {
-  const t = useExtracted();
   const openDrawer = useOpenDrawer(kind);
   const label = useAskLabel({ kind, name: identity.name });
 
-  const name = t("Ask {name}", { name: identity.name });
-
-  if (size === "task") {
-    return (
-      <Button
-        aria-haspopup="dialog"
-        {...PRELOAD_ON_INTENT}
-        aria-label={label}
-        className={TASK_ASK_CLASS}
-        onClick={openDrawer}
-        size="xl"
-        type="button"
-        variant="outline"
-      >
-        <AskTutorFace identity={identity} />
-        <span className="truncate max-lg:hidden">{name}</span>
-      </Button>
-    );
-  }
-
   return (
-    <Button
-      aria-haspopup="dialog"
-      {...PRELOAD_ON_INTENT}
-      aria-label={label}
-      className="pl-1.5"
+    <AskTutorButton
+      identity={identity}
+      label={label}
       onClick={openDrawer}
+      onIntent={preloadDrawer}
       size={size}
-      type="button"
-      variant="outline"
-    >
-      <AskTutorFace identity={identity} />
-      <span className="truncate">{name}</span>
-    </Button>
+    />
   );
 }
 
@@ -256,37 +211,31 @@ export function AskTutorEntry({
   return appearance === "row" ? (
     <AskTutorRow identity={shared.identity} kind={shared.kind} />
   ) : (
-    <AskTutorButton identity={shared.identity} kind={shared.kind} size={size} />
+    <ScreenAskTutorButton identity={shared.identity} kind={shared.kind} size={size} />
   );
 }
 
 /** Keep `target` and `tutor` stable across renders because requests follow their identity. */
 export function AskTutor({
   appearance = "button",
-  call,
   size = "sm",
   target,
   tutor,
 }: {
   appearance?: "button" | "row";
-  /** The finished call a `call` target is about: its result names it and picks the one-tap questions. */
-  call?: LanguageConversationView;
   size?: AskTutorSize;
   target: ScreenTarget;
   tutor: LessonTutorConfig;
 }) {
   const identity = useTutorIdentity(tutor.buddy);
-  const subject = useMemo(() => (call ? getCallSubject(call) : null), [call]);
 
-  const entry = (
+  return (
     <AskTutorProvider identity={identity} target={target} tutor={tutor}>
       {appearance === "row" ? (
         <AskTutorRow identity={identity} kind={target.kind} />
       ) : (
-        <AskTutorButton identity={identity} kind={target.kind} size={size} />
+        <ScreenAskTutorButton identity={identity} kind={target.kind} size={size} />
       )}
     </AskTutorProvider>
   );
-
-  return subject ? <CallSubjectContext value={subject}>{entry}</CallSubjectContext> : entry;
 }

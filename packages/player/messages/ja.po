@@ -3159,7 +3159,7 @@ msgid "Taking your time? {name} can explain it another way."
 msgstr "じっくり考えていますか？{name}が別の言い方で説明してくれます。"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-#: src/questions/ask-tutor.tsx
+#: src/questions/ask-tutor-button.tsx
 #: src/questions/lesson-question-panel.tsx
 #: src/questions/lesson-question-thread.tsx
 #: src/questions/tutor-dock.tsx
@@ -3713,17 +3713,17 @@ msgctxt "WE1JdL"
 msgid "This map isn't available anymore."
 msgstr "このマップはもう利用できません。"
 
-#: src/questions/ask-tutor.tsx
+#: src/questions/ask-call-tutor-button.tsx
 msgctxt "CAiqzz"
 msgid "Ask {name} about this call"
 msgstr "{name}にこの会話について質問する"
 
-#: src/questions/ask-tutor.tsx
+#: src/questions/ask-call-tutor-button.tsx
 msgctxt "WGQBhH"
 msgid "Ask {name} about this speaking mock"
 msgstr "{name}にこのスピーキング模試について質問する"
 
-#: src/questions/ask-tutor.tsx
+#: src/questions/ask-call-tutor-button.tsx
 msgctxt "l-k0h1"
 msgid "Ask {name} about this task"
 msgstr "{name}にこのタスクについて質問する"
@@ -3747,6 +3747,90 @@ msgstr "{name}にこのモジュールについて質問する"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "この科目について{name}に質問する"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "_gj3u_"
+msgid "How could I approach this situation?"
+msgstr "この状況にはどう対応すればいいですか？"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "q97C0S"
+msgid "Why did I get this estimate?"
+msgstr "どうしてこの推定スコアになったのですか？"
+
+#. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "4I1pjJ"
+msgid "Why didn't I get every goal across?"
+msgstr "どうして目標をすべて伝えられなかったのですか？"
+
+#. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "ozep4E"
+msgid "How else could I say it?"
+msgstr "ほかにどんな言い方がありますか？"
+
+#: src/questions/call-tutor-drawer.tsx
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "nd7C7Y"
+msgid "What should I practice first?"
+msgstr "まず何から練習すればいいですか？"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "QBLVHq"
+msgid "What should I practice next?"
+msgstr "次は何を練習すればいいですか？"
+
+#. A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "8UgxAN"
+msgid "How do I say “{word}”?"
+msgstr "「{word}」はどう言いますか？"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "ZLGd76"
+msgid "Ask questions about this call"
+msgstr "この会話について質問する"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "Mos-5G"
+msgid "Questions about this call"
+msgstr "この会話についての質問"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "この会話について"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "lvM925"
+msgid "Ask questions about this speaking mock"
+msgstr "このスピーキング模試について質問する"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "-dRyaY"
+msgid "Questions about this speaking mock"
+msgstr "このスピーキング模試についての質問"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "このスピーキング模試について"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "0AnU41"
+msgid "Ask questions about this task"
+msgstr "このタスクについて質問する"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "gbwlzK"
+msgid "Questions about this task"
+msgstr "このタスクについての質問"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "このタスクについて"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -3840,21 +3924,6 @@ msgid "Ask about this screen"
 msgstr "この画面について質問できます"
 
 #: src/questions/lesson-question-panel.tsx
-msgctxt "ZLGd76"
-msgid "Ask questions about this call"
-msgstr "この会話について質問する"
-
-#: src/questions/lesson-question-panel.tsx
-msgctxt "lvM925"
-msgid "Ask questions about this speaking mock"
-msgstr "このスピーキング模試について質問する"
-
-#: src/questions/lesson-question-panel.tsx
-msgctxt "0AnU41"
-msgid "Ask questions about this task"
-msgstr "このタスクについて質問する"
-
-#: src/questions/lesson-question-panel.tsx
 msgctxt "o8a1UO"
 msgid "Ask questions about this chapter"
 msgstr "この章について質問できます"
@@ -3910,21 +3979,6 @@ msgid "Loading questions…"
 msgstr "質問を読み込んでいます…"
 
 #: src/questions/lesson-question-thread.tsx
-msgctxt "Mos-5G"
-msgid "Questions about this call"
-msgstr "この会話についての質問"
-
-#: src/questions/lesson-question-thread.tsx
-msgctxt "-dRyaY"
-msgid "Questions about this speaking mock"
-msgstr "このスピーキング模試についての質問"
-
-#: src/questions/lesson-question-thread.tsx
-msgctxt "gbwlzK"
-msgid "Questions about this task"
-msgstr "このタスクについての質問"
-
-#: src/questions/lesson-question-thread.tsx
 msgctxt "x8F_ZU"
 msgid "Questions about this chapter"
 msgstr "この章についての質問"
@@ -3973,21 +4027,6 @@ msgstr "{name}は学習の相棒となるAIです。間違えることもあり�
 msgctxt "V-WZ__"
 msgid "About your answer"
 msgstr "回答について"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "XuQ262"
-msgid "About this call"
-msgstr "この会話について"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "x4cOvx"
-msgid "About this speaking mock"
-msgstr "このスピーキング模試について"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "K1pQ_6"
-msgid "About this task"
-msgstr "このタスクについて"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "xY7fiy"
@@ -4171,44 +4210,6 @@ msgstr "もっとわかりやすく教えてほしいです"
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "質問の候補"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "_gj3u_"
-msgid "How could I approach this situation?"
-msgstr "この状況にはどう対応すればいいですか？"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "q97C0S"
-msgid "Why did I get this estimate?"
-msgstr "どうしてこの推定スコアになったのですか？"
-
-#. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "4I1pjJ"
-msgid "Why didn't I get every goal across?"
-msgstr "どうして目標をすべて伝えられなかったのですか？"
-
-#. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "ozep4E"
-msgid "How else could I say it?"
-msgstr "ほかにどんな言い方がありますか？"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "nd7C7Y"
-msgid "What should I practice first?"
-msgstr "まず何から練習すればいいですか？"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "QBLVHq"
-msgid "What should I practice next?"
-msgstr "次は何を練習すればいいですか？"
-
-#. A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "8UgxAN"
-msgid "How do I say “{word}”?"
-msgstr "「{word}」はどう言いますか？"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "DMPOmk"

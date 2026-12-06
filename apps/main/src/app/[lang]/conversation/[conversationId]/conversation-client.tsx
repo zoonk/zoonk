@@ -1,6 +1,6 @@
 "use client";
 
-import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
+import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
@@ -11,14 +11,43 @@ import {
   ConversationScreen,
   type TappedCallAudio,
 } from "@zoonk/learn/language/conversation/conversation-screen";
+import { AskCallTutorButton } from "@zoonk/player/questions/ask-call-tutor-button";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   checkObjectivesAction,
   completeConversationAction,
   connectConversationAction,
   endConversationConnectionAction,
 } from "./conversation-actions";
+
+const tutorDrawer = createOnDemand(() => import("./conversation-tutor-drawer"));
+
+function ConversationTutor({
+  call,
+  viewer,
+}: {
+  call: LanguageConversationView;
+  viewer: Omit<TutorViewer, "goalId">;
+}) {
+  const [openRequest, setOpenRequest] = useState(0);
+  const Drawer = tutorDrawer.useModule({ enabled: openRequest > 0 })?.ConversationTutorDrawer;
+
+  return (
+    <>
+      <AskCallTutorButton
+        buddy={viewer.buddy}
+        call={call}
+        onClick={() => {
+          void tutorDrawer.load();
+          setOpenRequest((count) => count + 1);
+        }}
+      />
+      {Drawer && <Drawer call={call} openRequest={openRequest} viewer={viewer} />}
+    </>
+  );
+}
 
 function getHrefs({
   conversation,
@@ -92,14 +121,9 @@ export function ConversationClient({
     [examTaskKey, goalId, id, kind, locale, startConversation],
   );
 
-  const target = useMemo(() => ({ callId: id, kind: "call" as const }), [id]);
-
-  // The buddy acts on the call's own goal, which can differ from the learner's active one.
   const ask = useCallback(
-    (call: LanguageConversationView) => (
-      <MainAskTutor {...tutor} call={call} goalId={call.goalId} size="task" target={target} />
-    ),
-    [target, tutor],
+    (call: LanguageConversationView) => <ConversationTutor call={call} viewer={tutor} />,
+    [tutor],
   );
 
   return (

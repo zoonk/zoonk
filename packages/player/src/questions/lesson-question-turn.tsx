@@ -15,7 +15,6 @@ import {
 } from "@zoonk/ui/components/message";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallSubject } from "./call-subject";
 import { QuestionAnswer, Thinking } from "./lesson-question-answer";
 import { type LessonQuestionContext, isSameTopic } from "./lesson-question-context";
 import { useLessonQuestionNavigation } from "./lesson-question-navigation";
@@ -31,17 +30,13 @@ function QuestionContextLabel({
 }) {
   const t = useExtracted();
   const isModule = useModuleSubject();
-  const call = useCallSubject();
+  const { call } = useLessonQuestionNavigation();
 
   switch (context.kind) {
     case "answer":
       return t("About your answer");
     case "call":
-      return {
-        call: t("About this call"),
-        speakingMock: t("About this speaking mock"),
-        task: t("About this task"),
-      }[call.about];
+      return call?.turnLabel;
     case "chapter":
       return t("About this chapter");
     case "lesson":

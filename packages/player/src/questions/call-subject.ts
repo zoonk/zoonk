@@ -1,9 +1,5 @@
-"use client";
-
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { createContext, use } from "react";
-
-type CallAbout = "call" | "speakingMock" | "task";
+import { type CallAbout, getCallAbout } from "./call-about";
 
 export type CallSuggestion =
   | { kind: "approach" | "estimate" | "missedGoal" | "otherWay" | "practiceFirst" | "practiceNext" }
@@ -25,14 +21,6 @@ type CallFacts = {
 };
 
 const MAX_SUGGESTIONS = 2;
-
-function getCallAbout({ examTask, kind }: CallFacts): CallAbout {
-  if (kind === "speakingMock") {
-    return "speakingMock";
-  }
-
-  return examTask ? "task" : "call";
-}
 
 function pickPracticeSuggestions({ objectives, result }: CallFacts): CallSuggestion[] {
   const feedback = result?.feedback?.kind === "call" ? result.feedback : null;
@@ -82,13 +70,4 @@ export function getCallSubject(call: CallFacts): CallSubject {
       ? [{ kind: "estimate" }, { kind: "practiceFirst" }]
       : [{ kind: "practiceFirst" }],
   };
-}
-
-export const CallSubjectContext = createContext<CallSubject>({
-  about: "call",
-  suggestions: [{ kind: "practiceNext" }],
-});
-
-export function useCallSubject(): CallSubject {
-  return use(CallSubjectContext);
 }
