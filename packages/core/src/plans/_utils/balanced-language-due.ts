@@ -3,8 +3,8 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isConversationGoal } from "../../language/conversations/_utils/planned-unit-calls";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { BALANCED_LANGUAGE_SOURCE } from "../plan-change-contract";
 
-export const BALANCED_LANGUAGE_SOURCE = "unitCallSkips";
 const MIN_UNIT_CALLS = 4;
 const UNIT_CALL_OBSERVATION_DAYS = 14;
 

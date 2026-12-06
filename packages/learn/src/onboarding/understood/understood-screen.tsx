@@ -43,6 +43,7 @@ function isField(row: UnderstoodRow, field: Field | null): boolean {
 }
 
 function GoalCard({
+  callsRequirePlus,
   edited,
   editing,
   extraRows,
@@ -52,6 +53,7 @@ function GoalCard({
   startSaving,
   timeZone,
 }: {
+  callsRequirePlus: boolean;
   edited: Field | null;
   editing: Field | null;
   extraRows: UnderstoodRow[];
@@ -71,6 +73,7 @@ function GoalCard({
       cutoff: goal.cutoff,
       draft: goal.draft,
       examDates: goal.examDates,
+      focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
       languageAim: goal.languageAim,
       regionChoices: goal.regionChoices,
       suggested: goal.suggested,
@@ -97,7 +100,15 @@ function GoalCard({
   );
 }
 
-function LockedGoalCard({ goal, timeZone }: { goal: UnderstoodGoalView; timeZone: string }) {
+function LockedGoalCard({
+  callsRequirePlus,
+  goal,
+  timeZone,
+}: {
+  callsRequirePlus: boolean;
+  goal: UnderstoodGoalView;
+  timeZone: string;
+}) {
   const rowsFor = useUnderstoodRows(timeZone);
 
   const rows = rowsFor({
@@ -105,6 +116,7 @@ function LockedGoalCard({ goal, timeZone }: { goal: UnderstoodGoalView; timeZone
     cutoff: goal.cutoff,
     draft: goal.draft,
     examDates: goal.examDates,
+    focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
     languageAim: goal.languageAim,
     regionChoices: goal.regionChoices,
     suggested: goal.suggested,
@@ -252,6 +264,7 @@ export function UnderstoodScreen({
 
       {draft.goals.map((understood, index) => (
         <GoalCard
+          callsRequirePlus={draft.callsRequirePlus}
           edited={edited?.goal === index ? edited.field : null}
           editing={editing?.goal === index ? editing.field : null}
           extraRows={index === 0 ? firstGoalRows : []}
@@ -268,8 +281,13 @@ export function UnderstoodScreen({
       {draft.lockedGoals.length > 0 && (
         <div className="flex flex-col gap-3">
           {draft.lockedGoals.map((understood, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- Locked goals can't be edited; their place is their identity.
-            <LockedGoalCard goal={understood} key={index} timeZone={draft.timeZone} />
+            <LockedGoalCard
+              callsRequirePlus={draft.callsRequirePlus}
+              goal={understood}
+              // oxlint-disable-next-line react/no-array-index-key -- Locked goals can't be edited; their place is their identity.
+              key={index}
+              timeZone={draft.timeZone}
+            />
           ))}
 
           {draft.goals.length > 0 && (

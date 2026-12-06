@@ -72,7 +72,16 @@ const planDaySchema = z
 
 export const planResponseSchema = z
   .object({
-    access: z.object({ mocksRequirePlus: z.boolean() }),
+    access: z.object({
+      callsRequirePlus: z
+        .boolean()
+        .optional()
+        .meta({
+          description:
+            "Language goals only: whether the plan's calls (a unit's call, a phase's call) need a subscription. Absent for other goals",
+        }),
+      mocksRequirePlus: z.boolean(),
+    }),
     areas: z.array(planAreaSchema),
     bases: planBasesSchema
       .nullable()

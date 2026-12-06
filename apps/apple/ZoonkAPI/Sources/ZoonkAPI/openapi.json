@@ -55647,6 +55647,10 @@
           "access": {
             "type": "object",
             "properties": {
+              "callsRequirePlus": {
+                "description": "Language goals only: whether the plan's calls (a unit's call, a phase's call) need a subscription. Absent for other goals",
+                "type": "boolean"
+              },
               "mocksRequirePlus": {
                 "type": "boolean"
               }

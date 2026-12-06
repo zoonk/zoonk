@@ -1,3 +1,4 @@
+import { isLanguageFocus } from "@zoonk/core/language/aims/language-focus";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
@@ -13,6 +14,10 @@ export function readEditValue({ draft, row }: { draft: GoalDraft; row: Understoo
 
   if (field.key === "displayName") {
     return draft.displayName ?? "";
+  }
+
+  if (field.key === "languageFocus") {
+    return row.focus?.value ?? "";
   }
 
   if (field.key === "targetDate") {
@@ -50,6 +55,10 @@ export function toDraftEdit({
 
   if (field.key === "contentCountry") {
     return { field: "contentCountry", goal, value };
+  }
+
+  if (field.key === "languageFocus") {
+    return { field: "languageFocus", goal, value: isLanguageFocus(value) ? value : "balanced" };
   }
 
   return { field: field.key, goal, value };

@@ -10,6 +10,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { ChangeSaveError } from "../../_components/save-error";
 import { useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";
+import { LanguageFocusPicker } from "../../language-aim/language-focus";
 import { CountryField } from "../../language-variety/country-field";
 import { UseDateButton } from "../../plan/notice-day";
 import { AimRowPicker } from "./understood-aim-picker";
@@ -20,7 +21,7 @@ import { type UnderstoodRow as Row } from "./use-understood-rows";
 type EditorType = NonNullable<Row["editable"]>["kind"];
 
 /** Rows whose own picker is their edit button. */
-const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry"]);
+const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry", "focus"]);
 
 /** One row edits at a time, and the bar's Save submits it. */
 export const ROW_EDIT_FORM_ID = "understood-row-edit";
@@ -222,6 +223,28 @@ export function UnderstoodFactItem({ row }: { row: Row }) {
   );
 }
 
+/** A row whose edit is a list of choices: its button opens them, and a pick saves at once. */
+function RowOwnPicker({ onSave, row }: { onSave: (value: string) => Promise<boolean>; row: Row }) {
+  const kind = row.editable?.kind;
+
+  if (kind === "aim") {
+    return <AimRowPicker onSave={onSave} row={row} />;
+  }
+
+  if (kind === "contentCountry") {
+    return <CountryRowPicker onSave={onSave} row={row} />;
+  }
+
+  return kind === "focus" && row.focus ? (
+    <LanguageFocusPicker
+      callsRequirePlus={row.focus.callsRequirePlus}
+      label={row.label}
+      onPick={onSave}
+      value={row.focus.value}
+    />
+  ) : null;
+}
+
 export function UnderstoodRowItem({
   editValue,
   editing,
@@ -284,9 +307,7 @@ export function UnderstoodRowItem({
         </div>
       </div>
 
-      {row.editable?.kind === "aim" && <AimRowPicker onSave={onSave} row={row} />}
-
-      {row.editable?.kind === "contentCountry" && <CountryRowPicker onSave={onSave} row={row} />}
+      <RowOwnPicker onSave={onSave} row={row} />
 
       {row.editable && !OWN_PICKER_KINDS.has(row.editable.kind) && !editing && (
         <Button

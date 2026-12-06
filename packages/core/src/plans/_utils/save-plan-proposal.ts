@@ -6,8 +6,9 @@ import {
 } from "../../learner/placement/_utils/focus-proposal-facts";
 import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
+import { BALANCED_LANGUAGE_SOURCE } from "../plan-change-contract";
 import { type PlanOperation } from "../plan-contract";
-import { BALANCED_LANGUAGE_SOURCE, isBalancedLanguageDue } from "./balanced-language-due";
+import { isBalancedLanguageDue } from "./balanced-language-due";
 import { type StoredPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
 import { writePlanMetadata } from "./plan-metadata-write";

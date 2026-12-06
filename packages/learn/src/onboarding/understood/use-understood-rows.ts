@@ -7,6 +7,7 @@ import {
   type LanguageAimView,
   isLanguageReason,
 } from "@zoonk/core/language/aims/language-aims";
+import { type LanguageFocus } from "@zoonk/core/language/aims/language-focus";
 import {
   type OnboardingExamDate,
   type UnderstoodGoalView,
@@ -17,6 +18,7 @@ import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
 import { useCutoffWords } from "../../exam/target-cutoff";
+import { useLanguageFocusWords } from "../../language-aim/language-focus";
 import { useAimWords } from "../../language-aim/use-aim-words";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import {
@@ -33,6 +35,7 @@ export type EditableField =
   | { kind: "contentCountry"; key: "contentCountry" }
   | { kind: "country"; key: "targetRegion" }
   | { kind: "date"; key: "targetDate" }
+  | { kind: "focus"; key: "languageFocus" }
   | {
       kind: "text";
       key: "institution" | "reason" | "role" | "targetCourse" | "targetPosition" | "targetScore";
@@ -47,6 +50,8 @@ export type UnderstoodRow = {
   choiceDates?: string[];
   /** For a `contentCountry` row, the country and the ones its picker suggests first. */
   contentCountry?: { code: string; language: string; suggested: readonly SuggestedCountry[] };
+  /** For a `focus` row, the goal's focus and whether its calls need a subscription. */
+  focus?: { callsRequirePlus: boolean; value: LanguageFocus };
   /** For a `country` row, the language and the countries it can change to. */
   country?: { choices: readonly RegionChoice[]; language: string };
   editable?: EditableField;
@@ -178,6 +183,29 @@ function useTargetRow() {
   };
 }
 
+/**
+ * Shown for both values, so a reading that missed what the learner asked for can be corrected
+ * before the plan is built. Absent for a goal that can't have a focus.
+ */
+function useFocusRow() {
+  const words = useLanguageFocusWords();
+
+  return (
+    focus: { callsRequirePlus: boolean; value: LanguageFocus } | null,
+  ): UnderstoodRow | null =>
+    focus && {
+      editable: { key: "languageFocus", kind: "focus" },
+      focus,
+      id: "languageFocus",
+      label: words.title,
+      note:
+        focus.value === "conversation"
+          ? words.conversationLine({ callsRequirePlus: focus.callsRequirePlus })
+          : undefined,
+      value: words.name(focus.value),
+    };
+}
+
 export function useDetailRows() {
   const t = useExtracted();
   const cutoffRow = useCutoffRow();
@@ -250,6 +278,7 @@ export function useUnderstoodRows(timeZone: string) {
   const languageRows = useLanguageRows();
   const detailRows = useDetailRows();
   const contentCountryRow = useContentCountryRow();
+  const focusRow = useFocusRow();
 
   return ({
     contentCountry,
@@ -257,6 +286,7 @@ export function useUnderstoodRows(timeZone: string) {
     cutoff,
     draft,
     examDates,
+    focus = null,
     languageAim,
     regionChoices,
     suggested,
@@ -265,6 +295,7 @@ export function useUnderstoodRows(timeZone: string) {
     cutoff: TargetCutoff | null;
     draft: GoalDraft;
     examDates: OnboardingExamDate[];
+    focus?: { callsRequirePlus: boolean; value: LanguageFocus } | null;
     languageAim: LanguageAimView | null;
     regionChoices: readonly RegionChoice[];
   }): UnderstoodRow[] => {
@@ -281,6 +312,7 @@ export function useUnderstoodRows(timeZone: string) {
       ...languageRows({ countryAsked, draft, regionChoices }),
       contentCountryRow({ contentCountry, language: draft.language, suggested }),
       ...detailRows(draft, cutoff, languageAim),
+      focusRow(focus),
       Boolean(levelNote) && {
         badge: t("you said"),
         id: "level",
