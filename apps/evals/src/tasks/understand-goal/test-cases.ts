@@ -597,6 +597,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examMonth: 1,
           examYear: 2027,
           hasTarget: true,
@@ -614,6 +615,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examMonth: 1,
           examYear: 2027,
           hasTarget: true,
@@ -631,6 +633,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examDay: "official",
           examMonth: 1,
           examYear: 2027,
@@ -649,6 +652,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examTarget: "position",
           hasTarget: true,
           hasTargetDate: true,
