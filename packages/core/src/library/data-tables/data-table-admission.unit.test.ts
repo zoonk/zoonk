@@ -88,6 +88,7 @@ describe(prepareDataTableConfirmation, () => {
     ]);
 
     expect(prepared?.table.url).toBe(PAGE_URL);
+    expect(prepared?.facts[0]?.passage).toContain("Norte = 91.84 (parsed: 91.84)");
 
     if (!prepared) {
       throw new Error("The official CSV and caption should be eligible for checking");
@@ -120,6 +121,28 @@ describe(prepareDataTableConfirmation, () => {
 });
 
 describe(readDataGrids, () => {
+  it.each(["1.234", "1,234"])("abstains on the ambiguous printed amount %s", async (printed) => {
+    const grids = await readDataGrids(
+      document(
+        JSON.stringify([
+          ["Region", "Rate"],
+          ["West", printed],
+          ["North", 1.234],
+          ["East", "85.79"],
+        ]),
+        "application/json",
+      ),
+    );
+
+    const { table } = replayDataTable({ grids, language: "de", selection: reading });
+
+    expect(table?.observations.map(({ status, value }) => [status, value])).toStrictEqual([
+      ["missing", null],
+      ["value", 1.234],
+      ["value", 85.79],
+    ]);
+  });
+
   it("replays spans by their printed coordinates and cannot take a value from a joined cell", async () => {
     const html = `<table><tr><th>Group</th><th>Rate</th></tr>
       <tr><td>A</td><td rowspan="2">12</td></tr><tr><td>B</td></tr>

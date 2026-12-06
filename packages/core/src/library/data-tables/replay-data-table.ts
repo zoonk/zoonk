@@ -204,12 +204,7 @@ function toObservation({
     id: `o${index + 1}`,
     printed: cell.printed,
     row: rowLabel({ grid, position, selection }),
-    ...readPrintedValue({
-      categorical: selection.categorical,
-      cell,
-      language,
-      machineNumbers: grid.machineNumbers,
-    }),
+    ...readPrintedValue({ categorical: selection.categorical, cell, language }),
   };
 }
 
@@ -275,10 +270,14 @@ export function replayDataTable({
   }
 
   const evidence = selection.observations
-    .map(
-      (position, index) =>
-        `Row ${position.row}, column ${position.column}: ${observations[index]?.row} = ${observations[index]?.printed}`,
-    )
+    .map((position, index) => {
+      const observation = observations[index];
+
+      const amount =
+        typeof observation?.value === "number" ? ` (parsed: ${observation.value})` : "";
+
+      return `Row ${position.row}, column ${position.column}: ${observation?.row} = ${observation?.printed}${amount}`;
+    })
     .join("\n");
 
   return {
