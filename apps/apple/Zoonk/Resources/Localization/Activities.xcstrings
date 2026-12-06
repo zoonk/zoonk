@@ -8091,6 +8091,71 @@
         }
       }
     },
+    "Square %lld, %@ and %@: %@. Your answer: %@" : {
+      "comment" : "VoiceOver after the check: a square the learner filled wrong, its row and column values, the right value, then the learner's",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feld %1$lld, %2$@ und %3$@: %4$@. Deine Antwort: %5$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Square %1$lld, %2$@ and %3$@: %4$@. Your answer: %5$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casilla %1$lld, %2$@ y %3$@: %4$@. Tu respuesta: %5$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case %1$lld, %2$@ et %3$@ : %4$@. Ta réponse : %5$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casella %1$lld, %2$@ e %3$@: %4$@. La tua risposta: %5$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マス%1$lld、%2$@、%3$@：%4$@。回答：%5$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정사각형 %1$lld, %2$@, %3$@: %4$@. 내 답: %5$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pole %1$lld, %2$@ i %3$@: %4$@. Twoja odpowiedź: %5$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadrado %1$lld, %2$@ e %3$@: %4$@. Sua resposta: %5$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld karesi, %2$@ ve %3$@: %4$@. Cevabın: %5$@"
+          }
+        }
+      }
+    },
     "Square %lld, %@ and %@: empty" : {
       "comment" : "VoiceOver: an empty square of a grid, with its row and column values",
       "localizations" : {
