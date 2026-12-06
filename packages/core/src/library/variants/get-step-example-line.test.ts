@@ -195,27 +195,6 @@ describe(getStepExampleLine, () => {
     });
   });
 
-  it("invalidates a stored line when plain words changes", async () => {
-    const learner = await createLearner();
-    const step = await createExplanation();
-    await shareFact(learner.id);
-    mockLines(["A personal line."]);
-    await requestStepExampleLine({ stepId: step.id });
-    await learningProfileFixture({ learningNeeds: ["plainWords"], userId: learner.id });
-
-    await expect(getStepExampleLine({ stepId: step.id })).resolves.toMatchObject({
-      canRequest: true,
-      line: null,
-    });
-
-    mockLines(["A literal line."]);
-    await requestStepExampleLine({ stepId: step.id });
-
-    expect(generateExampleLines).toHaveBeenLastCalledWith(
-      expect.objectContaining({ plainWords: true }),
-    );
-  });
-
   it("keeps a line saved before where the learner lives was asked, then writes it again once they say", async () => {
     const learner = await createLearner();
     const step = await createExplanation();

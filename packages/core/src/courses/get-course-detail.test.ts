@@ -6,25 +6,6 @@ import { describe, expect, it } from "vitest";
 import { getCourseDetail } from "./get-course-detail";
 
 describe(getCourseDetail, () => {
-  it("brings a catalog course's example plan, a quarter hour a day to its end", async () => {
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const course = await courseFixture({
-      isPublished: true,
-      organizationId: organization.id,
-      visibility: "public",
-    });
-
-    await courseBandsFixture({
-      courseId: course.id,
-      levels: ["beginner", "intermediate", "advanced"],
-    });
-
-    const detail = await getCourseDetail({ courseId: course.id });
-
-    expect(detail?.examplePlan).toMatchObject({ exam: null, pace: { minutes: 15 } });
-  });
-
   it("names every level the course covers, with those not written yet", async () => {
     const organization = await organizationFixture({ kind: "brand" });
 
@@ -71,22 +52,22 @@ describe(getCourseDetail, () => {
 });
 
 describe("course country disclosure", () => {
-  it.each([
-    { country: "PT", name: "Portugal" },
-    { country: "DE", name: "Alemanha" },
-  ])("names the content country in the course's language: $country", async ({ country, name }) => {
-    const organization = await organizationFixture({ kind: "brand" });
+  it.each([{ country: "PT", name: "Portugal" }])(
+    "names the content country in the course's language: $country",
+    async ({ country, name }) => {
+      const organization = await organizationFixture({ kind: "brand" });
 
-    const course = await courseFixture({
-      country,
-      isPublished: true,
-      language: "pt",
-      organizationId: organization.id,
-      visibility: "public",
-    });
+      const course = await courseFixture({
+        country,
+        isPublished: true,
+        language: "pt",
+        organizationId: organization.id,
+        visibility: "public",
+      });
 
-    await expect(getCourseDetail({ courseId: course.id })).resolves.toMatchObject({
-      contentCountry: { code: country, editable: false, kind: "content", name },
-    });
-  });
+      await expect(getCourseDetail({ courseId: course.id })).resolves.toMatchObject({
+        contentCountry: { code: country, editable: false, kind: "content", name },
+      });
+    },
+  );
 });

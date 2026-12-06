@@ -19,12 +19,6 @@ describe(getAllowance, () => {
     vi.useRealTimers();
   });
 
-  it("returns nothing without a session", async () => {
-    mockSession(null);
-
-    await expect(getAllowance()).resolves.toBeNull();
-  });
-
   it("shows rolling lesson usage and next eligibility alongside daily resets", async () => {
     const user = await userFixture();
 

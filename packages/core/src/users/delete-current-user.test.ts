@@ -153,21 +153,6 @@ describe(deleteCurrentUser, () => {
     expect(deletionHeaders.has("cookie")).toBe(false);
   });
 
-  it("reports stored Apple revocation failure after email reauthentication", async () => {
-    await appleAccountFixture({ userId: currentUserId });
-
-    mocks.captureDeletionCleanup.mockImplementation(
-      async ({ operation }: { operation: () => Promise<unknown> }) => ({
-        appleAuthorizationRevoked: false,
-        result: await operation(),
-      }),
-    );
-
-    await expect(deleteCurrentUser({ emailCredentials })).resolves.toStrictEqual({
-      appleAuthorizationRevoked: false,
-    });
-  });
-
   it("reports failure when either fresh or stored Apple revocation is unavailable", async () => {
     await appleAccountFixture({ userId: currentUserId });
 

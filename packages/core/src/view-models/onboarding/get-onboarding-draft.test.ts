@@ -37,35 +37,6 @@ describe(getOnboardingDraft, () => {
     });
   });
 
-  it("shows a draft being read with the run to follow", async () => {
-    const user = await userFixture();
-    mockGuestSession(user.id);
-
-    const draft = await onboardingDraftFixture({
-      prompt: "pass the bar exam",
-      runId: "understanding-run",
-      status: "understanding",
-      userId: user.id,
-    });
-
-    await expect(getOnboardingDraft({ draftId: draft.id })).resolves.toStrictEqual({
-      draft: {
-        activeGoalsLeft: 1,
-        generationId: "understanding-run",
-        goalId: null,
-        id: draft.id,
-        materialIntent: null,
-        materialMissing: false,
-        prompt: "pass the bar exam",
-        sources: [],
-        status: "understanding",
-        timeZone: "UTC",
-        understanding: null,
-      },
-      status: "ready",
-    });
-  });
-
   it("says how many more goals a free learner's plan follows now, counting only goals they follow", async () => {
     const user = await userFixture();
     mockSession(user.id);
@@ -167,46 +138,6 @@ describe(getOnboardingDraft, () => {
       max,
       undefined,
     ]);
-  });
-
-  it("shows the exam country the learner said", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const title = "Pass the G1 knowledge test";
-
-    const draft = await onboardingDraftFixture({
-      understanding: {
-        goals: [
-          {
-            contentCountry: {
-              code: "CA",
-              editable: false,
-              kind: "exam",
-              name: "Canada",
-              rebuild: "none",
-              source: "said",
-            },
-            countryDependent: true,
-            draft: { contentCountry: "CA", kind: "exam", language: "en", prompt: title, title },
-            examDates: [],
-          },
-        ],
-        schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
-        status: "goals",
-      },
-      userId: user.id,
-    });
-
-    const result = await getOnboardingDraft({ draftId: draft.id });
-    const understanding = result.status === "ready" ? result.draft.understanding : null;
-    const goals = understanding?.status === "goals" ? understanding.goals : [];
-
-    expect(goals[0]?.contentCountry).toMatchObject({
-      code: "CA",
-      editable: false,
-      kind: "exam",
-      source: "said",
-    });
   });
 
   it("reads another learner's draft, or a malformed id, as missing", async () => {

@@ -91,7 +91,6 @@
 
     <string name="tutor_offer_open">Open</string>
     <string name="tutor_offer_choose">Choose</string>
-    <string name="tutor_offer_start">Start</string>
     <string name="tutor_offer_practice">Practice</string>
     <string name="tutor_offer_call_paused">Calls are paused for everyone right now. Try again later.</string>
     <string name="tutor_offer_start_goal">Start a new goal</string>
@@ -181,7 +180,7 @@
     <string name="tutor_offer_home_country_description">For new goals and your examples. It doesn\'t change the plans you already have.</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_country_title">Country: %1$s</string>
-    <string name="tutor_offer_country_description">We\'ll make a new plan for it. Finished lessons stay done.</string>
+    <string name="tutor_offer_country_new_plan">We\'ll make a new plan for it. Finished lessons stay done.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Saved. Your new plan is getting ready, and you can keep studying.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->

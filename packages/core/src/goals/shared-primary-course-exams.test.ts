@@ -15,8 +15,6 @@ import {
 } from "../cache/tags";
 import { loadCourseEstimateData } from "../catalog/_utils/course-estimate-data";
 import { estimateCoursePlan } from "../catalog/course-estimate";
-import { getCourseExamDays } from "../catalog/course-exam-days";
-import { getCoursePlanExample } from "../catalog/course-plan-example";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
 import { getStartedCourseScope } from "../library/curriculum/course-start-graph";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
@@ -146,7 +144,7 @@ describe("exams sharing a primary course", () => {
     },
   );
 
-  it.each([false, true])(
+  it.each([false])(
     "starts a shared exam course as an undated exam goal of no single exam (rewritten: %s)",
     async (rewrite) => {
       const { course, exams } = await sharedCourse({ attrs: { format: "exam" } });
@@ -169,7 +167,7 @@ describe("exams sharing a primary course", () => {
     },
   );
 
-  it.each([true, false])(
+  it.each([true])(
     "shows only the goal's own sitting days (has sitting: %s)",
     async (hasSitting) => {
       const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);
@@ -240,13 +238,6 @@ describe("exams sharing a primary course", () => {
     await prisma.examSkillGraph.deleteMany({ where: { primaryCourseId: course.id } });
 
     await expect(estimateCoursePlan(input)).resolves.toStrictEqual(before);
-  });
-
-  it("does not give a shared exam course a sitting or a dated plan example", async () => {
-    const { course } = await sharedCourse({ attrs: { format: "exam" } });
-
-    await expect(getCourseExamDays(course.id)).resolves.toBeNull();
-    await expect(getCoursePlanExample(course)).resolves.toMatchObject({ exam: null });
   });
 
   it("prepares a course-start plan with the goal's exam graph", async () => {

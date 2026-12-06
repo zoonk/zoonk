@@ -317,7 +317,6 @@ msgstr "Continuar"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
-#: src/conversation/tutor-feature-offers.tsx
 #: src/explain/explain-waiting.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
@@ -1642,6 +1641,7 @@ msgid "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and 
 msgstr "¡Hola! Soy {name}, tu compa de estudio con IA. Dime qué quieres aprender y crearé tu plan."
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
@@ -3046,6 +3046,12 @@ msgstr "{correct, number}/{total, number} correctas"
 msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "Un curso ya disponible en el catálogo"
+
+#: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "Nuevo objetivo"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Vxd4E_"
@@ -6529,6 +6535,14 @@ msgid "The rule"
 msgstr "La regla"
 
 #: src/language/pattern/pattern-drill.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Comentarios sobre la respuesta"
+
+#: src/language/pattern/pattern-drill.tsx
 msgctxt "27c7dl"
 msgid "You've got this rule."
 msgstr "Ya tienes clara esta regla."
@@ -6689,14 +6703,6 @@ msgstr "Hoy no hay palabras para repasar"
 msgctxt "FHcsbc"
 msgid "Words that were hard to say come back here."
 msgstr "Aquí vuelven las palabras que te costó pronunciar."
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Comentarios sobre la respuesta"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "kA_8QW"
@@ -9045,11 +9051,6 @@ msgstr "Explicarlo"
 msgctxt "lYNT_n"
 msgid "We'll write you a short explanation that takes about 5 minutes to read."
 msgstr "Te prepararemos una explicación breve que podrás leer en aproximadamente 5 minutos."
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "Q25Oon"
-msgid "New goal"
-msgstr "Nuevo objetivo"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "dXKhtW"

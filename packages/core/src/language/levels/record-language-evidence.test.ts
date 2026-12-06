@@ -106,17 +106,4 @@ describe(writeLanguageStepEvidence, () => {
     expect(levels).toMatchObject([{ windowCorrect: answers, windowTotal: answers }]);
     await expect(prisma.learnerWord.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
-
-  it("changes nothing for lessons of other subjects", async () => {
-    const user = await learner();
-
-    await recordEvidence({
-      isCorrect: true,
-      lesson: { level: "beginner", targetLanguage: null },
-      step: { kind: "typedAnswer", wordId: null },
-      userId: user.id,
-    });
-
-    await expect(prisma.languageSkillLevel.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
 });

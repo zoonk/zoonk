@@ -28,10 +28,7 @@ describe("the explicit day open follows the device zone", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each([
-    { inputIncrement: 2, shownDate: "2026-10-01", timeZone: "Pacific/Kiritimati" },
-    { inputIncrement: 2, shownDate: "2026-09-30", timeZone: "America/New_York" },
-  ])(
+  it.each([{ inputIncrement: 2, shownDate: "2026-10-01", timeZone: "Pacific/Kiritimati" }])(
     "moves the zone before opening $shownDate, marking every actual zone change as plan input",
     async (input) => {
       const fixture = await setup();

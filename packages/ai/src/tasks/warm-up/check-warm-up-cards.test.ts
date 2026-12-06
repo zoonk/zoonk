@@ -61,12 +61,4 @@ describe(checkWarmUpCards, () => {
       { id: "4", keep: false, problem: "The reveal contradicts the answer." },
     ]);
   });
-
-  it("reviews with a model from a family other than the one that wrote the cards", async () => {
-    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ verdicts: [] }));
-
-    await checkWarmUpCards({ ...params, writerModel: "anthropic/claude-haiku-5.5" });
-
-    expect(vi.mocked(generateText).mock.calls[0]?.[0].model).toBe("google/gemini-3.8-flash");
-  });
 });

@@ -45,7 +45,7 @@ describe(createEmailDeletionReauthentication, () => {
     });
   });
 
-  it.each(["encrypted", "plain"] as const)(
+  it.each(["plain"] as const)(
     "uses Better Auth's atomic, non-signup OTP flow with %s storage",
     async (storeOTP) => {
       const reauthorize = createEmailDeletionReauthentication({

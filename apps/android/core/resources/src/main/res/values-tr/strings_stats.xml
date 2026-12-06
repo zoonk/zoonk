@@ -22,7 +22,6 @@
   "stats_belt_yellow": "72f9c22f0d0b6277293a66e9d4ea4cfc06f5783af1882436c4e35d4a6eb96373",
   "stats_belts": "cc195d8a346a9005c9c37ccb657eff6f3df05acc24fc1c96bd2f08e44aeca124",
   "stats_best_day": "f79eaed07fc3bb59c4d47f5a94ed8aa32c7b8bad1984326713fe982a4c04ba7c",
-  "stats_best_day_readout": "48eac62c42516d566f4f99dc5eb5094c0014b169e5d9ef132ff04d071fe6d5dd",
   "stats_best_day_same": "2677b79c5c005a22556fc0381ad8ff59a404b6dc675fc5912d4e4581ec74e677",
   "stats_best_time": "0c081b4588643196ae572582798030434576fc062aaa462a8e3d075108fd8a0a",
   "stats_bp": "25953f6a36ed923b505782803d973eb8d94932f739123dbb6ed8ed3078114627",
@@ -91,8 +90,6 @@
     <string name="stats_best_day">En iyi gün</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Aynı</string>
-    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s en iyi gün</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s her gün</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->

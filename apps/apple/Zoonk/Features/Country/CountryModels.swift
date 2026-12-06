@@ -84,12 +84,12 @@ extension CountryChoice {
   }
 }
 
-/// "Country: Portugal", for a line that names it.
+/// "Content country: Portugal", on a course's page.
 func contentCountryLine(_ name: String) -> String {
   String(
-    localized: "Country: \(name)", table: "Plan",
+    localized: "Content country: \(name)", table: "Plan",
     comment:
-      "A line naming the country a course or a goal's lessons are about; the argument is a country's name, such as Portugal"
+      "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
   )
 }
 

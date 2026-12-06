@@ -70,7 +70,7 @@
   "tutor_offer_choose_focus": "fcfb00401b190a24fc17ffa9e549ba67236f52e4db66138332533733df08093a",
   "tutor_offer_choose_focus_description": "63e432b5404c05ea077a8740c3f9822561011afbdef896b71c4035a55d5bd21a",
   "tutor_offer_country_applied": "876f894eb1ed7675cb7741a6ed1cc9600b8a62798fb20542e1d05d589b3350fa",
-  "tutor_offer_country_description": "d4d90dac610cd9079306a3c2a4bab96d498b70a44f3f2789653ec731a25ab7c7",
+  "tutor_offer_country_new_plan": "405a5c529a075d7d3a7b5f7f27fa18089933e8c2c197ef8668366017a9655a3e",
   "tutor_offer_country_title": "b77984fc3d55e95bb648a4134f8611d8136f48f038eb471fc3e162f11654637e",
   "tutor_offer_essay_biweekly": "3cd7c27b501d2b073d310325b7f547f30010120cd07467f7b6b78f54c37c8bb1",
   "tutor_offer_essay_final_weeks": "0f501986557477856f4cdd0cdac8f83f1fc1e40df3dbf1b285985333e70b668f",
@@ -98,7 +98,6 @@
   "tutor_offer_plus_subscribed": "53443dc7232509d26979d2352fd906a8e07ba8a3aa72e97e989c3586f26abe3b",
   "tutor_offer_practice": "60342d1725fcbd5d24d0f8c66b4c65753da324a936ae9e358ca556b3599065f6",
   "tutor_offer_pronunciation": "b5ddd4a92d41ac0ddfb3b6e2fc98d5a6aa1cf1bd068d6fa8be78c289fa5d28b2",
-  "tutor_offer_start": "9e2033abcc85a57cbdc43f0573e7df064e937b3dfa6ddbd1978267ca97e891d1",
   "tutor_offer_start_goal": "7bae86fc623c8db9fcb525fa9dfe5aca54a915065c3aff8a0a7512774ede030b",
   "tutor_offer_stats": "f52f3730929dc1e166cb155dda2ac911665c20de43cf1027b42b6780f8d32288",
   "tutor_offer_stats_description": "3f03957ac6b1eac2d97c02cffe13beaa6b0afe7a6db6f94e6a492264bb8efd9a",
@@ -221,7 +220,6 @@
     <string name="tutor_step_open_failed">Bu adımı açamadık. Tekrar dene.</string>
     <string name="tutor_offer_open">Aç</string>
     <string name="tutor_offer_choose">Seç</string>
-    <string name="tutor_offer_start">Başla</string>
     <string name="tutor_offer_practice">Pratik yap</string>
     <string name="tutor_offer_call_paused">Sohbetler şu an herkese kapalı. Daha sonra tekrar dene.</string>
     <string name="tutor_offer_start_goal">Yeni bir hedefe başla</string>
@@ -309,7 +307,7 @@
     <string name="tutor_offer_home_country_description">Yeni hedeflerinde ve sana verilen örneklerde kullanılır. Mevcut planlarını değiştirmez.</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_country_title">Ülke: %1$s</string>
-    <string name="tutor_offer_country_description">Bu ülkeye göre yeni bir plan hazırlayacağız. Bitirdiğin dersleri tekrar yapman gerekmeyecek.</string>
+    <string name="tutor_offer_country_new_plan">Bu ülkeye göre yeni bir plan hazırlayacağız. Bitirdiğin dersleri tekrar yapman gerekmeyecek.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Kaydedildi. Yeni planını hazırlıyoruz, bu sırada çalışmaya devam edebilirsin.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->

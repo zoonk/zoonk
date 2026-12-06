@@ -59,15 +59,16 @@ function readScope(query: Awaited<Props["searchParams"]>) {
 
 type PracticeScope = ReturnType<typeof readScope>;
 
-function getPracticeHref({ blockId, mockId, mockPage, skillId }: PracticeScope): string {
-  const params = new URLSearchParams({
-    ...(blockId && { blockId }),
-    ...(mockId && { mockId }),
-    ...(mockPage && { mockPage }),
-    ...(skillId && { skill: skillId }),
-  });
-
-  return params.size > 0 ? `/mistakes/practice?${params}` : "/mistakes/practice";
+function getPracticeHref({ blockId, mockId, mockPage, skillId }: PracticeScope) {
+  return {
+    pathname: "/mistakes/practice",
+    query: {
+      ...(blockId && { blockId }),
+      ...(mockId && { mockId }),
+      ...(mockPage && { mockPage }),
+      ...(skillId && { skill: skillId }),
+    },
+  };
 }
 
 /** A run ends where it was opened from: Today for a day's block, a mock's result, or the notebook. */

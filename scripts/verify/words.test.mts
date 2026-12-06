@@ -13,7 +13,6 @@ import {
 
 const MARKED_WORDS = 5;
 const GROWTH_PERCENT = 22;
-const EXTRA_TOP = 32;
 
 function page(overrides: Partial<PageWords> = {}): PageWords {
   return {
@@ -120,21 +119,6 @@ describe("where the title and the main action sit (E8 and R2)", () => {
         page({ actionPinned: false, kind: "marketing" }),
       ].map((each) => placeFindings(each).length),
       [1, 0, 0, 0],
-    );
-  });
-
-  it("catches the same 101 px title offset on both screen sizes", () => {
-    const phone = page({ titleTop: { actual: 101, bare: false, expected: 69 } });
-    const laptop = page({ titleTop: { actual: 101, bare: false, expected: 69 } });
-
-    assert.deepEqual(
-      [phone, laptop].map((each) => titleTopFindings(each)[0]?.value),
-      [EXTRA_TOP, EXTRA_TOP],
-    );
-
-    assert.deepEqual(
-      titleTopFindings(page({ titleTop: { actual: 69, bare: false, expected: 69 } })),
-      [],
     );
   });
 

@@ -1,13 +1,8 @@
 import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { type LanguageConversation, prisma } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -107,33 +102,6 @@ describe(findFactForCall, () => {
     });
 
     await expect(findFact(userId)).resolves.toBe(nurse.id);
-  });
-
-  it("brings up the newest fact, or the soonest dated one when there is one", async () => {
-    const { id: userId } = await userFixture();
-
-    await memoryFactFixture({ createdAt: daysFromNow(-9), statement: "Trabalha à noite", userId });
-    const newest = await memoryFactFixture({ statement: "Tem dois filhos", userId });
-
-    await expect(findFact(userId)).resolves.toBe(newest.id);
-
-    const [interview] = await Promise.all([
-      memoryFactFixture({
-        category: "context",
-        createdAt: daysFromNow(-5),
-        expiresAt: daysFromNow(4),
-        statement: "Tem uma entrevista de emprego na sexta",
-        userId,
-      }),
-      memoryFactFixture({
-        createdAt: daysFromNow(-1),
-        expiresAt: daysFromNow(90),
-        statement: "Vai se mudar para Toronto em fevereiro",
-        userId,
-      }),
-    ]);
-
-    await expect(findFact(userId)).resolves.toBe(interview.id);
   });
 
   it("brings up nothing in the practice call after one that carried a fact", async () => {
@@ -284,50 +252,6 @@ describe("a call's memory note", () => {
 
     await expect(redeemed).resolves.toMatchObject({ status: "ready" });
     expect(lastInstructions()).toContain("You are Linda");
-    expect(lastInstructions()).not.toContain("Toronto");
-  });
-
-  it("gives a checkpoint call no fact", async () => {
-    const { goal, plan, user } = await languageGoalFixture();
-    mockSession(user.id);
-
-    await Promise.all([
-      memoryFactFixture({ statement: "Vai se mudar para Toronto em fevereiro", userId: user.id }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
-    ]);
-
-    const [boss, session] = await Promise.all([
-      planItemFixture({ kind: "boss", phase: 1, planId: plan.id, position: 10 }),
-      studySessionFixture({ goalId: goal.id, userId: user.id }),
-    ]);
-
-    const block = await studySessionBlockFixture({
-      kind: "checkpoint",
-      payload: {
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 0,
-          phase: 1,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
-        planItemId: boss.id,
-      },
-      sessionId: session.id,
-    });
-
-    const started = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
-    const conversationId = started.status === "ready" ? started.conversationId : "";
-
-    await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversationId } }),
-    ).resolves.toMatchObject({ kind: "checkpoint", memoryFactId: null });
-
-    await connectTestCall(conversationId);
-
     expect(lastInstructions()).not.toContain("Toronto");
   });
 

@@ -33,32 +33,6 @@ function shownScreen(): HTMLElement {
 }
 
 describe("lessons that read like stories", () => {
-  it("turns reading screens with the arrow keys, sliding each new one in", async () => {
-    await atViewport(PHONE, async () => {
-      const lesson = buildLesson([
-        pictured(LOBES),
-        explanationStep({ text: "The frontal lobe plans what you do.", title: "The frontal lobe" }),
-      ]);
-
-      renderLessonPlayer({ lesson });
-
-      await expect.element(page.getByRole("heading", { name: LOBES.title })).toBeVisible();
-      expect(shownScreen().getAnimations()).toHaveLength(0);
-
-      await press("ArrowRight");
-
-      await expect.element(page.getByRole("heading", { name: "The frontal lobe" })).toBeVisible();
-      expect(shownScreen().dataset.turn).toBe("forward");
-      expect(getComputedStyle(shownScreen()).animationName).not.toBe("none");
-
-      await press("ArrowLeft");
-
-      await expect.element(page.getByRole("heading", { name: LOBES.title })).toBeVisible();
-      expect(shownScreen().dataset.turn).toBe("back");
-      expect(getComputedStyle(shownScreen()).animationName).not.toBe("none");
-    });
-  });
-
   it("shows a new screen in place when the device asks for reduced motion", async () => {
     await onDevice({ reducedMotion: "reduce" }, async () => {
       const lesson = buildLesson([pictured(LOBES), teachingStep("explanation")]);

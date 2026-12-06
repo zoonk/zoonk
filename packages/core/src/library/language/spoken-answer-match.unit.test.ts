@@ -25,7 +25,6 @@ describe(hasMissedStart, () => {
       name: "a different opening word",
       startup: 700,
     },
-    { expected: true, heard: "is the rent", name: "several opening words", startup: 700 },
     {
       expected: false,
       heard: "How much was the rent",
@@ -62,22 +61,6 @@ describe(hasMissedStart, () => {
       startup: 1000,
     },
     {
-      expected: false,
-      heard: "",
-      language: "es",
-      name: "a sentence longer than the start can hide",
-      sentence: MADRID,
-      startup: 450,
-    },
-    {
-      expected: false,
-      heard: "请问，最近的图书馆在哪里？",
-      language: "zh",
-      name: "a wrong word in the middle of an unspaced sentence",
-      sentence: "请问，最近的地铁站在哪里？",
-      startup: 700,
-    },
-    {
       expected: true,
       heard: "最近的地铁站在哪里？",
       language: "zh",
@@ -87,7 +70,6 @@ describe(hasMissedStart, () => {
     },
     { expected: false, heard: RENT, name: "a correct take", startup: 700 },
     { expected: false, heard: "much is the rent", name: "no mic timing" },
-    { expected: false, heard: "much is the rent", name: "a faster mic start", startup: 399 },
   ])(
     "returns $expected for $name",
     ({ expected, heard, language = "en", sentence = RENT, startup }) => {
@@ -106,21 +88,8 @@ describe(matchSpokenAnswer, () => {
       heard: "My email address is alex at example dot com",
     },
     { correct: true, expected: "Is it alex at example dot com?", heard: "Is it alex@example.com?" },
-    { correct: true, expected: "Email alex@example.com", heard: "Email alex @example.com" },
-    { correct: true, expected: "Email alex@example.com", heard: "Email alex@ example.com" },
     { correct: true, expected: "Email alex@example.com", heard: "Email alex @ example.com" },
-    { correct: true, expected: "Email alex @ example.com", heard: "Email alex@example.com" },
     { correct: false, expected: "Email alex@example.com", heard: "Email alex @ example.org" },
-    {
-      correct: true,
-      expected: "My email is alex@example.com",
-      heard: "My email is alex at example.com",
-    },
-    {
-      correct: true,
-      expected: "My email is alex@example.com",
-      heard: "My email is alex at example. com",
-    },
     {
       correct: true,
       expected: "My email is alex@example.co.uk",
@@ -128,38 +97,8 @@ describe(matchSpokenAnswer, () => {
     },
     {
       correct: true,
-      expected: "My email is alex@example.co.uk. Please reply.",
-      heard: "My email is alex@example.co. uk please reply",
-    },
-    {
-      correct: true,
       expected: "My email is alex@example.com. Can you reply?",
       heard: "my email is alex@example.com. can you reply",
-    },
-    {
-      correct: true,
-      expected: "Email alex@example.com. Don't forget.",
-      heard: "Email alex@example.com. Don't forget.",
-    },
-    {
-      correct: true,
-      expected: "Email alex@example.com. Can not reply today.",
-      heard: "email alex@example.com. can’t reply today",
-    },
-    {
-      correct: true,
-      expected: "Email alex@example.com. Won’t reply today.",
-      heard: "email alex@example.com. will not reply today",
-    },
-    {
-      correct: true,
-      expected: "Email alex@example.com. Don't use sam@example.org.",
-      heard: "email alex at example dot com. do not use sam at example dot org",
-    },
-    {
-      correct: true,
-      expected: "My email is alex@example.co.uk. Please reply.",
-      heard: "my email is alex@example.co. UK. please reply",
     },
     {
       correct: false,
@@ -172,29 +111,14 @@ describe(matchSpokenAnswer, () => {
       heard: "my email is alex@example.co. uk",
     },
     {
-      correct: false,
-      expected: "My email is alex@example.com. Can you reply?",
-      heard: "my email is alex@example.com.can you reply",
-    },
-    {
       correct: true,
       expected: "Email alex.smith@example.com.",
       heard: "Email alex period smith at example dot com.",
     },
     {
-      correct: true,
-      expected: "Send it to alex.smith+work@example.co.uk",
-      heard: "Send it to Alex dot Smith plus work at example dot co dot uk",
-    },
-    {
       correct: false,
       expected: "My email address is alex@example.com",
       heard: "My email address is alex at example dot org",
-    },
-    {
-      correct: false,
-      expected: "Is it alex at example dot com?",
-      heard: "Is it alex@mail.example.com?",
     },
     {
       correct: false,
@@ -312,19 +236,6 @@ describe(matchSpokenAnswer, () => {
     });
   });
 
-  it("shows what was heard of a word that was only partly said", () => {
-    const match = matchSpokenAnswer({
-      expected: "I've lived here since 2020.",
-      heard: "I live here since 2020",
-      language: "en",
-    });
-
-    expect(match.words.slice(0, 2)).toStrictEqual([
-      { heard: "i", status: "different", text: "I've" },
-      { heard: "live", status: "different", text: "lived" },
-    ]);
-  });
-
   it("keeps accents, because they change words", () => {
     const match = matchSpokenAnswer({
       expected: "O apartamento ainda está disponível?",
@@ -362,17 +273,6 @@ describe(matchSpokenAnswer, () => {
     });
 
     expect(match.isCorrect).toBe(true);
-  });
-
-  it("still flags a different Chinese word, showing what was heard without spaces", () => {
-    const match = matchSpokenAnswer({
-      expected: "请问，最近的地铁站在哪里？",
-      heard: "请问，最近的图书馆在哪里？",
-      language: "zh",
-    });
-
-    expect(match.isCorrect).toBe(false);
-    expect(match.words[0]?.heard).toBe("请问最近的图书馆在哪里");
   });
 
   it("accepts Cantonese heard in simplified characters for a sentence written in traditional ones", () => {

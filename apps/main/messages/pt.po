@@ -1821,7 +1821,11 @@ msgid "See when you perform best over the past 90 days."
 msgstr "Veja quando você teve seu melhor desempenho nos últimos 90 dias."
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "Ainda não há respostas suficientes"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "VcCKQU"
 msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
 msgstr "{count, plural, =0 {Nenhuma resposta} one {# resposta} other {# respostas}}"
@@ -1832,13 +1836,8 @@ msgctxt "l0d7rx"
 msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number} to count"
 msgstr "{count, plural, one {# resposta} other {# respostas}}, mínimo de {minimum, number} para indicar um padrão"
 
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "Ainda não há respostas suficientes"
-
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
@@ -1886,16 +1885,15 @@ msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "Responda mais perguntas para ver quando você se sai melhor."
 
-#. The weekday the learner answers best on, big, then a small label, such as “Friday best day”.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "Ov02tS"
-msgid "<big>{day}</big><small> best day</small>"
-msgstr "<big>{day}</big><small> melhor dia</small>"
-
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"
 msgid "By time of day"
 msgstr "Por período do dia"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "dFW9lU"
+msgid "Best time"
+msgstr "Melhor horário"
 
 #: src/app/[lang]/(app)/(stats)/score/page.tsx
 msgctxt "-JqpHp"

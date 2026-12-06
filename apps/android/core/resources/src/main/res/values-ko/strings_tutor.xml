@@ -70,7 +70,7 @@
   "tutor_offer_choose_focus": "f83306c5374a5e590c38a86a4e72aa694462b7338a1a1470889dfc678e5f1821",
   "tutor_offer_choose_focus_description": "e40d6b630489501fe6dd8f5249ddb135b72a40292873811efaac006b954ededd",
   "tutor_offer_country_applied": "4ab94357daafb0a8ff35dd5db42470fe77029be81f964ee1500915b873b75b1e",
-  "tutor_offer_country_description": "68faf1b92df4387587030a2d8b225fefcd0794f95533628d2dcffb60e4949415",
+  "tutor_offer_country_new_plan": "8c2bcfee352428709a94d7a20e16ae72f015d50c978191638ae252fe6e046611",
   "tutor_offer_country_title": "74e3eed7aca787735b05a613cf94e4346e32adf286c39a89de1b99f76630919a",
   "tutor_offer_essay_biweekly": "fe6451741876b12a0d92fbe72398181e00a217665080546614e684dea9b51338",
   "tutor_offer_essay_final_weeks": "da1c2614b5145634ac7ee814aba2c7dd41a056ca662ccc91a739ee6e247476d8",
@@ -98,7 +98,6 @@
   "tutor_offer_plus_subscribed": "e18307bc84e592bb0368d3a093607122cde6dc6740b3a32b12dfd1a831f23548",
   "tutor_offer_practice": "05e22cbebfd0f511bf740eedbd68f5e79f1a729edfec19a6a72b10ba47456b89",
   "tutor_offer_pronunciation": "653bc1dd09b79a42de1611dd2bc41229a942807def4cf063a98d25f32555047c",
-  "tutor_offer_start": "b6db21307ed346c2730de4f72fedd93d74ec0168d39cb8aa220feb143a0ecbe4",
   "tutor_offer_start_goal": "7c6e35cc49bb01c6e6b836592557a2ba13d6819370f45e20c1601cb265ff0edb",
   "tutor_offer_stats": "e0a43a90f647e818c0ea76e7b37f8295f9d584fbf9ce74183a65b5f82bcd2d01",
   "tutor_offer_stats_description": "4af28e617f1dde66f647548185ab3edb7515ea78e23d003337a40cb2cd8e1dd0",
@@ -221,7 +220,6 @@
     <string name="tutor_step_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <string name="tutor_offer_open">열기</string>
     <string name="tutor_offer_choose">선택</string>
-    <string name="tutor_offer_start">시작하기</string>
     <string name="tutor_offer_practice">연습하기</string>
     <string name="tutor_offer_call_paused">지금은 모든 학습자의 대화 기능이 일시 중지되어 있어요. 나중에 다시 시도해 보세요.</string>
     <string name="tutor_offer_start_goal">새 목표 시작하기</string>
@@ -304,7 +302,7 @@
     <string name="tutor_offer_home_country_description">새 목표와 예시에 반영돼요. 기존 계획은 바뀌지 않아요.</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_country_title">국가: %1$s</string>
-    <string name="tutor_offer_country_description">선택한 국가에 맞춰 계획을 새로 만들 거예요. 완료한 레슨은 그대로 유지돼요.</string>
+    <string name="tutor_offer_country_new_plan">선택한 국가에 맞춰 계획을 새로 만들 거예요. 완료한 레슨은 그대로 유지돼요.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">저장했어요. 새 계획을 준비하고 있어요. 계속 공부할 수 있어요.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->

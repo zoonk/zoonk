@@ -13,6 +13,8 @@ export function createGenerateTextResult(output: unknown, modelId = "openai/gpt-
     model: { modelId, provider: "gateway" },
     providerMetadata: undefined,
     response: { modelId },
+    toolCalls: [],
+    toolResults: [],
     usage,
   };
 

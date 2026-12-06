@@ -263,13 +263,16 @@ async function generateWithModel({
 /**
  * Each adapter owns transient request retries; this layer owns cross-model and quality retries.
  * When every model adds to its clip, the first such clip is kept, so a checker's false alarm never
- * leaves a word silent.
+ * leaves a word silent. When none voices it, the log names each model's failure, since the last
+ * one alone reads like that model's fault.
  */
 async function generateWithFallback({
+  failures = [],
   firstAdded,
   models,
   ...input
 }: VoiceInput & {
+  failures?: readonly string[];
   firstAdded?: AddedToClipError;
   models: readonly SpeechModelName[];
 }): Promise<VoicedAudio> {
@@ -287,9 +290,16 @@ async function generateWithFallback({
     }
 
     const added = firstAdded ?? (error instanceof AddedToClipError ? error : undefined);
+    const lastError = error instanceof Error ? error : new Error(String(error));
+    const allFailures = [...failures, `${model}: ${lastError.message}`];
 
     if (remainingModels.length > 0) {
-      return generateWithFallback({ ...input, firstAdded: added, models: remainingModels });
+      return generateWithFallback({
+        ...input,
+        failures: allFailures,
+        firstAdded: added,
+        models: remainingModels,
+      });
     }
 
     if (added) {
@@ -297,8 +307,7 @@ async function generateWithFallback({
       return added.voiced;
     }
 
-    const lastError = error instanceof Error ? error : new Error(String(error));
-    logError("All TTS providers failed after retries:", lastError.message);
+    logError("All TTS providers failed after retries:", allFailures.join("; "));
     throw lastError;
   }
 }

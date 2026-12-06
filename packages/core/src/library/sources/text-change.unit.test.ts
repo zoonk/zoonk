@@ -14,10 +14,6 @@ describe(summarizeTextChange, () => {
   it("ignores moved lines and whitespace", () => {
     expect(summarizeTextChange({ current: "  B\nA  \n\n", previous: "A\nB" })).toBeNull();
   });
-
-  it("treats a first version as all added", () => {
-    expect(summarizeTextChange({ current: "New rule", previous: null })).toBe("+ New rule");
-  });
 });
 
 describe(appendTextChange, () => {

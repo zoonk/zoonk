@@ -106,6 +106,7 @@ const nextConfig: NextConfig = {
     // Apps open the auth pages in a new document, so a navigation between them has no instant bar to meet.
     instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
+    requestInsights: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
@@ -168,6 +169,7 @@ const withNextIntl = createNextIntlPlugin({
 
 export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
   org: "zoonk",
   project: "zoonk-api",
   silent: true,

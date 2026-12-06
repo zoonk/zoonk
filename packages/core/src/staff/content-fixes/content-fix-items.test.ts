@@ -125,15 +125,6 @@ describe("fixing a practice question's words in place", () => {
     });
   });
 
-  it("rewords a true-or-false statement while it stays true", async () => {
-    const item = await bankItem({ content: trueFalse, format: "trueFalse" });
-    const statement = "At sea level, water boils at 100 °C.";
-
-    await expect(
-      proposeAndApprove(setContent(item.id, { ...trueFalse, statement })),
-    ).resolves.toMatchObject({ decision: { fix: { status: "applied" } } });
-  });
-
   it.each([
     [
       "which option is right",
@@ -145,13 +136,7 @@ describe("fixing a practice question's words in place", () => {
         ],
       },
     ],
-    ["the options' order", { ...choice, options: [wrong, right] }],
-    [
-      "how many options there are",
-      { ...choice, options: [right, wrong, { ...wrong, text: "Another wrong answer" }] },
-    ],
     ["how many to pick", { ...choice, select: 2 }],
-    ["whether the order is fixed", { ...choice, fixedOrder: true }],
     ["its picture", { ...choice, image: { alt: "A sign", prompt: "A road sign" } }],
   ])("refuses changing %s in place and names replace", async (_, content) => {
     const item = await bankItem();

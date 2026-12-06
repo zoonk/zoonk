@@ -1,11 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  fillPromptLanguages,
-  getLanguagePromptContext,
-  getPromptLanguageName,
-} from "./prompt-language";
+import { fillPromptLanguages, getPromptLanguageName } from "./prompt-language";
 
 describe(getPromptLanguageName, () => {
   it("falls back to localized language names for languages outside the app locale set", () => {
@@ -31,15 +27,6 @@ describe(getPromptLanguageName, () => {
   it("keeps the language's name for a country that doesn't speak it", () => {
     expect(getPromptLanguageName({ language: "en", region: "FR" })).toBe("US English");
     expect(getPromptLanguageName({ language: "pt", region: "DE" })).toBe("Português Brasileiro");
-  });
-});
-
-describe(getLanguagePromptContext, () => {
-  it("builds target and user language names for language-learning prompts", () => {
-    expect(getLanguagePromptContext({ targetLanguage: "ar", userLanguage: "pt" })).toStrictEqual({
-      targetLanguageName: "Árabe",
-      userLanguageName: "Português Brasileiro",
-    });
   });
 });
 

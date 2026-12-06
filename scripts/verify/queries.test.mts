@@ -3,13 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "vitest";
-import {
-  filteredScans,
-  label,
-  queryFindings,
-  readStatements,
-  summarizeStatements,
-} from "./queries.mts";
+import { filteredScans, queryFindings, readStatements, summarizeStatements } from "./queries.mts";
 
 const GOALS =
   'SELECT "public"."Goal"."id" FROM "public"."Goal" WHERE "public"."Goal"."userId" = $1';
@@ -85,10 +79,6 @@ describe("a render's database work", () => {
       queryFindings(summary).map((finding) => `${finding.check} ${finding.value}`),
       ["repeated query 3", "large result 4000", "slow query 241"],
     );
-  });
-
-  it("names a statement by its tables, without the schema's quoting", () => {
-    assert.equal(label(GOALS), "SELECT Goal.id FROM Goal WHERE Goal.userId = $1");
   });
 });
 

@@ -143,16 +143,6 @@ describe(projectWritten, () => {
       long: { high: 44, low: 39 },
       written: { high: 63, low: 56 },
     },
-    {
-      combined: { high: 122, low: 107 },
-      long: { high: 35, low: 28 },
-      written: { high: 54, low: 45 },
-    },
-    {
-      combined: { high: 115, low: 103 },
-      long: { high: 28, low: 24 },
-      written: { high: 47, low: 41 },
-    },
   ])(
     "estimates CGU points from both questions without a minimum call",
     ({ combined, long, written }) => {

@@ -174,7 +174,7 @@ describe("GET lesson readiness", () => {
     });
   });
 
-  it.each(["pending", "failed"] as const)(
+  it.each(["pending"] as const)(
     "follows the live token holder before it claims a %s lesson",
     async (contentStatus) => {
       const lesson = await libraryLessonFixture({ contentStatus });

@@ -4,7 +4,6 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { withQuery } from "@/lib/with-query";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -44,7 +43,7 @@ async function ConversationContent({ params, searchParams }: Props) {
   ]);
 
   if (result.status === "unauthorized") {
-    return <AuthGateScreen next={withQuery(`/conversation/${conversationId}`, query)} />;
+    return <AuthGateScreen next={{ pathname: `/conversation/${conversationId}`, query }} />;
   }
 
   if (result.status !== "ready") {

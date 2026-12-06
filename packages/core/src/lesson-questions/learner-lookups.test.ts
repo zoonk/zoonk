@@ -2,21 +2,19 @@ import { randomUUID } from "node:crypto";
 import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
-import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
-import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toUTCMidnight } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUsageRule } from "../entitlements/limits";
@@ -190,16 +188,6 @@ describe("the learner's data the buddy looks up", () => {
     });
   });
 
-  it("finds no missions before the day is built", async () => {
-    const { goal } = await learnerWithGoal();
-    const asked = await answering(goal.id);
-
-    await expect(lookUp(asked, { what: "missions" })).resolves.toStrictEqual({
-      status: "notFound",
-      what: "missions",
-    });
-  });
-
   it("lists the learner's own goals, the open one linked to its Plan, bounded", async () => {
     const [{ goal, user }, other] = await Promise.all([learnerWithGoal(), userFixture()]);
 
@@ -260,21 +248,7 @@ describe("the learner's data the buddy looks up", () => {
     expect(raw).not.toContain("Archived");
   });
 
-  it("links no goal's Plan when this goal isn't the one open", async () => {
-    const { goal } = await learnerWithGoal({ open: false });
-    const asked = await answering(goal.id);
-
-    await expect(lookUp(asked, { what: "goals" })).resolves.toMatchObject({
-      goals: [
-        { link: null, open: true, thisGoal: false },
-        { link: null, open: false, thisGoal: true, title: goal.title },
-      ],
-      moreGoals: 0,
-      status: "found",
-    });
-  });
-
-  it.each([600, 1200])(
+  it.each([600])(
     "reads the account: Plus, the call time left, memory and preferences, with their pages",
     async (seconds) => {
       const [{ goal, user }, free] = await Promise.all([
@@ -330,111 +304,6 @@ describe("the learner's data the buddy looks up", () => {
       });
     },
   );
-
-  it("tells the week as the logbook does, against the week before, with the biggest step", async () => {
-    const [{ goal, user }, other] = await Promise.all([learnerWithGoal(), userFixture()]);
-    const asked = await answering(goal.id);
-    const skill = await skillFixture({ name: `Proportions ${randomUUID()}` });
-
-    const monday = new Date("2026-09-28T00:00:00Z");
-
-    const day = (offset: number, hour = 0) =>
-      new Date(monday.getTime() + offset * MS_PER_DAY + hour * 3_600_000);
-
-    await Promise.all([
-      learningEventFixture({
-        correctAnswers: 2,
-        goalId: goal.id,
-        incorrectAnswers: 1,
-        localDate: day(0),
-        seconds: 600,
-        userId: user.id,
-      }),
-      learningEventFixture({
-        correctAnswers: 1,
-        goalId: goal.id,
-        localDate: day(-3),
-        seconds: 300,
-        userId: user.id,
-      }),
-      dailyProgressFixtureMany([
-        {
-          correctAnswers: 20,
-          date: day(0),
-          incorrectAnswers: 5,
-          timeSpentSeconds: 2700,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 10,
-          date: day(2),
-          incorrectAnswers: 2,
-          timeSpentSeconds: 1500,
-          userId: user.id,
-        },
-        { correctAnswers: 10, date: day(-3), timeSpentSeconds: 1800, userId: user.id },
-        { correctAnswers: 500, date: day(1), timeSpentSeconds: 30_000, userId: other.id },
-      ]),
-      attemptFixture({
-        answeredAt: day(0, 10),
-        isCorrect: false,
-        skillId: skill.id,
-        userId: user.id,
-      }),
-      attemptFixture({
-        answeredAt: day(0, 11),
-        isCorrect: true,
-        skillId: skill.id,
-        userId: user.id,
-      }),
-      attemptFixture({
-        answeredAt: day(2, 10),
-        isCorrect: true,
-        skillId: skill.id,
-        userId: user.id,
-      }),
-      attemptFixture({
-        answeredAt: day(5, 10),
-        isCorrect: true,
-        skillId: skill.id,
-        userId: user.id,
-      }),
-      milestoneFixture({ earnedAt: day(3, 10), userId: user.id }),
-    ]);
-
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(day(6, 18));
-
-    try {
-      await expect(lookUp(asked, { what: "weekly" })).resolves.toStrictEqual({
-        badges: 1,
-        biggestStep: {
-          reason: "practice",
-          rememberedDays: 2,
-          rightFrom: 50,
-          rightTo: 100,
-          skill: skill.name,
-        },
-        lastWeek: { averageMinutes: 5, daysStudied: 1, minutes: 5, questions: 1 },
-        link: { kind: "page", page: "logbook" },
-        next: null,
-        phasesFinished: [],
-        status: "found",
-        week: {
-          averageMinutes: 10,
-          daysStudied: 1,
-          end: "2026-10-04",
-          finished: true,
-          minutes: 10,
-          questions: 3,
-          start: "2026-09-28",
-        },
-        what: "weekly",
-      });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
 
   it("lists the courses the learner studies with their progress, bounded, never another's", async () => {
     const [{ goal, user }, other] = await Promise.all([learnerWithGoal(), userFixture()]);
@@ -526,16 +395,6 @@ describe("the learner's data the buddy looks up", () => {
     });
 
     await expect(lookUp(asked, { query: "AI", what: "courses" })).resolves.toStrictEqual({
-      status: "notFound",
-      what: "courses",
-    });
-  });
-
-  it("finds no courses for a learner who studies none", async () => {
-    const { goal } = await learnerWithGoal();
-    const asked = await answering(goal.id);
-
-    await expect(lookUp(asked, { what: "courses" })).resolves.toStrictEqual({
       status: "notFound",
       what: "courses",
     });

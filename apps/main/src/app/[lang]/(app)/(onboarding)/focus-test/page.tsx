@@ -54,7 +54,7 @@ async function FocusTestContent({ searchParams }: Props) {
 
   // Only an exam goal has the test; any other chooses its focus on the plan.
   if (goal.kind !== "exam") {
-    redirect({ href: "/plan?focus=choose", locale });
+    redirect({ href: { pathname: "/plan", query: { focus: "choose" } }, locale });
     return null;
   }
 

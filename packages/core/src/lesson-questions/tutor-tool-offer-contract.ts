@@ -41,8 +41,18 @@ export const tutorToolOfferSchema = z
           .meta({ description: "A catalog course that teaches the subject, when one matches" }),
         goal: z
           .string()
-          .meta({ description: "What the learner wants, in their words, filled in to start it" }),
+          .meta({
+            description:
+              "What the learner wants, in their words: what `POST /v1/goal-understandings` starts the new goal from",
+          }),
         kind: z.literal("startGoal"),
+        topic: z
+          .string()
+          .nullable()
+          .optional()
+          .meta({
+            description: "The new goal's subject in a few words, as a course would be titled",
+          }),
       })
       .strict(),
     z

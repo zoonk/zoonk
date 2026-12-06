@@ -70,7 +70,7 @@
   "tutor_offer_choose_focus": "2a6dd5bfcc807dc6a538bee2f666b7c426f5fd8dae33e8c5d054dfc895ba7e5e",
   "tutor_offer_choose_focus_description": "719b952aa6001848fc2a73132236637d0e9265a4cfe5dd2c5df7ebadc9129548",
   "tutor_offer_country_applied": "7c3057a8b314a9ccfc606b3ad0dd2799cb252e87a68eb223a25369c66f5155af",
-  "tutor_offer_country_description": "a68c9d0f256543885bcc87efa0f5ea03d2d3fe48625b77f1d196b2ec31fafc4c",
+  "tutor_offer_country_new_plan": "2a5373c3727585437cab05580355438b062978d4ef0f260cc31e52f2af3e6532",
   "tutor_offer_country_title": "fb251f73bc61a77f18179b82bb90e0923da731cfeb13da2b7cff6aa9f4b8b8f3",
   "tutor_offer_essay_biweekly": "7f6331ed8deb99d9ec28448ac4cbad78b8ee1af7b82056cd30d8b42d833b0e66",
   "tutor_offer_essay_final_weeks": "4685541d4a0d24de7e3240b3864e1d8ca8c31e78d6431cb14e7290e1c6b0b1ae",
@@ -98,7 +98,6 @@
   "tutor_offer_plus_subscribed": "7e5ce2753919d0abfccc141d7688dce4c8ad097c8fe2572d99e582ae0627e138",
   "tutor_offer_practice": "020bec564dee05d33d9556994cec8a6caa0ed75d3ae852ad9fef79b2a53c7ae9",
   "tutor_offer_pronunciation": "3ec5e6b5c93e390b125aa6e2e56bfaaf1889353a5adaddfc6c766b77f8b1bb7f",
-  "tutor_offer_start": "afb5b98d7e1da5c8798f1d3d2e6d624d113b554dae4bbf3007fae4eb2ee647ab",
   "tutor_offer_start_goal": "695d6b0305988acd081a805846471a75ef053de1dfe17a5b68227031a3c15e8b",
   "tutor_offer_stats": "16ebe02b1c4b0b489e247e95b845993cd24728864d10684cbf28f5168e0621f7",
   "tutor_offer_stats_description": "6dc570b8cbf0d5a9d41f2206fc1b987a3ff46864f4179bf02f25cdcd8f88273b",
@@ -221,7 +220,6 @@
     <string name="tutor_step_open_failed">このステップを開けませんでした。もう一度お試しください。</string>
     <string name="tutor_offer_open">開く</string>
     <string name="tutor_offer_choose">選ぶ</string>
-    <string name="tutor_offer_start">始める</string>
     <string name="tutor_offer_practice">演習</string>
     <string name="tutor_offer_call_paused">現在、会話練習はどなたも利用できません。しばらくしてからもう一度お試しください。</string>
     <string name="tutor_offer_start_goal">新しい目標を始める</string>
@@ -304,7 +302,7 @@
     <string name="tutor_offer_home_country_description">新しい目標や学習で使う例に反映されます。今ある学習計画は変わりません。</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_country_title">国：%1$s</string>
-    <string name="tutor_offer_country_description">その国に合わせて新しい学習計画を作成します。レッスンの完了状況は引き継がれます。</string>
+    <string name="tutor_offer_country_new_plan">その国に合わせて新しい学習計画を作成します。レッスンの完了状況は引き継がれます。</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">保存しました。新しい学習計画を準備しています。このまま学習を続けられます。</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->

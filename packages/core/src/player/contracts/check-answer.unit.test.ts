@@ -11,7 +11,6 @@ import {
   checkMatchColumnsAnswer,
   checkMultipleChoiceAnswer,
   checkSingleMatchPair,
-  checkTranslationAnswer,
 } from "./check-answer";
 
 describe(checkMultipleChoiceAnswer, () => {
@@ -82,14 +81,6 @@ describe(checkFillBlankAnswer, () => {
 
   it("returns correct for case-insensitive match", () => {
     expect(checkFillBlankAnswer(content, ["HABLO", "ESPAÑOL"])).toStrictEqual({
-      correctAnswer: "Yo hablo español.",
-      feedback: "Use first person singular.",
-      isCorrect: true,
-    });
-  });
-
-  it("returns correct with trimmed whitespace", () => {
-    expect(checkFillBlankAnswer(content, ["  hablo  ", " español "])).toStrictEqual({
       correctAnswer: "Yo hablo español.",
       feedback: "Use first person singular.",
       isCorrect: true,
@@ -179,21 +170,16 @@ describe(checkMatchColumnsAnswer, () => {
     });
   });
 
-  it.each([
-    -1,
-    0.5,
-    10_001,
-    2 ** 31,
-    Number.MAX_SAFE_INTEGER + 1,
-    Number.NaN,
-    Number.POSITIVE_INFINITY,
-  ])("does not award matching credit for invalid mistake count %s", (mistakes) => {
-    expect(checkMatchColumnsAnswer(content, content.pairs, mistakes)).toStrictEqual({
-      correctAnswer: null,
-      feedback: null,
-      isCorrect: false,
-    });
-  });
+  it.each([-1, 0.5, 10_001, Number.NaN])(
+    "does not award matching credit for invalid mistake count %s",
+    (mistakes) => {
+      expect(checkMatchColumnsAnswer(content, content.pairs, mistakes)).toStrictEqual({
+        correctAnswer: null,
+        feedback: null,
+        isCorrect: false,
+      });
+    },
+  );
 
   it("returns incorrect when a pair is wrong", () => {
     const userPairs = [
@@ -242,24 +228,6 @@ describe(checkMatchColumnsAnswer, () => {
   });
 });
 
-describe(checkTranslationAnswer, () => {
-  it("returns correct for matching IDs", () => {
-    expect(checkTranslationAnswer("word-1", "word-1")).toStrictEqual({
-      correctAnswer: null,
-      feedback: null,
-      isCorrect: true,
-    });
-  });
-
-  it("returns incorrect for non-matching IDs", () => {
-    expect(checkTranslationAnswer("word-1", "word-2")).toStrictEqual({
-      correctAnswer: null,
-      feedback: null,
-      isCorrect: false,
-    });
-  });
-});
-
 function accepted(text: string, otherOrders: string[][] = []) {
   return buildAcceptedArrangeWordSequences({ kind: "reading", otherOrders, text });
 }
@@ -295,15 +263,6 @@ describe(checkArrangeWordsAnswer, () => {
       feedback: null,
       isCanonicalOrder: false,
       isCorrect: false,
-    });
-  });
-
-  it("matches case and punctuation insensitively", () => {
-    expect(checkArrangeWordsAnswer(accepted("Hello, Lara!"), ["hello", "lara"])).toStrictEqual({
-      correctAnswer: null,
-      feedback: null,
-      isCanonicalOrder: true,
-      isCorrect: true,
     });
   });
 

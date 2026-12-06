@@ -116,7 +116,7 @@ fun BuddyScreen(
                 read is LoadState.Loaded && learner != null -> {
                     val goalId = learner.tutoredGoalId
                     if (goalId == null) {
-                        BuddyGoalStart(read.value, route.ask, navigator)
+                        BuddyGoalStart(read.value, route.ask, app, navigator)
                     } else {
                         BuddyPage(read.value, goalId, route, app, navigator)
                     }

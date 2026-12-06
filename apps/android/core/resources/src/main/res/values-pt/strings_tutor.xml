@@ -70,7 +70,7 @@
   "tutor_offer_choose_focus": "3b4fc2067458cf98b2ec30972e082023a274712b21dd252a18386d698ab72d36",
   "tutor_offer_choose_focus_description": "321c1c67cebed752a4ad542db87e1126c40bbbbac49f9294b47537d75ea93cd9",
   "tutor_offer_country_applied": "5528570f2385cdcd1828c2533f725034080ae3b0df9d2559690c229f6d74f906",
-  "tutor_offer_country_description": "6c09b60d7d36685e8b794ba1c68044b790fc04559a33c3b7b5cf6d33915af5ab",
+  "tutor_offer_country_new_plan": "a97fbfdb21423e28d9e1c990aef0c318aa2b6ec8158bb5501f648ca6b3eccc99",
   "tutor_offer_country_title": "5055ebc5bf011e3c233409156225b1b2e0491b0b34d17179484ee07a18eb268b",
   "tutor_offer_essay_biweekly": "b8d056a90d00114cc9d9563f64120128147d12e0f0c5a1c8602f23323741735e",
   "tutor_offer_essay_final_weeks": "c73b0e614bbc677c91cddf1b19c1a40cbc8c342ff3770d13f4916e9caecbe67d",
@@ -98,7 +98,6 @@
   "tutor_offer_plus_subscribed": "0c94095b89fb99d56a6e16e9021f44f2adc3aef00818c73f98afcff1f2e5a95d",
   "tutor_offer_practice": "7b3c5abd7586fda2f77afbe83c6999e11003de3adcc6f19af4d90d60d3834f18",
   "tutor_offer_pronunciation": "4f55dd7947f73723614c308465764d7c6b8bb1c6f1eae42c229a9cada2e771da",
-  "tutor_offer_start": "59e17fc562af83e91ea2b41931c367006c872a76ce81a9851c2e12b50071ee84",
   "tutor_offer_start_goal": "799bd17c4a30e8dc78a44c84208315e7f9af070ed2060b3e0be1fe91aa55c643",
   "tutor_offer_stats": "d3663ae64ec560a707f0a08e01608e209840ff50da4458e0becf3befe543d12e",
   "tutor_offer_stats_description": "2c9be5e2b8164aaa454aac1cc718c298f4923f7fe3ab2407dfd5c1408a54588e",
@@ -221,7 +220,6 @@
     <string name="tutor_step_open_failed">A gente não conseguiu abrir este passo. Tente de novo.</string>
     <string name="tutor_offer_open">Abrir</string>
     <string name="tutor_offer_choose">Escolher</string>
-    <string name="tutor_offer_start">Começar</string>
     <string name="tutor_offer_practice">Praticar</string>
     <string name="tutor_offer_call_paused">As conversas estão em pausa para todo mundo no momento. Tente de novo mais tarde.</string>
     <string name="tutor_offer_start_goal">Começar um novo objetivo</string>
@@ -314,7 +312,7 @@
     <string name="tutor_offer_home_country_description">Vale para novos objetivos e para os seus exemplos. Não muda os planos que você já tem.</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_country_title">País: %1$s</string>
-    <string name="tutor_offer_country_description">A gente vai criar um novo plano para esse país. Você não precisa refazer as aulas concluídas.</string>
+    <string name="tutor_offer_country_new_plan">A gente vai criar um novo plano para esse país. Você não precisa refazer as aulas concluídas.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Salvo. A gente está preparando seu novo plano e você pode continuar estudando.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->

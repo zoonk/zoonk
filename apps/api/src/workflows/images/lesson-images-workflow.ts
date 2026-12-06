@@ -7,17 +7,19 @@ import {
   createStepOptionPictureStep,
   listLessonImageStepsStep,
   listLessonOptionPicturesStep,
+  showCheckedStepImageStep,
 } from "./steps/lesson-image-steps";
 
 export type LessonImagesInput = { lessonId: string; analytics?: ImageAnalytics };
 
 export type LessonImagesResult = { failed: number; generated: number; reused: number };
 
-function countOutcomes(
-  outcomes: PromiseSettledResult<Awaited<ReturnType<typeof createStepImageStep>>>[],
-): LessonImagesResult {
+type StepImageOutcome = Awaited<ReturnType<typeof createStepImageStep>>;
+type DrawnPicture = { checked: boolean; outcome: StepImageOutcome };
+
+function countOutcomes(outcomes: PromiseSettledResult<DrawnPicture>[]): LessonImagesResult {
   const statuses = outcomes.map((outcome) =>
-    outcome.status === "fulfilled" ? outcome.value.status : "failed",
+    outcome.status === "fulfilled" ? outcome.value.outcome.status : "failed",
   );
 
   return {
@@ -25,6 +27,31 @@ function countOutcomes(
     generated: statuses.filter((status) => status === "generated").length,
     reused: statuses.filter((status) => status === "reused").length,
   };
+}
+
+/**
+ * A numbered picture is shown only after its check, since its question is answered from it: the
+ * learner waits for it rather than seeing a number on the wrong part. Its check failing to run
+ * leaves it shown, as other pictures are.
+ */
+async function drawStepPicture({
+  analytics,
+  stepId,
+}: {
+  analytics: ImageAnalytics;
+  stepId: string;
+}): Promise<DrawnPicture> {
+  const outcome = await createStepImageStep({ analytics, stepId });
+
+  if (!("heldForCheck" in outcome && outcome.heldForCheck)) {
+    return { checked: false, outcome };
+  }
+
+  const { mediaAssetId } = outcome;
+  await checkPicture({ analytics, assetId: mediaAssetId }).catch(() => null);
+  await showCheckedStepImageStep({ mediaAssetId, stepId });
+
+  return { checked: true, outcome };
 }
 
 export async function lessonImagesWorkflow({
@@ -43,14 +70,19 @@ export async function lessonImagesWorkflow({
   ]);
 
   const outcomes = await Promise.allSettled([
-    ...stepIds.map((stepId) => createStepImageStep({ analytics: context, stepId })),
-    ...options.map((option) => createStepOptionPictureStep({ analytics: context, ...option })),
+    ...stepIds.map((stepId) => drawStepPicture({ analytics: context, stepId })),
+    ...options.map(async (option) => ({
+      checked: false,
+      outcome: await createStepOptionPictureStep({ analytics: context, ...option }),
+    })),
   ]);
 
   await Promise.allSettled(
-    outcomes.flatMap((outcome) =>
-      outcome.status === "fulfilled" && outcome.value.status === "generated"
-        ? [checkPicture({ analytics: context, assetId: outcome.value.mediaAssetId })]
+    outcomes.flatMap((settled) =>
+      settled.status === "fulfilled" &&
+      !settled.value.checked &&
+      settled.value.outcome.status === "generated"
+        ? [checkPicture({ analytics: context, assetId: settled.value.outcome.mediaAssetId })]
         : [],
     ),
   );

@@ -10,18 +10,19 @@ import { searchCourses } from "../../courses/search-courses";
 import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { hasCountryReading, isCountryGoal } from "../../goals/_utils/goal-content-country";
+import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
 import { loadDuePronunciation } from "../../language/pronunciation/load-due-pronunciation";
 import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { buildSyllabus } from "../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../view-models/syllabus/_utils/load-syllabus";
 import { type TutorToolOffer } from "../tutor-tool-offer-contract";
-import { type TutorOfferAccess, type TutorToolResult } from "./tutor-tool-result";
+import { type TutorToolResult } from "./tutor-tool-result";
 
-const MAX_GOAL_WORDS = 500;
+type StartGoalOffer = Extract<TutorToolOffer, { kind: "startGoal" }>;
 
 /** Plus offers cannot unlock its own daily cap; leave that refusal to goal creation. */
-function getStartGoalAccess(allowance: Allowance | null): TutorOfferAccess {
+function getStartGoalAccess(allowance: Allowance | null): StartGoalOffer["access"] {
   if (!allowance || allowance.tier === "plus") {
     return "open";
   }
@@ -58,28 +59,34 @@ async function findCatalogCourse({
   };
 }
 
+/** `words` null takes the learner's whole message (`asked`), every detail of it kept. */
 export async function offerStartGoal({
+  asked,
   goal,
   topic,
   words,
 }: {
+  asked: string;
   goal: Goal;
   topic: string | null;
   words: string | null;
 }): Promise<TutorToolResult> {
-  const filled = (words?.trim() || topic?.trim() || "").slice(0, MAX_GOAL_WORDS);
-
-  if (!filled) {
-    return { reason: "unavailable", status: "unavailable" };
-  }
+  const filled = (words?.trim() || asked.trim()).slice(0, MAX_GOAL_PROMPT_LENGTH);
+  const title = topic?.trim() || null;
 
   const [allowance, course] = await Promise.all([
     getAllowance(),
-    findCatalogCourse({ language: goal.language, topic: topic?.trim() || null }),
+    findCatalogCourse({ language: goal.language, topic: title }),
   ]);
 
   return {
-    offer: { access: getStartGoalAccess(allowance), course, goal: filled, kind: "startGoal" },
+    offer: {
+      access: getStartGoalAccess(allowance),
+      course,
+      goal: filled,
+      kind: "startGoal",
+      topic: title,
+    },
     status: "offered",
   };
 }

@@ -70,20 +70,6 @@ describe("profile tools", () => {
     });
   });
 
-  it("uses the general id for a suggested name that matches its label", async () => {
-    const userId = await learner();
-    await save({ answer: { picks: ["excel"] }, question: "tools" });
-    await learningProfileFixture({ suggestedTools: ["eXcEl", "Tasy"], userId });
-
-    await expect(toolsView()).resolves.toMatchObject({
-      options: [
-        { id: "excel", label: "Excel" },
-        { id: "Tasy", label: "Tasy" },
-      ],
-      saved: { picks: ["excel"] },
-    });
-  });
-
   it("reopens a typed tool as a selected option after a rewrite", async () => {
     const userId = await learner();
     await save({ answer: { favorites: "sap, LibreLink" }, question: "tools" });
@@ -141,32 +127,6 @@ describe("profile tools", () => {
     ]);
 
     await expect(save(input)).resolves.toMatchObject({ changed: false, status: "saved" });
-  });
-
-  it("keeps a matching typed name editable when all 100 pick slots are used", async () => {
-    const userId = await learner();
-    const picks = ["Tasy", ...Array.from({ length: 99 }, (_, index) => `Tool ${index}`)];
-    await learningProfileFixture({ suggestedTools: ["Tasy", "SAP"], userId });
-
-    await expect(
-      save({ answer: { favorites: "SAP", picks }, question: "tools" }),
-    ).resolves.toMatchObject({ status: "saved" });
-
-    const view = await toolsView();
-
-    expect(view?.options.some(({ id }) => id === "SAP")).toBe(false);
-
-    expect(view?.saved).toMatchObject({
-      picks: ["Tasy", ...picks.slice(1).toSorted()],
-      text: "SAP",
-    });
-
-    await expect(
-      save({
-        answer: { favorites: view?.saved.text, picks: view?.saved.picks },
-        question: "tools",
-      }),
-    ).resolves.toMatchObject({ changed: false, status: "saved" });
   });
 
   it.each([

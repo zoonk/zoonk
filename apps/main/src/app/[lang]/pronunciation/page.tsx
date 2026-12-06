@@ -4,7 +4,6 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { withQuery } from "@/lib/with-query";
 import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get-pronunciation-reviews";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -46,7 +45,7 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
   ]);
 
   if (result.status === "unauthorized") {
-    return <AuthGateScreen next={withQuery("/pronunciation", query)} />;
+    return <AuthGateScreen next={{ pathname: "/pronunciation", query }} />;
   }
 
   if (result.status !== "ready") {
