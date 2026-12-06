@@ -850,7 +850,8 @@ final class LessonPlayerStore {
   }
 
   /// The lesson read in the language's other alphabet, or back in the lessons' own. It shows switched
-  /// at once; once it's saved, the lesson is read again in it, in place.
+  /// at once; once it's saved, the lesson is read again in it, in place. A save or a read that fails
+  /// leaves the lesson in its old letters and says so, and switching again tries both again.
   func readInOtherScript(_ on: Bool) {
     guard let scripts = lesson?.scripts, let other = scripts.other,
       let own = scripts.choices.first?.code
@@ -887,9 +888,13 @@ final class LessonPlayerStore {
 
       await lessonResource.refresh()
 
-      guard !Task.isCancelled, isCurrent(identity),
-        case .ready(let fresh) = lessonResource.value, fresh.scripts?.current == script
-      else {
+      guard !Task.isCancelled, isCurrent(identity) else {
+        return
+      }
+
+      guard case .ready(let fresh) = lessonResource.value, fresh.scripts?.current == script else {
+        lesson?.scripts?.current = shown
+        scriptSwitchFailed = true
         return
       }
 
@@ -898,14 +903,12 @@ final class LessonPlayerStore {
   }
 
   /// The title, every screen and each checked answer take their words in the new alphabet; the
-  /// open screen starts clean, since what it offers to pick was written in the other one.
+  /// open screen starts clean, since what it offers to pick was written in the other one. Every
+  /// activity's held work goes too, so a checked one draws its saved answer in the new letters.
   private func showScript(of fresh: PlayableLesson) {
     lesson = fresh
     state?.showWords(of: fresh.steps.map(playable), saved: fresh.resume)
-
-    if let stepId = state?.currentStep?.id, state?.currentResult == nil {
-      works = works.filter { $0.key.stepId != stepId }
-    }
+    works.removeAll()
   }
 
   var showsStruggleOffer: Bool {

@@ -8,6 +8,32 @@ import XCTest
 
 @MainActor
 final class LessonPlayerLoadingTests: XCTestCase {
+  func testAnAlphabetSavedButNotReadAgainKeepsTheOldLettersAndSaysSo() async throws {
+    var lesson = try markedLesson()
+    lesson.scripts = ReadingScripts(
+      language: "sr", current: nil,
+      choices: [
+        Components.Schemas.ScriptChoice(
+          code: try XCTUnwrap(ReadingScript(rawValue: "Cyrl")), name: "Cyrillic", sample: "Здраво"),
+        Components.Schemas.ScriptChoice(
+          code: try XCTUnwrap(ReadingScript(rawValue: "Latn")), name: "Latin", sample: "Zdravo"),
+      ])
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
+    let store = player(
+      cache: cache, content: content,
+      transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]),
+      opening: .block("block"), saveReadingScript: { _, _ in true })
+    await store.load()
+
+    store.readInOtherScript(true)
+    let deadline = Date.now.addingTimeInterval(5)
+    while !store.scriptSwitchFailed, Date.now < deadline { await Task.yield() }
+
+    XCTAssertTrue(store.scriptSwitchFailed)
+    XCTAssertEqual(store.lesson?.scripts?.current.rawValue, "Cyrl")
+  }
+
   func testVisibilityPausesAndResumesTheClockWithoutStartingAgain() async throws {
     let clockId = UUID().uuidString
     let transport = OpeningStartTransport(holds: false, clockIds: [clockId])
@@ -1421,7 +1447,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
     onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in },
-    sessionStarted: @escaping @MainActor (String) -> Void = { _ in }
+    sessionStarted: @escaping @MainActor (String) -> Void = { _ in },
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
+    }
   ) -> LessonPlayerStore {
     let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) { _ in nil
     }
@@ -1431,8 +1459,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
       api: LessonPlayerAPI(
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
-      cache: cache, preferences: preferences, lessonResource: content, choices: choices,
-      canRecord: canRecord, defaults: defaults, sessionStarted: sessionStarted)
+      cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
+      lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults,
+      sessionStarted: sessionStarted)
   }
 }
 
