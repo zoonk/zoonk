@@ -12,10 +12,10 @@ import { type GenerationRun } from "../generation/generation-run";
 import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
 import { getExamTarget, readKnownSubjects } from "./_utils/onboarding-view-reads";
 import { getGoalSubject } from "./goal-subject";
-import { type RevealPlanActions } from "./onboarding-actions";
 import {
   type OnboardingActions,
   type OnboardingRoutes,
+  type RevealPlanActions,
   type RevealedPlan,
 } from "./onboarding-actions";
 import { OnboardingScreenTop } from "./onboarding-frame";

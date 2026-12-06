@@ -22,12 +22,12 @@ import {
   isStepScreen,
   openStep,
 } from "./_utils/answered-step";
-import { type RevealPlanActions } from "./onboarding-actions";
 import {
   type AnswerOutcome,
   type OnboardingActions,
   type OnboardingNavigation,
   type OnboardingRoutes,
+  type RevealPlanActions,
   type RevealedPlan,
 } from "./onboarding-actions";
 import { OnboardingAnnouncer } from "./onboarding-announcer";
