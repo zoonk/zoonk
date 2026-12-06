@@ -546,8 +546,11 @@ describe("a code runner in a language our servers run", () => {
 
     await lineThree().fill('        System.out.println("Hello, Java");');
     await runButton().click();
+
     await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+
     await runButton().click();
+
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
 
     await checkActivity();
