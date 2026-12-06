@@ -59,11 +59,6 @@ Warm-up deck repair
                                            prepares the deck for its current exam or subject; a
                                            shared one is reused.
 
-Skill tags
-  staff tag-skills [--apply]               Count the shared language skills plans or shared
-                                           language graphs use that still have no level or main
-                                           mode. --apply starts one run that tags them all.
-
 Shared clip audit
   staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>
                                            Start or rejoin an audit of shared recordings voiced before the cutoff:

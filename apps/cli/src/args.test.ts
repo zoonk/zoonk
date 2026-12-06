@@ -106,20 +106,6 @@ describe(parseInvocation, () => {
     });
   });
 
-  it("counts untagged skills by default and starts tagging them with --apply", () => {
-    expect(sentRequest(["staff", "tag-skills"])).toStrictEqual({
-      body: { apply: false },
-      method: "POST",
-      path: "/staff/skill-tags-backfill",
-    });
-
-    expect(sentRequest(["staff", "tag-skills", "--apply"])).toStrictEqual({
-      body: { apply: true },
-      method: "POST",
-      path: "/staff/skill-tags-backfill",
-    });
-  });
-
   it("refuses an exam goal repair that names no answer or two", () => {
     expect(() => parseInvocation(["staff", "repair-exam-goal", "goal-1"])).toThrow(
       "one of --country, --choice or --paper",

@@ -802,7 +802,6 @@
     "./staff/repair-language-bands": "./src/staff/repair-language-bands.ts",
     "./staff/repair-warm-up": "./src/staff/repair-warm-up.ts",
     "./staff/repair-written-preparation": "./src/staff/repair-written-preparation.ts",
-    "./staff/skill-tags-backfill": "./src/staff/skill-tags-backfill.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",
     "./staff/user-account-writes": "./src/staff/user-account-writes.ts",

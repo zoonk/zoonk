@@ -15,7 +15,6 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
-import { goalRepair, skillTagsCommand } from "./repair-commands.ts";
 import { writingRepairCommand } from "./writing-repair.ts";
 
 export type ApiRequest =
@@ -74,6 +73,14 @@ function post(path: string, body: Record<string, unknown>, shape?: OutputShape):
   return { name: "request", request: { body, method: "POST", path }, shape };
 }
 
+function goalRepair(path: string): CommandSpec {
+  return {
+    arguments: 1,
+    build: ([goalId], { apply }) => post(path, { apply: apply === true, goalId }),
+    options: ["apply"],
+  };
+}
+
 const COMMANDS = new Map<string, CommandSpec>([
   [
     "login",
@@ -105,7 +112,6 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
   ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
-  ["staff tag-skills", { arguments: 0, build: skillTagsCommand, options: ["apply"] }],
   [
     "staff audit-clips",
     { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },

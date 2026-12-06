@@ -513,7 +513,7 @@ describe(dailySweepsWorkflow, () => {
     expect(started).not.toContain(second.lesson.id);
   });
 
-  it("starts one run tagging the skills without a level or a mode that a language plan's items or graph use", async () => {
+  it("starts one run tagging the skills without a level or a mode that a language plan or a shared language graph uses", async () => {
     const [user, inItem, inGraph, survivor, levelOnly, tagged, exhausted, learnOnly, sharedOnly] =
       await Promise.all([
         userFixture(),
@@ -568,10 +568,10 @@ describe(dailySweepsWorkflow, () => {
     const [{ skillIds, wait }] = args as [{ skillIds: string[]; wait: string }];
 
     expect(skillIds).toStrictEqual(
-      expect.arrayContaining([inItem.id, inGraph.id, survivor.id, levelOnly.id]),
+      expect.arrayContaining([inItem.id, inGraph.id, survivor.id, levelOnly.id, sharedOnly.id]),
     );
 
-    for (const skill of [merged, tagged, exhausted, learnOnly, sharedOnly]) {
+    for (const skill of [merged, tagged, exhausted, learnOnly]) {
       expect(skillIds).not.toContain(skill.id);
     }
 

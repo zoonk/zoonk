@@ -150,17 +150,10 @@ export async function tagSkillLevels({
 }
 
 /**
- * Skills still owing a level or a mode that a language plan's items or saved graph use, through the
- * skill a merged one became; with `sharedGraphs`, also those in the graphs shared language goals
- * plan from, whether or not a plan uses them yet.
+ * Skills still owing a level or a mode that a language plan's items or saved graph use, or a graph
+ * shared language goals plan from, through the skill a merged one became.
  */
-async function listOwedSkills({
-  limit,
-  sharedGraphs,
-}: {
-  limit: number | null;
-  sharedGraphs: boolean;
-}): Promise<string[]> {
+export async function listOwedSkillLevels(): Promise<string[]> {
   const skills = await prisma.$queryRaw<{ id: string }[]>`
     WITH language_plans AS (
       SELECT plan.id, plan.graph
@@ -171,7 +164,7 @@ async function listOwedSkills({
     graphs AS (
       SELECT graph FROM language_plans
       UNION ALL
-      SELECT graph FROM language_skill_graphs WHERE ${sharedGraphs}
+      SELECT graph FROM language_skill_graphs
     ),
     listed AS (
       SELECT item.skill_id AS id
@@ -192,16 +185,8 @@ async function listOwedSkills({
       )
       AND ${owesTag}
     ORDER BY id DESC
-    LIMIT ${limit}
+    LIMIT ${OWED_SKILLS_PER_SWEEP}
   `;
 
   return skills.map((skill) => skill.id);
-}
-
-export function listOwedSkillLevels(): Promise<string[]> {
-  return listOwedSkills({ limit: OWED_SKILLS_PER_SWEEP, sharedGraphs: false });
-}
-
-export function listAllOwedSkillTags(): Promise<string[]> {
-  return listOwedSkills({ limit: null, sharedGraphs: true });
 }
