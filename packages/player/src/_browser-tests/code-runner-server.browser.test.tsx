@@ -5,7 +5,7 @@ import { gluedIndent } from "@zoonk/learn/code/code-listing";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { checkActivity, expectVerdict } from "../_test-utils/activity-player";
 import { render } from "../_test-utils/render";
@@ -691,6 +691,31 @@ describe("a code runner in a language our servers run", () => {
   });
 
   describe("on a phone, where lines wrap", () => {
+    it("keeps the learner's line on the rows it had as a field once the answer is checked", async () => {
+      await page.viewport(393, 852);
+      document.documentElement.style.fontSize = "200%";
+
+      onTestFinished(() => {
+        document.documentElement.style.removeProperty("font-size");
+      });
+
+      openJava(async () => printed("Hello, Java\n"));
+
+      await lineThree().fill('        System.out.println("Hello, Java");');
+      await runButton().click();
+
+      await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+
+      const rows = lineRows(3).map((row) => row.text);
+
+      expect(rows.length).toBeGreaterThan(1);
+
+      await checkActivity();
+      await expectVerdict("Correct!");
+
+      expect(lineRows(3).map((row) => row.text)).toStrictEqual(rows);
+    });
+
     it("shows the complete printed and expected output without sideways scrolling", async () => {
       await page.viewport(393, 852);
       const output = "Check complete\n  Keep  the spaces";
