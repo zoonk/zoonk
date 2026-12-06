@@ -199,3 +199,26 @@ func firstSentence(_ text: String?) -> String? {
   }
   return sentence ?? text
 }
+
+/// Main's catalog card line: a course written for people who work in its field says so before its
+/// length, since another course for everyone can share its title.
+func courseCardFacts(_ course: CourseSummary) -> [FactSegments.Fact] {
+  let professionals =
+    course.audience == "practitioner"
+    ? [FactSegments.Fact(text: forProfessionalsText(), face: .sans, symbol: "briefcase")] : []
+
+  let length =
+    courseLengthText(lessonCount: course.lessonCount, minutes: course.estimatedMinutes)
+    .map { [FactSegments.Fact(text: $0)] } ?? []
+
+  return professionals + length
+}
+
+/// Marks a course written for people who work in its field, on its card and its page.
+func forProfessionalsText() -> String {
+  String(
+    localized: "For professionals", table: "Courses",
+    comment:
+      "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone."
+  )
+}

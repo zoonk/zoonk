@@ -170,7 +170,17 @@ struct PlanFact: Identifiable, Equatable {
         own.map { String(localized: $0.label) }
       }
 
-    return value.map {
+    // Lessons written for someone in the field say so beside the level, which alone reads as a
+    // beginner's course when the learner knows nothing of this topic yet.
+    let field: String? =
+      GoalAudience(goal.audience)?.built == .practitioner
+      ? String(
+        localized: "You work in this field", table: "Onboarding",
+        comment:
+          "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor."
+      ) : nil
+
+    return (value ?? field).map {
       PlanFact(
         id: "level",
         label: LocalizedStringResource(
@@ -178,7 +188,8 @@ struct PlanFact: Identifiable, Equatable {
           comment:
             "Row with what the learner said they already know about their goal's subject, such as \"I know a few things\"."
         ),
-        value: $0)
+        value: $0,
+        note: value == nil ? nil : field)
     }
   }
 

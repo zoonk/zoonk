@@ -35,7 +35,7 @@ private struct GoalPlanView: View {
           .loads(plan, syllabus, standing)
       }
     }
-    .task(id: goal.contentCountry?.rebuild) {
+    .task(id: goal.planRebuild) {
       await learner.followRebuild(goalID: goal.id)
     }
   }
@@ -251,7 +251,7 @@ private struct PlanContent: View {
       isShown: goal.status != .paused && goal.kind == .exam && plan.status?.kind == .pastDate
     )
     .announcesStatus(rebuildStatus)
-    .onChange(of: goal.contentCountry?.rebuild) { old, new in
+    .onChange(of: goal.planRebuild) { old, new in
       rebuildReady = old == .preparing && new == ContentCountry.Rebuild.none
     }
     .modifier(PlanToolbar(context: context))
@@ -304,7 +304,7 @@ private struct PlanContent: View {
   }
 
   @ViewBuilder private var rebuildNotice: some View {
-    if let rebuild = goal.contentCountry?.rebuild, rebuild != .none {
+    if let rebuild = goal.planRebuild, rebuild != .none {
       PlanRebuildNotice(goalID: goal.id, failed: rebuild == .failed, retry: rebuildRetry)
     } else if rebuildReady {
       Section {
@@ -319,7 +319,7 @@ private struct PlanContent: View {
   }
 
   private var rebuildStatus: String? {
-    switch goal.contentCountry?.rebuild {
+    switch goal.planRebuild {
     case .preparing:
       String(
         localized: "Getting your new plan ready", table: "Plan",

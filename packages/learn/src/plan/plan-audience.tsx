@@ -76,7 +76,7 @@ function ChangeAudienceDialog({
           <AlertDialogCancel disabled={saving}>{t("Cancel")}</AlertDialogCancel>
           <form action={onConfirm} className="contents">
             <AlertDialogAction busy={saving} type="submit">
-              {t("Change")}
+              {t("Change background")}
             </AlertDialogAction>
           </form>
         </AlertDialogFooter>

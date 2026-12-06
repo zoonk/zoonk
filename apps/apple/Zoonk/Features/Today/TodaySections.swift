@@ -605,7 +605,8 @@ struct TodayPlanChangeSection: View {
   private func result(_ decision: PlanChangeDecision) -> String {
     switch decision {
     case .applied:
-      PlanChangeWords.appliedLine(todaySession: change.todaySession)
+      PlanChangeWords.appliedLine(
+        todaySession: change.todaySession, switchesAudience: change.effect?.audience != nil)
     case .declined:
       String(
         localized: "Your plan stays as it was.", table: "Today",

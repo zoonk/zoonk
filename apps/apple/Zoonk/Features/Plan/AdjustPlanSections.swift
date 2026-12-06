@@ -28,6 +28,8 @@ struct AdjustPlanSections: View {
       }
     }
 
+    PlanAudienceSection(goal: goal)
+
     if goal.kind == .language {
       PlanActivitiesSection(editor: editor, plan: plan)
         .id(AdjustPlanSheet.Section.practice)
