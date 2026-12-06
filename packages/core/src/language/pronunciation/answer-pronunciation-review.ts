@@ -179,14 +179,13 @@ export async function answerPronunciationReview({
     ...claim,
     acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
     grade: async (): Promise<JsonObject> => {
-      // Saying the word again moves past this review's takes held before it; a replayed grade
-      // moved past nothing new.
+      // A new answer moves past the round's previous takes and earlier takes of the same word.
       await countHeldTakes({
         userId,
         where: {
+          OR: [{ questionId: review.id }, { roundId: fields.roundId }],
           createdAt: { lt: receivedAt },
           id: { not: recordingId },
-          questionId: review.id,
           surface: "review",
         },
       });
