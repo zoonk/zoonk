@@ -126,6 +126,7 @@ private fun CombinationGridActivity(props: ActivityProps) {
             activeCell = activeCell.takeIf { editable && !props.isChecked },
             checked = counted?.let { GridChecked(it, right) },
             onSelectCell = if (editable && !props.isChecked) ({ activeCell = it }) else null,
+            holdsMiss = !isReadOnly,
         )
 
         @Composable
@@ -229,6 +230,7 @@ private fun GridBoard(
     activeCell: Int?,
     checked: GridChecked?,
     onSelectCell: ((Int) -> Unit)?,
+    holdsMiss: Boolean,
 ) {
     val active = activeCell?.let(grid.places::getOrNull)
     val compact = grid.columns.values.size > ROOMY_COLUMNS
@@ -277,6 +279,7 @@ private fun GridBoard(
                                 counted = checked?.counted?.contains(index) == true,
                                 grid = grid,
                                 compact = compact,
+                                holdsMiss = holdsMiss,
                             )
                         } else {
                             CellButton(
@@ -286,6 +289,7 @@ private fun GridBoard(
                                 active = activeCell == index,
                                 grid = grid,
                                 compact = compact,
+                                holdsMiss = holdsMiss,
                                 onClick = { onSelectCell(index) },
                             )
                         }
@@ -389,6 +393,7 @@ private fun RowScope.CellButton(
     active: Boolean,
     grid: CombinationGrid,
     compact: Boolean,
+    holdsMiss: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -448,6 +453,7 @@ private fun RowScope.CellButton(
         val room = if (value == null) Modifier.reservesRoom() else Modifier
         Box(room) { CellValue(shown, grid.isAllele, cellStyle(compact)) }
         grid.traits?.let { Box(room) { Trait(shown, it) } }
+        if (holdsMiss) MissedAnswer(shown, Modifier.reservesRoom())
     }
 }
 
@@ -458,6 +464,7 @@ private fun RowScope.CheckedCell(
     counted: Boolean,
     grid: CombinationGrid,
     compact: Boolean,
+    holdsMiss: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val wrong = learner != null && !sameCell(learner, expected)
@@ -492,14 +499,25 @@ private fun RowScope.CheckedCell(
     ) {
         CellValue(expected, grid.isAllele, cellStyle(compact))
         grid.traits?.let { Trait(expected, it) }
-        if (wrong) {
-            Text(
-                learner,
-                color = colors.error,
-                style = MaterialTheme.typography.labelSmall.copy(textDecoration = TextDecoration.LineThrough),
-            )
+        when {
+            wrong -> MissedAnswer(learner)
+            holdsMiss -> MissedAnswer(expected, Modifier.reservesRoom())
         }
     }
+}
+
+/** A wrong square's answer, struck under the right one. Every square of a grid the learner fills holds its line from the start, so a miss moves nothing. */
+@Composable
+private fun MissedAnswer(
+    learner: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        learner,
+        modifier,
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.labelSmall.copy(textDecoration = TextDecoration.LineThrough),
+    )
 }
 
 @Composable

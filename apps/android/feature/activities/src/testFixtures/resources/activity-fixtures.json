@@ -2325,6 +2325,51 @@
     },
     "value": null
   },
+  "combinationGrid.fillTheSquare": {
+    "baseMap": null,
+    "content": {
+      "check": {
+        "explanation": "Each square takes one allele from each parent.",
+        "kind": "interaction"
+      },
+      "fields": {
+        "columns": { "label": "White parent", "values": ["p", "p"] },
+        "rows": { "label": "Purple parent", "values": ["P", "p"] },
+        "rule": "alleles",
+        "title": "Flower color",
+        "traits": { "dominant": "Purple", "recessive": "White" }
+      },
+      "prompt": "Cross a purple Pp pea with a white pp pea.",
+      "template": "combinationGrid"
+    },
+    "expected": {
+      "answer": { "cells": ["Pp", "Pp", "pp", "pp"], "kind": "grid" },
+      "kind": "interaction"
+    },
+    "explore": {
+      "content": {
+        "fields": {
+          "columns": { "label": "White parent", "values": ["p", "p"] },
+          "rows": { "label": "Purple parent", "values": ["P", "p"] },
+          "rule": "alleles",
+          "title": "Flower color",
+          "traits": { "dominant": "Purple", "recessive": "White" }
+        },
+        "template": "combinationGrid"
+      },
+      "expected": null,
+      "picture": null
+    },
+    "picture": null,
+    "minTolerance": null,
+    "roundedAnswer": null,
+    "missed": { "cells": ["pp", "Pp", "pp", "pp"], "kind": "grid" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Each square takes one allele from each parent."
+    },
+    "value": 0.5
+  },
   "combinationGrid.timesTable": {
     "baseMap": null,
     "content": {
@@ -2361,7 +2406,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
-    "missed": { "cells": ["4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
+    "missed": { "cells": ["4", "4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "Each square is its row's number times its column's."
