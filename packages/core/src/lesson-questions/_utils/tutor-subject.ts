@@ -11,7 +11,7 @@ import { type TutorTarget } from "../contract";
 import { type LibraryQuestionLesson, getLessonQuestionAccess } from "./question-access";
 
 export type TutorSubject =
-  | { chapterId: string; kind: "chapter"; language: string }
+  | { chapterId: string; kind: "chapter"; language: string; targetLanguage: string | null }
   | { conversationId: string; goal: Goal; kind: "plan"; language: string }
   | { item: { id: string; language: string }; kind: "item"; language: string }
   | { goal: Goal; kind: "subject"; language: string; syllabusSubject: SyllabusSubject }
@@ -45,12 +45,17 @@ async function findLessonSubject({ lessonId, userId }: { lessonId: string; userI
 
 async function findChapterSubject({ chapterId, userId }: { chapterId: string; userId: string }) {
   const chapter = await prisma.chapter.findFirst({
-    select: { id: true, language: true },
+    select: { id: true, language: true, targetLanguage: true },
     where: { ...libraryRowsVisibleTo(userId), id: chapterId },
   });
 
   return toAccess(
-    chapter && { chapterId: chapter.id, kind: "chapter", language: chapter.language },
+    chapter && {
+      chapterId: chapter.id,
+      kind: "chapter",
+      language: chapter.language,
+      targetLanguage: chapter.targetLanguage,
+    },
   );
 }
 
