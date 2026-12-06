@@ -393,7 +393,12 @@ describe("a language lesson's review", () => {
     const { lessonId, result } = await writeLanguageLesson([], { targetLanguage: "sr" });
 
     expect(result.status).toBe("heldBack");
-    expect(fixLanguageLesson).toHaveBeenCalled();
+
+    expect(fixLanguageLesson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        problems: expect.arrayContaining([expect.objectContaining({ source: "check" })]),
+      }),
+    );
 
     const held = await readLesson(lessonId);
 
