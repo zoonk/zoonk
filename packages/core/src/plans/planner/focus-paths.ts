@@ -96,7 +96,7 @@ function chooseKept({
   return { kept, reserved };
 }
 
-export type FocusOrders = {
+type FocusOrders = {
   /** The path into each focused area, which every try keeps. */
   reserved: ReadonlySet<string>;
   /**
