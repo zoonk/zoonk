@@ -1,11 +1,11 @@
 import "server-only";
 import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import {
   loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
-import { schedulePronunciationReviews } from "../language/pronunciation/schedule-pronunciation-reviews";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import {
@@ -78,9 +78,31 @@ async function recordSpokenSayIt({
         score: grade.score,
       },
     }),
-    withAnswer: evidence
-      ? (transaction: TransactionClient) => writeLanguageStepEvidence(transaction, evidence)
-      : undefined,
+    withAnswer: async (transaction: TransactionClient, attempt: Attempt) => {
+      if (evidence) {
+        await writeLanguageStepEvidence(transaction, evidence);
+      }
+
+      if (grade.wordsToPractice.length > 0) {
+        await oweFollowUps({
+          db: transaction,
+          followUps: [
+            {
+              input: {
+                attemptId: attempt.id,
+                missedIn: content.targetText,
+                targetLanguage: content.language,
+                timeZone: found.timeZone,
+                userLanguage: lesson.language,
+                words: grade.wordsToPractice.map((word) => word.text),
+              },
+              kind: "schedulePronunciationReviews",
+            },
+          ],
+          userId,
+        });
+      }
+    },
   });
 
   if (recorded.status !== "ready") {
@@ -96,15 +118,6 @@ async function recordSpokenSayIt({
   }
 
   if (recorded.created) {
-    await schedulePronunciationReviews({
-      missedIn: content.targetText,
-      targetLanguage: content.language,
-      timeZone: found.timeZone,
-      userId,
-      userLanguage: lesson.language,
-      words: grade.wordsToPractice.map((word) => word.text),
-    });
-
     trackSayIt({
       charged: true,
       fallback: null,
@@ -182,28 +195,28 @@ export async function gradeSayIt({
   }
 
   try {
-  const graded = await gradeCachedRecording({
-    attemptId,
-    audio,
-    cacheExplanation: false,
-    micStartupMs: fields.micStartupMs,
-    step: {
-      id: lesson.step.id,
-      learnerLanguage: lesson.language,
-      romanization: lesson.step.content.romanization,
-      storedContent: lesson.step.content,
-      targetLanguage: lesson.step.content.language,
-      targetText: lesson.step.content.targetText,
-    },
-    userId,
-  });
+    const graded = await gradeCachedRecording({
+      attemptId,
+      audio,
+      cacheExplanation: false,
+      micStartupMs: fields.micStartupMs,
+      step: {
+        id: lesson.step.id,
+        learnerLanguage: lesson.language,
+        romanization: lesson.step.content.romanization,
+        storedContent: lesson.step.content,
+        targetLanguage: lesson.step.content.language,
+        targetText: lesson.step.content.targetText,
+      },
+      userId,
+    });
 
-  if (graded.status !== "graded") {
-    return graded;
-  }
+    if (graded.status !== "graded") {
+      return graded;
+    }
 
-  const { grade } = graded;
-  return await recordSpokenSayIt({ attemptId, fields, found, grade });
+    const { grade } = graded;
+    return await recordSpokenSayIt({ attemptId, fields, found, grade });
   } finally {
     await releaseSayItGrade({ ...claim, userId });
   }

@@ -35,6 +35,17 @@ export const researchUploadAnswerSchema = z.object({
 });
 
 export const followUpSchema = z.discriminatedUnion("kind", [
+  z.object({
+    input: z.object({
+      attemptId: uuidSchema(),
+      missedIn: z.string(),
+      targetLanguage: z.string(),
+      timeZone: z.string(),
+      userLanguage: z.string(),
+      words: z.array(z.string()),
+    }),
+    kind: z.literal("schedulePronunciationReviews"),
+  }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("prepareContentFixMedia") }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("voiceContentFix") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),

@@ -237,6 +237,7 @@
     "./language/pronunciation/answer-pronunciation-review": "./src/language/pronunciation/answer-pronunciation-review.ts",
     "./language/pronunciation/finish-pronunciation-round": "./src/language/pronunciation/finish-pronunciation-round.ts",
     "./language/pronunciation/get-pronunciation-reviews": "./src/language/pronunciation/get-pronunciation-reviews.ts",
+    "./language/pronunciation/schedule-pronunciation-reviews": "./src/language/pronunciation/schedule-pronunciation-reviews.ts",
     "./language/pronunciation/pronunciation-contract": "./src/language/pronunciation/pronunciation-contract.ts",
     "./learner/contract": "./src/learner/contract.ts",
     "./learner/facts/request-instant": "./src/learner/facts/request-instant.ts",
