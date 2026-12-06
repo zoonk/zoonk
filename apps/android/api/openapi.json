@@ -18327,7 +18327,7 @@
     },
     "/goals/{goalId}/plan/own-level": {
       "post": {
-        "description": "Changes the learner's own level (nothing yet, basic, intermediate or advanced) from the plan. Past work is never undone: known skills and passed test-outs stay. A lower level adds the foundations the plan left out, right before the skills they prepare for, as a change with an undo. A higher level skips nothing: it returns test-outs for the chapters the new level covers. Placement starts from the new level. The server prepares the next lessons; ask for nothing after it.",
+        "description": "Changes the learner's own level (nothing yet, basic, intermediate or advanced) from the plan. Past work is never undone: known skills and passed test-outs stay. A lower level adds the foundations the plan left out, right before the skills they prepare for, as a change with an undo. A higher level skips nothing: it returns test-outs for the chapters the new level covers. Placement starts from the new level. An `audience` sets whom the lessons are written for, as the learner's own choice: a new one writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
         "operationId": "updateOwnLevel",
         "security": [
           {
@@ -18337,7 +18337,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Change your own level",
+        "summary": "Change your own level or whom your lessons are written for",
         "tags": [
           "Plans"
         ],
@@ -18367,7 +18367,7 @@
         },
         "responses": {
           "200": {
-            "description": "The new level, with the foundations added or the test-outs offered",
+            "description": "The new level, with the foundations added or the test-outs offered, and the audience switch it made",
             "content": {
               "application/json": {
                 "schema": {
@@ -30883,17 +30883,27 @@
       "OwnLevelChangeInput": {
         "type": "object",
         "properties": {
+          "audience": {
+            "description": "Whom the goal's lessons are written for: `practitioner` assumes the learner works in the goal's field, `general` doesn't. It's the learner's own choice, which no later reading of their background overrides; a new audience writes the lessons ahead again while the current ones stay playable, and finished lessons stay done",
+            "type": "string",
+            "enum": [
+              "general",
+              "practitioner"
+            ],
+            "x-zoonk-closed-enum": true
+          },
           "level": {
-            "$ref": "#/components/schemas/OwnLevel"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnLevel"
+              }
+            ]
           },
           "timeZone": {
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
             "type": "string"
           }
         },
-        "required": [
-          "level"
-        ],
         "additionalProperties": false
       },
       "PlanToolChoiceInput": {
@@ -36542,6 +36552,31 @@
               "additionalProperties": false
             }
           },
+          "audience": {
+            "description": "For a switch of whom lessons are written for: practitioner lessons assume the learner works in the goal's field, general ones don't. The lessons ahead are written again for `after`; finished lessons stay done. The lesson counts and dates are unknown until they're written, so they read zero and null",
+            "type": "object",
+            "properties": {
+              "after": {
+                "type": "string",
+                "enum": [
+                  "general",
+                  "practitioner"
+                ]
+              },
+              "before": {
+                "type": "string",
+                "enum": [
+                  "general",
+                  "practitioner"
+                ]
+              }
+            },
+            "required": [
+              "after",
+              "before"
+            ],
+            "additionalProperties": false
+          },
           "endDateAfter": {
             "nullable": true,
             "description": "When the plan ends after the change",
@@ -39047,6 +39082,15 @@
               "additionalProperties": false
             }
           },
+          "audience": {
+            "nullable": true,
+            "description": "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalAudience"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -39214,6 +39258,7 @@
           "examplesCountry",
           "languageCountry",
           "suggested",
+          "audience",
           "createdAt",
           "dailyMinutes",
           "details",
@@ -39236,6 +39281,53 @@
           "targetRegion",
           "timezone",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "GoalAudience": {
+        "type": "object",
+        "properties": {
+          "built": {
+            "type": "string",
+            "enum": [
+              "general",
+              "practitioner"
+            ],
+            "description": "Whom the goal's current lessons are written for: `practitioner` assumes the learner works in the goal's field, `general` doesn't"
+          },
+          "choice": {
+            "nullable": true,
+            "description": "The learner's own choice (POST /goals/{goalId}/plan/own-level with `audience`), which no later reading of their background overrides; null until they make one",
+            "type": "string",
+            "enum": [
+              "general",
+              "practitioner"
+            ]
+          },
+          "rebuild": {
+            "type": "string",
+            "enum": [
+              "none",
+              "preparing",
+              "failed"
+            ],
+            "description": "The goal's curriculum rebuild, shared with a country change: `preparing` while new lessons are written (the current ones stay playable), `failed` when it stopped and can be retried"
+          },
+          "switching": {
+            "nullable": true,
+            "description": "The audience a rebuild is writing new lessons for; null when none is, or when the rebuild is for another reason",
+            "type": "string",
+            "enum": [
+              "general",
+              "practitioner"
+            ]
+          }
+        },
+        "required": [
+          "built",
+          "choice",
+          "rebuild",
+          "switching"
         ],
         "additionalProperties": false
       },
@@ -57905,6 +57997,15 @@
       "OwnLevelChange": {
         "type": "object",
         "properties": {
+          "audienceChange": {
+            "nullable": true,
+            "description": "The audience switch the request made, already applied (its effect's `audience` says from whom to whom): the lessons ahead are written again while the current ones stay playable. Null when the request sent no audience or the lessons already suit it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanChange"
+              }
+            ]
+          },
           "change": {
             "nullable": true,
             "description": "Lower levels: the foundations added before the skills they prepare for, with an undo; null when the plan already starts from them",
@@ -57923,7 +58024,13 @@
             ]
           },
           "level": {
-            "$ref": "#/components/schemas/OwnLevel"
+            "nullable": true,
+            "description": "The learner's level after the request; null when it set only the audience and the learner never said their level",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnLevel"
+              }
+            ]
           },
           "testOuts": {
             "type": "array",
@@ -57949,6 +58056,7 @@
           }
         },
         "required": [
+          "audienceChange",
           "change",
           "direction",
           "level",
