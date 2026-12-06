@@ -214,6 +214,7 @@ function buildToday({
       ready: false,
     },
     goalId: CAREER_GOAL_ID,
+    held: null,
     hyperdrive: { level: 0, streak: 0 },
     lessonsComing: false,
     lessonsToPrepare: false,
