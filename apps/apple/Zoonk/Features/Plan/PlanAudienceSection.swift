@@ -14,15 +14,6 @@ struct PlanAudienceSection: View {
       Section {
         row(.practitioner, audience: audience)
         row(.general, audience: audience)
-
-        if audience.switching != nil, audience.rebuild == .failed {
-          BusyButton(isBusy: retrying, action: retry) {
-            Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
-          .listRowSeparator(.hidden)
-        }
       } header: {
         SectionTitle(Text(AudienceWords.sectionTitle))
       }
@@ -37,7 +28,8 @@ struct PlanAudienceSection: View {
           Text("Cancel", tableName: "Plan", comment: "Cancels a change")
         }
 
-        Button {
+        // The action is the alert's one strongest button, as on Today's sheet and the web.
+        Button(role: .confirm) {
           save(picked)
         } label: {
           Text("Change my plan", tableName: "Plan")
@@ -61,21 +53,16 @@ struct PlanAudienceSection: View {
     }
   }
 
-  /// Under the pick, what it promises; while its lessons are written, or after writing them
-  /// stopped, how that's going instead, since the promise isn't true yet.
-  private func detail(_ value: GoalAudience.Audience, audience: GoalAudience) -> String {
+  /// Under the pick, how its new lessons are going while they're written or after writing them
+  /// stopped, since its promise isn't true yet; nil once they're in.
+  private func rebuild(_ value: GoalAudience.Audience, audience: GoalAudience)
+    -> ContentCountry.Rebuild?
+  {
     guard value == audience.shown, audience.switching != nil else {
-      return Self.detail(value)
+      return nil
     }
 
-    switch audience.rebuild {
-    case .preparing:
-      return String(localized: "Getting your new plan ready", table: "Plan")
-    case .failed:
-      return String(localized: "Your new plan couldn't be made", table: "Plan")
-    default:
-      return Self.detail(value)
-    }
+    return audience.rebuild == .preparing || audience.rebuild == .failed ? audience.rebuild : nil
   }
 
   private func retry() {
@@ -87,13 +74,34 @@ struct PlanAudienceSection: View {
     }
   }
 
+  @ViewBuilder
   private func row(_ value: GoalAudience.Audience, audience: GoalAudience) -> some View {
-    ChoiceRow(
-      Text(Self.label(value)), detail: Text(detail(value, audience: audience)),
-      isPicked: audience.shown == value
-    ) {
-      if value != audience.shown {
-        asking = value
+    let state = rebuild(value, audience: audience)
+    let words = AudiencePickWords(value: value, rebuild: state)
+
+    if state == .failed {
+      // Picked already, so the row itself does nothing; Try again is a line of its own inside the
+      // pick, so it reads as the pick's.
+      VStack(alignment: .leading, spacing: 8) {
+        ChoiceRowLabel(isPicked: true) { words }
+          .choiceTraits(.one, isPicked: true)
+
+        BusyButton(isBusy: retrying, icon: .retry, action: retry) {
+          Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+      .paddedAsDividedRow()
+      .pickedRow(true)
+      .padsItselfAsDividedRow()
+    } else {
+      ChoiceRow(isPicked: audience.shown == value) {
+        if value != audience.shown {
+          asking = value
+        }
+      } words: {
+        words
       }
     }
   }
@@ -107,24 +115,7 @@ struct PlanAudienceSection: View {
     }
   }
 
-  static func label(_ value: GoalAudience.Audience) -> String {
-    switch value {
-    case .general:
-      String(
-        localized: "I'm new to this field", table: "Plan",
-        comment:
-          "A choice about the learner's background: they don't work in the field of the subject they're learning."
-      )
-    case .practitioner:
-      String(
-        localized: "I work in this field", table: "Plan",
-        comment:
-          "A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease."
-      )
-    }
-  }
-
-  private static func detail(_ value: GoalAudience.Audience) -> String {
+  static func detail(_ value: GoalAudience.Audience) -> String {
     switch value {
     case .general:
       String(
@@ -134,6 +125,57 @@ struct PlanAudienceSection: View {
       String(
         localized: "Lessons use the field's terms and cases", table: "Plan",
         comment: "Under the choice of working in the goal's field")
+    }
+  }
+}
+
+/// A pick's name over what it promises, as every choice's words are; while its new lessons are
+/// written, or after writing them stopped, how that's going instead, with Today's and Plan's mark.
+private struct AudiencePickWords: View {
+  let value: GoalAudience.Audience
+  let rebuild: ContentCountry.Rebuild?
+
+  var body: some View {
+    let title = Text(AudienceWords.name(value))
+    let detail = Text(line)
+
+    VStack(alignment: .leading, spacing: 2) {
+      title
+        .layoutPart(.label, text: title)
+        .typeStyle(ChoiceWords.titleStyle)
+        .foregroundStyle(Color(.foreground))
+
+      HStack(spacing: 6) {
+        switch rebuild {
+        case .preparing:
+          ProgressView()
+            .controlSize(.mini)
+            .accessibilityHidden(true)
+        case .failed:
+          Image(systemName: "exclamationmark.triangle")
+            .imageScale(.small)
+            .foregroundStyle(.warning)
+            .accessibilityHidden(true)
+        default:
+          EmptyView()
+        }
+
+        detail
+      }
+      .layoutPart(.note, text: detail)
+      .typeStyle(.meta)
+      .foregroundStyle(.mutedForeground)
+    }
+  }
+
+  private var line: String {
+    switch rebuild {
+    case .preparing:
+      String(localized: "Getting your new plan ready", table: "Plan")
+    case .failed:
+      String(localized: "Your new plan couldn't be made", table: "Plan")
+    default:
+      PlanAudienceSection.detail(value)
     }
   }
 }
