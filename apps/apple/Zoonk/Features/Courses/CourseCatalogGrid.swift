@@ -144,6 +144,7 @@ private struct CourseCell: View {
     layout {
       HStack(alignment: .top) {
         CourseMark(course)
+          .layoutPart(.mark)
 
         if isColumn {
           Spacer(minLength: 8)
@@ -168,6 +169,7 @@ private struct CourseCell: View {
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            .layoutPart(.note, text: Text(lead))
         }
 
         if let length = courseLengthText(
@@ -177,6 +179,7 @@ private struct CourseCell: View {
             .typeStyle(.data)
             .foregroundStyle(.mutedForeground)
             .padding(.top, 2)
+            .layoutPart(.note, text: Text(length))
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -190,6 +193,7 @@ private struct CourseCell: View {
       .typeStyle(.body.weight(.semibold))
       .foregroundStyle(.primary)
       .fixedSize(horizontal: false, vertical: true)
+      .layoutPart(.label, text: Text(course.title))
       // VoiceOver names the course before its flag and subject, which a column draws over it.
       .accessibilitySortPriority(1)
   }
