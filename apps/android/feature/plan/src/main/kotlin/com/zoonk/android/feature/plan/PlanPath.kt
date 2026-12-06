@@ -34,15 +34,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.planOutsideReason
+import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.KindMark
@@ -284,7 +288,12 @@ internal fun PhaseRow(
     val shownReason = reason?.takeIf { phase.notPlannedReason == "time" }
     val spoken = listOfNotNull(name + state, reason?.takeIf { shownReason == null }).joinToString(", ")
     val line = line ?: shownReason?.let(::sameWords)
-    val color = if (phase.state == PlanPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    val color =
+        if (phase.state == PlanPhase.State.DONE || phase.state == PlanPhase.State.LEFT_OUT) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
 
     ListRow(
         modifier = Modifier.rail(rail, edge, gap = railNode() / 2),
@@ -492,8 +501,8 @@ internal fun ChapterMark(
 }
 
 /**
- * Main's list footer that shows the chapters left out: its words start where the rows' titles do, and it ends in the
- * fold arrow every fold row ends in. With [open] it folds them away again, and TalkBack hears whether it's open.
+ * Main's `FoldRow` for the chapters a list leaves out: the fold arrow in the mark column, then the words. With [open]
+ * it folds them away again, and TalkBack hears whether it's open.
  */
 @Composable
 internal fun MoreChaptersRow(
@@ -503,17 +512,21 @@ internal fun MoreChaptersRow(
     rail: RailState? = null,
     onClick: () -> Unit,
 ) {
+    val openWords = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
+
     ListRow(
-        modifier = Modifier.railLine(rail),
+        modifier =
+            Modifier.railLine(rail).semantics {
+                stateDescription = openWords
+                if (open) collapse { onClick().let { true } } else expand { onClick().let { true } }
+            },
         headline = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         onClick = onClick,
         indent = indent,
-        expanded = open,
-        leading = { Box(Modifier.size(MARK_COLUMN)) },
+        chevron = false,
+        leading = { FoldChevron(open) },
     )
 }
-
-private val MARK_COLUMN = 24.dp
 
 /** A chapter's mark wherever it's listed: next, part done as a ring, skipped, done or ahead. */
 @Composable
