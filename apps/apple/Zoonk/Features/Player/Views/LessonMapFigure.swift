@@ -351,6 +351,7 @@ struct LessonMapLegend: View {
             .strokeBorder(Color(.foreground).opacity(0.3))
         }
       }
+      .frame(minHeight: 44)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
