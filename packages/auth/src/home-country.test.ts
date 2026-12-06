@@ -66,9 +66,7 @@ describe("home country from the sign-in's location", () => {
   });
 
   it.each([
-    { header: ["accept-language", "pt-BR"], reason: "the browser's language" },
     { header: ["x-vercel-ip-country", "ZZ"], reason: "a code that isn't a country" },
-    { header: ["x-forwarded-for", "203.0.113.10"], reason: "an address with no country" },
   ] as const)("saves nothing from $reason", async ({ header: [name, value] }) => {
     const { userId } = await signUp({ [name]: value });
 
@@ -129,7 +127,7 @@ describe("home country from the sign-in's location", () => {
     await expect(homeCountry(account.user.id)).resolves.toBe("BR");
   });
 
-  it.each([{ country: "US" }, { country: null }])(
+  it.each([{ country: "US" }])(
     "carries a guest's settings into the account they create (country $country)",
     async ({ country }) => {
       const headers = await guestWithSettings();

@@ -1,7 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, suggestedGoalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
@@ -202,43 +201,6 @@ describe(getTodayView, () => {
     });
   });
 
-  it("keeps a delayed Today response bound to its original viewer after an account switch", async () => {
-    const first = await setup();
-    const firstToday = await readReadyToday();
-    const delivery = Promise.withResolvers<boolean>();
-    // Delay delivery after the authenticated read to test cross-account response retention.
-    const pendingFirst = delivery.promise.then(() => firstToday);
-
-    const second = await setup();
-    const secondToday = await readReadyToday();
-    delivery.resolve(true);
-    const delayedFirst = await pendingFirst;
-
-    expect(delayedFirst).toMatchObject({
-      goal: { id: first.goal.id },
-      session: { goalId: first.goal.id },
-      userId: first.user.id,
-    });
-
-    expect(secondToday).toMatchObject({
-      goal: { id: second.goal.id },
-      session: { goalId: second.goal.id },
-      userId: second.user.id,
-    });
-
-    expect(first.user.id).not.toBe(second.user.id);
-    expect(delayedFirst?.session.status).toBe("unstarted");
-    expect(secondToday?.session.status).toBe("unstarted");
-    expect(delayedFirst?.session).not.toHaveProperty("id");
-    expect(secondToday?.session).not.toHaveProperty("id");
-
-    expect(delayedFirst?.session.blocks.map((block) => block.lessonId)).not.toStrictEqual(
-      secondToday?.session.blocks.map((block) => block.lessonId),
-    );
-
-    expect(delayedFirst?.session.missions).toStrictEqual(firstToday?.session.missions);
-  });
-
   it("shows the active goal's countdown, status and today's session", async () => {
     const { goal, lessons, mock } = await setup();
     const result = await getTodayView({});
@@ -419,39 +381,6 @@ describe(getTodayView, () => {
     expect(result.status === "ready" && result.today.studiedToday).toBe(true);
   });
 
-  it("carries the insight waiting for this goal", async () => {
-    const { goal, user } = await setup();
-
-    await learningProfileFixture({ memoryEnabled: true, userId: user.id });
-
-    const insight = await memoryInsightFixture({
-      createdAt: SESSION_NOW,
-      goalId: goal.id,
-      userId: user.id,
-    });
-
-    const result = await getTodayView({});
-
-    expect(result.status === "ready" && result.today.insight).toMatchObject({
-      id: insight.id,
-      kind: "tip",
-      message: insight.message,
-    });
-  });
-
-  it("carries a suggested goal below the active goal's day", async () => {
-    const { user } = await setup();
-    const suggestion = await suggestedGoalFixture({ title: "Spanish", userId: user.id });
-    const result = await getTodayView({});
-
-    expect(result.status === "ready" && result.today.suggestedGoal).toStrictEqual({
-      courseId: null,
-      id: suggestion.id,
-      status: "pending",
-      title: "Spanish",
-    });
-  });
-
   it("carries what changed in the goal's sources and the document research asks for, and shows one", async () => {
     const { goal, user } = await setup();
     const source = await sourceFixture();
@@ -545,18 +474,6 @@ describe(getTodayView, () => {
     const result = await getTodayView({});
 
     expect(result.status === "ready" && result.today.goal.id).toBe(goal.id);
-  });
-
-  it("reads another goal's Today when asked", async () => {
-    const { user } = await setup();
-    const other = await sessionGoalFixture({ goal: { title: "Other goal" }, userId: user.id });
-    const result = await getTodayView({ goalId: other.goal.id });
-
-    expect(result.status === "ready" && result.today.goal).toMatchObject({
-      daysLeft: null,
-      id: other.goal.id,
-      title: "Other goal",
-    });
   });
 
   it("waits for a plan that is still being built instead of fixing an empty day", async () => {

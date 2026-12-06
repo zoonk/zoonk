@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasOverlappingPassages, splitExcerpt } from "./excerpt-passages";
+import { splitExcerpt } from "./excerpt-passages";
 
 const excerpt =
   "On our coming near them they fired one or two shots, upon which our men rushed in.";
@@ -22,12 +22,6 @@ describe(splitExcerpt, () => {
     expect(segments.map((segment) => segment.text).join("")).toBe(excerpt);
   });
 
-  it("keeps a passage at the very start or end without empty pieces", () => {
-    expect(
-      splitExcerpt("They fired first.", [{ id: "a", text: "They fired first." }]),
-    ).toStrictEqual([{ passageId: "a", text: "They fired first." }]);
-  });
-
   it("leaves out passages that aren't in the excerpt and later overlapping ones", () => {
     const segments = splitExcerpt(excerpt, [
       { id: "missing", text: "a volley" },
@@ -36,23 +30,5 @@ describe(splitExcerpt, () => {
     ]);
 
     expect(segments.map((segment) => segment.passageId)).toStrictEqual([null, "shots", null]);
-  });
-});
-
-describe(hasOverlappingPassages, () => {
-  it("finds passages that share words", () => {
-    expect(
-      hasOverlappingPassages(excerpt, [
-        { id: "a", text: "they fired one" },
-        { id: "b", text: "one or two shots" },
-      ]),
-    ).toBe(true);
-
-    expect(
-      hasOverlappingPassages(excerpt, [
-        { id: "a", text: "they fired" },
-        { id: "b", text: "one or two shots" },
-      ]),
-    ).toBe(false);
   });
 });

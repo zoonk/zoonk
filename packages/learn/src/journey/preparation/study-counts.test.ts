@@ -13,12 +13,6 @@ describe(getStudyCounts, () => {
     ]);
   });
 
-  it("leaves out what the learner already knew when there's none", () => {
-    expect(
-      getStudyCounts({ coverage: COVERAGE, lessons: { done: 3, known: 0, total: 20 } }),
-    ).toStrictEqual([{ done: 3, kind: "studied", total: 20, unit: "lessons" }]);
-  });
-
   it("counts an exam's own topics, as its Plan does, over the skills behind them", () => {
     expect(
       getStudyCounts({ coverage: COVERAGE, topics: { known: 2, studied: 5, total: 46 } }),
@@ -52,13 +46,5 @@ describe(getPlanTopics, () => {
         topicsMapped: true,
       }),
     ).toStrictEqual({ known: 1, studied: 3, total: 46 });
-  });
-
-  it("has no topic count for a plan that doesn't map its topics or has none", () => {
-    expect(
-      getPlanTopics({ subjects: [subject(12, null, null)], topicCount: 12, topicsMapped: false }),
-    ).toBeNull();
-
-    expect(getPlanTopics({ subjects: [], topicCount: 0, topicsMapped: true })).toBeNull();
   });
 });

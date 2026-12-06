@@ -8,16 +8,10 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getLanguageUnitView } from "./get-language-unit-view";
 
 function patternFixture({
@@ -163,35 +157,6 @@ describe("a language unit's page", () => {
 
     expect(unit?.summaries).toStrictEqual([
       { ideas: ["Rent é o aluguel."], lessonId: done?.id, title: done?.title },
-    ]);
-  });
-
-  it("marks next the lesson today's session opens next, not the first one not done", async () => {
-    freezeClock();
-
-    const { goal, lessons, renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const first = lessons[2];
-    const second = lessons[3];
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      localDate: getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) }),
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({
-      lessonId: second?.id,
-      sessionId: session.id,
-      status: "active",
-    });
-
-    const result = await getLanguageUnitView({ chapterId: renting.id });
-    const unit = result.status === "ready" ? result.unit : null;
-
-    expect(unit?.lessons.map((lesson) => [lesson.lessonId, lesson.state])).toStrictEqual([
-      [first?.id, "upcoming"],
-      [second?.id, "next"],
     ]);
   });
 

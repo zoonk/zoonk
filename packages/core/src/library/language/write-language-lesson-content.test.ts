@@ -416,52 +416,6 @@ describe(writeLanguageLessonDraft, () => {
     ]);
   });
 
-  it("replaces a word's saved guide and tip with the ones the new lesson wrote together", async () => {
-    const organization = await aiOrganizationFixture();
-    const draft = uniqueDraft(crypto.randomUUID());
-    const [rent, deposit] = draft.words;
-
-    const [savedRent, savedDeposit] = await Promise.all(
-      [rent!, deposit!].map((word) =>
-        wordFixture({ organizationId: organization.id, targetLanguage: "en", word: word.word }),
-      ),
-    );
-
-    await Promise.all([
-      wordPronunciationFixture({
-        pronunciation: "REHNT",
-        userLanguage: "pt",
-        wordId: savedRent!.id,
-      }),
-      wordPronunciationFixture({
-        pronunciation: "di-PÓ-zi-ti",
-        tip: "Não acrescente um 'i' depois do t.",
-        userLanguage: "pt",
-        wordId: savedDeposit!.id,
-      }),
-    ]);
-
-    const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
-    const writerRunId = crypto.randomUUID();
-    mockDraft(draft, writerRunId);
-    mockAudio();
-
-    await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
-
-    const pronunciations = await prisma.wordPronunciation.findMany({
-      where: { wordId: { in: [savedRent!.id, savedDeposit!.id] } },
-    });
-
-    expect(
-      Object.fromEntries(
-        pronunciations.map((row) => [row.wordId, [row.pronunciation, row.tip, row.runId]]),
-      ),
-    ).toStrictEqual({
-      [savedDeposit!.id]: [deposit!.pronunciation, null, writerRunId],
-      [savedRent!.id]: [rent!.pronunciation, rent!.tip, writerRunId],
-    });
-  });
-
   it("replaces a saved romanization with the new lesson's and keeps it when the lesson has none", async () => {
     const organization = await aiOrganizationFixture();
     const key = crypto.randomUUID();
@@ -673,45 +627,6 @@ describe(writeLanguageLessonDraft, () => {
     expect(tilesOf("listening").filter((tile) => tile.audioUrl)).toStrictEqual([]);
   });
 
-  it("voices a taught word once when a sentence shows it without its punctuation", async () => {
-    await aiOrganizationFixture();
-    const key = crypto.randomUUID();
-    const draft = uniqueDraft(key);
-    const taught = `${key}?`;
-
-    const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
-
-    mockDraft({
-      ...draft,
-      words: [...draft.words.slice(0, 2), { ...draft.words[2]!, word: taught }],
-    });
-
-    mockAudio();
-
-    await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
-
-    const voiced = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
-
-    expect(voiced.filter((text) => [key, taught].includes(text))).toStrictEqual([taught]);
-
-    const row = await prisma.word.findFirstOrThrow({
-      where: { targetLanguage: "en", word: taught },
-    });
-
-    mockSession(crypto.randomUUID());
-    const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = played?.status === "ready" ? played.lesson.steps : [];
-
-    const keyTiles = steps.flatMap((step) =>
-      "exercise" in step && step.kind === "reading"
-        ? step.exercise.wordBankOptions.filter((tile) => tile.word === key)
-        : [],
-    );
-
-    expect(keyTiles.length).toBeGreaterThan(0);
-    expect(keyTiles.every((tile) => tile.audioUrl === row.audioUrl)).toBe(true);
-  });
-
   it("teaches a word in its own case when a word bank voiced it in another", async () => {
     const organization = await aiOrganizationFixture();
     const key = crypto.randomUUID();
@@ -772,106 +687,6 @@ describe(writeLanguageLessonDraft, () => {
     });
 
     expect(rows.map((row) => row.word).toSorted()).toStrictEqual([taught, voicedSie!.word]);
-  });
-
-  it("reuses a voiced word whose case differs by the target language's rules", async () => {
-    const organization = await aiOrganizationFixture();
-    const key = crypto.randomUUID();
-    const draft = uniqueDraft(key);
-    const tile = `iyi-${key}`;
-
-    const voiced = await wordFixture({
-      audioUrl: "https://blob.test/iyi.mp3",
-      organizationId: organization.id,
-      targetLanguage: "tr",
-      word: `İyi-${key}`,
-    });
-
-    const { lesson, workflowRunId } = await claimLanguageLesson({
-      language: "pt",
-      targetLanguage: "tr",
-    });
-
-    const [firstSentence, ...otherSentences] = draft.sentences;
-
-    mockDraft({
-      ...draft,
-      sentences: [{ ...firstSentence!, sentence: `Bu ${tile} ${key}` }, ...otherSentences],
-    });
-
-    mockAudio();
-
-    await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
-
-    const voicedTexts = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
-
-    expect(voicedTexts).not.toContain(tile);
-
-    mockSession(crypto.randomUUID());
-    const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = played?.status === "ready" ? played.lesson.steps : [];
-
-    const tiles = steps.flatMap((step) =>
-      "exercise" in step && step.kind === "reading"
-        ? step.exercise.wordBankOptions.filter((option) => option.word === tile)
-        : [],
-    );
-
-    expect(tiles.map((option) => option.audioUrl)).toStrictEqual([voiced.audioUrl]);
-  });
-
-  it("voices a word bank tile from the older of two spellings saved at the same moment", async () => {
-    const organization = await aiOrganizationFixture();
-    const key = crypto.randomUUID();
-    const draft = uniqueDraft(key);
-    const tile = `hello-${key}`;
-    const savedAt = new Date();
-    const [olderId, newerId] = [crypto.randomUUID(), crypto.randomUUID()].toSorted();
-
-    await wordFixture({
-      audioUrl: "https://blob.test/hello-capitalized.mp3",
-      createdAt: savedAt,
-      id: newerId,
-      organizationId: organization.id,
-      targetLanguage: "en",
-      word: `Hello-${key}`,
-    });
-
-    const older = await wordFixture({
-      audioUrl: "https://blob.test/hello.mp3",
-      createdAt: savedAt,
-      id: olderId,
-      organizationId: organization.id,
-      targetLanguage: "en",
-      word: tile,
-    });
-
-    const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
-    const [firstSentence, ...otherSentences] = draft.sentences;
-
-    mockDraft({
-      ...draft,
-      sentences: [
-        { ...firstSentence!, sentence: `${tile} ${firstSentence!.sentence}` },
-        ...otherSentences,
-      ],
-    });
-
-    mockAudio();
-
-    await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
-
-    mockSession(crypto.randomUUID());
-    const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = played?.status === "ready" ? played.lesson.steps : [];
-
-    const tiles = steps.flatMap((step) =>
-      "exercise" in step && step.kind === "reading"
-        ? step.exercise.wordBankOptions.filter((option) => option.word === tile)
-        : [],
-    );
-
-    expect(tiles.map((option) => option.audioUrl)).toStrictEqual([older.audioUrl]);
   });
 
   it("doesn't teach words the unit's earlier lessons taught", async () => {

@@ -60,7 +60,7 @@ struct TutorTurnView: View {
       return nil
     }
 
-    return TutorMemoryUpdate.line(changes)
+    return TutorMemoryUpdate.said(changes)
   }
 
   private var question: some View {

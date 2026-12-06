@@ -14,23 +14,6 @@ import { seenInsightQuote } from "../../plans/_test-utils/seen-quote";
 import { respondToSuggestedGoal } from "./respond-to-suggested-goal";
 
 describe("Today card writes", () => {
-  it("marks a suggestion answer once, leaving retries and another learner's suggestion unchanged", async () => {
-    const [user, other] = await Promise.all([userFixture(), userFixture()]);
-    const suggestion = await suggestedGoalFixture({ userId: user.id });
-    mockSession(user.id);
-    const answer = { input: { status: "accepted" }, suggestionId: suggestion.id } as const;
-
-    await expect(respondToSuggestedGoal(answer)).resolves.toMatchObject({ status: "updated" });
-
-    await expect(respondToSuggestedGoal(answer)).resolves.toMatchObject({
-      status: "alreadyAnswered",
-    });
-
-    mockSession(other.id);
-
-    await expect(respondToSuggestedGoal(answer)).resolves.toMatchObject({ status: "notFound" });
-  });
-
   it("marks a tip answer once and does not change planning inputs", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });

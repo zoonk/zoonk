@@ -6,8 +6,8 @@ import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write
 
 const POSITION_OFFSET = 1_000_000;
 
-/** A null `afterChapterId` puts the chapter first. */
-type ChapterMove = { afterChapterId: string | null; chapterId: string };
+/** Learners' plans start on a band's first chapter, so no move goes before it. */
+type ChapterMove = { afterChapterId: string; chapterId: string };
 
 function orderWithMoves({
   current,
@@ -19,13 +19,10 @@ function orderWithMoves({
   const moved = new Set(moves.map((move) => move.chapterId));
   const rest = current.filter((chapterId) => !moved.has(chapterId));
 
-  const following = (afterChapterId: string | null) =>
+  const following = (afterChapterId: string) =>
     moves.filter((move) => move.afterChapterId === afterChapterId).map((move) => move.chapterId);
 
-  const placed = [
-    ...following(null),
-    ...rest.flatMap((chapterId) => [chapterId, ...following(chapterId)]),
-  ];
+  const placed = rest.flatMap((chapterId) => [chapterId, ...following(chapterId)]);
 
   return [
     ...placed,

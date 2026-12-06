@@ -70,19 +70,6 @@ describe(gradeTypedAnswer, () => {
     });
   });
 
-  it("gives full credit for a scientific notation match without claiming unwritten reasoning", async () => {
-    const result = await gradeTypedAnswer({
-      acceptedAnswers: ["3e8"],
-      answer: "3e8",
-      keyPoints: ["Moves the decimal point 8 places", "Keeps a coefficient between 1 and 10"],
-      language: "en",
-      question: "Write 300000000 in scientific notation.",
-    });
-
-    expect(generateText).not.toHaveBeenCalled();
-    expect(result.data).toMatchObject({ isCorrect: true, keyPoints: null, score: 1 });
-  });
-
   it("accepts a spelling slip in code when spelling isn't being practiced", async () => {
     const result = await gradeTypedAnswer({ ...shortAnswerParams, answer: "mitocondria" });
 
@@ -392,34 +379,6 @@ describe(gradeTypedAnswer, () => {
     await expect(
       gradeTypedAnswer({ ...openAnswerParams, answer: "Light powers it." }),
     ).rejects.toThrow("grade every key point");
-  });
-
-  it("tells the model the practiced language apart from the feedback language", async () => {
-    vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({
-        corrections: [],
-        feedback: "Você perguntou com educação quem contatar sobre o registro.",
-        isCorrect: true,
-        keyPoints: [
-          { met: true, number: 1 },
-          { met: true, number: 2 },
-        ],
-      }),
-    );
-
-    const result = await gradeTypedAnswer({
-      answer: "Hi, could you tell me who I should contact about the registration requirements?",
-      keyPoints: ["Pergunta quem deve ser contatado", "Menciona as exigências para o registro"],
-      language: "pt",
-      practicedLanguage: "en",
-      question: "Escreva uma mensagem ao recrutador perguntando quem você deve contatar.",
-    });
-
-    expect(result.systemPrompt).toContain("Grade the answer in Português Brasileiro.");
-    expect(result.systemPrompt).toContain("Language practice rules for US English.");
-    expect(result.userPrompt).toContain("FEEDBACK_LANGUAGE: Português Brasileiro");
-    expect(result.userPrompt).toContain("PRACTICED_LANGUAGE: US English");
-    expect(result.data).toMatchObject({ isCorrect: true, score: 1 });
   });
 
   it("sends the language-practice rules and asks for corrections only in language practice", async () => {

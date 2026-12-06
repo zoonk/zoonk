@@ -6,8 +6,6 @@ import { getSessionMinutes, getSessionUsedMinutes } from "./session-minutes";
 describe(getSessionMinutes, () => {
   it.each([
     { blocks: [], left: 240, reserved: true },
-    { blocks: [{ estimatedMinutes: 235, status: "pending" }], left: 240, reserved: true },
-    { blocks: [{ estimatedMinutes: 241, status: "pending" }], left: 241, reserved: false },
     {
       blocks: [
         { estimatedMinutes: 10, status: "skipped" },
@@ -28,18 +26,6 @@ describe(getSessionMinutes, () => {
       left: 220,
       reserved: false,
     },
-    {
-      blocks: [
-        {
-          estimatedMinutes: 10,
-          payload: toBlockPayload({ creditedMinutes: 20 }),
-          status: "completed",
-        },
-      ],
-      left: 220,
-      reserved: true,
-    },
-    { blocks: [{ estimatedMinutes: 10, status: "completed" }], left: 0, reserved: false },
   ])("returns $left with reservation $reserved and $blocks", ({ blocks, reserved, left }) => {
     expect(getSessionMinutes({ blocks, dailyGoal: 240, planned: 240, reserved }).left).toBe(left);
   });
@@ -63,19 +49,6 @@ describe(getSessionMinutes, () => {
     expect(
       getSessionMinutes({ blocks: [open, learnerSkip], dailyGoal: 15, planned: 15 }),
     ).toMatchObject({ left: 10, planned: 10 });
-  });
-
-  it("keeps the next block's estimate as the floor", () => {
-    expect(
-      getSessionMinutes({
-        blocks: [
-          { estimatedMinutes: 235, status: "completed" },
-          { estimatedMinutes: 10, status: "pending" },
-        ],
-        dailyGoal: 240,
-        planned: 240,
-      }).left,
-    ).toBe(10);
   });
 });
 

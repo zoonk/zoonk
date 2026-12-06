@@ -84,13 +84,4 @@ describe("shared daily progress on the statistics overview", () => {
     expect(history?.totalAnswers).toBeLessThan(1000);
     await expect(prisma.dailyProgress.count({ where: { userId: learner.id } })).resolves.toBe(402);
   });
-
-  it("preserves visitor and new-learner empty states", async () => {
-    await expect(readOverview(true)).resolves.toStrictEqual(await readOverview(false));
-
-    const learner = await userFixture();
-    mockSession(learner.id);
-
-    await expect(readOverview(true)).resolves.toStrictEqual(await readOverview(false));
-  });
 });

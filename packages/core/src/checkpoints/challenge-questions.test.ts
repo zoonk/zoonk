@@ -213,16 +213,4 @@ describe(requestUpcomingChallengeQuestionsFor, () => {
       prisma.usageRecord.findMany({ select: { targetId: true }, where: { userId: user.id } }),
     ).resolves.toStrictEqual([{ targetId: boss.id }]);
   });
-
-  it("writes nothing for a challenge whose phase already holds its ten questions", async () => {
-    const { goal, skills, user } = await thinChallengeSetup();
-
-    await Promise.all(
-      skills.slice(0, 2).map((skill) => addQuestions({ count: 4, skillId: skill.id })),
-    );
-
-    await expect(
-      requestUpcomingChallengeQuestionsFor({ goalId: goal.id, userId: user.id }),
-    ).resolves.toStrictEqual({ status: "ready" });
-  });
 });

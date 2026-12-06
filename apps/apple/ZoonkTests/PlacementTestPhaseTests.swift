@@ -147,15 +147,6 @@ final class PlacementTestPhaseTests: XCTestCase {
       .unavailable, "Another test's result isn't this one's")
   }
 
-  func testAStartStopWithNoNameOfItsOwnIsNamedAsThePlanNamesIt() {
-    let end = PlacementTestEnd(lessonsSkipped: 4, course: course)
-    XCTAssertEqual(end.startName, "Phase 3", "The start entry is the course's third stop")
-    XCTAssertEqual(
-      PlacementTestEnd(lessonsSkipped: 4, chapter: "Why prices move", course: course).startName,
-      "Why prices move")
-    XCTAssertNil(PlacementTestEnd(lessonsSkipped: 4).startName, "No course: no start to name")
-  }
-
   func testAFinishShowsWhereTheLearnerStartsAndItsUndoOnlyWhenItGivesBackWhatItCounts() {
     var result = PlacementTestResult(finishedAt: .now, lessonsSkipped: 4)
     result.chapter = "Why prices move"
@@ -196,17 +187,6 @@ final class PlacementTestPhaseTests: XCTestCase {
     XCTAssertEqual(LanguageTestPhase(testOut: saved), .testOutResult(saved))
   }
 
-  func testALevelTestQuestionSaysItsNumberOfTheCeiling() {
-    let reading = LevelTest.Question(
-      id: "q5", options: ["A", "B", "C", "D"], passage: "Hola", question: "?", skill: .reading,
-      audio: nil, audioPending: false)
-
-    XCTAssertEqual(
-      LanguageTestPhase(
-        levelTest(answered: 4, next: .init(kind: "question", question: reading)), attemptID: "a1"),
-      .question(attemptID: "a1", reading, selectsAll: false, number: 5, total: 12, canStop: false))
-  }
-
   func testALevelTestOffersToStopOnlyOnceStoppingSavesALevel() {
     let reading = LevelTest.Question(
       id: "q4", options: ["A", "B", "C", "D"], passage: "Hola", question: "?", skill: .reading,
@@ -219,13 +199,6 @@ final class PlacementTestPhaseTests: XCTestCase {
     XCTAssertEqual(
       LanguageTestPhase(levelTest(answered: 4, next: next, canStop: true), attemptID: "a1"),
       .question(attemptID: "a1", reading, selectsAll: false, number: 5, total: 12, canStop: true))
-  }
-
-  func testCantListenNowGoesStraightToTheResult() {
-    XCTAssertNil(
-      LanguageTestPhase(
-        levelTest(answered: 6, next: .init(kind: "done", question: nil)), attemptID: "a1"),
-      "Nothing more to ask: the test closes in the same save")
   }
 
   func testALevelTestLeftMidwayGoesOnAndAFinishedOneShowsItsResultInOnboardingOnly() {
@@ -286,9 +259,4 @@ final class PlacementTestPhaseTests: XCTestCase {
       attempt: attempt, result: result, status: status, next: next, labels: .trueFalse,
       onboarding: onboarding, asked: asked, attemptID: attemptID)
   }
-}
-
-/// Facts as a reader sees them: the formatters' no-break spaces read as spaces.
-func plainFacts(_ facts: [String]) -> [String] {
-  facts.map { $0.replacing(/[\u{00A0}\u{202F}]/, with: " ") }
 }

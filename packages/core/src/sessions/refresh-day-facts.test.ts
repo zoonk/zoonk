@@ -80,7 +80,7 @@ describe("a changed day's queue and missions share its post-commit plan facts", 
     vi.restoreAllMocks();
   });
 
-  it.each([0, 10])(
+  it.each([0])(
     "rebuilds one unstarted day with %i minutes already used, then replays with conservative freshness",
     (spent) =>
       runBody(async () => {

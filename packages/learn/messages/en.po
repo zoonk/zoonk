@@ -318,7 +318,6 @@ msgstr "Continue"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
-#: src/conversation/tutor-feature-offers.tsx
 #: src/explain/explain-waiting.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
@@ -1649,6 +1648,7 @@ msgid "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and 
 msgstr "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and I'll build your plan."
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
@@ -3053,6 +3053,12 @@ msgstr "{correct, number}/{total, number} correct"
 msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "A ready course in the catalog"
+
+#: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "New goal"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Vxd4E_"
@@ -6542,6 +6548,14 @@ msgid "The rule"
 msgstr "The rule"
 
 #: src/language/pattern/pattern-drill.tsx
+#: src/language/pronunciation/pronunciation-verdict.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Answer feedback"
+
+#: src/language/pattern/pattern-drill.tsx
 msgctxt "27c7dl"
 msgid "You've got this rule."
 msgstr "You've got this rule."
@@ -6734,14 +6748,6 @@ msgstr "Say it again"
 msgctxt "uyl5ga"
 msgid "Continue studying"
 msgstr "Continue studying"
-
-#: src/language/pronunciation/pronunciation-verdict.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Answer feedback"
 
 #: src/language/pronunciation/pronunciation-verdict.tsx
 msgctxt "kA_8QW"
@@ -9054,11 +9060,6 @@ msgstr "Explain it"
 msgctxt "lYNT_n"
 msgid "We'll write you a short explanation that takes about 5 minutes to read."
 msgstr "We'll write you a short explanation that takes about 5 minutes to read."
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "Q25Oon"
-msgid "New goal"
-msgstr "New goal"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "dXKhtW"

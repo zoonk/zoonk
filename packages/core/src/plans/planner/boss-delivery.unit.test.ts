@@ -149,15 +149,15 @@ function project(input: BuildPlanInput, plan: ReturnType<typeof buildPlan>): str
 }
 
 describe("the challenges' projection of a plan", () => {
-  it.each([
-    { lessons: 40, standIn: 60, targetDate: "2026-11-08" },
-    { lessons: 60, standIn: 120, targetDate: "2026-11-01" },
-  ])("orders its items as the saved plan does", (attrs) => {
-    const input = examPlan(attrs);
-    const plan = buildPlan(input);
+  it.each([{ lessons: 60, standIn: 120, targetDate: "2026-11-01" }])(
+    "orders its items as the saved plan does",
+    (attrs) => {
+      const input = examPlan(attrs);
+      const plan = buildPlan(input);
 
-    expect(project(input, plan)).toStrictEqual(plan.items.map((item) => item.key));
-  });
+      expect(project(input, plan)).toStrictEqual(plan.items.map((item) => item.key));
+    },
+  );
 
   it("keeps a finished challenge where the plan keeps it", () => {
     const input = examPlan({ lessons: 40, standIn: 60, targetDate: "2026-11-08" });

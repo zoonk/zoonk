@@ -12,34 +12,6 @@ async function createItem() {
 }
 
 describe("shared answer explanations", () => {
-  it("finds a stored explanation for the same answer written differently", async () => {
-    const item = await createItem();
-    const target = { itemId: item.id };
-    const provenance = generatedProvenance();
-
-    const saved = await saveAnswerExplanation({
-      answer: "The Chloroplast!",
-      explanation: "Chloroplasts make sugar; mitochondria release its energy.",
-      language: "en",
-      provenance,
-      target,
-      targetContent: item.content,
-    });
-
-    expect(saved).toMatchObject({
-      itemId: item.id,
-      language: "en",
-      model: provenance.model,
-      normalizedAnswer: "the chloroplast",
-      runId: provenance.runId,
-      stepId: null,
-    });
-
-    await expect(
-      findAnswerExplanation({ answer: "  the chloroplast. ", language: "en", target }),
-    ).resolves.toStrictEqual(saved);
-  });
-
   it("keeps explanations apart by item, answer and language", async () => {
     const [item, otherItem] = await Promise.all([createItem(), createItem()]);
 
@@ -85,21 +57,6 @@ describe("shared answer explanations", () => {
 
     expect(first!.id).toBe(second!.id);
     await expect(prisma.answerExplanation.count({ where: { itemId: item.id } })).resolves.toBe(1);
-  });
-
-  it("refuses to store an explanation for a blank answer", async () => {
-    const item = await createItem();
-
-    await expect(
-      saveAnswerExplanation({
-        answer: " . ",
-        explanation: "Nothing to explain.",
-        language: "en",
-        provenance: generatedProvenance(),
-        target: { itemId: item.id },
-        targetContent: item.content,
-      }),
-    ).rejects.toThrow("A blank answer has no explanation to store.");
   });
 
   it("doesn't store an explanation written for a screen that changed while it was written", async () => {

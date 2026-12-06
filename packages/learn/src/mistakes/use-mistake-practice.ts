@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { type ChoiceAnswer } from "../questions/choice-question";
 import { type SpokenTakeRequests, useSpokenDisputes } from "../speech/spoken-dispute";
 import { type AnswerSender, getSentDurationMs } from "./drill/drill-types";
 import {
@@ -17,7 +16,7 @@ import {
 } from "./mistake-practice-state";
 import { type RecordMistakeAction, usePracticeRecording } from "./use-practice-recording";
 
-const NOT_SURE: ChoiceAnswer = { dontKnow: true };
+const NOT_SURE: PracticeAnswer = { dontKnow: true };
 
 /**
  * Each answer carries the run's earlier ones, so a run left halfway still counts; `finish` counts

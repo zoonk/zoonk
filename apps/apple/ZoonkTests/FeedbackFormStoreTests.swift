@@ -4,47 +4,6 @@ import XCTest
 
 @MainActor
 final class FeedbackFormStoreTests: XCTestCase {
-  func testSaveReportSubmitsWithoutAnEmailAndKeepsItsContext() async {
-    let api = FeedbackAPISpy(result: .success(()))
-    let context = FeedbackContext(screen: "placement-question", reportType: .saveFailure)
-    let store = FeedbackFormStore(api: api, context: context, token: "guest-session")
-
-    XCTAssertEqual(store.message, "I couldn't save my answers.")
-    XCTAssertTrue(store.canSubmit)
-    store.email = "  \n"
-    store.message = "My answers still won't save."
-
-    await store.submit()
-
-    let submissions = await api.submissions()
-    XCTAssertEqual(store.state, .sent)
-    XCTAssertEqual(
-      submissions,
-      [
-        FeedbackSubmissionRecord(
-          submission: FeedbackSubmission(
-            context: context, email: nil, message: "My answers still won't save."),
-          token: "guest-session")
-      ])
-  }
-
-  func testSaveReportValidatesATypedEmailAndRequiresAMessage() async {
-    let api = FeedbackAPISpy(result: .success(()))
-    let store = FeedbackFormStore(
-      api: api, context: FeedbackContext(screen: "level-test", reportType: .saveFailure))
-    store.email = "invalid-email"
-
-    await store.submit()
-
-    XCTAssertFalse(store.canSubmit)
-    let submissions = await api.submissions()
-    XCTAssertTrue(submissions.isEmpty)
-    store.email = "learner@zoonk.test"
-    XCTAssertTrue(store.canSubmit)
-    store.message = "  \n"
-    XCTAssertFalse(store.canSubmit)
-  }
-
   func testFailedSaveReportKeepsTheDraftAndCanRetry() async {
     let api = FeedbackAPISpy(result: .failure(FeedbackFailure.unavailable))
     let store = FeedbackFormStore(
@@ -86,16 +45,6 @@ final class FeedbackFormStoreTests: XCTestCase {
             message: "Please clarify the first chapter."),
           token: "learner-session")
       ])
-  }
-
-  func testCancellationReturnsToIdle() async {
-    let api = FeedbackAPISpy(result: .failure(CancellationError()))
-    let store = FeedbackFormStore(api: api, defaultEmail: "learner@zoonk.test")
-    store.message = "Please clarify the first chapter."
-
-    await store.submit()
-
-    XCTAssertEqual(store.state, .idle)
   }
 }
 

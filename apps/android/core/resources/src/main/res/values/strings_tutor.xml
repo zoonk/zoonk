@@ -88,7 +88,6 @@
 
     <string name="tutor_offer_open">Open</string>
     <string name="tutor_offer_choose">Choose</string>
-    <string name="tutor_offer_start">Start</string>
     <string name="tutor_offer_practice">Practice</string>
     <string name="tutor_offer_call_paused">Calls are paused for everyone right now. Try again later.</string>
     <string name="tutor_offer_start_goal">Start a new goal</string>
@@ -169,8 +168,11 @@
     <string name="tutor_page_sign_up">Create a free account to start the conversation.</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_home_country_title">Where you live: %1$s</string>
-    <!-- A buddy's card offering a new content country for the plan, under its title "Content country: …". -->
-    <string name="tutor_offer_country_description">Applying it rebuilds your plan for this country. The lessons you\'ve finished stay done.</string>
+    <string name="tutor_offer_home_country_description">For new goals and your examples. It doesn\'t change the plans you already have.</string>
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
+    <string name="tutor_offer_country_title">Country: %1$s</string>
+    <string name="tutor_offer_country_new_plan">We\'ll make a new plan for it. Finished lessons stay done.</string>
+    <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Saved. Your new plan is getting ready, and you can keep studying.</string>
     <string name="tutor_offer_home_country_saved">Saved. You can change it in Preferences.</string>
 </resources>

@@ -67,8 +67,6 @@ internal class LessonPlayerHarness(
     val session = FakeSession(ana)
     var closed = 0
     val replaced = mutableListOf<AppRoute>()
-    var tutorOpen = false
-        private set
     lateinit var api: FakeLessonPlayerApi
     val catalogApi = FakeCatalogApi()
     lateinit var catalog: CatalogStore
@@ -108,7 +106,6 @@ internal class LessonPlayerHarness(
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
         tutorAsIcon: Boolean = false,
-        tutorCanAsk: Boolean = true,
         withSpeech: Boolean = false,
         targetLanguage: String? = null,
         heldAnswer: LessonAnswer? = null,
@@ -176,12 +173,7 @@ internal class LessonPlayerHarness(
                         tutor =
                             if (withTutor) {
                                 val identity = TutorIdentity("Sam", look = BuddyLook().takeIf { tutorAsIcon })
-                                LessonTutor(
-                                    identity,
-                                    LESSON_SUGGESTIONS,
-                                    canAsk = tutorCanAsk,
-                                ) { _, open, _, _, _, onOpenChange ->
-                                    androidx.compose.runtime.SideEffect { tutorOpen = open }
+                                LessonTutor(identity, LESSON_SUGGESTIONS) { _, _, _, _, _, onOpenChange ->
                                     if (tutorAsIcon) {
                                         OutlinedIconButton(
                                             onClick = { onOpenChange(true) },

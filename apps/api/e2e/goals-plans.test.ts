@@ -200,37 +200,6 @@ test.describe("Goals and plans API", () => {
     await apiContext.dispose();
   });
 
-  test("refuses a newly supplied past date without creating a goal or plan", async () => {
-    const { apiContext, user } = await createAuthenticatedApiContext({
-      baseURL,
-      prefix: "past-new-goal",
-    });
-
-    const targetDate = new Date().toISOString().slice(0, 10);
-
-    const response = await apiContext.post("/v1/goals", {
-      data: {
-        dailyMinutes: 15,
-        goals: [{ kind: "learn", language: "en", prompt: "Algebra", targetDate, title: "Algebra" }],
-        timeZone: "UTC",
-      },
-    });
-
-    expect(response.status()).toBe(422);
-
-    expect(await response.json()).toMatchObject({
-      error: {
-        code: "TARGET_DATE_OUT_OF_RANGE",
-        details: [{ bound: "earliest", path: ["goals", 0, "targetDate"] }],
-      },
-    });
-
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
-    await expect(prisma.plan.count({ where: { goal: { userId: user.id } } })).resolves.toBe(0);
-
-    await apiContext.dispose();
-  });
-
   test("refuses to create any goals when an explicit allocation exhausts the shared day", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,

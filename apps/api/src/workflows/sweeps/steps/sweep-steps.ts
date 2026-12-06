@@ -4,6 +4,7 @@ import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluatio
 import { deleteInactiveGuests } from "@zoonk/core/guests/delete-inactive-guests";
 import { checkLevelTestAnswers } from "@zoonk/core/language/level-test/check-level-test-answers";
 import { listOwedLevelTestBankChecks } from "@zoonk/core/language/level-test/check-level-test-bank";
+import { listOwedLevelTestAudio } from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import { type FreshnessTarget } from "@zoonk/core/library/exams/check-freshness";
 import { listDueFreshnessTargets } from "@zoonk/core/library/exams/freshness-checks";
 import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate-item-difficulty";
@@ -79,6 +80,14 @@ export async function listOwedLevelTestBankChecksStep(): Promise<
   "use step";
 
   return listOwedLevelTestBankChecks();
+}
+
+export async function listOwedLevelTestAudioStep(): Promise<
+  { language: string; targetLanguage: string }[]
+> {
+  "use step";
+
+  return listOwedLevelTestAudio();
 }
 
 export async function listOwedSentenceOrdersStep(): Promise<string[]> {

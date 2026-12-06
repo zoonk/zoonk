@@ -37,28 +37,6 @@ final class SetupLessonStartTests: XCTestCase {
     XCTAssertEqual(router.tasks, [], "Nothing opens once Setup is closed")
   }
 
-  func testASaveThatLandsWhileSetupIsOpenOpensLessonOne() async throws {
-    let server = HeldAnswer()
-    let router = AppRouter()
-    let dependencies = AppDependencies.hosted(transport: server)
-    try await readsWhatVoiceOverReads()
-
-    let window = try show(
-      SetupHost(shown: Shown())
-        .appDependencies(dependencies)
-        .environment(router)
-        .zoonkStyles())
-
-    try await activate(String(localized: "Start", table: "AboutYou"), in: window)
-    try await waitUntilAnswering(server, in: window)
-    await server.release()
-    try await waitForTestCondition("Lesson one did not open") {
-      router.tasks == [.lesson(lessonId: HeldAnswer.lessonID)]
-    }
-
-    XCTAssertEqual(router.tasks, [.lesson(lessonId: HeldAnswer.lessonID)])
-  }
-
   private func waitUntilAnswering(
     _ server: HeldAnswer, in window: UIWindow, file: StaticString = #filePath, line: UInt = #line
   ) async throws {

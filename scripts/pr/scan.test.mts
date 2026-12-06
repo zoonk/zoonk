@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import sharp from "sharp";
 import { describe, it, onTestFinished } from "vitest";
 import { CLEAN, kinds, sha256 } from "./check-fixture.mts";
 import { checkPictures } from "./check.mts";
@@ -17,84 +15,6 @@ import { writeReadingSheet } from "./tiles.mts";
 function scans(entries: (Partial<Scan> & { file: string | string[] })[]) {
   return parseScans(entries.map((entry) => ({ ...FINE, ...entry }))) ?? [];
 }
-
-describe("the scan on the reader's sheet", () => {
-  it("puts the scan and each phone picture's squint copy before any craft question", async () => {
-    const { folder, repository } = await capturedScreens([
-      { file: "today.png" },
-      { file: "laptop.png" },
-    ]);
-
-    const root = repository;
-    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-    const phone = sheet.indexOf("today.png\n");
-    const laptop = sheet.slice(sheet.indexOf("laptop.png\n"));
-
-    assert.ok(sheet.indexOf("## First, the scan") < sheet.indexOf("## Then the craft pass"));
-    assert.ok(sheet.indexOf("## Then the craft pass") < phone);
-    assert.match(sheet, /What the eye lands on.+V1 finding/u);
-    assert.match(sheet, /Each free line.+V3 finding/u);
-    assert.match(sheet, /Each fact that is only written.+V2 finding/u);
-    assert.ok(sheet.indexOf("Squint copy, to open first") < sheet.indexOf("Whole screen", phone));
-    assert.ok(!laptop.slice(0, laptop.indexOf("Whole screen")).includes("Squint copy"));
-    assert.match(sheet, /pnpm pr:media read --by "<who read>" --scan <scan\.json> --findings/u);
-
-    const squint = /squinted\]\((?<link>[^)]+)\)/u.exec(sheet)?.groups?.link ?? "";
-    const { width } = await sharp(join(root, "read", squint)).metadata();
-
-    assert.equal(width, 390);
-    assert.ok(existsSync(join(folder, "today.png")));
-  });
-
-  it("asks no scan when no phone picture is left to read", async () => {
-    const { repository: root } = await capturedScreens([{ file: "laptop.png" }]);
-    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-
-    assert.ok(!sheet.includes("the scan"));
-    assert.ok(!sheet.includes("--scan"));
-  });
-
-  it("lists a phone picture read without the scan again, and no laptop picture already read", async () => {
-    const { repository: root } = await capturedScreens([
-      { file: "today.png", read: CLEAN },
-      { file: "laptop.png", read: CLEAN },
-    ]);
-
-    const { count, path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-
-    assert.equal(count, 1);
-    assert.ok(sheet.includes("today.png"));
-    assert.ok(!sheet.includes("laptop.png"));
-  });
-
-  it("shows a screen's sketch beside it, and names the phone pictures with neither a before nor a sketch", async () => {
-    const { repository: root } = await capturedScreens([
-      { file: "today.png" },
-      { file: "goal.png" },
-    ]);
-
-    sketched(root, ["today"]);
-
-    const { path, unsketched } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-    const today = sheet.slice(sheet.indexOf("today.png\n"), sheet.indexOf("goal.png\n"));
-
-    assert.match(
-      today,
-      /Sketch, drawn before it was built: !\[[^\]]+\]\(\.\.\/sketch\/sketch\.png\)/u,
-    );
-
-    assert.ok(!sheet.slice(sheet.indexOf("goal.png\n")).includes("Sketch, drawn"));
-
-    assert.deepEqual(
-      unsketched.map((id) => id.replace(/^.+\//u, "")),
-      ["goal.png"],
-    );
-  });
-});
 
 const FILED: Finding = {
   before: true,

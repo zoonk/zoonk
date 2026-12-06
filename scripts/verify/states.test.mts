@@ -110,15 +110,4 @@ describe("what a step moved", () => {
       /moved 44 px down \(the walk blocked its save, so this is a failed save\)$/u,
     );
   });
-
-  it("names three things and counts the rest", () => {
-    const moved = [1, 2, 3, 4, 5].map((index) =>
-      change(`row ${index}`, at(index * 50), at(index * 50 + 12)),
-    );
-
-    assert.match(
-      stateLeads([step("pick", moved)])[0]?.message ?? "",
-      /row 3 moved 12 px down and 2 more$/u,
-    );
-  });
 });

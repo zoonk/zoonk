@@ -10,6 +10,10 @@ import { listDueMockGoalsStep } from "../goals/steps/mock-question-steps";
 import { listNoticeRepairBlueprintsStep } from "../goals/steps/notice-steps";
 import { startPictureChecks } from "../images/start-picture-checks";
 import {
+  getLevelTestAudioToken,
+  levelTestAudioWorkflow,
+} from "../language/level-test-audio-workflow";
+import {
   getLevelTestBankCheckToken,
   levelTestBankCheckWorkflow,
 } from "../language/level-test-bank-check-workflow";
@@ -36,6 +40,7 @@ import {
   deleteInactiveGuestsStep,
   deleteRetiredStepsStep,
   listDueFreshnessTargetsStep,
+  listOwedLevelTestAudioStep,
   listOwedLevelTestBankChecksStep,
   listOwedPictureChecksStep,
   listOwedSentenceOrdersStep,
@@ -60,6 +65,7 @@ type SweepCounts = {
   freshnessChecks: number;
   guestsDeleted: number;
   itemsRecalibrated: number;
+  levelTestAudio: number;
   levelTestBankChecks: number;
   levelTestQuestionsRemoved: number;
   memberChecks: number;
@@ -114,6 +120,19 @@ async function checkOwedLevelTestBanks(): Promise<number> {
   await Promise.all(
     pairs.map((pair) =>
       startOnce(levelTestBankCheckWorkflow, [{ pair }], getLevelTestBankCheckToken(pair)),
+    ),
+  );
+
+  return pairs.length;
+}
+
+/** A bank whose listening passages a run couldn't all voice gets another try each day, up to three. */
+async function voiceOwedLevelTestAudio(): Promise<number> {
+  const pairs = await listOwedLevelTestAudioStep();
+
+  await Promise.all(
+    pairs.map((pair) =>
+      startOnce(levelTestAudioWorkflow, [{ pair }], getLevelTestAudioToken(pair)),
     ),
   );
 
@@ -251,6 +270,7 @@ async function sweep(): Promise<SweepCounts> {
     courseReleases,
     pictures,
     levelTestBanks,
+    levelTestAudio,
     levelTestAnswers,
     sentenceOrders,
     skillLevels,
@@ -273,6 +293,7 @@ async function sweep(): Promise<SweepCounts> {
     updateCoursesBehind(),
     checkOwedPictures(),
     checkOwedLevelTestBanks(),
+    voiceOwedLevelTestAudio(),
     checkLevelTestAnswersStep(),
     writeOwedSentenceOrders(),
     tagOwedSkillLevels(),
@@ -294,6 +315,7 @@ async function sweep(): Promise<SweepCounts> {
     freshnessChecks: countOf(checks),
     guestsDeleted: countOf(guests),
     itemsRecalibrated: countOf(items),
+    levelTestAudio: countOf(levelTestAudio),
     levelTestBankChecks: countOf(levelTestBanks),
     levelTestQuestionsRemoved: countOf(levelTestAnswers),
     memberChecks: countOf(memberChecks),

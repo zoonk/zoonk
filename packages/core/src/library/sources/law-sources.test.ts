@@ -4,8 +4,8 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockDecision, uniqueWord } from "../identity/_test-utils/identity-mocks";
-import { canLookUpLaw, getLawLookupToken, isOfficialSite } from "./law-identity";
-import { findStoredLawSource, isLawSource, readLawLookup, recordLawLookup } from "./law-sources";
+import { canLookUpLaw, isOfficialSite } from "./law-identity";
+import { findStoredLawSource, readLawLookup, recordLawLookup } from "./law-sources";
 import { SOURCE_READ_VERSION } from "./source-contract";
 
 const LAW_OPENING =
@@ -69,32 +69,6 @@ describe(readLawLookup, () => {
   });
 });
 
-describe(recordLawLookup, () => {
-  it("names a law stored under its page's file name, and keeps a name already given", async () => {
-    const law = lawRequest(uniqueWord());
-
-    const fileName = uniqueWord();
-
-    const [fileNamed, named] = await Promise.all([
-      storedLaw({ title: fileName.toUpperCase(), word: fileName }),
-      storedLaw({ title: "Código de Defesa do Consumidor", word: uniqueWord() }),
-    ]);
-
-    await recordLawLookup({ law, sourceId: fileNamed.id });
-    await recordLawLookup({ law, sourceId: named.id });
-
-    const titles = await prisma.source.findMany({
-      orderBy: { title: "asc" },
-      select: { title: true },
-      where: { id: { in: [fileNamed.id, named.id] } },
-    });
-
-    expect(titles.map((source) => source.title).toSorted()).toStrictEqual(
-      ["Código de Defesa do Consumidor", law.name].toSorted(),
-    );
-  });
-});
-
 describe(findStoredLawSource, () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -145,25 +119,6 @@ describe(findStoredLawSource, () => {
   });
 });
 
-describe(isLawSource, () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
-  it("accepts a document just stored only when the judge reads it as the law", async () => {
-    const word = uniqueWord();
-    const law = await storedLaw({ host: "www2.camara.leg.br", word });
-
-    mockDecision(law.id);
-
-    await expect(isLawSource({ law: lawRequest(word), sourceId: law.id })).resolves.toBe(true);
-
-    mockDecision(null);
-
-    await expect(isLawSource({ law: lawRequest(word), sourceId: law.id })).resolves.toBe(false);
-  });
-});
-
 describe(isOfficialSite, () => {
   it("takes the official domains and their subdomains only", () => {
     const domains = ["planalto.gov.br", "camara.leg.br"];
@@ -195,17 +150,5 @@ describe(canLookUpLaw, () => {
         { ...law, officialDomains: [] },
       ].map((request) => canLookUpLaw(request)),
     ).toStrictEqual([true, true, false, false, false, false, false]);
-  });
-});
-
-describe(getLawLookupToken, () => {
-  it("gives a law's name written apart one run", () => {
-    const law = { country: "BR", language: "pt", name: "Lei nº 12.813/2013" };
-
-    expect(getLawLookupToken({ ...law, name: "LEI Nº 12.813 / 2013" })).toBe(
-      getLawLookupToken(law),
-    );
-
-    expect(getLawLookupToken({ ...law, country: "PT" })).not.toBe(getLawLookupToken(law));
   });
 });

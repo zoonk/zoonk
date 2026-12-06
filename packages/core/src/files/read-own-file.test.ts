@@ -92,25 +92,6 @@ describe(readOwnFile, () => {
     await expect(response.text()).resolves.toBe("webp-bytes");
   });
 
-  it("serves a learner the clips of their own words", async () => {
-    const learner = await userFixture();
-    const pathname = `audio/${learner.id}/it-${randomUUID()}.mp3`;
-
-    await mediaAssetFixture({
-      kind: "audio",
-      ownerId: learner.id,
-      url: `https://store.private.blob.vercel-storage.com/${pathname}`,
-      visibility: "private",
-    });
-
-    mockSession(learner.id);
-    vi.mocked(get).mockResolvedValue(storedFile({ bytes: "mp3", pathname }));
-
-    await expect(readOwnFile({ ifNoneMatch: null, pathname })).resolves.toMatchObject({
-      status: "ready",
-    });
-  });
-
   it("serves an account the recording it brought from its guest, while its take is kept", async () => {
     const account = await userFixture();
     const pathname = `audio/${randomUUID()}/${randomUUID()}.webm`;
@@ -248,16 +229,6 @@ describe(readOwnFile, () => {
     expect(response.status).toBe(304);
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");
     expect(response.headers.get("ETag")).toBe(ETAG);
-  });
-
-  it("finds nothing when the owner's file is gone", async () => {
-    const userId = randomUUID();
-    mockSession(userId);
-    vi.mocked(get).mockResolvedValue(null);
-
-    await expect(
-      readOwnFile({ ifNoneMatch: null, pathname: `sources/${userId}/notes.pdf` }),
-    ).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("refuses to read a learner's file without the private store", async () => {

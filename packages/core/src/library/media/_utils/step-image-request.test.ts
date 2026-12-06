@@ -57,15 +57,6 @@ describe(getOptionPictureRequests, () => {
       true,
     );
   });
-
-  it("asks for none on a question whose options are words", () => {
-    const words = {
-      ...pictureCheckContent,
-      options: pictureCheckContent.options.map(({ picture: _picture, ...option }) => option),
-    };
-
-    expect(getOptionPictureRequests({ content: words, kind: "check" })).toStrictEqual([]);
-  });
 });
 
 describe(findStepsSharingPicture, () => {

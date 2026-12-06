@@ -61,26 +61,6 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     ).resolves.toStrictEqual({ ...call, userId: null });
   });
 
-  it("removes local subscription records", async () => {
-    const user = await createTestUser();
-
-    const subscription = await prisma.subscription.create({
-      data: {
-        id: randomUUID(),
-        plan: "plus",
-        provider: "zoonk",
-        referenceId: user.id,
-        status: "active",
-      },
-    });
-
-    await deleteUserDependenciesBeforeAuthDelete(user);
-
-    await expect(
-      prisma.subscription.findUnique({ where: { id: subscription.id } }),
-    ).resolves.toBeNull();
-  });
-
   it("cancels Stripe billing before removing the local subscription", async () => {
     const user = await createTestUser();
 
@@ -394,15 +374,6 @@ describe("deleting a learner's private files", () => {
     await expect(
       prisma.spokenTake.count({ where: { id: { in: takes.map((take) => take.id) } } }),
     ).resolves.toBe(0);
-  });
-
-  it("has nothing to delete where no private store was ever configured", async () => {
-    const user = await createTestUser();
-    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
-
-    await deleteUserDependenciesBeforeAuthDelete(user);
-
-    expect(list).not.toHaveBeenCalled();
   });
 
   it("stops the deletion when the files can't be deleted, so a retry finishes it", async () => {

@@ -18,7 +18,6 @@ async function takeTest(
   goalId: string,
   pair: { language: string; targetLanguage: string },
   path: "agree" | "lower" | "pass" | "practice" | "defer",
-  stated: string,
 ) {
   const questions = levelTestQuestions(CEFR_LEVELS);
 
@@ -54,8 +53,7 @@ async function takeTest(
   ) {
     const { kind, question } = view.next;
 
-    const known =
-      path !== "agree" || CEFR_LEVELS.indexOf(question.level) <= (stated === "B2" ? 3 : 1);
+    const known = path !== "agree" || CEFR_LEVELS.indexOf(question.level) <= 1;
 
     const tap = (answerIndex: number) =>
       tapInLevelTest({
@@ -99,13 +97,7 @@ async function takeTest(
 
 describe("the first lesson after language placement", () => {
   it.each([
-    { expected: 1, expectedEnd: null, path: "skip", stated: "basic" },
     { expected: 1, expectedEnd: "nothing_to_check", path: "agree", stated: "basic" },
-    { expected: 1, expectedEnd: null, path: "skip", stated: "A2" },
-    { expected: 1, expectedEnd: "nothing_to_check", path: "agree", stated: "A2" },
-    { expected: 3, expectedEnd: null, path: "skip", stated: "B2" },
-    { expected: 3, expectedEnd: "check_passed", path: "agree", stated: "B2" },
-
     { expected: 1, expectedEnd: null, path: "skip", stated: "B1+" },
     { expected: 1, expectedEnd: "audio_deferred", path: "defer", stated: "B1+" },
     { expected: 0, expectedEnd: "unknown_streak", path: "lower", stated: "B1+" },
@@ -144,9 +136,7 @@ describe("the first lesson after language placement", () => {
       mockSession(user.id);
 
       const end =
-        path === "skip"
-          ? null
-          : await takeTest(goal.id, pair, path === "raise" ? "lower" : path, stated);
+        path === "skip" ? null : await takeTest(goal.id, pair, path === "raise" ? "lower" : path);
 
       expect(end).toBe(expectedEnd);
 

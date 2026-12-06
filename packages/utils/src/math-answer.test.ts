@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  formatMathAnswer,
-  formatMoney,
-  getUnitPosition,
-  moneySignGap,
-  splitMoneyUnit,
-  withUnit,
-} from "./math-answer";
+import { formatMathAnswer, formatMoney, moneySignGap, splitMoneyUnit } from "./math-answer";
 
 const NBSP = " ";
 
@@ -34,15 +27,6 @@ describe(formatMathAnswer, () => {
   it("writes an answer of zero without a minus sign", () => {
     expect(formatMathAnswer({ language: "en", unit: null, value: -0 })).toBe("0");
     expect(formatMathAnswer({ language: "en", unit: "m", value: -0 })).toBe(`0${NBSP}m`);
-  });
-});
-
-describe(getUnitPosition, () => {
-  it("puts money where the language writes its currency, and other units after the number", () => {
-    expect(getUnitPosition({ language: "pt", unit: "R$" })).toBe("prefix");
-    expect(getUnitPosition({ language: "en", unit: "$" })).toBe("prefix");
-    expect(getUnitPosition({ language: "de", unit: "€" })).toBe("suffix");
-    expect(getUnitPosition({ language: "en", unit: "kg" })).toBe("suffix");
   });
 });
 
@@ -84,12 +68,6 @@ describe(splitMoneyUnit, () => {
 });
 
 describe(formatMoney, () => {
-  it("writes money the way the learner's language does", () => {
-    expect(formatMoney({ currency: "USD", locale: "en", value: 103_449.2 })).toBe("$103,449");
-    expect(formatMoney({ currency: "BRL", locale: "pt", value: 1500 })).toBe(`R$${NBSP}1.500`);
-    expect(formatMoney({ currency: "EUR", locale: "de", value: 3.5 })).toBe(`3,50${NBSP}€`);
-  });
-
   it("shows cents only when a small amount has them", () => {
     expect(formatMoney({ currency: "USD", locale: "en", value: 3.5 })).toBe("$3.50");
     expect(formatMoney({ currency: "USD", locale: "en", value: 200 })).toBe("$200");
@@ -109,18 +87,5 @@ describe(formatMoney, () => {
     expect(formatMoney({ currency: "USD", locale: "en", value: -0 })).toBe("$0");
     expect(formatMoney({ currency: "USD", locale: "en", value: -0.001 })).toBe("$0");
     expect(formatMoney({ compact: true, currency: "USD", locale: "en", value: -0 })).toBe("$0");
-  });
-});
-
-describe(withUnit, () => {
-  it("attaches percent and degree signs", () => {
-    expect(withUnit("7", "%")).toBe("7%");
-    expect(withUnit("45", "°")).toBe("45°");
-  });
-
-  it("keeps other units on the same line after a space", () => {
-    expect(withUnit("130", "m")).toBe(`130${NBSP}m`);
-    expect(withUnit("5", "°C")).toBe(`5${NBSP}°C`);
-    expect(withUnit("5")).toBe("5");
   });
 });

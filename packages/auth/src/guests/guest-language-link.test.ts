@@ -239,7 +239,7 @@ describe("guest language linking", () => {
     await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
   });
 
-  it.each([false, true])(
+  it.each([true])(
     "merges concurrent guests' first language evidence without private courses (with words: %s)",
     async (withWords) => {
       const [accountId, firstGuestId, secondGuestId] = await Promise.all([

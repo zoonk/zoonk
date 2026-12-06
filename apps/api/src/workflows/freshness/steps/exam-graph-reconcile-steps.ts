@@ -3,6 +3,7 @@ import {
   loadExamGraphReconcile,
   saveReconciledExamGraph,
 } from "@zoonk/core/library/curriculum/exam-graph-repair";
+import { listExamCourses } from "@zoonk/core/library/curriculum/exam-library-skills";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { toNoticeReferences } from "@zoonk/core/library/curriculum/notice-graph-sections";
 import { toContentAnalytics } from "../../_shared/content-analytics";
@@ -34,6 +35,7 @@ export async function loadExamNoticeReconcileStep({
       goal: scope.generalGoal ?? outline.name,
       goalKind: "exam",
       language: scope.language,
+      libraryCourses: await listExamCourses({ language: scope.language }),
       serviceTier: chooseServiceTier({ wait: "later" }),
     } satisfies NoticeGraphParams,
     references: toNoticeReferences(outline),

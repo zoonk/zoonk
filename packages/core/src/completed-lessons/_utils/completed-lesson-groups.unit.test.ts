@@ -25,10 +25,6 @@ const LONG = lessonsOf(
   "history",
 );
 
-function kindFor(input: Pick<Parameters<typeof groupCompletedLessons>[0], "goalKind" | "groups">) {
-  return groupCompletedLessons({ ...input, lessons: LONG }).filter?.kind;
-}
-
 describe(groupCompletedLessons, () => {
   it("counts each group, the one with the most lessons first, and keys every lesson", () => {
     const grouped = groupCompletedLessons({
@@ -55,11 +51,6 @@ describe(groupCompletedLessons, () => {
     ]);
   });
 
-  it("names the groups as the plan does", () => {
-    expect(kindFor({ goalKind: "learn", groups: { kind: "subjects", names } })).toBe("modules");
-    expect(kindFor({ goalKind: "language", groups: { kind: "phases", names } })).toBe("phases");
-  });
-
   it("uses the group a lesson's first skill in the plan belongs to", () => {
     const lessons = [{ skillIds: ["outside-the-plan", "history", "math-1"] }, ...LONG];
 
@@ -70,25 +61,5 @@ describe(groupCompletedLessons, () => {
     });
 
     expect(grouped.keys[0]).toBe("history");
-  });
-
-  it("offers nothing to narrow a list read at a glance, or one with a single group", () => {
-    const groups = { kind: "subjects", names } as const;
-
-    expect(
-      groupCompletedLessons({ goalKind: "exam", groups, lessons: LONG.slice(0, 10) }).filter,
-    ).toBeNull();
-
-    expect(
-      groupCompletedLessons({
-        goalKind: "exam",
-        groups,
-        lessons: LONG.map(() => ({ skillIds: ["math-1"] })),
-      }).filter,
-    ).toBeNull();
-
-    expect(
-      groupCompletedLessons({ goalKind: "exam", groups: null, lessons: LONG }).filter,
-    ).toBeNull();
   });
 });

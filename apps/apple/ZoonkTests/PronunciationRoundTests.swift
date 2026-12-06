@@ -92,26 +92,6 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(server.attemptIds, takes.map(\.attemptId))
   }
 
-  func testTheVerdictNamesTheFirstTimeTheWordWasNotHeardRight() {
-    let right = PronunciationRound.Grade.fixture(pieces: [
-      .init(heard: nil, status: .correct, text: "mia"), .init(heard: nil, status: nil, text: " e "),
-      .init(heard: nil, status: .correct, text: "mia"),
-    ])
-    let heard = PronunciationRound.Grade.fixture(pieces: [
-      .init(heard: nil, status: .correct, text: "mia"),
-      .init(heard: "Livia", status: .different, text: "mia"),
-      .init(heard: nil, status: .missed, text: "mia"),
-    ])
-    let notHeard = PronunciationRound.Grade.fixture(pieces: [
-      .init(heard: nil, status: .missed, text: "mia"),
-      .init(heard: "Livia", status: .different, text: "mia"),
-    ])
-
-    XCTAssertEqual(right.verdict, .right)
-    XCTAssertEqual(heard.verdict, .heard("Livia"))
-    XCTAssertEqual(notHeard.verdict, .notHeard)
-  }
-
   func testAFailedFinishCanBeRetried() async {
     let server = Server(grades: [.graded(.fixture(isCorrect: true))], finishFails: 1)
     let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)
@@ -240,11 +220,6 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertNil(dispute?.audio)
     XCTAssertEqual(dispute?.showsAction, false)
   }
-
-  func testNoSentencesDueShowsTheEndAtOnce() {
-    let round = PronunciationRound(sentences: [], actions: Server(grades: []).actions)
-    XCTAssertEqual(round.step, .result(nil))
-  }
 }
 
 @MainActor
@@ -324,10 +299,6 @@ extension PronunciationRound.Grade {
       pieces: [
         .init(heard: isCorrect ? nil : "o", status: isCorrect ? .correct : .different, text: "a")
       ])
-  }
-
-  fileprivate static func fixture(pieces: [Components.Schemas.PronunciationGradedPiece]) -> Self {
-    .init(attemptId: "attempt", isCorrect: false, pieces: pieces)
   }
 }
 

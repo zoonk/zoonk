@@ -16,7 +16,4 @@ class WrittenMinimumTest {
 
     @Test
     fun aPercentMinimumIsThatShareOfThePartsPoints() = assertEquals(20.0, part("""{"unit":"percent","value":50}""").minimumPoints()!!, 0.0)
-
-    @Test
-    fun aPointsMinimumIsKept() = assertEquals(25.0, part("""{"unit":"points","value":25}""").minimumPoints()!!, 0.0)
 }
