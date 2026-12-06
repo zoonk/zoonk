@@ -392,7 +392,7 @@ internal fun ExploredActivityCanvas(
 /** Main's `ActivityDataNote`: an activity's data, drawn by the note charts use. */
 @Composable
 private fun ActivityDataNote(frame: ActivityFrame) {
-    when (val data = frame.data) {
+    when (val data = frame.data ?: return) {
         is ExampleDataValue -> {
             DataNote(source = null)
         }
@@ -401,10 +401,6 @@ private fun ActivityDataNote(frame: ActivityFrame) {
             val source = data.value.source
             val details = listOfNotNull(source.publisher, source.year?.toString()).joinToString(", ")
             DataNote(if (details.isEmpty()) source.title else "${source.title} ($details)", source.url?.toString())
-        }
-
-        null -> {
-            Unit
         }
     }
 }
