@@ -8,7 +8,41 @@ const blank = {
   template: "Колико [BLANK] кирија?",
 };
 
+const patternTable = {
+  check: { explanation: "Играти иде као читати.", kind: "interaction" },
+  fields: {
+    choices: ["ам", "аш", "а"],
+    modelMeaning: "to read",
+    modelWord: "читати",
+    newMeaning: "to play",
+    newWord: "играти",
+    rows: [
+      { answer: "играм", blank: true, label: "ја", labelMeaning: "I", model: "читам" },
+      { answer: "играш", blank: false, label: "ти", labelMeaning: "you", model: "читаш" },
+    ],
+  },
+  prompt: "Use the pattern of читати to finish играти.",
+  template: "patternTable",
+};
+
 describe(screenContentProblem, () => {
+  it("accepts a Serbian pattern table written in Cyrillic and refuses one in Latin", () => {
+    expect(
+      screenContentProblem({ content: patternTable, kind: "activity", language: "sr" }),
+    ).toBeNull();
+
+    expect(
+      screenContentProblem({
+        content: {
+          ...patternTable,
+          fields: { ...patternTable.fields, modelWord: "čitati", newWord: "igrati" },
+        },
+        kind: "activity",
+        language: "sr",
+      }),
+    ).toContain('"čitati"');
+  });
+
   it("accepts a Serbian blank written in Cyrillic", () => {
     expect(screenContentProblem({ content: blank, kind: "fillBlank", language: "sr" })).toBeNull();
   });

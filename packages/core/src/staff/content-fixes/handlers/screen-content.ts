@@ -108,6 +108,40 @@ function languageTexts(kind: StepKind, content: Json): { texts: string[]; tiles:
   return { texts: [], tiles: [] };
 }
 
+function texts(items: unknown, key: string): string[] {
+  return Array.isArray(items)
+    ? items.flatMap((item) =>
+        isJsonObject(item) && typeof item[key] === "string" ? [item[key]] : [],
+      )
+    : [];
+}
+
+/** What a language lesson's activity writes in the language learned, and the choices it shows. */
+function activityTexts(content: Json): { texts: string[]; tiles: string[] } {
+  const fields = isJsonObject(content) && isJsonObject(content.fields) ? content.fields : null;
+
+  if (!fields || !isJsonObject(content)) {
+    return { texts: [], tiles: [] };
+  }
+
+  if (content.template === "patternTable") {
+    const choices = strings(fields.choices);
+    const rows = ["answer", "blank", "label", "model"].flatMap((key) => texts(fields.rows, key));
+
+    return {
+      texts: [...strings(fields.modelWord), ...strings(fields.newWord), ...rows, ...choices],
+      tiles: choices,
+    };
+  }
+
+  if (content.template === "dialogueSimulator") {
+    const replies = texts(fields.replies, "text");
+    return { texts: [...texts(fields.lines, "text"), ...replies], tiles: replies };
+  }
+
+  return { texts: [], tiles: [] };
+}
+
 /** `language` is the lesson's language learned, which a language lesson's exercises are written in. */
 export function screenContentProblem({
   content,
@@ -133,7 +167,9 @@ export function screenContentProblem({
 
   const activity = validateActivity(parsed.data);
 
-  return activity.ok
-    ? null
-    : `content isn't a valid activity: ${activity.issues.map((issue) => issue.message).join("; ")}`;
+  if (!activity.ok) {
+    return `content isn't a valid activity: ${activity.issues.map((issue) => issue.message).join("; ")}`;
+  }
+
+  return language ? scriptProblem({ language, ...activityTexts(content) }) : null;
 }
