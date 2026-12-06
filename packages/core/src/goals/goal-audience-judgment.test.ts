@@ -306,6 +306,28 @@ describe("judging the current evidence", () => {
     expect(judgePractitionerAudience).toHaveBeenCalledTimes(3);
   });
 
+  it("checks the current budget before a fresh judgment of previously seen evidence", async () => {
+    const { goal, user } = await setupDoctorGoal();
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+
+    await replyWithJob("Family doctor");
+    await finishJudging(goal.id);
+    await replyWithJob("Accountant");
+    await finishJudging(goal.id);
+
+    await usageRecordsFixture({
+      costMicros: getDailySpendBudgetMicros("free"),
+      count: 1,
+      kind: "upload",
+      userId: user.id,
+    });
+
+    await replyWithJob("Family doctor");
+
+    await expect(judgeGoalAudience({ goalId: goal.id })).resolves.toBeNull();
+    expect(judgePractitionerAudience).toHaveBeenCalledTimes(2);
+  });
+
   it("recovers an expired claim from a stopped workflow without charging again", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 

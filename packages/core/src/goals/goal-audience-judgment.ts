@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import {
   type PractitionerAudienceParams,
   judgePractitionerAudience,
@@ -31,26 +31,24 @@ type AudienceClaim = { evidence: AudienceEvidence; hash: string; id: string; use
 
 type ClaimResult = { claim: AudienceClaim | null; retired: boolean };
 
-function hasOtherClaim({
+function getAttemptId({
   claimId,
   hash,
+  now,
   runId,
 }: {
   claimId: string | null;
   hash: string;
+  now: number;
   runId: string;
-}): boolean {
-  const [claimedHash, expiresAt, owner] = claimId?.split("|") ?? [];
-  return claimedHash === hash && owner !== runId && Number(expiresAt) > Date.now();
-}
+}): string | null {
+  const [claimedHash, expiresAt, owner, attemptId] = claimId?.split("|") ?? [];
 
-function audienceUsageTarget({ goalId, hash }: { goalId: string; hash: string }): string {
-  const digest = createHash("sha256").update(`goal-audience:${goalId}:${hash}`).digest("hex");
+  if (!attemptId || claimedHash !== hash) {
+    return randomUUID();
+  }
 
-  return digest.replace(
-    /^(?<timeLow>.{8})(?<timeMid>.{4}).(?<versionBits>.{3}).(?<variantBits>.{3})(?<node>.{12}).*$/u,
-    "$<timeLow>-$<timeMid>-8$<versionBits>-8$<variantBits>-$<node>",
-  );
+  return owner === runId || Number(expiresAt) <= now ? attemptId : null;
 }
 
 function refreshAudience(userId: string) {
@@ -110,29 +108,28 @@ async function claimGoalAudience({
         return { claim: null, retired: true };
       }
 
-      if (
-        goal.audienceEvidenceHash === hash ||
-        hasOtherClaim({ claimId: goal.audienceClaimId, hash, runId })
-      ) {
+      if (goal.audienceEvidenceHash === hash) {
+        return unchangedClaim;
+      }
+
+      const now = Date.now();
+      const targetId = getAttemptId({ claimId: goal.audienceClaimId, hash, now, runId });
+
+      if (!targetId) {
         return unchangedClaim;
       }
 
       const viewer = await getEntitlementViewerFor(goal.userId, tx);
 
       const usage = viewer
-        ? await claimUsageInWrite({
-            kind: "assist",
-            targetId: audienceUsageTarget({ goalId, hash }),
-            transaction: tx,
-            viewer,
-          })
+        ? await claimUsageInWrite({ kind: "assist", targetId, transaction: tx, viewer })
         : null;
 
       if (usage?.decision.status !== "allowed") {
         return unchangedClaim;
       }
 
-      const id = `${hash}|${Date.now() + AUDIENCE_CLAIM_MINUTES * MS_PER_MINUTE}|${runId}`;
+      const id = `${hash}|${now + AUDIENCE_CLAIM_MINUTES * MS_PER_MINUTE}|${runId}|${targetId}`;
       await tx.goal.update({ data: { audienceClaimId: id }, where: { id: goalId } });
 
       return { claim: { evidence, hash, id, userId: goal.userId }, retired: false };
@@ -166,13 +163,6 @@ export async function judgeGoalAudience({
   const { data } = await judgePractitionerAudience({
     ...claim.evidence,
     analytics: { ...analytics, contentScope: "personal", distinctId: claim.userId, goalId },
-  }).catch(async (error: unknown) => {
-    await prisma.goal.updateMany({
-      data: { audienceClaimId: null },
-      where: { audienceClaimId: claim.id, id: goalId },
-    });
-
-    throw error;
   });
 
   return { hash: claim.hash, id: claim.id, practitioner: data.practitioner, userId: claim.userId };
