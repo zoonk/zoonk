@@ -2,7 +2,6 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
-import { getAllowance } from "../../entitlements/get-allowance";
 import { loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
 import { loadNoticeDates } from "../../exams/_utils/notice-day";
 import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
@@ -28,6 +27,7 @@ import { foldChangeAreas } from "./fold-part-areas";
 import { loadPlanReadProjection } from "./load-plan-read";
 import { loadGraphPartAreas } from "./part-areas";
 import { findPlanPhase } from "./phase-states";
+import { getPlanAccess } from "./plan-access";
 import { listPlanAreaNames } from "./plan-area-order";
 import { loadPlanChangeViews } from "./plan-change-view";
 import { type PlanContext } from "./plan-context";
@@ -75,17 +75,6 @@ function buildAreas({
     skillCount: names.filter((area) => area === name).length,
     skipped: settings.skippedAreas.includes(name),
   }));
-}
-
-async function getAccess(context: PlanReadContext): Promise<PlanView["access"]> {
-  if (context.goal.kind !== "exam") {
-    return { mocksRequirePlus: false };
-  }
-
-  const allowance = await getAllowance();
-  const examPrep = allowance?.examPrep ?? null;
-
-  return { mocksRequirePlus: !(examPrep?.includesMockExams ?? false) };
 }
 
 async function loadChapterTitles(chapterIds: string[]): Promise<Map<string, string>> {
@@ -213,7 +202,7 @@ export async function buildPlanView({
     writing,
   ] = await Promise.all([
     loadPlanChangeViews({ goal, now, planId: context.plan.id }),
-    getAccess(context),
+    getPlanAccess({ goalKind: goal.kind, phaseChallengesRequired }),
     loadChapterTitles(chapterIds),
     loadPlanCourse({ goal, items }),
     loadPlanTools({ currentPhase, goal, items }),

@@ -238,7 +238,8 @@ export const planPlacementTestSchema = z
 export type SuggestedDailyTime = { kind: "everything" | "focus"; minutes: number };
 
 export type PlanView = {
-  access: { mocksRequirePlus: boolean };
+  /** `callsRequirePlus`: language goals only, whether the plan's calls need a subscription. */
+  access: { callsRequirePlus?: boolean; mocksRequirePlus: boolean };
   areas: {
     colorKey: ExamAreaColorKey | null;
     focusPart: string | null;
