@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "pattern_correct_version": "ea22a721f594ef8b5f179e462ac4091f16a121e03e545aafca8dc4c2088adade",
-  "pattern_done": "03593f4c1e75013856bee1a3e22705b19ef865a7174910646491c8b52be269a3",
+  "pattern_correct_version": "5ee18edc519ca0268a2969b1bbb2b7d4d3457c4629a6e7e0b3184ede3cc4578c",
+  "pattern_done": "276cd051c5abc4b527f62e8f098bbb632ed38a8bb4f6e1d0aa6bfc0051bd6899",
   "pattern_got_it": "f48d268cbfd188e84de8a1bcebc676fbd3cb81a8e94b3871eec28d302aaab0ea",
   "pattern_just_typos": "b6b3fef5c28fae32ccbf40be3f932ace50802819701d1be00da835f7765c9ebb",
   "pattern_practice": "fb6b7f79c6a00761579c020e7c4820c2e4a5ea06ff301ffc586ead07ffd591fc",
   "pattern_rule": "d85eb41fdba3988bad1fde2a47688e4e6eac2234f8703ac569c80a286390fa0b",
   "pattern_see_how_it_went": "2ef43250ad59c1d2e4e0978d2ab82c110d3eb822b4d5027eeb3bb6bd8ee47201",
   "pattern_see_rule": "4ee33b2e49fa5d12fbc149e9f65874d5d0e1e0ad9dd7eb0342d95773cf3b2686",
-  "pattern_seen_times": "2f1e753d8764524fe5b5e2ba2e99ded17d56470203d8f27f2bf8365258bc48f4",
+  "pattern_seen_times": "da82455f357a8683c2c564fbe8486dc6fb92d4287a15bab83788facc71ff3d06",
   "pattern_times": "8246116e4b2f768c86f25d9d2d9e78130dcb3cf4ee6ce8c9200b19e37f7a8e93",
   "pattern_title": "0df2831a243f1947b0b5109ef4e1d37a616ead6670094be85a83ef7e93c448be",
   "pattern_typos_detail": "6f4d65b6a70f5d85fa2eb87c27a8cba85663e7723827bebf2049f8d990369037",
@@ -21,23 +21,24 @@
     <string name="pattern_title">Fehlermuster</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
-        <item quantity="one">Das kam %d Mal in deinen letzten Antworten vor.</item>
-        <item quantity="other">Das kam %d Mal in deinen letzten Antworten vor.</item>
+        <item quantity="one">Das kam in deinen letzten Antworten einmal vor.</item>
+        <item quantity="other">Das kam in deinen letzten Antworten %d-mal vor.</item>
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="pattern_practice">Üben</string>
     <string name="pattern_rule">Die Regel</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
+    <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Du hast gesagt</string>
     <!-- Read aloud before the corrected sentence. -->
-    <string name="pattern_correct_version">Richtig heißt es</string>
+    <string name="pattern_correct_version">Korrekte Version</string>
     <string name="pattern_see_rule">Regel ansehen</string>
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Ergebnis ansehen</string>
     <string name="pattern_got_it">Du beherrschst diese Regel.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
-    <string name="pattern_done">Schließen</string>
+    <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->
+    <string name="pattern_done">Fertig</string>
     <string name="pattern_just_typos">Nur Tippfehler</string>
     <string name="pattern_typos_detail">Deine letzten Fehler waren Tippfehler. Die Regeln kennst du schon. Es gibt nichts zu üben.</string>
 </resources>

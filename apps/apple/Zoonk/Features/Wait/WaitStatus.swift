@@ -134,7 +134,9 @@ struct FirstLessonSection: View {
 
             Group {
               if lesson.isDone {
-                Text("Done", tableName: "Onboarding", comment: "A finished step of a wait")
+                Text(
+                  "Done", tableName: "Onboarding",
+                  comment: "[completion-status] A finished step of a wait")
               } else if lesson.isReady {
                 Text(
                   "Ready to start", tableName: "Onboarding",

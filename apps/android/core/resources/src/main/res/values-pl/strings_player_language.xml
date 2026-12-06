@@ -23,15 +23,15 @@
   "player_language_usage": "6d6afda6f0f542a88afc6af1afd0bb5d2a92aebf2522e870c37fdce149cbcb61",
   "player_language_vocabulary": "2f48978a275ca2636bc1fa0860570c78e6206dd32dd2676c7d57e6152e003047",
   "player_language_what_do_you_hear": "cb92a3e900e33b9b453e5abbfe9219add1b42601a9960e32824d46edb8bb2b57",
-  "player_language_which_means_this": "aeb911f91a7c2e2b1122a456736d70f1d9110b4c8787b5e25767c88c8d902199",
-  "player_language_word_bank": "e1ebddbfbf9b3026b80988455f779aedf3c9484ccac927a86b63c31bfe08eb47",
+  "player_language_which_means_this": "761bb26dad647aab3e7af16afe7ac0f33fd765bd6ac2ec32d44c9ef95fbe49f6",
+  "player_language_word_bank": "f33a9e490e807dc7f609e429a4a5e2d3364412079b84cdc0798109167febab3a",
   "player_language_your_answer": "597e06262386563e5c5c0c108c9b413357061aa874c8952e9c43bdeb5b279bcf"
 }
 -->
 <resources>
     <string name="player_language_translate">Przetłumacz</string>
     <!-- Shown over a word to pick its match when the lesson is in the learner's own language. -->
-    <string name="player_language_which_means_this">Co oznacza to słowo?</string>
+    <string name="player_language_which_means_this">Które słowo ma takie znaczenie?</string>
     <string name="player_language_what_do_you_hear">Co słyszysz?</string>
     <string name="player_language_play_pronunciation">Odtwórz wymowę</string>
     <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
@@ -46,13 +46,14 @@
     <string name="player_language_usage">Użycie:</string>
     <!-- Read before a tip on how to say a word. -->
     <string name="player_language_pronunciation_tip">Wskazówka dotycząca wymowy:</string>
-    <string name="player_language_word_bank">Bank słów</string>
+    <string name="player_language_word_bank">Słowa do wyboru</string>
     <string name="player_language_your_answer">Twoja odpowiedź</string>
     <string name="player_language_pick_words">Wybierz słowa, aby ułożyć odpowiedź</string>
     <!-- Screen reader name of a placed word; %1$d is its place in the answer, %2$s the word. -->
     <string name="player_language_position">Pozycja %1$d: %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
+    <!-- [word-status] Indicates that a word was entered or placed correctly. -->
     <string name="player_language_correct">Poprawnie</string>
     <string name="player_language_incorrect">Niepoprawnie</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
@@ -64,7 +65,7 @@
     <!-- Screen reader name of an empty blank; %1$d is its place in the sentence. -->
     <string name="player_language_blank">Luka %1$d</string>
     <string name="player_language_blank_filled">Luka %1$d: %2$s</string>
-    <!-- Screen reader action that takes a placed word back to the word bank. -->
+    <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Usuń</string>
     <!-- %1$d is the blank's place, %2$s the word, %3$s says whether it's correct. -->
     <string name="player_language_blank_checked">Luka %1$d: %2$s. %3$s.</string>

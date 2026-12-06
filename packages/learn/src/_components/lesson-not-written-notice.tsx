@@ -30,7 +30,12 @@ function RefusedNotice({
       action={
         retries && (
           <Button size="sm" onClick={onRetry} variant="outline">
-            {ready ? t("Start") : t("Try again")}
+            {ready
+              ? t({
+                  description: "[start-button] Button that starts a learning activity.",
+                  message: "Start",
+                })
+              : t("Try again")}
           </Button>
         )
       }

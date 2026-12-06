@@ -31,7 +31,7 @@
   "stats_calendar_activity_summary": "b723a5ccf29141328644bc45c60c93cee94f9ae7449177f359b3e497ccabed42",
   "stats_days_studied": "afc1a3314bae79fda7a49f1bbeb3ddae0061c78fdc668313dc2cf9686d3320c3",
   "stats_days_studied_count": "5f3c4a039e1b4a321e85feaf0c4dae452756cc6b906222d19d6be74135fcae9f",
-  "stats_empty_line": "3e9d2c5340011a3f308769deb6c75a5cc5c16bc5c3185df3b4ed66ad17c8b95a",
+  "stats_empty_line": "e58db913eca69df7ea82d69ed23ea35d81153fb65b0cb90a4dd8c889345beff4",
   "stats_empty_title": "391a386c92b76991b998a28880d07bea69f0ba7abaaa41aeaea933c8d6f71ac1",
   "stats_energy": "707d417bfe2eaa6097fe208434e8d86a12a658f2d8f5f42995768b17bf80ec82",
   "stats_energy_amount": "e21a7e21dc055775d57eaa1d9b0efb0d81a3c94494020838ee612610ed0a54bb",
@@ -53,7 +53,7 @@
   "stats_night": "9efe02b03534846f712cfc904df6d8a9c55a30c4ef91b8564984f2e25b8c4119",
   "stats_no_answers": "48440deefa6f61f650e669cf28427b2031bb282c08518f8c25f5819b019154df",
   "stats_no_energy": "1e8e868934f3f519ac4db2b449c325ab88a8e11bef6a13ad2f265e7178c5fcbc",
-  "stats_no_study": "08c4d25e2ef6f6f6d0fd2b3581d079d1746404725aca432afd28034a4b795837",
+  "stats_no_study": "1cce9a7aa4d0db778b753b1eac1a5d256b66193c877e481f9d4ef9980c32a20d",
   "stats_not_enough_answers": "a7e708dfcbff9ea2a4966188e2aabbe48a954f54df723a13c871633b6aaedf14",
   "stats_not_yet": "152675764b7139752af6f6e52a023897861964761cb3ba1993a096031c431a44",
   "stats_overview": "71ab8b754a34cb4144afb90b85dfa5eeb7e3c28e12a7847cd527f8cf92761020",
@@ -79,11 +79,13 @@
     <string name="stats_level">Livello</string>
     <string name="stats_energy">Energia</string>
     <string name="stats_activity">Attività</string>
+    <!-- [accuracy-rate] The share of answers that were correct. -->
     <string name="stats_score">Risposte corrette</string>
     <string name="stats_patterns">Tendenze</string>
     <string name="stats_empty_title">Ancora nessuna statistica</string>
-    <string name="stats_empty_line">Le vedrai dopo la tua prima lezione.</string>
+    <string name="stats_empty_line">Compariranno dopo la tua prima lezione.</string>
     <string name="stats_go_to_today">Oggi</string>
+    <!-- [stat-placeholder] The statistic has no value yet. -->
     <string name="stats_not_yet">Non ancora</string>
     <string name="stats_part_failed">Non siamo riusciti a caricare questa parte.</string>
     <string name="stats_days_studied">Giorni di studio</string>
@@ -105,7 +107,9 @@
     <string name="stats_best_time">Orario migliore</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
     <string name="stats_every_belt">Tutte le cinture ottenute</string>
+    <!-- [belt-status] Indicates that the learner has earned the belt. -->
     <string name="stats_belt_earned">Ottenuta</string>
+    <!-- [belt-status] Label identifying the learner’s current belt. -->
     <string name="stats_belt_current">Attuale</string>
     <!-- In place of the weekly score chart while it has fewer than two weeks to draw. -->
     <string name="stats_trend_after_two_weeks">Vedrai il tuo andamento dopo due settimane di studio</string>
@@ -127,9 +131,10 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Ultimi 6 mesi</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <!-- [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
     <string name="stats_study_time">Tempo di studio</string>
     <string name="stats_less">Meno</string>
+    <!-- [activity-legend] The end of the calendar legend with more study activity. -->
     <string name="stats_more">Più</string>
     <plurals name="stats_calendar_activity_summary">
         <item quantity="one">%1$s giorno di studio negli ultimi %2$d mesi</item>
@@ -137,7 +142,7 @@
         <item quantity="other">%1$s giorni di studio negli ultimi %2$d mesi</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
-    <string name="stats_no_study">Nessuna attività</string>
+    <string name="stats_no_study">Nessuna attività di studio</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
     <plurals name="stats_lesson_count">
         <item quantity="one">%1$s lezione</item>
@@ -195,7 +200,7 @@
     </plurals>
     <!-- The bar's button on Statistics before the learner has studied. -->
     <string name="stats_start_lesson">Inizia una lezione</string>
-    <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
+    <!-- [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
     <string name="stats_level_readout">%1$s %2$s</string>
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s PM</string>
@@ -205,7 +210,7 @@
     <string name="stats_belts">Cinture</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
     <string name="stats_belt_at">%1$s a %2$s PM</string>
-    <!-- The buddy's Energy now, as a big number, such as “72% today”. -->
+    <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
     <string name="stats_energy_today">%1$s oggi</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">Ultimi 30 giorni</string>

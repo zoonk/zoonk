@@ -84,7 +84,8 @@ private struct SavedLessonsList: View {
                 UnavailableSaveRow(
                   title: lesson.title,
                   remove: Text(
-                    "Remove", tableName: "SavedLessons"),
+                    "Remove", tableName: "SavedLessons",
+                    comment: "[unsave] Removes a lesson from saved lessons."),
                   spoken: Text(
                     "Remove \(lesson.title) from saved lessons", tableName: "SavedLessons",
                     comment: "What screen readers say for Remove, naming the lesson.")

@@ -71,7 +71,12 @@ function RevealActions({
       </OnboardingSecondaryButton>
 
       <OnboardingPrimaryButton busy={pending} onClick={onStart}>
-        {started ? t("Continue") : t("Start")}
+        {started
+          ? t("Continue")
+          : t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })}
       </OnboardingPrimaryButton>
     </OnboardingActions>
   );

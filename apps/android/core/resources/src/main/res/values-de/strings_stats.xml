@@ -10,7 +10,7 @@
   "stats_belt_black": "10687a1b683fbbde1d70ff7d1c0c71229d486a5da6093f55d9a4b17eec2b78cd",
   "stats_belt_blue": "5065d09f80e065f8e650cff9ce66874d37b0dd476bd85ea43e45c76d3d186f97",
   "stats_belt_brown": "2c066442f26e54ddb8147f551bf8b374ec094a4ef5b646b531fd5a63984efff3",
-  "stats_belt_coming": "3b7d24eecdc2622badd218b9e881d84be19b799ebdf7b337358cbdf52dcdee88",
+  "stats_belt_coming": "88848a193cdf022c0f64ccf0a0383180aec392f7d300d9bfd1c176464c799d19",
   "stats_belt_current": "4645e6f2c4b1ce6d3b483b287c3800936e3613a810869e18ae33d749b96a5276",
   "stats_belt_earned": "095bb351d98a38ec750ac05f06be1228a02d793d10a8f188a72749f8ece79609",
   "stats_belt_gray": "b484955db62623ea2fab2929860dc904cb6b598b0e4fdec215bb88cbfed2a2b6",
@@ -31,7 +31,7 @@
   "stats_calendar_activity_summary": "159d23a2675e0cbf3cf069a87052ec7630dc39f9250940e5a17647aac051b4a3",
   "stats_days_studied": "d128d33fcd91afcd7c7649f88362fdd2229c4da38d8dfda5e9d7a75bd1775678",
   "stats_days_studied_count": "acb2e190e975ac924568294e66c6d95c025df09ca17eb370b6563c6f3febf871",
-  "stats_empty_line": "e8f33a15c7cf4de62811a30e0ab1ddeafc41b2088dc730583cf3a0a4a95e80ad",
+  "stats_empty_line": "82c3cfa5d223daac8fc929f7db47ffef2c65176b5fa115fb4a804dbd35c2e405",
   "stats_empty_title": "dc3d817c628335a37836eb3f5a7dd5a74e65cf97ad36decac40438398de10c71",
   "stats_energy": "73534fdb9bd3608fb404b70b0d1fe9298e84def4568a628b32ef1dd183d84866",
   "stats_energy_amount": "52cceb1e38ce69d228da962941166fb033dfbefc9415d04da70327a20316c829",
@@ -62,7 +62,7 @@
   "stats_past_6_months": "65add819be97eb1f84fd2d5a48a241aa3811e4a3335daf1085c60a213e97bd02",
   "stats_past_year": "dce7d65c57127e48433d6c8dc047ffed43005205d962adeac4b3470d4e231403",
   "stats_patterns": "7e162b1016577fc1c02154d8c398689db28c7681ce5e15c5d6d1f1133e792e9a",
-  "stats_percent_right_90_days": "c737e5f29f71520be516d9a9559b0d919f1785b4ebe4bd01413d33f67ddf3d17",
+  "stats_percent_right_90_days": "a1b8f8e1086aeaa5fa117c3af506d123ee59120ba1b7808083e98689c3b1150d",
   "stats_right_in_last_days": "0ab96d8a41cdd44bf99f9066469c7f05b83416e02ffa3eced938b0b252e0a3b9",
   "stats_score": "b1c1e26bab3cb934f7eddfd7e4b95d346d98f4bda2e1a36a4089628ac545c84a",
   "stats_score_across": "6932a4409348e8a532bf800be5171b7514666423a61341587bca3eedc508f31b",
@@ -79,11 +79,13 @@
     <string name="stats_level">Level</string>
     <string name="stats_energy">Energie</string>
     <string name="stats_activity">Aktivität</string>
+    <!-- [accuracy-rate] The share of answers that were correct. -->
     <string name="stats_score">Richtige Antworten</string>
     <string name="stats_patterns">Muster</string>
     <string name="stats_empty_title">Noch keine Statistiken</string>
-    <string name="stats_empty_line">Sie erscheinen nach deiner ersten Lektion.</string>
+    <string name="stats_empty_line">Du siehst sie nach deiner ersten Lektion.</string>
     <string name="stats_go_to_today">Heute</string>
+    <!-- [stat-placeholder] The statistic has no value yet. -->
     <string name="stats_not_yet">Noch nicht</string>
     <string name="stats_part_failed">Diesen Teil konnten wir nicht laden.</string>
     <string name="stats_days_studied">Lerntage</string>
@@ -99,18 +101,20 @@
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
     <string name="stats_by_time_of_day">Nach Tageszeit</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
-    <string name="stats_percent_right_90_days">% richtig · 90 Tage</string>
+    <string name="stats_percent_right_90_days">% richtig · 90 Tage</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
     <string name="stats_not_enough_answers">Noch nicht genug Antworten</string>
     <string name="stats_best_time">Beste Uhrzeit</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
     <string name="stats_every_belt">Alle Gürtel erreicht</string>
+    <!-- [belt-status] Indicates that the learner has earned the belt. -->
     <string name="stats_belt_earned">Verdient</string>
+    <!-- [belt-status] Label identifying the learner’s current belt. -->
     <string name="stats_belt_current">Aktuell</string>
     <!-- In place of the weekly score chart while it has fewer than two weeks to draw. -->
     <string name="stats_trend_after_two_weeks">Nach zwei Wochen Lernen siehst du deinen Trend</string>
     <!-- The key under the belt row: a folded belt is one the learner hasn't earned yet. -->
-    <string name="stats_belt_coming">Demnächst</string>
+    <string name="stats_belt_coming">Noch nicht erreicht</string>
     <!-- Each belt's one-word name under its drawing in the row of every belt. -->
     <string name="stats_belt_white">Weiß</string>
     <string name="stats_belt_yellow">Gelb</string>
@@ -127,9 +131,10 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Letzte 6 Monate</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <!-- [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
     <string name="stats_study_time">Lernzeit</string>
     <string name="stats_less">Weniger</string>
+    <!-- [activity-legend] The end of the calendar legend with more study activity. -->
     <string name="stats_more">Mehr</string>
     <plurals name="stats_calendar_activity_summary">
         <item quantity="one">%1$s Tag mit Lernaktivität in den letzten %2$d Monaten</item>
@@ -187,7 +192,7 @@
     </plurals>
     <!-- The bar's button on Statistics before the learner has studied. -->
     <string name="stats_start_lesson">Lektion starten</string>
-    <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
+    <!-- [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
     <string name="stats_level_readout">%1$s %2$s</string>
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s BP</string>
@@ -197,7 +202,7 @@
     <string name="stats_belts">Gürtel</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
     <string name="stats_belt_at">%1$s ab %2$s BP</string>
-    <!-- The buddy's Energy now, as a big number, such as “72% today”. -->
+    <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
     <string name="stats_energy_today">%1$s heute</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">Letzte 30 Tage</string>

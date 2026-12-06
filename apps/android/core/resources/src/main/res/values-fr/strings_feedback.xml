@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "feedback_email": "a345fb4d3b2549e0f0a7491be56b18224889055649a67f87e823341f7ac77809",
+  "feedback_email": "4be9cd349cfe2c77403ecf6865f2591a3f71ebc92d259bbf3ac8c4fe9397881f",
   "feedback_email_optional": "893cbc3ef6985392bf99da4d373ea634ef9b9d4b3008be56ad58c1ca7b57232b",
-  "feedback_failed": "662a456d7b9a711de8e0f23e37dd1c533b6304532d74f265f16ba786005e7227",
+  "feedback_failed": "fd82a3f0024804cb320cc850f88b0c1885acec203dcd084cdaa45fdf42f90375",
   "feedback_follow_places": "24c9d4a21f322d14ac6ad103242d70d471ffce821b7b6cbdaf4a0462f5145244",
   "feedback_follow_zoonk": "66b937cb5dbc5aff755a7b64f12dcb85bed88c5922b8d5dee7075cd6ce417892",
   "feedback_help_by_email": "9f6a590ddaf8e6142a7f4298d2e38fec43949901deaae0d5e1b57422fcc2c943",
-  "feedback_help_description": "c8592a0f854d8a6ae8c1aee3a3afffec9267f5a61a81194dba31dd5149550b09",
+  "feedback_help_description": "9fd7f9f25eefa4544485560dbbf874fca8cc7ce4d74e0562bdea4f3785397ba0",
   "feedback_message": "d9b645d04d1b9682f38826c924fb6641163b2a4916ddbd542d907dc6f099030b",
   "feedback_message_placeholder": "6bb438c1570ee700d6132874d39ef000f9b56586ab30f2480c1a241a36ea1019",
   "feedback_more": "0103d2f9686960a4c3e13f571f43e822dacde60cc32f9efc740da0e29a29ecb9",
@@ -27,14 +27,14 @@
 }
 -->
 <resources>
-    <string name="feedback_help_description">Pose une question, signale un problème ou propose une idée. Nous te répondrons par e-mail.</string>
+    <string name="feedback_help_description">Pose une question, signale un problème ou partage une idée. Nous te répondons par e-mail.</string>
     <string name="feedback_message">Message</string>
     <string name="feedback_message_placeholder">Comment peut-on t’aider ?</string>
     <string name="feedback_screen_attached">Cet écran est joint</string>
-    <string name="feedback_email">Ton adresse e-mail pour notre réponse</string>
+    <string name="feedback_email">Ton adresse e-mail pour te répondre</string>
     <string name="feedback_send">Envoyer le message</string>
     <string name="feedback_sent">Message envoyé ! Nous te répondrons bientôt.</string>
-    <string name="feedback_failed">Impossible d’envoyer ton message. Réessaie ou écris-nous à hello@zoonk.com.</string>
+    <string name="feedback_failed">Nous n’avons pas pu envoyer ton message. Réessaie ou écris-nous à hello@zoonk.com.</string>
     <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
     <string name="feedback_help_by_email">On te répond par e-mail.</string>
     <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->
@@ -53,9 +53,9 @@
     <string name="feedback_email_optional">Ton adresse e-mail, si tu veux une réponse</string>
     <!-- Names the Question, Problem and Idea choices on the Help page. -->
     <string name="feedback_topics">Quel est le sujet de ton message ?</string>
-    <!-- A kind of message on the Help page: a question about Zoonk. -->
+    <!-- [feedback-topic] A kind of message on the Help page: a question about Zoonk. -->
     <string name="feedback_topic_question">Question</string>
-    <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
+    <!-- [feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong. -->
     <string name="feedback_topic_problem">Problème</string>
     <!-- A kind of message on the Help page: an idea for Zoonk. -->
     <string name="feedback_topic_idea">Idée</string>

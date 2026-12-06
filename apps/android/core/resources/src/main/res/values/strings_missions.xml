@@ -7,6 +7,7 @@
     <!-- %1$s is a formatted number of Brain Power points: "+50". -->
     <string name="missions_points">+%1$s</string>
 
+    <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Review</string>
     <string name="missions_something_new">Do a new lesson</string>
     <!-- %1$s is a chapter's title. -->
@@ -17,13 +18,13 @@
     <string name="missions_conversation">Have the conversation</string>
     <string name="missions_mock">Take the mock exam</string>
     <string name="missions_essay">Practice writing</string>
-    <!-- A verb: a mission to practice. -->
+    <!-- [action] A verb: a mission to practice. -->
     <string name="missions_practice">Practice</string>
     <string name="missions_pronunciation">Practice pronunciation</string>
     <string name="missions_call">Have a call</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_ask_buddy">Ask %1$s something</string>
-    <!-- %1$s is a skill area's title. -->
+    <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">Practice %1$s</string>
 
     <string name="missions_after_lessons">After today\'s lessons</string>

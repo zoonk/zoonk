@@ -132,7 +132,13 @@ export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
 
   return (
     <ProductWindow>
-      <SceneHead title={t("Review")} trail={<Mono>{minutes(REVIEW_MINUTES)}</Mono>} />
+      <SceneHead
+        title={t({
+          description: "[noun] Title or type label for a review activity.",
+          message: "Review",
+        })}
+        trail={<Mono>{minutes(REVIEW_MINUTES)}</Mono>}
+      />
       <SceneBody className="py-2">
         <SceneRows>
           {titles.map((title, index) => (
@@ -205,7 +211,12 @@ export async function ReviewTimeline({
 
   return (
     <ProductWindow>
-      <SceneHead title={t("Review")} />
+      <SceneHead
+        title={t({
+          description: "[noun] Title or type label for a review activity.",
+          message: "Review",
+        })}
+      />
       <SceneBody>
         <div className="flex flex-col gap-6">
           {first && (

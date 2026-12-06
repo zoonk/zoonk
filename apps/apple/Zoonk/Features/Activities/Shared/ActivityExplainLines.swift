@@ -89,9 +89,11 @@ struct ActivityExplainMark: View {
       .accessibilityLabel(
         isRight
           ? Text(
-            "Right", tableName: "Activities", comment: "VoiceOver: a tile the learner placed right")
+            "Right", tableName: "Activities",
+            comment: "[tile-placement] VoiceOver: a tile the learner placed right")
           : Text(
-            "Wrong", tableName: "Activities", comment: "VoiceOver: a tile the learner placed wrong")
+            "Wrong", tableName: "Activities",
+            comment: "[tile-placement] VoiceOver: a tile the learner placed wrong")
       )
   }
 }

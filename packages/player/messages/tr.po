@@ -30,7 +30,7 @@ msgstr "Tahminin puan kazandırır"
 #: src/activities/_components/activity-badge.tsx
 msgctxt "s80KEd"
 msgid "Move a line"
-msgstr "Bir çizgiyi taşı"
+msgstr "Bir çizgiyi kaydır"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "a2AaWv"
@@ -113,8 +113,9 @@ msgctxt "09XKt8"
 msgid "Your guess: {value}"
 msgstr "Tahminin: {value}"
 
+#. [slider-label] Names the control the learner uses to enter a numerical estimate.
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "ihtBFm"
+msgctxt "numericalGuessLabel"
 msgid "Your guess"
 msgstr "Tahminin"
 
@@ -327,12 +328,12 @@ msgstr "Toplamları {total}."
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "TU390E"
 msgid "Split across the width"
-msgstr "Enine böl"
+msgstr "Genişliği bölen çizgi"
 
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "SsDv5j"
 msgid "Split across the height"
-msgstr "Boyuna böl"
+msgstr "Yüksekliği bölen çizgi"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "6Sj2lN"
@@ -342,7 +343,7 @@ msgstr "İddia"
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "R-Q4nL"
 msgid "Take the quote out"
-msgstr "Alıntıyı çıkar"
+msgstr "Alıntıyı kaldır"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "LyB4NV"
@@ -357,7 +358,7 @@ msgstr "Kanıt"
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "xB8fgK"
 msgid "Take the reasoning out"
-msgstr "Gerekçeyi çıkar"
+msgstr "Gerekçeyi kaldır"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "IyaCYo"
@@ -448,12 +449,12 @@ msgstr "Sol kefe daha ağır."
 #: src/activities/balance/balance-controls.tsx
 msgctxt "pRG68u"
 msgid "Take off the left side: {object}"
-msgstr "Sol taraftan çıkar: {object}"
+msgstr "Sol kefeden çıkar: {object}"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "25Rxqx"
 msgid "Take off the right side: {object}"
-msgstr "Sağ taraftan çıkar: {object}"
+msgstr "Sağ kefeden çıkar: {object}"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "USdP8A"
@@ -505,7 +506,7 @@ msgstr "Sıradaki hamleyi seç"
 #: src/activities/before-after/before-after-activity.tsx
 msgctxt "yZD_N2"
 msgid "Show after: {label}"
-msgstr "Sonraki durumu göster: {label}"
+msgstr "Sonrasını göster: {label}"
 
 #: src/activities/before-after/before-after-activity.tsx
 msgctxt "psZS5m"
@@ -615,17 +616,17 @@ msgstr "Neden"
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "_tv81B"
 msgid "{cause} didn't lead straight to {effect} here. Try another link."
-msgstr "{cause} burada doğrudan {effect} ile sonuçlanmadı. Başka bir ilişki dene."
+msgstr "{cause} burada doğrudan {effect} sonucuna yol açmadı. Başka bir ilişki dene."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "1rwRJa"
 msgid "Removed: {cause} led to {effect}."
-msgstr "İlişki kaldırıldı: {cause} {effect} ile sonuçlandı."
+msgstr "İlişki kaldırıldı: {cause}, {effect} sonucuna yol açtı."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "jFy9ot"
 msgid "Linked: {cause} led to {effect}."
-msgstr "İlişki kuruldu: {cause} {effect} ile sonuçlandı."
+msgstr "İlişki kuruldu: {cause}, {effect} sonucuna yol açtı."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "xCm5pu"
@@ -635,7 +636,7 @@ msgstr "{cause} seçildi. Şimdi yol açtığı sonucu seç."
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "M2FAHj"
 msgid "Pick a cause, then pick what it led to."
-msgstr "Önce bir neden, sonra yol açtığı sonucu seç."
+msgstr "Bir neden seç, ardından yol açtığı sonucu seç."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "m4T6j3"
@@ -735,7 +736,7 @@ msgstr "{language} dilinde {count, plural, other {# satırlık}} bir program. Sa
 #: src/activities/code-runner/code-runner-editor.tsx
 msgctxt "KheRTj"
 msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
-msgstr "{count, plural, one {Şu satırı düzenle: {lines}} other {Şu satırları düzenle: {lines}}}"
+msgstr "{count, plural, one {{lines} numaralı satırı düzenle} other {{lines} numaralı satırları düzenle}}"
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
@@ -746,7 +747,7 @@ msgstr "Kod"
 #: src/activities/code-runner/code-runner-editor.tsx
 msgctxt "X268UI"
 msgid "Line {number}, yours to edit"
-msgstr "{number} numaralı satır, düzenleyebilirsin"
+msgstr "{number} numaralı satırı düzenleyebilirsin"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
@@ -771,7 +772,7 @@ msgstr "Satır {line}: <error></error>"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
 msgid "Stopped because it printed too much. Is there a loop that never ends?"
-msgstr "Çok fazla çıktı ürettiği için durduruldu. Hiç bitmeyen bir döngü mü var?"
+msgstr "Çok fazla çıktı ürettiği için durduruldu. Bitmeyen bir döngü mü var?"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "SqYSJ3"
@@ -781,7 +782,7 @@ msgstr "Çıktıyı görmek için kodu çalıştır"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "5ZJLyt"
 msgid "Nothing printed"
-msgstr "Çıktı yok"
+msgstr "Hiçbir şey yazdırılmadı"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "KN7zKn"
@@ -811,12 +812,12 @@ msgstr "Bir değeri tahmin etmen için duraklayacağız."
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "6uNMzr"
 msgid "That's the whole run."
-msgstr "Kodun çalışması tamamlandı."
+msgstr "Çalıştırma tamamlandı."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
-msgstr "Kodun çalışması tamamlandı. Hazır olduğunda tahminlerini kontrol et."
+msgstr "Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
@@ -881,27 +882,27 @@ msgstr "Tahminlerin"
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "XAMolp"
 msgid "You said {guess}, and it was."
-msgstr "{guess} diye tahmin ettin ve doğru çıktı."
+msgstr "{guess} dedin, doğru çıktı."
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "lv9wls"
 msgid "You said {guess}; it was {traced}."
-msgstr "{guess} diye tahmin ettin; sonuç {traced} çıktı."
+msgstr "{guess} dedin; doğru değer {traced}."
 
 #: src/activities/combination-grid/combination-grid-activity.tsx
 msgctxt "j4PT7S"
 msgid "A Punnett square for {trait}: {rowParent} ({rowAlleles}) down the side, {columnParent} ({columnAlleles}) across the top."
-msgstr "{trait} için Punnett karesi: yan kenarda {rowParent} ({rowAlleles}), üst kenarda {columnParent} ({columnAlleles})."
+msgstr "{trait} için Punnett karesi: yan tarafta {rowParent} ({rowAlleles}), üstte {columnParent} ({columnAlleles})."
 
 #: src/activities/combination-grid/combination-grid-activity.tsx
 msgctxt "BcBYIY"
 msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their sum."
-msgstr "{title}: yan kenarda {rowLabel} ({rowValues}), üst kenarda {columnLabel} ({columnValues}); her karede ilgili değerlerin toplamı var."
+msgstr "{title}: yan tarafta {rowLabel} ({rowValues}), üstte {columnLabel} ({columnValues}); her karede ilgili iki değerin toplamı var."
 
 #: src/activities/combination-grid/combination-grid-activity.tsx
 msgctxt "7MYSHq"
 msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their product."
-msgstr "{title}: yan kenarda {rowLabel} ({rowValues}), üst kenarda {columnLabel} ({columnValues}); her karede ilgili değerlerin çarpımı var."
+msgstr "{title}: yan tarafta {rowLabel} ({rowValues}), üstte {columnLabel} ({columnValues}); her karede ilgili iki değerin çarpımı var."
 
 #: src/activities/combination-grid/grid-board.tsx
 #: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
@@ -940,12 +941,12 @@ msgstr "{count} / {total, plural, =0 {# kare} other {# kare}} dolu"
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-msgstr "{dominant}: {dominantCount} / {total} · {recessive}: {recessiveCount} / {total}"
+msgstr "{dominant}: {dominantCount} / {total} · {recessive}: {recessiveCount} / {total}"
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "fewxxc"
 msgid "Every square is filled. Tap one to change it."
-msgstr "Tüm kareler dolu. Değiştirmek için birine dokun."
+msgstr "Her kare dolu. Değerini değiştirmek için birine dokun."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -960,7 +961,7 @@ msgstr "Karşındaki şöyle diyor:"
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "1F_ulL"
 msgid "You said:"
-msgstr "Sen şöyle dedin:"
+msgstr "Şöyle dedin:"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "ZWpFH7"
@@ -980,7 +981,7 @@ msgstr "Cevabın"
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "acVN1T"
 msgid "Hear the best reply"
-msgstr "En uygun cevabı dinle"
+msgstr "En iyi cevabı dinle"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "_S1quG"
@@ -1015,7 +1016,7 @@ msgstr "Alt sınır"
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "pxrrIb"
 msgid "Upper handle"
-msgstr "Üst sınır"
+msgstr "Üst sınır tutamacı"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "9q43yq"
@@ -1030,7 +1031,7 @@ msgstr "{label} için {min} ile {max} arasında eşit olasılıklı bir dağıl�
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "ev_E2X"
 msgid "{between} of values fall between {from} and {to}, {below} below and {above} above."
-msgstr "Değerlerin {between} oranındaki kısmı {from} ile {to} arasında, {below} oranındaki kısmı bu aralığın altında ve {above} oranındaki kısmı üstünde."
+msgstr "Değerlerin {between} kadarı {from} ile {to} arasında, {below} kadarı bu aralığın altında ve {above} kadarı üstünde."
 
 #. A worked answer's wrong step, read with its correction once checked.
 #: src/activities/find-error/find-error-activity.tsx
@@ -1046,8 +1047,9 @@ msgstr "{number}. adım: {text}"
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "WTHyLQ"
 msgid "Someone asked an AI assistant"
-msgstr "Birisi bir yapay zekâ asistanına sordu"
+msgstr "Biri bir yapay zekâ asistanına sordu"
 
+#. [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors.
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "nFXP1b"
 msgid "Problem"
@@ -1116,23 +1118,23 @@ msgstr "Karşılaştırmak gerekirse, {input} için sonuç {value}."
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "b42_4_"
 msgid "What-if events"
-msgstr "Olası senaryolar"
+msgstr "Varsayımsal olaylar"
 
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "tgvES0"
 msgid "Now"
-msgstr "Şimdi"
+msgstr "Şu an"
 
 #: src/activities/formula-model/formula-model-events.tsx
 #: src/activities/line-crossing/line-crossing-chart.tsx
 msgctxt "VWGEKN"
 msgid "Before"
-msgstr "Önce"
+msgstr "Öncesi"
 
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "MJBzql"
 msgid "At the start"
-msgstr "Başlangıçta"
+msgstr "Başlangıç"
 
 #: src/activities/formula-model/formula-model-view.ts
 msgctxt "rnVZYF"
@@ -1188,7 +1190,7 @@ msgstr "Sürükle ya da ok tuşlarıyla ızgarada bir birim kaydır."
 #: src/activities/geometry-board/geometry-board-activity.tsx
 msgctxt "OyUBP2"
 msgid "Back to the start"
-msgstr "Başlangıca dön"
+msgstr "Başlangıca döndür"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
 msgctxt "dur2gx"
@@ -1208,7 +1210,7 @@ msgstr "Açılar: {parts}. Toplam: {total}."
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "Oohq36"
 msgid "Sides: {parts}."
-msgstr "Kenarlar: {parts}."
+msgstr "Kenar uzunlukları: {parts}."
 
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "gz7lgF"
@@ -1223,7 +1225,7 @@ msgstr "Alan: {total}."
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "_BW9WR"
 msgid "Squares on the two shorter sides: {parts}."
-msgstr "İki kısa kenardaki kareler: {parts}."
+msgstr "İki kısa kenardaki karelerin alanları: {parts}."
 
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "R7SakI"
@@ -1253,7 +1255,7 @@ msgstr "Gitar telleri"
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "P2wJFR"
 msgid "Lower frets"
-msgstr "Daha düşük numaralı perdelere geç"
+msgstr "Daha düşük numaralı perdeler"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "DdpcHN"
@@ -1263,7 +1265,7 @@ msgstr "Perdeler: {from}–{to}"
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "F5X1JC"
 msgid "Higher frets"
-msgstr "Daha yüksek numaralı perdelere geç"
+msgstr "Daha yüksek numaralı perdeler"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "eESVxj"
@@ -1334,7 +1336,7 @@ msgstr "Sesi çal, sonra seç."
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
-msgstr "Çalan notalar: {notes}"
+msgstr "Çalınan notalar: {notes}"
 
 #: src/activities/labeled-diagram/diagram-slots.tsx
 msgctxt "6KJB-Z"
@@ -1366,7 +1368,7 @@ msgstr "Adlandırılacak noktalar"
 #: src/activities/labeled-diagram/labeled-diagram-activity.tsx
 msgctxt "dD2kns"
 msgid "{name} on spot {number}."
-msgstr "{name}, {number} numaralı noktaya yerleştirildi."
+msgstr "{name}, {number} numaralı noktada."
 
 #: src/activities/labeled-diagram/labeled-diagram-activity.tsx
 msgctxt "VD3fTF"
@@ -1386,7 +1388,7 @@ msgstr "Numaraların gösterdikleri"
 #: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "jG0-gv"
 msgid "Put {name} on spot {number}"
-msgstr "{name} etiketini {number} numaralı noktaya yerleştir"
+msgstr "{name} adını {number} numaralı noktaya yerleştir"
 
 #: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "J7KJCP"
@@ -1401,7 +1403,7 @@ msgstr "{number} numaralı nokta için bir ad seç veya bir adı istediğin nokt
 #: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "S_5x1D"
 msgid "{count, plural, one {# name doesn't belong on the diagram.} other {# names don't belong on the diagram.}}"
-msgstr "{count, plural, one {Diyagramda yeri olmayan # isim var.} other {# isim diyagramda yer almıyor.}}"
+msgstr "{count, plural, one {# isim şemaya uymuyor.} other {# isim şemaya uymuyor.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "bBwSdi"
@@ -1413,6 +1415,7 @@ msgctxt "vhw8-j"
 msgid "Names"
 msgstr "Adlar"
 
+#. [chart-label] Actual path.
 #: src/activities/line-crossing/line-crossing-chart.tsx
 msgctxt "Xup5P8"
 msgid "What happened"
@@ -1488,12 +1491,12 @@ msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle ya da ok tuş
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
 msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
-msgstr "{first} ve {second} çizgilerini gösteren, dikey ekseni {y}, yatay ekseni {x} olan bir grafik."
+msgstr "{first} ve {second} çizgilerini gösteren bir grafik. Dikey eksende {y}, yatay eksende {x} var."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "1eICpE"
 msgid "Neither line has moved yet."
-msgstr "İki çizgi de henüz yer değiştirmedi."
+msgstr "Çizgilerin hiçbiri henüz kaydırılmadı."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "dSVAFh"
@@ -1699,7 +1702,7 @@ msgstr "Sınırlar sadeleştirildi."
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "kLw_vQ"
 msgid "Simplified street plan, after John Snow's 1854 map."
-msgstr "John Snow’un 1854 tarihli haritasına dayanan sadeleştirilmiş sokak planı."
+msgstr "John Snow’un 1854 tarihli haritasından uyarlanmış sadeleştirilmiş sokak planı."
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
@@ -1714,7 +1717,7 @@ msgstr "Kartlar iki sütun halinde. Eşleştirmek için soldan ve sağdan birer 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
-msgstr "{atom} eklendi ve {other} ile bağ oluşturuldu."
+msgstr "{atom} eklendi ve {other} atomuna bağlandı."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "x3mtzT"
@@ -1744,7 +1747,7 @@ msgstr "{atom} seçildi."
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
 msgid "Nothing selected."
-msgstr "Seçili öğe yok."
+msgstr "Hiçbir şey seçili değil."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "ymqUu2"
@@ -1774,7 +1777,7 @@ msgstr "Doğru bir yapı örneği"
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "oSYNbz"
 msgid "Add {element} bonded to {atom}"
-msgstr "{element} ekle ve {atom} ile bağla"
+msgstr "{element} ekle ve {atom} atomuna bağla"
 
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "MhVZ12"
@@ -1789,11 +1792,11 @@ msgstr "{count, plural, other {# bağ}}"
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "MRYE3Y"
 msgid "Remove {atom}"
-msgstr "{atom} atomunu kaldır"
+msgstr "{atom} öğesini kaldır"
 
-#. Button that removes the atom the learner selected from the molecule.
+#. [activity-remove] Button that removes the atom the learner selected from the molecule.
 #: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "G_yZLu"
+msgctxt "removeSelectedAtom"
 msgid "Remove"
 msgstr "Kaldır"
 
@@ -1805,17 +1808,17 @@ msgstr "Molekülünü oluşturmaya başlamak için bir element seç."
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "zL2gBh"
 msgid "{atom} has more bonds than it can make."
-msgstr "{atom} atomunda yapabileceğinden fazla bağ var."
+msgstr "{atom} atomunun yapabileceğinden fazla bağı var."
 
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "8TlLXe"
 msgid "{count, plural, one {# atom has open bonds, shown as dots.} other {# atoms have open bonds, shown as dots.}}"
-msgstr "{count, plural, other {# atomun açık bağları noktalarla gösteriliyor.}}"
+msgstr "{count, plural, one {# atomun açıkta kalan bağları noktalarla gösteriliyor.} other {# atomun açıkta kalan bağları noktalarla gösteriliyor.}}"
 
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
-msgstr "Tüm atomların bağları tamamlandı."
+msgstr "Her atomun tüm bağları tamam."
 
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "esd72m"
@@ -1827,6 +1830,7 @@ msgctxt "TFHgRi"
 msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
 msgstr "{atom} seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç."
 
+#. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
 msgctxt "8ALT9p"
 msgid "{element} {number}"
@@ -1916,7 +1920,7 @@ msgstr "Gitar perdeleri"
 #: src/activities/notation-player/notation-options.tsx
 msgctxt "yYzCD2"
 msgid "Show the music as"
-msgstr "Müziğin gösterim biçimi"
+msgstr "Nota gösterimi"
 
 #: src/activities/notation-player/notation-options.tsx
 msgctxt "dkTf-d"
@@ -1961,7 +1965,7 @@ msgstr "{bars, plural, other {# ölçü}}"
 #: src/activities/notation-player/notation-player-activity.tsx
 msgctxt "VA8KqT"
 msgid "Bar {bar}: {notes}."
-msgstr "Ölçü {bar}: {notes}."
+msgstr "{bar}. ölçü: {notes}."
 
 #: src/activities/number-line/number-line-activity.tsx
 msgctxt "6EheS7"
@@ -1981,7 +1985,7 @@ msgstr "{label} için {min} ile {max} arasında bir sayı doğrusu. Başlangıç
 #: src/activities/number-line/number-line-activity.tsx
 msgctxt "dzkrMe"
 msgid "The jumps go {jumps} and land at {landing}."
-msgstr "Sırayla {jumps} kadar sıçrayarak {landing} noktasına ulaşırsın."
+msgstr "Sıçramalar {jumps} şeklinde ilerleyip {landing} noktasında bitiyor."
 
 #: src/activities/number-line/number-line-drawing.tsx
 msgctxt "r-rNo2"
@@ -2112,7 +2116,7 @@ msgstr "Herhangi bir harf, rakam veya alt çizgi"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "LqyZzZ"
 msgid "Any space"
-msgstr "Herhangi bir boşluk"
+msgstr "Herhangi bir boşluk karakteri"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "kRpF-1"
@@ -2129,14 +2133,15 @@ msgctxt "8WlDyp"
 msgid "Repeat a number of times"
 msgstr "Belirli sayıda tekrarla"
 
-#. A noun on a palette of pattern parts: a group of characters.
+#. [noun] A noun on a palette of pattern parts: a group of characters.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "HpoDwk"
 msgid "Group"
 msgstr "Grup"
 
+#. [regex-quantifier] Labels the regex quantifier ? for a preceding element that can occur zero or one time.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "InWqys"
+msgctxt "optionalRegexQuantifier"
 msgid "Optional"
 msgstr "İsteğe bağlı"
 
@@ -2178,12 +2183,12 @@ msgstr "Bölü"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "6Av1n3"
 msgid "To the power of"
-msgstr "Üssü"
+msgstr "Üzeri"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "C6CTRn"
 msgid "Parentheses"
-msgstr "Parantezler"
+msgstr "Parantez"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "V1MkI5"
@@ -2233,7 +2238,7 @@ msgstr "Çalışan bir desen"
 #: src/activities/pattern-tester/pattern-tester-explain.tsx
 msgctxt "NuQvZu"
 msgid "A formula that works"
-msgstr "Çalışan bir formül"
+msgstr "Doğru sonuç veren bir formül"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "N5M2Lq"
@@ -2295,20 +2300,22 @@ msgctxt "NI6DvQ"
 msgid "You had it at {position}"
 msgstr "{position}. sıraya koymuştun"
 
+#. [chart-label] Chart label for trials in which the event occurred.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "a5msuh"
+msgctxt "simulationYes"
 msgid "Yes"
 msgstr "Evet"
 
+#. [chart-label] Chart label for trials in which the event did not occur.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "oUWADl"
+msgctxt "simulationNo"
 msgid "No"
 msgstr "Hayır"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "YuYZWw"
 msgid "{runs} runs of {trial}"
-msgstr "{runs} deneme: {trial}"
+msgstr "{runs} deneme, her birinde {trial}"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "k2RxOi"
@@ -2318,7 +2325,7 @@ msgstr "Olasılığın tam değeri {exact}."
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "b8C_tk"
 msgid "Pick your guess, then check it to run the simulation."
-msgstr "Tahminini seç, ardından simülasyonu çalıştırmak için kontrol et."
+msgstr "Simülasyonu başlatmak için tahminini seçip kontrol et."
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "0xVUIe"
@@ -2328,12 +2335,12 @@ msgstr "{runs}: {hit} sonucu {share} oranında görüldü."
 #: src/activities/random-simulation/random-simulation-explain.tsx
 msgctxt "FwKyO_"
 msgid "What the math says"
-msgstr "Matematik ne diyor"
+msgstr "Hesaplamaya göre"
 
 #: src/activities/random-simulation/random-simulation-explain.tsx
 msgctxt "FHcnng"
 msgid "From {smallest} to {largest}, the margin shrinks to {share} of its size."
-msgstr "Örneklem büyüklüğü {smallest} yerine {largest} olduğunda hata payı küçülür; ilk değerine oranı {share} olur."
+msgstr "Örneklem büyüklüğü {smallest} yerine {largest} olduğunda hata payı ilk değerinin {share} kadarına düşer."
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "S9tzzs"
@@ -2374,7 +2381,7 @@ msgstr "{runs} örneklem, her birinin büyüklüğü {size}"
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "-Dxr5R"
 msgid "Running {count} of {runs}…"
-msgstr "Örneklemleri oluşturuyoruz: {count}/{runs}…"
+msgstr "Örneklem alıyoruz: {count} / {runs}…"
 
 #: src/activities/random-simulation/use-sampling-format.ts
 msgctxt "vUQRu0"
@@ -2414,7 +2421,7 @@ msgstr "Tık seslerini dinle…"
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "uWojAJ"
 msgid "Tap with each click · {click} of {total}"
-msgstr "Her tık sesinde dokun · {click} / {total}"
+msgstr "Her tıkta dokun · {click} / {total}"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "U3WmLU"
@@ -2468,7 +2475,7 @@ msgstr "{tap}. vuruş {ms} ms geç geldi."
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
 msgctxt "-w7n_f"
 msgid "Tap {tap} was missed."
-msgstr "{tap}. vuruş kaçtı."
+msgstr "{tap}. vuruş kaçırıldı."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
@@ -2535,23 +2542,24 @@ msgstr "İşaretlediklerin: {passages}."
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "MqYaoW"
 msgid "Nothing marked yet."
-msgstr "Henüz bir yer işaretlemedin."
+msgstr "Henüz hiçbir yer işaretlenmedi."
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "8bxX7Z"
 msgid "What to mark"
-msgstr "İşaretlenecekler"
+msgstr "İşaretlenecek yerler"
 
+#. [unmarked-passage] A passage the learner should have marked during source comparison.
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "3-2MvO"
 msgid "Missed"
-msgstr "Gözden kaçanlar"
+msgstr "Gözden kaçan"
 
 #. Legend entry: a passage the learner marked by mistake.
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "zR6-ei"
 msgid "Wrong mark"
-msgstr "Yanlış işaretleme"
+msgstr "Yanlış işaretlenen"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "4O8gKs"
@@ -2566,7 +2574,7 @@ msgstr "SQLite yüklenemedi. Bağlantını kontrol edip tekrar dene."
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
-msgstr "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik olabilir mi?"
+msgstr "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik mi?"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "3f2LxP"
@@ -2606,7 +2614,7 @@ msgstr "Çalışan bir sorgu"
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "4Mvrfh"
 msgid "The query ran but didn't return a table. Use SELECT to get rows."
-msgstr "Sorgu çalıştı ancak tablo döndürmedi. Satır almak için SELECT kullan."
+msgstr "Sorgu çalıştı ama tablo döndürmedi. Satırları almak için SELECT kullan."
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "XjrTx5"
@@ -2678,7 +2686,7 @@ msgstr "{label}: {year}."
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sCg6O3"
 msgid "A timeline from {start} to {end}."
-msgstr "{start} ile {end} arasındaki zaman çizelgesi."
+msgstr "{start} ile {end} arasını gösteren zaman çizelgesi."
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "h_uYYh"
@@ -2739,18 +2747,19 @@ msgstr "{event} olayını zaman çizelgesine yerleştir"
 #: src/activities/timeline/use-format-year.ts
 msgctxt "QexIf7"
 msgid "{year} BCE"
-msgstr "MÖ {year}"
+msgstr "MÖ {year}"
 
 #: src/activities/timeline/use-format-year.ts
 msgctxt "1UJq-y"
 msgid "{year} CE"
-msgstr "MS {year}"
+msgstr "MS {year}"
 
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "Btkcyy"
 msgid "Point on the circle"
 msgstr "Çember üzerindeki nokta"
 
+#. [text-pair] Joins an angle and its trigonometric values for screen readers.
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "AviZe3"
 msgid "{angle}. {values}"
@@ -2816,9 +2825,10 @@ msgctxt "w0J_gv"
 msgid "Alphabet"
 msgstr "Alfabe"
 
+#. [word-status] Indicates that a word was entered or placed correctly.
 #: src/components/arrange-words-answer-area.tsx
 #: src/components/fill-blank-step.tsx
-msgctxt "6NoIUl"
+msgctxt "wordPlacementCorrect"
 msgid "Correct"
 msgstr "Doğru"
 
@@ -3036,6 +3046,7 @@ msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "Yanlışlarına çalış"
 
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -3148,6 +3159,7 @@ msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Planı gör"
 
+#. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
@@ -3182,7 +3194,7 @@ msgstr "Anlamadım"
 #: src/lesson/controls/explain-first-button.tsx
 msgctxt "cd_q95"
 msgid "Explain first"
-msgstr "Önce açıklamayı gör"
+msgstr "Önce açıklamayı göster"
 
 #. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
 #: src/lesson/controls/lesson-map-sheet.tsx
@@ -3196,7 +3208,7 @@ msgstr "Ders haritası"
 #: src/lesson/controls/lesson-map-sheet.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
-msgstr "Anladım"
+msgstr "Tamam"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
@@ -3285,12 +3297,12 @@ msgstr "Bu soru bugün birkaç kez kontrol edildiği için bu cevap sayılmıyor
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
-msgstr "Bu soru dersin sonunda yeniden karşına çıkacak"
+msgstr "Bu soru dersin sonunda tekrar karşına çıkacak"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "HvLGEN"
 msgid "Answer feedback"
-msgstr "Cevap değerlendirmesi"
+msgstr "Cevap geri bildirimi"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
@@ -3338,7 +3350,7 @@ msgstr "Yeniden aç"
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
-msgstr "Hızlı kontrol · {current} / {total}"
+msgstr "Hızlı kontrol · {current} / {total}"
 
 #. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
 #: src/lesson/lesson-notice.tsx
@@ -3446,7 +3458,7 @@ msgstr "Sohbet"
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "l_-Tz5"
 msgid "Nicely done"
-msgstr "İyi yaptıkların"
+msgstr "İyi iş çıkardın"
 
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "A4Mc64"
@@ -3481,7 +3493,7 @@ msgstr "Ekibin"
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "YTtnhN"
 msgid "What if · {setting}"
-msgstr "Ya şöyle olsaydı · {setting}"
+msgstr "Ya şöyle olsaydı · {setting}"
 
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "KV-6ml"
@@ -3541,7 +3553,7 @@ msgstr "Sen:"
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
 msgid "Your example"
-msgstr "Senin örneğin"
+msgstr "Hayatından bir örnek"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
@@ -3569,12 +3581,12 @@ msgstr "Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun."
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "begRkt"
 msgid "I can't talk now"
-msgstr "Şu an konuşamıyorum"
+msgstr "Şu an konuşamam"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "UwEXD9"
 msgid "I can talk now"
-msgstr "Şu an konuşabilirim"
+msgstr "Şimdi konuşabilirim"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "2fUdG_"
@@ -3599,7 +3611,7 @@ msgstr "Kendi cümlelerinle"
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"
 msgid "Usage:"
-msgstr "Kullanım:"
+msgstr "Kullanımı:"
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "FnrKiE"
@@ -3648,10 +3660,11 @@ msgctxt "4E3hLR"
 msgid "Open lesson"
 msgstr "Dersi aç"
 
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "JXdbo8"
 msgid "Done"
-msgstr "Tamamlandı"
+msgstr "Tamam"
 
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "Z9Sg5E"
@@ -3668,10 +3681,11 @@ msgctxt "lvN_47"
 msgid "Previous map"
 msgstr "Önceki haritaya dön"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr "Devam et"
+msgstr "Sonraki"
 
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "kBuYqz"
@@ -3693,8 +3707,9 @@ msgctxt "zuqMfZ"
 msgid "Map"
 msgstr "Harita"
 
+#. [display-mode] Option that displays the mind map as text.
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "aA8bDw"
+msgctxt "mindMapTextMode"
 msgid "Text"
 msgstr "Metin"
 
@@ -3731,7 +3746,7 @@ msgstr "Bu modül hakkında {name} ile konuş"
 #: src/questions/ask-tutor.tsx
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
-msgstr "{name} ile bu konu hakkında konuş"
+msgstr "Bu branş hakkında {name} ile konuş"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -3802,7 +3817,7 @@ msgstr "Soru sormak için abonelik gerekiyor"
 #: src/questions/lesson-question-errors.tsx
 msgctxt "0-TBnr"
 msgid "This lesson is no longer available."
-msgstr "Bu ders artık kullanılamıyor."
+msgstr "Bu ders artık mevcut değil."
 
 #: src/questions/lesson-question-errors.tsx
 msgctxt "g4aIUa"
@@ -3852,7 +3867,7 @@ msgstr "Bu modül hakkında soru sor"
 #: src/questions/lesson-question-panel.tsx
 msgctxt "zoFfdl"
 msgid "Ask questions about this subject"
-msgstr "Bu konu hakkında soru sor"
+msgstr "Bu branş hakkında sorular sor"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "uF5ZgT"
@@ -3872,7 +3887,7 @@ msgstr "Ücretsiz hesapla {name} ile konuş"
 #: src/questions/lesson-question-thread-viewport.tsx
 msgctxt "E6r0bc"
 msgid "Scroll to latest"
-msgstr "Son mesaja git"
+msgstr "En sona kaydır"
 
 #: src/questions/lesson-question-thread-viewport.tsx
 msgctxt "RIj9BB"
@@ -3962,7 +3977,7 @@ msgstr "Bu modül hakkında"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "XHGiOR"
 msgid "About this subject"
-msgstr "Bu konu hakkında"
+msgstr "Bu branş hakkında"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "aEX9_r"
@@ -3993,7 +4008,7 @@ msgstr "Önceki soruları yükle"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "LIVM_k"
 msgid "Your question"
-msgstr "Sorun"
+msgstr "Sormak istediğin soru"
 
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "6dIxDP"
@@ -4003,7 +4018,7 @@ msgstr "Dün"
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "0JKnFv"
 msgid "Loading the conversation…"
-msgstr "Sohbeti yüklüyoruz…"
+msgstr "Yazışmayı yüklüyoruz…"
 
 #: src/questions/tutor-conversation.tsx
 msgctxt "1JvLt0"
@@ -4045,8 +4060,9 @@ msgctxt "IcW6Yo"
 msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
 msgstr "{count, plural, other {{name} için # soru}}"
 
+#. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
-msgctxt "UIUcbm"
+msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {# soru}}"
 
@@ -4074,7 +4090,7 @@ msgstr "Bu bağlantı Zoonk dışındaki bir web sitesini açar."
 #: src/questions/tutor-markdown.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr "Vazgeç"
+msgstr "İptal et"
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "YtFTtA"

@@ -9,7 +9,7 @@
   "buddy_page_energy_named": "a4fe232c86987aacdf4b5a8460110f90dbd92d4371a25f1d5f172bd6ecd085c1",
   "buddy_page_glasses_description": "6ef1ec78e5cce6d3127ffbadbb532827d2f8d24b64ad491f8e65663486d4ecfa",
   "buddy_page_glasses_named": "6b55bad5544331d6b656deaabfd6f1c42e6548b85fd6043266557af5586c0317",
-  "buddy_page_goal_greeting": "c567eecf4397a6da372a33b829b8c709643b13c025520b2d3eea8993b770fab1",
+  "buddy_page_goal_greeting": "7ab9533f1456becbecc3fe5f7a64b7dd3e6acb5da5c493cca41853caece0941e",
   "buddy_page_goal_label": "f8663439b4e3877ae187735479ad03f6a9351f517cf107529e9f1e28d05c5932",
   "buddy_page_goal_placeholder": "2efa14ecb0d8398bdde85ae1b98d2b16af1ae63db3acfa3844301bdf48cfa68e",
   "buddy_page_greeting": "4c2caf7fcc71c63ca108ee73663646297da4c2b81b7bb2424a254716e2d80f9e",
@@ -39,7 +39,7 @@
     <string name="buddy_page_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie.</string>
     <string name="buddy_page_goal_placeholder">Czego chcesz się nauczyć</string>
     <string name="buddy_page_goal_label">Twój cel</string>
-    <string name="buddy_page_goal_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Powiedz mi, czego chcesz się nauczyć, a ułożę twój plan.</string>
+    <string name="buddy_page_goal_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan.</string>
     <string name="buddy_page_placeholder">Zapytaj o cokolwiek</string>
     <string name="buddy_page_suggest_plan_today">Co mam w planie na dziś?</string>
     <string name="buddy_page_suggest_lighter">Chcę się mniej uczyć w tym tygodniu</string>

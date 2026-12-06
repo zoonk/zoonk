@@ -59,7 +59,16 @@ function CaseLine({ parts, result }: { parts: ChangedWords; result: "right" | "w
           result === "wrong" ? "text-destructive" : "text-success",
         )}
       />
-      <span className="sr-only">{result === "wrong" ? t("You said") : t("Correct version")}</span>
+      <span className="sr-only">
+        {result === "wrong"
+          ? t({
+              description:
+                "[spoken-lead-in] A screen reader introduction to the learner’s original sentence.",
+              id: "patternYouSaid",
+              message: "You said",
+            })
+          : t("Correct version")}
+      </span>
       <span>
         {parts.before}
         <ChangedRun changed={parts.changed} result={result} />

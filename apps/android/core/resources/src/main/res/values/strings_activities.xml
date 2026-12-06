@@ -16,7 +16,7 @@
     <string name="activities_guess_real_value">Real value: %1$s</string>
     <string name="activities_guess_drag">Drag to guess</string>
     <string name="activities_guess_yours">Your guess: %1$s</string>
-    <!-- The guess slider's name, for TalkBack. -->
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Your guess</string>
     <string name="activities_guess_none">No guess yet</string>
     <string name="activities_guess_close">Your guess is close to the real value.</string>
@@ -46,6 +46,7 @@
 
     <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Someone asked an AI assistant</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problem</string>
     <string name="activities_find_error_ai_note">The AI\'s answer. One step is wrong: spot the AI\'s mistake.</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->

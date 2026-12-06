@@ -19,7 +19,7 @@
   "feedback_send": "e102e8ce929cb346697ed4ef6ceed9fcb807cb6a443efa20b43a09e7f053b4af",
   "feedback_send_feedback": "d2c87e9250bf6576ed0d2b86d9dddf0f84908b6d8a3c280e12efa00930077e5a",
   "feedback_sent": "b7dc5b7fdc5f9e73a26d68ddb0e2b1091d7801f08e0d94a5e98585822d541664",
-  "feedback_thanks": "1fa2df1f49c9c72c33ad102661315dd7aab8e7fa1874e72f5d5958870390e27c",
+  "feedback_thanks": "9c26054ecca5136b2ebf9b34cd1a87adc5a6ef81fb33fa94b88f5ddc19724c2b",
   "feedback_topic_idea": "405d6d03cce91e48a76c946e0f57a3f138b27d8662dd8257ab3f8f51e659eff4",
   "feedback_topic_problem": "9cdb3940bf5e315ccad442e3e781112b84241e72bff3711ec98602a976d2b885",
   "feedback_topic_question": "5a1af565a8eb96f9aa9969feee6ea0fd3703934e6a1ef6b54ab514a0ddd06f09",
@@ -47,15 +47,15 @@
     </plurals>
     <string name="feedback_report_problem">Relatar um problema</string>
     <string name="feedback_send_feedback">Enviar feedback</string>
-    <string name="feedback_thanks">Obrigado! Recebemos sua mensagem.</string>
+    <string name="feedback_thanks">Valeu! Recebemos sua mensagem.</string>
     <string name="feedback_more">Mais opções</string>
     <string name="feedback_save_failure_message">Não consegui salvar minhas respostas.</string>
     <string name="feedback_email_optional">Seu e-mail, se quiser uma resposta</string>
     <!-- Names the Question, Problem and Idea choices on the Help page. -->
     <string name="feedback_topics">Sobre o que é sua mensagem?</string>
-    <!-- A kind of message on the Help page: a question about Zoonk. -->
+    <!-- [feedback-topic] A kind of message on the Help page: a question about Zoonk. -->
     <string name="feedback_topic_question">Pergunta</string>
-    <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
+    <!-- [feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong. -->
     <string name="feedback_topic_problem">Problema</string>
     <!-- A kind of message on the Help page: an idea for Zoonk. -->
     <string name="feedback_topic_idea">Ideia</string>

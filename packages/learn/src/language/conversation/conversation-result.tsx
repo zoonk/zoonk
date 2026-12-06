@@ -105,7 +105,14 @@ function BetterWay({
     <div className="flex w-full flex-col gap-2 text-left">
       <div lang={language}>
         <DiffLines
-          labels={{ added: t("Better"), removed: t("You said") }}
+          labels={{
+            added: t("Better"),
+            removed: t({
+              description:
+                "[correction-label] On-screen label for the learner’s original wording in a correction.",
+              message: "You said",
+            }),
+          }}
           lines={[
             { kind: "removed", text: improve.said },
             { kind: "added", text: improve.better },

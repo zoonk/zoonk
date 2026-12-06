@@ -15,7 +15,7 @@
   "feedback_placeholder_problem": "8989e316cda96b2bbd7a17115337ce8e5324737ebf3780374380a056cdd51e63",
   "feedback_report_problem": "02e1b578f8e8beb83cedeb8ddbe6cf3a13bceb27749897f1ec6264f4b1b5227b",
   "feedback_save_failure_message": "fdf12d05e7929b2a7ac582dd1c4e9f772b7c430a9584612b6be923ee68ff68de",
-  "feedback_screen_attached": "da451c56a157bf5e295e150871727a0839021f83afe479555d063b181153dab6",
+  "feedback_screen_attached": "074e6d56549d30e87ec146581bca0f4ec8248b017865b5c355a12b56e19a96f5",
   "feedback_send": "6d9b5c35c1061794eb2081bad4033ae45b6282321e00bfa9734daab88cd62f2f",
   "feedback_send_feedback": "9dcb571800d5ed1448103a0668e6d3471f3bb160b6e106f01037afdf20898c58",
   "feedback_sent": "911e90a95d0fc2c996c558b493fd50857641a2e07327123d07b6efed2d4e9fd9",
@@ -30,7 +30,7 @@
     <string name="feedback_help_description">Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail.</string>
     <string name="feedback_message">Nachricht</string>
     <string name="feedback_message_placeholder">Wie können wir dir helfen?</string>
-    <string name="feedback_screen_attached">Diese Seite ist angehängt</string>
+    <string name="feedback_screen_attached">Diese Seite wird mitgesendet</string>
     <string name="feedback_email">Deine E-Mail-Adresse für unsere Antwort</string>
     <string name="feedback_send">Nachricht senden</string>
     <string name="feedback_sent">Nachricht gesendet! Wir melden uns bald bei dir.</string>
@@ -52,9 +52,9 @@
     <string name="feedback_email_optional">Deine E-Mail-Adresse, falls du eine Antwort möchtest</string>
     <!-- Names the Question, Problem and Idea choices on the Help page. -->
     <string name="feedback_topics">Worum geht es in deiner Nachricht?</string>
-    <!-- A kind of message on the Help page: a question about Zoonk. -->
+    <!-- [feedback-topic] A kind of message on the Help page: a question about Zoonk. -->
     <string name="feedback_topic_question">Frage</string>
-    <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
+    <!-- [feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong. -->
     <string name="feedback_topic_problem">Problem</string>
     <!-- A kind of message on the Help page: an idea for Zoonk. -->
     <string name="feedback_topic_idea">Idee</string>

@@ -122,7 +122,12 @@ export function DetailContinueLink({
       prefetch={lessonWritten === false ? "auto" : true}
       size="lg"
     >
-      {started ? t("Continue") : t("Start")}
+      {started
+        ? t("Continue")
+        : t({
+            description: "[start-button] Button that starts a learning activity.",
+            message: "Start",
+          })}
     </EnterLink>
   );
 }

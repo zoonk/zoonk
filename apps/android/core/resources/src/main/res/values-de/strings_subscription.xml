@@ -11,26 +11,26 @@
   "subscription_already_plus_apple": "a6ad9b1f38ca6fae19805b70be5edd0e1e97d24b7c328aa0a564fc6ca6b00c3b",
   "subscription_already_plus_google": "bca7e9c6fc99624b8707ea9eff61a066d33156aedb32df824c99caff11e74b02",
   "subscription_already_plus_website": "3b0dfb3f41d795800d87aba152ca601ceb75edfbc440a1f421887c462f7b44b4",
-  "subscription_answer_cancel": "550aa5c025d62d447f4ae0250243f10fb110496759d7c16ecd6ace1a15baa736",
-  "subscription_answer_fair_use": "9a906c5e45ab2edbaef7fae5e46a1888219509d0eb961445aa1c8e599a00d582",
+  "subscription_answer_cancel": "29691de75d648323c4761a849cfa6fed71c743a09f452336ffb654cf0247c3e3",
+  "subscription_answer_fair_use": "264fc9eeb1af5ddfd51a915f55cf8bf44f1916683e3d1e6a1e8b3c9a4a1e2e3c",
   "subscription_answer_free_calls": "d20a3dfd2ee8ea58a7bee64a8d4ba73b4f6a71973642c52c50d1d0a825fdc0f1",
   "subscription_answer_free_goals": "9fec86394b258f2abb358723fb1a856c774e334a7c5837f6c14432d9cd6178f4",
   "subscription_answer_free_guest_lead": "be5806e5dcb17bfd1b40e75bd088b54781958cdb67c8af27abe7d0228f92d688",
   "subscription_answer_free_lead": "d061fb62890de57f3c1b0544540b8b527fa3683f72312a2f64d665db809a378f",
-  "subscription_answer_free_lessons": "1208cc34b09673031e6045aba087133449e7fa74774fc2dfefb2001d18abf2db",
+  "subscription_answer_free_lessons": "d8ba239a3dbd3b1c4c64a1977ab67bf77de9773d0b2fd75591d6f1a5b89b8990",
   "subscription_answer_free_material": "a2817b9be573fb2b201c96d0aa70574e0c7662849686e47e4b260cf04edc7896",
   "subscription_answer_refund": "996fb35c04268f4a44a54c8d8846790bedc42f6404e8211252b526e6acd21b7e",
   "subscription_answer_unlimited": "a9c403b3a232cd6ac43a927e039d7cf61aeae421ff1b0c3b20afb1457d483581",
   "subscription_benefit_buddy": "f6dfadb3067c032bc8214c0c0fd9a4f6d6ab5ec7c54ff5a7db9bac69090122df",
   "subscription_benefit_calls": "0bc2aae919524fb94bea60da243033cac2b0d06b1722cd878180767ff2e701d7",
   "subscription_benefit_certificates": "c2b76ee3038da5f051df1c486b94f8f575e87b6b65772cf36a67cd632df597f6",
-  "subscription_benefit_exam": "53b506ce224c1693319fecd3de2be79895023ae6d3673d5a247ecdf5deef235a",
-  "subscription_benefit_mocks": "9469ccf3311e26eee46e5284c4b3296029353f9e34e2ea196b63df52edbd5296",
+  "subscription_benefit_exam": "d247084686cc89f5901115273cc634569d0e0a0b613f2e952290ef7685c67d08",
+  "subscription_benefit_mocks": "a23014f90621820c37cb46c80116364dec62f6c900b3c0e2ced86aa93fea5136",
   "subscription_benefits_summary": "b74d5e574530831e7d7674d83973722a79d21edba4e261c5f1f5f5f86a86b585",
   "subscription_billing_period": "8f999c920e3b3c40cfb833bc9a3d8dde18808f8fe8c9e39f04a9e7dbd1338b58",
   "subscription_cancel_anytime": "38a57590680dc7ee2b46e07132642bb75fd3003b0b639d6f9dabc382f4dd282a",
   "subscription_contact_support": "8e9ef48acfe152a37e8627a8ebb3d1fe2f27560c01dd07483b0186018060c2af",
-  "subscription_current_plan": "b3b92c9e3bedc42a7437faad84ef2710c9573d2c1c3d75cc03ae30cc9382a1ce",
+  "subscription_current_plan": "be1129c6acc4526d5107414357a923e0ac7f3443331c341a71db420d22110a83",
   "subscription_date_renews": "df69c926206be1e49f9757a5b082543e955d9244baa8fa37ba88369a3c1ea9e7",
   "subscription_date_until": "c4cdee0192b174d0b3435cdc90677cf9d8a618d2239e8de8df4b913ee4c23454",
   "subscription_days_left": "d6a5d83dfebbe73a0924685bad24f41c0b2283e01738ec5cc3a087dec4c541f9",
@@ -130,15 +130,15 @@
     <string name="subscription_already_plus_google">Du hast bereits Plus über Google Play.</string>
     <string name="subscription_already_plus_website">Du hast bereits Plus über die Zoonk-Website.</string>
     <string name="subscription_benefits_summary">Jedes Ziel · jede Lektion</string>
-    <string name="subscription_benefit_exam">Dein ganzer Prüfungsplan, für jeden Tag bis zur Prüfung</string>
-    <string name="subscription_benefit_mocks">Probeprüfungen mit denselben Zeitvorgaben wie bei der echten Prüfung</string>
+    <string name="subscription_benefit_exam">Dein vollständiger Prüfungsplan für jeden Tag bis zur Prüfung</string>
+    <string name="subscription_benefit_mocks">Probeprüfungen mit Zeitvorgaben wie in der echten Prüfung</string>
     <string name="subscription_benefit_buddy">Ein KI-Lernbuddy, der dir hilft, wenn du nicht weiterkommst</string>
     <string name="subscription_benefit_calls">Mehr Gespräche zum Üben</string>
     <string name="subscription_benefit_certificates">Ein Zertifikat für jedes Level, das du abschließt</string>
     <string name="subscription_start_free">Kostenlos starten</string>
     <string name="subscription_no_card_needed">Keine Karte nötig.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->
-    <string name="subscription_current_plan">Dein aktueller Tarif</string>
+    <string name="subscription_current_plan">Das nutzt du gerade</string>
     <!-- The free plan card's lead line. %1$s is a number of goals ("2 goals"), %2$s a number of lessons a month ("20 lessons a month"). -->
     <string name="subscription_free_summary">%1$s · %2$s</string>
     <!-- %d is the number as a digit, at the start: "1 goal". -->
@@ -180,8 +180,8 @@
         <item quantity="other">%d Ziele gleichzeitig</item>
     </plurals>
     <plurals name="subscription_answer_free_lessons">
-        <item quantity="one">%d Lektion im Monat für alle deine Ziele zusammen, Prüfungen inklusive</item>
-        <item quantity="other">%d Lektionen im Monat für alle deine Ziele zusammen, Prüfungen inklusive</item>
+        <item quantity="one">%d Lektion pro Monat für alle deine Ziele zusammen, Prüfungen inklusive</item>
+        <item quantity="other">%d Lektionen pro Monat für alle deine Ziele zusammen, Prüfungen inklusive</item>
     </plurals>
     <!-- What a learner without Plus gets: they can add files of their own (notes, a syllabus) for a goal to study from. %d is how many a day. -->
     <plurals name="subscription_answer_free_material">
@@ -192,9 +192,9 @@
     <string name="subscription_question_unlimited">Ist Plus wirklich unbegrenzt?</string>
     <string name="subscription_answer_unlimited">Für normales Lernen: ja. Für Lektionen, Ziele und den KI-Lernbuddy gibt es nur Limits, die Bots und automatisierte Tools stoppen. Für Gespräche zum Sprechtraining gelten tägliche und monatliche Limits, die höher sind als bei Free.</string>
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
-    <string name="subscription_answer_fair_use">Lies unsere Regeln zur fairen Nutzung</string>
+    <string name="subscription_answer_fair_use">Unsere Richtlinie zur fairen Nutzung lesen</string>
     <string name="subscription_question_cancel">Was passiert, wenn ich kündige?</string>
-    <string name="subscription_answer_cancel">Du behältst Plus bis zum Ende des Zeitraums, für den du schon bezahlt hast. Danach nutzt du wieder Free und behältst deine Ziele und Fortschritte.</string>
+    <string name="subscription_answer_cancel">Du behältst Plus bis zum Ende des Zeitraums, für den du schon bezahlt hast. Danach nutzt du Zoonk wieder kostenlos, und deine Ziele und dein Fortschritt bleiben erhalten.</string>
     <string name="subscription_question_refund">Kann ich eine Rückerstattung bekommen?</string>
     <string name="subscription_answer_refund">Google Play ist für Erstattungen zuständig, wenn du Plus dort abonniert hast: Beantrag die Erstattung in Google Play. Wenn du dein Abo auf unserer Website abgeschlossen hast, schreib uns an hello@zoonk.com und wir schauen uns das an.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->

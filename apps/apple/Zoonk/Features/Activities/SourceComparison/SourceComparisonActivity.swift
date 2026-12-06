@@ -189,7 +189,7 @@ private struct SourceComparisonCanvas: View {
           Label {
             Text(
               "Missed", tableName: "Activities",
-              comment: "Legend: a passage the learner should have marked")
+              comment: "[unmarked-passage] Legend: a passage the learner should have marked")
           } icon: {
             Rectangle().fill(Color.success).frame(width: 16, height: 2)
           }

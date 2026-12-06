@@ -9,8 +9,8 @@
   "story_kind_mind_maps": "93e3a8d859f3bd07ebf399ba9624bdfb51e8ef35a058afe98c5fcbdedb15ed59",
   "story_kind_mistakes": "bd07a847bc154e323924a8dc2121a30e01ff4ba6d0df3c64f55a8cfd24277ec8",
   "story_kind_mock": "f35818aea4882e5485c7da73561c093c6961451f4172a9e2b6bd7cca13c29a56",
-  "story_kind_practice": "5dd42e9592a2c5ed364279c6ab7eb3318fbccb5a123ddbf203da26eeeca91d92",
-  "story_kind_review": "b2f6488f07265ee7891210f7dbf6341eae635d00d1e81ac9ee04c395c1ade09f",
+  "story_kind_practice": "68ee46bc4c14ed30015179c4577fd73674ad81379a26082948aabc0668363c30",
+  "story_kind_review": "0ce7fe3663a3060be6057ca79a7eade34b841fc1e86aa5e71e60417533b06545",
   "story_kind_writing": "b585fe213cf65ee425e949449d63aa0b9be9ae1ddba7f307f11380adaae7b466",
   "story_level_brain_power": "18fb874a9710800a1741b660eb3d53b314191d66b7bf87d9f0adc7f41d31dc23",
   "story_mission_done": "b8438906a1d3f186018303760377dfd623b024212afe2705edf9c4be0744aa44",
@@ -63,8 +63,10 @@
     <string name="story_certificate_kind">Abschlusszertifikat</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lektion</string>
-    <string name="story_kind_review">Wiederholen</string>
-    <string name="story_kind_practice">Üben</string>
+    <!-- [noun] Title or type label for a review activity. -->
+    <string name="story_kind_review">Wiederholung</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
+    <string name="story_kind_practice">Übung</string>
     <string name="story_kind_mistakes">Fehler</string>
     <string name="story_kind_mock">Probeprüfung</string>
     <string name="story_kind_challenge">Herausforderung</string>

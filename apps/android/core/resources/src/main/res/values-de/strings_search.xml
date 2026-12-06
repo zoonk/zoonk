@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "search_appearance": "6b9a8573ea37e5256325d6b94817025d1536479b1c3ad8821c69ec6c2203a0a8",
+  "search_appearance": "56610a9ee8a2db3719c708c76f2621dc60425d3a6bea839b0a9b926fb393e619",
   "search_ask_buddy": "9759f8dd5178287778668981eb79a6b194ba226abd360f7683866c2a929171af",
   "search_ask_detail": "d40b466af5d682641e9fd28202fe5d6a96e865c629490402b50fd3bc4ab0cdd5",
   "search_ask_question": "a644da3b8321a9f1f7deb73db210b55d6ad83f0ebf2a98ec256d21edead9856b",
@@ -36,13 +36,13 @@
   "search_preferences": "9a6e3e35eea487d7b37d15c56f36a299bfe467a19fc78cf493b15b371345f565",
   "search_pricing": "5bc6f3f84daccda90a5952fde20b358858931d45b20ae2b7a00e3fdce39e1e24",
   "search_profile": "bbd0527292b09a3a993ee87d5d9a33a0a1f821b4fedf92a20ad305da434deb44",
-  "search_send_feedback_keywords": "8a61bf7d9033bcbdb556a70e8949f0c1619293bf1c8feeeb8ca50be289c860b8",
+  "search_send_feedback_keywords": "a7e995873b31b4aac03878bf6e751a0fc54981a15e34230ae5cc6bd8405139e5",
   "search_settings": "17e8d16ea034d39394b314f21ac4d22141d6612fd3b30dbf550fd9908f376c7d",
-  "search_start_goal": "71396311d6378453a5d26e6b89b80183a4f159a0b40017a3979d76aff8fda218",
+  "search_start_goal": "08380d119fc4e373fae5f3c3e0d33f37ae6c9b39c9f96b6286badb258aab51e1",
   "search_start_goal_named": "655f207569b61784dc283532211f9069b7ded97bb8fcda49b1a4e208defd51b7",
-  "search_start_new_goal": "5e8db0b1e135c7a1122e35c72abda93147babe16ab7dae5016b015ce2d3a444e",
+  "search_start_new_goal": "bdb00fb4d423be98981be8e150ff048987e16db9cbcee547c40fa85f455cf7d3",
   "search_start_new_goal_named": "660a5fb9650012dd2f7533cab98fae7b46abdb0b95abb0f4d4ef53aeb400ba68",
-  "search_subscription": "3de03a7d4cd7b441378fa3a044f6792293eee498ea29f396bb4d4c173862da8c",
+  "search_subscription": "9d96266a26443aa5a43d4628744d6057971799a4f4825bc9d06d2bb2a4a9a34e",
   "search_switch_goal": "59007bdf9a0ca457a1ec941143c361c6cad09c419da99708cd3a67ec2dd02328",
   "search_take_mock": "f7673d888354c73b0e636c7a4829bf6ad88af744b124c68d3cefa5d0542d3d88",
   "search_take_mock_detail": "6ced61ac1065f318ebf636ec9eae72f96fd4986cbf99ffdd3d62d84b78b0490b"
@@ -62,6 +62,7 @@
     <string name="search_group_mocks">Probeprüfungen</string>
     <string name="search_group_catalog">Im Katalog</string>
     <string name="search_group_account">Mein Konto</string>
+    <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Hilfe</string>
     <string name="search_group_ask">Frage stellen</string>
     <string name="search_continue">Heutige Lerneinheit fortsetzen</string>
@@ -70,28 +71,30 @@
     <string name="search_take_mock_detail">Ganzer oder halber Prüfungstag oder ein Fach</string>
     <string name="search_practice_mistakes">Deine Fehler üben</string>
     <string name="search_ask_buddy">Frag %1$s…</string>
-    <string name="search_start_new_goal">Ein neues Ziel starten</string>
+    <string name="search_start_new_goal">Neues Ziel starten</string>
     <string name="search_buddy_keyword">Buddy</string>
     <string name="search_mistakes_notebook">Fehlerheft</string>
     <string name="search_logbook">Logbuch</string>
     <string name="search_switch_goal">Zu %1$s wechseln</string>
     <string name="search_mock_exam">Probeprüfung %1$s</string>
     <string name="search_home">Startseite</string>
-    <string name="search_start_goal">Ein Ziel starten</string>
+    <string name="search_start_goal">Ziel starten</string>
     <string name="search_pricing">Preise</string>
     <string name="search_log_in">Anmelden</string>
     <string name="search_log_out">Abmelden</string>
     <string name="search_blog">Blog</string>
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
-    <string name="search_send_feedback_keywords">bug, fehler, problem, melden, bericht, idee, vorschlag, funktionswunsch, kontakt</string>
+    <string name="search_send_feedback_keywords">bug, Fehler, Problem, melden, Idee, Vorschlag, Verbesserungsvorschlag, Funktionswunsch, Kontakt</string>
+    <!-- [support] Opens Zoonk's Help page from search. -->
     <string name="search_help">Hilfe</string>
     <string name="search_settings">Einstellungen</string>
     <string name="search_profile">Profil</string>
     <string name="search_memory">Gedächtnis</string>
-    <string name="search_subscription">Abonnement</string>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <string name="search_subscription">Abo</string>
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Personalisierung</string>
-    <string name="search_appearance">Erscheinungsbild</string>
+    <string name="search_appearance">Darstellung</string>
+    <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">Sprache</string>
     <string name="search_ask_question">Frag %1$s: „%2$s“</string>
     <string name="search_ask_detail">Öffnet den Chat</string>

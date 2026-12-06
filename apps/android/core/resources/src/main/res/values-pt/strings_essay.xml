@@ -81,7 +81,7 @@
   "essay_rewrite_label": "a57f6fe58a17b126eb2e14bfbc572e2e378e807ac4b6fd0b4fdef4844fb22692",
   "essay_score_of": "08499b6e9f0a2c1c89ca684e34578b01f4ebe20bd5cd930dfd2c9e73bb4652cf",
   "essay_see_comments": "8d95e16ecebd3f71f0aa76d19a2452d6ec139bec2d9b2df99b23158e5b6f5dd9",
-  "essay_send_failed": "a0fcc32fba5168579880613c5990e0346b8adc903cdb2a9d993531acb7846707",
+  "essay_send_failed": "3ae744c1dfc21b96985e67de54f12d3413abb2a98403a152e4f7757f9457cc24",
   "essay_short_exercise": "6301cf2f6db2a1b2a332397d0273b41b85e4b376aef9a17a43926b6d71ea965e",
   "essay_short_exercise_detail": "fae28cabf30ab119ab49143e42870a8a1b2aa3e3cd2612005df4e506468a3bb5",
   "essay_short_text": "0e857b37d2475ca14fc6076620f753d83d66ccaf8e14811e6eff851f608b36c8",
@@ -179,8 +179,10 @@
     <string name="essay_from_notice">Do edital da prova.</string>
     <string name="essay_from_notice_practice_key">Do edital da prova. O gabarito é nosso, para você praticar.</string>
     <string name="essay_write">Escrever</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Cerca de %1$s</string>
     <string name="essay_continue">Continuar</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Questão</string>
     <string name="essay_rewrite_label">Reescreva o que precisa melhorar</string>
     <string name="essay_grade_answer">Corrigir resposta</string>
@@ -225,7 +227,7 @@
     <string name="essay_unsaved_title">Sua resposta ainda não foi salva</string>
     <string name="essay_unsaved_body">Ela fica salva neste dispositivo e será salva quando você voltar a ficar on-line.</string>
     <string name="essay_keep_writing">Continuar escrevendo</string>
-    <string name="essay_send_failed">Não deu certo. Seu texto ainda está aqui. Tente de novo em instantes.</string>
+    <string name="essay_send_failed">Não deu certo. Seu texto continua aqui. Tente de novo em instantes.</string>
     <string name="essay_grading">Analisando sua resposta com base em cada critério. Isso pode levar até 30 segundos.</string>
     <string name="essay_grading_slow">Ainda estamos corrigindo. Está demorando mais que o normal.</string>
     <string name="essay_writing_question">Criando sua questão…</string>

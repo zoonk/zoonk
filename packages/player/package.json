@@ -29,7 +29,7 @@
   "scripts": {
     "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
-    "i18n": "eloqnt extract && reuse-translations && eloqnt translate",
+    "i18n": "translate-aligned --prepare i18n:extract",
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
     "test": "vitest run",
     "test:watch": "vitest",

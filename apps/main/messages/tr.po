@@ -72,7 +72,7 @@ msgstr "Fiyatlar"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "xIoGG9"
 msgid "Go to"
-msgstr "Gezinme"
+msgstr "Git"
 
 #. Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
@@ -105,6 +105,7 @@ msgctxt "tv5FG3"
 msgid "Blog"
 msgstr "Blog"
 
+#. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
@@ -177,7 +178,7 @@ msgstr "Yeni hedef"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "u82Vi2"
 msgid "Continue today's session"
-msgstr "Bugünkü çalışmana devam et"
+msgstr "Bugünkü çalışmaya devam et"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
@@ -365,7 +366,8 @@ msgctxt "2GURQY"
 msgid "Appearance"
 msgstr "Görünüm"
 
-#. A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
@@ -380,6 +382,7 @@ msgctxt "-vBFap"
 msgid "Reminders"
 msgstr "Hatırlatmalar"
 
+#. [language-label] Label for choosing the app language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/components/public/footer-languages.tsx
 msgctxt "y1Z3or"
@@ -415,7 +418,7 @@ msgstr "Bir sayfaya git, işlem yap veya soru sor."
 #: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr "Vazgeç"
+msgstr "İptal et"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 #: src/app/[lang]/(app)/(catalog)/_components/search-dropdown-item.tsx
@@ -523,7 +526,7 @@ msgstr "Öğreneceklerin"
 #: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
 msgctxt "nxKjXi"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {# ders}} · {duration}"
+msgstr "{count, plural, other {# ders}} · {duration}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
@@ -561,7 +564,7 @@ msgstr "Bu üniteden kursun sonuna kadar her gün için bir planın olur."
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "6i_Ywx"
 msgid "A few quick questions, then your plan and your first lesson."
-msgstr "Önce birkaç kısa soru, ardından planın ve ilk dersin."
+msgstr "Birkaç kısa soru, ardından planın ve ilk dersin."
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "uPK7mm"
@@ -624,7 +627,7 @@ msgstr "{count, plural, other {# ünite}}"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-outline.tsx
 msgctxt "hAfKet"
 msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
-msgstr "Planını oluşturduğunda, bu kursun derslerini zaten bildiklerinden başlayarak hazırlıyoruz."
+msgstr "Planını oluşturduğunda, zaten bildiklerinden başlayarak bu kursun derslerini hazırlıyoruz."
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "vZu-i7"
@@ -674,6 +677,7 @@ msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "{course} öğren: çevrim içi kurs"
 
+#. [catalog-filter] Shows courses from every catalog category.
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
 msgctxt "zQvVDJ"
 msgid "All"
@@ -755,7 +759,7 @@ msgstr "Bir hedefle başla"
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "FqgLH3"
 msgid "Tell us what you want to learn, and we'll plan every day until you get there."
-msgstr "Ne öğrenmek istediğini söyle, hedefine ulaşana kadar her gününü biz planlayalım."
+msgstr "Ne öğrenmek istediğini anlat, hedefine ulaşana kadar her gün ne çalışacağını planlayalım."
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -839,7 +843,7 @@ msgstr "Ünite"
 #: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
 msgctxt "LzFnTo"
 msgid "A chapter of your plan, with its lessons and how far you are."
-msgstr "Planındaki bir ünitenin dersleri ve ilerleme durumun."
+msgstr "Planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
 
 #: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
 msgctxt "xkB-8Z"
@@ -849,7 +853,7 @@ msgstr "Ünite"
 #: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
 msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
-msgstr "Dil planındaki bir ünitenin dersleri ve ilerleme durumun."
+msgstr "Dil planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
 
 #: src/app/[lang]/(app)/(learn)/exam/page.tsx
 msgctxt "KixPd0"
@@ -864,7 +868,7 @@ msgstr "Her ünitedeki kavramlar, aralarındaki ilişkileri gözden geçirmen i�
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
-msgstr "Yanlış yanıtladığın sorular, hatalarının nedenleri ve doğru yanıtlayana kadar yapabileceğin alıştırmalar."
+msgstr "Yanlış cevapladığın sorular, hatalarının nedenleri ve doğru cevaplayana kadar yapabileceğin alıştırmalar."
 
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "SYekLx"
@@ -874,7 +878,7 @@ msgstr "Ek bir deneme sınavı"
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
-msgstr "Gerçek sınavdaki gibi süreli bir deneme sınavı"
+msgstr "Süresi gerçek sınavla aynı olan deneme sınavı"
 
 #: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
@@ -955,7 +959,7 @@ msgctxt "PcSnMu"
 msgid "You finished your {goal} goal."
 msgstr "{goal} hedefini tamamladın."
 
-#. Today's title while the learner's goal is paused.
+#. [status] Today's title while the learner's goal is paused.
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
 msgctxt "C2iTEH"
 msgid "Paused"
@@ -966,7 +970,7 @@ msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Planın hazır"
 
-#. Today's title while the learner still has questions to answer before their plan is made.
+#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Bk6B6r"
 msgid "Almost there"
@@ -1036,12 +1040,12 @@ msgstr "{count, plural, other {ve # ünite daha}}"
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "IyoCIG"
 msgid "Your plan starts at this chapter and follows the course from there, in the time you have each day."
-msgstr "Planın bu üniteden başlar ve kurstaki dersleri her gün ayırabildiğin süreye göre düzenler."
+msgstr "Planın bu üniteden başlayıp her gün ayırabildiğin süreye göre kurs boyunca ilerler."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
-msgstr "Bu konuda ne kadar bilgin var?"
+msgstr "Şu an ne kadar bilgin var?"
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "C1D9a4"
@@ -1059,6 +1063,7 @@ msgctxt "1bImNc"
 msgid "Starting your plan…"
 msgstr "Planını başlatıyoruz…"
 
+#. [course-heading] Page title for starting the named course as a learning goal.
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
 msgctxt "6e3fLf"
 msgid "Start {course}"
@@ -1117,7 +1122,7 @@ msgctxt "95pnlV"
 msgid "Your account"
 msgstr "Hesabın"
 
-#. The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
 msgctxt "settingsPrivacy"
@@ -1154,6 +1159,7 @@ msgctxt "I4oZQq"
 msgid "Your name, username and account on Zoonk."
 msgstr "Zoonk’taki adın, kullanıcı adın ve hesabın."
 
+#. [profile-or-buddy-name] Label for the learner’s profile name.
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "HAlOn1"
@@ -1212,7 +1218,7 @@ msgstr "Bu cihazda hesabın için zaten bir geçiş anahtarı var."
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "kaDIbJ"
 msgid "That didn't work. Try again in a moment."
-msgstr "Bir sorun oluştu. Birazdan tekrar dene."
+msgstr "Olmadı. Birazdan tekrar dene."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 msgctxt "Cuv8_X"
@@ -1292,7 +1298,7 @@ msgstr "{username} zaten kullanılıyor"
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "dJOFyo"
 msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr "3–30 karakter. Yalnızca a–z harfleri, rakamlar ve alt çizgi kullanılabilir."
+msgstr "3–30 karakter. Yalnızca a–z harfleri, rakamlar ve alt çizgi."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "GrnZDN"
@@ -1671,6 +1677,7 @@ msgctxt "ZmlNQ3"
 msgid "Activity"
 msgstr "Etkinlik"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
 #: src/app/[lang]/(app)/(stats)/score/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
@@ -1689,7 +1696,7 @@ msgctxt "eos-eP"
 msgid "No study"
 msgstr "Çalışılmadı"
 
-#. The dark end of a heatmap's legend: more activity.
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegend.I5NMJ8"
 msgid "More"
@@ -1707,7 +1714,7 @@ msgctxt "activityLegend.mFYgAX"
 msgid "Less"
 msgstr "Daha az"
 
-#. Names the legend of a calendar of study days: a darker square means more minutes studied that day.
+#. [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
@@ -1756,7 +1763,7 @@ msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "Günlere göre Enerji"
 
-#. The buddy's Energy now, as a big number, such as “72% today”.
+#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
 msgctxt "FTi3b8"
 msgid "{percentage} today"
@@ -1772,6 +1779,7 @@ msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Beyaz} yellow {Sarı} orange {Turuncu} green {Yeşil} blue {Mavi} purple {Mor} brown {Kahverengi} red {Kırmızı} gray {Gri} black {Siyah} other {Kuşak}}"
 
+#. [belt-status] Indicates that the learner has earned the belt.
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "Ysr8td"
 msgid "Earned"
@@ -1780,12 +1788,12 @@ msgstr "Kazanıldı"
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "6_aEFZ"
 msgid "Upcoming"
-msgstr "Sıradaki"
+msgstr "Sırada"
 
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "SeonFl"
 msgid "Every belt earned"
-msgstr "Tüm kuşakları kazandın"
+msgstr "Tüm kuşaklar kazanıldı"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1793,7 +1801,7 @@ msgctxt "CBM6im"
 msgid "{points} BP to go"
 msgstr "{points} BG kaldı"
 
-#. The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
+#. [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "3q3PUS"
 msgid "{level} {belt}"
@@ -2007,10 +2015,11 @@ msgctxt "GENWbK"
 msgid "Continue, Check or Start"
 msgstr "Devam et, Kontrol et veya Başla"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr "Devam et"
+msgstr "Sonraki"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "fMeAJ8"
@@ -2251,7 +2260,7 @@ msgstr "Cevabın"
 #: src/app/[lang]/explain/[goalId]/explain-client.tsx
 msgctxt "UOYMne"
 msgid "Build a plan for {course}"
-msgstr "{course} için bir plan oluştur"
+msgstr "{course} için plan oluştur"
 
 #: src/app/[lang]/explain/[goalId]/explain-client.tsx
 msgctxt "CJ4yhP"
@@ -2306,6 +2315,7 @@ msgctxt "KPgx8T"
 msgid "Your challenge is ready"
 msgstr "Meydan okuman hazır"
 
+#. [start-button] Button to start a lesson or challenge once it is ready.
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -2344,7 +2354,7 @@ msgstr "Hazırlamamız birkaç dakika sürüyor."
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "3x95yN"
 msgid "It takes a few minutes, and keeps going if you leave."
-msgstr "Birkaç dakika sürer, buradan ayrılsan da devam ederiz."
+msgstr "Birkaç dakika sürer, çıksan da hazırlamaya devam ederiz."
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "SSl2nr"
@@ -2384,7 +2394,7 @@ msgstr "{subject} için bir plan"
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "ILuHAq"
 msgid "A study plan"
-msgstr "Bir çalışma planı"
+msgstr "Çalışma planı"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "3F537J"
@@ -2594,7 +2604,7 @@ msgstr "Planına dönmek için giriş yap."
 #: src/components/auth-gate.tsx
 msgctxt "bBaQAY"
 msgid "You've been logged out"
-msgstr "Oturumun kapatıldı"
+msgstr "Oturumun kapandı"
 
 #: src/components/auth-gate.tsx
 msgctxt "acWSVG"
@@ -2668,7 +2678,7 @@ msgstr "{weeks, plural, other {<big>~#</big> hafta}}"
 #: src/components/catalog/course-plan-window.tsx
 msgctxt "WfiCTB"
 msgid "Studying {minutes, plural, one {# minute} other {# minutes}} a day. Your plan skips what you already know, so it can take less."
-msgstr "Günde {minutes, plural, other {# dakika}} çalışmayla. Planın zaten bildiklerini atlar, bu yüzden kursu daha kısa sürede bitirebilirsin."
+msgstr "{minutes, plural, one {Günde # dakika çalışmaya göre hesaplandı. Planın zaten bildiklerini atlar, bu yüzden daha kısa sürebilir.} other {Günde # dakika çalışmaya göre hesaplandı. Planın zaten bildiklerini atlar, bu yüzden daha kısa sürebilir.}}"
 
 #: src/components/catalog/course-progress.tsx
 msgctxt "YdCF9O"
@@ -2714,7 +2724,7 @@ msgstr "Bu derse başladın. Kaldığın yerden devam edebilirsin."
 #: src/components/catalog/try-lesson.tsx
 msgctxt "iHnKCj"
 msgid "Try a lesson · free · {time}"
-msgstr "Bir ders dene · ücretsiz · {time}"
+msgstr "Bir ders dene · ücretsiz · {time}"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "xUnZ3u"
@@ -2739,7 +2749,7 @@ msgstr "Planın için bir belge gerekiyor"
 #: src/components/learn/upload-request-client.tsx
 msgctxt "osDDWB"
 msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
-msgstr "Teşekkürler. Şimdi belgeyi okuyoruz, planın birkaç dakika içinde güncellenecek."
+msgstr "Teşekkürler. Belgeyi şimdi okuyoruz, planın birkaç dakika içinde güncellenecek."
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "p4N05H"
@@ -3185,7 +3195,7 @@ msgstr "Seçtiğin saatte e-posta"
 #: src/components/marketing/scenes/day-scenes.tsx
 msgctxt "marketing.EFMOX7"
 msgid "Study reminders"
-msgstr "Çalışma hatırlatıcıları"
+msgstr "Çalışma hatırlatmaları"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.gWwFaH"
@@ -5508,6 +5518,7 @@ msgctxt "marketing.sGdfOh"
 msgid "{broken, plural, =0 {# of {count} to win} one {# of {count} to win} other {# of {count} to win}}"
 msgstr "{broken, plural, =0 {# / {count} kazanmak için} one {# / {count} kazanmak için} other {# / {count} kazanmak için}}"
 
+#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
 #: src/components/marketing/scenes/challenge-scenes.tsx
 msgctxt "marketing.UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -5605,10 +5616,11 @@ msgctxt "marketing.12euM9"
 msgid "Missed yesterday"
 msgstr "Dün kaçırıldı"
 
+#. [noun] Title or type label for a review activity.
 #: src/components/marketing/scenes/day-scenes.tsx
 msgctxt "marketing.R-J5ox"
 msgid "Review"
-msgstr "Tekrar yap"
+msgstr "Tekrar"
 
 #: src/components/marketing/scenes/day-scenes.tsx
 msgctxt "marketing.zFk9rm"
@@ -5647,6 +5659,7 @@ msgctxt "marketing.m4QgXr"
 msgid "{days, plural, one {# day left} other {# days left}}"
 msgstr "{days, plural, other {# gün kaldı}}"
 
+#. [coverage-label] Label for material covered by studying.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.cMaydB"
 msgid "Studied"
@@ -5655,7 +5668,7 @@ msgstr "Çalışıldı"
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.VhvAlj"
 msgid "By subject"
-msgstr "Branşlara göre"
+msgstr "Branşa göre"
 
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.afyg0w"
@@ -5677,6 +5690,7 @@ msgctxt "marketing.g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Yanlış defteri"
 
+#. [wrong-answer] An incorrectly answered question in the mistakes notebook timeline.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.3-2MvO"
 msgid "Missed"
@@ -5687,6 +5701,7 @@ msgctxt "marketing.sCWsHd"
 msgid "Comes back"
 msgstr "Tekrarlandı"
 
+#. [mistake-status] Status confirming that one mistake has been corrected.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.jzcSPW"
 msgid "Fixed"
@@ -5739,6 +5754,7 @@ msgctxt "marketing.OelCmv"
 msgid "Phrases you can use"
 msgstr "Kullanabileceğin ifadeler"
 
+#. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.SENRqu"
 msgid "Help"
@@ -6014,6 +6030,7 @@ msgctxt "marketing.gTq4jF"
 msgid "Break"
 msgstr "Mola"
 
+#. [start-button] The Start button on the example practice exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mOFG3K"
 msgid "Start"
@@ -6046,10 +6063,11 @@ msgctxt "marketing.QfgG-Y"
 msgid "Skip 4 lessons you already know?"
 msgstr "Zaten bildiğin 4 dersi atla?"
 
+#. [action] Button to practice mistakes saved from a mock exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.KV-O0y"
 msgid "Practice"
-msgstr "Alıştırma"
+msgstr "Pratik yap"
 
 #. {count} is a number of wrong answers saved from a practice exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
@@ -6057,12 +6075,13 @@ msgctxt "marketing.VglbHX"
 msgid "{count} mistakes saved"
 msgstr "{count} yanlış kaydedildi"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.yQlMuI"
 msgid "Right answers"
 msgstr "Doğru cevaplar"
 
-#. Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
+#. [exam-label] Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mockTrendNext"
 msgid "Next"
@@ -6079,6 +6098,7 @@ msgctxt "marketing.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# ders} other {# ders}}"
 
+#. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.djZCU5"
 msgid "Skipped"
@@ -6249,9 +6269,9 @@ msgstr "%4 daha yüksek"
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.--l7ni"
 msgid "Not quite"
-msgstr "Tam olmadı"
+msgstr "Doğru değil"
 
-#. Says a missed question went into the mistakes notebook.
+#. [item-status] Says a missed question went into the mistakes notebook.
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.fsB_4p"
 msgid "Saved"
@@ -6275,7 +6295,7 @@ msgstr "1 / 3"
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.g0vfFx"
 msgid "Fell for a trap"
-msgstr "Tuzağa düştün"
+msgstr "Tuzağa düşme"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.QsqF6K"
@@ -6290,7 +6310,7 @@ msgstr "Ardışık yüzde değişimlerini birleştir"
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.zQSk8k"
 msgid "Didn't know it"
-msgstr "Bilmiyordum"
+msgstr "Bilgi eksikliği"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.49QdsH"
@@ -6305,7 +6325,7 @@ msgstr "Seri devreleri çöz"
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.Wgnnu5"
 msgid "Guessed"
-msgstr "Tahmin ettin"
+msgstr "Tahmin"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.rs59fn"
@@ -6373,10 +6393,11 @@ msgctxt "marketing.rihWTl"
 msgid "Structure"
 msgstr "Yapı"
 
+#. [speaking-criterion] The use-of-language criterion for an essay, and the heading over its language corrections.
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.y1Z3or"
 msgid "Language"
-msgstr "Dil"
+msgstr "Dil kullanımı"
 
 #. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
@@ -6597,7 +6618,7 @@ msgstr "Plus ile gelenler"
 #: src/components/pricing/plus-adds.tsx
 msgctxt "QtkJr8"
 msgid "At {minutes, number} minutes a day, {lessons, plural, one {# lesson lasts} other {# lessons last}} {days, plural, =5 {about a week} =10 {about two weeks} one {a day} other {about # days of study}}."
-msgstr "Günde {minutes, number} dakika çalışırsan {lessons, plural, other {# ders}} {days, plural, =5 {yaklaşık bir hafta} =10 {yaklaşık iki hafta} one {bir gün} other {yaklaşık # çalışma günü}} yeter."
+msgstr "Günde {minutes, number} dakika çalışırsan {lessons, plural, =10 {# ders} =5 {# ders} other {# ders}} {days, plural, =5 {yaklaşık bir hafta} =10 {yaklaşık iki hafta} one {bir gün} other {yaklaşık # çalışma günü}} yeter."
 
 #: src/components/pricing/plus-adds.tsx
 msgctxt "RYNUZm"
@@ -6638,7 +6659,7 @@ msgstr "Hedef tarihine kadar her günü kapsayan eksiksiz çalışma planın"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "joZG7W"
 msgid "Every goal · every lesson"
-msgstr "Her hedef · her ders"
+msgstr "Her hedef · her ders"
 
 #. Button for a subscriber: opens the page where they change or cancel Plus.
 #: src/components/pricing/plus-plan.tsx
@@ -6721,12 +6742,12 @@ msgstr "Hesap açmadan {count, plural, other {# ders}} deneyebilirsin. Ücretsiz
 #: src/components/pricing/plus-questions.tsx
 msgctxt "kiG6Kc"
 msgid "Without Plus, you get:"
-msgstr "Plus olmadan da şunlar var:"
+msgstr "Plus olmadan şunlardan yararlanabilirsin:"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "Uoc-Co"
 msgid "{count, plural, one {# goal} other {# goals}} at a time"
-msgstr "Aynı anda {count, plural, other {# hedef}}"
+msgstr "{count, plural, one {# hedef üzerinde aynı anda çalışabilirsin} other {# hedef üzerinde aynı anda çalışabilirsin}}"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "m3zLAp"
@@ -6830,6 +6851,7 @@ msgctxt "6qTSET"
 msgid "We couldn't start this course."
 msgstr "Bu kursu başlatamadık."
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/components/public/day-list.tsx
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
@@ -6881,6 +6903,7 @@ msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Alt bilgi"
 
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/public/public-footer.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"
@@ -6943,7 +6966,7 @@ msgstr "Sanat"
 #: src/lib/categories/category.ts
 msgctxt "w1Fanr"
 msgid "Business"
-msgstr "İş dünyası"
+msgstr "İşletme"
 
 #: src/lib/categories/category.ts
 msgctxt "n5D_Ku"
@@ -7035,7 +7058,7 @@ msgstr "{category} alanında kurslar"
 #: src/lib/certificates/certificate-fit.ts
 msgctxt "oDI_Rp"
 msgid "and {count} more"
-msgstr "ve {count} konu daha"
+msgstr "ve {count} tane daha"
 
 #. A certificate's fact: the day the learner finished the course or level.
 #: src/lib/certificates/certificate-study-view.ts
@@ -7055,7 +7078,7 @@ msgctxt "dx3nJs"
 msgid "Passed by test"
 msgstr "Testle geçilen dersler"
 
-#. A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.
+#. [certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.
 #: src/lib/certificates/certificate-study-view.ts
 msgctxt "KHL8ap"
 msgid "Study time"

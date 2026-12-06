@@ -144,7 +144,7 @@ struct FocusTestCheckpoint: View {
           ? Text(FocusTestCopy.continueLabel)
           : Text(
             "Done", tableName: "FocusTest",
-            comment: "Leaves the Focus test's result for the plan"),
+            comment: "[button] Leaves the Focus test's result for the plan"),
         onContinue: onDone)
     }
     .onboardingColumn()

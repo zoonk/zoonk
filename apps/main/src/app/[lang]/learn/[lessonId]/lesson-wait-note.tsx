@@ -16,7 +16,10 @@ export function useWaitWords(kind: LessonKind) {
       gettingReady: t("Getting your challenge ready"),
       notReady: t("This challenge isn't ready yet"),
       ready: t("Your challenge is ready"),
-      start: t("Start"),
+      start: t({
+        description: "[start-button] Button to start a lesson or challenge once it is ready.",
+        message: "Start",
+      }),
       stopped: t("We couldn't get this challenge ready"),
     };
   }
@@ -25,7 +28,10 @@ export function useWaitWords(kind: LessonKind) {
     gettingReady: t("Getting your lesson ready"),
     notReady: t("This lesson isn't ready yet"),
     ready: t("Your lesson is ready"),
-    start: t("Start"),
+    start: t({
+      description: "[start-button] Button to start a lesson or challenge once it is ready.",
+      message: "Start",
+    }),
     stopped: t("We couldn't get this lesson ready"),
   };
 }

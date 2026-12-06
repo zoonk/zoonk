@@ -165,7 +165,12 @@ export function ProfileForm({
 
         <FieldGroup className="gap-6">
           <Field>
-            <FieldLabel htmlFor="name">{t("Name")}</FieldLabel>
+            <FieldLabel htmlFor="name">
+              {t({
+                description: "[profile-or-buddy-name] Label for the learner’s profile name.",
+                message: "Name",
+              })}
+            </FieldLabel>
             <Input
               aria-describedby={isNameTooLong ? nameHintId : undefined}
               aria-invalid={

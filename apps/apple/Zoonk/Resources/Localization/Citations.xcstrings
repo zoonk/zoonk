@@ -43,7 +43,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · 최종 확인: %2$@"
+            "value" : "%1$@ · %2$@ 확인"
           }
         },
         "pl" : {
@@ -108,7 +108,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@페이지"
+            "value" : "%1$@, %2$@쪽"
           }
         },
         "pl" : {
@@ -126,7 +126,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, sayfa %2$@"
+            "value" : "%1$@, %2$@. sayfa"
           }
         }
       }
@@ -250,7 +250,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son kontrol: %@"
+            "value" : "%@ tarihinde kontrol edildi"
           }
         }
       }
@@ -350,13 +350,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "출처 · 최종 확인: %@"
+            "value" : "출처 · %@ 확인"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Źródła · Sprawdzone: %@"
+            "value" : "Źródła · Sprawdzono: %@"
           }
         },
         "pt" : {
@@ -368,7 +368,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaynaklar · %@ tarihinde kontrol edildi"
+            "value" : "Kaynaklar · Son kontrol: %@"
           }
         }
       }

@@ -243,7 +243,12 @@ function ConversationLink({ buddy, fallback }: { buddy: TutorBuddy; fallback: Re
       >
         {buddy.identity.avatar}
       </span>
-      {t("{count, plural, one {# question} other {# questions}}", { count })}
+      {t({
+        description: "[tutor-count] Number of questions the learner has asked the tutor.",
+        id: "tutorQuestionCount",
+        message: "{count, plural, one {# question} other {# questions}}",
+        values: { count },
+      })}
       <BusyIcon>
         <ChevronRightIcon aria-hidden="true" className="size-3.5" />
       </BusyIcon>

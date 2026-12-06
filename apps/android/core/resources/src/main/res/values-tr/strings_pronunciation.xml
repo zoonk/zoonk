@@ -3,7 +3,7 @@
 {
   "pronunciation_continue": "8dd5f087670b30801618d8224a5f64ea11ad4675843051882d66cdf5c94be897",
   "pronunciation_continue_studying": "b6e542b4764f6a24c6a5bf63dd236e89afbe4569f63650a833296312bcada8db",
-  "pronunciation_done": "553bf1e6c41559c70790808ca98742dbb745e6a0e2abb44908b9def3a7228204",
+  "pronunciation_done": "5227b650e8fcf92e9c0218364aa8040be3db47ca8a0bf6301b932544fe96aa57",
   "pronunciation_hear_again": "289d8d1ece0270b9153dcf373b3ec9fb6c3722f62ccb7a4e4cdf625a7d0ad6a3",
   "pronunciation_heard": "d5a96ceef2a9a907d288e2c14b53d6c7b31d9c1dac9157a9d5ed88832d657455",
   "pronunciation_listen": "76ac75c032492fa7783783865e222450324c2d02fb6203521896c51b8b1980b8",
@@ -14,9 +14,9 @@
   "pronunciation_no_speech": "0501a3b82ad2f25d53a08d2be482f6e007b79f88ed14dd2edff987b40f6166ba",
   "pronunciation_no_words": "ffa22b809255546d55e33781476ab9768e622b060707863ae58680bdf0f310d9",
   "pronunciation_no_words_detail": "885bfce67b967de651d26ceef3f813c71b6b0251abf6150f1d4c9bb695ace34b",
-  "pronunciation_nothing_said": "3b1992749193fa57ec2c4084365f6fbd2cfbbe2b6b4764ddc5d014996f8bb3fa",
+  "pronunciation_nothing_said": "19f24c55f935b59fc82a1692561d2b0c7ca3b5922e5dd1d7d72cdfb076443d2b",
   "pronunciation_nothing_today": "01033fedaa568d43c5acdef835ba57a1ba47f3b5008f0b2702c9c01328b17247",
-  "pronunciation_options": "fc887e60c14f455ade6ddfeb18926e4d4510ccd7c9260246cbc688783d124cd1",
+  "pronunciation_options": "0686a1580808e94b0d74f6c0f39a0c377d48d890ec45c893e449c983472c46e9",
   "pronunciation_position": "bfdda9477ccc07e32adc98df73a5559eb533d05b3623fb8137f422c867d14b65",
   "pronunciation_practice_done": "68c68051b9b8d933376139eef6c014c084fe4eda9dd51ef856536cce46c052e7",
   "pronunciation_save_failed": "cf9e1535d8663a0a2cb5253dab33775adb607bf2e5e467a7b3d47a7521cd6eb3",
@@ -35,7 +35,7 @@
     <string name="pronunciation_listen_slowly">Yavaş dinle</string>
     <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">Cümleyi tekrar dinle</string>
-    <string name="pronunciation_options">Ekran seçeneklerini aç</string>
+    <string name="pronunciation_options">Ekran seçenekleri</string>
     <string name="pronunciation_skip">Atla</string>
     <string name="pronunciation_microphone_off">Cümleyi söylemek için Ayarlar’dan Zoonk’un mikrofonunu aç. Şimdilik geçebilirsin.</string>
     <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz, bu yüzden bu cümleyi atla.</string>
@@ -64,7 +64,7 @@
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Çalışmaya devam et</string>
     <string name="pronunciation_practice_done">Alıştırma tamamlandı</string>
-    <string name="pronunciation_nothing_said">Bu kez hiçbir şey söylemedin</string>
-    <!-- Closes the finished round. -->
-    <string name="pronunciation_done">Kapat</string>
+    <string name="pronunciation_nothing_said">Bu kez bir şey söylenmedi</string>
+    <!-- [button] Closes the finished round. -->
+    <string name="pronunciation_done">Tamam</string>
 </resources>

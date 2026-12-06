@@ -10,7 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     description: t("See your answer accuracy and weekly trend over the past 90 days."),
-    title: t("Right answers"),
+    title: t({
+      description: "[accuracy-rate] The share of answers that were correct.",
+      message: "Right answers",
+    }),
   };
 }
 
@@ -18,7 +21,12 @@ export default async function ScorePage() {
   const t = await getExtracted();
 
   return (
-    <StatsPage title={t("Right answers")}>
+    <StatsPage
+      title={t({
+        description: "[accuracy-rate] The share of answers that were correct.",
+        message: "Right answers",
+      })}
+    >
       <ScoreChartPreload />
       <Suspense fallback={<ScoreContentSkeleton />}>
         <ScoreContent />

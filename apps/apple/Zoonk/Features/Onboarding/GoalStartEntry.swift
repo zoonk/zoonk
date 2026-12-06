@@ -418,7 +418,8 @@ struct GoalExamplesSection: View {
         LocalizedStringResource(
           "Pass the maturità", table: "Onboarding", comment: "An example goal")
       case .sat:
-        LocalizedStringResource("Pass the SAT", table: "Onboarding", comment: "An example goal")
+        LocalizedStringResource(
+          "Pass the SAT", table: "Onboarding", comment: "[sat-goal] An example goal")
       case .suneung:
         LocalizedStringResource(
           "Do well on the CSAT", table: "Onboarding",

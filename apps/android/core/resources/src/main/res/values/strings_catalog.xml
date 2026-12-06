@@ -23,6 +23,7 @@
     <string name="catalog_goal_example">become a data analyst by June</string>
     <string name="catalog_goal_example_enem">get ready for the ENEM in November</string>
     <string name="catalog_subtitle">Start from a course, or tell Zoonk what you\'re getting ready for.</string>
+    <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">All</string>
     <string name="catalog_categories">Course categories</string>
     <plurals name="catalog_course_meta">

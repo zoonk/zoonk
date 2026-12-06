@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_badge_before_after": "c16cf10e23d6994238d8bbfb4ff5daf2bc778d9b41761537e58320784ca2d96b",
+  "activities_badge_before_after": "214117353394809accdf8dcce39d85c4735c6f7f6624eca3c7d65ad8ec4f2adb",
   "activities_badge_estimate_first": "688dd0dd17381e07964482e095777aa9b5946e741f917b73a6f90501fdffb064",
   "activities_badge_find_error": "bbb1cda2c14e4286211582f948a82bbe440142e508bcdf8a4bf46406498d8788",
   "activities_badge_read_chart": "c5d57e0bacd234bbc55de680556c62a632a6627e11431001595e88a35cab217b",
@@ -19,7 +19,7 @@
   "activities_chart_tap_span": "3be563406508a73d7aac04b83776e0d31ac095f4fe960e85efbb6d1f806df371",
   "activities_dialogue_best_reply": "5daa1ee2f5ead48a3935d584b2bbd1c69cd24778ab689ca90fbae523f4f423bf",
   "activities_dialogue_conversation": "2aeb1ad6d332a7905d21ec5ee561f4ab5b98ae3fa0edb57f859d5268a00ac0e9",
-  "activities_dialogue_hear_best": "a431e8916d66861bebbb5ae966f32e1b2292bef6c6f755d55600d2d7b918375a",
+  "activities_dialogue_hear_best": "b344c4bae558555d22d46644df7b343243059d3cb5751245ba01114b75f748fa",
   "activities_dialogue_hear_line": "a165f8e666d0b09b2037d48f9603b70dd69c0f8316b0ce80d965373de3a07c80",
   "activities_dialogue_they_say": "39c1d6088624e684c2078b212b3a735f5922801263fafc50c383d133478c5df5",
   "activities_dialogue_you_said": "b1fbaaadc1ea4a6bac15d11bf868617ba0288eaa13675b2d9687a5ec006e7d7f",
@@ -36,7 +36,7 @@
   "activities_guess_close": "eacdb4659eb76f9d41f9db2619f1fa23b2305628c86c7e259e5dc4839abc9c12",
   "activities_guess_drag": "4be6f8c76c4531c2a2fb726c24c807117a8c151832cf537de9c9209e41094e2b",
   "activities_guess_none": "b2007c6007e7b5dbcb3956bd18255ff5b5103195668ec7126d57476583bfd42e",
-  "activities_guess_off_by": "2e0a230f1e4bba8c6768ddc7fc3e93453446d8ef991872b5b5a80b2c4ff06b5c",
+  "activities_guess_off_by": "0905d5433f1f4fe9824f764cce04f9b9ce04a19848c32c2616df5ab3b9f78ff5",
   "activities_guess_real_value": "cbdd66eb617c31b3ff55b6514ec023eab4d96a8544246183ceeff3e31c1a3e66",
   "activities_guess_scale": "67dcb3b7bb860f0f193110e7ec30a7ac41e08eb9dc2ce95d191d3094b2730858",
   "activities_guess_scale_revealed": "d36d82929c04651d740edd8d1d25751f8e120fdfbcc6312046a39ea698fa2dca",
@@ -44,12 +44,12 @@
   "activities_guess_too_big": "c6aed9dc37241cb8a35183173829a45797b31d8e6b3cadd9b587f28941e4c5f7",
   "activities_guess_too_small": "e789716f61b479310b6ec62cf4a86690899545510911cfaa7dd88029c4be50c0",
   "activities_guess_yours": "aed7cfde3c3393c8ad0a03761293584305b6033487989d4503d27a187bb2ea6d",
-  "activities_pattern_blank": "734910c7acfec6f0cb56ed52ab97d24eb35ada5667899ed60560fbde7896bd17",
+  "activities_pattern_blank": "b3ff24c599023ba659788bddf0f7b2763b50e8a5f52498c6ef53ad262c0ed780",
   "activities_pattern_correct": "b5f9da23eba393755ae2497e4de6e9d27980047f91863d76d585cae819d2c73c",
   "activities_pattern_endings": "4765734c387ca70da5347022cc0f81808fbd0977cc71be7483a9310c332c362c",
   "activities_pattern_which_ending": "ac18cddb1200c20718afe92d16cf5eb1c30c5294abe75f19dae59c47ce466c02",
   "activities_solver_first_pick": "da94632a6afc43adf38e421fc2e2bd366f8f34d6a6f3af4c34f5d6c39f57e142",
-  "activities_solver_not_quite": "3b7737f8062817c036ca61e1c476d8f496b9a307ac93134b84e6fa089bafc79e",
+  "activities_solver_not_quite": "b87908dc566c12b61373b560bd130a1d36c5f569fe01399be53b45e4c17103d8",
   "activities_solver_right": "4665a37cb5aaa3f0bb43bfabd1048b8f50dc4f72a4fa9c58a9c3180bc8e5c6d6",
   "activities_solver_step_of": "00c64be6c0cfe5f734b0600ae2747222db725e63513f76efc069771e04ab1e7a",
   "activities_solver_steps": "0b34bda829e1d5c7b800fd1e35640008b3b5208c605aba38fe3498ed257dec1a",
@@ -58,14 +58,14 @@
   "activities_sortable_move_up": "d72d29c745c154daaba66840679d2e4b9aee823f2d6c935a1be161525acaf8a5",
   "activities_sortable_over": "9b05fbac9e503696826b325c179eafa1b582fc4fc34bda2b71adacb626111be9",
   "activities_sortable_picked_up": "2629b9eb4e9572651c45d624a1d3f07445744732912d9f10837cb1f5aa530410",
-  "activities_sortable_stopped": "64981e997889bae6b02535aa4e46190cc5b3b2ed2af4b4ecb1f2aa0b74a75105"
+  "activities_sortable_stopped": "5bbf059527c3d87cf3c0f3adff5b05d48a8ff80aa6e371d1dfff702f6d0c66f8"
 }
 -->
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">Deine Schätzung zählt</string>
     <string name="activities_badge_read_chart">Lies das Diagramm</string>
-    <string name="activities_badge_before_after">Vergleiche vorher und nachher</string>
+    <string name="activities_badge_before_after">Vergleich vorher und nachher</string>
     <string name="activities_badge_find_error">Finde den Fehler</string>
     <string name="activities_badge_step_by_step">Geh Schritt für Schritt vor</string>
     <string name="activities_badge_spot_pattern">Erkenne das Muster</string>
@@ -77,12 +77,12 @@
     <string name="activities_guess_real_value">Tatsächlicher Wert: %1$s</string>
     <string name="activities_guess_drag">Zum Schätzen ziehen</string>
     <string name="activities_guess_yours">Deine Schätzung: %1$s</string>
-    <!-- The guess slider's name, for TalkBack. -->
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Deine Schätzung</string>
     <string name="activities_guess_none">Noch keine Schätzung</string>
     <string name="activities_guess_close">Deine Schätzung liegt nah am tatsächlichen Wert.</string>
     <!-- How far a guess was, written with its unit, like "3 days". -->
-    <string name="activities_guess_off_by">Deine Schätzung liegt um %1$s daneben.</string>
+    <string name="activities_guess_off_by">Deine Schätzung weicht um %1$s ab.</string>
     <!-- How many times bigger the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_big">Deine Schätzung ist etwa %1$s-mal zu groß.</string>
     <!-- How many times smaller the guess was than the real value, like "3.5". -->
@@ -104,6 +104,7 @@
     <string name="activities_chart_rate">%1$s pro %2$s</string>
     <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Jemand hat einen KI-Assistenten gefragt</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Aufgabe</string>
     <string name="activities_find_error_ai_note">Die Antwort der KI. Ein Schritt ist falsch: Finde den Fehler der KI.</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->
@@ -122,7 +123,7 @@
     <!-- Which step of a step-by-step solution the learner is on, for TalkBack, like "Step 1 of 2." -->
     <string name="activities_solver_step_of">Schritt %1$d von %2$d.</string>
     <!-- Lead-in to why a pick is wrong, like "Not quite: that adds the tax first." It means "that isn't right", not "better luck next time". -->
-    <string name="activities_solver_not_quite">Nicht ganz:</string>
+    <string name="activities_solver_not_quite">Das stimmt so nicht:</string>
     <!-- Before why the right pick is right. -->
     <string name="activities_solver_right">Richtig:</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
@@ -132,7 +133,7 @@
     <!-- The name of the group of endings to pick, for TalkBack, like "Endings for nosotros". -->
     <string name="activities_pattern_endings">Endungen für %1$s</string>
     <!-- An open cell, for TalkBack: the row's person and the word so far, like "nosotros: habl…, choose the ending". -->
-    <string name="activities_pattern_blank">%1$s: %2$s, wähle die Endung</string>
+    <string name="activities_pattern_blank">%1$s: %2$s, wähl die Endung</string>
     <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
     <string name="activities_pattern_correct">Richtige Antwort: %1$s</string>
     <!-- The name of the list of lines spoken so far, for TalkBack. -->
@@ -142,7 +143,7 @@
     <!-- Read before the learner's own earlier line, for TalkBack. -->
     <string name="activities_dialogue_you_said">Du hast gesagt:</string>
     <string name="activities_dialogue_hear_line">Diesen Satz anhören</string>
-    <string name="activities_dialogue_hear_best">Die beste Antwort anhören</string>
+    <string name="activities_dialogue_hear_best">Beste Antwort anhören</string>
     <string name="activities_dialogue_best_reply">Beste Antwort:</string>
     <!-- The name of the list of replies the learner picks from in a conversation, for TalkBack. -->
     <string name="activities_dialogue_your_reply">Deine Antwort</string>
@@ -153,7 +154,7 @@
     <!-- Read by TalkBack when a row is put down, like "Water is split dropped at position 3." -->
     <string name="activities_sortable_dropped">%1$s an Position %2$d abgelegt.</string>
     <!-- Read by TalkBack when moving a row is cancelled. -->
-    <string name="activities_sortable_stopped">Verschieben von %1$s beendet. Die Position bleibt unverändert.</string>
+    <string name="activities_sortable_stopped">Verschieben von %1$s abgebrochen. Die Position bleibt unverändert.</string>
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Nach oben verschieben</string>
     <string name="activities_sortable_move_down">Nach unten verschieben</string>

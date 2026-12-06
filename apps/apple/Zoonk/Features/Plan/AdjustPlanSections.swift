@@ -436,7 +436,7 @@ private struct PlanToolsSection: View {
     default:
       tool.essential
         ? String(localized: "Needed to practice", table: "Plan", comment: "An essential tool")
-        : String(localized: "Optional", table: "Plan", comment: "An optional tool")
+        : String(localized: "Optional", table: "Plan", comment: "[plan-label] An optional tool")
     }
   }
 }

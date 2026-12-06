@@ -54,10 +54,13 @@ function useSessionProgressLabel({
         "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}} · more as you go",
         values,
       )
-    : t(
-        "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}",
+    : t({
+        description:
+          "[session-progress] Number of completed steps out of the total for today’s study session.",
+        message:
+          "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}",
         values,
-      );
+      });
 }
 
 export function SessionHeader({

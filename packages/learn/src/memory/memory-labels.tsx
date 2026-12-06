@@ -22,11 +22,14 @@ export function MemoryCategoryName({ category }: { category: MemoryCategory }) {
     case "routine":
       return t("Routine");
     case "preferences":
-      return t("Preferences");
+      return t({
+        description: "[memory-category] The category for remembered learner likes and preferences.",
+        message: "Preferences",
+      });
     case "learning":
       return t({
         description:
-          "A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.",
+          "[memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.",
         message: "Learning",
       });
     case "context":

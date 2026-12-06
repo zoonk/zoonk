@@ -2,13 +2,13 @@
 <!-- eloqnt-fingerprints-v1
 {
   "planlink_eyebrow": "687e30ba04279b659783883960ba873e9db6eb5cb8dc2318697ac25285c957ba",
-  "planlink_failed": "1b1f9dc55472a37ea36ab17e0e5191e3613854a59bf5c47c7b670e280daac6c6",
+  "planlink_failed": "0819c69338082d0060ac6c5a4f393f28bd46bd0c916f07c452aaccde514e9c2b",
   "planlink_goals_held": "120e116d28809c3ce0b4a899631cf2edae06d5195dcb00c1ad8630c1f135176a",
-  "planlink_hours_of_study": "8da2dca5214a399ea5ebe08d979510daed4e1063b9951fe28050c99905b59d73",
+  "planlink_hours_of_study": "4a605e4a6f8c8c6c02a024a2f872a9fdd768e25e88828ff95a1d66b17b43c5a9",
   "planlink_make_it_yours": "1ac1451a819192597443f84c14fffac83a5029a69f87bdcffcfbf8c20724df41",
   "planlink_make_room": "f85235130422de1e56f3940a4a6be8497ada701fe292f8f8970ff6e2fc22e4d6",
   "planlink_minutes_label": "b9698d5ad60b9da08ba7bf26857879007ca5dd12066ab5b61912341adcc512ec",
-  "planlink_minutes_of_study": "9ce94b38b220ff842f3e532cd59d0cda51c648b5e192f463552644503a5a5a7c",
+  "planlink_minutes_of_study": "be47c6952c1b95f9d136bfa9849f8b7b4e66bca9ab741f29e44e6f498c3043ed",
   "planlink_phases": "5b3aae04333bbc62ceb26c71c9698ef0df4364d34267f0e684f63174819d16fa",
   "planlink_refused": "85849db587530f4e2bcde0a7a271d2d57addc4e573e356dab4c9a243d973e73b",
   "planlink_signed_out": "1891cabef21afcd14fb72f66442d82037eb0cd86c9f9609b567cc3f5c5e2ce6d",
@@ -30,11 +30,11 @@
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">매일 학습할 수 있는 시간에 맞춰 같은 목표의 나만의 계획을 만들어 드려요. 계정 없이 무료로 시작할 수 있어요.</string>
     <string name="planlink_refused">지금은 새 목표를 시작할 수 없어요. 먼저 목표 하나를 완료하거나 일시 중지하세요.</string>
-    <string name="planlink_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
+    <string name="planlink_failed">문제가 생겼어요. 잠시 후 다시 시도해 보세요.</string>
     <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
-    <string name="planlink_minutes_of_study">학습 %1$s분</string>
+    <string name="planlink_minutes_of_study">학습 시간 %1$s분</string>
     <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->
-    <string name="planlink_hours_of_study">학습 %1$s시간</string>
+    <string name="planlink_hours_of_study">학습 시간 %1$s시간</string>
     <plurals name="planlink_phases">
         <item quantity="other">%d단계</item>
     </plurals>

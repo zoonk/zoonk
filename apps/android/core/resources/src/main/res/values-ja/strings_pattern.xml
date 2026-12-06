@@ -4,13 +4,13 @@
   "pattern_correct_version": "de61835fdf23ad7908acc1621bc8067844b717a4cd49a73538b27c2de52963b3",
   "pattern_done": "b92615c74426d0152dfc78463f6fd771100aceb65d0620247880a90e9d3888ca",
   "pattern_got_it": "5ab5bf7352bfcf3016e9d8546f3e16349d18906a1ca81d7c388dc542a8fc5fb1",
-  "pattern_just_typos": "5ed057aacd71148d5fd208a7603d95cce431713b0460c7b3fcc6e934ae80b980",
-  "pattern_practice": "a5da5a59d9c6850be5fe1093d76450a11555bbc0a1fdda7a4a78d725ad9bfe02",
+  "pattern_just_typos": "c7b94896840b5d6b48bdf4bb444771c91224e8d419abd7040d711ae4962b22a5",
+  "pattern_practice": "af5f105494fd69b1d31f77823c08cbb233e988a3444b1f9aa5ef9087641c6823",
   "pattern_rule": "a2dd13867cba79ffcc7dd513b2857d7904cd32106cc45f11280f6feec1064e28",
   "pattern_see_how_it_went": "c72d71171a85a67af5d0d3b408bb622b905af8f8654bd952adac32ecd7b7bbe1",
   "pattern_see_rule": "1f80be28dab05b3f8624c9e9172b2237168fb9c3a09c10b333603b9c5ca5e6b7",
-  "pattern_seen_times": "7b012464cdc82c45f9afe276e79c7213826c433972882800ed86a47efcba6b23",
-  "pattern_times": "f2f3daf897c80f563247bcbd51a1c4208e029aa53e6d904e6e58aff5de519090",
+  "pattern_seen_times": "b7db8195a7923d38fb3954e3187059bc626119ae603dd44bf7985509a6f5d11d",
+  "pattern_times": "0dbafe2c0c891b9084ba4c439a2ee6f0cf366031f7d773f24adf40945d9c3558",
   "pattern_title": "729097cceec227ef845caafc3cf0bfc0d4951276b4678d00dedfba7999216207",
   "pattern_typos_detail": "fbe621b422b3b9247360aa41ca5326811a920e1643069a9c234441b113a07629",
   "pattern_you_said": "c6b8192984ffc45b7dd4826befa5cbaa59fe9e6f29d1450bf0aed22794350f31"
@@ -21,13 +21,14 @@
     <string name="pattern_title">ミスの傾向</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
-        <item quantity="other">最近の回答で%d回見られました。</item>
+        <item quantity="other">最近の回答に%d回出てきました。</item>
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
-    <string name="pattern_times">%1$s×</string>
-    <string name="pattern_practice">演習</string>
+    <string name="pattern_times">%1$s回</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
+    <string name="pattern_practice">練習する</string>
     <string name="pattern_rule">ルール</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
+    <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">こう言いました</string>
     <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">正しい文</string>
@@ -35,8 +36,8 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">結果を見る</string>
     <string name="pattern_got_it">このルールが身につきました。</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
+    <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">完了</string>
-    <string name="pattern_just_typos">入力ミスだけです</string>
+    <string name="pattern_just_typos">入力ミスだけ</string>
     <string name="pattern_typos_detail">最近の間違いは入力ミスで、ルールの理解不足ではありません。練習が必要な項目はありません。</string>
 </resources>

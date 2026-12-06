@@ -35,7 +35,7 @@
   "essay_graded_earlier_version": "93b3c2ac579f980aa1221cd845349b09efbe6476e81ec7fa2899b6ef0703cb19",
   "essay_grading": "f3939b75fa7e6e9b7afd353cc213982bb346acf58231288a8d07200af01f460d",
   "essay_grading_criteria": "de3d83089067d550f87a5f05c7bd5d2fecaeb4e4d6871f81f8e4f5ddeb86416a",
-  "essay_grading_slow": "e79e3b65c00b4c1acd4f77aaf87633d3990cc44e99be83bb3edd6a03d1d790e2",
+  "essay_grading_slow": "debc0b56376786a5e8a2532016df6e4e45c090a4b6d6ab72050d4bc78646f4f1",
   "essay_judged_on": "16ea126486c379603782b7f89b67955a03e82c799ab24620511f953f1ca2a9a6",
   "essay_keep_writing": "704e09e91241109ee067e894663320b80885d8ec6c17d2b4a5b7a1331ede49a9",
   "essay_language_errors": "04e310fce620766cda65008c7c740ae9d9ac20ddf52ceee8e230b553b6d33b9a",
@@ -61,7 +61,7 @@
   "essay_no_points_in_notice": "c54490c439865dd6539099a3b707776dc45947db66213922887e1c251ef907d8",
   "essay_not_measured": "19ef0204e88e949b02d866934b7bd8b94976b31465018ee40e3c92b4877f3ab6",
   "essay_not_saved": "70d7d956bf4a840c6374d189d9db9a17f6c2fbefe33e171052b1e7c936919d92",
-  "essay_nothing_left": "41ec9b30e45ad0795ba3a7d3bf97676ab8e2f724f4a276737c3d1050abac50ab",
+  "essay_nothing_left": "775128f70398f724f4c7416a4bca8615a569c94abe7049d53291bd96c375cc10",
   "essay_nothing_lost": "a9db8f9f176fd9a93fc18eb46a871f09684b71e1a23a082e02d4924d5a20d456",
   "essay_part_minimum": "8fe510a8d584aa66023896110e048e4a2dc21938dc8039e021d8cb87c531b25b",
   "essay_part_minimum_points": "bfff3ab5848a5cb2eb8c6a8347f4a7af68eceeaade803f09fa1a90ef9924dc48",
@@ -69,17 +69,17 @@
   "essay_past_limit": "b91225329a0610a4ab414cbab9209f4ba22e6801f63d22ccc02fc46cbddfd8a8",
   "essay_past_line": "50171b3fa4d68271d0e83ad2d8d8fcb8d9255459a53e794621efc930042a6267",
   "essay_points": "1ff1cf211bb78504d3d5c18fe7044201291d9c802b305a535d953c944b7e8baf",
-  "essay_points_of": "a708da378245f3255d18a230cfb198ae08f951c2b59d846b705d52d87d4baab9",
+  "essay_points_of": "0b3364c99602358fe24fd5ea04c9bcd0942c7ef5a35058af7e47c870e16b23aa",
   "essay_points_split": "c7ee18283f1d771c576da74cbf646975b440423c4419d66045677a34f0250d73",
   "essay_question": "c51c9d4e4d7cfce17374eaffd2cbc74d2fd87578ca62b66e390ec8e3a8a928df",
   "essay_question_failed": "565bbbd7525fa74278920964ba604b19d3cf844c4b3c306f34e784e14f1cd73a",
   "essay_question_number": "0e81027bfbf2bbe3a8e47f417f1a32f09cc56d666b4e4dae8bc5374db9979957",
-  "essay_range": "7b431eded1eb4277df8dd23e18d448582b8953c70f50921419f5b5b300389568",
+  "essay_range": "57e4dce224d651075b19bdfdb5a8ffd2b8ad5d882e05be1007af50e55af3c2f3",
   "essay_removed": "b7ed9bda7638a1816adb754d8200186904df7eb598f50c64d6c58ad90587d053",
   "essay_removed_detail": "1d5371570dcc3ed54cf2f3ce1fc215fc419d9dc99565c39653d0ef7482577693",
   "essay_rewrite": "d091d4c59ce6fb7865739cc596d38015cb4fab17baaac86c0933ce39e7bcb307",
-  "essay_rewrite_label": "1e02dda255a3d80aaf8997886c5bd80b006993fecc61cc6b412fa9e4707a4644",
-  "essay_score_of": "4fa1b62ffeef28f08e5f752dfebbb0c4950fcf8558da842500c714c59fff7227",
+  "essay_rewrite_label": "84625624831cc6467431c775c3bf6d201bfefeb1650764525325d195de65a31f",
+  "essay_score_of": "7465ea00197db2e1b5e1212de14344d46d9adf04ada6b31a08e4e7810ab71657",
   "essay_see_comments": "739d08692678a7e674f1cc69a5ac108a93b45a4d396db9cfb5c4e2b44fd1c1ce",
   "essay_send_failed": "0a398e9aaef27bcfcffcbc8deb71532e325af4b7c7b281ef081894c4fe75e584",
   "essay_short_exercise": "bcee57e87a75643679ce1a2d8007daf6ca2d71fcbe900fbb92e041668a7c37fb",
@@ -112,7 +112,7 @@
   "essay_written_answer": "7068a039f6a4c4f450fb32dd76b355450fd6630002b280a7d05d075303a3b3d6",
   "essay_you_wrote": "38a8b31bac1fafa5486ee9c36c1d30ccf1d2de3290266bea535f586c8841322a",
   "essay_your_answer": "d8840b4c37d478cc8b77814e31ccddc82fe87f13890004cc314af4903b582cea",
-  "essay_your_text": "10b88f939db6b4a5f16d0398a248865f025295e8f19233f48c7bd904ffbcd1d9",
+  "essay_your_text": "20f0130fc9e02af3fd1d7f1e053981c4b3800409fd7303f0f213ee9e4d206f3d",
   "essay_zero_blank_text": "d84300cff083a73927d20e254fdf86479bbeee648f18b986342c4513a3e58b41",
   "essay_zero_blank_title": "f3242ce68ee59923bebf0a4ee17232cae0e76e7b6c33a10a82f74974ad5ebd1c",
   "essay_zero_copied_support_text": "2ad7eb4a9224627e5903a3b39bf33a1aed5975470f84ef68672e69a4c6a5d160",
@@ -158,11 +158,11 @@
     <string name="essay_written_answer">서술형 답변</string>
     <string name="essay_your_answer">내 답</string>
     <!-- A score's range, such as "610–680". -->
-    <string name="essay_range">%1$s–%2$s</string>
+    <string name="essay_range">%1$s~%2$s</string>
     <!-- Estimated points, like “54–61 of 100”: %1$s is the range, which a readout draws large wherever the sentence puts it. -->
-    <string name="essay_points_of">%1$s / %2$s</string>
+    <string name="essay_points_of">%1$s/%2$s</string>
     <!-- A criterion's score, such as "7.13 of 9.5". -->
-    <string name="essay_score_of">%1$s / %2$s</string>
+    <string name="essay_score_of">%1$s/%2$s</string>
     <string name="essay_not_measured">아직 측정되지 않았어요</string>
     <plurals name="essay_up_to_lines">
         <item quantity="other">최대 %d줄</item>
@@ -177,10 +177,12 @@
     <string name="essay_from_notice">시험 공고에 나온 내용이에요.</string>
     <string name="essay_from_notice_practice_key">시험 공고에 나온 내용이에요. 답안 기준은 연습용으로 저희가 만들었어요.</string>
     <string name="essay_write">쓰기</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">약 %1$s</string>
     <string name="essay_continue">계속하기</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">문제</string>
-    <string name="essay_rewrite_label">수정할 부분 다시 쓰기</string>
+    <string name="essay_rewrite_label">보완할 부분 다시 쓰기</string>
     <string name="essay_grade_answer">답안 채점하기</string>
     <string name="essay_grade_rewrite">다시 쓴 에세이 채점</string>
     <plurals name="essay_words">
@@ -215,7 +217,7 @@
     <string name="essay_keep_writing">계속 쓰기</string>
     <string name="essay_send_failed">처리하지 못했어요. 쓴 글은 그대로 남아 있어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="essay_grading">답변을 각 기준에 따라 검토하고 있어요. 최대 30초까지 걸릴 수 있어요.</string>
-    <string name="essay_grading_slow">아직 채점하고 있어요. 평소보다 시간이 더 걸리고 있어요.</string>
+    <string name="essay_grading_slow">아직 채점하고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="essay_writing_question">문제를 만들고 있어요…</string>
     <string name="essay_writing_question_detail">시험에 나오는 문제와 비슷한 새 문제예요. 준비되면 여기에 표시돼요.</string>
     <string name="essay_writing_exercise">연습 문제를 만들고 있어요…</string>
@@ -251,7 +253,7 @@
     <string name="essay_next_step">다음 단계</string>
     <string name="essay_what_to_rewrite">다시 쓸 부분</string>
     <string name="essay_for_example">예: %1$s</string>
-    <string name="essay_nothing_left">더 고칠 부분이 없어요</string>
+    <string name="essay_nothing_left">더 다듬을 부분이 없어요</string>
     <string name="essay_full_marks">모든 기준을 충족했어요.</string>
     <plurals name="essay_limit_title">
         <item quantity="other">%1$d줄에 맞춰 쓰기</item>
@@ -295,7 +297,7 @@
     <string name="essay_graded_by_level_why">등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요.</string>
     <string name="essay_see_comments">평가 의견 보기</string>
     <string name="essay_comments">평가 의견</string>
-    <string name="essay_your_text">내 텍스트</string>
+    <string name="essay_your_text">내 글</string>
     <string name="essay_past_line">%1$d번째 줄 이후: 여기부터 채점자가 읽지 않아요</string>
     <string name="essay_past_limit">분량 제한 이후: 여기부터 채점자가 읽지 않아요</string>
     <!-- Under a correction: what the learner wrote, then the kind of error, like "grammar". -->

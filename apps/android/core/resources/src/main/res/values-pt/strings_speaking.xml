@@ -5,20 +5,20 @@
   "speaking_facts": "7ebdac316223dc937e220a31afa305d0b1888636803874ef040221b49e4bb2b3",
   "speaking_gate": "397172a3fde6d6f4fcb220d953bc7dfd9bec1dfdc9d55b5acc52cd867e4a966e",
   "speaking_last_at": "02256d71e2c9a6140a058e0fd52cc19d010cab18dd9d24e95838dbc6c41cb84f",
-  "speaking_last_below": "cce5e126b2497d5dd83437da7a09f6cb50d9d8a09018689398ae63aaad082ce8",
+  "speaking_last_below": "2d71a7076739620eb578f26f7b0a69702c04fb44ed34c171aa4d86a2eff984c1",
   "speaking_last_near": "520140b01e4826fd0d149b31b5e0091ebe937bffaf7c4355124ba2b3700c5f00",
   "speaking_last_none": "16276557bfd2eee25905c761c5c0b0eefd694f0950baf8dbdbb29edc4f141aa7",
   "speaking_last_result": "d484872d0aef249897e34465227435e78b2c45c66f026d8ad9abbce8d06a2141",
-  "speaking_mock_failed": "584c37e55c166988caba03433d67379008942917a7d0ba2cbb991cfca7dcb69f",
+  "speaking_mock_failed": "8ddce2bdfd7ae1da74158b267f8ec5465fe4069bee0cd696927f99c30efb0038",
   "speaking_mock_ielts": "df6ba5c3e9616ba62bec5779673d5889054bc130f629dd1c461e8be9b8159a57",
   "speaking_mock_opens": "133f7333f7eea73921d44fd9e890362807e55fbe971f2a602c3e1c1fe58daa77",
   "speaking_mock_start": "367ffbfa099574a97d92e3a3177e01f2f538ef101c52e1ab82c42d635f080ce6",
-  "speaking_mock_toefl": "8430399669803d18cbb64d7f59f00903f7ecbe03ef58763e0dd352fd182e53be",
+  "speaking_mock_toefl": "57e2797d0bd2dd781c2203cd5b237096ecfe0c64b48e4acb0236f59ce69593cc",
   "speaking_official_format": "70db97464ebc2e32071f03d8b4d2b56730b84cb3ab1812f51ef5c49f03b6d5d3",
   "speaking_opens_when_ready": "0918e39c49b9d7ecfb9107a087800dc9d94a48cdbf0510aead698a982c71cbb1",
   "speaking_prep": "bac9cbf55aeb53107fb1e0da911a0aefc775ba9cc9b809e60b8000b93764c5d9",
-  "speaking_prep_shared": "799db57107a70ab68f9b42480320fa3b2877a3eae4a3c6433d598e5f693160cb",
-  "speaking_rated_on": "e5b95d23a64ac030a5458729366fdd5a68a677ffd23feb5887806c6e2cf9b153",
+  "speaking_prep_shared": "4b55ed35c22eb8083b93912fc41eb4c6917000ec43e10b8cbc52912200ce104c",
+  "speaking_rated_on": "844685125821545f8c024f302b50b0cc587d857dc542f44f11f6cb5bcf41543b",
   "speaking_section": "e6e382d4a2e8d81bef09fbd6539ef1a5d73b31b55ee9be5db1a011808b4ed780",
   "speaking_start_failed": "dfb15d0c587d1796c3e511fd22d09222020816af82e211a2cdea3df9aeff0bfd",
   "speaking_start_task": "5b3aec0bac0c33b93df58e8bf7ec74eae9f9c47e47eda0048bc4bcbe916b2ae6",
@@ -28,7 +28,7 @@
   "speaking_writing_mock_line_1": "2a0651ada3295e16eb166b70b28f92bbfa04a8e72ce141a354cbcef6ed80be1a",
   "speaking_writing_mock_line_2": "22fb62b6c2ad2e14171b775d891f622341f3c37cc7bd79548353b42ec0cfe3da",
   "speaking_writing_mock_line_3": "4b1ef4c8e2360a7f4bcde56a7a82587bf97a67fbbf417016104b66d0cd2e850b",
-  "speaking_writing_mock_line_4": "6ff51229c139127a51da557d2e273f29bfd2736fdb57b77aba7d1eaa7a9fa1ca",
+  "speaking_writing_mock_line_4": "38ced684c536306985962ced260faca9d3316f057bd6e778af3f76514b83b0ca",
   "speaking_writing_mock_phase": "183bf751f7850780248d02e3161b98c14d190babdfd0ed020860c0f8e56a04e0"
 }
 -->
@@ -49,29 +49,31 @@
     <string name="speaking_opens_when_ready">Sua tarefa abre assim que o cartão estiver pronto.</string>
     <string name="speaking_start_failed">A tarefa não começou. Tente de novo daqui a pouco.</string>
     <string name="speaking_official_format">Formato oficial</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Começar</string>
     <string name="speaking_last_result">Último resultado</string>
     <string name="speaking_last_none">Última tentativa: sem estimativa</string>
     <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
     <string name="speaking_last_at">Última tentativa: no nível %3$s em %1$s de %2$s critérios</string>
     <string name="speaking_last_near">Última tentativa: perto do nível %3$s em %1$s de %2$s critérios</string>
-    <string name="speaking_last_below">Última tentativa: abaixo de %1$s</string>
+    <string name="speaking_last_below">Última tentativa: abaixo do nível %1$s</string>
     <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
-    <string name="speaking_prep_shared">%1$s para preparar as tarefas %2$s</string>
+    <string name="speaking_prep_shared">%1$s de preparo para as tarefas %2$s</string>
     <string name="speaking_prep">%1$s para se preparar</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
-    <string name="speaking_rated_on">Avaliado com base em %1$s.</string>
+    <string name="speaking_rated_on">A avaliação considera %1$s.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Uma prova curta de conversação com um examinador. Depois, uma pontuação estimada para cada critério.</string>
     <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_toefl">Repita frases e depois faça uma entrevista curta com um examinador. Ao final, uma pontuação estimada de 1 a 6 para cada critério.</string>
+    <string name="speaking_mock_toefl">Repita frases e depois faça uma entrevista curta com um examinador. Ao final, você recebe uma pontuação estimada de 1 a 6 para cada critério.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Começar</string>
     <string name="speaking_mock_opens">Seu simulado abre assim que estiver pronto.</string>
-    <string name="speaking_mock_failed">O simulado não começou. Tente de novo em instantes.</string>
+    <string name="speaking_mock_failed">O simulado não começou. Tente de novo daqui a pouco.</string>
     <string name="speaking_writing_mock">Criando seu simulado</string>
     <string name="speaking_writing_mock_phase">Criando o roteiro do examinador</string>
     <string name="speaking_writing_mock_line_1">Escolhendo seu examinador…</string>
     <string name="speaking_writing_mock_line_2">Criando as perguntas do examinador…</string>
     <string name="speaking_writing_mock_line_3">Ajustando as partes para caberem em cerca de cinco minutos…</string>
-    <string name="speaking_writing_mock_line_4">Adicionando frases que podem te ajudar…</string>
+    <string name="speaking_writing_mock_line_4">Incluindo frases que podem te ajudar…</string>
 </resources>

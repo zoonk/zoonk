@@ -108,7 +108,7 @@ private struct MapExplorerCanvas: View {
         VStack(alignment: .leading, spacing: 4) {
           Text(
             "\(selected + 1). \(place.label)", tableName: "Activities",
-            comment: "A map place's number, then its name"
+            comment: "[numbered-label] A map place's number, then its name"
           )
           .typeStyle(.body.weight(.semibold))
           LessonRichText(place.reveals)
@@ -216,7 +216,7 @@ private struct MapExplorerCanvas: View {
     .accessibilityLabel(
       Text(
         "\(number). \(place.label)", tableName: "Activities",
-        comment: "VoiceOver: a numbered place on a map")
+        comment: "[numbered-label] VoiceOver: a numbered place on a map")
     )
     .accessibilityAddTraits(isSelected ? .isSelected : [])
   }

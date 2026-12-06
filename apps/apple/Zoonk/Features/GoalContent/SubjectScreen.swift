@@ -179,7 +179,9 @@ private struct SubjectContent: View {
           if subject.lessonsDone > 0 {
             Text("Continue", tableName: "Plan", comment: "Opens the subject's next chapter")
           } else {
-            Text("Start", tableName: "Plan", comment: "Opens the subject's first chapter")
+            Text(
+              "Start", tableName: "Plan",
+              comment: "[start-button] Opens the subject's first chapter")
           }
         }
         .buttonStyle(.mainAction)
@@ -241,7 +243,9 @@ private struct SubjectContent: View {
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
     [
       written.questions.map {
-        String(localized: "\($0) questions", table: "Plan", comment: "A written part's questions")
+        String(
+          localized: "\($0) questions", table: "Plan",
+          comment: "[assessment-count] A written part's questions")
       },
       written.minutes.map { studyDuration(minutes: $0) },
       written.share.map {
@@ -592,7 +596,7 @@ private struct SubjectDetails: View {
           row(
             Text(
               "Skipped", tableName: "Plan",
-              comment: "Label of a subject's lessons the learner already knew")
+              comment: "[lesson-count-label] Label of a subject's lessons the learner already knew")
           ) {
             Text(
               "\(subject.lessonsKnown) lessons", tableName: "Plan",
@@ -616,7 +620,7 @@ private struct SubjectDetails: View {
 
     return Text(
       "Questions", tableName: "Plan",
-      comment: "Labels the number of questions in an exam or a mock exam.")
+      comment: "[count-label] Labels the number of questions in an exam or a mock exam.")
   }
 
   private func row(_ label: Text, @ViewBuilder value: () -> some View) -> some View {

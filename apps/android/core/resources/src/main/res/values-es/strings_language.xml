@@ -4,7 +4,7 @@
   "language_alphabet_anytime": "d4153f1ae3ef954d7254680bb20facd321edfe95ab1226c7a30a9eec4430ba86",
   "language_alphabet_first_next_session": "32bed945172e76270d258979d82edb952210b272b14aef8a7d2fa86477b3f98e",
   "language_alphabet_skip": "5cd1e3ed6365925081af35e70505fb5067e1d2a962428a48bfcc78493da46137",
-  "language_alphabet_skip_failed": "0f3b7c35dc0e22ca8c1ab86b67a62cebed9d153784f47eaffcbd70533b15bb51",
+  "language_alphabet_skip_failed": "09439f9751244d64a470b4172935fc8b0adf35dd7ebce03d05add7c64bc3f19e",
   "language_can_already": "c705aca54cf150b08186d4cc5f063d358d525c7e3e9d7f931416c43d367ca78e",
   "language_can_do_not_yet": "977ea58ce39bedbc9f1f09309c86de642839e3453f271afea50a5bb656757391",
   "language_estimate_listening": "d6a128b1443e620ed558ce9f26923d8a0bb99bbd16aa92c36253756d50e098be",
@@ -53,9 +53,11 @@
 <resources>
     <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
     <string name="language_unit_number">Unidad %1$s</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="language_unit_start">Empezar</string>
     <string name="language_unit_continue">Continuar</string>
     <string name="language_unit_objectives">Al terminar esta unidad</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="language_unit_practice">Práctica</string>
     <string name="language_unit_practice_nothing">Aún no hay nada que practicar en esta unidad.</string>
     <string name="language_unit_mistakes">Tus errores</string>
@@ -106,7 +108,7 @@
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">Ya puedo…</string>
-    <!-- Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
+    <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Aún no</string>
     <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
     <string name="language_level_toward_goal">%1$s, objetivo %2$s</string>
@@ -125,7 +127,7 @@
     <string name="language_alphabet_anytime">Practicar cuando quieras · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">Ya sé leerlo</string>
-    <string name="language_alphabet_skip_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="language_alphabet_skip_failed">No se guardó. Inténtalo de nuevo.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Decirlas</string>
 </resources>

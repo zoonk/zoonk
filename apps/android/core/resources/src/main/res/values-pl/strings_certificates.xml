@@ -18,7 +18,7 @@
   "certificates_check_the_link": "9c6bbac1bfbaa1c94cfe9ba855372b369afee9f1644aecefc1902879958b9da3",
   "certificates_continue_learning": "a290e6d1ae71f7a9ed6a47d2de7d328c9edd2e37f3cf7997d0620a3312f3530e",
   "certificates_copied": "1fc351e9d9f383473ff4c6dc2d9626bac3a69137ac5a168ba38dcc90044ca1af",
-  "certificates_copy": "efaf5632d76efd31be385ce76832b6f93a84ce23af488fde4a69db33e9a25db4",
+  "certificates_copy": "7ba27c7dd4be61a8d60bfc837cbf41e740ca2fbe5dc29c6f42413ba155cd0b04",
   "certificates_copy_field": "6956b6c4dce412634d20fca76bf0ea7f03c787fe7539075dbc32205cd636c5fa",
   "certificates_course_complete": "7b21144f429ffb037b20560d445475d4f45ea47a2c707c121c5231ae4ccea59c",
   "certificates_course_level": "56aabf65326c140a4b9d137ac1cd620412bc5f88aadadbb57cc81e814dfd129f",
@@ -83,7 +83,7 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Certyfikaty</string>
-    <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
+    <!-- [joined-parts] A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
     <string name="certificates_course_level">%1$s · %2$s</string>
@@ -145,7 +145,7 @@
     <string name="certificates_issued_on">Certyfikat ukończenia, wydany %1$s.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Szczegóły</string>
-    <!-- Labels the learner's full name, as their certificates print it. -->
+    <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
     <string name="certificates_recipient_name">Imię i nazwisko</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">Poziom</string>
@@ -154,6 +154,7 @@
     <string name="certificates_detail_lessons_studied">Przerobione lekcje</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->
     <string name="certificates_detail_passed_by_test">Zaliczone testem</string>
+    <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">Czas nauki</string>
     <string name="certificates_detail_id">Identyfikator certyfikatu</string>
     <!-- Labels the address of a certificate's public page. -->
@@ -202,14 +203,14 @@
     <string name="certificates_caption_level">Poziom %1$s (%2$s) w Zoonku już za mną.</string>
     <string name="certificates_linkedin_title">Dodaj do profilu na LinkedIn</string>
     <string name="certificates_linkedin_description">LinkedIn otworzy formularz dodawania licencji lub certyfikatu. Skopiuj do niego dane z każdego pola.</string>
-    <!-- The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
+    <!-- [item-name] The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
     <string name="certificates_linkedin_name">Nazwa</string>
     <string name="certificates_linkedin_organization">Organizacja wydająca</string>
     <string name="certificates_linkedin_issue_date">Data wydania</string>
     <string name="certificates_linkedin_credential_id">Identyfikator poświadczenia</string>
     <string name="certificates_linkedin_credential_url">Adres URL poświadczenia</string>
     <string name="certificates_linkedin_open">Otwórz LinkedIn</string>
-    <string name="certificates_copy">Skopiuj</string>
+    <string name="certificates_copy">Kopiuj</string>
     <!-- TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID". -->
     <string name="certificates_copy_field">Skopiuj: %1$s</string>
     <string name="certificates_copied">Skopiowano</string>

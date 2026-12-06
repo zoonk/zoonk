@@ -638,7 +638,8 @@ struct LessonActionBar: View {
         title: state.isLastScreen
           ? Self.continueTitle
           : LocalizedStringResource(
-            "Next", table: "Player", comment: "Moves to the next screen of the lesson"))
+            "Next", table: "Player",
+            comment: "[navigation-action] Moves to the next screen of the lesson"))
     }
 
     if case .challenge(let content) = step.content {
@@ -649,7 +650,7 @@ struct LessonActionBar: View {
         return PrimaryAction(
           action: .continueLesson,
           title: LocalizedStringResource(
-            "Start", table: "Player", comment: "Starts a challenge after its intro"))
+            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
       case .ended:
         return PrimaryAction(
           action: .check,

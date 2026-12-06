@@ -9,7 +9,7 @@
   "checkpoint_blocked": "fd49d6c10aa43e951d5d1c0599e64c34e16e05f17312947afa61be0d1906c989",
   "checkpoint_every_answered": "ce150d31d58e3e82eed21768f23ae5c4c345ac8f4d3d27de6b784f940b610f13",
   "checkpoint_final": "95e03978ba7f7af7ab72b70ddd252d373d26b49372d603f69d35d704be351359",
-  "checkpoint_finishing": "46940bd2663ef633dc78bc97f8eb0b79cea857dfacdb7decd73f401f98c8aed3",
+  "checkpoint_finishing": "19de422bf3fdcd16d57adcd21ee7424a087d4c0dd28c40cb5fa742c0fcc1d306",
   "checkpoint_he_won": "2fd556dbdbddac99d13c94b310223e83c3241b8b2ff38be6f08740d52715b8f0",
   "checkpoint_hit": "b6881a0513422047d617d0ef4fa76a0a2b7c08cbc3a68df64a04827b0a6a7949",
   "checkpoint_lost_answers": "6044b3dbfeb9a5a7ed6f7a24064fd9205272800873d6d5e2926588830f7b3f4f",
@@ -17,7 +17,7 @@
   "checkpoint_lost_right": "3b8993f53c24edc8619b103e887b5280e8bb2f4d0cfab82a65e0d444b69c18ee",
   "checkpoint_misses": "977f4c602b55322e618ed09f436c746b7cfd23cbb8d6c177e1b5b1bf16fcbe08",
   "checkpoint_misses_value": "cc8405952983fe79692b87f243b5965cb663d39263fc123c376634f631aa11df",
-  "checkpoint_more_and_he_wins": "a3b6521ed71273409eb260127ac0bee438c6e4d741606ed351944688bd869f4d",
+  "checkpoint_more_and_he_wins": "7c6ba97863fd90e00a6ee6d5150572cddbb54b54860c728f36f43dcbf3740165",
   "checkpoint_more_to_win": "4dfdadf7f2f7a788d5c84a009ca4ca41cc7f1acb1b7457fbe2735d5387fda6b6",
   "checkpoint_new_try_next": "71ee6f7ab7ff0e45f4a792cdc557de9c3e2c21584faa225bd947a3fee55c6f5a",
   "checkpoint_new_try_tomorrow": "0b088ec25e517c1ef53554b362ca6cde25b59586f4d2d7cdd6fe6e13512f6dff",
@@ -35,18 +35,18 @@
   "checkpoint_phase_plain": "826a8d702144744ebf1b468376ec487b44006af3406f98d21fb0a63f0ed5152a",
   "checkpoint_prize": "77ef6ebba0e50ba46153362c8c12b3e69e20e20600945b351705e9f5cd9dd994",
   "checkpoint_prize_phase": "e92fc39a42a581e7a0032b817650c77f458799df7318e2bfebf616595dc500f6",
-  "checkpoint_questions_left": "beeb1e208943ff0dd12fddc91d7010af56c7ce0f20436da94cb5824b7c1ae65c",
-  "checkpoint_rematch_next": "ebf5f79b500e20c586f5a3712464b4baae80de4b244b3d837bb347d143c87330",
+  "checkpoint_questions_left": "932d9311b64cdbe87f03fceefeccc832ddf69cf394314ae14d522b822d77ccec",
+  "checkpoint_rematch_next": "55949bb91ed67f86ac2a1d5e3b02aa2369929bd1bb8d38d66b387e74ae72dcd6",
   "checkpoint_rematch_next_after": "5a1a8e72ccadd2592f0501760d544443c962c86f46c8225f251e0c7a0a7ccccb",
   "checkpoint_rematch_tomorrow": "454517b3b995e25e9b62656e4177c9a5e11aef752460550714fa151b9693a834",
-  "checkpoint_rematch_tomorrow_after": "84e07be7371cf903f112cf4a7675eed9decb389ed4bf9896c2ece2995803f9e8",
+  "checkpoint_rematch_tomorrow_after": "442a4a025bc33d18a40dedb93fa4fbf75c680e865fa7f55cdee38321a1dc57a9",
   "checkpoint_rematch_week": "dfbfe7d622a4ba2d7f41391872933a016b5c9dac53615dcd35c89d83b5eecbeb",
-  "checkpoint_rematch_week_after": "d3e0123232027df3801ed949031bab51b661f812a3f4a9ccdc845043d196cd64",
+  "checkpoint_rematch_week_after": "7e0276da8e94a0dbb61672e97f1b6d9cf26c66bdd37183d18b544b435998a9b8",
   "checkpoint_rematch_won": "8e85473fdbd4244197525f67a59520fafb4ed94b4b611521b84f21d8c9b9a172",
   "checkpoint_removed_detail": "23dcf6157adacbcd6da48fca13f876a527c224a908b48f38d7d591713834a0e0",
-  "checkpoint_removed_title": "f59eafc84cf0af35b5c1b171ec053b3acb24e48f77d5760774073387025fdcb2",
-  "checkpoint_retry_after_lessons": "b15e946019259ef1c4b1882668851c98b9176780cea6edeb73d5174465b965e4",
-  "checkpoint_retry_tomorrow": "4961797c7d19b70fb6d675d95df745c0b3bd150004512669f6937c8e4c9f0a71",
+  "checkpoint_removed_title": "4892474d796daca70911e33c324f4d62358d095eeb4a5104e052e49aff8b4df5",
+  "checkpoint_retry_after_lessons": "9bac391f93a2ed18c5119bb876ddb31a29a346d9c6a0e02c56004dc01d6b56b4",
+  "checkpoint_retry_tomorrow": "6f920c0f18d92ed25d7ae4b2100032936727679bdf23eed6d2047be86c730d22",
   "checkpoint_rewards": "98cb8dc69e3c5b003344abf539ffe374242f0b299b227a16be5f351f77ffdebe",
   "checkpoint_right_of": "4ced48c4921c1bb9d827e4401ebcc5733e04e50655003c6de37a9709f9e2197f",
   "checkpoint_right_to_win": "75b559cb7c2c3e24a205b8631f9561a4a89e28d5983d1ce254096d54090d62a8",
@@ -58,7 +58,7 @@
   "checkpoint_weekly": "7dbc69a96e093d2b62a0e9498b875741b2d5099bfd5038f409d45432ac0fdeea",
   "checkpoint_weekly_done": "ae31d21fbcd1fc8ba5477d47aa6fc5172bb1bea07dcfa481f5ae436c2eaedfac",
   "checkpoint_whats_next": "755ad016fbac38edc259944e843465b3dcedae868373da86ee8f8c66220c48e4",
-  "checkpoint_winning": "e99d0b06f0e6c00867adc5175148574f69d0e7f8ea0d1560b360d845204aea60",
+  "checkpoint_winning": "a72eee11eff4b1cde8c55dcd19622f8ac25b99154f1cd80fa2d3967cf32efc2e",
   "checkpoint_you_won": "7e91f6b975bee1dd088bc5b552d984d9c41877f6d1568286dde25c8ef788e578"
 }
 -->
@@ -69,9 +69,9 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">%1$s단계 챌린지</string>
     <string name="checkpoint_phase_plain">단계 챌린지</string>
-    <string name="checkpoint_retry_tomorrow">내일 다시 대결할 수 있어요.</string>
+    <string name="checkpoint_retry_tomorrow">내일 재대결해요.</string>
     <plurals name="checkpoint_retry_after_lessons">
-        <item quantity="other">내일 짧은 레슨 %d개를 마친 뒤 다시 대결할 수 있어요.</item>
+        <item quantity="other">내일 짧은 레슨 %d개를 마치면 재대결할 수 있어요.</item>
     </plurals>
     <string name="checkpoint_every_answered">모든 문제에 답했어요.</string>
     <string name="checkpoint_shield">트릭스터의 방패</string>
@@ -81,19 +81,19 @@
     </plurals>
     <string name="checkpoint_no_questions_left">남은 문제 없음</string>
     <plurals name="checkpoint_questions_left">
-        <item quantity="other">%d문제 남음</item>
+        <item quantity="other">남은 질문 %d개</item>
     </plurals>
     <!-- %d is how many right answers it takes to win the challenge, not how many are still missing. -->
     <plurals name="checkpoint_right_to_win">
         <item quantity="other">%d문제를 맞히면 승리</item>
     </plurals>
-    <string name="checkpoint_winning">승리</string>
-    <string name="checkpoint_finishing">완료</string>
+    <string name="checkpoint_winning">승리 보상</string>
+    <string name="checkpoint_finishing">완료 보상</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
     <!-- %1$s is the Brain Power; %2$s is the phase's number. -->
     <string name="checkpoint_prize_phase">+%1$s · %2$s단계 완료</string>
-    <string name="checkpoint_removed_title">문제가 삭제되었어요</string>
+    <string name="checkpoint_removed_title">문제가 삭제됐어요</string>
     <string name="checkpoint_removed_detail">아직 답한 문제가 없어서 이번 챌린지는 채점하지 않아요. 불이익은 없어요.</string>
     <string name="checkpoint_weekly_done">챌린지 완료</string>
     <string name="checkpoint_beat">트릭스터를 이겼어요!</string>
@@ -130,7 +130,7 @@
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Use the name the rest of the app gives the Trickster. The number is drawn large wherever your language puts it. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="other">틀린 답을 %d개 더 고르면 트릭스터가 이겨요</item>
+        <item quantity="other">%d번 더 틀리면 트릭스터가 이겨요</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
     <string name="checkpoint_shield_broken">방패가 깨졌어요</string>
@@ -163,13 +163,13 @@
     <string name="checkpoint_rematch_won">재대결에서 이겼어요</string>
     <string name="checkpoint_rematch_tomorrow">내일 재대결</string>
     <plurals name="checkpoint_rematch_tomorrow_after">
-        <item quantity="other">짧은 레슨 %d개 후 내일 재대결</item>
+        <item quantity="other">짧은 레슨 %d개를 마친 뒤 내일 재대결</item>
     </plurals>
     <string name="checkpoint_rematch_week">이번 주 재대결</string>
     <plurals name="checkpoint_rematch_week_after">
-        <item quantity="other">짧은 레슨 %d개 후 이번 주에 재대결</item>
+        <item quantity="other">짧은 레슨 %d개를 마친 뒤 이번 주 재대결</item>
     </plurals>
-    <string name="checkpoint_rematch_next">다음에 공부할 때 재대결</string>
+    <string name="checkpoint_rematch_next">다음 학습 때 재대결</string>
     <plurals name="checkpoint_rematch_next_after">
         <item quantity="other">다음 학습 때 짧은 레슨 %d개 후 재대결</item>
     </plurals>

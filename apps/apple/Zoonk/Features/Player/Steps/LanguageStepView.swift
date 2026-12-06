@@ -890,7 +890,8 @@ private struct CheckedWord: View {
   static func verdict(isRight: Bool) -> Text {
     isRight
       ? Text(
-        "Correct", tableName: "Player", comment: "VoiceOver: a checked word in its right place")
+        "Correct", tableName: "Player",
+        comment: "[word-status] VoiceOver: a checked word in its right place")
       : Text(
         "Incorrect", tableName: "Player", comment: "VoiceOver: a checked word in a wrong place")
   }

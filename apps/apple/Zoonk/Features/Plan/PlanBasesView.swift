@@ -81,7 +81,9 @@ struct PlanBasesView: View {
         ForEach(bases.items) { item in
           if item.studied {
             LabeledContent {
-              Text("Studied", tableName: "Plan", comment: "A prerequisite already studied")
+              Text(
+                "Studied", tableName: "Plan",
+                comment: "[prerequisite-status] A prerequisite already studied")
             } label: {
               Text(item.name)
             }

@@ -17,7 +17,7 @@
   "memory_empty": "24ce7ac34b32d14ab2e12a3186c9d009f8aad52845bb509fdee229353338cecc",
   "memory_fact_options": "77fffd63eb5bfc6451aede5794bdff4f052d6a994d274796f07e376672609a2c",
   "memory_fact_source": "6ca531d23fc8d44843ef92de75c01145d51209c102d03dc1412f5dd0ca720110",
-  "memory_save_failed": "b9b722b782352903b83d0e7302a27a5cf1a730d1115291260d746edb11a6dd92",
+  "memory_save_failed": "dee50bcc4685254cfd9d830507aefac31c78184ed564fdc3d643fa965a69440a",
   "memory_sensitive_note": "d3797ef63acd8415616685b6fbd3b9cf34b73781d43893dd6f46b3b765b194e3",
   "memory_source_call": "731e8589154f55386e4683e52035d5056dab28aa4d78e245d4ef464dfdbc52e3",
   "memory_source_chat": "a4c1243ce5d684c0b55a0f042058aff8bf0fcd973800e0f2b532c681a3934a63",
@@ -28,7 +28,7 @@
   "memory_undo_failed": "ac922ed930e8a08154d95dc0f9d3e544ecb0e8b68476a0b658cc6c4d7019a8fa",
   "memory_undo_retry": "631c6054121112a8e6974bb3a1f45a080bcb50c2dc75fcd21ee7abcf9d608f11",
   "memory_updated": "ea550414d629d90c3b697b65843e481ee10222b85f78ab0c0e8764619ef51065",
-  "memory_updated_more": "79fddad795cb2644fe0ebbe9f34c23e3c6890a3e3e070ca14e25837e6c352552",
+  "memory_updated_more": "588aa8759f218ee9df8fc3e06781eb06bfc7e94755aa2b470afab331fe8ddd98",
   "memory_use": "b70f58e9597c219a0590687a73697865a557fb8bdf9b2f775cc7356dda88d88b",
   "memory_use_description": "078f22bbee63df6c5ceffbead185add50a6c0b95cd2506df272ea3217629421e"
 }
@@ -37,12 +37,14 @@
     <string name="memory_description">Was Zoonk sich merkt, um dir Beispiele und Pläne zu geben, die zu deinem Leben passen.</string>
     <string name="memory_use">Gedächtnis verwenden</string>
     <string name="memory_empty">Noch nichts. Was du teilst, erscheint hier, während du lernst und chattest.</string>
-    <string name="memory_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="memory_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="memory_category_goals">Ziele</string>
     <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Hintergrund</string>
     <string name="memory_category_routine">Routine</string>
+    <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Vorlieben</string>
+    <!-- [memory-category] The category of memories about how the learner's studies are going. -->
     <string name="memory_category_learning">Lernen</string>
     <string name="memory_category_context">Kontext</string>
     <string name="memory_source_noticed">Aus deiner Aktivität erkannt</string>
@@ -64,8 +66,8 @@
     <string name="memory_sensitive_note">Zoonk speichert keine Angaben zu Gesundheit, Religion oder andere sensible Daten, es sei denn, du bittest darum.</string>
     <string name="memory_updated">Gedächtnis aktualisiert:</string>
     <plurals name="memory_updated_more">
-        <item quantity="one">und zusätzlich %d Änderung</item>
-        <item quantity="other">und zusätzlich %d Änderungen</item>
+        <item quantity="one">und %d weitere Änderung</item>
+        <item quantity="other">und %d weitere Änderungen</item>
     </plurals>
     <string name="memory_undo">Rückgängig machen</string>
     <string name="memory_change_undone">Änderung rückgängig gemacht</string>

@@ -46,7 +46,18 @@ export function NothingToPractice({ dayBlock, doneHref }: { dayBlock: boolean; d
         </StepCard>
       </TaskBody>
 
-      <EndBar href={doneHref} label={dayBlock ? t("Done") : t("Back")} />
+      <EndBar
+        href={doneHref}
+        label={
+          dayBlock
+            ? t({
+                description:
+                  "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+                message: "Done",
+              })
+            : t("Back")
+        }
+      />
     </>
   );
 }
@@ -131,7 +142,13 @@ export function PracticeDone({
           )}
 
           <TaskMainLink data-slot="question-main-action" href={doneHref}>
-            {dayBlock ? t("Continue") : t("Done")}
+            {dayBlock
+              ? t("Continue")
+              : t({
+                  description:
+                    "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+                  message: "Done",
+                })}
           </TaskMainLink>
         </>
       }

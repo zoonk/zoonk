@@ -451,7 +451,7 @@ private struct MockSpeakingView: View {
           BusyButton(isBusy: run.busy == .startSpeaking) {
             run.start { await run.startSpeaking() }
           } label: {
-            Text("Start", tableName: "Mock", comment: "Starts mock speaking")
+            Text("Start", tableName: "Mock", comment: "[start-button] Starts mock speaking")
           }
           .buttonStyle(.mainAction)
           .disabled(run.pending(besides: .startSpeaking))
@@ -505,7 +505,8 @@ private struct MockSpeakingView: View {
 
       if task.status == .completed {
         Label {
-          Text("Done", tableName: "Mock", comment: "A speaking task that's done")
+          Text(
+            "Done", tableName: "Mock", comment: "[completion-status] A speaking task that's done")
         } icon: {
           StatusMark(status: .done)
         }
@@ -514,7 +515,7 @@ private struct MockSpeakingView: View {
         Button {
           openTask = task
         } label: {
-          Text("Start", tableName: "Mock", comment: "Starts a speaking task's call")
+          Text("Start", tableName: "Mock", comment: "[start-button] Starts a speaking task's call")
         }
         .buttonStyle(.outline)
       }

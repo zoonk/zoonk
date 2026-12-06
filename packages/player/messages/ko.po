@@ -19,7 +19,7 @@ msgstr "꼭짓점 끌기"
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
-msgstr "청음 훈련"
+msgstr "청음 연습"
 
 #. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
 #: src/activities/_components/activity-badge.tsx
@@ -35,7 +35,7 @@ msgstr "선 옮기기"
 #: src/activities/_components/activity-badge.tsx
 msgctxt "a2AaWv"
 msgid "Predict first"
-msgstr "먼저 예측하기"
+msgstr "먼저 예상하기"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "kUkIDR"
@@ -45,7 +45,7 @@ msgstr "단계별로 풀기"
 #: src/activities/_components/activity-badge.tsx
 msgctxt "S-w423"
 msgid "Step through"
-msgstr "단계별로 실행하기"
+msgstr "한 단계씩 실행하기"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "4M_1qG"
@@ -60,7 +60,7 @@ msgstr "돌리기"
 #: src/activities/_components/activity-data-note.tsx
 msgctxt "9we_u3"
 msgid "Example numbers, not real data"
-msgstr "실제 데이터가 아닌 예시 수치예요"
+msgstr "실제 데이터가 아닌 예시 수치"
 
 #: src/activities/_components/activity-data-note.tsx
 msgctxt "WFoGUE"
@@ -113,8 +113,9 @@ msgctxt "09XKt8"
 msgid "Your guess: {value}"
 msgstr "내 예상: {value}"
 
+#. [slider-label] Names the control the learner uses to enter a numerical estimate.
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "ihtBFm"
+msgctxt "numericalGuessLabel"
 msgid "Your guess"
 msgstr "내 예상"
 
@@ -237,17 +238,17 @@ msgstr "처음부터 다시 시작하기"
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
 msgid "Low E string"
-msgstr "낮은 E현"
+msgstr "낮은 E줄"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "8QIRAm"
 msgid "High E string"
-msgstr "높은 E현"
+msgstr "높은 E줄"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "0XdKxy"
 msgid "{note} string"
-msgstr "{note}현"
+msgstr "{note}줄"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "CNJgc8"
@@ -322,17 +323,17 @@ msgstr "{count, plural, other {#개}}로 나뉘어 있어요: {parts}."
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "zXtGVv"
 msgid "Together they make {total}."
-msgstr "모두 합한 값: {total}."
+msgstr "모두 합하면 {total}만큼 돼요."
 
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "TU390E"
 msgid "Split across the width"
-msgstr "가로로 나누기"
+msgstr "너비를 나누는 위치"
 
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "SsDv5j"
 msgid "Split across the height"
-msgstr "세로로 나누기"
+msgstr "높이를 나누는 위치"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "6Sj2lN"
@@ -367,7 +368,7 @@ msgstr "인용문이 주장을 입증하는 이유를 고르거나 끌어다 놓
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "HmrHXg"
 msgid "Next: explain how the quote proves the claim"
-msgstr "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하세요"
+msgstr "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하기"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 #: src/activities/argument-builder/argument-candidates.tsx
@@ -413,12 +414,12 @@ msgstr "논리적 설명으로 사용하기: {text}"
 #: src/activities/argument-builder/argument-parts.tsx
 msgctxt "NOTA3a"
 msgid "Strong"
-msgstr "설득력 높음"
+msgstr "설득력 있음"
 
 #: src/activities/argument-builder/argument-parts.tsx
 msgctxt "fx99AL"
 msgid "Weak"
-msgstr "설득력 낮음"
+msgstr "설득력 부족"
 
 #: src/activities/balance/balance-activity.tsx
 msgctxt "zgPGAm"
@@ -433,7 +434,7 @@ msgstr "양팔저울이에요. 왼쪽 접시: {left}. 오른쪽 접시: {right}.
 #: src/activities/balance/balance-activity.tsx
 msgctxt "CE_wwX"
 msgid "The pans are level."
-msgstr "양쪽 접시가 수평이에요."
+msgstr "양쪽 접시의 높이가 같아요."
 
 #: src/activities/balance/balance-activity.tsx
 msgctxt "rThoLk"
@@ -500,7 +501,7 @@ msgstr "{move}: {equation}"
 #: src/activities/balance/balance-symbolic.tsx
 msgctxt "pkx25K"
 msgid "Pick the next move"
-msgstr "다음에 할 연산을 고르세요"
+msgstr "다음에 할 일 고르기"
 
 #: src/activities/before-after/before-after-activity.tsx
 msgctxt "yZD_N2"
@@ -520,12 +521,12 @@ msgstr "변화 없음"
 #: src/activities/before-after/before-after-state.tsx
 msgctxt "r8-bX1"
 msgid "{times} times less"
-msgstr "{times}분의 1로 감소"
+msgstr "{times}분의 1로 줄어듦"
 
 #: src/activities/before-after/before-after-state.tsx
 msgctxt "8JMvOf"
 msgid "{times} times more"
-msgstr "{times}배로 증가"
+msgstr "{times}배로 늘어남"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -640,7 +641,7 @@ msgstr "원인을 고른 다음 그 결과를 고르세요."
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "m4T6j3"
 msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "{count}개 연결됨 / {total, plural, other {총 #개의 연결 고리}}"
+msgstr "연결 고리 {count}/{total, plural, other {#개}}"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
@@ -705,7 +706,7 @@ msgstr "차트에서 측정할 부분"
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "CWM6BM"
 msgid "A line chart of {y} by {x}, from {start} at {firstX} to {end} at {lastX}."
-msgstr "{y}의 {x}별 변화를 보여 주는 꺾은선 그래프로, {start}인 {firstX} 지점부터 {end}인 {lastX} 지점까지 이어져요."
+msgstr "{y}의 {x}별 변화를 나타내는 꺾은선 그래프로, 값이 {start}인 시작점은 {firstX}에, 값이 {end}인 끝점은 {lastX}에 있어요."
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "jkEs_4"
@@ -781,7 +782,7 @@ msgstr "출력 결과를 보려면 코드를 실행하세요"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "5ZJLyt"
 msgid "Nothing printed"
-msgstr "출력된 내용이 없어요"
+msgstr "출력 없음"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "KN7zKn"
@@ -801,7 +802,7 @@ msgstr "예상 출력"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
-msgstr "코드를 수정했어요. 새 출력 결과를 보려면 다시 실행하세요."
+msgstr "코드가 바뀌었어요. 다시 실행해 새 출력을 확인해 보세요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -826,17 +827,17 @@ msgstr "첫 줄 실행 전"
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
-msgstr "{current}/{total}단계"
+msgstr "{current}단계, 전체 {total}단계"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "yNCbcT"
 msgid "Predict first. Then step forward to see what happens."
-msgstr "먼저 예상해 보세요. 그다음 단계로 넘어가 결과를 확인하세요."
+msgstr "먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "OsfnDf"
 msgid "Step forward to see if you're right."
-msgstr "다음 단계로 넘어가 예상이 맞는지 확인하세요."
+msgstr "다음 단계로 넘어가 예상이 맞는지 확인해 보세요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "ZyQ9Lj"
@@ -881,12 +882,12 @@ msgstr "내 예상"
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "XAMolp"
 msgid "You said {guess}, and it was."
-msgstr "예상대로 {guess} 값이 나왔어요."
+msgstr "예상대로 {guess}(이)가 나왔어요."
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "lv9wls"
 msgid "You said {guess}; it was {traced}."
-msgstr "예상은 {guess}, 실제로는 {traced} 값이 나왔어요."
+msgstr "{guess}(으)로 예상했지만, 실제로는 {traced}(이)가 나왔어요."
 
 #: src/activities/combination-grid/combination-grid-activity.tsx
 msgctxt "j4PT7S"
@@ -930,17 +931,17 @@ msgstr "결과가 {what}인 칸: {count}/{total}"
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
-msgstr "정답 {count}칸 / {total, plural, =0 {전체 #칸} other {총 #칸}}"
+msgstr "{count}/{total, plural, =0 {#칸} other {#칸}} 정답"
 
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
-msgstr "{count}칸 채움 / {total, plural, =0 {전체 #칸} other {총 #칸}}"
+msgstr "{count}/{total, plural, =0 {#칸} other {#칸}} 채움"
 
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-msgstr "{dominant}: {dominantCount}/{total} · {recessive}: {recessiveCount}/{total}"
+msgstr "{dominant}: {dominantCount}/{total}칸 · {recessive}: {recessiveCount}/{total}칸"
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "fewxxc"
@@ -955,7 +956,7 @@ msgstr "강조된 칸에는 무엇이 들어갈까요?"
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "9-BMAt"
 msgid "They say:"
-msgstr "상대의 말:"
+msgstr "상대방의 말:"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "1F_ulL"
@@ -995,7 +996,7 @@ msgstr "가장 적절한 답변:"
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
 msgid "{label} from {from} to {to}"
-msgstr "{label}: {from}~{to}"
+msgstr "{label}: {from}부터 {to}까지"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "wx9-Xu"
@@ -1025,12 +1026,12 @@ msgstr "{label}의 종 모양 곡선이에요(평균 {mean}, 표준편차 {sd}).
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "S22MUG"
 msgid "A flat distribution of {label}, from {min} to {max}."
-msgstr "{label}의 균등 분포로, 범위는 {min}부터 {max}까지예요."
+msgstr "{label}의 값이 {min}부터 {max}까지 고르게 분포해요."
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "ev_E2X"
 msgid "{between} of values fall between {from} and {to}, {below} below and {above} above."
-msgstr "전체 값 중 {between}는 {from}~{to} 사이에, {below}는 그 아래에, {above}는 그 위에 있어요."
+msgstr "전체 값 중 {between}는 {from}부터 {to}까지의 범위에 있고, {below}는 그보다 낮고 {above}는 그보다 높아요."
 
 #. A worked answer's wrong step, read with its correction once checked.
 #: src/activities/find-error/find-error-activity.tsx
@@ -1041,13 +1042,14 @@ msgstr "{number}번째 풀이 과정: {text}. 올바른 풀이: {correction}"
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "H1sDdt"
 msgid "Step {number}: {text}"
-msgstr "{number}번째 풀이 과정: {text}"
+msgstr "풀이 과정 {number}단계: {text}"
 
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "WTHyLQ"
 msgid "Someone asked an AI assistant"
 msgstr "누군가 AI 도우미에게 물었어요"
 
+#. [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors.
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "nFXP1b"
 msgid "Problem"
@@ -1056,7 +1058,7 @@ msgstr "문제"
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "-gEihu"
 msgid "The AI's answer. One step is wrong: spot the AI's mistake."
-msgstr "AI의 답변이에요. 풀이 과정 중 하나가 틀렸어요. AI의 실수를 찾아보세요."
+msgstr "AI의 답변이에요. 풀이 과정 중 한 단계가 틀렸어요. AI의 실수를 찾아보세요."
 
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "x9tWpR"
@@ -1066,7 +1068,7 @@ msgstr "AI 도우미의 답변"
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "_U3GmD"
 msgid "Worked answer"
-msgstr "풀이"
+msgstr "풀이 과정"
 
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "QiUVvv"
@@ -1081,7 +1083,7 @@ msgstr "풀이 과정이 {count}개 있어요. 틀린 과정 하나를 고르세
 #: src/activities/find-error/find-error-explain.tsx
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
-msgstr "틀린 풀이 과정은 {number}번째예요."
+msgstr "풀이 과정의 {number}단계가 틀렸어요."
 
 #: src/activities/find-error/find-error-explain.tsx
 msgctxt "psOwvR"
@@ -1096,12 +1098,12 @@ msgstr "{output}({input}일 때): {value}"
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "6IiaDB"
 msgid "What ifs switched on: {events}."
-msgstr "적용한 가상 상황: {events}."
+msgstr "적용 중인 가정: {events}."
 
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "0lhPDV"
 msgid "No what ifs switched on."
-msgstr "적용한 가상 상황이 없어요."
+msgstr "적용 중인 가정이 없어요."
 
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "dC7niS"
@@ -1111,7 +1113,7 @@ msgstr "{output} 값이 {variable}에 따라 어떻게 달라지는지 보여 �
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "ASiIBJ"
 msgid "For comparison, at {input} it's {value}."
-msgstr "비교해 보면, {input}일 때는 {value}의 값이 나와요."
+msgstr "비교해 보면 {input}일 때는 {value}(이)가 나와요."
 
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "b42_4_"
@@ -1121,7 +1123,7 @@ msgstr "가상 상황"
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "tgvES0"
 msgid "Now"
-msgstr "지금"
+msgstr "현재"
 
 #: src/activities/formula-model/formula-model-events.tsx
 #: src/activities/line-crossing/line-crossing-chart.tsx
@@ -1188,7 +1190,7 @@ msgstr "드래그하거나 방향키로 한 칸씩 움직이세요."
 #: src/activities/geometry-board/geometry-board-activity.tsx
 msgctxt "OyUBP2"
 msgid "Back to the start"
-msgstr "처음 위치로 되돌리기"
+msgstr "처음으로 되돌리기"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
 msgctxt "dur2gx"
@@ -1223,7 +1225,7 @@ msgstr "넓이: {total}."
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "_BW9WR"
 msgid "Squares on the two shorter sides: {parts}."
-msgstr "짧은 두 변에 그린 정사각형: {parts}."
+msgstr "짧은 두 변에 그린 정사각형의 넓이: {parts}."
 
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "R7SakI"
@@ -1233,12 +1235,12 @@ msgstr "짧은 두 변에 그린 정사각형: {parts}. 가장 긴 변에 그린
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
 msgid "Same chord on guitar"
-msgstr "같은 코드를 기타로 연주하기"
+msgstr "같은 코드 (기타)"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "KxlDsw"
 msgid "Same notes on guitar"
-msgstr "같은 음을 기타로 연주하기"
+msgstr "같은 음 (기타)"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "H31CQX"
@@ -1253,7 +1255,7 @@ msgstr "기타 줄"
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "P2wJFR"
 msgid "Lower frets"
-msgstr "낮은 프렛으로 이동"
+msgstr "낮은 프렛"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "DdpcHN"
@@ -1263,7 +1265,7 @@ msgstr "{from}~{to}프렛"
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "F5X1JC"
 msgid "Higher frets"
-msgstr "높은 프렛으로 이동"
+msgstr "높은 프렛"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "eESVxj"
@@ -1309,7 +1311,7 @@ msgstr "내가 고른 음"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "uHVyhO"
 msgid "No notes yet"
-msgstr "아직 고른 음이 없어요"
+msgstr "아직 누른 음이 없어요"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "9aypXL"
@@ -1413,10 +1415,11 @@ msgctxt "vhw8-j"
 msgid "Names"
 msgstr "이름"
 
+#. [chart-label] Actual path.
 #: src/activities/line-crossing/line-crossing-chart.tsx
 msgctxt "Xup5P8"
 msgid "What happened"
-msgstr "결과"
+msgstr "실제 변화"
 
 #. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
 #: src/activities/line-crossing/line-crossing-parts.tsx
@@ -1438,7 +1441,7 @@ msgstr "{axis}: 증가"
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "m3ASYj"
 msgid "Move the line {line}"
-msgstr "{line} 선 이동하기"
+msgstr "{line} 선 옮기기"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "vomz5L"
@@ -1488,7 +1491,7 @@ msgstr "손잡이를 잡고 선을 위아래로 옮기거나 방향키를 사용
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
 msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
-msgstr "두 선 {first}와(과) {second}의 그래프로, 세로축에 {y}, 가로축에 {x} 값이 표시돼요."
+msgstr "{first}와(과) {second} 두 선이 있는 그래프예요. 세로축에는 {y}, 가로축에는 {x} 값이 표시돼요."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "1eICpE"
@@ -1503,7 +1506,7 @@ msgstr "새 교점은 {value}에 있어요."
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "PAYKae"
 msgid "{count} of {total} explored"
-msgstr "{count}/{total}곳 탐색 완료"
+msgstr "{count}/{total}곳 둘러봄"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "-Jv0vH"
@@ -1694,7 +1697,7 @@ msgstr "세계 대륙 지도"
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "WhemA8"
 msgid "Borders are simplified."
-msgstr "경계선을 간략하게 표시했어요."
+msgstr "국경을 간략하게 표시했어요."
 
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "kLw_vQ"
@@ -1729,7 +1732,7 @@ msgstr "{first}와(과) {second}: {order, select, 0 {결합이 없어요} 1 {단
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "3L4fbp"
 msgid "Removed {atom}."
-msgstr "{atom}을(를) 삭제했어요."
+msgstr "{atom}을(를) 제거했어요."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "W-k6u9"
@@ -1744,12 +1747,12 @@ msgstr "{atom}을(를) 선택했어요."
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
 msgid "Nothing selected."
-msgstr "선택한 항목이 없어요."
+msgstr "선택한 원자가 없어요."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "ymqUu2"
 msgid "{atom}: {used} of {valence, plural, =0 {# bonds} one {# bond} other {# bonds}}"
-msgstr "{atom}: 결합 {used}개 사용, {valence, plural, =0 {최대 #개} other {#개까지 가능}}"
+msgstr "{atom}: 결합 {used}개 사용 중, 최대 {valence, plural, =0 {#개} other {#개}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "thePhu"
@@ -1779,7 +1782,7 @@ msgstr "{element}을(를) 추가해 {atom}에 결합하기"
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "MhVZ12"
 msgid "Add {element}"
-msgstr "{element} 추가하기"
+msgstr "{element} 추가"
 
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "_J8B0_"
@@ -1789,13 +1792,13 @@ msgstr "{count, plural, other {결합 #개}}"
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "MRYE3Y"
 msgid "Remove {atom}"
-msgstr "{atom} 삭제하기"
+msgstr "{atom} 제거"
 
-#. Button that removes the atom the learner selected from the molecule.
+#. [activity-remove] Button that removes the atom the learner selected from the molecule.
 #: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "G_yZLu"
+msgctxt "removeSelectedAtom"
 msgid "Remove"
-msgstr "제거"
+msgstr "빼기"
 
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "0ktP9z"
@@ -1827,6 +1830,7 @@ msgctxt "TFHgRi"
 msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
 msgstr "{atom}을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
 
+#. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
 msgctxt "8ALT9p"
 msgid "{element} {number}"
@@ -1921,7 +1925,7 @@ msgstr "악보 표시 방식"
 #: src/activities/notation-player/notation-options.tsx
 msgctxt "dkTf-d"
 msgid "Tempo"
-msgstr "템포"
+msgstr "빠르기"
 
 #: src/activities/notation-player/notation-options.tsx
 msgctxt "m5IhOG"
@@ -1941,7 +1945,7 @@ msgstr "음악을 불러오지 못했어요. 인터넷 연결을 확인하고 �
 #: src/activities/notation-player/notation-player-activity.tsx
 msgctxt "q_uwLT"
 msgid "Stop"
-msgstr "중지"
+msgstr "정지"
 
 #: src/activities/notation-player/notation-player-activity.tsx
 msgctxt "gML7gr"
@@ -1976,7 +1980,7 @@ msgstr "{label}의 수직선은 {min}부터 {max}까지예요. {start}에서 시
 #: src/activities/number-line/number-line-activity.tsx
 msgctxt "iidOXi"
 msgid "A number line for {label} from {min} to {max}. It starts at {start}, and your dot is at {position}."
-msgstr "{label}의 수직선은 {min}부터 {max}까지예요. {start}에서 시작하고, 내가 놓은 점은 {position}에 있어요."
+msgstr "{label} 수직선으로, 범위는 {min}부터 {max}까지예요. 시작점은 {start}이고, 답을 나타내는 점은 {position}에 있어요."
 
 #: src/activities/number-line/number-line-activity.tsx
 msgctxt "dzkrMe"
@@ -1991,7 +1995,7 @@ msgstr "수직선 위의 내 답"
 #: src/activities/pattern-table/pattern-row.tsx
 msgctxt "mgXw7n"
 msgid "{person}: {word}, choose the ending"
-msgstr "{person}: {word}, 어미 고르기"
+msgstr "{person}: {word}, 어미를 고르세요"
 
 #: src/activities/pattern-table/pattern-table-activity.tsx
 msgctxt "dlL374"
@@ -2017,13 +2021,13 @@ msgstr "{model}와(과) {word}의 표예요. {count, plural, other {채울 칸�
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "IVxMfR"
 msgid "matches"
-msgstr "일치해요"
+msgstr "일치함"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "UV4gWf"
 msgid "doesn't match"
-msgstr "일치하지 않아요"
+msgstr "일치하지 않음"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 msgctxt "tHAGD0"
@@ -2033,7 +2037,7 @@ msgstr "내 수식에 넣어 볼 예시"
 #: src/activities/pattern-tester/formula-examples.tsx
 msgctxt "BdmAC5"
 msgid "Should give"
-msgstr "나와야 할 결과"
+msgstr "예상 결과"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/sql-playground/sql-result.tsx
@@ -2060,7 +2064,7 @@ msgstr "입력하는 대로 결과가 표시돼요."
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "naQh_0"
 msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-msgstr "{passing, plural, =0 {통과한 예시는 #개예요(전체 {total}개).} other {예시 #개가 통과했어요(전체 {total}개).}}"
+msgstr "{passing, plural, =0 {규칙에 맞는 예시는 #개이고, 전체 예시는 {total}개예요.} other {규칙에 맞는 예시는 #개이고, 전체 예시는 {total}개예요.}}"
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "o0JOc-"
@@ -2097,7 +2101,7 @@ msgstr "텍스트의 시작"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "-l6ncj"
 msgid "End of the text"
-msgstr "텍스트의 끝"
+msgstr "텍스트 끝"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "5ykP6R"
@@ -2107,12 +2111,12 @@ msgstr "숫자 한 자리"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "6UGubf"
 msgid "Any letter, digit or underscore"
-msgstr "영문자, 숫자 또는 밑줄"
+msgstr "글자, 숫자 또는 밑줄 하나"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "LqyZzZ"
 msgid "Any space"
-msgstr "공백 문자"
+msgstr "공백 문자 하나"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "kRpF-1"
@@ -2127,28 +2131,29 @@ msgstr "이 문자 중 하나"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "8WlDyp"
 msgid "Repeat a number of times"
-msgstr "정해진 횟수만큼 반복"
+msgstr "지정한 횟수만큼 반복"
 
-#. A noun on a palette of pattern parts: a group of characters.
+#. [noun] A noun on a palette of pattern parts: a group of characters.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "HpoDwk"
 msgid "Group"
 msgstr "그룹"
 
+#. [regex-quantifier] Labels the regex quantifier ? for a preceding element that can occur zero or one time.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "InWqys"
+msgctxt "optionalRegexQuantifier"
 msgid "Optional"
 msgstr "생략 가능"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "Te1k5s"
 msgid "One or more"
-msgstr "1회 이상"
+msgstr "한 번 이상"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "Uk7mGn"
 msgid "Zero or more"
-msgstr "0회 이상"
+msgstr "0번 이상"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "4wpUNc"
@@ -2183,7 +2188,7 @@ msgstr "거듭제곱"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "C6CTRn"
 msgid "Parentheses"
-msgstr "괄호"
+msgstr "소괄호"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "V1MkI5"
@@ -2233,7 +2238,7 @@ msgstr "조건에 맞는 패턴"
 #: src/activities/pattern-tester/pattern-tester-explain.tsx
 msgctxt "NuQvZu"
 msgid "A formula that works"
-msgstr "조건에 맞는 수식"
+msgstr "들어맞는 식"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "N5M2Lq"
@@ -2295,20 +2300,22 @@ msgctxt "NI6DvQ"
 msgid "You had it at {position}"
 msgstr "{position}번째에 놓았어요"
 
+#. [chart-label] Chart label for trials in which the event occurred.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "a5msuh"
+msgctxt "simulationYes"
 msgid "Yes"
-msgstr "예"
+msgstr "나옴"
 
+#. [chart-label] Chart label for trials in which the event did not occur.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "oUWADl"
+msgctxt "simulationNo"
 msgid "No"
-msgstr "아니요"
+msgstr "안 나옴"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "YuYZWw"
 msgid "{runs} runs of {trial}"
-msgstr "{runs}회 반복한 {trial}"
+msgstr "{runs}회 실험(매회 {trial})"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "k2RxOi"
@@ -2318,7 +2325,7 @@ msgstr "정확한 확률은 {exact}예요."
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "b8C_tk"
 msgid "Pick your guess, then check it to run the simulation."
-msgstr "예상값을 고른 뒤 확인을 눌러 시뮬레이션을 실행하세요."
+msgstr "예상을 고른 뒤 확인을 눌러 시뮬레이션을 실행하세요."
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "0xVUIe"
@@ -2328,12 +2335,12 @@ msgstr "{runs}: {hit} 결과가 나온 비율은 {share}예요."
 #: src/activities/random-simulation/random-simulation-explain.tsx
 msgctxt "FwKyO_"
 msgid "What the math says"
-msgstr "수학으로 보면"
+msgstr "수학으로 계산한 결과"
 
 #: src/activities/random-simulation/random-simulation-explain.tsx
 msgctxt "FHcnng"
 msgid "From {smallest} to {largest}, the margin shrinks to {share} of its size."
-msgstr "{smallest}에서 {largest}까지 늘리면 오차 범위가 원래의 {share}로 줄어들어요."
+msgstr "표본 크기를 {smallest}에서 {largest}까지 늘리면 오차 범위가 원래의 {share}로 줄어들어요."
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "S9tzzs"
@@ -2353,7 +2360,7 @@ msgstr "표본의 95%가 들어오는 범위"
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "tXYVJd"
 msgid "{from} to {to}"
-msgstr "{from}~{to}"
+msgstr "{from}에서 {to}까지"
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "Dv2Fkx"
@@ -2369,17 +2376,17 @@ msgstr "{size}. 표본의 95%가 {margin} 범위 안에 있어요."
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "GvL6oK"
 msgid "{runs} samples of {size}"
-msgstr "표본 {runs}개, 각각 {size}"
+msgstr "표본 {runs}개(크기 {size})"
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "-Dxr5R"
 msgid "Running {count} of {runs}…"
-msgstr "표본을 뽑고 있어요({count}/{runs})…"
+msgstr "{count}/{runs}회 실행하고 있어요…"
 
 #: src/activities/random-simulation/use-sampling-format.ts
 msgctxt "vUQRu0"
 msgid "±{value} {count, plural, =0 {points} one {point} other {points}}"
-msgstr "±{value}{count, plural, =0 {포인트} other {포인트}}"
+msgstr "{count, plural, =0 {±{value}퍼센트포인트} other {±{value}퍼센트포인트}}"
 
 #: src/activities/random-simulation/use-sampling-format.ts
 msgctxt "_dayPZ"
@@ -2414,7 +2421,7 @@ msgstr "박자 소리를 들어 보세요…"
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "uWojAJ"
 msgid "Tap with each click · {click} of {total}"
-msgstr "소리가 날 때마다 누르세요 · {click}/{total}"
+msgstr "클릭 소리마다 탭하세요 · {click}/{total}회"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "U3WmLU"
@@ -2495,7 +2502,7 @@ msgstr "박자에 맞음"
 #: src/activities/rhythm-tapper/rhythm-grid.tsx
 msgctxt "U-8fh8"
 msgid "Early or late"
-msgstr "박자보다 빠르거나 늦음"
+msgstr "빠르거나 늦음"
 
 #: src/activities/rhythm-tapper/rhythm-tap-pad.tsx
 msgctxt "LNUwXk"
@@ -2510,12 +2517,12 @@ msgstr "여기 탭하기"
 #: src/activities/rhythm-tapper/rhythm-tap-pad.tsx
 msgctxt "uK88Kc"
 msgid "or press Space"
-msgstr "또는 스페이스바 누르기"
+msgstr "또는 스페이스바를 누르세요"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "V8V6gJ"
 msgid "Start tapping"
-msgstr "두드리기 시작"
+msgstr "탭 시작하기"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "eP7OeM"
@@ -2542,6 +2549,7 @@ msgctxt "8bxX7Z"
 msgid "What to mark"
 msgstr "표시할 부분"
 
+#. [unmarked-passage] A passage the learner should have marked during source comparison.
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "3-2MvO"
 msgid "Missed"
@@ -2601,12 +2609,12 @@ msgstr "예상 결과"
 #: src/activities/sql-playground/sql-playground-explain.tsx
 msgctxt "SIEvyK"
 msgid "A query that works"
-msgstr "올바른 쿼리 예시"
+msgstr "올바른 결과를 내는 쿼리"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "4Mvrfh"
 msgid "The query ran but didn't return a table. Use SELECT to get rows."
-msgstr "쿼리는 실행됐지만 결과 테이블이 없어요. SELECT로 행을 조회하세요."
+msgstr "쿼리는 실행됐지만 결과 테이블이 없어요. SELECT로 행을 가져오세요."
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "XjrTx5"
@@ -2616,17 +2624,17 @@ msgstr "{count, plural, =0 {결과에 행 없음} other {결과: #행}}"
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "BgDPcv"
 msgid "You changed the query. Run it again to see the new result."
-msgstr "쿼리가 바뀌었어요. 새 결과를 보려면 다시 실행하세요."
+msgstr "쿼리가 바뀌었어요. 다시 실행해 새 결과를 확인해 보세요."
 
 #: src/activities/sql-playground/sql-table.tsx
 msgctxt "2OzHO9"
 msgid "not expected"
-msgstr "예상 결과에 없는 행"
+msgstr "예상 결과에 없음"
 
 #: src/activities/sql-playground/sql-table.tsx
 msgctxt "eUZq2g"
 msgid "missing from your result"
-msgstr "내 결과에서 빠진 행"
+msgstr "내 결과에 없음"
 
 #: src/activities/sql-playground/sql-table.tsx
 msgctxt "fad_lV"
@@ -2713,7 +2721,7 @@ msgstr "{count, plural, other {약 #년}}"
 #: src/activities/timeline/timeline-gaps.tsx
 msgctxt "f8aQyx"
 msgid "Time between the dates"
-msgstr "연도 사이의 간격"
+msgstr "날짜 사이의 간격"
 
 #: src/activities/timeline/timeline-gaps.tsx
 msgctxt "aDM2Dn"
@@ -2739,18 +2747,19 @@ msgstr "연표에 {event} 배치하기"
 #: src/activities/timeline/use-format-year.ts
 msgctxt "QexIf7"
 msgid "{year} BCE"
-msgstr "기원전 {year}"
+msgstr "기원전 {year}년"
 
 #: src/activities/timeline/use-format-year.ts
 msgctxt "1UJq-y"
 msgid "{year} CE"
-msgstr "서기 {year}"
+msgstr "서기 {year}년"
 
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "Btkcyy"
 msgid "Point on the circle"
 msgstr "원 위의 점"
 
+#. [text-pair] Joins an angle and its trigonometric values for screen readers.
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "AviZe3"
 msgid "{angle}. {values}"
@@ -2816,17 +2825,18 @@ msgctxt "w0J_gv"
 msgid "Alphabet"
 msgstr "알파벳"
 
+#. [word-status] Indicates that a word was entered or placed correctly.
 #: src/components/arrange-words-answer-area.tsx
 #: src/components/fill-blank-step.tsx
-msgctxt "6NoIUl"
+msgctxt "wordPlacementCorrect"
 msgid "Correct"
-msgstr "정답"
+msgstr "맞음"
 
 #: src/components/arrange-words-answer-area.tsx
 #: src/components/fill-blank-step.tsx
 msgctxt "Ypr9T5"
 msgid "Incorrect"
-msgstr "오답"
+msgstr "틀림"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "hFFOe-"
@@ -2909,7 +2919,7 @@ msgstr "{position}번 빈칸"
 #: src/components/listening-step.tsx
 msgctxt "aAmWaS"
 msgid "What do you hear?"
-msgstr "어떤 말이 들리나요?"
+msgstr "무슨 말이 들리나요?"
 
 #: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
@@ -2927,7 +2937,7 @@ msgstr "짝을 맞추세요."
 #: src/components/not-quite-lead.tsx
 msgctxt "Ilqo6R"
 msgid "Not quite:"
-msgstr "정답은 아니에요:"
+msgstr "맞지 않아요:"
 
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
@@ -3028,7 +3038,7 @@ msgstr "개념을 눌러 어떤 내용을 다루는지 확인해 보세요"
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
 msgid "You can still review and practice your mistakes."
-msgstr "복습과 틀린 문제 연습은 계속할 수 있어요."
+msgstr "틀린 문제는 계속 복습하고 다시 풀어 볼 수 있어요."
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -3036,10 +3046,11 @@ msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "틀린 문제 연습"
 
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
-msgstr "시작하기"
+msgstr "시작"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -3051,7 +3062,7 @@ msgstr "구독하기"
 #: src/questions/tutor-dock.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
-msgstr "뒤로"
+msgstr "돌아가기"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-panel.tsx
@@ -3070,7 +3081,7 @@ msgstr "로그인"
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
-msgstr "지금까지 배운 내용은 모두 그대로 남아요."
+msgstr "지금까지의 진도는 모두 그대로 유지돼요."
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "EY8lh9"
@@ -3148,6 +3159,7 @@ msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "계획 보기"
 
+#. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
@@ -3170,7 +3182,7 @@ msgstr "{name}에게 물어보기"
 #: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "c-JYNI"
 msgid "No thanks"
-msgstr "괜찮아요"
+msgstr "아니요, 괜찮아요"
 
 #. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
 #: src/lesson/controls/didnt-get-it-button.tsx
@@ -3206,12 +3218,12 @@ msgstr "이 답이 맞지 않는 이유"
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "aIkpfv"
 msgid "Explain my answer"
-msgstr "내 답 설명하기"
+msgstr "내 답 해설 보기"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "I_NpAB"
 msgid "We couldn't explain it right now. Try again in a moment."
-msgstr "지금은 설명할 수 없어요. 잠시 후 다시 시도해 보세요."
+msgstr "지금은 설명해 드릴 수 없어요. 잠시 후 다시 시도해 보세요."
 
 #: src/lesson/feedback/lesson-explain.tsx
 msgctxt "VM0Q1f"
@@ -3252,7 +3264,7 @@ msgstr "빠진 내용:"
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
 msgid "How to say {word}"
-msgstr "{word} 발음 방법"
+msgstr "{word} 발음하는 법"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -3263,7 +3275,7 @@ msgstr "듣기"
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"
 msgid "Slowly"
-msgstr "천천히 듣기"
+msgstr "느리게"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "Jj2ROA"
@@ -3338,7 +3350,7 @@ msgstr "다시 켜기"
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
-msgstr "간단 확인 · {current}/{total}"
+msgstr "간단 확인 · {current}/{total}"
 
 #. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
 #: src/lesson/lesson-notice.tsx
@@ -3349,7 +3361,7 @@ msgstr "다시"
 #: src/lesson/lesson-notice.tsx
 msgctxt "KC15MC"
 msgid "Your answer here didn't save. Answer it again to finish the lesson."
-msgstr "이 문제의 답안이 저장되지 않았어요. 레슨을 마치려면 다시 답해 주세요."
+msgstr "이 문제의 답이 저장되지 않았어요. 레슨을 마치려면 다시 답해 주세요."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "rKXfRV"
@@ -3380,7 +3392,7 @@ msgstr "나가기"
 #: src/lesson/lesson-player-header.tsx
 msgctxt "evHhXy"
 msgid "Your answer hasn't been checked, so it won't be kept."
-msgstr "아직 답안을 확인하지 않아서 저장되지 않아요."
+msgstr "아직 확인되지 않은 답은 저장되지 않아요."
 
 #: src/lesson/lesson-player-header.tsx
 msgctxt "-D1SOt"
@@ -3410,7 +3422,7 @@ msgstr "레슨 내용"
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"
 msgid "Made with AI. It may contain mistakes."
-msgstr "AI로 만든 내용이에요. 틀린 내용이 있을 수 있어요."
+msgstr "AI로 만들었어요. 틀린 내용이 있을 수 있어요."
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "DPBZhR"
@@ -3420,7 +3432,7 @@ msgstr "효과음"
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
-msgstr "오늘 쓰기 문제 건너뛰기"
+msgstr "오늘은 글로 답하는 문제 건너뛰기"
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "JfMPi0"
@@ -3446,7 +3458,7 @@ msgstr "대화"
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "l_-Tz5"
 msgid "Nicely done"
-msgstr "잘한 점"
+msgstr "잘했어요"
 
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "A4Mc64"
@@ -3456,7 +3468,7 @@ msgstr "보완할 점"
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "uaHswU"
 msgid "Scenario complete"
-msgstr "상황 연습 완료"
+msgstr "시나리오 완료"
 
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "kFK6Dd"
@@ -3481,7 +3493,7 @@ msgstr "내 팀"
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "YTtnhN"
 msgid "What if · {setting}"
-msgstr "만약에 · {setting}"
+msgstr "만약에 · {setting}"
 
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "KV-6ml"
@@ -3541,7 +3553,7 @@ msgstr "나:"
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
 msgid "Your example"
-msgstr "내 예시"
+msgstr "내 생활 속 예시"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
@@ -3631,7 +3643,7 @@ msgstr "고른 답: <strong>{answer}</strong> · 문제: “<question></question
 #: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "Pu0pPx"
 msgid "Finish review"
-msgstr "복습 끝내기"
+msgstr "복습 마치기"
 
 #: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "pyQIKJ"
@@ -3648,6 +3660,7 @@ msgctxt "4E3hLR"
 msgid "Open lesson"
 msgstr "레슨 열기"
 
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -3668,6 +3681,7 @@ msgctxt "lvN_47"
 msgid "Previous map"
 msgstr "이전 마인드맵"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -3693,8 +3707,9 @@ msgctxt "zuqMfZ"
 msgid "Map"
 msgstr "맵"
 
+#. [display-mode] Option that displays the mind map as text.
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "aA8bDw"
+msgctxt "mindMapTextMode"
 msgid "Text"
 msgstr "글"
 
@@ -3817,32 +3832,32 @@ msgstr "문제가 생겼어요. 다시 시도해 보세요."
 #: src/questions/lesson-question-panel.tsx
 msgctxt "BIwI4b"
 msgid "Ask about your answer"
-msgstr "내 답에 대해 질문해 보세요"
+msgstr "내 답변에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "OcZMlL"
 msgid "Ask about this screen"
-msgstr "이 화면에 대해 질문해 보세요"
+msgstr "이 화면에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "o8a1UO"
 msgid "Ask questions about this chapter"
-msgstr "이 챕터에 대해 질문해 보세요"
+msgstr "이 챕터에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "haOEeK"
 msgid "Ask questions about this lesson"
-msgstr "이 레슨에 대해 질문해 보세요"
+msgstr "이 레슨에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "mzMOHl"
 msgid "Ask questions about this mock exam"
-msgstr "이 모의고사에 대해 질문해 보세요"
+msgstr "이 모의고사에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "btkiEQ"
 msgid "Ask questions about your plan"
-msgstr "내 계획에 대해 질문해 보세요"
+msgstr "내 계획에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "eDiytU"
@@ -3852,12 +3867,12 @@ msgstr "이 모듈에 대해 질문하기"
 #: src/questions/lesson-question-panel.tsx
 msgctxt "zoFfdl"
 msgid "Ask questions about this subject"
-msgstr "이 과목에 대해 질문해 보세요"
+msgstr "이 과목에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "uF5ZgT"
 msgid "Ask about this question"
-msgstr "이 문제에 대해 질문해 보세요"
+msgstr "이 문제에 대해 물어보기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "J9Kkha"
@@ -3937,7 +3952,7 @@ msgstr "이 챕터에 대해"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
-msgstr "레슨 소개"
+msgstr "이 레슨에 대해"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "zRzcwu"
@@ -4045,8 +4060,9 @@ msgctxt "IcW6Yo"
 msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
 msgstr "{count, plural, other {{name}에게 한 질문 #개}}"
 
+#. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
-msgctxt "UIUcbm"
+msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {질문 #개}}"
 
@@ -4059,7 +4075,7 @@ msgstr "{name}에게 물어보기. 다른 방식의 설명을 들을 수 있어�
 #: src/questions/tutor-dock.tsx
 msgctxt "ZT0z9z"
 msgid "Ask"
-msgstr "질문하기"
+msgstr "물어보기"
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
@@ -4120,7 +4136,7 @@ msgstr "이 답을 차근차근 설명해 주세요"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"
-msgstr "이 챕터를 마치면 무엇을 할 수 있나요?"
+msgstr "이 챕터를 마치면 뭘 할 수 있나요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "nd7C7Y"
@@ -4130,12 +4146,12 @@ msgstr "무엇부터 연습하면 좋을까요?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"
 msgid "Why did I miss these questions?"
-msgstr "이 문제들은 왜 틀렸나요?"
+msgstr "이 문제들을 왜 틀렸을까요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "pSjxNB"
 msgid "Why am I studying this today?"
-msgstr "오늘은 왜 이 내용을 공부하나요?"
+msgstr "오늘은 왜 이걸 공부하나요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "jbL50j"
@@ -4145,7 +4161,7 @@ msgstr "다음에는 뭘 하나요?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "rhcjoX"
 msgid "What's left to study here?"
-msgstr "이 과목에서 공부할 내용이 뭐가 남았나요?"
+msgstr "여기서 공부할 게 뭐가 남았나요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "RALXsD"
@@ -4155,7 +4171,7 @@ msgstr "내 계획에 이 내용이 다 들어 있나요?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "5OmtVj"
 msgid "What is this question asking?"
-msgstr "이 문제는 무엇을 묻고 있나요?"
+msgstr "이 문제는 뭘 묻고 있나요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "1B46Ux"

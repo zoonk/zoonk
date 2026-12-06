@@ -89,7 +89,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@は使用できます"
+            "value" : "%@は使えます"
           }
         },
         "ko" : {
@@ -113,7 +113,72 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kullanıcı adı kullanılabilir"
+            "value" : "%@ kullanılabilir"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "comment" : "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %2$lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld su %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld z %2$lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
           }
         }
       }
@@ -147,7 +212,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3〜30文字。半角英小文字（a–z）、数字、アンダースコアのみ使えます。"
+            "value" : "3〜30文字。半角の英小文字（a–z）、数字、アンダースコアのみ使えます。"
           }
         },
         "ko" : {
@@ -165,13 +230,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De 3 a 30 caracteres. Apenas letras a–z, números e sublinhados."
+            "value" : "De 3 a 30 caracteres. Apenas letras a–z, números e underline (_)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3–30 karakter. Yalnızca a–z harfleri, rakamlar ve alt çizgi kullanılabilir."
+            "value" : "3–30 karakter. Yalnızca a–z harfleri, rakamlar ve alt çizgi."
           }
         }
       }
@@ -589,7 +654,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vazgeç"
+            "value" : "İptal et"
           }
         }
       }
@@ -671,7 +736,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changer d’adresse e-mail"
+            "value" : "Modifier l’adresse e-mail"
           }
         },
         "it" : {
@@ -701,7 +766,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alterar e-mail"
+            "value" : "Trocar e-mail"
           }
         },
         "tr" : {
@@ -982,7 +1047,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계속"
+            "value" : "계속하기"
           }
         },
         "pl" : {
@@ -1164,7 +1229,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utwórz bezpłatne konto"
+            "value" : "Załóż bezpłatne konto"
           }
         },
         "pt" : {
@@ -1205,7 +1270,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina account"
+            "value" : "Elimina l’account"
           }
         },
         "ja" : {
@@ -1311,13 +1376,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar tu cuenta no cancela Plus de Google Play. Cancélalo ahí."
+            "value" : "Eliminar tu cuenta no cancela Plus de Google Play. Cancela la suscripción ahí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La suppression de ton compte n’annule pas ton abonnement Plus sur Google Play. Annule-le là-bas."
+            "value" : "Supprimer ton compte n’annule pas ton abonnement Plus dans Google Play. Résilie-le là-bas."
           }
         },
         "it" : {
@@ -1329,13 +1394,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アカウントを削除しても、Google PlayのPlusは解約されません。Google Playで解約してください。"
+            "value" : "アカウントを削除しても、Google Playで購入したPlusは解約されません。Google Playで解約してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정을 삭제해도 Google Play의 Plus 구독은 해지되지 않아요. Google Play에서 해지해 주세요."
+            "value" : "계정을 삭제해도 Google Play에서 구독한 Plus는 해지되지 않아요. Google Play에서 해지해 주세요."
           }
         },
         "pl" : {
@@ -1370,13 +1435,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar tu cuenta no cancela Plus del App Store. Cancélalo ahí."
+            "value" : "Eliminar tu cuenta no cancela Plus del App Store. Cancela la suscripción ahí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La suppression de ton compte n’annule pas ton abonnement Plus sur l’App Store. Annule-le là-bas."
+            "value" : "Supprimer ton compte n’annule pas ton abonnement Plus dans l’App Store. Résilie-le là-bas."
           }
         },
         "it" : {
@@ -1388,13 +1453,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アカウントを削除しても、App StoreのPlusは解約されません。App Storeで解約してください。"
+            "value" : "アカウントを削除しても、App Storeで購入したPlusは解約されません。App Storeで解約してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정을 삭제해도 App Store의 Plus 구독은 해지되지 않아요. App Store에서 해지해 주세요."
+            "value" : "계정을 삭제해도 App Store에서 구독한 Plus는 해지되지 않아요. App Store에서 해지해 주세요."
           }
         },
         "pl" : {
@@ -1477,7 +1542,7 @@
       }
     },
     "Done" : {
-      "comment" : "Closes successful account deletion\nCloses the Apple revocation outcome",
+      "comment" : "[button] Closes successful account deletion\n[button] Closes the Apple revocation outcome",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1488,7 +1553,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar"
+            "value" : "Listo"
           }
         },
         "fr" : {
@@ -1500,7 +1565,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi"
+            "value" : "Fine"
           }
         },
         "ja" : {
@@ -1518,19 +1583,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zamknij"
+            "value" : "Gotowe"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluído"
+            "value" : "Concluir"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitti"
+            "value" : "Tamam"
           }
         }
       }
@@ -1717,19 +1782,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib den Code ein, den wir an %@ geschickt haben."
+            "value" : "Gib den Code ein, den wir an %@ gesendet haben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingresa el código que te enviamos a %@."
+            "value" : "Ingresa el código que enviamos a %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisis le code envoyé à %@."
+            "value" : "Saisis le code que nous avons envoyé à %@."
           }
         },
         "it" : {
@@ -1747,7 +1812,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 주소로 보낸 코드를 입력하세요."
+            "value" : "%@에 보낸 코드를 입력하세요."
           }
         },
         "pl" : {
@@ -1805,7 +1870,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보안을 위해 다시 로그인한 후 계정을 삭제해 주세요."
+            "value" : "보안을 위해 다시 로그인한 다음 계정을 삭제해 주세요."
           }
         },
         "pl" : {
@@ -1829,7 +1894,7 @@
       }
     },
     "Help" : {
-      "comment" : "Settings row that opens the form to write to Zoonk",
+      "comment" : "[support] Settings row that opens the form to write to Zoonk",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1882,7 +1947,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yardım al"
+            "value" : "Yardım"
           }
         }
       }
@@ -1917,7 +1982,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログインする"
+            "value" : "ログイン"
           }
         },
         "ko" : {
@@ -2035,7 +2100,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログアウトする"
+            "value" : "ログアウト"
           }
         },
         "ko" : {
@@ -2141,7 +2206,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gérer Se connecter avec Apple"
+            "value" : "Gérer « Se connecter avec Apple »"
           }
         },
         "it" : {
@@ -2301,7 +2366,7 @@
       }
     },
     "Name" : {
-      "comment" : "Profile name field label",
+      "comment" : "[profile-or-buddy-name] Profile name field label",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2484,7 +2549,7 @@
       }
     },
     "Preferences" : {
-      "comment" : "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.\nTitle of the Preferences page",
+      "comment" : "[app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.\n[app-settings] Title of the Preferences page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2519,7 +2584,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용 환경"
+            "value" : "환경설정"
           }
         },
         "pl" : {
@@ -2696,7 +2761,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습 알림"
+            "value" : "알림"
           }
         },
         "pl" : {
@@ -2749,7 +2814,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存する"
+            "value" : "保存"
           }
         },
         "ko" : {
@@ -2885,7 +2950,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviar um novo código"
+            "value" : "Enviar novo código"
           }
         },
         "tr" : {
@@ -2973,7 +3038,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglages"
+            "value" : "Paramètres"
           }
         },
         "it" : {
@@ -3091,7 +3156,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les adresses e-mail temporaires ne fonctionnent pas ici. Utilise une autre adresse."
+            "value" : "Les adresses e-mail temporaires ne sont pas acceptées. Utilise une autre adresse."
           }
         },
         "it" : {
@@ -3109,13 +3174,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "임시 이메일 주소는 사용할 수 없어요. 다른 이메일 주소를 사용하세요."
+            "value" : "임시 이메일 주소는 사용할 수 없어요. 다른 이메일 주소를 사용해 주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tymczasowe adresy e-mail nie działają tutaj. Użyj innego adresu."
+            "value" : "Nie obsługujemy tymczasowych adresów e-mail. Użyj innego adresu."
           }
         },
         "pt" : {
@@ -3280,7 +3345,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードが正しくありません。もう一度お試しください。"
+            "value" : "コードが違います。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -3498,7 +3563,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intentar de nuevo"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -3969,7 +4034,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos iniciar sesión. Inténtalo de nuevo o escribe a contacto@zoonk.com."
+            "value" : "No pudimos iniciar sesión. Inténtalo de nuevo o escríbenos a contacto@zoonk.com."
           }
         },
         "fr" : {
@@ -3987,19 +4052,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログインできませんでした。もう一度試すか、hello@zoonk.comまでお問い合わせください。"
+            "value" : "ログインできませんでした。もう一度試すか、hello@zoonk.comまでメールでお問い合わせください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "로그인하지 못했어요. 다시 시도해 보거나 hello@zoonk.com으로 문의해 주세요."
+            "value" : "로그인하지 못했어요. 다시 시도해 보거나 hello@zoonk.com으로 이메일을 보내 주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zalogować. Spróbuj ponownie lub napisz na hello@zoonk.com."
+            "value" : "Nie udało się zalogować. Spróbuj ponownie lub napisz do nas na hello@zoonk.com."
           }
         },
         "pt" : {
@@ -4117,7 +4182,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떻게 불러 드릴까요?"
+            "value" : "어떤 이름으로 불러 드릴까요?"
           }
         },
         "pl" : {
@@ -4487,71 +4552,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adın"
-          }
-        }
-      }
-    },
-    "%lld of %lld" : {
-      "comment" : "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld sur %2$lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld su %2$lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld / %2$lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld / %2$lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld z %2$lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld / %2$lld"
           }
         }
       }

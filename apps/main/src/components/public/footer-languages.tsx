@@ -44,13 +44,16 @@ function LanguageLinks({ pathname }: { pathname: string }) {
         type="button"
       >
         <GlobeIcon aria-hidden="true" className="size-4" />
-        <span className="sr-only">{`${t("Language")}: `}</span>
+        <span className="sr-only">{`${t({ description: "[language-label] Label for choosing the app language.", message: "Language" })}: `}</span>
         {LOCALE_LABELS[current]}
         <ChevronDownIcon aria-hidden="true" className="size-3.5 opacity-70" />
       </button>
 
       <nav
-        aria-label={t("Language")}
+        aria-label={t({
+          description: "[language-label] Label for choosing the app language.",
+          message: "Language",
+        })}
         className={cn(
           LANGUAGES_MENU_CLASS,
           "not-supports-[selector(:popover-open)]:static not-supports-[selector(:popover-open)]:flex not-supports-[selector(:popover-open)]:w-auto not-supports-[selector(:popover-open)]:flex-wrap not-supports-[selector(:popover-open)]:border-0 not-supports-[selector(:popover-open)]:bg-transparent not-supports-[selector(:popover-open)]:p-0 not-supports-[selector(:popover-open)]:shadow-none",

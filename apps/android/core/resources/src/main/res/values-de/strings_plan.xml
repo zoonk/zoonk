@@ -6,7 +6,7 @@
   "plan_activity_speaking": "c018474fc3943090d0d87b7fcd95dca65d1d2be65ee0e59e1f1e3c75696a30dc",
   "plan_activity_vocabulary": "e5ff2aeadaab3e79d9498c29dce70474c5370ab022aa0d5be739b76676f8b63d",
   "plan_activity_writing": "71f5a44b76cb38f5c051846a0a57439e764f1fd4d1ad1adda13b4c24c765df4b",
-  "plan_add_time_or_later_date": "ce921c20aefa8b0057349759ceafee6afa17e8f93d7372b8edf8d481ac1505a7",
+  "plan_add_time_or_later_date": "7e6db6d7519e4f7fd84fa77c8479d41458fc1c57b2b092e49a74b027f5fc881d",
   "plan_add_to_my_plan": "4178f67afb8a3763233826121e800e0410082539f477ab71146bf20b40531e35",
   "plan_adjust": "17d968b2ecae31edf2f560b107cb334069f67e6f16e59cf98cd13a0814783d0d",
   "plan_adjust_plan": "723d6237a355fb2b884c652fe03cf9553d83a96e96d86bf238461b39de74d6fd",
@@ -22,7 +22,7 @@
   "plan_ask_change": "6ae8be64f3594efdc5d489df03a571bda29b40195e1f39c88f5eb81737e2a332",
   "plan_ask_daily_time": "93ea33fb85ecd8006806264b18d4a1cfd4d3f098b0eb960cdd17943829ec52bf",
   "plan_ask_date": "c608fcf76b9af60f1630f07327ab0f7d0bac4a58632e23a74f54c7db30b60711",
-  "plan_ask_days_time": "2331fa85f1704c0879ec731c486e0cd9a4c9f0d7cad78edf596ded59753514a3",
+  "plan_ask_days_time": "3cd9ba0807d65e7d59b2fe3c4cc4ca6c9c6ab30817d36df04cde556b05fc36f2",
   "plan_ask_easier": "13247ee3f13b016169abf10c09891f2b555011c46460a53a5b651057958b29f0",
   "plan_ask_end_at_exam": "ed230993bfee3ec639d1255856a29c248a30cfcbb8ba1cb2767b890a7be76c8d",
   "plan_ask_end_date": "6e38ece1fd320087b0f044d91f580d73592256b0056179fcf9b56e873b026ed8",
@@ -36,23 +36,23 @@
   "plan_ask_less_time": "5635cec61608ded8eb73115ca83327e4b722d220d5897504309cfa7343f637da",
   "plan_ask_light_week": "f5d62fcd01aa40761026a93d7bb3cc1adef0f4682bb643e9efc44445e57566e8",
   "plan_ask_more_explanation": "26914189017b34fa500f074c75978e3b716747d0f2445a0f3c02250b9ee54eb3",
-  "plan_ask_more_practice": "dbc89d3fabfd066a467e1367362d6eb78ac8518a7dc525c6f2ab5b550a66ae0d",
+  "plan_ask_more_practice": "7b8c57fb9b772c49bb331b0db8851c6e35ae7e8c92dd25c8bbc74dbf2c456f64",
   "plan_ask_move_challenge": "08d4324d67f80de7c76b39f9afd75a65a2c46639662017674d655cc3f470d782",
   "plan_ask_no_end_date": "9d6940725f36398ac2a07b9be4bbd0c08e3dae1ceb3429249972a80b8ac782e9",
   "plan_ask_phase_dates": "3caf14b81dc8ad6c2b6f1fc7a838e3acf13d75d00f7cfc26b212a1a7eef789c5",
   "plan_ask_phase_dates_later": "6f36af53d918044af0530704b9135cea6a5444a09325a8c810637b99070b33a8",
   "plan_ask_phase_dates_off_rest": "9699e4ce0eece41bf6124f17f09896899e2bc0006ae87906fae0dca59a55fa31",
-  "plan_ask_phase_end_later": "e0cb5faf4afefd6c283e2647d8c08f45c46ca3029070bc46de91c26ed327a0c0",
+  "plan_ask_phase_end_later": "a9a402934c40b7a1b175dfbe248561366ac9b3e01f80b62e5fa50ad4fa5e337c",
   "plan_ask_phase_end_off_rest": "b39d6a01042fd16c975befaa0e396212014030ac5ac9b0b8c889c4d013d824e8",
-  "plan_ask_prerequisites": "c7d6e112eda6099fb18da0bb605e4acb60a9abe168559074358c66b19413a155",
+  "plan_ask_prerequisites": "470453e38ba2caae9461165f9978df459a01c6de8a02e29b2961b895eb9be8ec",
   "plan_ask_remove_extras": "8d2a8312c0cfc9de8f0e15a4044152a6ced8d83911102396ce8f4b32c85d090d",
   "plan_ask_remove_focus": "b2f86349a98ff9f9824a0f8c3a6a013d41ffab90282cc0d3f3756065ffd5b6c0",
-  "plan_ask_rest_day": "8d132add9cbd089322a39ef8dc130a9e22a89ed3f62eb6d28e84db17813cb4e3",
-  "plan_ask_rest_days": "bf4e28646446c404d1c330c5945a20cbd80f16d220b2eda506c2f3e04e01a725",
+  "plan_ask_rest_day": "a84e178c92ac2891a987077470cc8a515c04e041e1a690da54d4ea5138f8b549",
+  "plan_ask_rest_days": "25325bf6326a6dc04601f0095ea1e051b286c514e0c9025aa59555b6b995af60",
   "plan_ask_restore_activities": "415e2344d48aec902d84a7381fc71a14ec870431407f6a4c32a16cb83228a125",
   "plan_ask_restore_areas": "679030e3bf847d75c1f3734ecbb4a1c3364add53bf90c95dd8c0c8af111d0130",
-  "plan_ask_skip_activities": "aa3eececbcebef04934ae53dfc4d3f393c6059a9359bca63fe230fcd4b19021a",
-  "plan_ask_skip_areas": "58044ebc651dbd69e83c238b9b93ccad90d8803b0c4af34dc81d6a5cbc07fc07",
+  "plan_ask_skip_activities": "072bd4dfd69b94924b7c22b0189afd0ce19a5026faf57fe754a94d315440d5d0",
+  "plan_ask_skip_areas": "d0008d4c4545285c3937876c7442190f3c01436faebf7994b05747507e6339eb",
   "plan_ask_skip_basics": "083c11c332cfd9fc2bf3674db0b20d0a626dd30b1fe321d598ddc9f9595df1a5",
   "plan_ask_usual_difficulty": "39bd25bf468b52522e7fd0e9fab6380e352496517a7163219e88a59daadf4b5d",
   "plan_base_deep": "20a101600e84ce0b9a5fe842ef4e8c64f2cb6254bbd94a72fed5dd0ce965421a",
@@ -62,11 +62,11 @@
   "plan_base_skip": "c95d710308f916ff8af6d9f0ac3191f8db0812de25c2b0cee57369433c7d59d4",
   "plan_base_studied": "ee28d1aace049ed30f1f07dea2bdc7c65a7a5e310a20d7e2f77a9503b4efdbdb",
   "plan_base_studied_name": "a64fa3d48ba15096d49ab0b9dc506154c9f17d2f235da28f9429dce9945176d7",
-  "plan_bases_deep": "28ffd588f2a5f1c53608b4f231bf3e727972f4e17a9ed863a989072410337f61",
-  "plan_bases_essential": "d00f31b0c0f849e467ed24101c5fb108564c7eeb6c5e13204f7caca51ed2eda0",
-  "plan_bases_mixed": "6b4390e08ca518c6e3a356d94e52fa7e034f998bc5be9265dfa2309ea05834fa",
+  "plan_bases_deep": "2c7095b8fa119c034be164ddbdc047ed67b7a8d4e8c819ab494a8198f089c21d",
+  "plan_bases_essential": "4976d180afa75ac40de84c2503ad5cad5718232a9f60b4ece28fbb4352a89815",
+  "plan_bases_mixed": "9fbba0b5035ddd86aac1bc9df881771c6cb615f086f8a37a1cfe53ca0f2c475d",
   "plan_bases_quick": "809de0b6dbda2e07e4828ddba08245e8778df51c82b8f92d7e16dc5a15f624ec",
-  "plan_bases_skip": "59b98f32f22eef9a141e52509af0c4fb431d97a9bde7f6aae5cedf9aebac8ec5",
+  "plan_bases_skip": "8c0051b3b9103775507a0820922e9abf6c6fb062dcd0b3d5fd59918665132bb0",
   "plan_building_description": "ea2eaf7b0f712c99cfa8f9c29bf696db3cc06ba76eec56ec53c93f552183da36",
   "plan_building_eyebrow": "721f85911e5e72603710968e291d52a5836df42652485c9d92e0d8dc5a4a5324",
   "plan_cadence_biweekly": "35307f6c564b85d9eab627622e71a9746d98d72cb2114a13d48522841b4ae57f",
@@ -84,19 +84,19 @@
   "plan_change_adds_about": "3ac5653d0e1c8f96dd1f068e6f6230d74590e98c4603bf85cffd6f9e716dedb8",
   "plan_change_adds_and_leaves_out": "899db2eb9fe48f3caeaf76dea261bf86328d7ac7e51f717d47af6db7636ab3ad",
   "plan_change_aim": "66682a73a4607bd307464c13180ca661493645c49ad2d94a489b28fe3c9ae7fe",
-  "plan_change_area_from_basics": "e607f3a742ea578f2b589b09552680ef7fa5108afcb8e7688608c0b069dadcf4",
+  "plan_change_area_from_basics": "3fc09bc9fd4a84ccf1005613f50515139d85413fdc55ad4692115f7156331004",
   "plan_change_area_left_out": "0287f9d51338f272b456aa234018001c0ce53a25baceef6ae3ebc4988a736d00",
-  "plan_change_areas_from_basics": "ea32b08b8d8e2e7346392e3da03358222b76df6febbd4d1864b84bfc7566f472",
+  "plan_change_areas_from_basics": "7081991f48b0a943207e8e9970213a535939c4521537ba1bd179e9a082b4d81c",
   "plan_change_areas_left_out_many": "1b7a7d4141d9eb25f669ed3791d5d6f058c3455bf04d793d54a88ea83b47471a",
-  "plan_change_bases": "bd821fd9fb1bd65685e17391602094a5cccbd6a4e1b3e88eebcdfa74b00d3c27",
+  "plan_change_bases": "fd47f441910bcf9e3ac41c103ad604132bd22a9a4931bdb04ab75b1e43d08624",
   "plan_change_bases_deep": "033e9d1b86cb89557907aabe94e08dbf95869df872d875826eb024cf491d3cb8",
   "plan_change_bases_essential": "57f041bbff4784f3fbf32c1280a4d685fe9d5d7dbb2fe840decd2c2c85a309ee",
-  "plan_change_bases_quick": "97d5a623df02ed4d74fda07e3fe37fa90d32cff26e954b4250e4dafe9c7c121a",
+  "plan_change_bases_quick": "66570a261d41c0528ef15784a0a48c3c2f0b8b8d00b22161cdabb5ba855a544e",
   "plan_change_bases_skip": "0a0476a7867e9d021fab48a4ec5c370d4b39b640c24b09413591845973afa30b",
-  "plan_change_changed": "6203b5e094be20d038ac757f19163d64280d1042d285c834b2db3cb31c2ff803",
+  "plan_change_changed": "9a9ecd5a02884af18ed38cdcaa1f653c25cf7f8e6db0fdeeb486b15388d75b76",
   "plan_change_daily_time_changed": "b60a20b0ed2bac5252859240c503f12d08f35d62d911e533eadfbe0b2905e0c6",
-  "plan_change_date_moved": "6e6d8aa1817f2d1daad6e7c0e77ca1f4a14328c518b533f062b591d81bd21962",
-  "plan_change_days_time": "259692e274cff78ee39de4b77e1640d81811e72d097bbc81d84ef7c784fca348",
+  "plan_change_date_moved": "305d2f0ef9904421a7332089b8cb79f301cda40f8a175f053dfca60b3055f8de",
+  "plan_change_days_time": "07ae11bca8aca834db6e61ae54aa7595b33ab6e2d937eaca58c3b8c7fe3f5e0c",
   "plan_change_easier": "0f60b3ab5fc61b53cef6b2391993ba07294d45dac50d427bd50bd62c18d39202",
   "plan_change_end_date": "e69ab65718109fee39234269f1b1eea7464fb46853e5ac8ecd1a7645e96a8bb9",
   "plan_change_ends_at_exam": "07bef8036f00c3998366e829ebede883ff2e1aca2cc5d562e17401be9d93e7df",
@@ -107,7 +107,7 @@
   "plan_change_extras_removed": "108afff38b796959ef3f3a6f10afe7e94c49a1e9adde2905fcdbf5de7438fa05",
   "plan_change_fewer": "0fb5be04e1ebd89f73d1ac2c9d3fae16ad18c9259fdd3519a3897bd6cbe49a6a",
   "plan_change_fewer_lessons": "e06465afaf64290bb8df3735cf256bdadb47b607ff502a9f33bc1f1354da1bda",
-  "plan_change_fit_lessons": "9389dc6b336e0f68a338464bf1505f3e4b987a30e311d4bf756f3b7eca790eb8",
+  "plan_change_fit_lessons": "ed21283e34ce72e48a413f490ec7d4248fc822ba53dc82d664aac30865e644ce",
   "plan_change_focus_test": "5295c845c847aa08876cbda8ae3987d2166a50e70e9b01b9adecf861aef552f1",
   "plan_change_follows_guide": "defd811968bac0131689778331d39dc75579fcb8c29f0fd4f5af7639dc9701fa",
   "plan_change_from_now_on": "c29a7d3f2c20aaf66f56e69a98cd7586e1a300fa24daaf3f343f4551576cc47d",
@@ -119,7 +119,7 @@
   "plan_change_left_out": "281f4b3d71e572b40eadee137056a233220c42c81b4700771277e2e9ec9fee86",
   "plan_change_left_out_include": "38acc3b409271fc63f6db7968cdc896d60a889bf12b3f949bdc0438e7b076d41",
   "plan_change_less_time_for": "ddf2121b58bd0e7ad0f713d9a556ec40418e66efed93d8043956783482610f13",
-  "plan_change_light_week": "b99ddaff7cfef3c7037c3ed57002dc05ba334fd25f496f4097ddf449cdcd69cb",
+  "plan_change_light_week": "f12e83b8f6b0fa98e227665c704a69badf6ace04e7b5d6e8f95586338340600a",
   "plan_change_likely_date": "16566bd2f09dd196aab4ae00dd89b031d93efc0a9fc9a99fdc753814aeee5471",
   "plan_change_missed_days": "3fcb7b85984b8c72736ed7cc65a68fbf1dd668f2a8c503f3de9ffb10ec51d5fb",
   "plan_change_more_and_fewer": "3d7c687eb33774e638ce90296242f025fdcc19d08c2534ee74ab2a1553cc6298",
@@ -130,7 +130,7 @@
   "plan_change_named": "277146b2e308902ce7b914214474e109981ac1ee1c521407eb779f06fab20be1",
   "plan_change_names_and_more": "9b09762fe8c81b00b471a5761278a42c0da4b2968eaf5b1d56785eeade625a10",
   "plan_change_names_and_more_topics": "eb2727d325cef2a88633489fa9b4009b1855d97b91064bcca6dc720328abd096",
-  "plan_change_no_deadline": "50fe3a9fb2305508083a00d07c915113952e76be5a849ada1f459655f6fa7f94",
+  "plan_change_no_deadline": "73911ca0f36d51b45b212946033195ed6f4d0c1d00176a677d93f847d1d9498d",
   "plan_change_no_focus": "c70bf192993287b7944829d77fd6721cf15bd3aefd34be91c3f15c6e0299df8d",
   "plan_change_notice_says": "6be20a941ad75199f365b7b3019246be561652a742ceac7449292b4988818b00",
   "plan_change_now_follows_guide": "ee2920e3423fcdc3025e4cb3c026585c8eceebe62a40c16da4b2ce46db96a346",
@@ -139,9 +139,9 @@
   "plan_change_other_subjects": "c24f8230e3896ec901c8db18d5f0e23d3248da219000385dd656b07e8df38877",
   "plan_change_out_of_plan": "be647471b6cb394ccc2b5cfed8967c8c6e02ab278d0abef19242054441b28dbc",
   "plan_change_own_level_first": "525d97b32ff9f0fb7267ca4eeb1e1c8870d9d67c7f1a610e52aa92966e8216bb",
-  "plan_change_phase_dates_moved": "b9b9f6b560e0df3c9711a0b6b0ef79f83899e508f5c5f2ba4409e823d9169ba1",
+  "plan_change_phase_dates_moved": "e910ea85e0a49c9eb1064f254df2196a4b2be05527bcb3888a10006e2b5b78ec",
   "plan_change_relearn_subjects": "7b56c169cd3ee966ccb5312c31033b4c1cd6811c69db0a5872e668458fb0fc58",
-  "plan_change_relearn_topics": "71664c4a2782e8e6e8fbc8441ca8256025d19ca5de24dc0304745b2d02e3dfb2",
+  "plan_change_relearn_topics": "0e6058fab488b7cb0f119ab277e1404d836bb087e152eddf30d6c31a7795a86a",
   "plan_change_rest_day": "f317e02782c07836c43e8be036b9177760b0c8805a3b36cf64d111b80b4fa3aa",
   "plan_change_sentence": "105e2d47ce84e3ee00f9885871fcfd05b32698b71e6b4cec7ee0fd610f07c168",
   "plan_change_skipped_and_back": "02c5af96d5b9f60c0193de08fddc1e3249ced57b4870a5588a52b0e200db05c5",
@@ -149,19 +149,20 @@
   "plan_change_such_as": "a76b8574b040f7bcf1f12333a35476176c391a025a83c90a31f40a2053a7cebf",
   "plan_change_tested_out": "30ccb2b140c29aff633a6b05a3638e25359d530c3274a4495d90395f7363ee58",
   "plan_change_today_changed": "6692392f3fd4d557ca22c27079350e329034754fbf3591951a41a1bfa8886ffa",
-  "plan_change_today_unchanged": "d014ecc02f25dc81b5170475ba18988fbea147defb960e612e5dd6117b3d809b",
+  "plan_change_today_unchanged": "aad68338c579da84fcefcd5521c49e03a1cd32fae980a205d449d09a99099d80",
   "plan_change_tool_have": "7b88ee324d92bd90d4968f1a2204d6b6049701a05f758b64387b838b608716f9",
   "plan_change_tool_none": "5df4e0d4e33371055c03787ac4bebe6b73249813616a3c0211849b638b063590",
-  "plan_change_tool_setup": "6300cdf30acefbadc2a4b2a33b041cf0b72480e7d4ae148942c4b4b758af5661",
-  "plan_change_topics_added": "474a1d50322ea2b5cc6df82e11d6ddcda4beaa4e461c481298fec6ca463b0a32",
-  "plan_change_undone": "373516902ecd7af73c7e56c756fb46e08e42bb36808ac110c136a1e7bb83f339",
+  "plan_change_tool_setup": "cba82bb94b5aeeed7fe1bb670b3703ae5b8743895ac0adcb86f07a13e145fabb",
+  "plan_change_topic_added": "fe6deea8931dd588a479c1de54e5565872e4e0c498e49b5cf4f4e872872d2a40",
+  "plan_change_topics_added": "b42b348762f49c7a09122b902eb2542f4f8e64cd170e71f8fa102930c81aecdc",
+  "plan_change_undone": "84883746f2df322720e41a825b5484940720c64af47fc04437ad3622178ad14d",
   "plan_change_unwritten": "d129078fa8388c97a68e7171d3cff632f71bdd7e9e733c1c04c0b88128ea02ea",
   "plan_change_unwritten_skill": "4b2f20c3ac11d006af7e7321339a1179e794924c7d0042b9074cdb50f843578d",
-  "plan_change_usual_difficulty": "0ccebddca87bfbba112ea8c988b7887dd35dd624e021cf85bd56f00ccf7bfce0",
+  "plan_change_usual_difficulty": "4253735456559e927173e6cbd5afb5b58386cff2a5484a8040574d6773a43dca",
   "plan_change_weekly_challenge_moved": "715560ab4a6857cfe6183ed210110ee7e24c0cf3336c8c3352256a8ffc643242",
-  "plan_change_writing_biweekly": "c98c008b255d20fe305edf7e2254857d1555567c949cbf8f12b5455a1d30cdda",
-  "plan_change_writing_final_weeks": "fd05bd285cdec8f79617a10c6eebc6ca141dd868f79de48bdf23b19d60eb51e5",
-  "plan_change_writing_weekly": "674e15fe64126b5d8a66a01a3c108f737ecd1e5be4d121492e240af8491d7fac",
+  "plan_change_writing_biweekly": "c4c32b26bf8f58a217f024aa9e2d55fe9f0cd77dd64c31a32e64e6371c371287",
+  "plan_change_writing_final_weeks": "903be9784d09f304bc81abba9f6f069aca1c026aaa916ca10fdb6cfb8ac8b2b3",
+  "plan_change_writing_weekly": "cb040989b34b30b86aa745a7495bc7ee0fe33ecd61bfc7e985aaa344a9d0ea6e",
   "plan_check_failed": "1c6af437a5a06f9eb6e3d844c2d660f72a8890e31b84dc60626f260d898fcafd",
   "plan_checking_changes": "27de2c4b5ec229e9e61d4b1902535766eb60d2a4b8646b2e963d19ab9351d359",
   "plan_choice_change": "12efc37f2824830ec4d0c269a5348f1abb70314c7916c4e9a62a7b66f1dfda0c",
@@ -169,7 +170,7 @@
   "plan_choose": "a35d7987b869a9eee1483537c185e625ba0877a409e0b349a133b3f74d377cf1",
   "plan_choose_by_subject": "14329f231424a3f22eefb193179f9ee882ab9497a70ce8d6bcfe165585e3d5e5",
   "plan_choose_focus": "5b9bb26c95a07e56d2f5b238cfef36045455207f8089e782b3a9e62f1b4534f4",
-  "plan_choose_focus_yourself": "ac203b2e5b7171bc31944471c342e04ea51d2761d30e7a160ce161763e1351c1",
+  "plan_choose_focus_yourself": "0b81a40e37eefecb02a2b4dea4f9215e3161b6296a1a86a4f4649edc6658ab3b",
   "plan_continue": "ef96d556adbf63144ee145f88b9cfe3194db6f955f5c39cdeffada596d5e04ca",
   "plan_continue_at": "ce692b5154886e0c73ed194ddc47e199cc02626ab77c68029900198324a799f0",
   "plan_continues_on": "fd7066361d8d855b5de8532381037fea80d6a84ed13b3fcf1cafc289c47f1d1c",
@@ -178,27 +179,27 @@
   "plan_course_complete": "da4810818429a8b9782685c380a2413b91a24b3eace04933acefc9ff53f5f49e",
   "plan_daily_study_time": "fac6b07384977be9b09dbb3408a5f75859b738c38edf8f492e60e2e371723216",
   "plan_date_estimate": "6dbdfc78caed94556523acdb0ff5dbf236858a42db61fe18da32c0559ce37c52",
-  "plan_date_estimate_spoken": "621950205e46c0c93478472ef65f090ea8f6d5c04f6e5c8ca1109685cc197bf2",
+  "plan_date_estimate_spoken": "81d5f3179e013e5c3a1c064d029cc8caddb5c41d2409e4fdf96ee6a7cdf48247",
   "plan_date_range": "c5768e61a3f773fe32e40f50a5abbd38fb7afd435d5aa6bbee59a695d5a4f007",
   "plan_date_to_be_confirmed": "5d73b0c0b30e02e6e9eb111d3d1860f34782b2cbcc361fdeae55cdfe41e77562",
   "plan_day_is_here": "d49559def87e6792d416493465752c5b7aa3b7d68013272353549abda7319f5b",
   "plan_day_range": "4336934c5af6c01e3c417dd958a6e9ec2e8c38cce48380d8d1593951a644b848",
-  "plan_days_left": "bf2ae8c5d8d77f6d0f98d98e2fe74649bd798130fce7e6df0f25a5fa6a768187",
+  "plan_days_left": "c8563a5dcb5d89c88375761baf5d25352d0b40a6bf0da4be96122e24ed5a1403",
   "plan_days_left_estimate": "1543ce75c3bdcba2d9c4d2ec3239ee0aa16a2fc22f1911593430587906346a50",
   "plan_days_left_estimate_spoken": "1e715e84b5d6bf0ba05e95282c400ea4d8875702a9c87a5f3de53b1da16669ee",
   "plan_different_choices": "e7e297826e54c47927327ad9218162d29883e4f8f920999e80f441bb71d934ab",
-  "plan_done": "0b59b4583b47dcad4b6a2f84a9d772dc0a04381eee043c6af331ad67faa747e5",
+  "plan_done": "098fd7b892a3bf6619c7be8fd0b9509fcbed3ef0fc228a66e7e5efba78736bba",
   "plan_done_of_total": "3bf587df587e5b54f36cd97589b09e7a4a78f5f46fffc256e0ce58234f4b06ce",
   "plan_done_suffix": "359ece91c3f0653f641edf9bc5b67852c6883d0235ad1fc7251bd29ff3cf911d",
   "plan_editor_close": "ae26216a81d7ffa447aec80503f4a52e065791ff87da8ed51d3d6e78d9b54c98",
   "plan_effect_fewer": "5e4f6df960c87c7d90797478cf65bd4f33f97c9a36ac321ee15f18dad79ae4ea",
-  "plan_effect_fewer_before_end_date": "be39eb2c409d2844d48d8d3da09b559537d340fa53a6ce6408bf7a9a61dac0cd",
-  "plan_effect_fewer_before_exam": "f44dba9ee3a24ce0e610148cab373c94d363242bd06419f621f938a80e8837da",
+  "plan_effect_fewer_before_end_date": "c63cd97b2f11c5a45c70e367e066e0e97bb6bda576c3e2bcec1c29ab6f143b53",
+  "plan_effect_fewer_before_exam": "1c9aa918b21c203497984039b16b8394a3d3e10353abc360d900fea828d56a78",
   "plan_effect_fewer_by": "74148502217e8f9b45866129281eded09b2da8170aaf33e5bf3fdfe84317e924",
   "plan_effect_mocks_on": "951ee8e3863c9d46458f2a6e13b7885769d0ae0dbd523af9de21eaf3fdbc2042",
   "plan_effect_more": "7efa7667c2ee714487b65bbd5df96842f175ca38d112c901f854ae91d152fd87",
-  "plan_effect_more_before_end_date": "589320ca2de29a3b11454a4b09e34fdf62274089808c0e1b9bdc8a386f85be43",
-  "plan_effect_more_before_exam": "9fadd66ce9b84a6da265a7810f0247a1690223c7909d8e9e47ea931016fc2e6c",
+  "plan_effect_more_before_end_date": "2f3ee72d99d09e013d99b958d76bedb8253fe03c848e692808ea8d17366ab0a0",
+  "plan_effect_more_before_exam": "f60e3adf6260ffa42ce37456324242b2e3d366886472cf05010391c4dad43d92",
   "plan_effect_more_by": "1b01ca6c4b31918f8c01010a656114a085aa772f0a3bd2cb93743b13aed2a378",
   "plan_effect_names_and_more": "a6a249d9ec85fb4ecfc7b12dd019f88825c709f8abaaaa1092a84baa9a426520",
   "plan_effect_next_mock": "5a78eb6b4ec9d09bd788fb0a98717778642c778d093aa36580f235316db27b42",
@@ -207,7 +208,7 @@
   "plan_effect_plan_ends": "7a1e908c4025287de03695911068985c528a215f0aaebf58f0e12dd7ef4eb5a8",
   "plan_effect_plan_ends_around": "9e1266a5f951e354cf546b4d72593b4d7ddf58e179b62dde92fd9f4465a6d9d8",
   "plan_effect_row_added": "74268e498924c5d05e8616d2c0ce0fe01f58744bae31e0796b7ca5880bd7c4e8",
-  "plan_effect_row_end_date": "3e6bd327cf46ac7f0b6d3e2616512f131e7885c43e03030c6e27cc7e85e1cde5",
+  "plan_effect_row_end_date": "0cdda3f8a71819c9ca620dc2e465e41ddc38130a40c0da87ac6af15f5f0ac34a",
   "plan_effect_row_ends": "795a9fd2938a3fef1748d494b70ceb6c3495be167f121b8f7796a5a8d11dade9",
   "plan_effect_row_exam_date": "757603cac68469592b98881c5b6d89c355dc51b67308c4d5dfac9bc1e8246ffd",
   "plan_effect_row_fewer": "b4ef3b8b5dfa04a0d3f7574ad9d245d32ba70319b0e65c29bb803be14f883c35",
@@ -216,7 +217,7 @@
   "plan_effect_row_lessons_to_go": "32ed764e64d9253b042ff9954bc8442d486c86c5d3d00859321d97d53b7c2ab3",
   "plan_effect_row_mock_exams": "58d56cb4e3d89d94d084b99757ebaff0962a5d4b22ca2468c7342f50a3f34bb1",
   "plan_effect_row_more": "16d17ebf9afdf3e47b61408c5b791f0155137a3c1c55fceaaed0d209689a64be",
-  "plan_effect_row_new_lessons_start": "fe2374db85791d36849de58ba1d7ba591f03934a421b8bb270f935967223261c",
+  "plan_effect_row_new_lessons_start": "27102d8f32e0434e307848af794afba3f56ff0c2149b8870afd76154f8769b44",
   "plan_effect_row_next_mock": "f494b1b45aec286ff53d938bc851ef68f6656ac766ebdd68a53da6a2601a5c8e",
   "plan_effect_row_plan_ends": "e68f9efbd43ed105bdb6d7d74f4fdf628dd2aed964c0a610d3dd5de18a653b98",
   "plan_effect_row_review_on": "233951ebbb8c82de413a83c3dca219b2264846f79881ca3bd65a7ff1505d99a9",
@@ -224,10 +225,10 @@
   "plan_effect_row_starts_with": "450fe31b2527c5709dbc93f383935b1fb010d851bbd0c4b80ffbf0b9e9e9e31f",
   "plan_effect_row_weekly_challenge": "b1c33f46ede2eef9602b4cf90e720309dc6172ec4c3808dde16fef87e96212fb",
   "plan_effect_see_all": "4081d99efabe68e3ffeb0528e1a8013d87acd45f03dcdf2d88cc9342a10fffe5",
-  "plan_effect_topic_added": "b22c46a84b11a60b72d8b886a5c427c5e242f1e619d8ad643fa95f4402ad34f8",
-  "plan_effect_topic_leaves": "6e9b3d9d5ff6a68ab31d87967057685d8cae98a485330e52925d6320b434332b",
-  "plan_effect_topics_added": "deb44fff7b236159e9a826e1805a51ec6c6af573a2ad2613fb28ae3dd7145764",
-  "plan_effect_topics_leave": "7dfcbdba964638b786d956f87c3d845a4fb3b6023aae7e6d6919848742cc4992",
+  "plan_effect_topic_added": "9569ee52e81d36d60fd7189c0f7b0eed9eb9ee81af21c61fedd76db022e60da8",
+  "plan_effect_topic_leaves": "b7216f413e222431556295beff5025106bcddbc1d6290f6fb6ee330ded8d1189",
+  "plan_effect_topics_added": "d1518a7e8dc93780cb0d0a6c268be4a358f7afb96c3414ed18f1ff316e0c29ca",
+  "plan_effect_topics_leave": "7f89fa887b9bb300282ae702d1f706fd4ecfcfabd4bdca3482e510c3d8bc774c",
   "plan_effect_weekly_challenge_on": "a4c270e209addd72eab744c83b877902c3b3beb154ba0b53d9e8cc56db4193b4",
   "plan_end_none_set": "74b4004e5ca6fbe04d6bae6500658c4ace814aab822597ab69c18d4ccac4ab25",
   "plan_ends": "c4e6be00bf7fa46c1197e3cb7870f8ac4d1f38d398ee52c29170ec64b0480488",
@@ -243,7 +244,7 @@
   "plan_estimate_waits": "8718311ad1786e342e325071a8237b44582c4f3646273417743027766234108a",
   "plan_estimated_score": "7945c81279e5e3cceee7d6444fac1882bf0b5d514ce94fee80924050bd9c73c2",
   "plan_every_day": "dff76e68074267fac608ca3548d475c2b38a68853e7de1fbc8c1bf6ffaf92e45",
-  "plan_exam_choice_not_set": "de1fa557297ff4bb4e2e7051d83e0a599e47568ff9d2009ac6e852a033ee75fb",
+  "plan_exam_choice_not_set": "bc3ca1e3a286a957bc3cd03befa5a5b504f19c8094d434218ba9ddbb49e361fa",
   "plan_exam_choice_question": "e6f6a84003dc02c9643fab75454bf8c0fd9db98059451fbd9066d9910c34c2f6",
   "plan_exam_choice_question_several": "7effe10d651c6898e8e1009e5960e1adf7ae53700c3b6aa58957c373f74f6148",
   "plan_exam_date": "41a05252c5d853f8537f4ee8b40bfe29e2d2e6e6e4ee696a5ad46f2dd843f02c",
@@ -252,19 +253,19 @@
   "plan_extra_offer_title": "a7e9567f6e6eab0cbe9173426b2642ae84a015d4dd7906b93d3ec95f336892e8",
   "plan_far_count_from": "f37a4df41ce004473a1b9a5fb3c728e8a1f6ee6afa7f308175ab5e7dcd65fe56",
   "plan_far_count_from_month": "45ee07f2c7ef1dd13ab4540ee71ba0737c0ae3e4bd24c3c27016a0410be8b1ad",
-  "plan_far_explain": "f5232184ae1bf5e06c85145abb4afbb6f8a20450ddf0fdb4d996035e25e2e9f8",
+  "plan_far_explain": "2f81ecc559950fa457ca9452f8724b29291bc9f7ba9a64d1542c3a8a49fd2024",
   "plan_far_from": "48db493ee46df7a05b6495766cc32e488afebb9cf820dde80f57c75154cbb1bf",
   "plan_far_from_month": "d9a518ab5b3dc1be024e39ff2ba7162eeccb2a4a87eef8e9abe1dddd23beeab5",
   "plan_far_lessons": "d0a81aef8bc53432792c763ae7a5459937db7f16bb87a6b38080279f6db0e6ec",
   "plan_far_nothing_left": "af959cbb808e10c7dd267a8a352679f69a2b857bdafdfd00eb1a1a569a055de6",
-  "plan_far_see_lessons": "1d94544f44c4c6ba1009cad48b4d099d28c653be25278ee5c2fe28eed3c2b640",
+  "plan_far_see_lessons": "f595112cb941e5ee665cfd09580c8983ffe24dfdbb4474b58f1a628d2afb8bc5",
   "plan_far_unreachable": "a072a8b1152707ec235018a17ec4723997f346f49c9ce7a3506a3c2efe84556f",
-  "plan_far_writing": "a01c98aaa2665cf8896d7f28760b719689ea4aa53c85fbeea7fd4edc31e1f55d",
+  "plan_far_writing": "04cbdf6ce4eb2533450aece29d8f2acc05149b26281cf0492021b3c3d7908ea8",
   "plan_find_building": "b19c8cb593fe4faf8dd134d0401a093815e73668a7df0ce3a9abf13f18ead1ae",
   "plan_find_date": "534acfba49766f82fb2cd3ca84fa9ba686d0da31aa95b6c5cd04b07086d4bf3a",
   "plan_find_no_date": "04ef44ef94aab74c0a507317a694aa8c38352e494aee6da04c54d118021a3fb9",
   "plan_finish_around": "b521b7f64d5eb05978d6476b76aa5c410b3f7a7f8d4f5078bcede2fe8176944d",
-  "plan_finish_by": "f76ac92a4945967e67a408d05e4703dfc62339a5c97de04ffed8fbc9512703d8",
+  "plan_finish_by": "da5908826e7853e6a3d1f84f3766ce44388e2fe16e757261fe22255eca0317a5",
   "plan_finish_row": "413db1c43901ae1e6ce977d2cc3b28026647f1d756aed4b89a7a173051cf62bb",
   "plan_finish_to_finish": "1fe216da956679174504d70e50a903436d5afb7f331dc62fd4cad33fd52747d9",
   "plan_finish_working": "2580c416354abc35ee46572bba2af74689715ab7d744dafd523c18204fa6a273",
@@ -287,7 +288,7 @@
   "plan_legend_phase_questions": "ff9b5a5054417223374b8c0f2b2f59ee9058425fc2b1c3243b9ed6482cd9eef8",
   "plan_lessons": "99948753edd71a789e3be2c03926c6c38f227595fc5cf4d5185c4e955bd97c4f",
   "plan_lessons_done_of": "a9bce00871f113a2e5afe30edfbccf9510a09cba8c6431db29620f512130a5f9",
-  "plan_lessons_not_studied": "e2754a86252a6857d8429d7024436b48c59d8cc5d46456565303c8d2b25f2aec",
+  "plan_lessons_not_studied": "3e6386c25ca785a02ddad1b8c07091a63b866e0dc0b88c128460967ce964849c",
   "plan_lessons_of": "4e8e75e99f0c4d8ff893de393b5c7e00c8a7e992ba9af24df129332cf58c436a",
   "plan_lessons_on_the_way": "222dae0a6aa2f39fcef4e1964a16619219852d29fd8bd46770ad53ba0436d35e",
   "plan_lessons_to_redo": "4bc5bbda15c8883609ac06dfd754d381966538a6be966b260e20f051673975e1",
@@ -300,16 +301,18 @@
   "plan_mock_exam": "125cdfb703981466dc7f5774f9d78a15b97cf80999546adfc5d4a69c4af40232",
   "plan_mock_exams": "3f1b1d86a76d1f5e70131fb01f3c2d5e107083560ea6edbfca6376c00c0d4f75",
   "plan_mock_exams_count": "2296af998315a421e3ba3823a04bac077f55198f779231549423bd3b23dd2074",
+  "plan_mocks_taken": "53ff0b796d5a0659d04d1e884b96e3cee17b2028fc46dc9c2fe51c0a83448782",
+  "plan_month_estimate_spoken": "4db84c84d6e950b952dfc2a01c9c9c67e6c7d2c4783a68fa92f367e3682ddaac",
   "plan_more": "e90481faf60f326f9313c9480a25138d5bca6f1452cad389157e9fcacec42190",
   "plan_more_chapters": "9db098536baa8382cabc60e60e3d8705775219f53de84807a61264422de1dc4c",
   "plan_more_lessons": "8bcf0b9d368244fe25241f347139d6634ac9c25b13ad6ede56c320aa0bb1c9cc",
   "plan_more_lessons_fit": "622165ab8d5a068cb0ee117260ac14324688ee2ea3becab782a7d79a3cf0d49c",
-  "plan_more_tools_later": "5d4de545b17a2392eae63509e350bf2262546481d704fe95c8c9aa3cf7d972f8",
+  "plan_more_tools_later": "66d168e16e7743bb6e52661534243098d15037b7938e1984fc66c21c9e18a7df",
   "plan_more_units": "02ee0ef5c5d3386eea1f4e7c24c923e33df03ad850ad92d722b28c58d58257bc",
   "plan_move_date": "f273083342ebff92d334e1827585a4ca9fbe1d1ef46d3948bf5a2c230ef93cd6",
   "plan_move_date_in_plan": "cb23272e6fb91704748b753aef7a4306eaec3b2ef11cb38ba2ca7832f554cd5a",
   "plan_move_date_to": "a1fe51516bb0595907bf9619c0e77737384b90ab7dcd51fc636e41bf5b388af6",
-  "plan_named_month_note": "2bc11699a96f1d082a729e7a0bcd4628b030dacab9d0fbacb975b1c0ea63ec83",
+  "plan_named_month_note": "f368fd57ae55719a0e24bdddb5bf4ae4ad1a6d69bab6508b372b8ca1ad4698fc",
   "plan_next": "27f094353bf05411a58968d3d6f5c7fb5c847a08c17d29405856c643cb5b1266",
   "plan_next_keep_going": "d3f970d03771c2fe478451f00f12738b7a60794dbe262712e572f72a2b956596",
   "plan_next_past_share": "e6305357e0237955398b5169b9243fbf36d982c1679efdb621576784ec8cf83c",
@@ -318,15 +321,16 @@
   "plan_next_topics_count_most": "4275360cdbbab7f6ca70b344f193406ee26545712098f8b598244dbf5ade758f",
   "plan_next_topics_in_reviews": "bf80e8760c15ebe6025f692e0f136ef4acf023d2f1571f4ab9ed7eb80a49f789",
   "plan_no_deadline_note": "0ddf291db0edb4f757dd60bcd1cd0428689d8c7f1dc9ba1bcbd7ededd7230840",
-  "plan_no_goal_description": "275598c8f2ffd26aaaf6c0da6336c2b222cf3e6659bbe07a189555395df45750",
+  "plan_no_goal_description": "381aadacd2040c1f2fb1ccfa424b092133ab317449a0f5c8d211f3a6cfc19f70",
   "plan_not_in_your_plan": "20a7b6d4e1a63617536491b04cf18be32473e118703ae77c0d7ee51667211cff",
   "plan_not_now": "b36d5de4c61fcc76752cd6d144b952874e968b71e52e6760fc2c7fb3aa6c21b6",
   "plan_not_yet": "57ad6b722b5532ef3c6e6967c5bab526f17eac21d7e9c0758d049fd7d6d8e6f5",
   "plan_nothing_planned_until_resume": "5b23eadc600a9721616bc7a523a7d5593c901ad118d10aba930d48fb01aad1aa",
   "plan_options": "20ba5d8e946906cb0697a069be299a60fe73bb4768c5c7d59cf2738c1a2ec168",
+  "plan_outside_not_ready": "a9e1073ec3c0db7916bf2495e97c6782b2d4745e9853be7a3e7e9567dafff78e",
   "plan_outside_others_first": "e120cb9d060057f90a8cf411245372792da45a5070a7eb999c4daeb63231dbff",
   "plan_outside_past_basics": "3f383690198414aa391fd0c8fe9e77c9589591a19d0e76116c053e8b68a638ed",
-  "plan_outside_skipped": "ebee463bc3c8f1ee3bc461c16633c6859bc2163cc1a4641a9338e9266833e24d",
+  "plan_outside_skipped": "7f5cd8f17df7a8d78affab40d304991329a8f47d150ed186fa2f7d77ab9eda4f",
   "plan_outside_skipped_base": "9a5263c347295bb3b27a69b13f1ad152964c6e908fb59a9f0de56f429e4fb72f",
   "plan_outside_skipped_module": "bc50213ca0fed5296909c857c6ce95bde24e6b16ec68239b676687e554790390",
   "plan_pace_challenges_to_go": "a03da8857241790dafb4e2f49d1b3badba9df5aa58464a2faa499d916603a9c7",
@@ -335,27 +339,27 @@
   "plan_pace_days_ahead": "4896a0a57d3306e9ae45d94cdf99cfd277fedb818cb6dd26c93f9ba9237c617b",
   "plan_pace_days_behind": "7dc7f604258146c1220170ce89904371c6ca43dc19914b449fd88621f517fe0d",
   "plan_pace_finished": "e6595265814de1b722cc8bca5327aeeebc4e2ecdf432b56c78e8c73c7619f990",
-  "plan_pace_fit_time_left": "ae7f69693ed55c9557907d06c0500d0a7693578ba4e523093c364706a3411491",
+  "plan_pace_fit_time_left": "b3c11453a2b249b4228f6e239901fba2565d6ad2244d330c77ac1c9f866b27c9",
   "plan_pace_lessons_behind": "905183c3864a37552a4efe723d59393e307280b60b439e759cbd5f7640d5f3cc",
-  "plan_pace_lessons_first_today": "b357a10ff59c1b2ef5c1df46fcb0dfd87ea275253a0408f60328e6451527b762",
+  "plan_pace_lessons_first_today": "1db50c231f3bef720c54c8f74bf1d82ae752d9fc22a536d2c23cf7979043180b",
   "plan_pace_more_minutes_a_day": "34d2df80bcb51f9bf0fa3fb82d08f96c975fd1b1ed460abe51fb8cf525a64b4e",
   "plan_pace_needs_adjusting": "fe59de8c4d0348e1583e2e979e7e052b2d10640bcad639952e82f7be418a8e08",
   "plan_pace_up_to_date": "af7fb386dd1b8e3e5f3d0520a56484c7c04d0cfab46fc230d2db8c3215671f0b",
   "plan_pace_value_paused": "daee3760e37b95476a41424a69dbea28fea7beda139485cf5426a6f90b916599",
-  "plan_pace_win_challenge": "d0ea619eb0c4367bb39b9dbfd5b66119b74feb92dd27fad15093d4b7dc7beb89",
-  "plan_pace_win_challenges": "b0c2004b12df7f5933f846bfaf17854eee60fe0155c57b24447b0c39d06d26cd",
-  "plan_past_date_exam_sentence": "3b09ef66d4be5a2a0009e8ef61519fdafc91e5529e37dff0ae7e2672f0e0d1c6",
+  "plan_pace_win_challenge": "1388425b455dee6b64476dd45fedc51f5c7bc3b6054cc1564600f7a6180c226c",
+  "plan_pace_win_challenges": "1c92ed7c20a348f668dc80d037f2ea510c92065261326be71b078795e220d6a8",
+  "plan_past_date_exam_sentence": "f22a1f2282defbf09ef07b8cec739b1f15147786dffafd25ba2e834b07657a7b",
   "plan_past_date_exam_title": "f8c590ab7c4c6482bf3f64cb6ba1d6a972e029eaecf29a28281acd5eac2094fa",
-  "plan_past_date_goal_sentence": "c691535a440bb51df93df0b098b5de3754e55e6c991a153a74149ca6c37afd92",
-  "plan_past_date_goal_title": "baa171ab4746aaf5a6c2c228cfe3b310f78156f712ed84987fc7ff55d1e0693f",
-  "plan_past_date_offer": "d6461a6f0f7318e0851c311d76e3509578036acc84ece357ec5deea0f40ffb43",
+  "plan_past_date_goal_sentence": "91107c5cbf32c33bad083e52492732f60bebc6036f559529748494b6f68b2dd2",
+  "plan_past_date_goal_title": "d1179d578cd5ce3fb678a06736b5043dfa159ee4331091191c85ae67e4edb975",
+  "plan_past_date_offer": "ae962cbdbf495e8780b4bed5aa0df1f3ce6e3f0bbe2fbe9fe17d1d49f945c0d6",
   "plan_pause_goal": "8d065d9941b7ed0db6f863712f2e0da89771bd6dad449f1344bc9e189fa226bb",
   "plan_phase_after_exam": "3e4c74267eb90dd1ac6dce22e1102442b3c1fedf652fc4f2e2762104a6c27b63",
   "plan_phase_final_stretch": "dbc1e49ef964e2c31e2338d8a43dfb0f027cb3799ba900142385e7c5bcdbe389",
   "plan_phase_foundations": "c09de809004b81ad9ddae1ee7985e8d22d8f0632ba841b8627e71e94c21ad99c",
   "plan_phase_gaps": "0f0449a4597bebe4ddab398185d8f1a1c21eb92ef3625a617012a86b411caa0e",
   "plan_phase_number": "efbfa99861441c5ef34027c6ce3853e975353c6b72737d538e5fc02fa8388dd5",
-  "plan_phase_practice": "b9829807f6d1d3ff03567e2eca7d3199dd677e585ee7159e2c12d11d6e43424f",
+  "plan_phase_practice": "ef2b3cc7dff0de85843f0e41c1b43311fd05cd5a37aef458c6403471a7d7c007",
   "plan_prerequisites": "57792c042355caf1359814a80b3f924c7b4da1fa00eacb3aaf98073a2cb20723",
   "plan_prerequisites_description": "89fd7b9f1ee1207a7e1b55b7ec2dffb0bb7ddba8deefd9812f9d1857be1a79e5",
   "plan_readout_done": "f544d27c4b8be5c55dcf5dbcd9e330f1016660fec4d71ddcedb063507adc1116",
@@ -367,7 +371,7 @@
   "plan_rename_goal": "4293f69a2ae57939651b2716f1e6f29a5bcdad6d11d7eee890a8892a5d17e189",
   "plan_rename_label": "024302f701fc2683e7424c9e0813dc0810c24023d341647e964a0e73e2e944e1",
   "plan_resume": "bd1bf65b6d3a8d86e3f200dd8c91f8d96deda2722030584ae01e5b3f5da6f1e9",
-  "plan_resume_effect": "6e9f3411c45abd5e2e05753afa5b74ceefce835396bb152ec6bde8b6a7bc96e1",
+  "plan_resume_effect": "e5d7eb94c85a615f2a241a9cd41844fe2f3ecaffbe9ba106b8b86ad67a744d6d",
   "plan_resume_goal": "e02cb020936bc6ba87dd8c9070b99b13bad2844fc4d920cde7323acdcd1e0e61",
   "plan_resume_title": "0d25c61cc3f5ce9cd5dd9ca8c56cfe2e8ed64ce73733277b17c57fe4bfc4f141",
   "plan_reviews_done": "e78b44adb81a9398a27179eba76fc67d110e7304e7e320768cc79d1ebd7aed1b",
@@ -375,8 +379,8 @@
   "plan_right_answers": "b82d3b2a187464ba36bf3ab14ec4bb2e0c5b8ecd379cd779b406cc51ffa1904f",
   "plan_roadmap_you_finish": "9098bc5d8c5a81229bdf61bd81c2579e1ec8af62402ece385e1b2836df52c8f4",
   "plan_save": "bfe7bd58174f2064ae04ec29e778dab8a0b5175dc11ecf9c7fb864b66c286e9b",
-  "plan_save_failed": "1465488f3df58bc810dd67a9ea969d432f1d4717b7d633a09d72edd89683b859",
-  "plan_score_band": "ac7854b5af0736f7853d17fc54bf1c7c2a1686a5a13749375a771c9d30d53cf4",
+  "plan_save_failed": "507da7b1a0c223b5d089cf16dd020631e75f8e19599cc220e2ee576aeffee520",
+  "plan_score_band": "3424e5f0fb041098ba75e33f16c1310a022efc7d0e276750b9baf6836c0774be",
   "plan_score_band_range": "a187295df9866e6745017b9b2f636d1fddba531b43af5f962b83f51793791c78",
   "plan_score_percent": "549d7473d84de9bb35618f31d0c0cce36b2b2905603076d05699dc180aa86d2d",
   "plan_score_percent_range": "0af58cd17b0a9b65a2de7c49ce2ebd60550a9e8e35a59fc32283ded511cfa4ec",
@@ -384,7 +388,7 @@
   "plan_see": "952cf89670c3c01d0707d1c934392241060b7ca15382839265302fce6bdac4d8",
   "plan_see_changes": "e98f74a74bc67c74b93a51f7420ae8afe0a31706cbb5c1f052df2c07049fdb11",
   "plan_setup_left_description": "37b12f0c1630fedb2aacafd2b5ca86948510c28631f3e4ace65d109a64ee4ac5",
-  "plan_setup_left_title": "3b757559824a13febcc2fdb6bab1404def0402fcaa486b0b99ea35b98584b9d5",
+  "plan_setup_left_title": "29da66c6956fd94d5a83a5ffda9e77f16bab4976b1870e49f3610b28a1855a8d",
   "plan_share": "76813c60f5b1c4c3a1f516c9750004fa2c1d7f930aba9d45c04c8e9a3a06355f",
   "plan_sheet_done": "e5c746e878b67718d7aa0a8e4a06134ed9cacfcf5dded7d87a98993ccff460f4",
   "plan_short_day": "9663e9f9018e1c470f21de5e69205a50f7f5e87433136f5db2da2ebb208717d3",
@@ -409,41 +413,41 @@
   "plan_study_days": "6b1565b71becdee39e72b9a89796eba8f58293a30226e3a0f590b3fbb202c704",
   "plan_study_everything": "604d6c32371c4a82ccaa44e7a14f0116bc7df250c15f40a8953a727a3cf7f791",
   "plan_study_everything_after_exam": "b5c3e2473396fa9cc37793a5f2101474c8a988449f079bfbfa8483ac1e6062bb",
-  "plan_study_everything_exam_description": "ab2f23316f3ad2e20555f85ff6d89475cac5dd5952bf51f262dcb4a2dd50a3a0",
+  "plan_study_everything_exam_description": "cb67f4f318356123a5479ace121d21f212da6eba46bad6c25a457f8545463655",
   "plan_study_everything_exam_in_plan_description": "d5f62b6f561e32fd52a294634700f8711a3f185def55bd0b176e11fbeb5a9c8f",
   "plan_study_everything_goal_description": "ea5991f2d342fd34535f6e8fd1b802ccf5d9c6fab6d72695ed23d4b0ed4dde2f",
   "plan_study_everything_goal_in_plan_description": "1af9a4c1d94efd392aa68cc81e8bfee4dc351f175a52aaefca6016e6962d7446",
-  "plan_study_next": "36bef8a461cf8e3524fae80371f64093b8daffb53b502aa0c119aaf97a253d81",
+  "plan_study_next": "6b605eafb9a8de40e0e06fccd84829195fc6e96efcdb70844f22cc00ce4d8424",
   "plan_suggestion": "9fd219a6d3c7cbbd45bba00c008502952ff1d0f0c5f57733469bf429604e375a",
   "plan_suggestion_next": "7d9555d318268234f3a19e617bf7d649bc0f2d75900a70cafb7d66091b34bd0b",
   "plan_suggestion_position": "91248ca065f527f60305b9c252f789aed93a4334dce6c1c7bb57051df211b0e6",
   "plan_suggestion_previous": "498a5ab5c80a33a25f68db69b8c086bc551751f88581022ffdc325667fe52776",
-  "plan_system_phone": "590e2b62607d52bd511bb755082d86e65420cb7469e41521281eaaf74260b6fd",
+  "plan_system_phone": "07893e5a201ee3279a56f307880c05a7c9e57e1396dc4f58c09515f1dd5a91cd",
   "plan_test_result": "d8f3bf2fe1dce740ff426f7e08e77744e6c6c3d6131880629b2bbd162308b6ca",
   "plan_tests_taken": "d2e0844a619e70dc2c5dee4f58346d31b87a7c400777578461ee09a0d04ef5f3",
   "plan_this_goal_paused": "a051b169f3756aeac53b8bf57b0de5b70b113d28e3b0e99be29d1125abfdaa68",
   "plan_this_week": "44062bfe95423eba0ded476eeb0884ffc7e410ae398864af3f3f38a1613afe37",
   "plan_time_covers_everything_by": "612ba8b7b5a86e9fd9f86957f4f426df25dae4e484a4487721df95c2ab2bfb91",
   "plan_time_covers_everything_in_plan_by": "21e423b6a1ebaa027d321e40dd0e05864a4605cd60d18886b6d63bc2b59f586f",
-  "plan_time_enough_exam": "54bcd0d47a18ee149441bb2b4af1518ab71d4f88c6746478b9a871e5493d8bfc",
+  "plan_time_enough_exam": "d77e2005c4b5838faf622d8d458235485923b991c263be2e36c1002c5d4b5639",
   "plan_time_enough_exam_month": "9d503e3042e9f9e769e46441cf0f04b054a4bce56977e67b552a3746cbb34982",
-  "plan_time_enough_goal": "436a1dada9c61b9bb425676c6df61128ef9252032ef8c3542b195237bc388836",
+  "plan_time_enough_goal": "088f0661974a5c71076aed2d518b8671d2a146e392c63d612133a77ed6c8fb87",
   "plan_time_enough_goal_month": "1da7f4a47ffd121ce76c0de664488ab6a0f0d88639746fbae411c35d8610b642",
   "plan_time_enough_in_plan": "28663e07de7b77fe9129415f73a3e0c66cfd2a0c5fce2ef0da6ba249ba46dc4c",
   "plan_time_enough_in_plan_month": "f319d29a56dedb7b7b641312dd4f6503b0386e938efa17d9e6e97b15d4bc8bf4",
   "plan_time_find_failed": "bfd4e3ef1ccc8717c60d1ec4a3d0cc755eecc2c21ab03bd73f30d9d9a0b68e35",
-  "plan_time_finish_failed": "12e6e6a38c80b434236a3c6e5faa2c6ece686f10cf3b13327672d6804478339f",
-  "plan_time_no_days": "4a63c77e739ec1809fac4a8d16c3e4aaf581106e2382f7a6e5fb0eec372ef7bf",
+  "plan_time_finish_failed": "47d5cf2286b607376957ebbcfaadace8231719138d252f10f21c7a6f4e698dfe",
+  "plan_time_no_days": "d2b09c70e96c9e2f189ee9b8bf0420f6590c32aaf797218e16f931253f25eca0",
   "plan_time_past_date": "4b08a26f1d2fb4ddc66b7d008efbde0f5458f40221f701c3f9757b03146e9560",
   "plan_time_past_date_month": "70c7fe0ae1b13701274d7e64a4b3a6568c1d8b6940940a1ac15882d6c97c18a8",
-  "plan_time_per_day": "fa741973149e7fda816766521624845b80f6903ab06d6d12fc9be9bed54dbea4",
+  "plan_time_per_day": "0eea6adf936b5a8af3eb027a656424d764559718b34cb57d2aebb4039428c405",
   "plan_time_split_many": "bc0fd0d04f8a53d138f497857b1b4b8547bc7ccb5c1afce402837a0c61aaff39",
   "plan_time_split_one": "6eb34977bf95680540b57a3784744e0380c2a6ab83c2acf5703d8c8172a81201",
-  "plan_time_suggest_exam": "0a7ac6de82e56af5ec06c1b4b26043620d6d49a292a4d9b0cfd8fefdfbce0cab",
+  "plan_time_suggest_exam": "293b2c77beb67650c9ea6c79c118eab8fc36a791cb79ac65d0b6e1b8c26d3ea6",
   "plan_time_suggest_exam_month": "2698930c2cd2e27de39a04d3bf9a736f12cdfd4d01774b8d6c09cf3668c43dd4",
-  "plan_time_suggest_focus_exam": "ba0dabd7a9222d38538e45c55c7292971e01eddb99d441e953aacffb61bb8e03",
-  "plan_time_suggest_focus_goal": "3632f80a0d5d52c334d5ecbd56b462bd7986cc7d4a29e51a5cf00bc045334f63",
-  "plan_time_suggest_goal": "101acb07cabecfd3c32c7f95323ab66b8afa63b336affc261497b33185c09478",
+  "plan_time_suggest_focus_exam": "5520e8ec7515511d7bcd00b7c82f331d429c9c18523710aaf34fee1c4a8ad691",
+  "plan_time_suggest_focus_goal": "328f17d21f71b2cf4f0b71218adc13f66d38a28b15ba77ec719e9a5026523a53",
+  "plan_time_suggest_goal": "36a63c1bdfe25b95021a8639f465b5b13c92e0ee73350046bac7de54269f1408",
   "plan_time_suggest_goal_month": "02be288ffce040f561740f57b221e31f5d8e7d2977ecd7c3a3b097156c923c19",
   "plan_time_suggest_in_plan": "a3f715f702916a21eb7def3419213e2fba9522c4988aea29e41fe4af12a3ad6a",
   "plan_time_suggest_in_plan_month": "8e2bacec73b9eafc59c45bca3b5a92ba2186d2f0a68b35b749f94e31bc9d9794",
@@ -459,7 +463,7 @@
   "plan_tool_examples_only": "4caa5c1408c6c4ea7c5170d92d7e59b6b844590bc28eebde2dd6ede1a7dd01b9",
   "plan_tool_have": "e4a96e5e1f6f9acec2bd569e0389567797fe4aea4ded0040c7179c429137c650",
   "plan_tool_have_description": "5921cfc8fcaaf06e3b149db4d2765c62bd26d0a0086eb58a6a11679dd8fccea3",
-  "plan_tool_have_it": "0fa25201140edf096afde3b974ef1a1cd4e7567fe32aec4a0ef1172cc70a7484",
+  "plan_tool_have_it": "dfa650242ab442da566853535eae6455dd1cccaba9272d32dd724434bf962f3e",
   "plan_tool_have_question": "7b574fe0c2ce194cef5f49a2d5e3b0a8bd6a666c09bbcb72540bca26b2105e2a",
   "plan_tool_needed": "91b95f7fd5b0563a63c95385a37b8db20b8ba8861afe07289b3bbd8740d78e22",
   "plan_tool_none_description": "d4bac236bf2ff5e7d9802e1f2b48ded6cb9e3d6a6f842385af06987015328cbc",
@@ -468,7 +472,7 @@
   "plan_tool_setup_description": "7d0d8c2d9ce2cdf5a99495a1a3e74b4bb94de0c455f06332e6de7ddf5f116f62",
   "plan_tool_setup_first": "0e59739dcd96fefc3377aa0b8381478328c339125e9469e22d12e1f0c03387c6",
   "plan_tool_setup_for": "662a4c93f96d75b57673888a26a8ca93b892003a075c36da9543c0b6eb915f26",
-  "plan_tool_updates_when_ready": "72cbc2efe523c4b1da95cf04395ade41462c40cf61620ae77cee2e9c44358bc4",
+  "plan_tool_updates_when_ready": "b38c43c3f13e2820eddd06e7e5e2f7388faf3d7679e9eb91e5d9a0fe3c6cd1e4",
   "plan_tool_wont_use": "ae67633be5e01447facee702d46f3568f6f1272105634ade6ec62e95c31e6644",
   "plan_tool_writing_setup": "c91ff241f67fa903827106bb134453b8ef7f0e69c99eea12f669ae9c18690fe1",
   "plan_tool_writing_setup_line_1": "86615be109a8afe4cc230ff961e2bb84cfe0975585d2ba58dca6228c12da4173",
@@ -487,14 +491,14 @@
   "plan_up_next_suffix": "e2831cc86ab189d607c04e8a9770ca2d14ea8a78e868480fb6199e5b9272f642",
   "plan_updated": "ec58b6273f79d8ded911d7095aa36511656459e73d367cb0f99f42170b72eb15",
   "plan_updated_sentence": "da5aad118d52b61e1aed2970706ec761c48b5d4ab01f5d9370e3c51739d8115c",
-  "plan_use_suggested_time": "c13d3c6e2daa596f70179ca6bf20e0cf7338a9b9834f1dceff3b75ffbe271586",
+  "plan_use_suggested_time": "7dec3601352e10250084d7065d678c681a42fef38f7b54749837f917a464df41",
   "plan_use_this_date": "04bfa99d31f73e88b75f9bf42a700a82cd54da9552bad1bdabbebe9aa432603a",
   "plan_week_time": "d717c234196d1fe247d121b2fd036b20824f83f68f2fa473711b81e5d621c2c4",
   "plan_weekly_challenges": "9d94dd4cf3119de130158cbb46ff2428c1b209a01bf220257f644eedc8309970",
   "plan_what_you_practice": "b48053cf02e54c10370cf9e9325e7f850ec39b499e5c5b7079345ca85219a528",
   "plan_when_to_practice_writing": "2af7b1ecb42b3083a5e9b03a4ea000bf75c0dc581f3ddcb304be5bd733aa8f7b",
-  "plan_where_to_focus": "644f9f3b38103f6ed871e2c1a78d36a556c169120b7bc6aafd41090b3a90f86b",
-  "plan_where_to_focus_description": "10a72bb1e9303b0f00bca9cc653c865d2906f9b6b1b34435e5d4b703bf8ab806",
+  "plan_where_to_focus": "0dfec6aed1513e7e6112c0a53ae239e79b8f7f4f194dd7128d25e2aee075965e",
+  "plan_where_to_focus_description": "06f67e5e9ced70bc7ea176960467bc231eaad5c213d8c5d0b60122a7cdad9353",
   "plan_why_phase_dates_later": "6812f1dc23b34cc3f7142eadeb26fbb475f833c8999fd9d50c3108b413c87991",
   "plan_why_phase_end_later": "c89d5afd200e585cb8daee1092de648d7d22123225860b90e55f99b0cd32f16f",
   "plan_why_phase_end_off_rest": "d1b7c316bc2e2b587f32107546bc4b3740b0d3759cf6f76dcab4a47915a1d7e4",
@@ -509,6 +513,7 @@
   "plan_written_not_measured_half": "815e4db0aedbbf608cee2ebd1a6faeef4fd467e39d299e74489456c9b8c4dd56",
   "plan_written_not_measured_share": "06ad2d63475c0adabc5a00b526c17bb52ef12d3d6ac2da7fc6dce043a0c93e55",
   "plan_written_objective": "ae4ce54b153d5337216fa665c770969c8b9b4ad6257a51d4d9e74f38b39152a9",
+  "plan_year_estimate_spoken": "7ba1c20daeb3bda124f957c02d443fe12473f8d1df38e8710595835de38d64ed",
   "plan_you_are_here_suffix": "e684aeae685654ec93b7579a2c61dd59d8fd0d657e6f108c416fa0932fce3402",
   "plan_your_level": "8638f4b2cdfc8f8c7c9acaeb033f2a1c51db01a47e0f2f4c50bd4d5649bcf0df",
   "plan_your_pace": "84cf20d28a7d5542b675bf888be5f7a06cb229ec3c93fce19bcddc66831e0709",
@@ -522,8 +527,8 @@
     <string name="plan_title">Plan</string>
     <string name="plan_day_is_here">Der Tag ist da</string>
     <plurals name="plan_days_left">
-        <item quantity="one">Noch %d Tag</item>
-        <item quantity="other">Noch %d Tage</item>
+        <item quantity="one">%d Tag übrig</item>
+        <item quantity="other">%d Tage übrig</item>
     </plurals>
     <plurals name="plan_days_left_estimate">
         <item quantity="one">Noch ~%d Tag</item>
@@ -534,24 +539,29 @@
         <item quantity="other">Noch etwa %d Tage</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
-    <string name="plan_date_estimate_spoken">Etwa %1$s</string>
-    <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
+    <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
+    <string name="plan_date_estimate_spoken">Etwa am %1$s</string>
+    <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
+    <string name="plan_year_estimate_spoken">Etwa %1$s</string>
+    <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
+    <string name="plan_month_estimate_spoken">Etwa im %1$s</string>
+    <!-- [end-day] When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Endet am %1$s</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
+    <!-- [estimated-end-day] When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends_about">Endet etwa am %1$s</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
+    <!-- [estimated-end-month] When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Endet etwa im %1$s</string>
-    <!-- When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
+    <!-- [end-month] When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
     <string name="plan_ends_month">Endet im %1$s</string>
-    <!-- When a phase of the plan ends. %1$s is a year, like "2031". -->
+    <!-- [end-year] When a phase of the plan ends. %1$s is a year, like "2031". -->
     <string name="plan_ends_year">Endet %1$s</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <!-- [estimated-end-year] When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
     <string name="plan_ends_about_year">Endet ungefähr um %1$s herum</string>
     <string name="plan_later">Später</string>
     <string name="plan_ends_later">Endet später</string>
     <string name="plan_date_range">%1$s – %2$s</string>
-    <string name="plan_no_goal_description">Sag uns, was du lernen möchtest, und wir planen jeden Tag bis zu deinem Ziel.</string>
-    <string name="plan_setup_left_title">Dein Plan folgt nach ein paar Fragen</string>
+    <string name="plan_no_goal_description">Sag uns, was du lernen möchtest, und wir planen jeden Tag, bis du dein Ziel erreichst.</string>
+    <string name="plan_setup_left_title">Nach ein paar Fragen bekommst du deinen Plan</string>
     <string name="plan_setup_left_description">Beantworte sie und wir planen jeden Tag, bis du dein Ziel erreichst.</string>
     <string name="plan_continue">Weiter</string>
     <string name="plan_building_eyebrow">%1$s · Wir erstellen deinen Plan</string>
@@ -562,7 +572,7 @@
     <string name="plan_full_course">Gesamten Kurs ansehen</string>
     <string name="plan_share">Plan teilen</string>
     <string name="plan_rename_goal">Ziel umbenennen</string>
-    <!-- The label of the field holding a goal's name, not a person's. -->
+    <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">Name</string>
     <string name="plan_rename_description">Wähl einen Namen, den du wiedererkennst. Dein Plan bleibt gleich.</string>
     <string name="plan_pause_goal">Ziel pausieren</string>
@@ -575,12 +585,12 @@
     <string name="plan_archive_description">Das Ziel verschwindet aus deinen Zielen und der Plan wird gestoppt. Was du gelernt hast, bleibt in deinem Fortschritt erhalten.</string>
     <string name="plan_archive">Archivieren</string>
     <string name="plan_resume_title">Dein Ziel „%1$s“ fortsetzen?</string>
-    <string name="plan_resume_effect">Dein Plan geht ab heute weiter, beginnend mit den Lektionen, die für die Tage deiner Pause geplant waren.</string>
+    <string name="plan_resume_effect">Dein Plan geht ab heute weiter. Du beginnst mit den Lektionen, die für die Tage deiner Pause geplant waren.</string>
     <string name="plan_resume">Fortsetzen</string>
     <string name="plan_cancel">Abbrechen</string>
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">Mehr Ziele kannst du nicht gleichzeitig verfolgen. Pausier ein anderes Ziel, um dieses fortzusetzen.</string>
-    <string name="plan_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="plan_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="plan_today">Heute</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
     <string name="plan_readout_prepared">%1$s vorbereitet</string>
@@ -597,7 +607,8 @@
     <string name="plan_phase_number">Phase %1$d</string>
     <string name="plan_phase_foundations">Grundlagen</string>
     <string name="plan_phase_gaps">Lücken schließen</string>
-    <string name="plan_phase_practice">Üben</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
+    <string name="plan_phase_practice">Übung</string>
     <string name="plan_phase_final_stretch">Endspurt</string>
     <string name="plan_phase_after_exam">Nach der Prüfung</string>
     <string name="plan_short_map_and_gaps">Prüfungsüberblick und Wissenslücken</string>
@@ -625,15 +636,17 @@
         <item quantity="other">%d Themen nicht in deinem Plan</item>
     </plurals>
     <plurals name="plan_lessons_not_studied">
-        <item quantity="one">%d Lektion nicht gelernt</item>
-        <item quantity="other">%d Lektionen nicht gelernt</item>
+        <item quantity="one">%d Lektion nicht bearbeitet</item>
+        <item quantity="other">%d Lektionen nicht bearbeitet</item>
     </plurals>
     <string name="plan_continues_today">Geht heute weiter</string>
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">Weiter am %1$s</string>
     <string name="plan_up_next">Als Nächstes</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Übersprungen</string>
-    <string name="plan_done">Abgeschlossen</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
+    <string name="plan_done">Fertig</string>
     <plurals name="plan_skills_you_know">
         <item quantity="other">%d Kapitel kennst du schon</item>
         <item quantity="one">%d Kapitel kennst du schon</item>
@@ -654,9 +667,9 @@
     <string name="plan_far_count_from">%1$s · beginnt am %2$s</string>
     <!-- %1$s is a count of lessons, such as "12 lessons"; %2$s is a month, such as "April" or "April 2027". -->
     <string name="plan_far_count_from_month">%1$s · beginnt im %2$s</string>
-    <string name="plan_far_explain">Wir brauchen etwa eine halbe Minute, um diese Lektionen vorzubereiten.</string>
-    <string name="plan_far_see_lessons">Lektionen vorbereiten</string>
-    <string name="plan_far_writing">Wir bereiten deine Lektionen vor…</string>
+    <string name="plan_far_explain">Wir brauchen etwa eine halbe Minute, um diese Lektionen zu erstellen.</string>
+    <string name="plan_far_see_lessons">Lektionen erstellen</string>
+    <string name="plan_far_writing">Wir erstellen deine Lektionen…</string>
     <string name="plan_far_unreachable">Wir konnten den Server nicht erreichen. Prüfe deine Verbindung.</string>
     <string name="plan_far_nothing_left">Zu diesem Thema gibt es keine weiteren Lektionen, die wir vorbereiten können.</string>
     <plurals name="plan_more_chapters">
@@ -676,21 +689,22 @@
         <item quantity="one">%d Probeprüfung</item>
         <item quantity="other">%d Probeprüfungen</item>
     </plurals>
-    <!-- %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
+    <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d von %2$d Lektion</item>
         <item quantity="other">%1$d von %2$d Lektionen</item>
     </plurals>
     <string name="plan_date_to_be_confirmed">Datum noch offen</string>
+    <!-- [other-options] Heading for additional options on the plan. -->
     <string name="plan_more">Mehr</string>
     <string name="plan_sources">Quellen</string>
     <string name="plan_mind_maps">Mindmaps</string>
     <string name="plan_your_plan">Dein Plan</string>
     <string name="plan_exam_date">Prüfungstermin</string>
-    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <!-- [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
     <string name="plan_finish_row">Ende</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
-    <string name="plan_finish_by">Abschließen bis</string>
+    <string name="plan_finish_by">Enddatum</string>
     <string name="plan_daily_study_time">Tägliche Lernzeit</string>
     <string name="plan_study_days">Lerntage</string>
     <string name="plan_mock_exams">Probeprüfungen</string>
@@ -703,7 +717,7 @@
     <string name="plan_choice_change">Ändern</string>
     <string name="plan_time_weekends">%1$s · %2$s am Wochenende</string>
     <!-- A plan's time a day when every day has the same, like "15 min a day". -->
-    <string name="plan_time_per_day">%1$s am Tag</string>
+    <string name="plan_time_per_day">%1$s täglich</string>
     <!-- Label of the row with the day a plan with no end date should finish. -->
     <string name="plan_every_day">Jeden Tag</string>
     <string name="plan_day_range">%1$s – %2$s</string>
@@ -712,6 +726,7 @@
     <string name="plan_activity_writing">Schreiben</string>
     <string name="plan_activity_speaking">Sprechen</string>
     <string name="plan_your_pace">Dein Zeitplan</string>
+    <!-- [status] Reports a pause as a standalone heading, schedule value, or call availability status. -->
     <string name="plan_pace_value_paused">Pausiert</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">Dieses Ziel ist pausiert</string>
@@ -739,25 +754,25 @@
     <string name="plan_pace_needs_adjusting">Anpassung nötig</string>
     <string name="plan_pace_date_passed">Nach dem Zieldatum</string>
     <!-- "They" are the lessons from earlier days the learner is behind on. -->
-    <string name="plan_pace_lessons_first_today">Unter „Heute“ kommen sie zuerst dran.</string>
+    <string name="plan_pace_lessons_first_today">Sie stehen unter „Heute“ ganz oben.</string>
     <!-- %1$s is a number of minutes; %2$s is a number of days, such as "3 days". -->
     <string name="plan_pace_more_minutes_a_day">Lern täglich %1$s Min. mehr, und das %2$s lang, um wieder im Zeitplan zu sein.</string>
-    <string name="plan_add_time_or_later_date">Lerne täglich länger oder wähle ein späteres Datum.</string>
-    <string name="plan_pace_win_challenge">Alle Lektionen sind abgeschlossen. Besteh die Herausforderung, um deinen Plan abzuschließen.</string>
-    <string name="plan_pace_win_challenges">Alle Lektionen sind abgeschlossen. Besteh die Herausforderungen, um deinen Plan abzuschließen.</string>
+    <string name="plan_add_time_or_later_date">Lern jeden Tag länger oder wähl ein späteres Datum.</string>
+    <string name="plan_pace_win_challenge">Alle Lektionen sind geschafft. Besteh die Herausforderung, um deinen Plan abzuschließen.</string>
+    <string name="plan_pace_win_challenges">Alle Lektionen sind geschafft. Besteh die Herausforderungen, um deinen Plan abzuschließen.</string>
     <!-- When the plan has more lessons than days left before its date. Calm and forward-looking, never "not enough time". -->
-    <string name="plan_pace_fit_time_left">Lass uns deinen Plan an die verbleibende Zeit anpassen. Lerne jeden Tag länger oder wähle ein späteres Datum.</string>
+    <string name="plan_pace_fit_time_left">Lass uns deinen Plan an die verbleibende Zeit anpassen. Lern jeden Tag länger oder wähl ein späteres Datum.</string>
     <plurals name="plan_pace_days">
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
     </plurals>
     <plurals name="plan_past_date_exam_sentence">
-        <item quantity="one">Dein Prüfungstermin ist vorbei und du hast noch %d Lektion offen.</item>
-        <item quantity="other">Dein Prüfungstermin ist vorbei und du hast noch %d Lektionen offen.</item>
+        <item quantity="one">Dein Prüfungstermin ist vorbei und %d Lektion ist noch offen.</item>
+        <item quantity="other">Dein Prüfungstermin ist vorbei und %d Lektionen sind noch offen.</item>
     </plurals>
     <plurals name="plan_past_date_goal_sentence">
-        <item quantity="one">Dein Zieldatum ist vorbei und du hast noch %d Lektion offen.</item>
-        <item quantity="other">Dein Zieldatum ist vorbei und du hast noch %d Lektionen offen.</item>
+        <item quantity="one">Dein Zieldatum liegt zurück und %d Lektion ist noch offen.</item>
+        <item quantity="other">Dein Zieldatum liegt zurück und %d Lektionen sind noch offen.</item>
     </plurals>
     <string name="plan_this_week">Diese Woche</string>
     <string name="plan_week_time">%1$s von %2$s</string>
@@ -777,7 +792,7 @@
     </plurals>
     <string name="plan_score_percent">%1$s%%</string>
     <string name="plan_score_percent_range">%1$s%% bis %2$s%%</string>
-    <string name="plan_score_band">Band %1$s</string>
+    <string name="plan_score_band">Bandwert %1$s</string>
     <string name="plan_score_band_range">Bandwert %1$s bis %2$s</string>
     <string name="plan_score_range">%1$s bis %2$s</string>
     <string name="plan_lessons">Lektionen</string>
@@ -785,15 +800,22 @@
     <string name="plan_not_yet">Noch nicht geprüft</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s von %2$s</string>
+    <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
     <string name="plan_right_answers">Richtige Antworten</string>
     <string name="plan_remembered">Behalten</string>
     <string name="plan_weekly_challenges">Kämpfe gegen den Trickser</string>
     <string name="plan_reviews_of_every_topic">Wiederholungen aller Themen</string>
+    <!-- [plan-test-count] Labels the count of weekly challenges taken on the plan. -->
     <plurals name="plan_tests_taken">
         <item quantity="one">%d abgelegt</item>
         <item quantity="other">%d abgelegt</item>
     </plurals>
-    <!-- How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
+    <!-- [mock-exam-count] Labels the count of mock exams taken on the plan. -->
+    <plurals name="plan_mocks_taken">
+        <item quantity="one">%d abgelegt</item>
+        <item quantity="other">%d abgelegt</item>
+    </plurals>
+    <!-- [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
     <plurals name="plan_reviews_done">
         <item quantity="one">%d abgeschlossen</item>
         <item quantity="other">%d abgeschlossen</item>
@@ -804,7 +826,7 @@
     <string name="plan_measure_review_once">Jedes Fach zählt so viel, wie es in der Prüfung gewichtet wird. Sein Wert steigt, je mehr du dafür lernst und je besser du die Fragen dazu beantwortest, und bleibt unter %1$s, bis du jedes Thema einmal wiederholt hast.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_mock_exam">Jedes Fach zählt so viel, wie es in der Prüfung gewichtet wird. Sein Wert steigt, je mehr du dafür lernst und je besser du die Fragen dazu beantwortest, und bleibt unter %1$s, bis du eine Probeprüfung machst.</string>
-    <!-- A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
+    <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
     <string name="plan_next">Als Nächstes</string>
     <string name="plan_next_topics_count_most">Die wichtigsten Themen lernen</string>
     <string name="plan_next_keep_going">Mit deinen Lektionen weitermachen</string>
@@ -819,16 +841,16 @@
     <string name="plan_still_first_mock">Absolviere deine erste Probeprüfung</string>
     <string name="plan_still_first_challenge">Ersten wöchentlichen Kampf gegen den Trickser abschließen</string>
     <string name="plan_change_today_changed">Erledigt. Auch die heutigen Lektionen wurden angepasst.</string>
-    <string name="plan_change_today_unchanged">Erledigt. Die Änderung beginnt an deinem nächsten Lerntag.</string>
+    <string name="plan_change_today_unchanged">Erledigt. Die Änderung gilt ab deinem nächsten Lerntag.</string>
     <string name="plan_change_from_now_on">Erledigt.</string>
-    <string name="plan_change_changed">Dein Plan hat sich geändert.</string>
+    <string name="plan_change_changed">Dein Plan wurde angepasst.</string>
     <string name="plan_change_own_level_first">Für dein neues Level stehen diese Fähigkeiten an erster Stelle: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
     <string name="plan_change_focus_test">Dein Fokustest empfiehlt mehr Zeit für %1$s.</string>
     <string name="plan_change_follows_guide">Dein Plan richtet sich nach dem offiziellen Prüfungsleitfaden.</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
+    <!-- [notice-title] Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
     <string name="plan_change_now_follows_notice">Dein Plan folgt jetzt der Prüfungsausschreibung</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s official guide. -->
+    <!-- [guide-title] Says the plan already changed by itself. The document is the exam\'s official guide. -->
     <string name="plan_change_now_follows_guide">Dein Plan folgt jetzt dem offiziellen Prüfungsleitfaden</string>
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Nicht mehr in deinem Plan: %1$s</string>
@@ -838,8 +860,8 @@
     <string name="plan_change_keep_official_date">Offiziellen Termin beibehalten</string>
     <string name="plan_change_daily_time_changed">Du lernst jetzt %1$s am Tag.</string>
     <string name="plan_change_rest_day">%1$s: Pausentag.</string>
-    <string name="plan_change_days_time">%1$s: täglich %2$s</string>
-    <string name="plan_change_light_week">Eine leichtere Woche ab dem %1$s mit halb so viel Lernzeit.</string>
+    <string name="plan_change_days_time">%1$s: %2$s am Tag.</string>
+    <string name="plan_change_light_week">Eine leichtere Woche ab %1$s mit halb so viel Lernzeit.</string>
     <string name="plan_change_weekly_challenge_moved">Die Herausforderung dieser Woche findet jetzt am %1$s statt.</string>
     <!-- %1$s is one or more activities joined as a list, such as "Listening" or "New words and Writing". -->
     <string name="plan_change_activities_left_out">Deine Lektionen enthalten %1$s nicht mehr.</string>
@@ -850,21 +872,21 @@
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Ab jetzt schwierigere Lektionen.</string>
     <string name="plan_change_easier">Ab jetzt leichtere Lektionen.</string>
-    <string name="plan_change_usual_difficulty">Ab jetzt Lektionen im gewohnten Schwierigkeitsgrad.</string>
-    <string name="plan_change_writing_weekly">Ab jetzt jede Woche Schreiben üben.</string>
-    <string name="plan_change_writing_biweekly">Ab jetzt alle zwei Wochen Schreiben üben.</string>
-    <string name="plan_change_writing_final_weeks">Ab jetzt nur in den letzten Wochen Schreiben üben.</string>
-    <string name="plan_change_date_moved">Der Termin verschiebt sich auf den %1$s.</string>
-    <string name="plan_change_phase_dates_moved">Die Termine deiner Phasen wurden verschoben.</string>
-    <string name="plan_change_fit_lessons">Deinem Plan wurden Lektionen hinzugefügt.</string>
+    <string name="plan_change_usual_difficulty">Ab jetzt haben die Lektionen wieder den üblichen Schwierigkeitsgrad.</string>
+    <string name="plan_change_writing_weekly">Ab jetzt übst du jede Woche Schreiben.</string>
+    <string name="plan_change_writing_biweekly">Ab jetzt übst du alle zwei Wochen Schreiben.</string>
+    <string name="plan_change_writing_final_weeks">Ab jetzt übst du Schreiben nur noch in den letzten Wochen.</string>
+    <string name="plan_change_date_moved">Termin auf den %1$s verschoben.</string>
+    <string name="plan_change_phase_dates_moved">Deine Phasentermine haben sich verschoben.</string>
+    <string name="plan_change_fit_lessons">Die Lektionen sind jetzt in deinem Plan.</string>
     <string name="plan_change_extras_added">Prüfungsstrategie zu deinem Plan hinzugefügt.</string>
     <string name="plan_change_extras_removed">Prüfungsstrategie ist nicht in deinem Plan.</string>
     <string name="plan_change_exam_choice">%1$s: %2$s.</string>
-    <string name="plan_change_no_deadline">Dein Plan hat kein Enddatum.</string>
+    <string name="plan_change_no_deadline">Dein Plan hat kein Zieldatum.</string>
     <string name="plan_change_full_course">Dein Plan geht nach der Prüfung weiter.</string>
     <string name="plan_change_ends_at_exam">Dein Plan endet mit der Prüfung.</string>
     <!-- %1$s lists how each prerequisite is studied, such as "8 with every lesson, 3 with the first lessons only and 2 skipped". -->
-    <string name="plan_change_bases">Grundlagen: %1$s.</string>
+    <string name="plan_change_bases">Voraussetzungen: %1$s.</string>
     <plurals name="plan_change_bases_deep">
         <item quantity="one">%d mit allen Lektionen</item>
         <item quantity="other">%d mit allen Lektionen</item>
@@ -874,8 +896,8 @@
         <item quantity="other">%d nur mit den ersten Lektionen</item>
     </plurals>
     <plurals name="plan_change_bases_quick">
-        <item quantity="one">%d mit je einer kurzen Lektion</item>
-        <item quantity="other">%d mit je einer kurzen Lektion</item>
+        <item quantity="one">%d mit einer kurzen Lektion</item>
+        <item quantity="other">%d mit einer kurzen Lektion</item>
     </plurals>
     <plurals name="plan_change_bases_skip">
         <item quantity="one">%d übersprungen</item>
@@ -886,20 +908,20 @@
     <string name="plan_change_no_focus">Dein Plan hat keinen Schwerpunkt.</string>
     <string name="plan_change_less_time_for">Weniger Zeit für %1$s.</string>
     <string name="plan_change_start_past_basics">Dein Plan überspringt die Grundlagen von %1$s.</string>
-    <string name="plan_change_tool_setup">Eine Lektion zum Einrichten von %1$s für %2$s kommt, bevor du damit arbeiten musst.</string>
+    <string name="plan_change_tool_setup">Eine Lektion zum Einrichten von %1$s auf %2$s kommt, bevor du es brauchst.</string>
     <string name="plan_change_tool_have">Du hast %1$s bereits und musst nichts einrichten.</string>
     <string name="plan_change_tool_none">Du nutzt %1$s nicht: Du lernst anhand von Beispielen.</string>
-    <string name="plan_system_phone">Nur Smartphone</string>
+    <string name="plan_system_phone">Nur Handy</string>
     <string name="plan_change_missed_days">Dein Plan wurde angepasst, damit du die verpassten Tage nachholen kannst.</string>
     <plurals name="plan_change_tested_out">
         <item quantity="one">%d Lektion ausgelassen, die du schon kennst.</item>
         <item quantity="other">%d Lektionen ausgelassen, die du schon kennst.</item>
     </plurals>
-    <!-- One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
+    <!-- [joined-parts] One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
     <string name="plan_change_skipped_and_back">%1$s %2$s</string>
     <plurals name="plan_change_relearn_topics">
-        <item quantity="one">%1$s steht wieder in deinem Plan: Du hast dazu eine Frage falsch beantwortet.</item>
-        <item quantity="other">%1$s stehen wieder in deinem Plan: Du hast dazu Fragen falsch beantwortet.</item>
+        <item quantity="one">%1$s ist zurück in deinem Plan: Du hast dazu eine Frage falsch beantwortet.</item>
+        <item quantity="other">%1$s sind zurück in deinem Plan: Du hast dazu Fragen falsch beantwortet.</item>
     </plurals>
     <plurals name="plan_change_other_subjects">
         <item quantity="one">%d weiteres Fach</item>
@@ -933,6 +955,7 @@
         <item quantity="one">Fügt etwa %d Lektion hinzu</item>
         <item quantity="other">Fügt etwa %d Lektionen hinzu</item>
     </plurals>
+    <!-- [plan-change] Reports how many lessons a plan change adds. -->
     <plurals name="plan_change_more_lessons">
         <item quantity="one">%d weitere Lektion</item>
         <item quantity="other">%d weitere Lektionen</item>
@@ -959,15 +982,16 @@
         <item quantity="other">%1$s und nimmt %2$d heraus</item>
     </plurals>
     <string name="plan_change_more_and_fewer">%1$s und %2$s</string>
+    <!-- [sentence-ending] Add sentence-ending punctuation to the plan-change text. -->
     <string name="plan_change_sentence">%1$s.</string>
     <string name="plan_change_named">%1$s: %2$s.</string>
     <string name="plan_change_such_as">%1$s, zum Beispiel %2$s.</string>
-    <string name="plan_change_undone">Rückgängig gemacht. Dein Plan ist wieder wie zuvor.</string>
+    <string name="plan_change_undone">Rückgängig gemacht. Dein Plan ist wieder wie vorher.</string>
     <string name="plan_editor_close">Schließen</string>
     <string name="plan_undo">Rückgängig machen</string>
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">Diese Änderung konnte nicht rückgängig gemacht werden.</string>
-    <string name="plan_named_month_note">Vorerst %1$s. Wähle den Tag, sobald du ihn kennst.</string>
+    <string name="plan_named_month_note">Vorerst bleibt es bei %1$s. Wähl den Tag, sobald du ihn kennst.</string>
     <string name="plan_no_deadline_note">Ohne Zieldatum lernst du alles in deinem eigenen Tempo. Mit einem Zieldatum ist dein Plan so abgestimmt, dass du bis dahin das Wichtigste lernst.</string>
     <string name="plan_save">Speichern</string>
     <string name="plan_use_this_date">Dieses Datum übernehmen</string>
@@ -975,17 +999,17 @@
     <string name="plan_exam_choice_question">%1$s: Welches Fach wählst du für die Prüfung?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: Welche wählst du?</string>
-    <string name="plan_exam_choice_not_set">Nicht festgelegt</string>
+    <string name="plan_exam_choice_not_set">Nicht angegeben</string>
     <string name="plan_prerequisites">Voraussetzungen</string>
     <string name="plan_prerequisites_description">Worauf deine Themen aufbauen. Wähle, wie viel du lernen möchtest.</string>
     <plurals name="plan_bases_mixed">
-        <item quantity="one">%1$d Grundlage · deine Auswahl · %2$s</item>
-        <item quantity="other">%1$d Grundlagen · deine Auswahl · %2$s</item>
+        <item quantity="one">%1$d Voraussetzung · deine Auswahl · %2$s</item>
+        <item quantity="other">%1$d Voraussetzungen · deine Auswahl · %2$s</item>
     </plurals>
     <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
     <plurals name="plan_bases_deep">
-        <item quantity="one">%1$d Grundlage · alle Lektionen · %2$s</item>
-        <item quantity="other">%1$d Grundlagen · alle Lektionen · %2$s</item>
+        <item quantity="one">%1$d Voraussetzung · alle Lektionen · %2$s</item>
+        <item quantity="other">%1$d Voraussetzungen · alle Lektionen · %2$s</item>
     </plurals>
     <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
     <plurals name="plan_bases_quick">
@@ -993,13 +1017,13 @@
         <item quantity="other">%1$d Voraussetzungen · je eine kurze Lektion · %2$s</item>
     </plurals>
     <plurals name="plan_bases_skip">
-        <item quantity="one">%1$d Grundlage · übersprungen</item>
-        <item quantity="other">%1$d Grundlagen · übersprungen</item>
+        <item quantity="one">%1$d Voraussetzung · übersprungen</item>
+        <item quantity="other">%1$d Voraussetzungen · übersprungen</item>
     </plurals>
     <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
     <plurals name="plan_bases_essential">
-        <item quantity="one">%1$d Grundlage · nur die ersten Lektionen · %2$s</item>
-        <item quantity="other">%1$d Grundlagen · nur die ersten Lektionen · %2$s</item>
+        <item quantity="one">%1$d Voraussetzung · nur die ersten Lektionen · %2$s</item>
+        <item quantity="other">%1$d Voraussetzungen · nur die ersten Lektionen · %2$s</item>
     </plurals>
     <!-- Choice to study a prerequisite with all its lessons. -->
     <string name="plan_base_deep">Alle Lektionen</string>
@@ -1014,16 +1038,18 @@
     <string name="plan_base_studied_name">%1$s (gelernt)</string>
     <string name="plan_base_names_time">%1$s · %2$s</string>
     <string name="plan_different_choices">Gemischt</string>
+    <!-- [prerequisite-status] Status of a prerequisite the learner has already studied. -->
     <string name="plan_base_studied">Gelernt</string>
     <string name="plan_checking_changes">Wir prüfen, was sich ändert…</string>
     <string name="plan_check_failed">Wir konnten nicht prüfen, was sich ändert.</string>
     <string name="plan_stays_as_it_is">Dein Plan bleibt, wie er ist.</string>
     <string name="plan_tools_title">Das wirst du nutzen</string>
-    <string name="plan_tool_have_it">Du hast es</string>
+    <string name="plan_tool_have_it">Schon vorhanden</string>
     <string name="plan_tool_setup_for">Einrichtungslektion für %1$s</string>
     <string name="plan_tool_setup_first">Zuerst eine Einrichtungslektion</string>
     <string name="plan_tool_examples_only">Nur Beispiele</string>
     <string name="plan_tool_needed">Zum Üben nötig</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">Optional</string>
     <string name="plan_tool_change">Ändern</string>
     <string name="plan_tool_change_how">Ändern, wie du %1$s nutzen möchtest</string>
@@ -1032,8 +1058,8 @@
     <string name="plan_tools_without">Du übst nicht an deinem eigenen Gerät. Stattdessen lernst du in den Lektionen mit Beispielen und Simulationen.</string>
     <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
     <plurals name="plan_more_tools_later">
-        <item quantity="one">%1$d weiteres Tool später: %2$s</item>
-        <item quantity="other">%1$d weitere Tools später: %2$s</item>
+        <item quantity="one">Später noch %1$d Tool: %2$s</item>
+        <item quantity="other">Später noch %1$d Tools: %2$s</item>
     </plurals>
     <string name="plan_tool_have_question">Hast du es?</string>
     <string name="plan_tool_have">Ich habe es</string>
@@ -1042,7 +1068,7 @@
     <string name="plan_tool_setup_description">Eine kurze Lektion zeigt dir rechtzeitig, wie es geht.</string>
     <string name="plan_tool_wont_use">Ich werde es nicht nutzen</string>
     <string name="plan_tool_none_description">Du übst stattdessen mit Beispielen.</string>
-    <string name="plan_tool_updates_when_ready">Dein Plan wird aktualisiert, sobald alles fertig ist.</string>
+    <string name="plan_tool_updates_when_ready">Dein Plan wird aktualisiert, sobald die Lektion fertig ist.</string>
     <string name="plan_tool_writing_setup">Wir fügen eine Lektion zur Einrichtung hinzu</string>
     <string name="plan_tool_writing_setup_phase">Wir erstellen die Einrichtungsanleitung für dein Gerät</string>
     <string name="plan_tool_writing_setup_line_1">Wir prüfen die Voraussetzungen für die Einrichtung…</string>
@@ -1058,11 +1084,11 @@
     <!-- The title of a suggestion to change the daily study time. %1$s is a daily study time, such as "4 h". -->
     <string name="plan_time_suggest_title">Wir empfehlen %1$s pro Tag</string>
     <!-- Under the time a day, for an exam with a date: the time we suggest covers everything by then. %1$s is a daily study time, such as "2 h 30 min"; %2$s is a day, such as "May 5". -->
-    <string name="plan_time_suggest_exam">Wir empfehlen %1$s pro Tag, damit du bis zum %2$s für deine Prüfung bereit bist.</string>
+    <string name="plan_time_suggest_exam">Wir empfehlen %1$s pro Tag, damit du bis %2$s für deine Prüfung bereit bist.</string>
     <!-- Under the time a day, for an exam with a date: the time we suggest covers everything by then. %1$s is a daily study time, such as "2 h 30 min"; %2$s is a month and year, such as "May 2027". -->
     <string name="plan_time_suggest_exam_month">Wir empfehlen %1$s pro Tag, damit du bis %2$s für deine Prüfung bereit bist.</string>
     <!-- Under the time a day, for a goal with a date: the time we suggest covers everything by then. %1$s is a daily study time, such as "2 h 30 min"; %2$s is a day, such as "May 5". -->
-    <string name="plan_time_suggest_goal">Wir empfehlen %1$s pro Tag, damit du dein Ziel bis zum %2$s erreichst.</string>
+    <string name="plan_time_suggest_goal">Wir empfehlen %1$s pro Tag, damit du dein Ziel bis %2$s erreichst.</string>
     <!-- Under the time a day, for a goal with a date: the time we suggest covers everything by then. %1$s is a daily study time, such as "2 h 30 min"; %2$s is a month and year, such as "May 2027". -->
     <string name="plan_time_suggest_goal_month">Wir empfehlen %1$s pro Tag, damit du dein Ziel bis %2$s erreichst.</string>
     <!-- When the learner took a subject out of their plan. In the month form, {date} is a month, like "May 2027"; otherwise a day, like "May 5". {time} is a daily study time, like "2 h". -->
@@ -1070,11 +1096,11 @@
     <!-- When the learner took a subject out of their plan. In the month form, {date} is a month, like "May 2027"; otherwise a day, like "May 5". {time} is a daily study time, like "2 h". -->
     <string name="plan_time_suggest_in_plan_month">Wir empfehlen %1$s pro Tag, damit du bis %2$s alles in deinem Plan schaffst.</string>
     <!-- Under the time a day, when covering the whole exam by its date would take more than most people keep up: we suggest at most 4 hours, and the plan puts what the exam needs most first. %1$s is a daily study time, such as "4 h". -->
-    <string name="plan_time_suggest_focus_exam">Wir empfehlen %1$s pro Tag. Dein Plan beginnt mit dem, was für deine Prüfung am wichtigsten ist.</string>
+    <string name="plan_time_suggest_focus_exam">Wir empfehlen %1$s Lernzeit pro Tag. Dein Plan beginnt mit dem, was für deine Prüfung am wichtigsten ist.</string>
     <!-- Under the time a day, when covering the whole goal by its date would take more than most people keep up: we suggest at most 4 hours, and the plan puts what the goal needs most first. %1$s is a daily study time, such as "4 h". -->
-    <string name="plan_time_suggest_focus_goal">Wir empfehlen %1$s pro Tag. Dein Plan beginnt mit dem, was für dein Ziel am wichtigsten ist.</string>
-    <!-- A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
-    <string name="plan_use_suggested_time">%1$s verwenden</string>
+    <string name="plan_time_suggest_focus_goal">Wir empfehlen %1$s Lernzeit pro Tag. Dein Plan beginnt mit dem, was für dein Ziel am wichtigsten ist.</string>
+    <!-- [duration-button] A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
+    <string name="plan_use_suggested_time">%1$s übernehmen</string>
     <!-- After the line about the time a day, when two goals were typed together. %1$s is this goal's time, %2$s the other goal's, such as "20 min". -->
     <string name="plan_time_split_one">Für dieses Ziel sind täglich %1$s und für dein anderes Ziel %2$s eingeplant.</string>
     <!-- After the line about the time a day, when three or more goals were typed together. %1$s is this goal's time, %2$s the others' time together. -->
@@ -1083,8 +1109,8 @@
     <string name="plan_time_past_date">Dein Zieldatum (%1$s) ist vorbei.</string>
     <!-- %1$s is a month and year, such as "April 2027". A month can start with a vowel: in French, avoid "de" right before it. -->
     <string name="plan_time_past_date_month">Dein Zieldatum (%1$s) ist vorbei.</string>
-    <string name="plan_time_finish_failed">Wir konnten nicht berechnen, wann du fertig wärst.</string>
-    <string name="plan_time_no_days">Wähle mindestens einen Lerntag.</string>
+    <string name="plan_time_finish_failed">Wir konnten nicht berechnen, wann du fertig bist.</string>
+    <string name="plan_time_no_days">Wähl mindestens einen Lerntag aus.</string>
     <string name="plan_time_working">Wir berechnen, wie viel Zeit du für dein Ziel brauchst…</string>
     <string name="plan_time_find_failed">Wir konnten nicht berechnen, wie viel Zeit du für dein Ziel brauchst.</string>
     <!-- How long finishing the plan takes at the time picked, when it's more than ten years. -->
@@ -1107,16 +1133,17 @@
     <!-- {date} is a month and year, like "January 2027", or a year, like "2031". -->
     <string name="plan_finish_around">Du schließt ungefähr um %1$s herum ab.</string>
     <string name="plan_study_everything">Enddatum entfernen</string>
-    <string name="plan_study_everything_exam_description">Du lernst den gesamten Stoff. Was vor der Prüfung nicht mehr in deinen Plan passt, kommt danach.</string>
+    <string name="plan_study_everything_exam_description">Du lernst alle Themen. Wofür vor der Prüfung keine Zeit ist, lernst du danach.</string>
     <string name="plan_study_everything_goal_description">Alle Inhalte zu deinem Ziel, ohne Enddatum.</string>
     <string name="plan_study_everything_exam_in_plan_description">Du lernst alle Themen in deinem Plan. Was du bis zur Prüfung nicht schaffst, kommt danach.</string>
     <string name="plan_study_everything_goal_in_plan_description">Jeden Teil deines Plans, ohne Enddatum.</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="plan_sheet_done">Fertig</string>
     <string name="plan_choose_focus">Schwerpunkte wählen</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
-    <string name="plan_where_to_focus">Dein Schwerpunkt</string>
-    <string name="plan_where_to_focus_description">Für die ausgewählten Fächer sieht dein Plan mehr Lernzeit vor.</string>
-    <string name="plan_choose_focus_yourself">Oder wähle sie selbst aus</string>
+    <string name="plan_where_to_focus">Schwerpunkte</string>
+    <string name="plan_where_to_focus_description">Die Fächer, die du auswählst, bekommen mehr Lernzeit.</string>
+    <string name="plan_choose_focus_yourself">Oder wähl sie selbst aus</string>
     <string name="plan_focus_includes">Enthält %1$s</string>
     <string name="plan_focus_only">Nur %1$s</string>
     <string name="plan_focus_already_in">Nichts geändert. Alle Lektionen zu %1$s sind bereits in deinem Plan.</string>
@@ -1129,6 +1156,7 @@
     <string name="plan_extra_offer_title">Prüfungsstrategie auch lernen?</string>
     <string name="plan_not_now">Jetzt nicht</string>
     <string name="plan_suggestion_previous">Zurück</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="plan_suggestion_next">Weiter</string>
     <string name="plan_suggestion_position">%1$s von %2$s</string>
     <!-- The title of a plan suggestion when the plan has more lessons than days left before its date; its button adjusts the plan. -->
@@ -1143,11 +1171,11 @@
     <string name="plan_see_changes">Änderungen ansehen</string>
     <string name="plan_study_everything_after_exam">Nach der Prüfung weiterlernen</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a day, such as "May 5". -->
-    <string name="plan_time_enough_exam">Das reicht, damit du bis zum %1$s für deine Prüfung bereit bist.</string>
+    <string name="plan_time_enough_exam">Das reicht, damit du bis %1$s für deine Prüfung bereit bist.</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a month and year, such as "May 2027". -->
     <string name="plan_time_enough_exam_month">Das reicht, damit du bis %1$s für deine Prüfung bereit bist.</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a day, such as "May 5". -->
-    <string name="plan_time_enough_goal">Das reicht, damit du dein Ziel bis zum %1$s erreichst.</string>
+    <string name="plan_time_enough_goal">Das reicht, damit du dein Ziel bis %1$s erreichst.</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a month and year, such as "May 2027". -->
     <string name="plan_time_enough_goal_month">Das reicht, damit du dein Ziel bis %1$s erreichst.</string>
     <!-- Said under "We suggest {time} a day" when the learner took a subject out of their plan. In the month form, {date} is a month, like "May 2027"; otherwise a day, like "May 5". -->
@@ -1162,17 +1190,17 @@
         <item quantity="one">Du hast Zeit für %1$d weitere Lektion</item>
         <item quantity="other">Du hast Zeit für %1$d weitere Lektionen</item>
     </plurals>
-    <string name="plan_past_date_goal_title">Dein Zieldatum liegt zurück</string>
+    <string name="plan_past_date_goal_title">Dein Zieldatum ist vorbei</string>
     <string name="plan_past_date_exam_title">Dein Prüfungstermin ist vorbei</string>
     <!-- Under "Your exam date has passed" on the Plan, whose bottom bar holds the two answers and whose Schedule number says the lessons left. -->
     <string name="plan_exam_over_ask">Weiterlernen oder dieses Ziel archivieren?</string>
     <plurals name="plan_past_date_offer">
-        <item quantity="one">Du hast noch %d Lektion vor dir. Mit einem späteren Endtermin ist genug Zeit dafür.</item>
-        <item quantity="other">Du hast noch %d Lektionen vor dir. Mit einem späteren Endtermin ist genug Zeit dafür.</item>
+        <item quantity="one">Du hast noch %d Lektion vor dir. Mit einem späteren Enddatum hast du genug Zeit dafür.</item>
+        <item quantity="other">Du hast noch %d Lektionen vor dir. Mit einem späteren Enddatum hast du genug Zeit dafür.</item>
     </plurals>
     <string name="plan_find_date">Termin finden</string>
     <string name="plan_finished_title">Du hast deinen Plan abgeschlossen</string>
-    <string name="plan_study_next">Das kannst du als Nächstes lernen.</string>
+    <string name="plan_study_next">Das lernst du als Nächstes.</string>
     <string name="plan_continue_at">Bei %1$s weitermachen</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->
     <string name="plan_course_complete">Kurs abgeschlossen</string>
@@ -1182,33 +1210,33 @@
     <string name="plan_effect_numbers_different">Dein Plan hat sich inzwischen geändert. Hier siehst du, was die Änderung jetzt bewirkt.</string>
     <!-- {names} are a few of the lessons a plan change affects, as examples; the full count is shown beside them. -->
     <string name="plan_effect_names_and_more">%1$s und weitere</string>
-    <!-- %1$s is one topic\'s name. -->
-    <string name="plan_effect_topic_leaves">%1$s ist nicht mehr in deinem Plan.</string>
-    <!-- %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
-    <string name="plan_effect_topics_leave">%1$s sind nicht mehr in deinem Plan.</string>
-    <!-- %1$s is one topic\'s name. -->
-    <string name="plan_effect_topic_added">%1$s kommt zu deinem Plan hinzu.</string>
-    <!-- %1$s lists topics, such as "Statistics and Geometry". -->
-    <string name="plan_effect_topics_added">%1$s kommen zu deinem Plan hinzu.</string>
+    <!-- [single-topic] %1$s is one topic\'s name. -->
+    <string name="plan_effect_topic_leaves">%1$s ist nicht in deinem Plan.</string>
+    <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
+    <string name="plan_effect_topics_leave">%1$s sind nicht in deinem Plan.</string>
+    <!-- [single-topic] %1$s is one topic\'s name. -->
+    <string name="plan_effect_topic_added">%1$s wird deinem Plan hinzugefügt.</string>
+    <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry". -->
+    <string name="plan_effect_topics_added">%1$s werden deinem Plan hinzugefügt.</string>
     <plurals name="plan_effect_fewer_before_exam">
-        <item quantity="one">Du lernst vor deiner Prüfung %d Lektion weniger.</item>
-        <item quantity="other">Du lernst vor deiner Prüfung %d Lektionen weniger.</item>
+        <item quantity="one">Bis zu deiner Prüfung lernst du %d Lektion weniger.</item>
+        <item quantity="other">Bis zu deiner Prüfung lernst du %d Lektionen weniger.</item>
     </plurals>
     <plurals name="plan_effect_fewer_before_end_date">
-        <item quantity="one">Du lernst bis zu deinem Endtermin %d Lektion weniger.</item>
-        <item quantity="other">Du lernst bis zu deinem Endtermin %d Lektionen weniger.</item>
+        <item quantity="one">Bis zu deinem Enddatum lernst du %d Lektion weniger.</item>
+        <item quantity="other">Bis zu deinem Enddatum lernst du %d Lektionen weniger.</item>
     </plurals>
     <plurals name="plan_effect_fewer">
         <item quantity="one">Du lernst %d Lektion weniger.</item>
         <item quantity="other">Du lernst %d Lektionen weniger.</item>
     </plurals>
     <plurals name="plan_effect_more_before_exam">
-        <item quantity="one">Du lernst vor deiner Prüfung %d Lektion mehr.</item>
-        <item quantity="other">Du lernst vor deiner Prüfung %d Lektionen mehr.</item>
+        <item quantity="one">Bis zu deiner Prüfung lernst du %d Lektion mehr.</item>
+        <item quantity="other">Bis zu deiner Prüfung lernst du %d Lektionen mehr.</item>
     </plurals>
     <plurals name="plan_effect_more_before_end_date">
-        <item quantity="one">Du lernst bis zu deinem Endtermin %d Lektion mehr.</item>
-        <item quantity="other">Du lernst bis zu deinem Endtermin %d Lektionen mehr.</item>
+        <item quantity="one">Bis zu deinem Enddatum lernst du %d Lektion mehr.</item>
+        <item quantity="other">Bis zu deinem Enddatum lernst du %d Lektionen mehr.</item>
     </plurals>
     <!-- A change that moves the learner's end date: %1$d lessons studied by the new date, %2$s, such as "March 3". -->
     <plurals name="plan_effect_more_by">
@@ -1251,7 +1279,7 @@
         <item quantity="other">%d Lektionen</item>
     </plurals>
     <string name="plan_effect_row_exam_date">Prüfungstermin</string>
-    <string name="plan_effect_row_end_date">Endtermin</string>
+    <string name="plan_effect_row_end_date">Enddatum</string>
     <string name="plan_effect_row_plan_ends">Plan endet</string>
     <string name="plan_effect_row_ends">%1$s endet</string>
     <string name="plan_effect_row_starts">%1$s beginnt</string>
@@ -1264,17 +1292,20 @@
     <string name="plan_effect_row_weekly_challenge">Der Trickser</string>
     <string name="plan_effect_row_review_on">Wiederholung am %1$s</string>
     <string name="plan_effect_row_starts_with">Beginnt mit %1$s</string>
-    <string name="plan_effect_row_new_lessons_start">Neue Lektionen beginnen</string>
+    <string name="plan_effect_row_new_lessons_start">Beginn der neuen Lektionen</string>
     <string name="plan_change_aim">Du lernst jetzt bis zum Level %1$s.</string>
-    <string name="plan_change_topics_added">%1$s wurde zu deinem Plan hinzugefügt.</string>
+    <!-- [single-topic] Says one topic or subject joined the plan. %1$s is its name. -->
+    <string name="plan_change_topic_added">%1$s wurde deinem Plan hinzugefügt.</string>
+    <!-- [topic-list] Says several topics or subjects joined the plan. %1$s lists them. -->
+    <string name="plan_change_topics_added">%1$s wurden deinem Plan hinzugefügt.</string>
     <!-- %1$s is one subject. -->
     <string name="plan_change_area_left_out">%1$s ist nicht in deinem Plan.</string>
     <!-- %1$s lists two or more subjects. -->
     <string name="plan_change_areas_left_out_many">%1$s sind nicht in deinem Plan.</string>
     <!-- %1$s is one subject. -->
-    <string name="plan_change_area_from_basics">In %1$s beginnst du mit den Grundlagen.</string>
+    <string name="plan_change_area_from_basics">Bei %1$s beginnst du mit den Grundlagen.</string>
     <!-- %1$s lists two or more subjects. -->
-    <string name="plan_change_areas_from_basics">In %1$s beginnst du mit den Grundlagen.</string>
+    <string name="plan_change_areas_from_basics">Bei %1$s beginnst du mit den Grundlagen.</string>
     <string name="plan_change_exam_date">Prüfungstermin: %1$s.</string>
     <string name="plan_change_end_date">Endtermin: %1$s.</string>
     <!-- Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence. -->
@@ -1282,16 +1313,16 @@
     <string name="plan_ask_focus">Schwerpunkt auf %1$s legen?</string>
     <string name="plan_ask_remove_focus">Schwerpunkt aufheben?</string>
     <string name="plan_ask_less_time">Weniger Zeit für %1$s?</string>
-    <string name="plan_ask_skip_areas">%1$s aus deinem Plan nehmen?</string>
+    <string name="plan_ask_skip_areas">%1$s aus deinem Plan entfernen?</string>
     <string name="plan_ask_restore_areas">%1$s wieder in deinen Plan aufnehmen?</string>
     <string name="plan_ask_skip_basics">Die Grundlagen von %1$s überspringen?</string>
     <string name="plan_ask_from_basics">Mit den Grundlagen von %1$s beginnen?</string>
     <string name="plan_ask_daily_time">Täglich %1$s lernen?</string>
     <!-- Asks whether to stop studying on this weekday every week. %1$s is a weekday, such as “Saturday”. -->
-    <string name="plan_ask_rest_day">Jeden %1$s pausieren?</string>
+    <string name="plan_ask_rest_day">Jeden %1$s Pause machen?</string>
     <!-- Asks whether to stop studying on these weekdays every week. %1$s lists them, such as “Saturday and Sunday”. -->
-    <string name="plan_ask_rest_days">Jeden %1$s pausieren?</string>
-    <string name="plan_ask_days_time">%1$s am %2$s lernen?</string>
+    <string name="plan_ask_rest_days">Jeden %1$s Pause machen?</string>
+    <string name="plan_ask_days_time">Je %1$s am %2$s lernen?</string>
     <string name="plan_ask_light_week">Ab %1$s eine Woche mit halber Lernzeit einplanen?</string>
     <string name="plan_ask_move_challenge">Die Herausforderung dieser Woche auf den %1$s verschieben?</string>
     <string name="plan_ask_exam_date">Deinen Prüfungstermin auf %1$s verschieben?</string>
@@ -1301,14 +1332,14 @@
     <string name="plan_ask_no_end_date">Ohne Zieldatum lernen?</string>
     <string name="plan_ask_keep_studying">Nach der Prüfung weiterlernen?</string>
     <string name="plan_ask_end_at_exam">Deinen Plan am Prüfungstag beenden?</string>
-    <string name="plan_ask_more_practice">Mehr Übung?</string>
+    <string name="plan_ask_more_practice">Mehr Übungen?</string>
     <string name="plan_ask_more_explanation">Mehr Erklärungen?</string>
     <string name="plan_ask_harder">Schwierigere Lektionen?</string>
     <string name="plan_ask_easier">Leichtere Lektionen?</string>
     <string name="plan_ask_usual_difficulty">Zurück zur üblichen Schwierigkeit?</string>
-    <string name="plan_ask_skip_activities">%1$s aus deinen Lektionen nehmen?</string>
+    <string name="plan_ask_skip_activities">%1$s aus deinen Lektionen entfernen?</string>
     <string name="plan_ask_restore_activities">%1$s wieder in deine Lektionen aufnehmen?</string>
-    <string name="plan_ask_prerequisites">Deine Voraussetzungen ändern?</string>
+    <string name="plan_ask_prerequisites">Grundlagen anders einplanen?</string>
     <string name="plan_ask_aim">Bis %1$s lernen?</string>
     <string name="plan_ask_fit_lessons">Die Lektionen hinzufügen, die in deine Lernzeit passen?</string>
     <string name="plan_ask_remove_extras">Prüfungsstrategie aus deinem Plan nehmen?</string>
@@ -1320,8 +1351,8 @@
     <string name="plan_ask_phase_dates_later">Deine Phasentermine nach hinten verschieben?</string>
     <string name="plan_why_phase_dates_later">So hast du Zeit, die Lektionen jeder Phase abzuschließen.</string>
     <plurals name="plan_ask_phase_end_later">
-        <item quantity="one">Das Ende von %1$s um %2$d Tag nach hinten verschieben?</item>
-        <item quantity="other">Das Ende von %1$s um %2$d Tage nach hinten verschieben?</item>
+        <item quantity="one">Den Endtermin für %1$s um %2$d Tag nach hinten verschieben?</item>
+        <item quantity="other">Den Endtermin für %1$s um %2$d Tage nach hinten verschieben?</item>
     </plurals>
     <string name="plan_why_phase_end_later">So hast du Zeit, die Lektionen dieser Phase abzuschließen.</string>
     <string name="plan_ask_phase_dates_off_rest">Deine Phasentermine so verschieben, dass sie nicht auf Pausentage fallen?</string>
@@ -1332,7 +1363,7 @@
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out". -->
     <string name="plan_outside_others_first">Nicht in deinem Plan · andere Themen kommen zuerst</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
-    <string name="plan_outside_skipped">Nicht in deinem Plan · du hast dieses Fach entfernt</string>
+    <string name="plan_outside_skipped">Nicht in deinem Plan · du hast dieses Fach entfernt</string>
     <!-- Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules". -->
     <string name="plan_outside_skipped_module">Nicht in deinem Plan · du hast dieses Modul herausgenommen</string>
     <!-- A phase whose challenge, a duel with the Trickster, has no day before the plan's date. -->
@@ -1341,6 +1372,8 @@
     <string name="plan_call_not_in_plan">Das Gespräch ist nicht in deinem Plan</string>
     <string name="plan_outside_past_basics">Übersprungen · du kennst die Grundlagen schon</string>
     <string name="plan_outside_skipped_base">Übersprungen · deine Entscheidung</string>
+    <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
+    <string name="plan_outside_not_ready">Noch nicht bereit</string>
     <string name="plan_written_below_minimum">Wahrscheinlich unter der Mindestpunktzahl zum Bestehen</string>
     <string name="plan_written_asks_for">Für %1$s brauchst du %2$s Punkte, unabhängig von deinen anderen Ergebnissen.</string>
     <string name="plan_written_asks_for_share">Für %1$s brauchst du %2$s der Punkte, unabhängig von deinen anderen Ergebnissen.</string>

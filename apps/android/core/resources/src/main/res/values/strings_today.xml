@@ -17,11 +17,14 @@
 
     <string name="today_time_left">%1$s left</string>
     <string name="today_time_studied">%1$s studied</string>
-    <!-- How many of today's session steps are done; %1$s and %2$s are formatted numbers: "2 of 5 done". -->
-    <string name="today_steps_done">%1$s of %2$s done</string>
+    <!-- [session-progress] How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
+    <plurals name="today_session_steps_done">
+        <item quantity="one">%1$,d of %2$s done</item>
+        <item quantity="other">%1$,d of %2$s done</item>
+    </plurals>
 
 
-    <!-- %d is how many of today's session steps are done. -->
+    <!-- [session-step-count] %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
         <item quantity="one">%d done</item>
         <item quantity="other">%d done</item>
@@ -35,17 +38,20 @@
         <item quantity="one">%d more</item>
         <item quantity="other">%d more</item>
     </plurals>
+    <!-- [fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded. -->
     <plurals name="today_more_lessons">
         <item quantity="one">%d more lesson</item>
         <item quantity="other">%d more lessons</item>
     </plurals>
     <!-- Folds the session's later steps back under today_more_count. -->
     <string name="today_show_less">Show less</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="today_step_done">Done</string>
     <!-- TalkBack's state for the session's next step. -->
     <string name="today_step_next">Next step</string>
     <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
     <string name="today_step_extra">Extra</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Skipped</string>
     <!-- What TalkBack hears after a writing block's title on Today when the learner has a draft saved in it. -->
     <string name="today_step_draft_saved">Draft saved</string>
@@ -60,6 +66,7 @@
     <string name="today_nothing_new">You\'re all caught up.</string>
 
     <string name="today_up_next">Up next in your plan</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">Start</string>
     <string name="today_continue_session">Continue</string>
     <string name="today_keep_learning">Keep learning</string>
@@ -78,6 +85,7 @@
     <!-- %1$s is a course's title. -->
     <string name="today_suggested_goal_question">Continue %1$s?</string>
     <string name="today_suggested_goal_detail">Build a plan in 1 minute.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_suggested_goal_accept">Start</string>
     <string name="today_not_now">Not now</string>
     <string name="today_save_failed">That didn\'t save. Try again.</string>
@@ -95,6 +103,7 @@
     <!-- "Saturday: the Trickster, not studied". -->
     <string name="today_week_challenge_day">%1$s: %2$s, %3$s</string>
     <string name="today_week_goal_reached">done</string>
+    <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">studied</string>
     <string name="today_week_exam_day">exam day</string>
     <string name="today_week_deadline">end date</string>
@@ -165,7 +174,7 @@
     <string name="today_coming_title">Your next lessons</string>
     <!-- Under "Your next lessons" (plural) while those lessons are being written; it must agree with "lessons", or say it without a subject. -->
     <string name="today_coming_writing">Getting ready…</string>
-    <!-- Under "Your next lessons" when nobody is writing them, before the "Get lessons" link. -->
+    <!-- [upcoming-lessons] Under "Your next lessons" when nobody is writing them, before the "Get lessons" link. -->
     <string name="today_coming_not_written">Not ready yet</string>
     <!-- Read by TalkBack for a part of today's progress bar: its step's title and what the popover says, such as "Review: 10 min". -->
     <string name="today_segment_label">%1$s: %2$s</string>
@@ -222,9 +231,9 @@
     <string name="today_time_a_day">Time a day</string>
     <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
     <string name="today_weekly_summary">Weekly summary</string>
-    <!-- Today's title while the learner's goal is paused, under their sleeping buddy. -->
+    <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">Paused</string>
-    <!-- Today's title while the learner still has questions to answer before their plan is made. -->
+    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
     <string name="today_almost_there">Almost there</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Your plan is ready</string>

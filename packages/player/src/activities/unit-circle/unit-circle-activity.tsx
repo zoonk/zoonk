@@ -134,7 +134,12 @@ export function UnitCircleActivity({
         step={step}
         target={expectedMark}
         values={values}
-        valueText={t("{angle}. {values}", { angle: formatAngle(degrees), values: valueList })}
+        valueText={t({
+          description:
+            "[text-pair] Joins an angle and its trigonometric values for screen readers.",
+          message: "{angle}. {values}",
+          values: { angle: formatAngle(degrees), values: valueList },
+        })}
       />
 
       {waves.length > 0 && (

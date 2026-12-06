@@ -91,7 +91,14 @@ export function CourseOffer({
       description={texts.lessonsLine}
       failed={failed}
       initial="test"
-      mainLabel={(choice) => (choice === "firstLesson" ? t("Continue") : t("Start"))}
+      mainLabel={(choice) =>
+        choice === "firstLesson"
+          ? t("Continue")
+          : t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })
+      }
       onShown={() =>
         onShown({
           preselected: "quick",

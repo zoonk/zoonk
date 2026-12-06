@@ -5,31 +5,32 @@
   "pattern_done": "ad7b05cb64cbc4952404f9717b21bbf8225c4388c25111a1c3bda2835fef8bee",
   "pattern_got_it": "86ec501bf2c21e3aa93829658ec392ec54830b3f87e7b185cb5fd38bfdc25e8c",
   "pattern_just_typos": "5c1c5115fbceb762dc29f9477c0e66040befd8cd7ace9f1cc394509ca4bbeff6",
-  "pattern_practice": "a270184954927edf890b13856c277311d76feb8cd482d2d0cd1499f92eba96f8",
+  "pattern_practice": "eb53ff9902dc0af228453ffdf470b85166958edb960265e9b58c51f138e349d9",
   "pattern_rule": "1579988959eb2089971d976b2473b3286cbb9992839762de85b5bcb1406b348e",
   "pattern_see_how_it_went": "0010d4958d70ee4b0ae274ad723553ef5a212f115d246d81d2965cb5cc7f5668",
   "pattern_see_rule": "dc29a38c675eb6ced54b854eb4c8a24f6bdc892abd40cbfbd376c4dd26c774a4",
-  "pattern_seen_times": "4732db7fc6c35e84d4fe9be8de3bf43b4d4cc69611178289c8e52f4d00eff2f9",
+  "pattern_seen_times": "b8d6d196cf5692b644ee8bb8254f977c1913afb5817bb7d0af61c73d63972030",
   "pattern_times": "1984f93a104a8d358ab5fe9e2393c6a6ab692c2fcff0062657fc8eed96207e86",
-  "pattern_title": "a27e09640909c9d0dab6e2e784adae9aabc6ffab71850ca08d439cfa3205e0bb",
+  "pattern_title": "c8f45fa1d09a1dfd2f8d802de9421f51491791abe953e34080d49faccc53fe2c",
   "pattern_typos_detail": "adad7e6c2e63307282ce4105939f38718210e9e39254eee7e4dfc8346c46d983",
   "pattern_you_said": "95da299587c4afddb0c8d31af48e803a157e395316986fc133ab3a932cacee16"
 }
 -->
 <resources>
     <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
-    <string name="pattern_title">Erro recorrente</string>
+    <string name="pattern_title">Padrão de erros</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
-        <item quantity="one">Apareceu %d vez nas suas respostas recentes.</item>
-        <item quantity="many">Apareceu %d vezes nas suas respostas recentes.</item>
-        <item quantity="other">Apareceu %d vezes nas suas respostas recentes.</item>
+        <item quantity="one">Isso apareceu %d vez nas suas respostas recentes.</item>
+        <item quantity="many">Isso apareceu %d vezes nas suas respostas recentes.</item>
+        <item quantity="other">Isso apareceu %d vezes nas suas respostas recentes.</item>
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
-    <string name="pattern_practice">Prática</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
+    <string name="pattern_practice">Praticar</string>
     <string name="pattern_rule">A regra</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
+    <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Você falou</string>
     <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Versão correta</string>
@@ -37,7 +38,7 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Ver resultado</string>
     <string name="pattern_got_it">Você aprendeu esta regra.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
+    <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">Concluir</string>
     <string name="pattern_just_typos">Só erros de digitação</string>
     <string name="pattern_typos_detail">Seus erros recentes foram só de digitação. Não tem nenhuma regra para aprender nem nada para praticar.</string>

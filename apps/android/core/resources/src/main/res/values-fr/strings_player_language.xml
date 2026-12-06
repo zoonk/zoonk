@@ -2,9 +2,9 @@
 <!-- eloqnt-fingerprints-v1
 {
   "player_language_alphabet": "700a7ec7044a90c4eb27df3f794a18ce46de12008ebdc6c8f5fa04627b5f0dae",
-  "player_language_blank": "e50263d7abe50ea8175640eda8df1ecb89bc189441d8676d1cbf0c796c9183d2",
-  "player_language_blank_checked": "da83d7cd5ec5b12f3f3eb1c1583b7ef9d8ec760b53f11f92d9ab81e2419abeff",
-  "player_language_blank_filled": "bcee0c19762e1a9662446759e80c922cfa62320913a060f5febfa7d1db6fb39a",
+  "player_language_blank": "6b11ce941f59027a7944df0d4d852d924cccfcc7c386268c9d1ca76687eb900e",
+  "player_language_blank_checked": "4c86364a8e45d47a5984847f4a0d4b59c5196d1d522435f3ca987a1195a1121e",
+  "player_language_blank_filled": "9f767ea93d4ca037349e2557174767664654682bd9adec954121071de89c3118",
   "player_language_checked_word": "3aee8982a16c15e437422391b855c0c6a22dae963582ad847c3d905d1f6ae16d",
   "player_language_correct": "0052b1c669986fb23a2b4b9f2402e68fd83a0e5f3b8cde42432ee45fa4c42901",
   "player_language_incorrect": "766cd9721c5ea0f7c0fb6e0dac924d7f8ded9c9a39e4ff8b4d27da0dee427e5a",
@@ -53,6 +53,7 @@
     <string name="player_language_position">Position %1$d : %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
+    <!-- [word-status] Indicates that a word was entered or placed correctly. -->
     <string name="player_language_correct">Correct</string>
     <string name="player_language_incorrect">Incorrect</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
@@ -62,11 +63,11 @@
     <!-- Screen reader action that shows a word's translation. -->
     <string name="player_language_show_translation">Afficher la traduction</string>
     <!-- Screen reader name of an empty blank; %1$d is its place in the sentence. -->
-    <string name="player_language_blank">Espace à remplir %1$d</string>
-    <string name="player_language_blank_filled">Espace à remplir %1$d : %2$s</string>
-    <!-- Screen reader action that takes a placed word back to the word bank. -->
+    <string name="player_language_blank">Trou %1$d</string>
+    <string name="player_language_blank_filled">Case %1$d : %2$s</string>
+    <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Retirer</string>
     <!-- %1$d is the blank's place, %2$s the word, %3$s says whether it's correct. -->
-    <string name="player_language_blank_checked">Espace à remplir %1$d : %2$s. %3$s.</string>
+    <string name="player_language_blank_checked">Trou %1$d : %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Associe les paires.</string>
 </resources>

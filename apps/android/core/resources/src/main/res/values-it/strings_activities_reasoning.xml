@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "49d6b244dd8846a762a2cf6e1342b673b191430a4169e41cede65c2d85dfb1c0",
+  "activities_reasoning_argument_ready": "749dbbf6c743a7f7a57196008c530b64b050d7200f1e25a1beec0e177d7ef753",
   "activities_reasoning_badge_build_argument": "f3ee4fa7fa0c7665b3c62d5e30393bd069ecd167786f481e2d869805ba74da4b",
   "activities_reasoning_badge_compare_sources": "5a618fa07adb22932424272537e5a9f89ea672178e2ab4ce67658e3fce1f9c01",
   "activities_reasoning_badge_explore_map": "34bb3f43833584bb20da6166bee83cfc8a5a18a97f6938fa632476efbe24e497",
@@ -11,7 +11,7 @@
   "activities_reasoning_evidence_chosen": "62e95732efc60c1a9f3dead1b28fc5f84d4373d030d893ea24f52c21b046b4eb",
   "activities_reasoning_evidence_hint": "ff2dbc8fed030a9d67e899353ad43903efb6125bfbea4a9c71701adcfe5f22a7",
   "activities_reasoning_grid_all_filled": "bd7a2febe4ce7ff6cb89a396f8d56fc368090f6cdf4dfb7cbb63389197660ddc",
-  "activities_reasoning_grid_counted": "6e85dbe8e504accf42354770cbb1a16137099485535211156fceeef47149102b",
+  "activities_reasoning_grid_counted": "bddf361984e5711e3df9a9d0c06788aac197c49a3cc0dce8a47414e5df3959d5",
   "activities_reasoning_grid_filled": "cf2a0b2cd5d23ac729308548460675f864bf5f5ee1aa5e66121c4eb612a35290",
   "activities_reasoning_grid_products": "bbfe03f684098c069c239a1d8b06a46e658b61d61f6b7124a7d66425b18ada03",
   "activities_reasoning_grid_punnett": "93c0785a8badbfff24df7f97216676f40aace97e9c75f2222682dca49bbdc799",
@@ -34,26 +34,26 @@
   "activities_reasoning_map_explored": "28101ac2828a87d69a24aff7a2e7c4db5bd0f5e1fb0921641d7b02d7f4704c4c",
   "activities_reasoning_map_hint": "2d15e21c443eafa765ad70760f02026063683a758d605fab55bf0501284cc38f",
   "activities_reasoning_map_label_africa": "373283bda4f9c8afc0ca04789b2878b6c8934c6bddcf1b1d62c07c24325c1086",
-  "activities_reasoning_map_label_antarctica": "68050e59845541183e2f260cded6c1404725cd7a42d8b08ad2760fb6e46e98e8",
+  "activities_reasoning_map_label_antarctica": "135b1c28b4f13479c690d9f904de3a17e3d4506b3ffb90fb45b5a3a84de8e6d0",
   "activities_reasoning_map_label_asia": "36e79db90bd083dfdf763f8905e567a1f304969de1edc569fc9f9b1117f5d58c",
-  "activities_reasoning_map_label_austria_hungary": "9bc683e7e429d5ed840ef2549af9e50d969cb305feb16a8f0c11a14b7a15d0a9",
-  "activities_reasoning_map_label_europe": "8fe573133bc2a217dc7dc42d2f6a524855630c6fa1806ec4a3848b0374c167da",
-  "activities_reasoning_map_label_france": "dd64bd71b5c90b8c6f6bd44dc7ce014dd28cc06fd2c59433d943de622bf43733",
-  "activities_reasoning_map_label_german_empire": "06894ddf92b9c84288baea13de129fa44e31606e5525bd47ce866dbe04bec085",
-  "activities_reasoning_map_label_italy": "624aad915d1a8544f7e5889f5867eeae7110b620b0793e82fb17f1085fd77ef4",
-  "activities_reasoning_map_label_north_america": "25faf081dafd2efa8948cf1367fbc1d5bfe59d9be107ffb39e7000c6db6d128c",
+  "activities_reasoning_map_label_austria_hungary": "29a13e0ba3baf8b036f0ea31dfc4f549934411819b4179909beb99b162fe98dd",
+  "activities_reasoning_map_label_europe": "49ca2a5dcc06a4d6e730eab0e3fa45a2432bb2a894556b42d35f38abf4e885a7",
+  "activities_reasoning_map_label_france": "b4199af0fa569a33d9610e303ef4ab887847ce0587b2cdc52f29d549a2b925b3",
+  "activities_reasoning_map_label_german_empire": "f47bad88af7397974ff740ec1d22625ba8bb20c29171847091cf73c00f590110",
+  "activities_reasoning_map_label_italy": "88bba569fa9903255301164c7e0a8693c15a3ac199a5e0f74ead06efea0f1233",
+  "activities_reasoning_map_label_north_america": "6f95912aa060c430a516162d0bc57abd31dc8555bb831d20c7a3ca054c28d1c4",
   "activities_reasoning_map_label_oceania": "6babe72ff41a19d53d47a5e985e97191f356ef6d80c40cb239b9ea816e17e19b",
-  "activities_reasoning_map_label_ottoman_empire": "c56a71921977df6d868a0e4d373f24f63f5d821498e709de053894a20300f339",
-  "activities_reasoning_map_label_parthian_empire": "c69dc719318a8fedc98a67792f3edbcb57571f27fba44525e16b48fe7e827e9e",
-  "activities_reasoning_map_label_roman_empire": "8006d624639e3bc98a3b01b050f240eaab9d910201ef08caefc93274059c572a",
-  "activities_reasoning_map_label_russian_empire": "0005724a7c2e37b519bc4f7ca4f4f297dae85f7233a91928a418772dd09be8e4",
+  "activities_reasoning_map_label_ottoman_empire": "4352f4e8b7f1362ffac91bd6147e95538ef5ed92bc0661c5f6831f9dfae5f6ec",
+  "activities_reasoning_map_label_parthian_empire": "dc10b7fce1939ddba6431a21dbfbad7c386cf4285f0c54e8c8706594b0964c8d",
+  "activities_reasoning_map_label_roman_empire": "bbf7d2b7b41f06b07921f1965f66a74de6a09a41a45556691c79e7bb5cb0cf09",
+  "activities_reasoning_map_label_russian_empire": "3c3597a73c2768fe1718609c5e4eefcabe224be7b7da894e43b1fa3f2ee058f1",
   "activities_reasoning_map_label_serbia": "f9bc32a9574070945fb79f835badf063b718bf48b7393b04f7da680eee096ab8",
-  "activities_reasoning_map_label_south_america": "984c37a9bfd1dee92ab81661d75d98e4cc8651525b737631332efd4cde5af5ff",
-  "activities_reasoning_map_label_spain": "e18e6206585fb470046406d36291938c06fdf9d26972e98848319bc00b197afc",
-  "activities_reasoning_map_label_triple_alliance": "26d6e66cfd2d514a396dc28e666d12488a8305789e6e8862377cdb767857c597",
-  "activities_reasoning_map_label_triple_entente": "4355f634f4c011c4a666945f975c6014bc43ad8ec975092244dba9491f116636",
-  "activities_reasoning_map_label_united_kingdom": "5ca1018d48b9c86ed1448aab6306690af4905f917de55965b2f049b4244dc359",
-  "activities_reasoning_map_london_1854": "c3a60a9efde110916411096a4b0a1ed969718eab756ae54309c3408f9150cac5",
+  "activities_reasoning_map_label_south_america": "a21bb75ee8733e4c88e94dc7a5bc45df783da364a84ace3e69f1c06acfa9276e",
+  "activities_reasoning_map_label_spain": "babb5ec9dcdb45007f882ecbc88f25bf2319706c8443100f68c5b30caa94d494",
+  "activities_reasoning_map_label_triple_alliance": "7c763a5d3c9c99f5ebe137d5a3b9eb168c2e1a3e09b37162ca0489ddf3e37d73",
+  "activities_reasoning_map_label_triple_entente": "14009a87c4c7dca5cbdd2ab1942d4f3ee915c3cf9d1b74096424c5185ca5751f",
+  "activities_reasoning_map_label_united_kingdom": "311e95e17e99ada2914229b842281ac4eba74ca0aea917add374ad2b8181e367",
+  "activities_reasoning_map_london_1854": "84661de33c9635acd02e76e151f34d9cff4f33b00b1d41554e349bba8cb32347",
   "activities_reasoning_map_note_borders": "ddd382f0f89a45ff5a7073ae16e798840c4db7e001d029f89c8b60f309eed537",
   "activities_reasoning_map_note_london_1854": "e1a4f2451aab606cbbc34b2cea268c21372f25d8fa99d6e41351eec2853a5a09",
   "activities_reasoning_map_place": "9bc5a4c04a3f368bc7e1f137ef3d4b6ca2e6ea1b2bb7730219c208d5f6f63762",
@@ -106,7 +106,7 @@
     <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
     <string name="activities_reasoning_grid_your_answer">%1$s. La tua risposta: %2$s</string>
     <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". %3$s is that result. -->
-    <string name="activities_reasoning_grid_counted">Quadrati con %3$s: %1$d su %2$d</string>
+    <string name="activities_reasoning_grid_counted">Caselle con %3$s: %1$d su %2$d</string>
     <!-- After the check, like "3 of 4 squares right". -->
     <plurals name="activities_reasoning_grid_right">
         <item quantity="one">Le caselle corrette sono %1$d su %2$d</item>
@@ -144,7 +144,7 @@
     <string name="activities_reasoning_source_to_mark">Cosa evidenziare: %1$s.</string>
     <!-- Legend once checked: the tint of the passages the question was about. -->
     <string name="activities_reasoning_source_what_to_mark">Cosa evidenziare</string>
-    <!-- Legend once checked: the dashed line under a passage the learner should have marked. -->
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">Non evidenziato</string>
     <!-- Legend once checked: the tint of a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Evidenziazione errata</string>
@@ -157,7 +157,7 @@
         <item quantity="other">%1$d su %2$d esplorati</item>
     </plurals>
     <string name="activities_reasoning_map_hint">Tocca un punto numerato per scoprire cosa c’è.</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">
@@ -173,7 +173,7 @@
     <string name="activities_reasoning_map_europe">Mappa dell’Europa</string>
     <string name="activities_reasoning_map_europe_1914">Mappa dell’Europa nel 1914</string>
     <!-- Soho is a district of London. -->
-    <string name="activities_reasoning_map_london_1854">Mappa di Soho, London, nel 1854</string>
+    <string name="activities_reasoning_map_london_1854">Mappa di Soho, Londra, nel 1854</string>
     <string name="activities_reasoning_map_roman_empire_117">Mappa dell’Impero romano nel 117 dopo Cristo</string>
     <string name="activities_reasoning_map_usa_states">Mappa degli Stati Uniti per stati</string>
     <string name="activities_reasoning_map_world">Mappa del mondo</string>
@@ -184,27 +184,27 @@
     <string name="activities_reasoning_map_note_london_1854">Pianta stradale semplificata, basata sulla mappa di John Snow del 1854.</string>
     <!-- Names written on the maps. -->
     <string name="activities_reasoning_map_label_africa">Africa</string>
-    <string name="activities_reasoning_map_label_antarctica">Antarctica</string>
+    <string name="activities_reasoning_map_label_antarctica">Antartide</string>
     <string name="activities_reasoning_map_label_asia">Asia</string>
-    <string name="activities_reasoning_map_label_austria_hungary">Austria-Hungary</string>
-    <string name="activities_reasoning_map_label_europe">Europe</string>
-    <string name="activities_reasoning_map_label_france">France</string>
-    <string name="activities_reasoning_map_label_german_empire">German Empire</string>
-    <string name="activities_reasoning_map_label_italy">Italy</string>
-    <string name="activities_reasoning_map_label_north_america">North America</string>
+    <string name="activities_reasoning_map_label_austria_hungary">Austria-Ungheria</string>
+    <string name="activities_reasoning_map_label_europe">Europa</string>
+    <string name="activities_reasoning_map_label_france">Francia</string>
+    <string name="activities_reasoning_map_label_german_empire">Impero tedesco</string>
+    <string name="activities_reasoning_map_label_italy">Italia</string>
+    <string name="activities_reasoning_map_label_north_america">America del Nord</string>
     <string name="activities_reasoning_map_label_oceania">Oceania</string>
-    <string name="activities_reasoning_map_label_ottoman_empire">Ottoman Empire</string>
-    <string name="activities_reasoning_map_label_parthian_empire">Parthian Empire</string>
-    <string name="activities_reasoning_map_label_roman_empire">Roman Empire</string>
-    <string name="activities_reasoning_map_label_russian_empire">Russian Empire</string>
+    <string name="activities_reasoning_map_label_ottoman_empire">Impero ottomano</string>
+    <string name="activities_reasoning_map_label_parthian_empire">Impero partico</string>
+    <string name="activities_reasoning_map_label_roman_empire">Impero romano</string>
+    <string name="activities_reasoning_map_label_russian_empire">Impero russo</string>
     <string name="activities_reasoning_map_label_serbia">Serbia</string>
-    <string name="activities_reasoning_map_label_south_america">South America</string>
-    <string name="activities_reasoning_map_label_spain">Spain</string>
+    <string name="activities_reasoning_map_label_south_america">America del Sud</string>
+    <string name="activities_reasoning_map_label_spain">Spagna</string>
     <!-- The alliance of Germany, Austria-Hungary and Italy before the First World War. -->
-    <string name="activities_reasoning_map_label_triple_alliance">Triple Alliance</string>
+    <string name="activities_reasoning_map_label_triple_alliance">Triplice alleanza</string>
     <!-- The alliance of France, the United Kingdom and Russia before the First World War. -->
-    <string name="activities_reasoning_map_label_triple_entente">Triple Entente</string>
-    <string name="activities_reasoning_map_label_united_kingdom">United Kingdom</string>
+    <string name="activities_reasoning_map_label_triple_entente">Triplice intesa</string>
+    <string name="activities_reasoning_map_label_united_kingdom">Regno Unito</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
     <string name="activities_reasoning_badge_build_argument">Costruisci un’argomentazione</string>
     <!-- The statement the argument sets out to support. -->
@@ -229,7 +229,7 @@
     <string name="activities_reasoning_use_as_evidence">usare come prova</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">usare come ragionamento</string>
-    <string name="activities_reasoning_argument_ready">La tua argomentazione è pronta. Controllala o rimuovi una parte per modificarla.</string>
+    <string name="activities_reasoning_argument_ready">La tua argomentazione è pronta. Controllala o togli una parte per modificarla.</string>
     <!-- After the check, on a part of the argument that supports the claim well. -->
     <string name="activities_reasoning_strong">Convincente</string>
     <!-- After the check, on a part of the argument that supports the claim poorly. -->

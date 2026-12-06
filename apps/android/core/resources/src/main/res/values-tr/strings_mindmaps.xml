@@ -10,13 +10,13 @@
   "mindmaps_chapter_count": "ff6f716cb1955b1b6665b7cbf339c6a5cedb6c9e055fcb46ef6031b20e9e50f9",
   "mindmaps_chapter_finished": "585286dd586e53cef5b0ef447e3f09bce94a08ad43af468189f1751690114eee",
   "mindmaps_chapter_map": "d3b9a3717e10688d8d38d9309eb3b9994f9eab4bf5d5c94b996bac789b9ce9ae",
-  "mindmaps_chapter_number": "c5cc22be9a5cb6fcbb06499c047a87f7dac8cc9d5e982ce13f95cea9c4d67e6c",
-  "mindmaps_chapters_with_no_map": "3df28a0eb388fe9ada74aea71c4c02e93568b2e7c4b75e28de3ebdeda7fd92c9",
-  "mindmaps_count": "2d6a09adf096ceb24bbc34644a8817f9813e077a3919f56e4ef33775cef31b40",
+  "mindmaps_chapter_number": "b6da9ea62e607e364f23fc15e7255236a7a1f22c87cfb00a5def582442aa19cc",
+  "mindmaps_chapters_with_no_map": "da1481161e5e0ab1bd116bb87c603e1729badc986e87f46ac6d97cfced7b5429",
+  "mindmaps_count": "a4a8b7c22a566df96496e8e6135fb9da015304b5e6505bfb28bc001907058ddc",
   "mindmaps_create": "03191730764d64d8b6a55a0688d1329343d34b7435d02efb7e37a15f5919c385",
-  "mindmaps_create_all": "5ffa65390045d120111c95785eb1acedf660f1c164c8aa185e7b04ec79eee8b2",
+  "mindmaps_create_all": "3acf04638ae425118cbc6335aa2eea09c1b797b31f7946e514c38ee59297d452",
   "mindmaps_create_spoken": "ca96a4020ef46f6f29ff2eca9e73ba5ceb0c797b662d80225a9454127ee5ef91",
-  "mindmaps_done": "96e6fd7c9a675d813a82ea29a68c84b67cb29264270a2e7d5b0967ef789c0dda",
+  "mindmaps_done": "d322a2029c4094041e1c718fcc62768465fc30c52ffc998d63428cfc2ec684d4",
   "mindmaps_download": "b333b45450d635eedd4efa549fd4caa8e85650846a62884b7d00f505a9097d64",
   "mindmaps_drawing": "80ed264a9a7f6d48626aa45683a9a21b23c5666b703d125baf29cb1a7ae3d5a6",
   "mindmaps_drawing_wait": "bd6efb602cbe1b94f02cf083a25f7ce53ced54d2f0910b77f679fdfa1ffc0f21",
@@ -26,7 +26,7 @@
   "mindmaps_finish_review": "0b825e2b6734d9b6a7adcd072a57b3066f921969bf046f4b83d788c1e9eb0e25",
   "mindmaps_fit": "13ce7ea637bbd0381a39ca82b622679f58a53abfb0c3e68542dd559d79e512ca",
   "mindmaps_in_short": "510935e0b38e3a3470604c09f491aaa500aa08dad6b824f8660861ff1b97a43a",
-  "mindmaps_left_today": "cc511750b7cd2e757df5ceddb24d85b32e7582b9f1823893c8820f05435647b4",
+  "mindmaps_left_today": "da720d5098cc869f4d5d16779bda6aa402d078f509cf9164c4b7c4954e341e92",
   "mindmaps_lesson_map": "5bb30d0f45ecfde2b8e0f03f070e7671246641fbaf58a83675ef2e4e0b52df30",
   "mindmaps_lesson_maps": "f4c611dc71251ad1457882b1bd26d88a105f9b0f4deb3a81c5f80d628387c997",
   "mindmaps_lessons_count_free": "954fb3210cd4df678b8bf750eaaf1e3872e484ea46c29ad6d7c40419ade5e29e",
@@ -43,14 +43,14 @@
   "mindmaps_open_spoken": "2472b797493afc3cf1b597cf027e762285ca43667a94a3f4d7e1205f6ab27802",
   "mindmaps_options": "60040835e843ca097696da1ccecaebd104f911d28a6d16718db973c8cf1f41d8",
   "mindmaps_other_chapters": "5f3c4a9bd495be6350d831bf98d03ceca40f79513e7c8652b4d2c3edf86073e5",
-  "mindmaps_previous": "30004dfa1f9fe9ebc3a6853b2106605ef441d040f4be3838ebdd4dcbaa51b54b",
+  "mindmaps_previous": "e3ac41d699b781e3f2d5b7aa090800991504674c8bf1950e64d5c122a8e6f500",
   "mindmaps_ready": "0516c9487d72f6a40140ff66a33990435286e2ab0b8a5d77c4678075d236231d",
   "mindmaps_remove": "9d85b1552e2be2eecbab1dfee4d1f260aaaf4485abe734084081006be37f6956",
   "mindmaps_remove_map_failed": "bd885d9191be0be131cb7eeaa70d97284d8517c95ca8c9ab99ff1d671ac8b3f4",
   "mindmaps_remove_spoken": "32ef42f7fdc03b64f0a365cff21dd3d7cbe44d0c02d7be0bf1f73474e165951e",
   "mindmaps_review_empty": "441bd95fe0b1720ec179a3f7f98f5252ac3148ea4163883d39a50a1ebccf53d7",
-  "mindmaps_review_offer": "a9863aaebaccf672f9e7d47ca6afbc826bffd9f75323f1de07da1560afc7a250",
-  "mindmaps_review_progress": "34c39f4e40db7365b857eb7724cb47cd64eefa7c9038d408d0559a6d07909a39",
+  "mindmaps_review_offer": "4e4a4d12e0b50903deda087cc062bafa323051385304752021770b5f294926e3",
+  "mindmaps_review_progress": "a0e8bdc5559cb437860a62b2166d614028c677508f95f41a9c7ab52fbf6ed0eb",
   "mindmaps_row_description_finish": "33bba190b67b3bec6061869bb3e51752874de4fddbb1ce4d618a2d10e8d6c87e",
   "mindmaps_row_title": "66858ed33aa31d5d49a19b4bae7e37ede863966cfc751847b8e3a66eb67bf318",
   "mindmaps_save": "10a84a5b5d7c489b2475721d25fa111249b0463e674e8c0cbe2420405ef409cc",
@@ -87,14 +87,14 @@
 -->
 <resources>
     <plurals name="mindmaps_count">
-        <item quantity="one">%d zihin haritası</item>
-        <item quantity="other">%d zihin haritası</item>
+        <item quantity="one">%d harita</item>
+        <item quantity="other">%d harita</item>
     </plurals>
     <plurals name="mindmaps_review_offer">
-        <item quantity="one">%d zihin haritasını gözden geçir</item>
-        <item quantity="other">%d zihin haritasını gözden geçir</item>
+        <item quantity="one">%d zihin haritasını tekrar et</item>
+        <item quantity="other">%d zihin haritasını tekrar et</item>
     </plurals>
-    <string name="mindmaps_review_progress">%2$d zihin haritası arasından %1$d. harita</string>
+    <string name="mindmaps_review_progress">Harita %1$d / %2$d</string>
     <string name="mindmaps_review_empty">Burada henüz çalışabileceğin bir harita yok.</string>
     <string name="mindmaps_finish_review">Tekrarı tamamla</string>
     <plurals name="mindmaps_chapter_count">
@@ -102,7 +102,7 @@
         <item quantity="other">%d ünite</item>
     </plurals>
     <!-- A mind map row's line under the chapter's title. -->
-    <string name="mindmaps_chapter_number">Ünite %1$s</string>
+    <string name="mindmaps_chapter_number">%1$s. ünite</string>
     <string name="mindmaps_empty">Henüz ünite haritası yok. Bitirdiğin her ünite için bir harita hazırlanır.</string>
     <string name="mindmaps_empty_stopped">Henüz ünite haritası yok.</string>
     <!-- A mind map's description for screen readers when it has no words yet. -->
@@ -169,13 +169,14 @@
     <string name="mindmaps_fit">Ekrana sığdır</string>
     <string name="mindmaps_viewer_hint">Yakınlaştırıp uzaklaştırmak için iki parmağını açıp kapat, kaydır veya + ve - tuşlarını kullan; hareket ettirmek için sürükle veya ok tuşlarını kullan.</string>
     <string name="mindmaps_study">Haritaları öğren</string>
-    <string name="mindmaps_create_all">Tümünü oluştur</string>
+    <string name="mindmaps_create_all">Hepsini oluştur</string>
     <!-- Heading over the chapters whose mind map hasn't been made yet. -->
     <string name="mindmaps_other_chapters">Henüz harita yok</string>
     <!-- A tab's name: the mind maps of the goal's chapters, one per chapter. -->
     <string name="mindmaps_tab_chapters">Ünite haritaları</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
     <string name="mindmaps_tab_lessons">Ders haritaları</string>
+    <!-- [saved-tab] The Saved tab that lists the learner's saved mind maps. -->
     <string name="mindmaps_tab_saved">Kaydedilenler</string>
     <!-- What screen readers say for a tab: its name and how many maps it holds. -->
     <plurals name="mindmaps_tab_spoken">
@@ -197,7 +198,7 @@
     <string name="mindmaps_saved_empty">Henüz kayıtlı harita yok. Bir haritayı buraya kaydetmek için üzerindeki yer imi simgesine dokun.</string>
     <!-- Over saved maps that can't open anymore, such as a chapter that left the plan. -->
     <string name="mindmaps_no_longer_available">Artık kullanılamıyor</string>
-    <!-- Removes a saved map that can't open anymore. -->
+    <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Kaldır</string>
     <!-- What screen readers say for Remove, naming the map. -->
     <string name="mindmaps_remove_spoken">%1$s haritasını kaydedilenlerden kaldır</string>
@@ -208,20 +209,20 @@
     </plurals>
     <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
     <plurals name="mindmaps_left_today">
-        <item quantity="one">Bugün %1$s harita kaldı</item>
-        <item quantity="other">Bugün %1$s yeni harita kaldı</item>
+        <item quantity="one">Bugün %1$s kaldı</item>
+        <item quantity="other">Bugün %1$s kaldı</item>
     </plurals>
     <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
     <plurals name="mindmaps_chapters_with_no_map">
-        <item quantity="one">Haritasız ünite: %1$d</item>
-        <item quantity="other">%1$d haritası olmayan ünite</item>
+        <item quantity="one">Haritası olmayan %1$d ünite</item>
+        <item quantity="other">Haritası olmayan %1$d ünite</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Kaydet</string>
-    <!-- A map the learner saved; tapping it again removes it. -->
+    <!-- [map-status] A map the learner saved; tapping it again removes it. -->
     <string name="mindmaps_saved_state">Kaydedildi</string>
     <string name="mindmaps_save_named">Kaydet: %1$s</string>
-    <!-- Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
+    <!-- [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
     <string name="mindmaps_saved_named">%1$s kaydedildi</string>
     <!-- Removes a map from the saved ones, from a row's menu. -->
     <string name="mindmaps_unsave">Kaydedilenlerden kaldır</string>
@@ -229,10 +230,11 @@
     <string name="mindmaps_remove_map_failed">Bu harita kaldırılamadı. Tekrar dene.</string>
     <!-- The study screen's menu of other ways to go. -->
     <string name="mindmaps_options">Diğer seçenekler</string>
-    <string name="mindmaps_previous">Öncekine git</string>
+    <string name="mindmaps_previous">Öncekine dön</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mindmaps_next">Sonraki</string>
-    <!-- Closes the maps being studied after the last one. -->
-    <string name="mindmaps_done">Bitir</string>
+    <!-- [button] Closes the maps being studied after the last one. -->
+    <string name="mindmaps_done">Tamam</string>
     <!-- In the study menu: goes back to the first map. -->
     <string name="mindmaps_start_from_first">İlk haritadan başla</string>
     <!-- In the study menu: opens the chapter of the map shown. -->
@@ -247,7 +249,7 @@
     <string name="mindmaps_shown_as">Haritanın görünümü</string>
     <!-- The study screen's switch: shows a map as its picture. -->
     <string name="mindmaps_shown_map">Harita</string>
-    <!-- The study screen's switch: shows a map as text. -->
+    <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Metin</string>
     <!-- Under a map's picture on the study screen: tapping it opens the picture to zoom. -->
     <string name="mindmaps_zoom_hint">Yakınlaştırmak için haritaya dokun</string>

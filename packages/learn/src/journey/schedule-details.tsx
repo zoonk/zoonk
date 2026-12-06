@@ -81,7 +81,7 @@ function usePausedText() {
   return {
     detail: t("Nothing is planned until you resume it."),
     value: t({
-      description: "The plan's schedule while the learner has paused the goal.",
+      description: "[status] The plan's schedule while the learner has paused the goal.",
       message: "Paused",
     }),
   };

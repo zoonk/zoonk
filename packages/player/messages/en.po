@@ -113,8 +113,9 @@ msgctxt "09XKt8"
 msgid "Your guess: {value}"
 msgstr "Your guess: {value}"
 
+#. [slider-label] Names the control the learner uses to enter a numerical estimate.
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "ihtBFm"
+msgctxt "numericalGuessLabel"
 msgid "Your guess"
 msgstr "Your guess"
 
@@ -1048,6 +1049,7 @@ msgctxt "WTHyLQ"
 msgid "Someone asked an AI assistant"
 msgstr "Someone asked an AI assistant"
 
+#. [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors.
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "nFXP1b"
 msgid "Problem"
@@ -1413,6 +1415,7 @@ msgctxt "vhw8-j"
 msgid "Names"
 msgstr "Names"
 
+#. [chart-label] Actual path.
 #: src/activities/line-crossing/line-crossing-chart.tsx
 msgctxt "Xup5P8"
 msgid "What happened"
@@ -1791,9 +1794,9 @@ msgctxt "MRYE3Y"
 msgid "Remove {atom}"
 msgstr "Remove {atom}"
 
-#. Button that removes the atom the learner selected from the molecule.
+#. [activity-remove] Button that removes the atom the learner selected from the molecule.
 #: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "G_yZLu"
+msgctxt "removeSelectedAtom"
 msgid "Remove"
 msgstr "Remove"
 
@@ -1827,6 +1830,7 @@ msgctxt "TFHgRi"
 msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
 msgstr "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
 
+#. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
 msgctxt "8ALT9p"
 msgid "{element} {number}"
@@ -2129,14 +2133,15 @@ msgctxt "8WlDyp"
 msgid "Repeat a number of times"
 msgstr "Repeat a number of times"
 
-#. A noun on a palette of pattern parts: a group of characters.
+#. [noun] A noun on a palette of pattern parts: a group of characters.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "HpoDwk"
 msgid "Group"
 msgstr "Group"
 
+#. [regex-quantifier] Labels the regex quantifier ? for a preceding element that can occur zero or one time.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "InWqys"
+msgctxt "optionalRegexQuantifier"
 msgid "Optional"
 msgstr "Optional"
 
@@ -2295,13 +2300,15 @@ msgctxt "NI6DvQ"
 msgid "You had it at {position}"
 msgstr "You had it at {position}"
 
+#. [chart-label] Chart label for trials in which the event occurred.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "a5msuh"
+msgctxt "simulationYes"
 msgid "Yes"
 msgstr "Yes"
 
+#. [chart-label] Chart label for trials in which the event did not occur.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "oUWADl"
+msgctxt "simulationNo"
 msgid "No"
 msgstr "No"
 
@@ -2542,6 +2549,7 @@ msgctxt "8bxX7Z"
 msgid "What to mark"
 msgstr "What to mark"
 
+#. [unmarked-passage] A passage the learner should have marked during source comparison.
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "3-2MvO"
 msgid "Missed"
@@ -2751,6 +2759,7 @@ msgctxt "Btkcyy"
 msgid "Point on the circle"
 msgstr "Point on the circle"
 
+#. [text-pair] Joins an angle and its trigonometric values for screen readers.
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "AviZe3"
 msgid "{angle}. {values}"
@@ -2816,9 +2825,10 @@ msgctxt "w0J_gv"
 msgid "Alphabet"
 msgstr "Alphabet"
 
+#. [word-status] Indicates that a word was entered or placed correctly.
 #: src/components/arrange-words-answer-area.tsx
 #: src/components/fill-blank-step.tsx
-msgctxt "6NoIUl"
+msgctxt "wordPlacementCorrect"
 msgid "Correct"
 msgstr "Correct"
 
@@ -3036,6 +3046,7 @@ msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "Practice mistakes"
 
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -3148,6 +3159,7 @@ msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "See plan"
 
+#. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
@@ -3648,6 +3660,7 @@ msgctxt "4E3hLR"
 msgid "Open lesson"
 msgstr "Open lesson"
 
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -3668,6 +3681,7 @@ msgctxt "lvN_47"
 msgid "Previous map"
 msgstr "Previous map"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -3693,8 +3707,9 @@ msgctxt "zuqMfZ"
 msgid "Map"
 msgstr "Map"
 
+#. [display-mode] Option that displays the mind map as text.
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "aA8bDw"
+msgctxt "mindMapTextMode"
 msgid "Text"
 msgstr "Text"
 
@@ -4045,8 +4060,9 @@ msgctxt "IcW6Yo"
 msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
 msgstr "{count, plural, one {# question to {name}} other {# questions to {name}}}"
 
+#. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
-msgctxt "UIUcbm"
+msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# question} other {# questions}}"
 

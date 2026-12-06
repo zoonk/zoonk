@@ -3,15 +3,15 @@
 {
   "warm_up_back_to_quiz": "275093a2251d4c63c91201761a374b87144e96c6b024cb4af4828fdc4ba3d00e",
   "warm_up_first_lesson": "7416f486ed6f2d8a31841f48e3c7322cb03c625f5e0dc6c0d19b4973d89138bb",
-  "warm_up_first_lesson_ready": "dd5a531fdbc5026de0bd151ec79845785db24d91131f70494949f57c3f19819c",
+  "warm_up_first_lesson_ready": "2648eff7baa9b90b7fbb82441703b7071200a168e52c658e49e7c9fa246832fd",
   "warm_up_first_lesson_screens": "9ba0149fa3a2c80398909316ab28b45d07a24768b5137c9b80a345b3ab5cbfc9",
   "warm_up_first_lesson_writing": "f931fb2c9ca296f00e76c58ca124ca22eac26f7deb4f5f835c5c26f1d1f19804",
   "warm_up_guess_hint": "74ea0b6203bc14531e9ad82a286e93eed6cf962975d7db2c6d26a77cddf53789",
-  "warm_up_next": "8035b4031aed63ddb042195ffbf9612d2ee2f81677354f871ded3fda369dc16b",
+  "warm_up_next": "cd59ad90330e8773eef23c8db0b774944157dd51e296f8d64359ce938edb9c5b",
   "warm_up_plan_ready": "0087789b7978eb2ae8560aae375b754f65fe949e7059dde32abb8a996e1abff4",
-  "warm_up_plan_ready_one_question": "34fd26b6c23697b5fd845a37056214382cd0fa961cfadbf53688bd9da18b0445",
+  "warm_up_plan_ready_one_question": "6ae6025f33fb2b64cc3f33b2df6c5875023c972c0726e282e4f97d12bae2d404",
   "warm_up_plan_ready_whenever": "897677cf56baa4a28bb5eb0868315bd5aaad416adf2fc6e9ff77f84d23ebbdd5",
-  "warm_up_plan_waiting": "26d19ad5722cf08421adf9e228a406cd5df7cea4dc9b8b25e38275d85b8439e2",
+  "warm_up_plan_waiting": "b36fdbae4b1acac2285fbf1a5132c70049a26574f9e05e860b973ad38a24dc3c",
   "warm_up_play_quiz": "573cfff63dd9c76c2a01dcdeca14fe5dd820cd740eba7b62f2eb121cef0e3cbb",
   "warm_up_ready_to_start": "9f300ce72f61a3894867d49d030181712456bdc852736feba7a6d61d25830065",
   "warm_up_start_first_lesson": "45522c36c67f3ef4b37098204a19eb12f73344471c5d2a5614603cf0d39fc142",
@@ -25,22 +25,23 @@
     <!-- The same card's heading once the plan or lesson is ready and the learner is still reading their last guess. -->
     <string name="warm_up_title_ready">クイズ</string>
     <!-- Button under a guessed question's answer: shows the next question. -->
-    <string name="warm_up_next">次の問題へ</string>
+    <string name="warm_up_next">次の予想</string>
     <!-- Under the last question's answer: there are no more questions to guess. -->
     <!-- Under a warm-up question: a guess never counts -->
     <string name="warm_up_guess_hint">気軽にどうぞ。答えは成績に影響しません。</string>
     <!-- Title of the plan's wait once the plan is ready and the learner is still guessing. -->
     <string name="warm_up_plan_ready">学習計画ができました</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
-    <string name="warm_up_plan_ready_one_question">あと1問答えると、学習計画を見られます。</string>
+    <string name="warm_up_plan_ready_one_question">最後の質問に答えると、学習計画が見られます。</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->
     <string name="warm_up_plan_ready_whenever">好きなときに見られます。</string>
     <!-- Title of the wait for a short level test's questions once they're ready and the learner is still guessing. -->
     <string name="warm_up_back_to_quiz">クイズに戻る</string>
     <string name="warm_up_play_quiz">クイズを始める</string>
     <string name="warm_up_first_lesson_writing">最初のレッスンを作成しています：%1$s</string>
-    <string name="warm_up_first_lesson_ready">最初のレッスンができました</string>
-    <string name="warm_up_plan_waiting">レッスンが終わる頃には、学習計画ができています。</string>
+    <string name="warm_up_first_lesson_ready">最初のレッスンの準備ができました</string>
+    <string name="warm_up_plan_waiting">レッスンが終わるころには学習計画もできています。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="warm_up_start_first_lesson">始める</string>
     <string name="warm_up_first_lesson">最初のレッスン</string>
     <string name="warm_up_ready_to_start">すぐに始められます</string>

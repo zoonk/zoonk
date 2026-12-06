@@ -141,7 +141,7 @@ function FullReviewRow({ date }: { date: Date }) {
       </ListRowLeading>
       <WeeklyLine
         facts={[weekdayLabel(date), t("every topic")].join(FACT_SEPARATOR)}
-        name={t("Review")}
+        name={t({ description: "[noun] Names a review activity.", message: "Review" })}
       />
     </ListRow>
   );
@@ -165,7 +165,12 @@ export function WeeklyRow({ date, weekly }: { date: Date; weekly: Weekly }) {
     weekdayLabel(date),
     weekly.questions !== null &&
       weekly.questions > 0 &&
-      t("{count, plural, one {# question} other {# questions}}", { count: weekly.questions }),
+      t({
+        description:
+          "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
+        message: "{count, plural, one {# question} other {# questions}}",
+        values: { count: weekly.questions },
+      }),
     weekly.timeLimitMinutes !== null && formatDuration(weekly.timeLimitMinutes),
   ].filter(Boolean);
 

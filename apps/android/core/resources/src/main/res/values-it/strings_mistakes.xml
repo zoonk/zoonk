@@ -5,10 +5,10 @@
   "mistakes_cause_guess": "2a95c6f49b42e1631e759a55c1c2b20730c248bb1068c3fcfe5d907be2587dc5",
   "mistakes_cause_misread": "5fd8fdcf437562c51606f1d2467d23c8de820e49c01425f4b88453e5ed527f8c",
   "mistakes_cause_time": "50b8f22bf3d2bd3d85ea4fcafd648a487c1367f2f1fbfa536e8b7c71c65813c9",
-  "mistakes_cause_trap": "cdc2568595ddd910c7e90904286121bf872a3edf4ecc03c20414fce0c9c66564",
-  "mistakes_empty_fixed": "2087c79798b6de0bf2b7e6a4bafab5d6db12d49c826a03ba8617f29875a25a4d",
-  "mistakes_empty_open": "eaef3eece99aa5f8f373efb84763fe2a594791b701b56f0e7cc0393b6045e4f5",
-  "mistakes_fixed_count": "3d459d8a01368a18fb315b3dbe07886da55536dadc0d7266a4f5bbfc6214f0fb",
+  "mistakes_cause_trap": "a6cb7bdb65f34de90475b28e5ad586b3c4a368d8e855e46c3ad9fbe22eeb4251",
+  "mistakes_empty_fixed": "a39375a44abf9da4d0b649d1f59347f6a4a31991e70259689e2799a0f8fb9885",
+  "mistakes_empty_open": "6359f7a39b70cfefff26d05aad0b1566724d2b1dbfd9b88759231d39ef4769bf",
+  "mistakes_fixed_count": "2ba237653ebfd549bf7f409be4c99972a1ad91f8d4c6d2e0fa5e838fa0fe8c43",
   "mistakes_more_failed": "f14cbfa9e84bb4ff9a1e53669a8b36787fa33876af27d279d68e76988b6509b4",
   "mistakes_notebook_title": "6a19e87d36aa8f8e2622bef4cac0349f0dc48209b69b3f50342098a9adaae185",
   "mistakes_nothing_title": "f9147231d1fdb93ce35a3702c405ac62b01e76faa184a021dac2301f7bd9a3a8",
@@ -18,7 +18,7 @@
   "mistakes_practice_again": "034bb201cd74fd4d896ef7d5261967d11c84999f82e75e8780e6386532ce1574",
   "mistakes_practice_already_fixed": "f891c3a65e2e0a557caeaf60e8af3802267e04956969005bcea22c134905b6e8",
   "mistakes_practice_count": "e34a41287ad81209ca903500d27b64e2e7f1efc304ffaac4c4a581d25493113a",
-  "mistakes_practice_done": "630bd60a6cfc1973ac8a917a3ddbbc2ff147a21bf4d41968007ae8fa2062df43",
+  "mistakes_practice_done": "5fa4f7f08a05f280fc88d84310d20378cd9513b8da0b493a426682a862a2a577",
   "mistakes_practice_end": "ab984514bba57193480b620f831d6866e3393253c6080c7e3c2992bce3cd4b1b",
   "mistakes_practice_later_day": "1294d24869279c446983cc807da37e066265f94874e286aaa5479136c3c1a577",
   "mistakes_practice_not_marked": "58e8951a5960bb51557b3b8898b8d9fa5aaffae477117ebfc054f04fec6ff370",
@@ -51,22 +51,22 @@
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">%1$s da correggere</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
-    <string name="mistakes_fixed_count">%1$s corretti</string>
+    <string name="mistakes_fixed_count">Corretti: %1$s</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Da correggere</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
     <string name="mistakes_tab_fixed">Corretti</string>
     <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Altre domande</string>
-    <string name="mistakes_empty_open">Per ora non c’è nulla da correggere. Qui trovi gli errori delle lezioni e dei ripassi.</string>
-    <string name="mistakes_empty_fixed">Gli errori che correggi durante le esercitazioni compaiono qui.</string>
+    <string name="mistakes_empty_open">Per ora non c’è nulla da correggere. Qui compaiono gli errori delle tue lezioni e dei tuoi ripassi.</string>
+    <string name="mistakes_empty_fixed">Qui compaiono gli errori che correggi durante le esercitazioni.</string>
     <string name="mistakes_show_more">Mostra altro</string>
     <string name="mistakes_more_failed">Non siamo riusciti a caricare i dati. Riprova.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">Non lo sapevo</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Hai letto male la domanda</string>
-    <string name="mistakes_cause_trap">Hai abboccato a una trappola</string>
+    <string name="mistakes_cause_trap">Hai scelto una risposta trappola</string>
     <string name="mistakes_cause_time">Tempo esaurito</string>
     <string name="mistakes_cause_guess">Hai tirato a indovinare</string>
     <string name="mistakes_practice_topic">Esercitati su questo argomento</string>
@@ -74,8 +74,8 @@
     <string name="mistakes_practice_later_day">Questa domanda tornerà un altro giorno per verificare che tu l’abbia imparata.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Riprova</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
-    <string name="mistakes_practice_done">Fatto</string>
+    <!-- [button] The button that leaves a finished practice of mistakes. -->
+    <string name="mistakes_practice_done">Fine</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Questo errore richiede l’ultima versione di Zoonk</string>
     <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->

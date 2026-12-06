@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "listening_elapsed": "acf1b1615fc198c0dd573d57670da8c6e2f7fc6496baa0e38500cf37eaa6afdd",
-  "listening_failed": "d00e0cab852dddc46ed7b4a05c58a161ad028871658dac11984f036116ba6c48",
+  "listening_elapsed": "87f6fcd7e4d6f28f20abf68ff98e9b14ed9657afb070ee5a61b3dcb504f20f76",
+  "listening_failed": "590e7d9a1b7556c36b5f61403d468e38a07a6174328643473db421c442b7643f",
   "listening_note_free": "7a2fa8321b71da75299db4de3cb7947ceb02fd7d04cf12a0e99b68f2fa2716f7",
-  "listening_note_once": "c61afe8b5e26b941091d1c1f4c7b0251bb46b6f372e3b4c3ea284b7e28ad4538",
+  "listening_note_once": "4452c14b8f69febbe65e0025ffba3993c491edd96df263b44aca36d1cb222fb0",
   "listening_note_one_more": "35bcc04d12fb24ed01115eb322fe8ac9536fe4979d9754d96384f36fb1f8395a",
   "listening_note_restarted": "89c5fdd99fbc3e9ac232ba487beced7f83bd3bd0cd17fedc6fa37e0068470a89",
-  "listening_note_twice": "3eaa3bcef6f31633f9cafa1e65a8f9a9a947302e241fb44740cf7bdeae04efd8",
+  "listening_note_twice": "5bb3d61a56442df4a8f65ef2b0bfdf5214f908fda291a8edcaa729fa10d77d3b",
   "listening_note_used": "94728b76a36a3dc302b5476cf0c54dc72e6c0dae59f50fb333a0f765956c82ea",
   "listening_play": "13778f041a1711d399eca6acb5bc8b06cabd4572f6025ecd370114001b4a7a63",
   "listening_play_again": "89e4b412a66e1c2962e175432f8b464fa2aaa008cdedbfc1486a19b97f6cef60",
@@ -26,14 +26,14 @@
     <string name="listening_playing">再生中</string>
     <string name="listening_stop">停止</string>
     <!-- How far the recording played: "0:42 of 2:10". -->
-    <string name="listening_elapsed">%1$s / %2$s</string>
+    <string name="listening_elapsed">%1$s/%2$s</string>
     <string name="listening_note_free">何度でも聞き直せます。</string>
     <string name="listening_note_restarted">音声が途中で止まったため、もう一度最初から再生できます。</string>
     <string name="listening_note_used">再生回数の上限に達しました。聞いた内容をもとに答えてください。</string>
     <string name="listening_note_one_more">あと1回聞けます。</string>
-    <string name="listening_note_once">試験と同じく、聞けるのは1回です。先に問題を読んでください。</string>
-    <string name="listening_note_twice">試験と同じく、聞けるのは2回です。先に問題を読んでください。</string>
-    <string name="listening_failed">音声を読み込めませんでした。通信状況を確認して、もう一度試してください。</string>
+    <string name="listening_note_once">本番と同じく、音声は1回だけ聞けます。先に問題を読んでおいてください。</string>
+    <string name="listening_note_twice">本番と同じく、音声は2回聞けます。先に問題を読んでおいてください。</string>
+    <string name="listening_failed">音声を読み込めませんでした。インターネット接続を確認して、もう一度試してください。</string>
     <string name="listening_playing_note">再生しています。試験と同じく、一時停止はできません。</string>
     <plurals name="listening_questions">
         <item quantity="other">この音声の問題（%d問）</item>

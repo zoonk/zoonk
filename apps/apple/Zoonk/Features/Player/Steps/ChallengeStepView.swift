@@ -458,7 +458,8 @@ struct ChallengeStepView: View {
       panelLabel(
         Text(
           "What happened", tableName: "Player",
-          comment: "Above how a challenge's path ended, before the learner checks it")
+          comment:
+            "[challenge-heading] Above how a challenge's path ended, before the learner checks it")
       )
       .accessibilityAddTraits(.isHeader)
       LessonRichText(named(ending.outcome))

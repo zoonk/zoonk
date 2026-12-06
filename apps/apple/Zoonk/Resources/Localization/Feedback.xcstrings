@@ -121,12 +121,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld profil"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -137,6 +131,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld profili"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld profil"
                 }
               },
               "other" : {
@@ -357,7 +357,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vazgeç"
+            "value" : "İptal et"
           }
         }
       }
@@ -422,7 +422,7 @@
       }
     },
     "Done" : {
-      "comment" : "Dismisses the feedback success confirmation.",
+      "comment" : "[button] Dismisses the feedback success confirmation.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -433,7 +433,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar"
+            "value" : "Listo"
           }
         },
         "fr" : {
@@ -463,13 +463,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zamknij"
+            "value" : "Gotowe"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluído"
+            "value" : "Concluir"
           }
         },
         "tr" : {
@@ -599,7 +599,7 @@
       }
     },
     "Help" : {
-      "comment" : "Title of the Help form in Settings",
+      "comment" : "[support] Title of the Help form in Settings",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -634,7 +634,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "도움말"
+            "value" : "도움 요청"
           }
         },
         "pl" : {
@@ -894,7 +894,7 @@
       }
     },
     "Problem" : {
-      "comment" : "A kind of message on the Help form: something in Zoonk that went wrong.",
+      "comment" : "[feedback-topic] A kind of message on the Help form: something in Zoonk that went wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -923,7 +923,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "問題の報告"
+            "value" : "問題"
           }
         },
         "ko" : {
@@ -953,7 +953,7 @@
       }
     },
     "Question" : {
-      "comment" : "A kind of message on the Help form: a question about Zoonk.",
+      "comment" : "[feedback-topic] A kind of message on the Help form: a question about Zoonk.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1059,13 +1059,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgłoszenie problemu"
+            "value" : "Zgłoś problem"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informar um problema"
+            "value" : "Relatar um problema"
           }
         },
         "tr" : {
@@ -1118,7 +1118,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja opinia"
+            "value" : "Wyślij opinię"
           }
         },
         "pt" : {
@@ -1199,7 +1199,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Danke! Deine Nachricht ist angekommen."
+            "value" : "Danke! Deine Nachricht ist bei uns angekommen."
           }
         },
         "es" : {
@@ -1270,7 +1270,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette page est jointe au message"
+            "value" : "Cet écran est joint"
           }
         },
         "it" : {
@@ -1282,7 +1282,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この画面も添付されます"
+            "value" : "この画面が添付されています"
           }
         },
         "ko" : {
@@ -1375,7 +1375,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Nachricht konnte nicht gesendet werden. Versuch es noch einmal oder schreib uns an hello@zoonk.com."
+            "value" : "Wir konnten deine Nachricht nicht senden. Versuch es noch einmal oder schreib uns an hello@zoonk.com."
           }
         },
         "es" : {
@@ -1417,7 +1417,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível enviar sua mensagem. Tente de novo ou escreva para contato@zoonk.com."
+            "value" : "Não conseguimos enviar sua mensagem. Tente de novo ou mande um e-mail para contato@zoonk.com."
           }
         },
         "tr" : {

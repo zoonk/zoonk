@@ -2,13 +2,13 @@
 <!-- eloqnt-fingerprints-v1
 {
   "questions_correct": "dd1a0e63ea70646e75930076d1b83692b0ad037fc27ac147ff92e5216303943c",
-  "questions_dont_know_yet": "d71fcb0b55415b7b9f168ac94a043d1ce28aae0a84514b2a4dd9450209a1d34e",
-  "questions_drill_no_guessing": "5acfde2f7461f0587ad11309107ba5758b6ceb421fd653c93cd9ddf832429658",
+  "questions_dont_know_yet": "dd01bfc88766304f98468a056b7379dc38c09bcc1952dcc652b557e9cf164e0f",
+  "questions_drill_no_guessing": "925efa881bd487407a624c23db4057720af2c169eee1e2d261899e705fc01889",
   "questions_drill_not_sure": "e030ccffcbfaea93ef84aaf6ab7674d350c45931cb158ea96d4c7759d33db7d4",
   "questions_drill_not_sure_praise": "78f8f8d4e3f126bfb114f4ccff54fc5de1990ec50fa138dbf5e82c2d9820b9c1",
   "questions_drill_open_lesson": "6bb6957d5fd122c6a30802eacc461471a9a8ac2eaf0db060a64b157aa772d037",
   "questions_drill_redo": "c4351570328c5307cbf4ab2e01bcef30bde19cc1710b313d6c72831fa617f37b",
-  "questions_drill_spot_the_trap": "6e91ebaff6f6938c838d9522d3f5fcd0b876db911099b394f44d9d8bebc88d3d",
+  "questions_drill_spot_the_trap": "48228caa5980965ee264d6ff74e78297c02701ff622ad06a9741602f83c7131f",
   "questions_drill_start": "7c565608d2ac13fe4360f2d20b21d0368d4ffba91671fab56a83d3f58f205419",
   "questions_drill_trap": "88c96f0974a860560d30231b5f3d0457c6f9e659ac36fa3478ff4a7865d69fe2",
   "questions_entry_decimals": "a4aaadf164b9ae8c45dd267bfad9f5a94fda06709511a005c276c2c32108df41",
@@ -20,7 +20,7 @@
   "questions_invalid_integer": "b42a572c1801ad65afb809cc934244670c9bcfe4f13defc5536eb012f1ed720d",
   "questions_invalid_number": "ef9e00e36bad32dc9c4e8336768a0842c25542588c044b6cae781f69e44080f0",
   "questions_leave_blank": "8caf0b627c60f65f64746d9331729f4b8c8310e98439cb7448866411277e0c68",
-  "questions_left_blank": "9c6f376df3e649b6899c7047735b5f6ace4d0098a9c3f59896fc8d7c7fb9af08",
+  "questions_left_blank": "9d80d4fd3715556bc94d182edfa39429cfbd62587e92a379a4b4065c7e75e024",
   "questions_mark_correct": "acb7e5f06e9759c3dd7c8d98913dcd5b5e76eb0d221d653797f61e5ee953772e",
   "questions_mark_wrong": "7f46cd2b5e978c5f53985b5658fe95f55e02c1a2ca63b3529dd671fadb24f86c",
   "questions_match_first_tries": "65378d470bbf498cd145de244b0facf052a05be687097748a463c91d1ab19e50",
@@ -58,9 +58,9 @@
     </plurals>
     <string name="questions_true">Wahr</string>
     <string name="questions_false">Falsch</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Richtig</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Falsch</string>
     <string name="questions_leave_blank">Leer lassen</string>
     <!-- The place a step was put in, read aloud. -->
@@ -73,7 +73,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Zuerst hast du zugeordnet:</string>
     <string name="questions_your_answer">Deine Antwort</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Richtig</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Falsch</string>
     <string name="questions_entry_round_to_whole">Runde auf die nächstgelegene ganze Zahl.</string>
     <plurals name="questions_entry_decimals">
@@ -89,8 +91,8 @@
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">Das stimmt so nicht</string>
-    <string name="questions_left_blank">Keine Antwort</string>
-    <string name="questions_dont_know_yet">Das weiß ich noch nicht</string>
+    <string name="questions_left_blank">Unbeantwortet gelassen</string>
+    <string name="questions_dont_know_yet">Ich weiß es noch nicht</string>
     <string name="questions_right_answer">Richtige Antwort: %1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Ergebnis</string>
@@ -108,8 +110,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_placement_note">Wir stimmen deinen Plan genauer ab. Eine falsche Antwort wird hier nicht als Fehler gespeichert.</string>
     <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Frage aus einer früheren Prüfung · %1$s</string>
-    <string name="questions_drill_spot_the_trap">Hier versteckt sich eine Falle. Finde sie, bevor du antwortest.</string>
-    <string name="questions_drill_no_guessing">Antworte nur, wenn du sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>
+    <string name="questions_drill_spot_the_trap">Hier steckt eine Falle. Finde sie, bevor du antwortest.</string>
+    <string name="questions_drill_no_guessing">Antworte nur, wenn du dir sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>
     <string name="questions_drill_start">Fragen starten</string>
     <string name="questions_drill_not_sure_praise">Gut entschieden. Zu sagen, dass du unsicher bist, ist besser als zu raten.</string>
     <string name="questions_drill_trap">Die Falle:</string>

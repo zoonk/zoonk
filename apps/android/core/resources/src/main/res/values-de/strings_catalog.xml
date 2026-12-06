@@ -15,7 +15,7 @@
   "catalog_chapter_writes_lessons": "96dc69f21f709a56c3c61c90e001060d8559a84c527c6a39fe2a7f6fd6d11d79",
   "catalog_chapters": "7f0069f64242e15286507937028eaec3cd3523b3716f38e95a8475a60a0fd1a5",
   "catalog_closing_follows": "320d59f661180a1b02d1ab6c5d2d77cc138c8a1b552021debb88439eef4ee763",
-  "catalog_closing_start": "5932dbdf72af490452cff20c5b36f7cc9d454fb9f35a28da66022c01eccf8a19",
+  "catalog_closing_start": "6adebbff5eb93ae33a3e1db82133d79bbc735156c44f12c04e34e1d49697f7b4",
   "catalog_closing_steps": "30f77dc0f9eb89b7fb5ca48572dbcba3b8dbd85a5b85a004c61ab27018c7b07d",
   "catalog_collapse": "9588bb68b74c734bfdb26d2c8f42392c315ed9f634340ebed1121244c78c574f",
   "catalog_continue_lesson": "b18f374f1e92b69a14d76504fef02e316a66d508f69b6f1f21aff9218b0227cc",
@@ -28,7 +28,7 @@
   "catalog_exam_around_today": "dde64cab1d39fdf704dc3232d71c4761bf6e17bfc0f24c3840b1100e23b722cc",
   "catalog_exam_on": "27ba2aeb411c6b886bbdc28ce3421d58707d752d14d15f010a4808bc4afd6f1b",
   "catalog_exam_on_today": "c6bc9372d40c7aa6d03d80b2e9ffd63863e3543a2de72469ae24c925ce239eef",
-  "catalog_example_plan": "2e5530f78342af09ecb381faee116e5a2da21f4be294e0e4f685a1efbdc626b3",
+  "catalog_example_plan": "23c2cda755e0982b361f7415fa69cd791c9fef71209ae03ab7b298ec613e83a5",
   "catalog_expand": "9fae29107fb60ca2f5a091e344bd7bac2790aba9504645fc5b548eaa0f7cdb8f",
   "catalog_go_to_chapter": "f9294370e02bc5de97cfde1bd46935411d54cc6490a6ad45bed6cfa8c28af80e",
   "catalog_goal_example": "07ffa337b463096da04842be7716d6b6202b2aa5f1768dd8133caae3056e9aa7",
@@ -39,15 +39,15 @@
   "catalog_lesson_example_plan": "6f106cd2c6d3e1c8581ac372d0399d811fd422244a7c2ab7a26169926699715b",
   "catalog_lesson_minutes": "bb03192df8a6c620413d23a9248a3d355e9e3a2c7db542552a43094b2372720d",
   "catalog_lesson_part_of": "e271605f75585e34d29326b2b3fd241c286d718525aeace800e45aea49555d51",
-  "catalog_lesson_started": "e07d5ac5ca13b5d9a36cf53b98a60da6792bdb6b4c4b6b859134f2e023e4b930",
+  "catalog_lesson_started": "57df629bd27ce6873d71716d952c4dd4a9581ce0a143738a6288058f698142dc",
   "catalog_lessons": "732d5abda6433336a1cf6bfe8c6cd6130f8e9e3e7d7dad440ae485bdf0322bbd",
   "catalog_level_advanced": "339ff572c0744eb93819ef077a2a48706a182e834ac3d80b68fbe9cc818e84ea",
   "catalog_level_beginner": "6486366063527541d6cf281ca3c653eb41066e05fef95ed84d833e3aead547c8",
   "catalog_level_intermediate": "8ae9904cabe00a58e66e91c420481449b6c18e777c94e315a66da9235ffb7394",
   "catalog_level_overview": "c26df01b2f68accaa40ce66d2e1fb9b1470878cce6609389350c7aa7fdbc4858",
-  "catalog_level_unwritten": "dd414b3fba5d763d67d0ab4caa415b70eed92b6fe680d4a3d019d26270ec43f1",
-  "catalog_load_more_failed": "405c3a48fc98f6c844665b6b0f1e389dedf93d8c8b37a132287824750d7f4684",
-  "catalog_loading_more": "3c8a25111c0418c43a93e2dae9ef7f85ed926ae9d2616523d264239740fa535e",
+  "catalog_level_unwritten": "c55dde3315a1c1f17179c99f779a1dc4c7c0285ce4a8ceb45d40ea4819ac2b23",
+  "catalog_load_more_failed": "b87bb9d737da892bcab7b0a61019ebeb821493240b8b594320c3775bdcbb60dd",
+  "catalog_loading_more": "4dbdfeeac5c1083ef93f6b96aae478929336991f016547919daa523a94fb6191",
   "catalog_open_course": "90916ca620610846be68b05b2bdafbf2f197daaf50d939ef46b01a1d0874fdcc",
   "catalog_outcomes": "aebd252fd684d84cc6b422503d941a4f57f5fcbd75367985fb4c881f3be89540",
   "catalog_outline": "4b48b0e918c4d2d95e0ca990bc7d8cda224cfa2812a8a904583c2fa438b7c266",
@@ -59,7 +59,7 @@
   "catalog_plan_more_lessons": "ea9974f4439da3080697cc2c150daedeb12ab19e806dc9aa2179d37e8df1ab39",
   "catalog_plan_today": "efaee6e94a1173514ed36d221b22f07b2a8eed2307fb59f6255a4620efb2598c",
   "catalog_plan_weeks": "1943b756c8e46a34499ad235dba1cff7074c6b217fbdda96adac7e5ad99e8712",
-  "catalog_plan_whole_course": "e4768b6f2c72ab46436c07f17770ce1d78670968053a50b0fcb60298295e56e4",
+  "catalog_plan_whole_course": "ce3df3f1969680e839819c9a7a005242bd67cca550e8114a849f703afba28647",
   "catalog_quick_question": "427ba02fa377847f9c77a84e53a98d33e3325cb5b067e3f7fdb342df82a28db1",
   "catalog_short_lessons": "9218a77594b2693f0a9642d744ee9c2609de63d4899ffcdf2a671ad35e883bce",
   "catalog_show_fewer_chapters": "0c34f90f95efce10a98f88da3264520a0aea3e299959f8e63903ffdddccc213c",
@@ -68,7 +68,7 @@
   "catalog_start_lesson": "f720789f777382c549d932f528e4c5c7e52edb367a87088f40bd87f721b81777",
   "catalog_start_this_lesson": "193b1ba178593a43e119e49e1841658047072df6e24785ba377e48e4f62657ce",
   "catalog_subject_arts": "87c543ec9b1e2debf54d7f9735d25b4d0e6287a728e7873ab0948feb51a55b43",
-  "catalog_subject_business": "3ff310b620f38dcf269f15dd57f5eaf858bd285ebc759861f85b6701960ad1ef",
+  "catalog_subject_business": "ea3f62efbc494755a818b7b49b2391e501da154219925a4b853a59f7ecaaf7a9",
   "catalog_subject_communication": "f0509a7ec44b2a45f2cf03e866fe7f3460c9bb8640e274c3f17a5a9524e3c353",
   "catalog_subject_culture": "ff4b1bef06d8c91db9f721908eb82219cb8a81eefc524f83ebc4b25f53a17fda",
   "catalog_subject_economics": "041023bbb4d2382d898db587c98d56f830a9d0d5861d4ee8812461146d3831b7",
@@ -86,7 +86,7 @@
   "catalog_subtitle": "9adb663cf34096458b6f3c2e2cccf64a591706b845cfd2363b3c16add826b80a",
   "catalog_this_chapter": "3fd576b4441f4e979e22e1cc46ec49d7de78ca7eb6f521565f5c006dbd277db5",
   "catalog_title": "344b6ed5d007612532d08bd7e9beeb7f692f8e221079443a4dafe2a02106831d",
-  "catalog_try_lesson": "d770f94f99c9498cb34ae9f1c8e4f7dbd00c647967c0c9602a5183faa24c7090",
+  "catalog_try_lesson": "a012fbd7a4faf2f36cfe4cc78d663a572ac4c0549e432a0af8a8eb9082d6c832",
   "catalog_try_place": "982f98c866d83a9394e227603d63da8a1144d1b625287f7c8589c1178d7995eb",
   "catalog_try_title": "97bbf2765433ba9e8cf75e5f200f307a57c69cb4886c3b2bef3407efeffd3061",
   "catalog_what_you_learn": "f0be53c0f2e7f7ddd30c6c37a18bb9b533f4c53c9085438111f5fa20e4ec89f9",
@@ -95,7 +95,7 @@
 -->
 <resources>
     <string name="catalog_subject_arts">Kunst</string>
-    <string name="catalog_subject_business">Wirtschaft</string>
+    <string name="catalog_subject_business">Betriebswirtschaft</string>
     <string name="catalog_subject_communication">Kommunikation</string>
     <string name="catalog_subject_culture">Kultur</string>
     <string name="catalog_subject_economics">Volkswirtschaft</string>
@@ -116,6 +116,7 @@
     <string name="catalog_goal_example">bis Juni Datenanalyst werden</string>
     <string name="catalog_goal_example_enem">mich auf die ENEM-Prüfung im November vorbereiten</string>
     <string name="catalog_subtitle">Fang mit einem Kurs an oder sag Zoonk, worauf du dich vorbereitest.</string>
+    <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Alle</string>
     <string name="catalog_categories">Kurskategorien</string>
     <plurals name="catalog_course_meta">
@@ -125,8 +126,8 @@
     <string name="catalog_empty_title">Hier gibt es noch keine Kurse</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">Schreib oben in das Feld, was du lernen möchtest, und wir erstellen einen passenden Plan.</string>
-    <string name="catalog_loading_more">Weitere Kurse werden geladen…</string>
-    <string name="catalog_load_more_failed">Etwas ist schiefgelaufen. Versuch es noch einmal.</string>
+    <string name="catalog_loading_more">Wir laden weitere Kurse…</string>
+    <string name="catalog_load_more_failed">Etwas ist schiefgelaufen. Versuch es bitte noch einmal.</string>
     <string name="catalog_edition_notice">Dieser Kurs ist auch in deiner Sprache verfügbar.</string>
     <string name="catalog_exam_on_today">Prüfung am %1$s · heute</string>
     <plurals name="catalog_exam_on">
@@ -142,7 +143,7 @@
     <string name="catalog_plan_line_chapter">Mit Zoonk beginnt dein Plan bei diesem Kapitel und passt zu deinem Alltag.</string>
     <string name="catalog_build_plan">Meinen Plan erstellen</string>
     <string name="catalog_continue_plan">Deinen Plan fortsetzen</string>
-    <string name="catalog_try_lesson">Probier eine Lektion aus</string>
+    <string name="catalog_try_lesson">Lektion ausprobieren</string>
     <string name="catalog_start_free">Starte kostenlos, ohne Konto.</string>
     <string name="catalog_try_title">Probier eine Lektion aus · kostenlos · %1$s</string>
     <string name="catalog_try_place">%1$s · Lektion %2$s</string>
@@ -150,7 +151,7 @@
     <string name="catalog_guess_chip">Einfach raten, das zählt nicht</string>
     <string name="catalog_quick_question">Kurze Frage</string>
     <string name="catalog_guess_note">Mit deiner Antwort beginnt die %1$s-minütige Lektion.</string>
-    <string name="catalog_example_plan">Wie lange es dauert</string>
+    <string name="catalog_example_plan">So lange dauert es</string>
     <!-- Over a sample day of two or three lessons on a lesson's page. -->
     <string name="catalog_lesson_example_plan">Beispielplan</string>
     <plurals name="catalog_plan_weeks">
@@ -158,8 +159,8 @@
         <item quantity="other">~%1$s Wochen</item>
     </plurals>
     <plurals name="catalog_plan_whole_course">
-        <item quantity="one">Bei %1$d Minute Lernzeit pro Tag. Dein Plan überspringt, was du schon weißt. So kann es schneller gehen.</item>
-        <item quantity="other">Bei %1$d Minuten Lernzeit pro Tag. Dein Plan überspringt, was du schon weißt. So kann es schneller gehen.</item>
+        <item quantity="one">Bei %1$d Minute Lernzeit am Tag. Dein Plan überspringt, was du schon weißt, daher kann es schneller gehen.</item>
+        <item quantity="other">Bei %1$d Minuten Lernzeit am Tag. Dein Plan überspringt, was du schon weißt, daher kann es schneller gehen.</item>
     </plurals>
     <string name="catalog_plan_today">Dein erster Tag</string>
     <plurals name="catalog_plan_lessons">
@@ -184,7 +185,7 @@
         <item quantity="other">%1$d kurze Lektionen</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
-    <string name="catalog_level_unwritten">Die Kapitel sind bereit, wenn du dieses Level erreichst.</string>
+    <string name="catalog_level_unwritten">Bis du dieses Level erreichst, sind die Kapitel fertig.</string>
     <!-- Marks the chapter (or level) of the next lesson in the learner's plan on the course's outline. -->
     <string name="catalog_you_are_here">Du bist hier</string>
     <string name="catalog_outline_unwritten">Erstell deinen Plan und Zoonk bereitet die Lektionen dieses Kurses passend zu deinem Vorwissen vor.</string>
@@ -199,7 +200,7 @@
     <string name="catalog_show_fewer_chapters">Weniger Kapitel anzeigen</string>
     <string name="catalog_expand">Aufklappen</string>
     <string name="catalog_collapse">Zuklappen</string>
-    <string name="catalog_closing_start">Fang heute auf deinem Level an</string>
+    <string name="catalog_closing_start">Leg heute auf deinem Level los</string>
     <string name="catalog_closing_follows">Dein Plan folgt diesem Kurs</string>
     <string name="catalog_closing_steps">Ein paar kurze Fragen, dann bekommst du deinen Plan und deine erste Lektion.</string>
     <string name="catalog_chapter_writes_lessons">Starte hier und Zoonk erstellt die Lektionen dieses Kapitels passend zu deinem Level.</string>
@@ -226,5 +227,5 @@
     <string name="catalog_go_to_chapter">Zum Kapitel</string>
     <string name="catalog_lesson_part_of">Diese Lektion ist Teil des Kurses %1$s.</string>
     <string name="catalog_continue_lesson">Lektion fortsetzen</string>
-    <string name="catalog_lesson_started">Du hast diese Lektion begonnen. Du machst dort weiter, wo du aufgehört hast.</string>
+    <string name="catalog_lesson_started">Du hast diese Lektion schon begonnen. Du machst dort weiter, wo du aufgehört hast.</string>
 </resources>

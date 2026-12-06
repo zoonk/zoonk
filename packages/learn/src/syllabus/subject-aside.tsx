@@ -57,7 +57,14 @@ function SubjectDetails({
       )}
 
       {subject.lessonsKnown > 0 && (
-        <DetailProperty label={t("Skipped")}>
+        <DetailProperty
+          label={t({
+            description:
+              "[lesson-count-label] Labels how many lessons the learner skipped by testing out.",
+            id: "skippedLessonsLabel",
+            message: "Skipped",
+          })}
+        >
           {t("{count, plural, one {# lesson} other {# lessons}}", { count: subject.lessonsKnown })}
         </DetailProperty>
       )}

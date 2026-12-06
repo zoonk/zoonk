@@ -40,7 +40,12 @@ function WeeklySummary() {
       exitHref={hrefs.close}
       footer={
         <TaskActions>
-          <TaskMainLink href={hrefs.start}>{t("Start")}</TaskMainLink>
+          <TaskMainLink href={hrefs.start}>
+            {t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })}
+          </TaskMainLink>
         </TaskActions>
       }
       headerTitle={<span className="font-medium">{range}</span>}

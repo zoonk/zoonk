@@ -158,7 +158,8 @@ export function MoreSection({
       <PageSectionHeader>
         <PageSectionTitle id="plan-more-title">
           {t({
-            description: "A menu or section of other options and links, like an app's “More” menu.",
+            description:
+              "[other-options] A menu or section of other options and links, like an app's “More” menu.",
             message: "More",
           })}
         </PageSectionTitle>

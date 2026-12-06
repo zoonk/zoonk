@@ -187,19 +187,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya no está disponible"
+            "value" : "Ya no están disponibles"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus disponible"
+            "value" : "Plus disponibles"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non più disponibile"
+            "value" : "Non più disponibili"
           }
         },
         "ja" : {
@@ -211,19 +211,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 이상 볼 수 없음"
+            "value" : "더 이상 이용할 수 없음"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Już niedostępna"
+            "value" : "Już niedostępne"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não está mais disponível"
+            "value" : "Não estão mais disponíveis"
           }
         },
         "tr" : {
@@ -235,6 +235,7 @@
       }
     },
     "Remove" : {
+      "comment" : "[unsave] Removes a lesson from saved lessons.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -357,19 +358,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus gespeicherten Lektionen entfernen"
+            "value" : "Aus gespeicherten Inhalten entfernen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitar de los guardados"
+            "value" : "Quitar de guardados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer des leçons enregistrées"
+            "value" : "Retirer des éléments enregistrés"
           }
         },
         "it" : {
@@ -381,13 +382,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存済みから削除"
+            "value" : "保存を解除する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장 목록에서 삭제"
+            "value" : "저장 해제"
           }
         },
         "pl" : {
@@ -439,7 +440,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存する"
+            "value" : "保存"
           }
         },
         "ko" : {
@@ -527,7 +528,7 @@
       }
     },
     "Saved" : {
-      "comment" : "Says the lesson is saved to do again later: the bookmark's state.",
+      "comment" : "[item-status] Says the lesson is saved to do again later: the bookmark's state.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -538,7 +539,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardada"
+            "value" : "Guardado"
           }
         },
         "fr" : {
@@ -550,7 +551,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvata"
+            "value" : "Salvato"
           }
         },
         "ja" : {
@@ -574,7 +575,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva"
+            "value" : "Salvo"
           }
         },
         "tr" : {
@@ -586,7 +587,7 @@
       }
     },
     "Saved %@" : {
-      "comment" : "Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.",
+      "comment" : "[lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

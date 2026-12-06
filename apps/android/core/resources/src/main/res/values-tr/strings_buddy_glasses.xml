@@ -6,7 +6,7 @@
   "buddy_glasses_cat_eye": "de3a04c0008622ee5b02531a225e3a4f2f5e294606d38cfe4a1cd0e876061501",
   "buddy_glasses_earn_aviator": "9a7522b29386c9559fdd628238da4ad8cb284a77fef2a8712a410aa8edab9e7c",
   "buddy_glasses_earn_cat_eye": "156fc32bd842cf7f738d43746c920a97da0be3e80a6f05e47a99831a3b065399",
-  "buddy_glasses_earn_monocle": "56d39efa7cdd2aa9ff5f5e30ba448c898dc675dd04b43709f80c9fc2f83b3d9e",
+  "buddy_glasses_earn_monocle": "faa3c37b8e39ffb0455c34a379b821967941919edd340846917fbded94356ba0",
   "buddy_glasses_earn_retro": "aa64604e48e84bd97e8539480dcd407a3e7d38a0f5e9bcf0a92b194079095295",
   "buddy_glasses_earn_round": "f4333f5afd70a87eb0bff2aa6431f2287bb30dab7e1f0948f487282529538a62",
   "buddy_glasses_earn_star": "b3d6b0b92d707cc7f710ecc066b5a1e772beeb19e37b05fa4857d1251ed8ed82",
@@ -14,7 +14,7 @@
   "buddy_glasses_retro": "9c7b79ccf7e3cb04fcec3dc61febf2ea0ffc908816aa53cafc32b436412cf7fb",
   "buddy_glasses_round": "7525d84b86bc04657de38084e919525ac0c91794ddc639bf5a9560f53574804c",
   "buddy_glasses_star": "005eb83ec56270b26e6f5a3e717dcd0d51e6506de58fdc463de8c2bbaf404441",
-  "buddy_glasses_worn_aviator": "ce72701400442b64b7fdf0bbba9359ed1b208ea7a2dfa5b2f197547ade40a896",
+  "buddy_glasses_worn_aviator": "a622d13bd1254bd9f548c2a1bdebc21801c69c22b5564ae0426d2fa92fa39cd4",
   "buddy_glasses_worn_cat_eye": "413e7b315facf00471e8b89483c1f0db289d11ef6aebf8ad2426ee4f3cff4260",
   "buddy_glasses_worn_monocle": "b975b591a36098b1aa10c9909ea268c4ddb722f039889d565a4c77a59e6b6fea",
   "buddy_glasses_worn_retro": "31b409fbe7098e267128d2a98989569354f981e90c696fc478f368f76190cc20",
@@ -35,7 +35,7 @@
     <string name="buddy_glasses_monocle">Monokl</string>
     <string name="buddy_glasses_worn_round">Yuvarlak gözlük</string>
     <string name="buddy_glasses_worn_star">Yıldız çerçeveli gözlük</string>
-    <string name="buddy_glasses_worn_aviator">Pilot gözlük</string>
+    <string name="buddy_glasses_worn_aviator">Pilot gözlüğü</string>
     <string name="buddy_glasses_worn_cat_eye">Kedi gözü gözlük</string>
     <string name="buddy_glasses_worn_retro">Retro gözlük</string>
     <string name="buddy_glasses_worn_monocle">Monokl</string>
@@ -44,7 +44,7 @@
     <string name="buddy_glasses_earn_aviator">İlk haftalık Hilebaz savaşını tamamla</string>
     <string name="buddy_glasses_earn_cat_eye">7 farklı günde tüm görevleri tamamla</string>
     <string name="buddy_glasses_earn_retro">50 tekrar tamamla</string>
-    <string name="buddy_glasses_earn_monocle">Planının son meydan okumasını kazan</string>
+    <string name="buddy_glasses_earn_monocle">Planındaki son meydan okumayı kazan</string>
     <string name="buddy_stage_baby">Bebek</string>
     <string name="buddy_stage_young">Genç</string>
     <string name="buddy_stage_adult">Yetişkin</string>

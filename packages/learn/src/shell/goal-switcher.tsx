@@ -89,7 +89,12 @@ function GoalLine({ goal }: { goal: SwitcherGoal }) {
   const facts = {
     active: [t("{time} a day", { time: formatDuration(goal.dailyMinutes) })],
     completed: [t("Finished")],
-    paused: [t("Paused")],
+    paused: [
+      t({
+        description: "[goal-tag] Status beside a paused goal in the goal picker.",
+        message: "Paused",
+      }),
+    ],
   }[goal.status];
 
   return (

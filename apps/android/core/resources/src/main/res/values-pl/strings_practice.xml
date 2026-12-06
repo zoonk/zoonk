@@ -8,7 +8,7 @@
   "practice_done_review": "1ed13b519da905b3fb4656fb564c9efe801fa340b0771ba53aa90bb7f02edbec",
   "practice_done_title": "77addb99a3e2b45e3e59c989ad7771ae1d062cfc6ad2bddbdf9ab0faba6e9a1b",
   "practice_finish": "4766a2dc3852a7b8dcd2cf53d2e0d73287b3953a60e03b11fc45722807670261",
-  "practice_finish_now": "5200069ad691d044164162d1c0bddded531df86775192fc258059d74547eadf0",
+  "practice_finish_now": "acbf7f9b2c8d89efafcb5915f00a3921343952073618a20ca041995d94db4f24",
   "practice_finish_ready_detail": "3e344f92fee2f266a78b440843498b52cfec88e58373512998be91c220e32709",
   "practice_finish_ready_title": "2fa7e45f6756edae65197e01da7cecd532699c33220887a08ab589c0c4de5139",
   "practice_net": "3f460a408b2c09cb27fbfb06224bc1d2ce62b7a711159950fdc12e0c3613cbb8",
@@ -16,7 +16,7 @@
   "practice_net_right": "119e2ec9c7f0fb9dd33fa200fd2386d369ff2c309cce52f7b7ff651012dcf2b8",
   "practice_net_tally": "c1e7e745721487b8a871b7b4e1bc4c8f318bb3cc4f6b03367f37a4ec13c74cc1",
   "practice_net_wrong": "aa70d02750bc22a47b7dd598a080fce51c979cf49e753f68697760350c08c1cb",
-  "practice_next": "e8948f4543ac57fac8b4a2dea129af56a382da6bfef0d0928862a2174845f40b",
+  "practice_next": "db5842247527a7dceca527a2cd6df1dcb109b1be2a02dfd2b6632bf64b0c2e06",
   "practice_progress": "08fa73db955304ed92ba8210656ac208124a90228a708c6a3a09d6ce51ca03bb",
   "practice_save_error": "93fb049ab782f7702b498355f494032d6e634ad383e00d5b1af046c329fc0c3d",
   "practice_save_error_repeat": "9aff8583bd1d46205c6bba294b5b375c2bbd2b94e86ce26e76202a7e7618ecac",
@@ -29,11 +29,12 @@
     <string name="practice_progress">Pytanie %1$d z %2$d</string>
     <string name="practice_check">Sprawdź</string>
     <string name="practice_continue">Kontynuuj</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Zakończ</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
-    <string name="practice_next">Przejdź dalej</string>
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
+    <string name="practice_next">Dalej</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">Zakończ test z tymi odpowiedziami</string>
+    <string name="practice_finish_now">Zakończ z tymi odpowiedziami</string>
     <string name="practice_undo">Cofnij</string>
     <string name="practice_undo_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <!-- Where the learner is in a test, such as "3 of 10". -->

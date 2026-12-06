@@ -527,7 +527,7 @@ private func goalLine(_ goal: LearnerGoal) -> String {
   switch goal.status {
   case .paused:
     return String(
-      localized: "Paused", table: "Navigation", comment: "A goal the learner paused")
+      localized: "Paused", table: "Navigation", comment: "[goal-tag] A goal the learner paused")
   case .completed:
     return String(
       localized: "Finished", table: "Navigation", comment: "A goal the learner finished")

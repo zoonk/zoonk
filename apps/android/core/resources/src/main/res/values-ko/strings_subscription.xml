@@ -1,34 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "subscription_active": "58f7101a4efae06c8db931526c52a31222608ce167763b6d6ffe197da301661a",
+  "subscription_active": "655df579638f3217a4a0d8a04f7cada72179abbb52d4fccf6359280b99178514",
   "subscription_added_by_zoonk": "db94f2733a89e6a481d48b23ae8d7ee7020f79ff4c17a1d1de655cb66c3032f4",
   "subscription_allowance_goals": "b15e57d0d81ad05f5873c102b25663a349a37cd891f457920488c45e46a59d87",
-  "subscription_allowance_left": "a0b5ebbfc4d45c11b64e91a8a18c5ef956c60c36221b06754e4e6ee25bea88bc",
+  "subscription_allowance_left": "04ae6f60840a3dcbb6ef64da58c69dc921c995621991fcc4bb5ee4fccac1d1aa",
   "subscription_allowance_lessons": "62ccd63ceabcb713eea92aaa7e41c7a22b5256672bfb00494306bd18835d743d",
   "subscription_allowance_uploads": "54dca77811f2921e999c8dc775b5c9e5da9609e78ae79843e1ffe8abd19ae8e5",
   "subscription_already_plus": "9bcec4957ab5096b0acfee28b72037b65f7128248cacfe33f45374fb869ff991",
   "subscription_already_plus_apple": "1481742fd58c7b8752485d2b2f4d847f8d9b3ace6a6c58da720158149af732fb",
   "subscription_already_plus_google": "5494de3fb73b85cac1d142c72be7c8bea2e23e7dc51a6c955c1131cc77f9f6d9",
   "subscription_already_plus_website": "3861b672cd9ea3e2f7ba85a2b0cb3c1e3c6577021ee40ea284ec4cc9ffeb72bf",
-  "subscription_answer_cancel": "555c18332b7c94c53e343921785b29880f14e2bdd148d2ed7dca07e1f576382f",
-  "subscription_answer_fair_use": "c9896a888cf5c9381e65de9b79f6a3ed5155624b70b58b4b42d53cad7a30cd0b",
+  "subscription_answer_cancel": "b8977aabe6e073289cff67094c6f29a5d114afd0f83ccfd9c881a119365ef8ae",
+  "subscription_answer_fair_use": "9b6eafb26e7a2567c2ccfa8a08ab0c1d576c22d58b2572b169eab9a88805d089",
   "subscription_answer_free_calls": "5a810ecf58dfdb150777dabf14f02298c6407fe6fa1fa13ac52c7e44efe96088",
   "subscription_answer_free_goals": "bb94bb143e5651ff7681e91696f9c8dea884444702444d2a2eb717ab9efcf4e1",
   "subscription_answer_free_guest_lead": "8f39c8a124c3155b74b57cee7055ff8aa5ece572d930373e3714578e2b9f8b87",
   "subscription_answer_free_lead": "90d3eee90e02874ace165513cd00249bd884ba227077cba2b78b412f68de9316",
-  "subscription_answer_free_lessons": "d9c357c4ce65df493352e66c7632cffa13088ae3a1588a7eb5e64da85cecd498",
-  "subscription_answer_free_material": "1cd68bb5d21baa2966605fad1f61ad94c7439037e765c7482b057c0d77b46d0d",
+  "subscription_answer_free_lessons": "2c52e3302874ddd93b2317aca39eb3cc487ca9c2c58d17abb7f8d006e849438f",
+  "subscription_answer_free_material": "e87d1e81030894cb1d6053af8caf70d6b61feb58e44d621cf7bcdc791fedfdd3",
   "subscription_answer_refund": "a7bb6d6ea44d9e9a98dd113c3deca48590694a1270ba0fa5d72c82f9f6640a9e",
   "subscription_answer_unlimited": "61640b9df5902c6f2a804301f004174d7c6b3f53fcb8f9d3cc20733e64f1d839",
   "subscription_benefit_buddy": "e1a8ad62e48d21334ec73705af9636ed31f1223f7199df68631d548233fcbc4b",
-  "subscription_benefit_calls": "5ee036bddcef7fa57b00d6c1a1f5c04e92db6469a0f2fa9c7b011eb3f91f1188",
+  "subscription_benefit_calls": "0ea1c880e9be2d54e0db4feb67edc8f2db4fa8deddeb1bf19a152f3f3988c263",
   "subscription_benefit_certificates": "fdfa63fe0b7e89c843d0556f7c2161ca6dd0c953943b2836461d9ba91401d170",
   "subscription_benefit_exam": "a77020384f9ed52c12037502ab61ecdaf9dd671f4a0a570364f416b651082c3b",
   "subscription_benefit_mocks": "ea18df6e22134d3df2666fdf94dc5b9507dcfc3ab03a126b3673f488bd0768b6",
   "subscription_benefits_summary": "88a3ac4d625d9adb923814d7d10dbd82907ed3b781e0c104251a2083c10ec8c2",
   "subscription_billing_period": "365fd7c100e29f048c7c563f061244836e521406299509c6160a854fc51a365c",
-  "subscription_cancel_anytime": "b3889b437557ca1e77edda1805888eb26d4b35be3ae0bb922a8610abf89966fb",
+  "subscription_cancel_anytime": "1af8422110d3ce66585540f0e7eb20797e05f1d98e9c46de0cf11908f8dd0f65",
   "subscription_contact_support": "377eed1872744835e794f472abf805372f0cd1a1feff5ff6a8043c6e763ec5e9",
   "subscription_current_plan": "64b88f84a0cd48e7d3e45c3c65c27745bd81dbf3187a35add8028112e81fc79c",
   "subscription_date_renews": "fb8c5d39af81ea18d87f11682c424a465c13ec963498a2e169d1e84508d71701",
@@ -38,13 +38,13 @@
   "subscription_deletion_google_play": "2a6bcf306b865822e29746370fdf79613a8289767ff2843c798602e9ff28831f",
   "subscription_deletion_notice": "0865f2035ce6f8047616126c50c6da4886137bd50502b22d4e5a22d4119dac61",
   "subscription_ending": "63e2d190121641dbae3e048e86b5f7f1cebc4ca47063a858f2f4340a0f8c1f8e",
-  "subscription_ends_on": "068e31a435e74e1ef448da19cc3a9201792492900f2c18a658dd06549990e764",
+  "subscription_ends_on": "e29ab98d670ab2bbb94d28b52b969c6ea493224e55fc87d001da8caeb8e9ad2f",
   "subscription_free": "9eb4482557dba47bf2978949fe9ac21d2c7ad622d3148f1a90626bf3b8778648",
   "subscription_free_buddy": "0eb2fcd7ec673561301fbd31929abc876da1ed6d6b4237e057c834db6077fd86",
   "subscription_free_buddy_monthly": "399943ce1a4433da45a43716d07ad89c4d838c54e718cb667145d5290a5d125c",
   "subscription_free_calls": "79599cfb9e33e0ec67b63cb1ecf986de631effabdac52263347e7cad656672ad",
-  "subscription_free_goals": "7872962832fcc10e4bbccf5a87319dac4430c9044903fe09217e740b3a269c00",
-  "subscription_free_lessons_a_month": "39f0c6500c60d2da08e6d34124025ddd6ace0b459f525a9e64249997794c6ed6",
+  "subscription_free_goals": "2d0a1eae789639683637fd37bc3257de9b8c83d3bfae6ae3b91bc5e9faa7d66a",
+  "subscription_free_lessons_a_month": "a17894afe8dd8589c5347152b3bad096288a5d0925dd73ebacd5e35fd799d3c6",
   "subscription_free_plan": "cbf2716e9128b543bcda65d0d40d388b63f9fb530829d0ea2f2a6eab913e65ad",
   "subscription_free_summary": "a8c75db90f70b7c2e2e9a0afec2c4c713d608e40b85768fa6b5c3b7570240efe",
   "subscription_hide_answer": "6d6c995779f11d6919a9b7b495e4cc7a03e3187d2d71c81c797e6bcf6921a13a",
@@ -88,10 +88,10 @@
 -->
 <resources>
     <string name="subscription_plus">Plus</string>
-    <string name="subscription_active">구독 중</string>
+    <string name="subscription_active">이용 중</string>
     <string name="subscription_ending">종료 예정</string>
     <!-- %1$s is a date. -->
-    <string name="subscription_ends_on">Plus는 %1$s에 종료돼요.</string>
+    <string name="subscription_ends_on">Plus가 %1$s에 종료돼요.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_renews_on">%1$s에 갱신돼요.</string>
     <!-- %1$s is a date. -->
@@ -118,7 +118,7 @@
     <string name="subscription_yearly_per_month">한 달에 %1$s인 셈이에요.</string>
     <string name="subscription_unavailable">지금은 이 기기에서 Plus를 구독할 수 없어요. Google Play가 설치되어 있는지, 로그인했는지 확인하세요.</string>
     <string name="subscription_subscribe">구독하기</string>
-    <string name="subscription_cancel_anytime">언제든지 해지할 수 있어요.</string>
+    <string name="subscription_cancel_anytime">언제든 해지할 수 있어요.</string>
     <string name="subscription_purchase_pending">결제 대기 중이에요. Google Play에서 결제를 확인하면 Plus를 이용할 수 있어요.</string>
     <string name="subscription_purchase_confirming">Plus를 활성화하고 있어요…</string>
     <string name="subscription_purchase_other_account">이 Google Play 구독은 다른 Zoonk 계정에 연결되어 있어요. 이용하려면 그 계정으로 로그인하세요.</string>
@@ -133,7 +133,7 @@
     <string name="subscription_benefit_exam">시험일까지 매일 이어지는 전체 시험 준비 계획</string>
     <string name="subscription_benefit_mocks">실제 시험과 시간 제한이 같은 모의고사</string>
     <string name="subscription_benefit_buddy">막힐 때마다 도와주는 AI 공부 짝꿍</string>
-    <string name="subscription_benefit_calls">말하기 연습 대화 더 많이</string>
+    <string name="subscription_benefit_calls">더 많은 말하기 연습 대화</string>
     <string name="subscription_benefit_certificates">레벨을 마칠 때마다 받는 인증서</string>
     <string name="subscription_start_free">무료로 시작하기</string>
     <string name="subscription_no_card_needed">카드 등록이 필요 없어요.</string>
@@ -143,10 +143,10 @@
     <string name="subscription_free_summary">%1$s · %2$s</string>
     <!-- %d is the number as a digit, at the start: "1 goal". -->
     <plurals name="subscription_free_goals">
-        <item quantity="other">%d개의 목표</item>
+        <item quantity="other">목표 %d개</item>
     </plurals>
     <plurals name="subscription_free_lessons_a_month">
-        <item quantity="other">월 레슨 %d개</item>
+        <item quantity="other">한 달에 레슨 %d개</item>
     </plurals>
     <string name="subscription_free_plan">목표와 목표일에 맞춘 계획</string>
     <plurals name="subscription_free_buddy">
@@ -174,19 +174,19 @@
         <item quantity="other">%d개의 목표를 동시에 진행</item>
     </plurals>
     <plurals name="subscription_answer_free_lessons">
-        <item quantity="other">시험을 포함한 모든 목표를 합쳐 매달 레슨 %d개</item>
+        <item quantity="other">시험 준비를 포함한 모든 목표를 합쳐 한 달에 레슨 %d개</item>
     </plurals>
     <!-- What a learner without Plus gets: they can add files of their own (notes, a syllabus) for a goal to study from. %d is how many a day. -->
     <plurals name="subscription_answer_free_material">
-        <item quantity="other">내 학습 자료 추가: 하루에 파일 %d개</item>
+        <item quantity="other">내 학습 자료: 하루 파일 %d개</item>
     </plurals>
     <string name="subscription_answer_free_calls">말하기 연습 대화는 Plus보다 횟수가 적어요(시험 말하기 과제는 Plus에 포함돼요)</string>
     <string name="subscription_question_unlimited">Plus는 정말 무제한인가요?</string>
     <string name="subscription_answer_unlimited">일반적인 학습은 제한 없이 할 수 있어요. 레슨, 목표, AI 공부 짝꿍에는 봇과 자동화 도구를 막기 위한 제한만 있어요. 말하기 연습 대화에는 일일 및 월간 제한이 있지만, 무료보다 한도가 높아요.</string>
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
-    <string name="subscription_answer_fair_use">공정 사용 정책 읽기</string>
+    <string name="subscription_answer_fair_use">공정 이용 정책 보기</string>
     <string name="subscription_question_cancel">해지하면 어떻게 되나요?</string>
-    <string name="subscription_answer_cancel">이미 결제한 기간이 끝날 때까지 Plus를 계속 이용할 수 있어요. 그 후에는 무료 요금제로 돌아가고, 목표와 진도는 그대로 유지돼요.</string>
+    <string name="subscription_answer_cancel">이미 결제한 기간이 끝날 때까지 Plus를 계속 이용할 수 있어요. 그 후에는 다시 무료로 이용하게 되고, 목표와 진도는 그대로 유지돼요.</string>
     <string name="subscription_question_refund">환불받을 수 있나요?</string>
     <string name="subscription_answer_refund">Google Play에서 구매한 Plus의 환불은 Google Play에서 처리해요. Google Play에서 환불을 요청해 주세요. 저희 웹사이트에서 구독했다면 hello@zoonk.com으로 이메일을 보내 주세요. 확인해 드릴게요.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->
@@ -204,7 +204,7 @@
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
     <string name="subscription_allowance_uploads">오늘 업로드할 수 있는 파일</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
-    <string name="subscription_allowance_left">%1$s/%2$s 남음</string>
+    <string name="subscription_allowance_left">전체 %2$s개 중 %1$s개 남음</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
     <string name="subscription_date_renews">갱신일</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->

@@ -231,7 +231,7 @@ struct TutorToolOfferCard: View {
             "A short call out loud, at your level.", tableName: "Tutor",
             comment: "The buddy offers a practice call"),
         action: .practiceCall(
-          Text("Practice", tableName: "Tutor", comment: "Opens a unit's practice call")))
+          Text("Practice", tableName: "Tutor", comment: "[action] Opens a unit's practice call")))
     case .TutorToolOfferMockExam(let mock):
       return Content(
         tile: .kind(.mock),
@@ -271,7 +271,7 @@ struct TutorToolOfferCard: View {
           comment: "The buddy offers pronunciation practice"),
         description: Text(pronunciation.words.formatted(.list(type: .and))),
         action: .open(
-          Text("Practice", tableName: "Tutor", comment: "Opens pronunciation practice"),
+          Text("Practice", tableName: "Tutor", comment: "[action] Opens pronunciation practice"),
           .pronunciation(goalId: pronunciation.goalId)))
     case .TutorToolOfferVariety(let variety):
       let name = Locale.current.varietyNameInSentence(

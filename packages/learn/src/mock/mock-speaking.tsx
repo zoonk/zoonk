@@ -50,14 +50,22 @@ function SpeakingTaskRow({ number, task }: { number: number; task: SpeakingTask 
       {done ? (
         <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm">
           <DoneMark />
-          {t("Done")}
+          {t({
+            description:
+              "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+            id: "studyItemDone",
+            message: "Done",
+          })}
         </span>
       ) : (
         <LearnLink
           className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0")}
           href={hrefs.speakingTask(task.conversationId)}
         >
-          {t("Start")}
+          {t({
+            description: "[start-button] Button that starts a learning activity.",
+            message: "Start",
+          })}
         </LearnLink>
       )}
     </li>
@@ -163,7 +171,10 @@ function SpeakingScreen({ deadline, section: index }: { deadline: string; sectio
         disabled={!startable}
         onClick={() => void runner.startSpeaking()}
       >
-        {t("Start")}
+        {t({
+          description: "[start-button] Button that starts a learning activity.",
+          message: "Start",
+        })}
       </TaskMainButton>
     </TaskActions>
   );

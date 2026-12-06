@@ -225,12 +225,14 @@ struct PatternTesterCanvas: View {
           comment: "The regex { } button")),
       SnippetKey(
         label: "( )", before: "(", after: ")",
-        name: String(localized: "Group", table: "ActivitiesCharts", comment: "The regex ( ) button")
+        name: String(
+          localized: "Group", table: "ActivitiesCharts", comment: "[button] The regex ( ) button")
       ),
       SnippetKey(
         label: "?", before: "?",
         name: String(
-          localized: "Optional", table: "ActivitiesCharts", comment: "The regex ? button")),
+          localized: "Optional", table: "ActivitiesCharts",
+          comment: "[regex-quantifier] The regex ? button")),
       SnippetKey(
         label: "+", before: "+",
         name: String(

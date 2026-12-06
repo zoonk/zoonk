@@ -35,7 +35,7 @@
   "essay_graded_earlier_version": "85db086b5117ca9f5b8d8c69a007389f0121875fa41e64398aca4836bfbda124",
   "essay_grading": "2a5008f10aec6ddec33e511d64b993df83f63f44e7faf1c29096c5cad024acff",
   "essay_grading_criteria": "07b828e51872254c103965d36c92cc26123ab98e244bae32e3e708b97886e790",
-  "essay_grading_slow": "7ce73f075a0f0908668070cdd6522a0b90f57822f2e663d19ba01569516045c6",
+  "essay_grading_slow": "e276ff862e2994d1cabd15b36bc450f378540f2fb3fa8aa810ab2f2301b2fa15",
   "essay_judged_on": "9671f9defd732c13804b8593bfbdb06c3900d1a67ca551b66afdd7b8aa33909b",
   "essay_keep_writing": "b2de857194238bd5307b6d1fefeb4f21aa6233fd81b374472599942c90dc2750",
   "essay_language_errors": "bb42b3552e15119465f61ff4b0d92f6a0d4006ef74f06483a1e443b6977890ca",
@@ -61,7 +61,7 @@
   "essay_no_points_in_notice": "9a4782fb11b98b5190c7c833c4044146fa340c8ac58fd3835b7475cfe436993f",
   "essay_not_measured": "92b3f21fcd7fc300d5c0fbd64fcd9c808aeb88c9a2410580af007ad4a53b5305",
   "essay_not_saved": "126c77d55f0e94ca6f7c344704fcedb635959a2584674cae6642adca369b6d60",
-  "essay_nothing_left": "de0de240a1b85e9b48b3ff63b7be81c74e0663904fa65195fe39361d37c601dc",
+  "essay_nothing_left": "cf5823fdc998ef5733617e89a3de0ffea12f81b59ab47bf962c04a82753de4ae",
   "essay_nothing_lost": "8d1f38e4ad5fa175529f112cdb489476f19b31dda5a9ba95e19e58c22d375ddf",
   "essay_part_minimum": "9f31c924267eda524f19fc8d8c0d847609e910c2e93bc2512ff69ee27b6358b8",
   "essay_part_minimum_points": "187bde9f512fe828a4ae25dcc19f4285ab8af61155b99c2cf043bd163cd409c6",
@@ -96,7 +96,7 @@
   "essay_try_again": "be83ab0d0d1ed59f8d84f58ee2b2aea7234fb8519f12a227bc10fc333b06d6b8",
   "essay_unsaved_body": "91d6737bfc16b8b145cd23a1b1d75864d8ea6daa21c44d93c22d0256cb61ab54",
   "essay_unsaved_title": "ee63f8f475439e5d9fec3247d34e1d596bec12d1eb1097ca715c1d635bfa5a8f",
-  "essay_up_to_lines": "638c9da87c279b318325f1c05ddfc952fe6546d91f4e64508da7a5b57b0d8bef",
+  "essay_up_to_lines": "3c53158fc9a8910a5273aaf41a14f62d661aa4887d4c3c34354b8aff0554269f",
   "essay_what_to_rewrite": "43be399b6f5f7a630da0b2c788fe03edad90210076a9d1b4bed7e38d9b9b67d1",
   "essay_what_to_write": "eb299c6c2dbc48642342b35033ced5ccb16fc0dbf2d32c42e40c951cc49210a7",
   "essay_words": "c8c344619014c086de826917c12701f45685f0c6dcf380edfa9483fa1825190c",
@@ -165,7 +165,7 @@
     <string name="essay_score_of">%1$s / %2$s</string>
     <string name="essay_not_measured">Henüz ölçülmedi</string>
     <plurals name="essay_up_to_lines">
-        <item quantity="one">En çok %d satır</item>
+        <item quantity="one">En fazla %d satır</item>
         <item quantity="other">En fazla %d satır</item>
     </plurals>
     <string name="essay_points">%1$s puan</string>
@@ -178,8 +178,10 @@
     <string name="essay_from_notice">Sınav ilanından.</string>
     <string name="essay_from_notice_practice_key">Sınav ilanından. Cevap anahtarı bize ait, pratik yapman için hazırlandı.</string>
     <string name="essay_write">Yaz</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Yaklaşık %1$s</string>
     <string name="essay_continue">Devam et</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Soru</string>
     <string name="essay_rewrite_label">Geliştirmen gereken yerleri yeniden yaz</string>
     <string name="essay_grade_answer">Cevabı değerlendir</string>
@@ -221,7 +223,7 @@
     <string name="essay_keep_writing">Yazmaya devam et</string>
     <string name="essay_send_failed">İşlem tamamlanamadı. Metnin hâlâ burada. Birazdan tekrar dene.</string>
     <string name="essay_grading">Cevabını her ölçüte göre değerlendiriyoruz. 30 saniyeye kadar sürebilir.</string>
-    <string name="essay_grading_slow">Değerlendirmeye devam ediyoruz. Normalden uzun sürüyor.</string>
+    <string name="essay_grading_slow">Hâlâ notlandırıyoruz. Bu işlem normalden uzun sürüyor.</string>
     <string name="essay_writing_question">Sorunu hazırlıyoruz…</string>
     <string name="essay_writing_question_detail">Sınavındakilere benzer yeni bir soru. Hazır olunca burada açılır.</string>
     <string name="essay_writing_exercise">Alıştırmanı hazırlıyoruz…</string>
@@ -259,7 +261,7 @@
     <string name="essay_next_step">Sonraki adım</string>
     <string name="essay_what_to_rewrite">Yeniden yazılacak kısım</string>
     <string name="essay_for_example">Örneğin: %1$s</string>
-    <string name="essay_nothing_left">Üzerinde çalışılacak bir şey kalmadı</string>
+    <string name="essay_nothing_left">Geliştirilecek bir şey kalmadı</string>
     <string name="essay_full_marks">Tüm ölçütler tamamlandı.</string>
     <plurals name="essay_limit_title">
         <item quantity="one">%1$d satıra sığdır</item>

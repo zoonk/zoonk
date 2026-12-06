@@ -115,7 +115,7 @@ msgstr "Çok fazla yanlış kod girildi. Yeni bir kod al."
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vnORxw"
 msgid "That code isn't right. Try again."
-msgstr "Bu kod doğru değil. Tekrar dene."
+msgstr "Bu kod geçerli değil. Tekrar dene."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "5UeJRL"
@@ -167,6 +167,7 @@ msgctxt "bz5AYp"
 msgid "We couldn't save your profile. Try again."
 msgstr "Profilini kaydedemedik. Tekrar dene."
 
+#. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"

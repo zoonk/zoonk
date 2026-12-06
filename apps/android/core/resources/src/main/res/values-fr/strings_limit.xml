@@ -4,12 +4,12 @@
   "limit_call_time_back": "28d3ab4ff08d0946bb3a17f1b2d1ede0313798f48f374b4629e5e8f05615841b",
   "limit_call_time_used": "5ed24440c0b8e09945890413defa31512b4f26f2026c5532ce91dc75258076d0",
   "limit_create_account": "ed409ce630796d67a3ee883b1aae6b3d6d864979d1710f9ae9b5df69ffb7a042",
-  "limit_explanations_day": "670d0d4bac2390871df5b4f2ed1e2017f60681b8ae1d86f5381d56cd1fc6e4d7",
+  "limit_explanations_day": "25ef4134f4daa379442c198d17d028da6824d29f07f58657237fc478f156298c",
   "limit_explanations_used": "4a86739da4b530c193348038ef2c1142f8e608875519ca197ccd18a1194c4611",
   "limit_free_lessons": "d965cdf18b6c5f1fafd24110b50894cef3154518efc36a08f09b68d24254a785",
   "limit_goals_used": "856c81b63184f57df50439eeda139968cf5ae627e9dc4cf0867fafac239faaf1",
-  "limit_help_day": "3c6a7cfe78309056dcf9c13940e0c35b2a03209cd968688157f2bf6c2ec48f66",
-  "limit_help_guest": "db4bd93dcbcbcbb54f407f120682fb8b5b10ebd6b05cf1231564116d9ea51c99",
+  "limit_help_day": "ada801751934643e5f2c6bc2a3c2d2b42e0a4eee59814b1c7286b5f6c3566b11",
+  "limit_help_guest": "278fea9dcf122de1ab7c9b8a44bb8496e9b208e14947ed2df23921596dc9740a",
   "limit_help_used": "ef4aec0c88cd069072ea953da18a8dd742ffb8745d5713fd338ff463ba1d5f59",
   "limit_label_call_time": "894a69e51d17dcd8365366057d80958222090768315d1da453b7d69d30306b41",
   "limit_label_early_lessons": "f4ad315de355ec4df35dff5278ea3a57fd5a68f880fbf554e450c5af8d8a888f",
@@ -24,26 +24,26 @@
   "limit_left": "06b9d3f8e4bc5e7831eeb7796c25055d0c962c9a0210ab9405d8194d818d2914",
   "limit_left_of_total": "7f10df40755f49b6d04654ef75e1bd0cd3bc88de9722220b9c838ee14aeaa125",
   "limit_lesson_ready": "4d2c1de49def5744182288f9450c5dfdb0220d863975c1fdff95304364d8bd76",
-  "limit_lessons_day": "4781f3ca2661e8d7e96ea8163b0bfaa0b3fce0a3b3696fba1a71facff215e47b",
+  "limit_lessons_day": "6c7b7cb3034746386593a0a6447f929d21ff39f8f9f943eecce7abbedf5143a8",
   "limit_lessons_free": "4bfe8e0e4777a8c69b98771755da72d108d493aad42079763303809ffd5b867d",
   "limit_lessons_guest": "1f478638254bb78bb6922537723474481c7c897083025db8113f940a9d122966",
   "limit_map_enough_on": "f97a6c7a4f4be4873b39d053b6ce7dd66e7da79139625ad0835108e5a0e40b2c",
   "limit_map_enough_today": "6d1edd1e04b1cbba628745a3ab1398d05cf6e65ab25e33bfedde80d846753f06",
   "limit_map_enough_tomorrow": "426d49c302718e332288465b0305d88b59d1443a53dbcd5b558e5e8c86ce7b25",
   "limit_map_needs_subscription": "6880514da5156add1c22ff358b92d545075bb9556510cc2c3d0aaadb759c8a58",
-  "limit_map_needs_subscription_line": "9478220a5a8d72565e3e9753e9d448ab5c95d048d9df1c01cc2b47c334811623",
+  "limit_map_needs_subscription_line": "4b42b7cc7736505ceb122c44dc23fff75640c18b8e8d999cd946a56a566ad303",
   "limit_map_not_enough": "b834ccba04e3d461e25198ade0e7bfbbf24d25679efba7652d157346d30791dc",
   "limit_map_ready": "dedab94289834da20afa51fc166080791124c136a16ca38695923052eaa9fc80",
-  "limit_messages_day": "2711d00e144674e7b7726c5ce4b76c208e909eed6906754adb51cfde17e21a99",
+  "limit_messages_day": "377b75d126bbee66ff162a7a1ffba835e671322e518ab2780d417b28db3c22d4",
   "limit_messages_used": "d63ddba0f78426761f49ba0ccdaddc57378bfd78e8f3f0f340f55aaf5a527e5a",
-  "limit_mind_maps_day": "5998bc7d953896148da18a7f8b97b1a13d65cd655356b00ee57d90ea07a845c2",
+  "limit_mind_maps_day": "13a97233e989f59f43913192575b1ed9afedff400b4b40bf0d2061c57b9ba4ee",
   "limit_mind_maps_guest": "617db76d9b297dca1bd3ba0cb48eed4fce00535a8396904070fd1c185a63f239",
   "limit_mind_maps_used": "6fe6787df6a3841673327bff30cfe2122781a826789da67d881e337a8749026e",
   "limit_more_later_today": "e8a2e25e5bff63cdc286135eb4f95becbe495dffe1f2248acd9fff32e28fefd6",
   "limit_more_later_today_or_subscribe": "0720f1ea998d65eecba486b250b783846972ff412db9b1bf62bf705c534f53d1",
   "limit_more_on": "a7edcf1b33225d4336a29d3bec8c34add79cb9f1249928d76e91dda5733385c6",
   "limit_more_on_or_subscribe": "145aa32042192b6b14e49bd414da91b13703dc844c3560358ca96c7e57391cb6",
-  "limit_more_tomorrow": "f2e0a80d87ed853405e9dff16a4452e1c8508f4bb4db6c841c4ff24f303fe5de",
+  "limit_more_tomorrow": "a0143b96d9809aa605cc6eaa9bac621508d561e4164a6cca7b8eed034dcea5b9",
   "limit_more_tomorrow_or_subscribe": "ce477427290d19bb1361f6260b37cf8ec4ee4406f28e8ab2e04ed77a4bb33dce",
   "limit_outlines_day": "fa48a2e03cbb7cb6eed3802b9dc576e265b4fcdfb125197787a1c6e8c80940a4",
   "limit_outlines_guest": "ef2e1d183df33c93c85d67340407e18aa150bc7ecc94e464cac9f226ac1ae0f1",
@@ -52,7 +52,7 @@
   "limit_questions_used": "a468838a67fbbc19b547e509bcd37dfdabb1e3a92eedb9f973a49713408e5f52",
   "limit_quick_explanations_used": "5e5a02996572f52502f7d2a00f98b624b7df2e12e97d7dba4c6e125d7f68ab0f",
   "limit_readout_later_today": "209e29b2e8f00211201c65f57da7c6d1325dd9a7565f94b1c05b178df6cda723",
-  "limit_readout_on": "20ceddaa0a5f585a9cc1d9112a52289798620b875947108e3c7f6d0e1ed4ff76",
+  "limit_readout_on": "5a2921625e59270bcf363cb8fe9e634ce0ee6055605e70d346be547ba92eadcd",
   "limit_readout_tomorrow": "54b5d6c8c0c23451c8a7cccb8b787c348f75c79ba0b925a02bdf9cd42e2c66e6",
   "limit_readout_when": "63cb53c7df740ddee146565ec8a78bb113caba916830f4292847a1f2dd7cba91",
   "limit_row_back_on": "e8825368d2f35b5e2b69c3a701d049260ce5c844a89b23b7d3df4baf4d6b8caf",
@@ -64,7 +64,7 @@
   "limit_sign_up_required": "bb8215bd3c0258c03e058d4d5f714237dca38c3a536d96ac0ca0e4e435017f6a",
   "limit_slow_down_minutes": "4ce866c8cee46be7cb4be727d531e97bce5c3bb4d46dd4432a99b2704e8ac123",
   "limit_slow_down_seconds": "ed0b078624c82873edcb7acc5026fbfb9b840aa8c72e7c10c270f20711abe298",
-  "limit_still_review": "8a15068d85ae65b306b579216d787cff47bd93bf18834cc1e801454a9bc0698e",
+  "limit_still_review": "87e677f2e5e9587327100b30e3fb969458a4f5ec9c6dd0c8af9db85eb1b124b5",
   "limit_try_again_now": "a51a4117859e8db69ccae447087345fbe2cdf55347066325e29881ee0aedbf11",
   "limit_uploads_day": "853136cb95016ce458186571a345f202d60043915fa72f3eac4b2e791aeca2ad",
   "limit_uploads_used": "aad7506749ad81765ca2f6f0b5d386fcc1378f33860fbbd5662856bba720dcff"
@@ -85,7 +85,7 @@
         <item quantity="other">Fais une petite pause. Tu pourras réessayer dans %1$s minutes.</item>
     </plurals>
     <string name="limit_sign_up_required">Il te faut un compte gratuit</string>
-    <string name="limit_more_tomorrow">La suite demain.</string>
+    <string name="limit_more_tomorrow">Tu pourras reprendre demain.</string>
     <string name="limit_more_tomorrow_or_subscribe">Tu pourras reprendre demain ou continuer en t’abonnant.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">Tu pourras reprendre plus tard dans la journée.</string>
@@ -97,15 +97,15 @@
     <string name="limit_more_on_or_subscribe">Tu pourras reprendre le %1$s ou continuer en t’abonnant.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_try_again_now">Tu peux réessayer maintenant.</string>
-    <!-- A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
+    <!-- [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
     <string name="limit_sentence">%1$s. %2$s</string>
-    <string name="limit_still_review">Tu peux toujours réviser tes leçons et tes erreurs.</string>
-    <string name="limit_help_guest">Tu as atteint la limite d’essai sans compte</string>
-    <string name="limit_help_day">Tu as atteint la limite d’aujourd’hui</string>
+    <string name="limit_still_review">Tu peux toujours faire des révisions et corriger tes erreurs.</string>
+    <string name="limit_help_guest">C’est tout ce que tu peux essayer sans compte</string>
+    <string name="limit_help_day">Tu as atteint ta limite pour aujourd’hui</string>
     <string name="limit_help_used">Tu as atteint ta limite</string>
-    <string name="limit_messages_day">Tu n’as plus de messages pour aujourd’hui</string>
+    <string name="limit_messages_day">Limite de messages atteinte pour aujourd’hui</string>
     <string name="limit_messages_used">Tu as utilisé tous tes messages</string>
-    <string name="limit_explanations_day">Tu n’as plus d’explications pour aujourd’hui</string>
+    <string name="limit_explanations_day">Limite d’explications atteinte pour aujourd’hui</string>
     <string name="limit_explanations_used">Tu as atteint ta limite d’explications</string>
     <string name="limit_quick_explanations_used">Tu as atteint ta limite d’explications rapides</string>
     <string name="limit_goals_used">Tu as atteint ta limite de nouveaux objectifs</string>
@@ -120,7 +120,7 @@
     <string name="limit_call_time_back">Tu as de nouveau du temps d’appel</string>
     <string name="limit_lessons_guest">Il te faut un compte pour d’autres leçons</string>
     <string name="limit_lessons_free">Tu as utilisé toutes tes leçons gratuites</string>
-    <string name="limit_lessons_day">Tu n’as plus de nouvelles leçons pour aujourd’hui</string>
+    <string name="limit_lessons_day">Limite de nouvelles leçons atteinte pour aujourd’hui</string>
     <string name="limit_lesson_ready">Ta prochaine leçon gratuite est prête</string>
     <string name="limit_map_not_enough">Pas encore assez de leçons gratuites pour cette carte</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. -->
@@ -132,9 +132,9 @@
     <string name="limit_map_ready">Tu peux créer cette carte maintenant</string>
     <string name="limit_map_needs_subscription">Cette carte nécessite un abonnement</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start. -->
-    <string name="limit_map_needs_subscription_line">Ce chapitre contient plus de leçons que tu n’en as avec la formule gratuite.</string>
+    <string name="limit_map_needs_subscription_line">Ce chapitre comporte plus de leçons que tu ne peux en commencer gratuitement.</string>
     <string name="limit_mind_maps_guest">Il te faut un compte pour d’autres cartes mentales</string>
-    <string name="limit_mind_maps_day">Tu n’as plus de nouvelles cartes mentales pour aujourd’hui</string>
+    <string name="limit_mind_maps_day">Limite de nouvelles cartes mentales atteinte pour aujourd’hui</string>
     <string name="limit_mind_maps_used">Tu as atteint ta limite de cartes mentales</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_guest">Plus de leçons en avance sans compte</string>
@@ -155,7 +155,7 @@
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
     <string name="limit_readout_later_today">plus tard aujourd’hui</string>
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
-    <string name="limit_readout_on">à nouveau le %1$s</string>
+    <string name="limit_readout_on">Tu en récupères le %1$s</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
     <string name="limit_left_of_total">Il t’en reste %1$s sur %2$s</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
@@ -166,7 +166,7 @@
     <string name="limit_label_messages">Messages</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_explanations">Explications</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_questions">Questions</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_runs">Exécutions de code</string>
@@ -174,7 +174,7 @@
     <string name="limit_label_uploads">Envois</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">Nouvelles cartes mentales</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Durée d’appel</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Leçons en avance</string>

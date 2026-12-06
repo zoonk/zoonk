@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "questions_correct": "f18ef07e81c4fa337137c593118d83b7e06a8a885475300b56d4cb7c3e0ed8f3",
+  "questions_correct": "a523d9676b25470e28a57efeeae56a8370b997fc0245e6b35e68d2f8ab873d61",
   "questions_dont_know_yet": "9ccc25fa499c65ed4ed62b1642a67366f55b6a67a470200ba073f6e438cab49c",
-  "questions_drill_no_guessing": "591d23df2c54150d239e7612e3ecfa09ae2d69512f3ce0d494bce79c5c2dda13",
+  "questions_drill_no_guessing": "7953deab6483d0f54299489dddc9266bdab9d406fc3d069f1b7d0f057deefcae",
   "questions_drill_not_sure": "7b7bc17ba93bc9fb45ea2e40cc7f249d14a08ca772211f7bf2733666227cadfb",
   "questions_drill_not_sure_praise": "7c49c9c0d998b83c710caa0035d9db651a03e05793e680c4d1a2c5ba1e810295",
   "questions_drill_open_lesson": "1fa3e18be44e873f3b29f9e218c815ad80af39841d850ad9e8b3c53e6cffe6f4",
   "questions_drill_redo": "a49b8c7a8f16aed7b872c7a9e062331fcdc47b3148cdce067c543f647e44c6ff",
   "questions_drill_spot_the_trap": "b3ecd71166f8f01b1ed8c3dd49e3038bc6eca744c1a6429944cef933c3906fc3",
-  "questions_drill_start": "5e3dc94b40d150edd3c702eff6fbc3e3f6a0165ead32414ed37acbe634625011",
+  "questions_drill_start": "ad540da3e93e7035a77eabc7b793d8287ff78f127e2ef27d0d8cbb38f0bea86d",
   "questions_drill_trap": "6d3adab94b18c8181dbc186a845e3ac76793d99db46a021180c58a660d036261",
   "questions_entry_decimals": "c248efd4d241fc2a4aa9592d44b2f3a714b1476505870d0465f96b5b1d2dbd40",
   "questions_entry_fraction": "a2a5ba009b9604a0ad0994173a5d4a2b1cd1301838d0bbffa307f7c86f407303",
@@ -21,8 +21,8 @@
   "questions_invalid_number": "306a80144238cda9b372c362f1149caa10b0742f99351f6d8912feb1c0f2fba5",
   "questions_leave_blank": "1625358fa3309e8457b14614261a0e00d973609bdd6cecf3da1f11b2ae99703b",
   "questions_left_blank": "8ac8cf224f81bd13cd22c8fe4f07e6c0d262247d7db7f09e7658bd6cbed8748e",
-  "questions_mark_correct": "65cfd73753298401b993883db432b03046084c9b596a1f6b42b75cba8ea5d900",
-  "questions_mark_wrong": "2308b19eea69aa9d7371c5430f01c368fb54c2f227fc8e01732e423fde2dfef5",
+  "questions_mark_correct": "b8df62a6f729f0ea5bc0ace344064770fbface65dcc55c16dec7aeecc8f4a76a",
+  "questions_mark_wrong": "1595e6496e1a4b516cc5b03590abe0b2ff2e6d3baf0529c22190801e21128483",
   "questions_match_first_tries": "f031de341bd372d60b3a5de74773987646114d68c53799ae9aa1af3fd4b43bad",
   "questions_match_not_a_pair": "5bc9482ab359bddf2b6d242b485b3ba0ce21133b14aad3ee26b16ddf431473e0",
   "questions_match_paired": "21a1d5dc2ce0054dc61d8dc3a93312f8e3080140d8d4dc2ee6114dca40d02b9b",
@@ -34,7 +34,7 @@
   "questions_pick_count": "a38e9a721cf9072c1e4a8b4d97d42ed80db27e2333b78ffd313e84752bf5147f",
   "questions_place_right": "275cbb41d1613a6479840374007eed8fd7a1b8735c50fc7833447fa7372b16eb",
   "questions_place_wrong": "3fc92688ac7a9b92fb270f6684983aa171a55b9b6d7d14401de45a90f834ccdb",
-  "questions_placement_note": "624309e51e7a5f0fa46e9c11d00f83dda602abfbfadb920be82cc3caa958e072",
+  "questions_placement_note": "d69162302a70ddc638820114a19559f7263b68da3942d1d3689d6c3126afa482",
   "questions_quoted_source": "7d0cffccb986ca0da458f6cb23b7b9773ac9e1dc628f2b9fbbd6084dc87948b9",
   "questions_read_again": "ce237de3f66d8cbe7fb72324efb822f4cda885d5d82fe7aae94b9d0f838f2216",
   "questions_result": "6c2fd67873d286f56a1f1fd8ade4f984cd5c6006bc05f57a6000f4318dbb9fa7",
@@ -59,9 +59,9 @@
     </plurals>
     <string name="questions_true">Vrai</string>
     <string name="questions_false">Faux</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Vrai</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Faux</string>
     <string name="questions_leave_blank">Ne pas répondre</string>
     <!-- The place a step was put in, read aloud. -->
@@ -74,8 +74,10 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Tu as d’abord associé :</string>
     <string name="questions_your_answer">Ta réponse</string>
-    <string name="questions_mark_correct">Correct</string>
-    <string name="questions_mark_wrong">Incorrect</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
+    <string name="questions_mark_correct">Bonne réponse</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
+    <string name="questions_mark_wrong">Faux</string>
     <string name="questions_entry_round_to_whole">Arrondis à l’entier le plus proche.</string>
     <plurals name="questions_entry_decimals">
         <item quantity="one">Arrondis à %d décimale.</item>
@@ -87,7 +89,7 @@
     <string name="questions_invalid_number">Saisis un nombre, comme %1$s.</string>
     <string name="questions_invalid_fraction">Saisis une fraction, comme 2/3, ou un nombre, comme %1$s.</string>
     <string name="questions_invalid_integer">Saisis un nombre entier, comme 12.</string>
-    <string name="questions_correct">Correct !</string>
+    <string name="questions_correct">Bonne réponse !</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">Ce n’est pas ça</string>
@@ -108,12 +110,12 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_case">Question %1$d sur %2$d pour ce cas</string>
     <string name="questions_set_place_chart">Question %1$d sur %2$d pour ce graphique</string>
     <string name="questions_set_place_text">Question %1$d sur %2$d pour ce texte</string>
-    <string name="questions_placement_note">Ton plan s’affine. Une erreur ici n’est jamais ajoutée à ton carnet.</string>
+    <string name="questions_placement_note">On ajuste ton plan. Une mauvaise réponse ici n’est jamais enregistrée comme erreur.</string>
     <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Question d’un ancien examen · %1$s</string>
     <string name="questions_drill_spot_the_trap">Il y a un piège ici. Trouve-le avant de répondre.</string>
-    <string name="questions_drill_no_guessing">Réponds seulement si tu es sûr de toi. Tu peux dire que tu n’es pas sûr.</string>
-    <string name="questions_drill_start">Commencer les questions</string>
+    <string name="questions_drill_no_guessing">Réponds seulement si tu n’as pas de doute. Tu peux dire que tu hésites.</string>
+    <string name="questions_drill_start">Passer aux questions</string>
     <string name="questions_drill_not_sure_praise">Bien vu. Mieux vaut dire que tu n’es pas sûr que de répondre au hasard.</string>
     <string name="questions_drill_trap">Le piège :</string>
     <string name="questions_drill_not_sure">Je ne suis pas sûr</string>

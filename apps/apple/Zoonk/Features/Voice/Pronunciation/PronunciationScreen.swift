@@ -490,7 +490,7 @@ private struct PronunciationResultView: View {
       } wayOn: {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Done", table: "Voice", comment: "Closes the finished round"),
+            "Done", table: "Voice", comment: "[button] Closes the finished round"),
           action: done)
       }
     }
@@ -561,7 +561,7 @@ private struct PronunciationResultView: View {
 
   private var doneButton: some View {
     Button(action: done) {
-      Text("Done", tableName: "Voice", comment: "Closes the finished round")
+      Text("Done", tableName: "Voice", comment: "[button] Closes the finished round")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

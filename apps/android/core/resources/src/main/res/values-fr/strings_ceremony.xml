@@ -3,18 +3,18 @@
 {
   "ceremony_belt": "82d21e9c541a80c4ceb47139f4d6954308d728b8b0ba1c95cc8688c1c587c45b",
   "ceremony_belt_detail": "d04e0b50971c25d979516264360f0afe35b3aa8bdc4a04e443326b873499a303",
-  "ceremony_belt_reached": "66d6a9dd5663b6c6f1af08432dfe1c04d260cefd8e020b1367ac87bbbb9673a7",
-  "ceremony_glasses_aviator": "a1a145d00efa057119230e1ae08a60b172b24c2ba45a5926d78bae7670180ff9",
+  "ceremony_belt_reached": "8b49d86d91e889bd6694e3e217d3ca946d79b130c86bc6754d987b3784ecfdd1",
+  "ceremony_glasses_aviator": "f451fc653e694594bd2fa69f2f6b5bf444b972973446960a4ba21eed81c5ac9e",
   "ceremony_glasses_aviator_detail": "f31a88f7a894602610ad5a123687ac56af77876919e46768dcea5c011d05a976",
-  "ceremony_glasses_cat_eye": "b089385a109e736f591c9dc0cc3372e41114f16a4657f34f91ba87e5d06d5c29",
-  "ceremony_glasses_cat_eye_detail": "bbd2345824ce87a78f1238c46f257c4874c0ffc9c7711c84d90dcd552928cfa7",
+  "ceremony_glasses_cat_eye": "6d80bad7036b5c5e8b1fe5a93236cc5a5eda110be4a301223312391584cbb3bd",
+  "ceremony_glasses_cat_eye_detail": "bc148700692c03c5047e91e638b35b7c3d841413fafb49e5bbf97fe6e5abe548",
   "ceremony_glasses_monocle": "441a20bc2c72623ea3fe5b6cde0aaf4b5297346baa4173c3336ecd35a46200f5",
   "ceremony_glasses_monocle_detail": "1b8cc0baf4406f8831cf6f2ec234b7470b4dd6888db4ae26aa038cf090420cb7",
   "ceremony_glasses_new": "dc5e42d534d3a1e3850cb35b2ecf105a3fb966a3d6e2c213e6f3ddc8e32bbe04",
   "ceremony_glasses_new_detail": "9c2708c100a349660684227f8351fa35f29bf0d517595c0697e9347fda63ec43",
   "ceremony_glasses_retro": "0dfcce37cdf0c66fbf837210e41c8a60f1a5748b3645a29a91f8924bb76eda68",
   "ceremony_glasses_retro_detail": "b8779c1c63b244e5ae2c3488d3dc26d1a4422a1c866bb77d131adcb661eef543",
-  "ceremony_glasses_star": "ec685f91aea54fb570cd5247884b757af49990de967cd4b38682863bc85998ce",
+  "ceremony_glasses_star": "5a27b1d841a70137c4cf56fbc1dabab2679192983080cba72d183abc11e3be1d",
   "ceremony_glasses_star_detail": "f1bd15a14940f4d11109905aed0bca1b6868ba06ce6ecd5346fdcdd771efa842",
   "ceremony_grew_up": "9bf8fe9b30da7099bc64b5754e3142ecda42f961ef759e34f639ece334dfee32",
   "ceremony_new_belt": "265853314f76b7a82c709d84dea51a9b762a2456711ccec7faac111d504baba1",
@@ -30,7 +30,7 @@
     <string name="ceremony_belt">%1$s !</string>
     <string name="ceremony_new_belt">Une nouvelle ceinture !</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">Tu as atteint %1$s Puissance Mentale en apprenant.</string>
+    <string name="ceremony_belt_reached">Tu as atteint %1$s points de Puissance Mentale en apprenant.</string>
     <string name="ceremony_belt_detail">Tu l’as gagnée grâce à ta Puissance Mentale.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_grew_up">%1$s a grandi !</string>
@@ -38,12 +38,12 @@
     <string name="ceremony_stage_young">Ta Puissance Mentale a aidé %1$s à grandir.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_stage_adult">Ta Puissance Mentale a fait grandir %1$s jusqu’à l’âge adulte.</string>
-    <string name="ceremony_glasses_star">Des lunettes étoilées !</string>
+    <string name="ceremony_glasses_star">Des lunettes en forme d’étoile !</string>
     <string name="ceremony_glasses_star_detail">Pour avoir remporté ton premier défi.</string>
-    <string name="ceremony_glasses_aviator">Des lunettes aviateur !</string>
+    <string name="ceremony_glasses_aviator">Lunettes d’aviateur !</string>
     <string name="ceremony_glasses_aviator_detail">Pour avoir terminé ton premier combat hebdomadaire contre le Farceur.</string>
-    <string name="ceremony_glasses_cat_eye">Des lunettes œil-de-chat !</string>
-    <string name="ceremony_glasses_cat_eye_detail">Pour avoir terminé toutes les missions sur 7 jours différents.</string>
+    <string name="ceremony_glasses_cat_eye">Des lunettes œil de chat !</string>
+    <string name="ceremony_glasses_cat_eye_detail">Pour avoir terminé toutes les missions de la journée pendant 7 jours différents.</string>
     <string name="ceremony_glasses_retro">Des lunettes rétro !</string>
     <string name="ceremony_glasses_retro_detail">Pour avoir terminé 50 révisions.</string>
     <string name="ceremony_glasses_monocle">Un monocle !</string>

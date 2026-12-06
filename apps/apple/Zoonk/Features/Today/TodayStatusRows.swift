@@ -362,7 +362,7 @@ private struct WeeklyRow: View {
   var body: some View {
     if weekly.isFullReview {
       ListRow(
-        Text("Review", tableName: "Today", comment: "A review block"),
+        Text("Review", tableName: "Today", comment: "[noun] A review block"),
         descriptionFacts: [
           weekday,
           String(
@@ -406,7 +406,7 @@ private struct WeeklyRow: View {
       parts.append(
         String(
           localized: "\(questions) questions", table: "Today", locale: .appLanguage,
-          comment: "How many questions the week's challenge asks"))
+          comment: "[assessment-count] How many questions the week's challenge asks"))
     }
 
     if let minutes = weekly.timeLimitMinutes {

@@ -38,7 +38,8 @@ function useVerdictWord(verdict: Verdict): string {
 
   const words: Record<Verdict, string> = {
     almost: t({
-      description: "Verdict on an answer that is almost right.",
+      description: "[answer-verdict] Verdict on an answer that is almost right.",
+      id: "answerAlmostThere",
       message: "Almost there",
     }),
     blank: t("Left blank"),
@@ -222,7 +223,8 @@ function useSaveWords(save: VerdictSave): { name: string; word: string } {
     return {
       name: t("Mistake fixed. It leaves your notebook."),
       word: t({
-        description: "One word at a verdict's end: this mistake is fixed and leaves the notebook.",
+        description:
+          "[mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.",
         message: "Fixed",
       }),
     };
@@ -235,7 +237,8 @@ function useSaveWords(save: VerdictSave): { name: string; word: string } {
       message: "Saved to your mistakes",
     }),
     word: t({
-      description: "One word at a verdict's end: this miss was saved to the Mistakes notebook.",
+      description:
+        "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.",
       message: "Saved",
     }),
   };

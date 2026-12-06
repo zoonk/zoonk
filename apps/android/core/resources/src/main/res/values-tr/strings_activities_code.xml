@@ -18,22 +18,22 @@
   "activities_code_formula_examples": "2acf1d22e8fd3e095b920a0009ada80f79534f5cfbc59a01da12d1542b758c87",
   "activities_code_formula_open_bracket": "d96914f2b00889241cbff615abb30175529609ca54bb48c4f1799f51b39fc7e4",
   "activities_code_formula_stopped_at": "031f4b5a0468eecbeb9f2fbbddaf5b9371b69d75513474d340ca9f47d2c02407",
-  "activities_code_formula_that_works": "45f52011b578f0ceeb4dde61cc3decabcdda87eb9bc839865a6c66ec53670b40",
+  "activities_code_formula_that_works": "dc73d4ae951c6965373007ff7d991e7ee791eeb8c7bbc22c23583fef6cbed0db",
   "activities_code_formula_unfinished": "2a2ea0cc15992183db1f6a9305f71e8ae3579d878b456378819039e92ba1f354",
   "activities_code_formula_unknown_name": "df4fde57a1319d79ef9bc66e7710122343414cd886d0af0ce4866e3257489362",
   "activities_code_formula_unreadable": "497f32c18f3aefacc877659048a3d09160dd9945b972ac3d8058de012d511d2e",
   "activities_code_hint_mistake": "840ba775cc9a8323c053c54dbb1d2f017e3095cc5a819d1d5453cb78af82715f",
   "activities_code_line_yours": "72a5b293cb5d493821890c5cb12de204776600afb835c4c3bebb00509eaa73bb",
-  "activities_code_no_table": "fb1fdd12c084b407510248cbdb891036210d5e430e5e7c5091eb6c691ffd0cff",
+  "activities_code_no_table": "6504d360fae31bb35f52b69005eeaa3a79f8b642f61f718d898ddf3a4f881b12",
   "activities_code_not_set": "aae196a2afa0af027d8de86588225ae38ee2bec40046e99a9939cfe6dab12354",
-  "activities_code_nothing_printed": "b7a1abb308250772e0313faeee8441c9ac24370c1413608053f24e542177102e",
+  "activities_code_nothing_printed": "432adc0f0f7f637124cf0985605182ee70f279f3c915e83cfd2b988db9e2c93f",
   "activities_code_output": "522011671f1c95475f0001710f29828b1b7f2a4ab084a87b947713ccc136a5d7",
   "activities_code_pass_count": "0946d253a88862b1217a91816061dd50028c01f55f1d516cf30ca9de985213f5",
   "activities_code_pattern_that_works": "394f1fb7d267ccb65bd69f93281a69a11ccee03c4f313d119565744de07fd318",
   "activities_code_phase_compiling": "ea6af2ca1cd715e9a6a3ca743c03c8f460c52108f100ca0f5280c1dbdcb8b351",
   "activities_code_phase_running": "afe7369ced922478d733d83d5296a980f4c4e6c7d0741e4d7ac3b58d614e3b1c",
   "activities_code_phase_starting": "0bf2b6ae585c19de56a819b86b7b6eb30938511a876e49c5ed520fb5c6f977ff",
-  "activities_code_predict_ahead": "c5e5418a21619c598edbb8e368803c2c6d5616fd27e5e25eba513496e38776ba",
+  "activities_code_predict_ahead": "6c73f043f5d4fff6e945891e308c42768350a13db2f19051482aca229252da8e",
   "activities_code_predict_first": "45229a8cd18930abdb524fde6561383050f2860382a59483a4411bf957bd152f",
   "activities_code_query": "4615bfb261331a733ecba4dffa01f152f04fc5f3b3b40d638431a728f24ebe7b",
   "activities_code_query_that_works": "c0e98c850be4db6558fe8d44c735c8906a3117de74c0df7a5e9b2a5e77f6326d",
@@ -41,12 +41,12 @@
   "activities_code_query_too_many_rows": "d07c27ceb4dcc7af21ab4ec16f664d075b8c9580727f5ba915692bd7d2f0858f",
   "activities_code_regex_alternative": "ab56ab949d826587281c671455877208736725a1c7d2bc86a5ae1f1871404ba1",
   "activities_code_repeating_group": "c9b1ab7e3944f5b30df0d6d1355224170636b9de7f41319367e55cd8cb16fe34",
-  "activities_code_result_no_rows": "cea6d741f0bfda037df003a49304626c7e4cdc49389e26c7c8913febd603023c",
+  "activities_code_result_no_rows": "c2e1c255a7f6b0922c451b1f242b371c8583d5f67069e5da848930e3d23d0944",
   "activities_code_results_as_you_type": "f111348c457deac148ba7b36e41fd235bc57cb032d08d2d0244415c310195a97",
-  "activities_code_row_extra": "4a4ac6d9d8b713df96d9e6b194fe404dfce76d4512fb512b35e0dee0a500deb6",
+  "activities_code_row_extra": "7763be36b42909ff232d5e668c67429882c8dc06e2f2dfa96c3ccb4440f83cc9",
   "activities_code_row_missing": "6c78961188369cb8aacfcb969223098c7aec5729ef90163144fa6ba9cb4cdd58",
   "activities_code_run": "696afaacc8efc5aee6a351a00ef778f87e1cc0107f456e00bc9427ccdab1fb19",
-  "activities_code_run_again": "56ab2c215d236355d11940197edd8a104d0b219ab67f5f2482da87ed6eb5d61b",
+  "activities_code_run_again": "f04354e5e5a91898a854e47af5d9882c91663a01d85bb1c61a6b22bb406cad1d",
   "activities_code_run_failed": "b00f30f9e708e3d119896ef1293e14c454ff619decfac1baf88009898af18c13",
   "activities_code_run_offline": "65b3b038d62fb8d6920cee9deb0604360b69f66c09d768569ff3ade53eabdcc8",
   "activities_code_run_to_see": "1b8a4282bf0afe66da8f2be87c334ff198b368d93654c3cef7d3f1cc185fbe6b",
@@ -58,8 +58,8 @@
   "activities_code_sample_matches": "2a9d101de7aea6d04d3818c36fb93986745b20027dfd25774f45e4e1c0291f30",
   "activities_code_sample_no_match": "30cfb077ddd4111abab79eae72e5e1de2374cac762a4cd7bfc7e6e273873ef3d",
   "activities_code_should_give": "366bdb776206762cec70265c012babdcdc80961423872c35738545b9989c6c6d",
-  "activities_code_should_match": "72af1894af4db2931a6bcb7c831e889ade0fd3198b435440f03e161b11d37ee5",
-  "activities_code_should_not_match": "05bea87ae8eae7e36ed95ecf7fafde847e783c73bd33088ac658d6efabb71a5a",
+  "activities_code_should_match": "318f405d505769fe16c23c31427ce0b90e441451ae9e9d8d5f7cca6a7769f69f",
+  "activities_code_should_not_match": "a5cdbf21dab1bf2f2debabd578d763c46f3aed2c56b49d749d62984b6dbd09dc",
   "activities_code_show_another_hint": "98e45d8c8d9991039c912b510e973d61c1a1aef5e9c7fd85a143c203670a492b",
   "activities_code_show_hint": "b8168d1e22ad888a8b7959f38bc2c70327490604af4879c41cdd186e9342f260",
   "activities_code_show_working": "2488abf31a10140669ab3c0387061f5d92c1f5a411029c6e43acbd3f0ff89e1e",
@@ -74,7 +74,7 @@
   "activities_code_snippet_one_or_more": "9f84396a0a76b6c84a0c98a017d118e94b1462b49c2428427a242b153dcda228",
   "activities_code_snippet_optional": "5252b91e7ecac116be1bb087bffe4c8a0f648fbff191c5237e7b826dbd466152",
   "activities_code_snippet_or": "8e5be3b512f1344e543ac101d9725be6775c8b3e5755ff2c9e39ffd948de8020",
-  "activities_code_snippet_parentheses": "982236a3756615e2046359c99ee8e29272e1049160b7906712407c7cf10f1339",
+  "activities_code_snippet_parentheses": "59954118cd6af36684339c3630e0c45acd5d918a8c770f034dcbd90055b837d1",
   "activities_code_snippet_plus": "fd88a264d888baeccd0ef0d5f0221042fc9762f23a6ad5407dfbb622cb98938a",
   "activities_code_snippet_power": "105e6957a1b0fb3fd4f99f0be2889b70b767ae7cc0ae80476b9f86df47cde5b8",
   "activities_code_snippet_repeat": "1d5a875ec89eac68b30d35ed3fd7179edd583e15ee3ecb726569dd750eed1a6a",
@@ -84,28 +84,28 @@
   "activities_code_snippet_word": "1479804acc69c1df60166556ce26c076317d9b08b8ea1698b10e1482e3a752ff",
   "activities_code_snippet_zero_or_more": "07cce95213264c5500ecdab175985809cf874b32a010a2f222ad91e42e2049ef",
   "activities_code_spreadsheet_alternative": "af2bf4dfdb10ccc89388004b8a4a072fe7e1c7699cfa26995858a0797b6f81fa",
-  "activities_code_sql_words": "6da243b15d78915f2f3c0db9a65ceb232d09d9437e3319852b7d4c2a5674a67b",
+  "activities_code_sql_words": "d9c0323ace66afe101a70860093bcd928cf51c537c980cba79f6c466f7e41cf0",
   "activities_code_start_over": "e999a69ec6d0d9800bfbdb7dcc162ee1b0c477ae911f4977fb8eee023e7cced7",
   "activities_code_step_back": "c8c1d168547de835d67c4a74ac3dd174c77e1ee54a4a79249b87c8c14417ffc0",
-  "activities_code_step_forward": "25cdad7b89c8dc4b6c61896e17d37e2b8e27d93d90e32f79f112e23806575c91",
-  "activities_code_step_of": "65a95aa45c33cdde7a309d507bd405567340b1bbaaaae3d048924d264c226289",
+  "activities_code_step_forward": "7dbf37b8bb39d5f46a05d51debc6f3c72c7e97561869b4ebc397c16e2574330b",
+  "activities_code_step_of": "e83fa25b492209e02bb7133c8b21d5b859f8339dd15d68c5b2a06f4c7a21db88",
   "activities_code_step_to_see": "ecee25e52771a7e87171a6946113387ee860dd761e72a17976c556c021fd6658",
   "activities_code_stopped_after": "c0df0036cbb47c10a15e99336eae1d523a7c7edc257a041d438f1646bc243959",
-  "activities_code_symbols": "30fde27a88e2c8c3e73cc6e32b45a904959d4b00f292358fe55c61066d85ff6d",
+  "activities_code_symbols": "bb09d909752614e4ab2e3434807b5df65d26e168bdc0c2d68e49f2f7250d9362",
   "activities_code_syntax_hint": "c8ebe5983afa950d7c03441829135b3ff63fb3650ccd5caea8edfa70a9dc83d3",
   "activities_code_table_named": "9d1543fc523e0de0d682db661c51c2deb287d7aff84e1ef351bd2709da9f32d9",
   "activities_code_table_rows": "ff39c311a27c3683acf0a326176216842b3f6df2ef78b4b70ffb69e7b5c3e05a",
   "activities_code_too_long": "d398945e0740c5250d37c4b142c26ccecfa018a957a607bfb5e9cfe5001d1d08",
-  "activities_code_too_much_output": "6225648c93f026aea6f7a941cbe24eada54509a138e463e990b8c2c9c3ff1514",
+  "activities_code_too_much_output": "953b4073432ffaf514c95159c70ac6c23c07689c1703be549abd87f5173cb08f",
   "activities_code_took_too_long": "92ffa6927bda98fd492026a9e38a64751b233c9e42ebdda30b888d8451759ecf",
   "activities_code_value_was": "d9768b14a185a3c5988c29ea4cf5a97e72987e0da048d7cfb9b268d81e34b7be",
   "activities_code_variables": "e2e61799f5f694cf3ae725f66668335a0f3e033e9cbeab245f2ee847516ab6c4",
-  "activities_code_whole_run": "66fa97ed5adc687826a8da1d701e2e7d387b80074a28ee116d064bc504899863",
-  "activities_code_whole_run_explored": "b4585e32cf8749b71d2caeca13cfbcc8d71d0b3ccdada0390ef965c41fe54ff7",
+  "activities_code_whole_run": "7c1de66b111e5078cdbdfc64c87f34eea9e760b34b50bc3a18f901def96f603d",
+  "activities_code_whole_run_explored": "4dcadafb610b43d9b01c4f71f2e78b9c94386f9fb83595e1f474cc8b172761e0",
   "activities_code_you_said_right": "16bccf5a79e90cdd0cb858949fb2eaa0b91d2822a885205aa2e890efe3f70b30",
   "activities_code_you_said_wrong": "a7f2527edb22ef346851fae3dd2cf3b3abd31feb45c0520e77d150558dde8177",
   "activities_code_your_formula": "adf08bfa2d955a4db389b6860db6ae607d1e3760a8c01a540677976214e38193",
-  "activities_code_your_pattern": "763b9afb5f669b23bfeba5002a9de5ef48e43c241615abc4aac6b7be8daa678a",
+  "activities_code_your_pattern": "9ac2daef7ddebe12a9aaa2422bd7421b1406d72847fe2278dd0178d60d4ac109",
   "activities_code_your_predictions": "194de333d52208bb9b7adfcb820f05c33785d3b59f54e3feab39db8c355d8556",
   "activities_code_your_result": "102d372b4fe8d406bf87b94ac46449eeb1a4bd9084f495d1077c49b72c95180a",
   "activities_code_your_result_rows": "8c8ac678081831a2f7a9db30bbf6db9e08162f6eccd802d41211f7707b024309"
@@ -115,7 +115,7 @@
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="activities_code_run">Çalıştır</string>
-    <string name="activities_code_run_again">Yeniden çalıştır</string>
+    <string name="activities_code_run_again">Tekrar çalıştır</string>
     <string name="activities_code_start_over">Baştan başla</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">Başlatılıyor…</string>
@@ -140,7 +140,7 @@
     <!-- The output the program should print. -->
     <string name="activities_code_expected">Beklenen</string>
     <string name="activities_code_run_to_see">Çıktıyı görmek için kodu çalıştır</string>
-    <string name="activities_code_nothing_printed">Çıktı yok</string>
+    <string name="activities_code_nothing_printed">Hiçbir şey yazdırılmadı</string>
     <string name="activities_code_changed_code">Kodu değiştirdin. Yeni çıktıyı görmek için tekrar çalıştır.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">%1$d. satır: %2$s</string>
@@ -152,12 +152,12 @@
         <item quantity="other">%d saniye sonra durduruldu. Hiç bitmeyen bir döngü mü var?</item>
     </plurals>
     <string name="activities_code_took_too_long">Çok uzun sürdüğü için durduruldu. Hiç bitmeyen bir döngü mü var?</string>
-    <string name="activities_code_too_much_output">Çok fazla çıktı ürettiği için durduruldu. Hiç bitmeyen bir döngü mü var?</string>
+    <string name="activities_code_too_much_output">Çok fazla çıktı ürettiği için durduruldu. Bitmeyen bir döngü mü var?</string>
     <!-- The field for a regular expression, for TalkBack. -->
-    <string name="activities_code_your_pattern">Düzenli ifaden</string>
+    <string name="activities_code_your_pattern">Desenin</string>
     <string name="activities_code_your_formula">Formülün</string>
     <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
-    <string name="activities_code_symbols">Simgeler</string>
+    <string name="activities_code_symbols">Semboller</string>
     <!-- What the regular expression symbol ^ means, for TalkBack. -->
     <string name="activities_code_snippet_start">Metnin başı</string>
     <!-- What the regular expression symbol $ means, for TalkBack. -->
@@ -174,9 +174,9 @@
     <string name="activities_code_snippet_one_of">Bu karakterlerden biri</string>
     <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">Belirli sayıda tekrarla</string>
-    <!-- What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
     <string name="activities_code_snippet_group">Grup</string>
-    <!-- What the regular expression symbol ? means, for TalkBack. -->
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">İsteğe bağlı</string>
     <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">Bir veya daha fazla</string>
@@ -195,13 +195,13 @@
     <!-- The ^ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_power">Üzeri</string>
     <!-- Parentheses in a formula, for TalkBack. -->
-    <string name="activities_code_snippet_parentheses">Parantezler</string>
+    <string name="activities_code_snippet_parentheses">Parantez</string>
     <!-- Example texts the regular expression should match. -->
-    <string name="activities_code_should_match">Eşleşmeli</string>
+    <string name="activities_code_should_match">Eşleşmesi gerekenler</string>
     <string name="activities_code_finish_pattern">Deseni tamamla</string>
     <string name="activities_code_repeating_group">Tekrarlayan bir grubu tekrar etme</string>
     <!-- Example texts the regular expression should not match. -->
-    <string name="activities_code_should_not_match">Eşleşmemeli</string>
+    <string name="activities_code_should_not_match">Eşleşmemesi gerekenler</string>
     <!-- An example text the pattern matches, as it should. -->
     <string name="activities_code_sample_matches">eşleşiyor</string>
     <!-- An example text the pattern doesn't match, as it should. -->
@@ -238,11 +238,11 @@
     <!-- A likely mistake, before the hint for it, like "Matches extra digits:". -->
     <string name="activities_code_hint_mistake">%1$s:</string>
     <string name="activities_code_pattern_that_works">Çalışan bir desen</string>
-    <string name="activities_code_formula_that_works">Çalışan bir formül</string>
+    <string name="activities_code_formula_that_works">Doğru sonuç veren bir formül</string>
     <!-- Above the SQL query and its field. -->
     <string name="activities_code_query">Sorgu</string>
     <!-- The row of buttons that type SQL words and the tables' names, for TalkBack. -->
-    <string name="activities_code_sql_words">SQL sözcükleri, tablolar ve sütunlar</string>
+    <string name="activities_code_sql_words">SQL kelimeleri, tablolar ve sütunlar</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="one">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
         <item quantity="other">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
@@ -256,11 +256,11 @@
     <!-- A database table's name, for TalkBack, like "Table countries". -->
     <string name="activities_code_table_named">%1$s tablosu</string>
     <!-- A row of the learner's result that the expected result doesn't have, for TalkBack. -->
-    <string name="activities_code_row_extra">beklenmeyen satır</string>
+    <string name="activities_code_row_extra">beklenen sonuçta yok</string>
     <!-- A row of the expected result that the learner's result doesn't have, for TalkBack. -->
     <string name="activities_code_row_missing">sonucunda yok</string>
-    <string name="activities_code_no_table">Sorgu çalıştı ancak tablo döndürmedi. Satır almak için SELECT kullan.</string>
-    <string name="activities_code_result_no_rows">Sonucunda hiç satır yok</string>
+    <string name="activities_code_no_table">Sorgu çalıştı ama tablo döndürmedi. Satırları almak için SELECT kullan.</string>
+    <string name="activities_code_result_no_rows">Sonucunda satır yok</string>
     <plurals name="activities_code_your_result_rows">
         <item quantity="one">Sonucun: %d satır</item>
         <item quantity="other">Sonucun: %d satır</item>
@@ -271,11 +271,11 @@
     <string name="activities_code_query_that_works">Çalışan bir sorgu</string>
     <string name="activities_code_badge_step_through">Adım adım ilerle</string>
     <string name="activities_code_step_back">Bir adım geri git</string>
-    <string name="activities_code_step_forward">Bir adım ileri git</string>
+    <string name="activities_code_step_forward">Bir adım ilerle</string>
     <!-- Where a code trace stands before any line ran. -->
     <string name="activities_code_before_first_line">İlk satırdan önce</string>
     <!-- Where a code trace stands, like "Step 2 of 4". -->
-    <string name="activities_code_step_of">%1$d. adım (toplam %2$d)</string>
+    <string name="activities_code_step_of">Adım %1$d / %2$d</string>
     <!-- The line of code that just ran, for TalkBack. -->
     <string name="activities_code_current_line">Son çalıştırılan satır</string>
     <!-- The variables a code trace watches, for TalkBack. -->
@@ -287,10 +287,10 @@
     <string name="activities_code_predict_first">Önce tahmin et. Sonra ne olduğunu görmek için bir adım ilerle.</string>
     <string name="activities_code_step_to_see">Tahmininin doğru olup olmadığını görmek için bir adım ilerle.</string>
     <!-- Under a code trace whose predictions aren't all made yet. -->
-    <string name="activities_code_predict_ahead">Bir değer tahmin etmen için duracağız.</string>
-    <string name="activities_code_whole_run">Kodun çalışması tamamlandı. Hazır olduğunda tahminlerini kontrol et.</string>
+    <string name="activities_code_predict_ahead">Bir değeri tahmin etmen için duraklayacağız.</string>
+    <string name="activities_code_whole_run">Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et.</string>
     <!-- At the last step of a code trace shown to explore, with nothing to predict. -->
-    <string name="activities_code_whole_run_explored">Kodun çalışması burada bitiyor.</string>
+    <string name="activities_code_whole_run_explored">Çalıştırma tamamlandı.</string>
     <!-- The learner's predictions of a code trace's values, for TalkBack. -->
     <string name="activities_code_your_predictions">Tahminlerin</string>
     <!-- A right prediction, like "You said 6, and it was." -->

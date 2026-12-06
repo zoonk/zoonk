@@ -16,7 +16,7 @@
   "explain_phase_write": "10e0c7397aede751ed748ff9075094e425eeaa6a6b0be35a72f816df7ceff67e",
   "explain_phase_write_line": "5f576e45803e4e4cf49d7381b4e2d3cae60879fd0ba37ff2a1b2994fea163798",
   "explain_phase_write_review": "58a831531fd9533bbeaf2250ff874268f0801e124da902204011ec233b7292a7",
-  "explain_quick": "f3e4f51bcf92832dc5ef46a7e4fc3a92bd787ebe608c85498823b00daea1560b",
+  "explain_quick": "fef3ee657254b3f5ca82ff92f0bc339532ca676ce52fedd39d6ff27658889bcf",
   "explain_recap": "50a7e17ab749e1b790987c25b543004c52cccd2e2ce8a5b5722b1eca5d44bfba",
   "explain_see": "f8ca5348ace7f2e6ebda067c6baefdb6710890080019a70d0bea0f1feed143a1",
   "explain_slow": "7b7ea9ffaa4ed3a7485f6f8973c4c706cc5deb27d2dca201eed6bd8989d779ef",
@@ -35,7 +35,7 @@
     <string name="explain_phase_write_line">%1$d번째 화면을 만들고 있어요…</string>
     <string name="explain_phase_write_review">내용이 사실과 맞는지 확인하고 있어요…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
-    <string name="explain_quick">간단한 설명 · %1$s</string>
+    <string name="explain_quick">짧은 설명 · %1$s</string>
     <string name="explain_one_question">마지막에 간단한 문제 1개</string>
     <string name="explain_deeper">이 내용 더 알아보기</string>
     <!-- %1$s is a course's title. -->
@@ -46,6 +46,7 @@
     <string name="explain_slow">평소보다 시간이 더 걸리고 있어요.</string>
     <string name="explain_still_writing">아직 설명을 준비하고 있어요.</string>
     <string name="explain_try_again">다시 시도</string>
+    <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
     <string name="explain_see">시작하기</string>
     <string name="explain_load_failed">이 설명을 불러오지 못했어요</string>
     <string name="explain_now_you_know">이제 알게 됐어요</string>

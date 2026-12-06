@@ -339,7 +339,7 @@ struct PlanBuilding: View {
         comment: "Over Start, while the plan is still built"),
       label: Text(
         "Start", tableName: "Onboarding",
-        comment: "Opens the goal's first lesson, written before its plan")
+        comment: "[start-button] Opens the goal's first lesson, written before its plan")
     ) {
       router.open(.lesson(lessonId: lessonID))
     }
@@ -418,7 +418,7 @@ private struct RevealNoticeDay: View {
                 Text(
                   "Use \(PlanDate.format(closest, .sentence, today: PlanDate.today()))",
                   tableName: "Exam",
-                  comment: "Moves the plan to one of the closest sittings")
+                  comment: "[date-button] Moves the plan to one of the closest sittings")
               }
             }
           }
@@ -529,7 +529,9 @@ struct NoticeReadingView: View {
       .fontWeight(.semibold)
       .foregroundStyle(.success)
       .accessibilityLabel(
-        Text("Done", tableName: "Onboarding", comment: "A finished step of a wait"))
+        Text(
+          "Done", tableName: "Onboarding", comment: "[completion-status] A finished step of a wait")
+      )
   }
 
   private var title: Text {
@@ -682,7 +684,8 @@ private struct PlanReveal: View {
           "Continue", tableName: "Onboarding",
           comment: "Opens the plan's next step once a lesson of its first day is done")
       } else {
-        Text("Start", tableName: "Onboarding", comment: "Opens the plan's first step")
+        Text(
+          "Start", tableName: "Onboarding", comment: "[start-button] Opens the plan's first step")
       }
     }
     .buttonStyle(.mainAction)

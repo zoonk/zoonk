@@ -30,10 +30,10 @@
   "diff_line_spoken": "0c7fabae29f76db590508c9797e924cefac962f1ed9ac0eb4fd22f15587e4e3c",
   "disclosure_collapsed": "511fdf52a175e5bbbf35326ca3c8f288edfba55e748cdc5cf19e7c7b4a30f0d3",
   "disclosure_expanded": "4513287709d2e39883fd436e4692d660daad062bc4acb01924839b34432d4c89",
-  "exam_choice_left_out": "6bd65316d59514174949e256c7e416c9421ee00b7442f8e558569cb351411b5d",
+  "exam_choice_left_out": "dd5c96a292dd846bf61c069abb1a922d7bad7a9e34af42ac5c114ebbba740441",
   "exam_choice_left_out_several": "90d08f491f4e0cb9bf978faef311ecb067555d82b7dc4877c91b66d3f0e7d830",
   "exam_choice_pick_up_to": "d3968e178d549411ff8a536ae05f4976439c63cab2ba8c5c0c89c287f3fe7547",
-  "gate_build_plan": "3eafff30c3e43a38ccfd2d87c952b1907d03fa0c9cc6f9c80f3279c7060ea419",
+  "gate_build_plan": "cb1a9fa56f656073d7dd4b8b4bbb0e506a4670843143bbd22f0763c1a249ca9f",
   "gate_log_in": "8da7ec76ed6463a841dfd016b5f9ab1915734d6b05d2278ff11cdf4e9b917e96",
   "gate_session_ended_description": "bac6db46879f921badef91fed73f4464b22025e98ab5878ada185b39a3ab91bf",
   "gate_session_ended_title": "3ccb7a74af9a6d338dbc40d2c4db16a46949ff2b36e446ebde136734af9aab85",
@@ -45,10 +45,10 @@
   "lesson_summaries_title": "8a50eec5e7da82a28df0aca27d5581934afc1ca63c5a4c018e1fe9d46eaee3fd",
   "lessons_anytime": "4a7256f4539dd71d3de39ec889a3b2d1f63b1c7c2d3becf12628cbf6d394a3ca",
   "lessons_coming_up": "14f09091f3794a1e94b987491fae18c7ab62b07223d0235d292f8b72798a9c7b",
-  "lessons_done": "af11cdd4b75385ad98075372f634b6197aaa03975eba5eeb8b7351d405ff31a8",
+  "lessons_done": "d54118fe12fece3f3a2cbfba52b8b271a2619db9a7e8fc26e6595d7a17c8287a",
   "lessons_in_your_plan": "dd0d3273764d9e27ffc56182184a57394c72d9b27eaf8f8482a761dc6b49e494",
   "lessons_position": "62af0460948077d161311e5f6a298ac8da1cdbd91ceb7aaadc6a71c84de5f9a3",
-  "lessons_up_next": "cff5f682a8e5e3ad9e8711c7865ae0739b391d9f54c5747de85f81349deca63c",
+  "lessons_up_next": "f34b4b028add6df236f2fc282f9524ad084eeeed1497feb0acf7b9fcd168aada",
   "list_row_states": "0f759e672564a8c2f920b61d652ed9d0ac462a782cf0755c914f079d8088784c",
   "load_failed_description": "40d0e376dcffe1ad1ab4c9645afd30ae9885d6f472cb6ba39578048ab4fabc93",
   "load_failed_title": "e3d37a5701d23b860fe887277996fd5a639c61feb743960f50a383ad6c09c947",
@@ -71,7 +71,7 @@
   "not_found_go_home": "b51d96521d940904cd026cebe60b053a0a6168e178267f1fb14d63e15a02f5e9",
   "not_found_title": "77500c87e0e0c76b96c9a9c7edea8a9abc2a9bdb4458395d878d03cf6d3fb1c5",
   "player_not_saved": "dcc80df6f2a5384c98cda80cfc2ab4e33039705f9514cef9749c87720ad56d9a",
-  "player_not_saved_description": "816fa818e6fc9ec18c9eb85c0e2688f5609b932ec18d5b4db24c97b46f3d9396",
+  "player_not_saved_description": "9b15bd53060a61cce195ea628f862ae918b2d967d0662d91c9822a67e9898efd",
   "suggestion_other_options": "b6b0b751198600382742a58649f052733f3b0241adc5e971227421948657943a",
   "suggestion_save_failed": "9aca8605c468c764191eff43da8a238ec6c553833627b0753e98434a40e0a885",
   "suggestion_view": "743c145defd15c116fa22c75525a9a91b23f2113af5ef214a895f63ef25cd8a4",
@@ -79,7 +79,7 @@
   "test_out_take": "1d8229782de6d0cdd120977173875ef447ee23965a5f8637a599fb4d76d268a8",
   "test_out_title": "701219eee0186d6fc0ef29d453ee92fd5b5ac4f30f059d145ee28c2f77d53fc0",
   "verdict_count_of": "c22f0ad0d658f5a72407a16ed5c870da2b3928b7489e082577d37086a4d754bb",
-  "verdict_explain": "3461724d240165276b1a3089fac0557e0b8cc0d2765af31fa99352205b038662",
+  "verdict_explain": "0caf278be13a7ed6b5dd0f0fed0dc33164e94b1712852ee33344cea792826643",
   "verdict_fixed": "2ffe61a60272b91941364c5cdff795e3951b49c98b823062f1e54cbc8358c512",
   "verdict_fixed_said": "fb5e948360418da5d0fe9bf78d77da71cf7dd4f1d38f23cc94e64b76086f703b",
   "verdict_missing": "630f391a7422bd467113c441778b65e0c88f2e1b52c189a883fb775ee67404ed",
@@ -88,7 +88,7 @@
   "verdict_saved_said": "95edd68c5914ac304bba3797ad35f360d652dcf64362c8c4a031e44fb471bdbf",
   "verdict_streak": "d9c2dbf54bc4c0206ad620507abb03561378cbd39a45fc390695fe55a35519ba",
   "web_page_unavailable": "cde65fe8b0f7747667cde1f95931b65871c0808278467bd23d04b57fe233504b",
-  "weekend_time_differs": "8a38160e5d1517ef3748bdfdc113bcfefdbff556a38dc4a9fa362caa76a45fc1",
+  "weekend_time_differs": "db7dfd7c27861470e94b5ccab0b8f2b1aa4b837b052b037552499e1eaab157eb",
   "weekend_time_label": "7e7d77f135e7ff0ce8e28fb15872e71ed092931110ef1a485e08591ff39fde7b"
 }
 -->
@@ -116,7 +116,7 @@
     <string name="gate_session_ended_description">Zaloguj się, żeby wrócić do swojego planu.</string>
     <string name="gate_log_in">Zaloguj się</string>
     <!-- Starts a new goal: the visitor tells us what to learn and gets a plan. -->
-    <string name="gate_build_plan">Ułóż mój plan</string>
+    <string name="gate_build_plan">Ułóż mi plan</string>
     <string name="gate_start_goal_title">Zacznij od celu</string>
     <string name="gate_start_goal_description">Powiedz nam, czego chcesz się nauczyć, a zaplanujemy każdy dzień aż do osiągnięcia celu.</string>
     <string name="gate_start_goal">Nowy cel</string>
@@ -135,8 +135,10 @@
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, poziom %2$s</string>
     <string name="belt_level_words">Poziom %1$s</string>
+    <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Poprawna</string>
     <string name="answer_tag_your_answer">Twoja odpowiedź</string>
+    <!-- [option-tag] Marks the option the learner picked when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">Twój strzał</string>
     <string name="load_failed_title">Nie udało się wczytać tej strony</string>
     <string name="load_failed_description">Sprawdź połączenie z internetem i spróbuj ponownie.</string>
@@ -147,10 +149,10 @@
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Wybierz maksymalnie %1$d.</string>
     <!-- Switch to study a different amount of time a day on weekends, not at a different time of day. -->
-    <string name="weekend_time_differs">Inny dzienny czas nauki w weekendy</string>
+    <string name="weekend_time_differs">Inny czas nauki w weekendy</string>
     <string name="weekend_time_label">Czas nauki w weekendy</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
-    <string name="exam_choice_left_out">Wybierz jedną opcję, żeby dodać ją do planu.</string>
+    <string name="exam_choice_left_out">Wybierz jedną opcję, by znalazła się w twoim planie.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Wybierz maksymalnie %1$d, aby uwzględnić je w planie.</string>
     <string name="disclosure_expanded">Rozwinięte</string>
@@ -160,11 +162,11 @@
     <string name="lessons_in_your_plan">W twoim planie</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">W dowolnym momencie</string>
-    <!-- A lesson's number in its list: "3." -->
+    <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
-    <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
-    <string name="lessons_done">Ukończona</string>
-    <string name="lessons_up_next">Następne</string>
+    <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
+    <string name="lessons_done">Ukończone</string>
+    <string name="lessons_up_next">Następnie</string>
     <string name="lessons_coming_up">Wkrótce</string>
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Podsumowania</string>
@@ -194,22 +196,22 @@
     <string name="citation_page">%1$s, strona %2$s</string>
     <string name="citation_slide">%1$s, slajd %2$s</string>
     <string name="player_not_saved">Jeszcze nie zapisano</string>
-    <string name="player_not_saved_description">Niektóre odpowiedzi nie zostały jeszcze zapisane. Będziemy próbować dalej, dopóki ta lekcja jest otwarta.</string>
+    <string name="player_not_saved_description">Niektóre odpowiedzi nie są jeszcze zapisane. Będziemy dalej próbować je zapisać, dopóki lekcja jest otwarta.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Jednostka: %1$s</string>
     <!-- Read by TalkBack before the right answer in the bar after a check. -->
     <string name="verdict_right_answer">Prawidłowa odpowiedź:</string>
     <!-- Read by TalkBack before the point a part-right written answer left out. -->
     <string name="verdict_missing">Brakuje:</string>
-    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Zapisano</string>
     <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">Zapisano w zeszycie błędów</string>
-    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="verdict_fixed">Poprawione</string>
     <string name="verdict_fixed_said">Błąd poprawiony. Znika z twojego zeszytu błędów.</string>
     <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
-    <string name="verdict_explain">Wyjaśnij</string>
+    <string name="verdict_explain">Wyjaśnienie</string>
     <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
     <string name="verdict_count_of">%1$s z %2$s</string>
     <plurals name="verdict_streak">

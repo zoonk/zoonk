@@ -147,7 +147,7 @@ function LineLabels({
           className: "text-success-text",
           id: "answer",
           isUpper: false,
-          label: t("What happened"),
+          label: t({ description: "[chart-label] Actual path.", message: "What happened" }),
           line: answerLine,
         },
       ]

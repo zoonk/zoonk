@@ -30,7 +30,10 @@ export function usePhaseName() {
       case "gaps":
         return t("Fill the gaps");
       case "practice":
-        return t("Practice");
+        return t({
+          description: "[noun] Names the practice phase of the plan.",
+          message: "Practice",
+        });
       case "finalStretch":
         return t("Final stretch");
       case "afterExam":

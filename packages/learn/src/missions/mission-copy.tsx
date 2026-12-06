@@ -29,12 +29,24 @@ export function useMissionName(
     detail?.rematch ? t("Rematch the Trickster") : t("Beat the Trickster");
 
   const area = (detail: MissionDetail) =>
-    detail?.areaTitle ? t("Practice {area}", { area: detail.areaTitle }) : t("Practice");
+    detail?.areaTitle
+      ? t({
+          description: "[mission] A mission to practice the named skill area.",
+          message: "Practice {area}",
+          values: { area: detail.areaTitle },
+        })
+      : t({
+          description: "[action] A mission asking the learner to practice.",
+          message: "Practice",
+        });
 
   return ({ detail, kind }: Pick<Mission, "detail" | "kind">): string => {
     switch (kind) {
       case "review":
-        return t("Review");
+        return t({
+          description: "[mission] Instruction to review previously studied material.",
+          message: "Review",
+        });
       case "somethingNew":
         return t("Do a new lesson");
       case "finishChapter":
@@ -54,7 +66,10 @@ export function useMissionName(
       case "essay":
         return t({ description: "A mission to practice an essay.", message: "Practice writing" });
       case "practice":
-        return t("Practice");
+        return t({
+          description: "[action] A mission asking the learner to practice.",
+          message: "Practice",
+        });
       case "pronunciation":
         return t("Practice pronunciation");
       case "call":

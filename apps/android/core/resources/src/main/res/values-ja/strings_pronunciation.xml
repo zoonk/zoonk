@@ -5,7 +5,7 @@
   "pronunciation_continue_studying": "22b493094cfa8c6e572c60178e6a36ed08aac02a35708f83619a430ba9a35586",
   "pronunciation_done": "de123c80613e26bcf53ac1243cb17a250bb4d0c74a65fadd5ad5705179fd850a",
   "pronunciation_hear_again": "f8441985fb8e86fd98b2e9061fb8bacadd9d6b4da7813a74abcf1bbd3d95c5e8",
-  "pronunciation_heard": "2c2dc986abb6707039f1af4fbca3b192a677329926b71e49e13758424cf3395a",
+  "pronunciation_heard": "3a43bf5ae25a377344a603330ab57123464ac7532fcf24e301a52e7ac8835752",
   "pronunciation_listen": "66df8a35f691aa67d5d0daa6047d182f0c64c2b41d267b9f0e1e5f130dcd111b",
   "pronunciation_listen_slowly": "af0fa30f0709e23ffbccbe4673b5a183a1f8086c87a3fcef2a7b40cf4e1a1b14",
   "pronunciation_microphone_off": "cdf1cb6d4676e9d70c8d68e4ba51a9c8919977819066b4db7e7cfa636e75a73d",
@@ -14,10 +14,10 @@
   "pronunciation_no_speech": "beda35a798573d13e02423a06b650f8f00b069e257627a07816e74c331e974d9",
   "pronunciation_no_words": "27960fe20079184c8915d4a1dc7d6e2082f51efe1bc2db34b7f10df513b2cb83",
   "pronunciation_no_words_detail": "4450a00ef465870de5b7886f8a4af9c6fa918629792a7f8b8690386ebc854048",
-  "pronunciation_nothing_said": "6e736d6c78940ee4ad536418cca6d992f5b6b85a069afc126ff2d5e69bdbc9e2",
+  "pronunciation_nothing_said": "83cb7aa4cac3c2fc481bba82d6d9350d1d73f57dda6bb5e95e2c5c2d1a6f220c",
   "pronunciation_nothing_today": "acace6754448cbbc449f42ce020d6ba33b463cb41c2c320e8862ab8c94ed520f",
   "pronunciation_options": "a7e8e9ad0152d4c9cd26c08cc584ff6bcbea188f6807ad81a45bde2ed64d6e4a",
-  "pronunciation_position": "6c37684bd178181090154a7cbae727d074aee1cbf5d327fdb3f5311231e7d6d2",
+  "pronunciation_position": "62049189d2e16964cb8147a12aeba78bea26eb030151488bbdd5274c8dc63a0e",
   "pronunciation_practice_done": "b21ccdcc681c7094940affad62d320bb4f8efaad9a4d7f23d3d899666dac3c17",
   "pronunciation_save_failed": "150abd61e2eafaed9b1d004e247d8c14b99d668141b1c61b5db3c8c308ee147b",
   "pronunciation_save_retry": "7b7ae5b6bdf908815b941e4a8e660328a7cd3dbd68e760d1de1f3fff6555a718",
@@ -25,12 +25,12 @@
   "pronunciation_see_how": "06164e997b12be05f87063dac572631187832fa46543dbec0b6ca9c711f8cfed",
   "pronunciation_skip": "015e59d99728560a517d9d75e8a3ffa61b62103fe710c4b02fd4014c75e4ebdc",
   "pronunciation_title": "1cc46b98a68fa6ff398ee0c21eb981774a11142c523dfae9b6adef87e39419c6",
-  "pronunciation_try_again": "8b1f4cfdb13b5a8517a2d7779024faf43d735f5e5c58be6183561f0d73942874"
+  "pronunciation_try_again": "466c97ae9558e6570487ea98f8807e1280a7706a7318f109962498333fa4cfc5"
 }
 -->
 <resources>
     <string name="pronunciation_title">もう一度声に出して言う</string>
-    <string name="pronunciation_position">%2$s文中の%1$s文目</string>
+    <string name="pronunciation_position">全%2$s文中%1$s文目</string>
     <string name="pronunciation_listen">聞く</string>
     <string name="pronunciation_listen_slowly">ゆっくり聞く</string>
     <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
@@ -42,10 +42,10 @@
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">「今すぐ話してください」のあとに、文を声に出して言ってください</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
-    <string name="pronunciation_heard">「%1$s」と聞こえました</string>
+    <string name="pronunciation_heard">「%1$s」と聞き取りました</string>
     <string name="pronunciation_no_speech">文全体を聞き取れませんでした。もう一度お試しください。</string>
     <!-- Says the same sentence again. -->
-    <string name="pronunciation_try_again">もう一度言う</string>
+    <string name="pronunciation_try_again">もう一度試す</string>
     <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">続ける</string>
     <!-- Ends the round after its last sentence. -->
@@ -63,7 +63,7 @@
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">学習を続ける</string>
     <string name="pronunciation_practice_done">練習完了</string>
-    <string name="pronunciation_nothing_said">今回は発音しませんでした</string>
-    <!-- Closes the finished round. -->
+    <string name="pronunciation_nothing_said">今回は回答がありませんでした</string>
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">完了</string>
 </resources>

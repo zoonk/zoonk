@@ -7,7 +7,9 @@ struct SavedMark: View {
       .typeStyle(.meta)
       .foregroundStyle(Color(.foreground))
       .accessibilityLabel(
-        Text("Saved", tableName: "MindMaps", comment: "A map the learner saved to study again"))
+        Text(
+          "Saved", tableName: "MindMaps",
+          comment: "[map-status] A map the learner saved to study again"))
   }
 }
 
@@ -36,7 +38,9 @@ enum MindMapSaveWords {
   }
 
   static var saved: Text {
-    Text("Saved", tableName: "MindMaps", comment: "A map the learner saved to study again")
+    Text(
+      "Saved", tableName: "MindMaps", comment: "[map-status] A map the learner saved to study again"
+    )
   }
 }
 

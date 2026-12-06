@@ -3,12 +3,12 @@
 {
   "limit_call_time_back": "16b9a0ad48acd8a4b14658c97d1029703efe0438b8e328f45ed7ced3cd409e0a",
   "limit_call_time_used": "9c51deef26576d3db9e5616d8e36664d6768714bffef98e579fe05855d5a235d",
-  "limit_create_account": "265d60bd193345c318a8be0d6b5e447aad4a2a95bf0d6ac03aaacfb937cc6952",
+  "limit_create_account": "1f5a3556d123aa17a110f36f634d044b728e4ba852d568d60abea929a90a944f",
   "limit_explanations_day": "6c8cff0db133199278cc51a976ca54c3381a5c43fb0d78742b293571b9ada84c",
   "limit_explanations_used": "b129a7c25e0dbe84d61367be75679c222daac9aec3a4ffe78e3cbd6675b06acb",
   "limit_free_lessons": "be860bdfa39c7fddb6ef9c7df01ddf8fecb04d57a870f290ab7a3784b2ee3b46",
   "limit_goals_used": "680f7fbdadf6cc55c48e4eae8fc05f394485c861af1f6cd654954d058988ba93",
-  "limit_help_day": "eba094d21086adcf7e31d460e9cfbbc9d63eb2bef8ab4b8e8fe17d98f5c76d1f",
+  "limit_help_day": "f877abf882197b572812c2cf6f8acdd5ed845c19c716e9d4bc57493d85792059",
   "limit_help_guest": "d8e4bac454d576f8ee607fd11b65402fab7d98fb6a0a59529f1d4ff851437ef6",
   "limit_help_used": "af3e7a9d03df4da08c9898173f73a47c5188ae8e4670874dcf9835aab7f8d4cb",
   "limit_label_call_time": "b7491a3b14afea6b8a5ce60010dcc6b1fdc2c345321a8efc77b1aa08644bbeb0",
@@ -22,7 +22,7 @@
   "limit_label_runs": "5f1a93b17d5d720b1c4ce3b345030da38fd4e9553d8acc10d82fcac9ebd8405c",
   "limit_label_uploads": "5c1777d47fc0b9aac46ea7c5bd110ca158d849481fb6f0c95d4e9246c9294ac8",
   "limit_left": "3c1249e85e20175aa47cee4e53d4ca237f32be664c86302dbbac24c78eda0a4c",
-  "limit_left_of_total": "574d5598a8159c1216450e8bce9b1d673be7ef73a473bdd53256ea1181a5e263",
+  "limit_left_of_total": "3da10e5704c3cb3e28885503399b9593dcb06886ee216981af7ee2dda375117d",
   "limit_lesson_ready": "b9e98cbfc9758207c0dbf77c62eb3cceee005092819b4e5c9460a548a637ac04",
   "limit_lessons_day": "fbce5c113297c2d9a3045548b5017a86b76893f12a040edbf4007f608b257acb",
   "limit_lessons_free": "44f3dbe8e1c31179c1978d13395626bae15bba6164c8c163df3bef6b39941f24",
@@ -52,7 +52,7 @@
   "limit_questions_used": "7c8596a170c85f469c5bb7f7ff9bd537d2aba824c7453b64748b8cd654055ad1",
   "limit_quick_explanations_used": "cf475c18224ba3705c254a1ba12782febf5df61a2b89bdcce97ff0e45d4e1960",
   "limit_readout_later_today": "cb0f832a89c59317b71293c3ee72f829c6b2b681f92b76dfed0b223e5bc5632e",
-  "limit_readout_on": "3e540b31ccf873d5670ab04e468dfd39464b9cf952f3248c2ebad7e27cb4cb34",
+  "limit_readout_on": "1fe6d4e5dbb275c12752e1a8b3dff6199624daf986dea97001b8d7af9857a354",
   "limit_readout_tomorrow": "6689592cca88f845689c135c3ef8bb285eab2644276877ced32b94cae4eea74a",
   "limit_readout_when": "657b8a4f09f0dd94e5ea95bc3106167a16faa9692b4281b59d49b03a3dd77690",
   "limit_row_back_on": "822d05559f804bcc56df3bfcbcffab836bc3869d0f4e9ecaa6de8449d016ef1f",
@@ -61,7 +61,7 @@
   "limit_runs_day": "93cf21819f83587f2c0086b093f4f005ce846e86a0f4af96fe26ee7ad8db49f1",
   "limit_runs_used": "05baf4e6109f3cb62eec2ce75dca8716547899c2ba13888c87cfdd33dc617ee3",
   "limit_sentence": "66de3c044470be8f8571478a737f73065386222f7e05dee5f32b62f4ada53b46",
-  "limit_sign_up_required": "7c1c85acb74cd3ef3896707eb671c78ade8f32323eeed2b946f07bf7f7b095ef",
+  "limit_sign_up_required": "7723711811b3198247b23040404b49bbec41991e8f8777072ef17053e5f5206e",
   "limit_slow_down_minutes": "bc6ca47c429e20d2a9ad515f53bcf8c796273e6d04881675a4009b94e0b60691",
   "limit_slow_down_seconds": "30d51b41c45cd9b352de33ac9db147c38947c0bbd4f5457d7f017ba5e1969b49",
   "limit_still_review": "d0d5c60035ca1ca39d7449bb8896b8901a55314ed3cc37a442688b87be8a8bfe",
@@ -71,7 +71,7 @@
 }
 -->
 <resources>
-    <string name="limit_create_account">Utwórz bezpłatne konto</string>
+    <string name="limit_create_account">Załóż bezpłatne konto</string>
     <!-- The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every second until they can try again. -->
     <plurals name="limit_slow_down_seconds">
         <item quantity="one">Zrób krótką przerwę. Spróbuj ponownie za %1$s sekundę.</item>
@@ -86,7 +86,7 @@
         <item quantity="many">Zrób krótką przerwę. Spróbuj ponownie za %1$s minut.</item>
         <item quantity="other">Zrób krótką przerwę. Spróbuj ponownie za %1$s minuty.</item>
     </plurals>
-    <string name="limit_sign_up_required">Potrzebujesz bezpłatnego konta</string>
+    <string name="limit_sign_up_required">Do tego potrzebujesz bezpłatnego konta</string>
     <string name="limit_more_tomorrow">Więcej jutro.</string>
     <string name="limit_more_tomorrow_or_subscribe">Możesz kontynuować jutro lub już teraz, jeśli wykupisz subskrypcję.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
@@ -99,11 +99,11 @@
     <string name="limit_more_on_or_subscribe">Możesz kontynuować %1$s lub już teraz, jeśli wykupisz subskrypcję.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_try_again_now">Możesz już spróbować ponownie.</string>
-    <!-- A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
+    <!-- [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
     <string name="limit_sentence">%1$s. %2$s</string>
     <string name="limit_still_review">Nadal możesz robić powtórki i pracować nad błędami.</string>
     <string name="limit_help_guest">To już wszystko, co możesz wypróbować bez konta</string>
-    <string name="limit_help_day">Dzisiejszy limit wykorzystany</string>
+    <string name="limit_help_day">Wykorzystano limit na dziś</string>
     <string name="limit_help_used">Wykorzystano limit</string>
     <string name="limit_messages_day">To już wszystkie wiadomości na dziś</string>
     <string name="limit_messages_used">Wykorzystano limit wiadomości</string>
@@ -157,9 +157,9 @@
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
     <string name="limit_readout_later_today">później dzisiaj</string>
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
-    <string name="limit_readout_on">więcej: %1$s</string>
+    <string name="limit_readout_on">więcej %1$s</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
-    <string name="limit_left_of_total">Pozostało: %1$s z %2$s</string>
+    <string name="limit_left_of_total">Pozostało %1$s z %2$s</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_free_lessons">Bezpłatne lekcje</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
@@ -168,7 +168,7 @@
     <string name="limit_label_messages">Wiadomości</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_explanations">Wyjaśnienia</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_questions">Pytania</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_runs">Uruchomienia kodu</string>
@@ -176,7 +176,7 @@
     <string name="limit_label_uploads">Wysłane pliki</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">Nowe mapy</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Czas rozmów</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Lekcje z wyprzedzeniem</string>

@@ -150,7 +150,7 @@ msgstr "Gib den Code ein, den wir an <address>{email}</address> gesendet haben."
 #: src/app/auth/[locale]/otp/page.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr "Prüfe deine E-Mails"
+msgstr "Schau in dein E-Mail-Postfach"
 
 #: src/app/auth/[locale]/setup/page.tsx
 msgctxt "CjpGzJ"
@@ -167,6 +167,7 @@ msgctxt "bz5AYp"
 msgid "We couldn't save your profile. Try again."
 msgstr "Wir konnten dein Profil nicht speichern. Versuch es noch einmal."
 
+#. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"

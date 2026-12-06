@@ -4,7 +4,7 @@
   "language_alphabet_anytime": "04ba069381162cc90a5f76bf575b983e2648e95b56b508866b7ed593b4e0433b",
   "language_alphabet_first_next_session": "77906b62310bdb5bd00e0913302a37fdb1f6f9e0b43efa0243ee17669363225f",
   "language_alphabet_skip": "692684557e482da4aaf08bd22358123c7cbc9525364390b0d43b873716d67cb3",
-  "language_alphabet_skip_failed": "98d261362144312082e94aed79040a11ad97a205e5301cbdf7be5822e67608d8",
+  "language_alphabet_skip_failed": "f85d738e3b744e9e874a055cb75f09fdb78757bb3bed1e6af4303ddb2f6ac2b7",
   "language_can_already": "cd57b86f57364325a3f1f86749432232249c2f888f89f2b250a01e32929c4318",
   "language_can_do_not_yet": "f0e9c94680421f771c48e87e11cd24341b61fcda7d0960ca86bf1765daf9d301",
   "language_estimate_listening": "ddd05a26d0241b7e2bfc07668b56b3dfdab69cb1da0d4c7d86d58cf3a9f8b22e",
@@ -20,7 +20,7 @@
   "language_estimates_rose": "88dd2586c06968eaa0f901e2916d0680474c843ad0d09e6eff780f1a20d8e73d",
   "language_level_down": "03ecd4067ac88154d3ad17dad587e66097be9a98fb6c0f219f723ac417098391",
   "language_level_goal": "67dc46da55cac5427e9532cd0af0e3e424195e171e71f1f9b450750a50d9c46b",
-  "language_level_goal_by": "24789a397a16a77673d6be5ba0223f42bd8d52727d6362d1ce5252629218cb3f",
+  "language_level_goal_by": "5457f4b829251fe916775bc78c50477c26e0f7e56caf5381b903d1686ec53653",
   "language_level_toward_goal": "eaae0fe12fcafac208ee6d2475ef18d115b026e7548c1a2e4ab3d3f984a8e48a",
   "language_level_up": "dc4fd4e90bdc227bfd1e4df37ad9bfe9da75229c8c211f1d53dfeaedef404317",
   "language_levels_move": "ba240d6f6ca534bfe1fcd095095b221b71f85df8eadae0870276d4083e8cf75a",
@@ -29,7 +29,7 @@
   "language_pattern_typos_description": "212618524b8f4956af523f661cd58080eef018308a4563982600fd290922d910",
   "language_practice_estimates": "c574aba1bb3d66d640b7d98d40e5e2025c10bd00f9bd2149f61bbb23f809309b",
   "language_say_again": "51542f113d7b5d06f5939cf0f9ba4315e89e1e0bc127d340edb3a4019e11ff62",
-  "language_say_them": "0433e77d940e51dfa302bfde200d99f289d171ae4d537642c64c438486fe1838",
+  "language_say_them": "b70f27a24d5d1285ef463f5b15c552dd82e969c03cfab11cced7b0dbb6af9a7b",
   "language_skill_listening": "ef0c4cfd74971cb7d159f412d8ff5d2f4857bfa3e37e3b66e039c3fbec54c22b",
   "language_skill_reading": "b85e8644ab1a01340c077877ff60b08f3cebca5eabe5eddcf7e3a93aa3bac99e",
   "language_skill_speaking": "3d315cc6ec094c42000a0613911e7144f04c2866dacdd46e20233adda0192d65",
@@ -41,7 +41,7 @@
   "language_unit_mistakes": "5cc0f8f0d2318872674f72ef7a5ab449b7726b783fae9f9e6342f04a8dbbd443",
   "language_unit_number": "421d92b76af39e22177d432f1533ff2e8db4be6c6b30ae95e9483564a70e9fbd",
   "language_unit_objectives": "88cfbc0f2e7bcb37152dd425fee666509ddb9a036d8aafc425574691a8a7d45a",
-  "language_unit_practice": "9f2ed822359c7494bf5e208420b9d12ee8106122f2c62f6eb207dc9b7ed08b54",
+  "language_unit_practice": "625588e8a03eaef44a22531f00f0341187b464c2e3bfb452d92f0f9fdd601370",
   "language_unit_practice_nothing": "c43d821fb68391e4d58bc52ad0c3632d5b83c3e17dcaecf8f3d2b79c4fdfec6c",
   "language_unit_reference": "2e4f76af2695538b1745616f6beb7eb7ba1ea0c54e682e83337b0a7d22f28ca2",
   "language_unit_start": "7a7a5f63e3398ab5823f4e33a705a67ec81dd448c289e519a717f80653dc2761",
@@ -53,10 +53,12 @@
 <resources>
     <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
     <string name="language_unit_number">Unité %1$s</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="language_unit_start">Commencer</string>
     <string name="language_unit_continue">Continuer</string>
     <string name="language_unit_objectives">À la fin de cette unité</string>
-    <string name="language_unit_practice">S’entraîner</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
+    <string name="language_unit_practice">Entraînement</string>
     <string name="language_unit_practice_nothing">Rien à travailler dans cette unité pour le moment.</string>
     <string name="language_unit_mistakes">Tes erreurs</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
@@ -76,7 +78,7 @@
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Niveaux estimés pour l’entraînement</string>
     <!-- The level the learner aims for and when: "Goal B2 by June 2027". %1$s is a CEFR level, %2$s a month and year. -->
-    <string name="language_level_goal_by">Objectif %1$s d’ici %2$s</string>
+    <string name="language_level_goal_by">Objectif : %1$s d’ici %2$s</string>
     <!-- The level the learner aims for: "Goal B2". -->
     <string name="language_level_goal">Objectif %1$s</string>
     <!-- What TalkBack says for a skill's row. %1$s is a CEFR level, such as "B1". -->
@@ -106,7 +108,7 @@
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">Je sais déjà…</string>
-    <!-- Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
+    <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Pas encore</string>
     <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
     <string name="language_level_toward_goal">%1$s, objectif %2$s</string>
@@ -125,7 +127,7 @@
     <string name="language_alphabet_anytime">Entraîne-toi quand tu veux · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">Je sais déjà le lire</string>
-    <string name="language_alphabet_skip_failed">L’enregistrement a échoué. Réessaie.</string>
+    <string name="language_alphabet_skip_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
-    <string name="language_say_them">Dis-les</string>
+    <string name="language_say_them">Les dire</string>
 </resources>

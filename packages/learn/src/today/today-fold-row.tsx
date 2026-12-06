@@ -69,6 +69,11 @@ export function useMoreLabel({ count, lessonsOnly }: ReturnType<typeof getFolded
   const t = useExtracted();
 
   return lessonsOnly
-    ? t("{count, plural, one {# more lesson} other {# more lessons}}", { count })
+    ? t({
+        description:
+          "[fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded.",
+        message: "{count, plural, one {# more lesson} other {# more lessons}}",
+        values: { count },
+      })
     : t("{count, plural, one {# more} other {# more}}", { count });
 }

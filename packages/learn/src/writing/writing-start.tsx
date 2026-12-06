@@ -159,7 +159,14 @@ function StartMessage({ state, task }: { state: WritingStartState; task: Tomorro
     <StepHeader className="gap-3">
       <StepTitle>{writingTitle({ ...task, task: task.writingTask })}</StepTitle>
       {task.minutes !== null && (
-        <StepDetail>{t("About {time}", { time: formatDuration(task.minutes) })}</StepDetail>
+        <StepDetail>
+          {t({
+            description:
+              "[duration] An approximate amount of time an activity takes, such as about two minutes.",
+            message: "About {time}",
+            values: { time: formatDuration(task.minutes) },
+          })}
+        </StepDetail>
       )}
     </StepHeader>
   );

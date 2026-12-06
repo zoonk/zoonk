@@ -72,7 +72,8 @@ struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
       !check.isRevealed
         ? Text(
           "\(check.position). \(LessonRichText.spoken(label))", tableName: "Activities",
-          comment: "VoiceOver: a step's place in the learner's order, then the step")
+          comment:
+            "[numbered-label] VoiceOver: a step's place in the learner's order, then the step")
         : check.isRight
           ? Text(
             "Step \(check.position), where you had it: \(LessonRichText.spoken(label))",
@@ -125,7 +126,7 @@ struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
     .accessibilityLabel(
       Text(
         "\(index + 1). \(LessonRichText.spoken(label))", tableName: "Activities",
-        comment: "VoiceOver: a step's place in the learner's order, then the step")
+        comment: "[numbered-label] VoiceOver: a step's place in the learner's order, then the step")
     )
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .accessibilityActions {

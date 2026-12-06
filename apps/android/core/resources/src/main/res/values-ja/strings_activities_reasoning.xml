@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "382f00bbd358eeb1e7ce89ec2bc3329d66f525762fe22df1b8a146d554957417",
+  "activities_reasoning_argument_ready": "ba1705556f7b2cb07931573a9826c7a86b967ab228736fc1c42e33b0eb282a98",
   "activities_reasoning_badge_build_argument": "ce42b15f9a27e318daf8d0418de19c4fd5ecc6a4fb9d01bcdd4970e08c7ded62",
   "activities_reasoning_badge_compare_sources": "bfb3aeef35c0872b8d85c3dca98c22d7927c7b3d5aeddd7cf857b83b1603c2e2",
   "activities_reasoning_badge_explore_map": "3b9c56a7c2e4a1f6f559030a02974ef03f125726715fe0419efed5bf9e4581d0",
@@ -11,14 +11,14 @@
   "activities_reasoning_evidence_chosen": "295b370733eecf16ef07c3c0b93b6c3983d9f188d5e2694af765709a7c767871",
   "activities_reasoning_evidence_hint": "7ffa0517a3382647fb7cfb0bf7a2e75c60bd31246bd665e3ef7c11f127597fb4",
   "activities_reasoning_grid_all_filled": "5a55ef7d833287127eca966c631061af91b1fbb51d052aa45f8ab4a2bad7a2ef",
-  "activities_reasoning_grid_counted": "e2cea9291b6d01130b74709b03996fb82201b014d97de0035ac04995f7cbf897",
+  "activities_reasoning_grid_counted": "396cd8d32ff24a8824dbf4e3ec172168c28ce7d76d99bca731f00a861b83446e",
   "activities_reasoning_grid_filled": "e7fd4319fa9fcd6f97fb1b4457c9d84b2281f77cd36c34014a3d488a95b78ec7",
-  "activities_reasoning_grid_products": "af01b5dcccc82dd000f01816ffc466968e12c758e7bd662e2d1f526cee82e6dc",
-  "activities_reasoning_grid_punnett": "5de223c83bc9406417dc0ff83eba41136927fedc596967e5dd2d256f5c8793fa",
+  "activities_reasoning_grid_products": "c139d3fb695664ee78b641287415a9ad554211e00123b303db3ba10b06ecf352",
+  "activities_reasoning_grid_punnett": "d1b8f2d5a3237591d99277fe73392c552cfc53f7f3bf9d8c68e1f6c289e73553",
   "activities_reasoning_grid_right": "c99c4a3820eb1ecc31b34151c41b0a9b9b2e4543b6009461d63e735020fc3093",
   "activities_reasoning_grid_square": "52d32eac4807d6e8ec8abb684b09708daf54de3c01d92177da951ede3bc866f2",
   "activities_reasoning_grid_square_empty": "20ada9bab014d587a4bdd986cbed43105075b2f6b1fad4a51590a0b9757df87a",
-  "activities_reasoning_grid_sums": "c246b1e36ad0f1280f41899f119c8c25d16a4e33c9de1799cd7f1d288f59d9f1",
+  "activities_reasoning_grid_sums": "69cbc59a7fd88fbfa031540b56490ec18a82fe77f97adb527ee5884dab96f603",
   "activities_reasoning_grid_traits": "13fcfb86c69f44ec4456bd41bc8f084373067ad5648055f2df7fc7e58105df76",
   "activities_reasoning_grid_value_trait": "296b9c4fc3f5db5ec069c6af7c6aab1f4f60f2be13771803892587cb69bd79c5",
   "activities_reasoning_grid_what_goes": "9558a0fe3e272187e904443c8cbb114c2ae5ca84b7a844093ad16641cdb20047",
@@ -33,54 +33,54 @@
   "activities_reasoning_map_europe_1914": "d7d60a1b3e2ff2644d0618c72f7bcf7fb606324ecb952507647db4752ff91143",
   "activities_reasoning_map_explored": "2e181750e08a879dfe87513bb6c7125ae374bc9e43650bd53a930ec5898ab6c9",
   "activities_reasoning_map_hint": "1ba32357fd539f57c3ed2040c1693e6f5df79544a330080e14f369abe1288a11",
-  "activities_reasoning_map_label_africa": "517d42f92592b87566d3ebacce09ccc6d77689b219c9937165d2bf32c2bad3ad",
-  "activities_reasoning_map_label_antarctica": "6d3810ec0e0daf88cf535a20a4348ad1689dec7d5a129441e0275559ea6308d2",
-  "activities_reasoning_map_label_asia": "fa226b1760a86edba9e28aa26cdf9cfe8191bd468b00e02e19cc1e9bfa8ab6b1",
-  "activities_reasoning_map_label_austria_hungary": "91cd584c654229aa60b5a08f569f48dee62a6b97606541e3a99e051fa50c4066",
-  "activities_reasoning_map_label_europe": "7de76c0ace45256280f3aa133610ba6f9f7519223b1666b12a01d32acc24fd02",
-  "activities_reasoning_map_label_france": "250adbf271a7a1428bb4a32dd0d7446bfb975ce803a26148a32d37ab9079c04b",
-  "activities_reasoning_map_label_german_empire": "3b3d81d0c7b5f76491ef993c5e16c3a1a16a26c18663613aa4f9d721828206fb",
-  "activities_reasoning_map_label_italy": "e33e62b30cf8f55dbdd5aa771012c12bd472e59c64e7b296a8907c79b7b3c2b5",
-  "activities_reasoning_map_label_north_america": "cf54c6eeb51ac81cb2736be39981ee5ef39b1c95a572e40099d649ab6683d146",
-  "activities_reasoning_map_label_oceania": "e29e34bd32c2d8020e0d2dd3b5ec9cded26eba502a28b5a031805dcaebc90726",
-  "activities_reasoning_map_label_ottoman_empire": "eadf6f9c1be8120a47f717622320573d12530ff3c4979badde3411f10861522d",
-  "activities_reasoning_map_label_parthian_empire": "eaa7e3baf60ddd1964fe8b80b4a2760d97eba5feaa2e58a318dc5c3109844b75",
-  "activities_reasoning_map_label_roman_empire": "d0e9d2b923c788a10856130972262bd4cea1d6693341dcb3e829941af0983823",
-  "activities_reasoning_map_label_russian_empire": "014a1412fc7e4badcb2f188e1f27c9e3fbda94198a88f1a6085bed3e97c7358d",
-  "activities_reasoning_map_label_serbia": "cca948365da46b64fbb39bc1ea00539bd439329a9899ef60d47c927ad825ee10",
-  "activities_reasoning_map_label_south_america": "66f423b01df0860e2378ce2349e61130fced8f178050314244bae5952fb84d8d",
-  "activities_reasoning_map_label_spain": "ae9e4c8869961d4fd172742f0b6d6078b3918ae73c45f39358baeedaccbeb7fe",
-  "activities_reasoning_map_label_triple_alliance": "38bb5456e74eb6d95e1df7ae48a9e1f65a2e19b7587ecd9b5a75c33c466641f2",
-  "activities_reasoning_map_label_triple_entente": "fe99cfb6aadb6dc59048aca49d98af1f3ed7e125b52307c676fce3d4625b8c07",
-  "activities_reasoning_map_label_united_kingdom": "1b1721acd1f1d1eb3dc10a058ba25371a0ca587de720ff581bb6e84a1e5addc4",
-  "activities_reasoning_map_london_1854": "5cdcfbdeb8d4a01430e36031c3cb034fa1a26c21a54f951fe8bf193f5464ad43",
+  "activities_reasoning_map_label_africa": "60b40bd4ac24eed72f950b2442edb56ca33f85c6dc34d31bf898829bbb6a8bb9",
+  "activities_reasoning_map_label_antarctica": "5e734527902641f073c9d1df8e867d2cc41e7bf60cafdb1edb28b49e42eb05e5",
+  "activities_reasoning_map_label_asia": "f801c93d622de91d5134ec6c0e4b983d3810699e4fc0e198e5c9148c6e8621bd",
+  "activities_reasoning_map_label_austria_hungary": "34fd801512603218e8c1d153a843e59770efeb79d7808048f3c9eaa6c23d3e49",
+  "activities_reasoning_map_label_europe": "d47a1d0a6ea689422297cbfd2bc1b1a2b3f0bb864070199fd7ebe7966694b255",
+  "activities_reasoning_map_label_france": "330f04bd657655892d2bff5f74a0346daebb36cf55222e875f43849d02b84710",
+  "activities_reasoning_map_label_german_empire": "5770a51faa6f786b2831c4dc0d66fd8ba81ccaa07c12fda8f42ba8097178058e",
+  "activities_reasoning_map_label_italy": "e55845f836c00058f79105df741ce27905a921615efd8eff91657ff3c356c8e9",
+  "activities_reasoning_map_label_north_america": "d9c1318e4cb33f5ce28d0668e1e4601aefa89f3e0a3fa869de9b56c4f93564ec",
+  "activities_reasoning_map_label_oceania": "b38b1c7219060452443b7db4dc9a52b89dd7da3227851ea7b3409f3d2d92d80c",
+  "activities_reasoning_map_label_ottoman_empire": "2e491651ba2081eba27027ddf568144cf018ecf367ff22ba0cf85720615b28d2",
+  "activities_reasoning_map_label_parthian_empire": "9e5014842fd97784ced1ba2adadb8a8263b8b73c71010bd751a86afe2779d627",
+  "activities_reasoning_map_label_roman_empire": "1f8ba6ce730073232f747317af5ccc38087f7195c7b77c78c7af34ea8f8a1498",
+  "activities_reasoning_map_label_russian_empire": "61cc3c96806a95fd34ff4e394d58463519f27cb178d36225db5d5fa56b08ecdd",
+  "activities_reasoning_map_label_serbia": "14052d27f7aac09306cb459a7ee5e27c42c3b46a057eb9ac102f2d7ed13c909a",
+  "activities_reasoning_map_label_south_america": "8f7ff7b25ac75acb953305548b0343ce21dc89b799121b54abea78f8723ed056",
+  "activities_reasoning_map_label_spain": "2351e9b9831727b9a63bbafc12b7b9e256545b796ab3dc58f88eb9a46bf21de5",
+  "activities_reasoning_map_label_triple_alliance": "c3b55e84907475e936b3446d0b276375bf19aa0275e2de8aae0988813e1c3ede",
+  "activities_reasoning_map_label_triple_entente": "6d6a854d848e527d079a2923e7d9180e559d2e2a17c5a4d6993a51999e9d4311",
+  "activities_reasoning_map_label_united_kingdom": "530b3e092b48f8941dc5ffa024bafeb06b7fc7395176b166578a0ee397030532",
+  "activities_reasoning_map_london_1854": "b65772d0410b86fcafc225cd14cd7393928bdf93b68436b60f688b60657a6c87",
   "activities_reasoning_map_note_borders": "a6eace15dbcd8ad148cd771c570819d4b5dfb909e75967f4b37c1df2bbde759f",
-  "activities_reasoning_map_note_london_1854": "02d220f3fbcd3b953bfab081f9595160b5752d9ca67ad886bef3dc165c6824c2",
+  "activities_reasoning_map_note_london_1854": "df5c5980028678320f4eeb5b25fe8acdd2823aa6aba8b2d301cf69ba9ec406be",
   "activities_reasoning_map_place": "2af4ed4e62c7d3b297c7ae2a7995fb5b78920ceed3df140f4a8a5b9f0a683eee",
   "activities_reasoning_map_roman_empire_117": "7b141dde0c99778cbdcceefda60e7f705bf566349fe1350e4ea89923e0c1d797",
-  "activities_reasoning_map_unavailable": "7edb0c62402f2fac3f82b08acfc5bbf90cff1faf069bffb080092e593ad3e201",
+  "activities_reasoning_map_unavailable": "c389f813ac51bdc3bd2a14b81c228101464fa387f451f8224f37d610d66fb488",
   "activities_reasoning_map_usa_states": "9d63908011cb06c25c51ad836a2fc22ebf41f55db4583da77d079f5d65bbfb4a",
   "activities_reasoning_map_world": "8d0a1097da9da9c5015512e9eb35c4210832e2ee97a9588e0fa51a0ff2f8f622",
   "activities_reasoning_map_world_continents": "36aa32e7002425a219c9d133d085e1e1042a4c7b16c2ed6afa700b0dc889bf5f",
   "activities_reasoning_quote": "830f2d9009eac71280df10e95902e43387eea14a6613d72f41114e20ebb1e66b",
-  "activities_reasoning_quotes": "06e5a6103f03c25807bcbec540f547ab9614ec454eb4cdd5c18814d1f7076c8e",
-  "activities_reasoning_reasoning": "6767b138d52b0b59461942f905d94d5548e1a8468237872ba1ee5005d5e6d13e",
+  "activities_reasoning_quotes": "b6ebc63da707695d6e5931df3eab86568ae6ca54d02591d2c0af52f3876e2cc3",
+  "activities_reasoning_reasoning": "2590fb0ead469bfda56ace46446ea0975ff27e7b6320e2c56160bf292317deb5",
   "activities_reasoning_reasoning_chosen": "89528faf060d38d2c82d82bb5e36e82126cad8f7461a7bbfe96d813e12d53862",
   "activities_reasoning_reasoning_hint": "6a458abd7f1739a549af63e538e1a18fa057688e585ef53adee0d218990b0fe2",
-  "activities_reasoning_reasoning_next": "68cc4da45d9f0f52ff616413c433d9afb0f0eba856ec6d42b55a48a81ea23303",
+  "activities_reasoning_reasoning_next": "a9805ec2d3237158634127b30544116397c51d08cd5902e19d065095354ae872",
   "activities_reasoning_source_mark": "c2783d55c6aee2591a7ed5ad110e2593e566ee2768885af72bff2b11d7ff8fcb",
   "activities_reasoning_source_missed": "40e5fa0de80f31e2731b6a0b637e2bfe7c5dab8b5a6a0bcbc06e92f4a531ba3d",
   "activities_reasoning_source_missed_passages": "bf0c8df50a5ef769858cf0eae685e5e611ab7a550521cb4fbafaca89b6d1b99c",
-  "activities_reasoning_source_nothing_marked": "d56ae19190d8383c06a76c7e4d021a9d553762ca136a4bbc39e79a26efa04e53",
+  "activities_reasoning_source_nothing_marked": "800c0bc14e880e87a20d8f8cce4ef1501ed2e6d17a9f29604eec06cea21e9ede",
   "activities_reasoning_source_to_mark": "0cfdc4d95970c474e4403a926d645b5ed87193338725d3a21fb61ef563f793fe",
   "activities_reasoning_source_unmark": "d7c67a31157754afed482bdf9514ce27a6b42fd0fd061178f3db8a572e0ff7e1",
   "activities_reasoning_source_what_to_mark": "9989cf1f936c43a4f4ee3bef4910f077ef4d03bfc724924435158a4ea1e320c5",
-  "activities_reasoning_source_wrong_mark": "7643b5e18dcd1995712c518c9e78f1ff520d2cfa56b5656004a979669068fd12",
+  "activities_reasoning_source_wrong_mark": "a11baf5f1feea2ae4293bd5881d9fa0a78597795bbaeccc9c06e95f7676480e2",
   "activities_reasoning_source_wrong_passages": "98ad377c442c49d11bd2ed4d19dbdc2c2521ed9802aca180d503224b1c604565",
-  "activities_reasoning_source_you_marked": "cd10f5ec509ab82c65af7f43218cb9f0556730461baa9c8d96330aeb03d909d3",
+  "activities_reasoning_source_you_marked": "7873961e00d36df49786c323c8c9588d297176fee1414e1e9106568221b4cd4c",
   "activities_reasoning_strong": "1e6cea7cae841da48306c35ac860cdef25d99119e047774ed3f927d65c60a15f",
   "activities_reasoning_stronger_evidence": "cbf597e516cf5bbc8bab25ec3e546a1fd89ced24523e7430fa48ddc17aa3f281",
-  "activities_reasoning_stronger_reasoning": "7010637afd2830c086cfb66ccf005562ce985d2b3baa69aeda0c0d7f0e44d6c9",
+  "activities_reasoning_stronger_reasoning": "46fbf1cb0c7aa4e6b6e1aeccf9dada9a7af1af047bb4dd79dfa30189dbad6e92",
   "activities_reasoning_take_quote_out": "a9b34cda59b36409b497f5d0815dd7ba4faf85df96abd2f7f8af36d7222fb6b0",
   "activities_reasoning_take_reasoning_out": "d6faeb2535194bb2496914d2fca8f7bd0281b0e69ceb6f11ba87eaf951e128f4",
   "activities_reasoning_use_as_evidence": "6f46e003c590623066a9ba37cb3353a2048279d110c12a32184c674ca026920c",
@@ -92,11 +92,11 @@
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">マスを埋める</string>
     <!-- What a Punnett square shows, for TalkBack: the trait, then each parent with its alleles, like "A Punnett square for Flower color: Purple parent (Pp) down the side, White parent (pp) across the top." -->
-    <string name="activities_reasoning_grid_punnett">%1$sのパネットの方形です。左側に%2$s（%3$s）、上側に%4$s（%5$s）が並んでいます。</string>
+    <string name="activities_reasoning_grid_punnett">%1$sのパネットの方形：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並んでいます。</string>
     <!-- What a grid of sums shows, for TalkBack, like "Two dice: First die (1, 2, 3) down the side, Second die (1, 2, 3) across the top, each square their sum." -->
-    <string name="activities_reasoning_grid_sums">%1$s：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並び、各マスには縦と横の数を足した値が入ります。</string>
+    <string name="activities_reasoning_grid_sums">%1$s：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並び、各マスには対応する2つの数を足した値が入ります。</string>
     <!-- What a grid of products shows, for TalkBack, like "Times table: Number (2, 3, 4) down the side, Times (1, 2, 3) across the top, each square their product." -->
-    <string name="activities_reasoning_grid_products">%1$s：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並び、各マスには縦と横の数を掛け合わせた値が入ります。</string>
+    <string name="activities_reasoning_grid_products">%1$s：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並び、各マスには対応する2つの数を掛けた値が入ります。</string>
     <!-- An empty square of the grid, for TalkBack: its number, then its row's and its column's values, like "Square 2, P and p: empty". -->
     <string name="activities_reasoning_grid_square_empty">%1$d番のマス、%2$sと%3$s：空欄</string>
     <!-- A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple". -->
@@ -106,7 +106,7 @@
     <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
     <string name="activities_reasoning_grid_your_answer">%1$s。回答：%2$s</string>
     <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". %3$s is that result. -->
-    <string name="activities_reasoning_grid_counted">%3$sを示すマス：%2$dマス中%1$dマス</string>
+    <string name="activities_reasoning_grid_counted">「%3$s」を示すマス：%2$dマス中%1$dマス</string>
     <!-- After the check, like "3 of 4 squares right". -->
     <plurals name="activities_reasoning_grid_right">
         <item quantity="other">%1$dマス正解（全%2$dマス）</item>
@@ -129,9 +129,9 @@
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
     <string name="activities_reasoning_source_unmark">印を外す：%1$s</string>
     <!-- For TalkBack, after a source's text: the passages the learner marked in it, separated by semicolons. -->
-    <string name="activities_reasoning_source_you_marked">印を付けた箇所は%1$sです。</string>
+    <string name="activities_reasoning_source_you_marked">印を付けた箇所：%1$s。</string>
     <!-- For TalkBack, after a source's text with no passage marked. -->
-    <string name="activities_reasoning_source_nothing_marked">まだ印を付けていません。</string>
+    <string name="activities_reasoning_source_nothing_marked">まだ印が付いていません。</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons. -->
     <string name="activities_reasoning_source_missed_passages">見落とした箇所は%1$sです。</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons. -->
@@ -140,10 +140,10 @@
     <string name="activities_reasoning_source_to_mark">印を付ける箇所：%1$s。</string>
     <!-- Legend once checked: the tint of the passages the question was about. -->
     <string name="activities_reasoning_source_what_to_mark">印を付ける箇所</string>
-    <!-- Legend once checked: the dashed line under a passage the learner should have marked. -->
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">見落とし</string>
     <!-- Legend once checked: the tint of a passage the learner marked by mistake. -->
-    <string name="activities_reasoning_source_wrong_mark">誤って付けた印</string>
+    <string name="activities_reasoning_source_wrong_mark">誤って印を付けた箇所</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">地図を探索する</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
@@ -151,13 +151,13 @@
         <item quantity="other">%1$dか所を探索済み（全%2$dか所）</item>
     </plurals>
     <string name="activities_reasoning_map_hint">番号の付いた場所をタップすると、何があるか見られます。</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">
         <item quantity="other">%1$sです。探索できる場所が%2$dか所あります。</item>
     </plurals>
-    <string name="activities_reasoning_map_unavailable">この地図を表示できません。次の画面に進んでください。</string>
+    <string name="activities_reasoning_map_unavailable">この地図は表示できません。次の画面に進んでください。</string>
     <string name="activities_reasoning_map_africa">アフリカの地図</string>
     <string name="activities_reasoning_map_americas">南北アメリカの地図</string>
     <string name="activities_reasoning_map_asia">アジアの地図</string>
@@ -165,7 +165,7 @@
     <string name="activities_reasoning_map_europe">ヨーロッパの地図</string>
     <string name="activities_reasoning_map_europe_1914">1914年のヨーロッパの地図</string>
     <!-- Soho is a district of London. -->
-    <string name="activities_reasoning_map_london_1854">1854年のLondon・Sohoの地図</string>
+    <string name="activities_reasoning_map_london_1854">1854年のロンドン・ソーホー地区の地図</string>
     <string name="activities_reasoning_map_roman_empire_117">西暦117年のローマ帝国の地図</string>
     <string name="activities_reasoning_map_usa_states">アメリカ合衆国の州別地図</string>
     <string name="activities_reasoning_map_world">世界地図</string>
@@ -173,30 +173,30 @@
     <!-- Below a historical map whose borders are drawn simply. -->
     <string name="activities_reasoning_map_note_borders">境界線は簡略化しています。</string>
     <!-- Below the 1854 map of Soho, drawn after the map the physician John Snow made of a cholera outbreak. -->
-    <string name="activities_reasoning_map_note_london_1854">John Snowの1854年の地図を基に、通りの配置を簡略化しています。</string>
+    <string name="activities_reasoning_map_note_london_1854">ジョン・スノウの1854年の地図をもとに簡略化した街路図です。</string>
     <!-- Names written on the maps. -->
-    <string name="activities_reasoning_map_label_africa">Africa</string>
-    <string name="activities_reasoning_map_label_antarctica">Antarctica</string>
-    <string name="activities_reasoning_map_label_asia">Asia</string>
-    <string name="activities_reasoning_map_label_austria_hungary">Austria-Hungary</string>
-    <string name="activities_reasoning_map_label_europe">Europe</string>
-    <string name="activities_reasoning_map_label_france">France</string>
-    <string name="activities_reasoning_map_label_german_empire">German Empire</string>
-    <string name="activities_reasoning_map_label_italy">Italy</string>
-    <string name="activities_reasoning_map_label_north_america">North America</string>
-    <string name="activities_reasoning_map_label_oceania">Oceania</string>
-    <string name="activities_reasoning_map_label_ottoman_empire">Ottoman Empire</string>
-    <string name="activities_reasoning_map_label_parthian_empire">Parthian Empire</string>
-    <string name="activities_reasoning_map_label_roman_empire">Roman Empire</string>
-    <string name="activities_reasoning_map_label_russian_empire">Russian Empire</string>
-    <string name="activities_reasoning_map_label_serbia">Serbia</string>
-    <string name="activities_reasoning_map_label_south_america">South America</string>
-    <string name="activities_reasoning_map_label_spain">Spain</string>
+    <string name="activities_reasoning_map_label_africa">アフリカ</string>
+    <string name="activities_reasoning_map_label_antarctica">南極大陸</string>
+    <string name="activities_reasoning_map_label_asia">アジア</string>
+    <string name="activities_reasoning_map_label_austria_hungary">オーストリア＝ハンガリー帝国</string>
+    <string name="activities_reasoning_map_label_europe">ヨーロッパ</string>
+    <string name="activities_reasoning_map_label_france">フランス</string>
+    <string name="activities_reasoning_map_label_german_empire">ドイツ帝国</string>
+    <string name="activities_reasoning_map_label_italy">イタリア</string>
+    <string name="activities_reasoning_map_label_north_america">北アメリカ</string>
+    <string name="activities_reasoning_map_label_oceania">オセアニア</string>
+    <string name="activities_reasoning_map_label_ottoman_empire">オスマン帝国</string>
+    <string name="activities_reasoning_map_label_parthian_empire">パルティア帝国</string>
+    <string name="activities_reasoning_map_label_roman_empire">ローマ帝国</string>
+    <string name="activities_reasoning_map_label_russian_empire">ロシア帝国</string>
+    <string name="activities_reasoning_map_label_serbia">セルビア</string>
+    <string name="activities_reasoning_map_label_south_america">南アメリカ</string>
+    <string name="activities_reasoning_map_label_spain">スペイン</string>
     <!-- The alliance of Germany, Austria-Hungary and Italy before the First World War. -->
-    <string name="activities_reasoning_map_label_triple_alliance">Triple Alliance</string>
+    <string name="activities_reasoning_map_label_triple_alliance">三国同盟</string>
     <!-- The alliance of France, the United Kingdom and Russia before the First World War. -->
-    <string name="activities_reasoning_map_label_triple_entente">Triple Entente</string>
-    <string name="activities_reasoning_map_label_united_kingdom">United Kingdom</string>
+    <string name="activities_reasoning_map_label_triple_entente">三国協商</string>
+    <string name="activities_reasoning_map_label_united_kingdom">イギリス</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
     <string name="activities_reasoning_badge_build_argument">論を組み立てる</string>
     <!-- The statement the argument sets out to support. -->
@@ -204,7 +204,7 @@
     <!-- The part of an argument that quotes a source. -->
     <string name="activities_reasoning_evidence">根拠</string>
     <!-- The part of an argument that explains how the quote proves the claim; also above the lines to pick for it. -->
-    <string name="activities_reasoning_reasoning">理由付け</string>
+    <string name="activities_reasoning_reasoning">理由づけ</string>
     <!-- For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks. -->
     <string name="activities_reasoning_evidence_chosen">根拠：%1$s</string>
     <!-- For TalkBack, after the learner puts a line of reasoning in the argument, like "Reasoning: Juliet herself sees the rush." -->
@@ -212,16 +212,16 @@
     <string name="activities_reasoning_evidence_hint">主張を最もよく裏付ける引用を選ぶか、ドラッグしてください</string>
     <string name="activities_reasoning_reasoning_hint">引用が主張を裏付ける理由を選ぶか、ドラッグしてください</string>
     <!-- The empty reasoning part while the evidence is still to pick. -->
-    <string name="activities_reasoning_reasoning_next">次は、引用が主張をどう裏付けるか説明してください</string>
+    <string name="activities_reasoning_reasoning_next">次は、引用文が主張をどう裏づけるか説明してください</string>
     <string name="activities_reasoning_take_quote_out">引用文を外す</string>
     <string name="activities_reasoning_take_reasoning_out">理由づけを外す</string>
     <!-- Above the quotes the learner picks the evidence from. -->
-    <string name="activities_reasoning_quotes">引用</string>
+    <string name="activities_reasoning_quotes">引用文</string>
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
     <string name="activities_reasoning_use_as_evidence">根拠に使う</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">理由付けに使う</string>
-    <string name="activities_reasoning_argument_ready">主張・根拠・理由づけがそろいました。答え合わせに進むか、一部を外して変更してください。</string>
+    <string name="activities_reasoning_argument_ready">主張がまとまりました。答え合わせをするか、一部を外して変更できます。</string>
     <!-- After the check, on a part of the argument that supports the claim well. -->
     <string name="activities_reasoning_strong">説得力がある</string>
     <!-- After the check, on a part of the argument that supports the claim poorly. -->
@@ -229,7 +229,7 @@
     <!-- After the check, above the strong quote the learner didn't pick. -->
     <string name="activities_reasoning_stronger_evidence">より説得力のある根拠</string>
     <!-- After the check, above the strong reasoning the learner didn't pick. -->
-    <string name="activities_reasoning_stronger_reasoning">より説得力のある理由付け</string>
+    <string name="activities_reasoning_stronger_reasoning">より説得力のある理由づけ</string>
     <!-- A quote from a source, in the language's quotation marks. -->
     <string name="activities_reasoning_quote">「%1$s」</string>
 </resources>

@@ -3,23 +3,23 @@
 {
   "ceremony_belt": "3e029b05485d3e9479b736d3b77e9c402ffbe552b2ec59ce8f9e367e92357d44",
   "ceremony_belt_detail": "20b94d9536ebb2e61992750b6057e619b44e12d95875ea8d83d262861d38bb7c",
-  "ceremony_belt_reached": "5758d1b0bf061b0165a523028e430ab9e61bb0a1bd92a8deccf07de0fb6024dc",
-  "ceremony_glasses_aviator": "c5a69e985548a64dcc6e122724dde54f2a1e6ce9fbdacee889e4a622166cf2e3",
+  "ceremony_belt_reached": "c28eb81977affb83989fac24e90a5c4065c62a411b25ed100a96ce4c1e2ec6c9",
+  "ceremony_glasses_aviator": "bd74dcbe866d4741e57637fa9e4fb84b08d8273654710612e5185bec86284901",
   "ceremony_glasses_aviator_detail": "00b68f82ffbb9eb81c994cf9dcdd8cf0207bd3b4f384c8e1cc4f831fabf84929",
   "ceremony_glasses_cat_eye": "48a6a484d648a995a9ec4c3f4adf3af83062d94fece4117cfdb9f53d1c5ca50c",
-  "ceremony_glasses_cat_eye_detail": "f690b0ff2a7e789614cb0096ceb70878072073f87e8f264f83aa1d165c566b69",
+  "ceremony_glasses_cat_eye_detail": "479276aad5c46ed3b9c459f564585fb709885177991a0e491e924ca675e86c52",
   "ceremony_glasses_monocle": "8ffd37d072592f81981040e2475b57d3139e2f8535ced05ef4396218d0da3d78",
   "ceremony_glasses_monocle_detail": "87c52f036fbc320490014ec23dbd27a6b2f0562b9f4a24f299394dd8a2de4de6",
-  "ceremony_glasses_new": "06ac7ba28d844069d9133daf24a601efd60767c8240fd2e0f5ce5908396b8ab2",
+  "ceremony_glasses_new": "2f883ca521abd2e7170114486c7de96450b6ad620c9f46db0a880951ca2bc6ab",
   "ceremony_glasses_new_detail": "114cb371b708029ce0936530bd8b747e74ae5560adc6a4a0500370b611e1dfb1",
-  "ceremony_glasses_retro": "9a54d8a77a3e70766ee70deb064cba04e503bba4843e8cfa811d4a174adec178",
-  "ceremony_glasses_retro_detail": "98a947a20dcf944487b7711b3ec416405543e407c4a5263ab60a44e73ea2a0fd",
-  "ceremony_glasses_star": "b7d36bcbc79165df8e6a40dccc14dab76b1014be48c633d589bac62dd27422ee",
+  "ceremony_glasses_retro": "d8a07a42160a2d2ea8c7d3af5a2c2f365e99975878138ca169477085a9b0721f",
+  "ceremony_glasses_retro_detail": "520984b7c518d9dab0258f835208669dc28d16696abab2b068031ef639c0fa8d",
+  "ceremony_glasses_star": "5ad7b36daefff2aec1ced1da52a6188826d58298bf7d6f87af4af64bc0a16580",
   "ceremony_glasses_star_detail": "717f324f29005e7a1e9ab069b8d4c5212aa45d3215e8054771f3f85aa5f0f1ee",
-  "ceremony_grew_up": "767df8189cb65a781742ddf8d99efd14d1a2a7e40e357575b414c307247ebc80",
+  "ceremony_grew_up": "e437dffeaa28dda440052d5e24fd28d2dae2a0dc2c19c53159737f9d6fefea52",
   "ceremony_new_belt": "2051891408e78c7135ff44126b738052f3a232ca1222d5a3bb7d220a8f4a014b",
   "ceremony_not_now": "f2cbcc9cbae60bfd998dda0d914ef3c0b13a3a8f6e603863e60ee47df3afd366",
-  "ceremony_stage_adult": "a02bd863de95503e53654e232c187f9cab5838a09b9b5092731606a433ce61cf",
+  "ceremony_stage_adult": "fcc3d1980f8966f36c62fa27758a3cb2b4cae3c0a6655e7a15ccb5b63f08f74f",
   "ceremony_stage_young": "00b55578d166f1877742f31ebcd6106fb26d0b9bd136ba6256260bb0b5ef5da3",
   "ceremony_wear": "b4b80d3b20c7f04ccce440f0995430064fc845ee3bf0a420dd463de2563957b3",
   "ceremony_wearing": "cb4f3d54c32b04188735b8f3ca793030f102b4ccb0ec91f442273666e0a571cf"
@@ -30,25 +30,25 @@
     <string name="ceremony_belt">%1$s!</string>
     <string name="ceremony_new_belt">Ein neuer Gürtel!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">Du hast durch das Lernen %1$s Brain Power erreicht.</string>
+    <string name="ceremony_belt_reached">Du hast durch Lernen %1$s Brain Power erreicht.</string>
     <string name="ceremony_belt_detail">Du hast ihn dir mit deiner Brain Power verdient.</string>
     <!-- %1$s is the buddy's name. -->
-    <string name="ceremony_grew_up">%1$s ist erwachsen geworden!</string>
+    <string name="ceremony_grew_up">%1$s ist gewachsen!</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_stage_young">Deine Brain Power hat %1$s beim Wachsen geholfen.</string>
     <!-- %1$s is the buddy's name. -->
-    <string name="ceremony_stage_adult">%1$s: dank deiner Brain Power jetzt ausgewachsen.</string>
-    <string name="ceremony_glasses_star">Eine Sternbrille!</string>
+    <string name="ceremony_stage_adult">%1$s ist dank deiner Brain Power ausgewachsen.</string>
+    <string name="ceremony_glasses_star">Sternbrille!</string>
     <string name="ceremony_glasses_star_detail">Für den Sieg bei deiner ersten Herausforderung.</string>
-    <string name="ceremony_glasses_aviator">Eine Pilotenbrille!</string>
+    <string name="ceremony_glasses_aviator">Pilotenbrille!</string>
     <string name="ceremony_glasses_aviator_detail">Für deinen ersten wöchentlichen Kampf gegen den Trickser.</string>
     <string name="ceremony_glasses_cat_eye">Katzenaugenbrille!</string>
-    <string name="ceremony_glasses_cat_eye_detail">Für den Abschluss aller Missionen an 7 verschiedenen Tagen.</string>
-    <string name="ceremony_glasses_retro">Eine Retrobrille!</string>
-    <string name="ceremony_glasses_retro_detail">Für den Abschluss von 50 Wiederholungen.</string>
+    <string name="ceremony_glasses_cat_eye_detail">Dafür, dass du an 7 verschiedenen Tagen alle Missionen abgeschlossen hast.</string>
+    <string name="ceremony_glasses_retro">Retrobrille!</string>
+    <string name="ceremony_glasses_retro_detail">Für 50 abgeschlossene Wiederholungen.</string>
     <string name="ceremony_glasses_monocle">Ein Monokel!</string>
     <string name="ceremony_glasses_monocle_detail">Für den Sieg bei der letzten Herausforderung deines Plans.</string>
-    <string name="ceremony_glasses_new">Eine neue Brille!</string>
+    <string name="ceremony_glasses_new">Neue Brille!</string>
     <string name="ceremony_glasses_new_detail">Die Brille gehört zu deinem Buddy.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Aufsetzen</string>

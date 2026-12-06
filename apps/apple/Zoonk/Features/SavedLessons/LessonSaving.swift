@@ -25,7 +25,7 @@ struct LessonRowSave: ViewModifier {
         saved: Text(
           "Saved \(target.title)", tableName: "SavedLessons",
           comment:
-            "Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved."
+            "[lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved."
         )
       ) {
         toggle(isSaved)
@@ -66,7 +66,7 @@ struct LessonSaveButton: View {
       save: Text("Save", tableName: "SavedLessons"),
       saved: Text(
         "Saved", tableName: "SavedLessons",
-        comment: "Says the lesson is saved to do again later: the bookmark's state.")
+        comment: "[item-status] Says the lesson is saved to do again later: the bookmark's state.")
     ) {
       visit.set(!isSaved, target, goalId: goalId, in: store.saves)
     }

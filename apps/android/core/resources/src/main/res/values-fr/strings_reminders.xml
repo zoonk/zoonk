@@ -4,13 +4,13 @@
   "reminders_cancel": "02b00eb5e82389ec7a6657d4b162d3287fbdeb9a28a2a81da21ab8f412f7c1f0",
   "reminders_change": "bc32be0bfb3147175ce0743365b8ed1fd7075315fa4b47a9f7083e4134273d62",
   "reminders_channel_description": "7490cb2487e14a37a42acbcdcc964ff4385ea994e5d90376fda17d849ad07ffd",
-  "reminders_channel_name": "c4410f048a84c755fefe3bed0b0e2623a2034ae3ae5896545c511f485a52897a",
+  "reminders_channel_name": "528f912bb703e5e9b574cea84aaa843d6b2488d9edfffed37084d5b0782aec21",
   "reminders_email": "a6439ebdc90ffca29a981654d5c3b6d51fe63d46730530e62a43adc0190862f2",
-  "reminders_email_instead": "ee9f72f163af8d8163222ecada561e1355fd2243410bb6cc4f7b81aadef07fc9",
+  "reminders_email_instead": "9c927d8b94605ed508136b82bca9db3efdf7ddbf79af0f372c04178d69ed2a5a",
   "reminders_email_needs_account": "7043fa1c91517e1b8036ebe902e32bcd6d63bf68cf81422849235780fdc6aa90",
   "reminders_not_now": "10183013b68ff7dab7518425fd1190e5a4cc4a82efde373b5e364dbddb063b0d",
   "reminders_notifications_off": "b83327a481b49bc70e4069828a47d0a11e8a2073b1d1c4b57ca7714194006131",
-  "reminders_open_settings": "6c61a4d9327b481aba02dd9fc98652bae7f2be2d70d0f3c40046620e59f4dea1",
+  "reminders_open_settings": "7414c0210f0a69cabdb5306922a64009dff0de45b37b72a9216f957bee47bddd",
   "reminders_permission_body": "83e618e940fa2f1358d877db94879c2ebea51315afad75f33361e329bfa69f70",
   "reminders_permission_continue": "f1123f0969456c35ecead9a00b3836ce0c2f7d5d9dff18e8ab6d0c8769498e86",
   "reminders_permission_title": "65cccfb6d708d6b899c6b73715852e074a0e7cf4ae73027868b8ef4714d23a88",
@@ -19,7 +19,7 @@
   "reminders_remind_me": "d1fa8c4f41f35a7a056f960bee3e769e0bd47f8962e2b48311756606b9533c8f",
   "reminders_row_detail": "f5967179193bcefcad148bbd2588a26ec1c1fcf5d1e50948eea045b8356a3cc2",
   "reminders_save": "d8ddfb1dcb35c7740d1d99416a0cd94a00a9356e293910b896da6620bf9aacf3",
-  "reminders_save_failed": "5d1769271991aa788ee49b6d0229b2889321d8dfa3cb781102e9293295ac6d77",
+  "reminders_save_failed": "a3003fadac27dbb5dcbc8492772b139f078fc22afe31f1b37a083741e4051669",
   "reminders_study_days_label": "82052c5ec913524f8c98bdf95a8459133a9f76dce6a5ebc6b402dc6f6fd4886d",
   "reminders_study_days_open": "3ba1a39c81849dea9174a59df153eeb8266f8d2140971098cf09596560daec22",
   "reminders_this_device": "e170536f4d2c75714a540620646b66eb5a5e5d8b1c161b852be1aacf1897efb7",
@@ -31,7 +31,7 @@
 -->
 <resources>
     <!-- The name of the app's notification channel in Android's settings. -->
-    <string name="reminders_channel_name">Rappels pour étudier</string>
+    <string name="reminders_channel_name">Rappels d’étude</string>
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">Un rappel les jours d’étude, si tu n’as pas encore fini pour la journée.</string>
     <string name="reminders_remind_me">Me rappeler d’étudier</string>
@@ -39,10 +39,10 @@
     <string name="reminders_row_detail">Les jours où tu étudies</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Les notifications sont désactivées pour Zoonk.</string>
-    <!-- Opens Android's notification settings for Zoonk. -->
-    <string name="reminders_open_settings">Ouvrir les paramètres</string>
+    <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
+    <string name="reminders_open_settings">Ouvrir les réglages</string>
     <!-- Turns on email reminders when the phone's notifications are off. -->
-    <string name="reminders_email_instead">Recevoir plutôt les rappels par e-mail</string>
+    <string name="reminders_email_instead">Me rappeler plutôt par e-mail</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
     <string name="reminders_permission_title">Autoriser les notifications ?</string>
     <string name="reminders_permission_body">Zoonk t’envoie un rappel les jours d’étude, si tu n’as pas encore fini pour la journée.</string>
@@ -71,5 +71,5 @@
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">Utiliser cet appareil</string>
     <string name="reminders_quiet">Les rappels sont en pause pendant ton absence. Ils reprennent quand tu te remets à étudier.</string>
-    <string name="reminders_save_failed">L’enregistrement a échoué. Réessaie.</string>
+    <string name="reminders_save_failed">Ça n’a pas été enregistré. Réessaie.</string>
 </resources>

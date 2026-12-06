@@ -14,7 +14,7 @@
   "pronunciation_no_speech": "e08548a969e260c112cc9d15c00d0004ed9c016496cdb66596955220d4a8b1ee",
   "pronunciation_no_words": "43c8a9078d5f477f2efc7e5caeb9cfa2f863ac251d43af72fa1e9c57ce4d3649",
   "pronunciation_no_words_detail": "836508b49c7a73a845f3038a22d3144e714aeb546c298075bf28d04cb9eb4389",
-  "pronunciation_nothing_said": "5a072b0e13aad1bb4ddb293b4dd7bfaa2b59975a86fd3c03635fa833e1b12758",
+  "pronunciation_nothing_said": "e26590170b5e9b656a90448ffa0af19c3969104020ddfbf0962b88d09306a84d",
   "pronunciation_nothing_today": "0654e8d1b195447f309c5b40750deaf6032907ca179cc368c97a00a69096937f",
   "pronunciation_options": "84ff2034a0daf93af9701dcaf8dd8db3b1234eb174b85cabc801a662f08a53ae",
   "pronunciation_position": "885bd21d79455e885d5a18f09835cb90a848d96ae60896d45ddfc8212590f4df",
@@ -64,7 +64,7 @@
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Weiterlernen</string>
     <string name="pronunciation_practice_done">Übung abgeschlossen</string>
-    <string name="pronunciation_nothing_said">Dieses Mal nichts gesagt</string>
-    <!-- Closes the finished round. -->
+    <string name="pronunciation_nothing_said">Diesmal nichts gesagt</string>
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Fertig</string>
 </resources>

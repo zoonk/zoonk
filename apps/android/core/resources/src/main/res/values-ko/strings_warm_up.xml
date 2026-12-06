@@ -9,19 +9,19 @@
   "warm_up_guess_hint": "fb79efca7262c23c579870177affcb1d99368bc2663f4160e02825e9e864a303",
   "warm_up_next": "bf2d83e99c5e4a014213e11a209b4b62021f456725fab29dc09750f2266ee52e",
   "warm_up_plan_ready": "d5d103ee65a8d8f781fa913cb8b8911bdc8ce4e499612093ef4343fd0ac4b114",
-  "warm_up_plan_ready_one_question": "ea6529bbf03573824d1237bbb4ce86fe667bf94c3c3119034be57d014c7349b4",
+  "warm_up_plan_ready_one_question": "83702bce136e3f1bf2e46286242c778cce236b331db331a6f9a3232892619f9d",
   "warm_up_plan_ready_whenever": "3f41b727071dc937f1b8f5357c15a6fd5c15f6f7e25900d6b912951f49089a38",
-  "warm_up_plan_waiting": "5fa1d597d6fce291d3f86522edc7187a1872fa711deca38c36a370080e88e6d8",
+  "warm_up_plan_waiting": "a133e885665a4074c5d3e02e13d7db1a1f6cb778715198bdd1693fa8e71ac7c5",
   "warm_up_play_quiz": "2e61ebc6b87d5c44de650cba5bc319b84dd369f77aa9491424d7b188b69f1d13",
   "warm_up_ready_to_start": "7fd3311e465d1ddf2f69dd02e1f44fe11b16c089253980fd48c2269c3c3783ab",
-  "warm_up_start_first_lesson": "9792c62fccd9bb30399f686746862c1999a00e61684255f8c5cd7c4670488440",
-  "warm_up_title": "1e4928dc7b6dd8412a417e5f3392e3a0f715c94513f4948208aabaa60a4f0594",
+  "warm_up_start_first_lesson": "b839073f4967c84a4776377713413524e2cf010e88f3f6ed1dcd67c21907f992",
+  "warm_up_title": "2ef92b98045f5622fe16b61c37691b008a6b9f2e6c6170ad465a9e4201c64eb8",
   "warm_up_title_ready": "08937e6f806b421e8304c59277836a37077b260c15bc8858f5301ac670cbfc11"
 }
 -->
 <resources>
     <!-- Heading of a card of quick guessing questions about the learner's subject, shown while their plan or lesson is being written. -->
-    <string name="warm_up_title">기다리는 동안 퀴즈 풀기</string>
+    <string name="warm_up_title">기다리며 푸는 퀴즈</string>
     <!-- The same card's heading once the plan or lesson is ready and the learner is still reading their last guess. -->
     <string name="warm_up_title_ready">퀴즈</string>
     <!-- Button under a guessed question's answer: shows the next question. -->
@@ -32,7 +32,7 @@
     <!-- Title of the plan's wait once the plan is ready and the learner is still guessing. -->
     <string name="warm_up_plan_ready">계획이 준비됐어요</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
-    <string name="warm_up_plan_ready_one_question">질문 하나에만 더 답하면 계획을 볼 수 있어요.</string>
+    <string name="warm_up_plan_ready_one_question">마지막 질문에 답하면 계획을 볼 수 있어요.</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->
     <string name="warm_up_plan_ready_whenever">준비되면 언제든 확인해 보세요.</string>
     <!-- Title of the wait for a short level test's questions once they're ready and the learner is still guessing. -->
@@ -40,8 +40,9 @@
     <string name="warm_up_play_quiz">퀴즈 풀기</string>
     <string name="warm_up_first_lesson_writing">첫 레슨을 만들고 있어요: %1$s</string>
     <string name="warm_up_first_lesson_ready">첫 레슨이 준비됐어요</string>
-    <string name="warm_up_plan_waiting">레슨을 마치면 계획이 준비되어 있을 거예요.</string>
-    <string name="warm_up_start_first_lesson">시작하기</string>
+    <string name="warm_up_plan_waiting">레슨을 마치면 계획이 준비돼 있을 거예요.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
+    <string name="warm_up_start_first_lesson">시작</string>
     <string name="warm_up_first_lesson">첫 레슨</string>
     <string name="warm_up_ready_to_start">바로 시작 가능</string>
     <string name="warm_up_first_lesson_screens">짧은 설명 화면을 5개 정도 만들고 있어요</string>

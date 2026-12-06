@@ -137,7 +137,7 @@ extension CertificateFacts {
     return String(
       localized: "\(languageTitle) \(level ?? "")", table: "Certificates",
       comment:
-        "A language and a CEFR level, such as \"Spanish B1\": a certificate's name."
+        "[joined-parts] A language and a CEFR level, such as \"Spanish B1\": a certificate's name."
     )
   }
 

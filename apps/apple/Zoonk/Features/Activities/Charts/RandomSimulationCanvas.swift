@@ -250,8 +250,10 @@ private struct ChanceSimulationView: View {
           ChartsAxis.bottomLabel(value: Double(outcome)) {
             if isBinary {
               ChanceModel.isHit(fields.model, outcome)
-                ? Text("Yes", tableName: "ActivitiesCharts", comment: "A run that hit")
-                : Text("No", tableName: "ActivitiesCharts", comment: "A run that missed")
+                ? Text(
+                  "Yes", tableName: "ActivitiesCharts", comment: "[chart-label] A run that hit")
+                : Text(
+                  "No", tableName: "ActivitiesCharts", comment: "[chart-label] A run that missed")
             } else {
               Text(verbatim: ActivityNumberFormat.format(Double(outcome)))
             }

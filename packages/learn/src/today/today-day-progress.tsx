@@ -57,10 +57,13 @@ export function DayProgress({ className }: { className?: string }) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The arrow keys move between the buttons inside.
     <div
-      aria-label={t(
-        "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}",
-        { done: sessionBar.completed, total: sessionBar.total },
-      )}
+      aria-label={t({
+        description:
+          "[session-progress] Number of completed steps out of the total for today’s study session.",
+        message:
+          "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}",
+        values: { done: sessionBar.completed, total: sessionBar.total },
+      })}
       className={cn(METER_PARTS_CLASS, className)}
       data-slot="today-day-progress"
       onKeyDown={moveBetweenSegments}

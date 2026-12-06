@@ -116,7 +116,7 @@ struct CheckpointCallIntro: View {
       if writesFirst {
         Text(
           "Start", tableName: "Voice",
-          comment: "Gets a checkpoint's call ready, then opens it")
+          comment: "[start-button] Gets a checkpoint's call ready, then opens it")
       } else {
         CallButtonTitle(callee: callee)
       }

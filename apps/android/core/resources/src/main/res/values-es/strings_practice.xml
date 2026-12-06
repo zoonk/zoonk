@@ -8,7 +8,7 @@
   "practice_done_review": "55fc48964238487a4c181033119ab8b7233ad44495159eb21383fd53cb947a3d",
   "practice_done_title": "32497b7285e00d6f811fefeda86433f50d38ed9116f286e14576f647f8edbe00",
   "practice_finish": "0358c780ea26852a101b0253773b60c0bb16436743295c40672d28a50ae524c3",
-  "practice_finish_now": "e86838ccd9a99978ee45085d00d975587a00fade67b0456390598a42d2dd78b3",
+  "practice_finish_now": "f6f242cedcc1bb4f468df2311e388244c18f115c4e412247a20bedd66d1dc4ee",
   "practice_finish_ready_detail": "f466d2d3c854ed8f7b53a37282587d5d8ebcc2bc85fe4cf5edbae7d9e53e2334",
   "practice_finish_ready_title": "6715d1c47d0f264944292968382b98d939371fa52d60ed22286a12694688179a",
   "practice_net": "3a87d7e35a6f1aaa7edbd53292191c9f101e3af51d68cc3f9835d0b3a7be1b1c",
@@ -20,25 +20,26 @@
   "practice_progress": "7b1cb4776c23ca1ef10357efd8cc07fac3d373274822ea50aa16fb6b9e40e1c0",
   "practice_save_error": "3dc40df2c194d9e3702d39778c08f702e0f84039bb924f7341c388f250d43914",
   "practice_save_error_repeat": "aa24783311714a03c93dd779997b388ef00ae0fad83fc1d73abfb10e21bdb762",
-  "practice_try_again": "c088cc479dcbf4065bbb651599364607ce31edf6f69a3441d7dac9e220f968ef",
+  "practice_try_again": "ad7c4dc581862a5987ff8df9661ff481b2af7e8158d7c8212ff9f13ecf59af16",
   "practice_undo": "17752da3259f69e80490e32fd57c3b80163561f837b4b5de31d5a528daf42b50",
-  "practice_undo_failed": "4ec4519e8bf1610e56564c0a84bb035cc1470819b6492dfe36c5b48d1219c4f6"
+  "practice_undo_failed": "ba2cc9f564fd7f7f4bcd7e5e0f1601d949f0461d6455963aa5c5c5e2c04e0b22"
 }
 -->
 <resources>
     <string name="practice_progress">Pregunta %1$d de %2$d</string>
     <string name="practice_check">Comprobar</string>
     <string name="practice_continue">Continuar</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Finalizar</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Siguiente</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">Terminar con estas respuestas</string>
+    <string name="practice_finish_now">Finalizar con estas respuestas</string>
     <string name="practice_undo">Deshacer</string>
-    <string name="practice_undo_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="practice_undo_failed">No se guardó. Inténtalo de nuevo.</string>
     <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d de %2$d</string>
-    <string name="practice_try_again">Intentar de nuevo</string>
+    <string name="practice_try_again">Reintentar</string>
     <string name="practice_finish_ready_title">No queda nada por responder</string>
     <string name="practice_finish_ready_detail">Termina para ver cómo te fue.</string>
     <string name="practice_already_answered">Ya respondiste esta pregunta.</string>

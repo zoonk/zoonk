@@ -9,7 +9,7 @@
   "pattern_rule": "f1cb71f6a8b54e3a20f2f4709d1311bf3e77dcc1e109c481f33bcf872fb759b8",
   "pattern_see_how_it_went": "5d36335f980aa980e3078e199563de6edd14e50946b0751ba2d63afda99cf58c",
   "pattern_see_rule": "40635e6d8ee063902ec6a91c061c9cee521d36c2782317bb932821b00dc308ff",
-  "pattern_seen_times": "9564185803d4bcb564467b903183bab01168cb40a8f417526c8e06b686091f86",
+  "pattern_seen_times": "479b482b2b3217fbbbc039f4e91ebff668b70fbfda909e5c46407565248b4b36",
   "pattern_times": "6a1e5ac706a7e6bc819683cd7e3aa54cdaa74aa5ea9fc249c9664b9c1c536f8f",
   "pattern_title": "8d52821698ee8dad014dccd7026c3c4f303eb9e0018d03543356b115dffdb3d0",
   "pattern_typos_detail": "9c6598eb9d2d4c96e53b339551dac5c4636c66c67edb5a972cb2f3df4b2ff64c",
@@ -21,15 +21,16 @@
     <string name="pattern_title">Erreur récurrente</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
-        <item quantity="one">Cette erreur est apparue %d fois dans tes dernières réponses.</item>
-        <item quantity="many">Cette erreur est apparue %d fois dans tes dernières réponses.</item>
-        <item quantity="other">Cette erreur est apparue %d fois dans tes dernières réponses.</item>
+        <item quantity="one">C’est apparu %d fois dans tes réponses récentes.</item>
+        <item quantity="many">C’est apparu %d fois dans tes réponses récentes.</item>
+        <item quantity="other">C’est apparu %d fois dans tes réponses récentes.</item>
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="pattern_practice">S’entraîner</string>
     <string name="pattern_rule">La règle</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
+    <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Tu as dit</string>
     <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Version correcte</string>
@@ -37,7 +38,7 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Voir le résultat</string>
     <string name="pattern_got_it">Tu maîtrises cette règle.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
+    <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">Terminé</string>
     <string name="pattern_just_typos">De simples fautes de frappe</string>
     <string name="pattern_typos_detail">Tes dernières erreurs venaient de fautes de frappe, pas d’une règle mal comprise. Tu n’as rien à travailler.</string>

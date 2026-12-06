@@ -9,13 +9,13 @@
   "story_kind_mind_maps": "58141a14af92f5a2e3f8d2ab037b24e2225150a68072943de6c07697f173a221",
   "story_kind_mistakes": "73cb8843639aa9ad6d89f63fdd9bc97b62e54679287d23a4ea543245bf121cc9",
   "story_kind_mock": "ea8505cbcf5547babbd05c4e8adfa9416cba98f7a9250f4b5108fb8bb2e1ae75",
-  "story_kind_practice": "8b26615d684dd1beb2aeda91640e222a04b78c55ac178c69e6d82ed5b37f0e9f",
-  "story_kind_review": "94ff96356ecdcd08dd843dbd7c8c252f62bc604c2ec0cb399ab720c83923b7be",
+  "story_kind_practice": "641dde2f715e4d2ddc37988b4f37a649c195e672f777fa38e8d4d35ee398ed4a",
+  "story_kind_review": "00a7e39a32b6c37e27e95967e105d969770538a773a4fd4be06ae480907fa753",
   "story_kind_writing": "a1a7b8ecc2c724dce361f9eb3c19ebc2e1e00559d6bbdb6cf994b0951b9a2dee",
   "story_level_brain_power": "98e1e65ab3e228e8f462ad1df2102fd206aa5434277afbac8b46e76a290a1bc8",
   "story_mission_done": "9f23d355b070f490d6ae3728c1af42d4bb39a32e1571d737e800b7ce2f33cec0",
   "story_missions_all_done": "7861e39726a1a750835cfa8c1e1be7b53fb506bd9f1cb67ddc21ba5dd9f5690f",
-  "story_missions_done": "e1bb6169e8ff5e034bd71c75ed36664e2d3a83f2d1cc2bc7f4faea16bb1d24d8",
+  "story_missions_done": "25ef8b5c3ccf483bee0370e5c5cc9efd6e282863a79d2c482228d641081bdeb6",
   "story_mistakes_fixed": "35f59b78627a0b5a1bef7cf3104af3b85781055577d4dc658b5407200fc865be",
   "story_practice_complete": "0a468d63eadba5aff2ebb5b26819aa6b9cb1fd411dd9e4922ab8f44cf2efe3e3",
   "story_review_complete": "76ca6947651ae285f90e6df12d021ae4041b1f29080c85d9c2d456ef65c7412c",
@@ -61,7 +61,7 @@
         <item quantity="one">%d ukończona misja</item>
         <item quantity="few">%d ukończone misje</item>
         <item quantity="many">%d ukończonych misji</item>
-        <item quantity="other">%d ukończonych misji</item>
+        <item quantity="other">%d ukończonej misji</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">Zobacz</string>
@@ -69,8 +69,10 @@
     <string name="story_certificate_kind">Certyfikat ukończenia</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lekcja</string>
-    <string name="story_kind_review">Powtórz materiał</string>
-    <string name="story_kind_practice">Ćwicz</string>
+    <!-- [noun] Title or type label for a review activity. -->
+    <string name="story_kind_review">Powtórka</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
+    <string name="story_kind_practice">Ćwiczenia</string>
     <string name="story_kind_mistakes">Błędy</string>
     <string name="story_kind_mock">Egzamin próbny</string>
     <string name="story_kind_challenge">Wyzwanie</string>

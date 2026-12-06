@@ -9,7 +9,7 @@
   "story_kind_mind_maps": "05ef70215337b1ba64b2967f3b15e8633f3f20add84a0a6e1bc5f7383af1e8cc",
   "story_kind_mistakes": "bbd6f2bed0268c53758ec730d3afbd427340b1de48bc1cff539d7dd1f9956a59",
   "story_kind_mock": "f141e21b4273c4e3635482f4651ff80875caeaa21169407c8d7ff66783777945",
-  "story_kind_practice": "1683266bcba3f20c30fea6c9c7e53ed5c7c3a42229446f6d2ea0b313b27d5c14",
+  "story_kind_practice": "21240ca2c204cb51d9e15fc3ec2e77343de06bd48e929cc74686d127a01c1d46",
   "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
   "story_level_brain_power": "b37b920475088150632513bf825fa2defa41a752f8494d1b25c36707aa848e42",
@@ -48,24 +48,26 @@
     </plurals>
     <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">오늘의 미션 완료</string>
-    <!-- Opens the certificate the learner just earned. -->
-    <string name="story_view">보기</string>
-    <!-- The kind of document, above the learner's name on a drawn certificate. -->
-    <string name="story_certificate_kind">수료 인증서</string>
-    <!-- The kind of the day's next stop, as a small chip over its title. -->
-    <string name="story_kind_lesson">레슨</string>
-    <string name="story_kind_review">복습</string>
-    <string name="story_kind_practice">연습하기</string>
-    <string name="story_kind_mistakes">오답</string>
-    <string name="story_kind_mock">모의고사</string>
-    <string name="story_kind_challenge">챌린지</string>
-    <string name="story_kind_writing">쓰기</string>
-    <string name="story_kind_call">대화</string>
-    <string name="story_kind_mind_maps">마인드맵</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">미션 완료</string>
     <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
         <item quantity="other">미션 %d개 완료</item>
     </plurals>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">보기</string>
+    <!-- The kind of document, above the learner's name on a drawn certificate. -->
+    <string name="story_certificate_kind">수료 인증서</string>
+    <!-- The kind of the day's next stop, as a small chip over its title. -->
+    <string name="story_kind_lesson">레슨</string>
+    <!-- [noun] Title or type label for a review activity. -->
+    <string name="story_kind_review">복습</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
+    <string name="story_kind_practice">연습</string>
+    <string name="story_kind_mistakes">오답</string>
+    <string name="story_kind_mock">모의고사</string>
+    <string name="story_kind_challenge">챌린지</string>
+    <string name="story_kind_writing">쓰기</string>
+    <string name="story_kind_call">대화</string>
+    <string name="story_kind_mind_maps">마인드맵</string>
 </resources>

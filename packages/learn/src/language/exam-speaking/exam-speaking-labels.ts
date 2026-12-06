@@ -27,7 +27,12 @@ export function useCriterionGloss() {
     holistic: t("Overall impression"),
     interaction: t("Interaction"),
     interviewer: t("The examiner's overall rating"),
-    language: t("Language"),
+    language: t({
+      description:
+        "[speaking-criterion] A criterion for the learner’s use of language in a speaking assessment.",
+      id: "speakingCriterionLanguage",
+      message: "Language",
+    }),
     languageUse: t("Use of language"),
     lexis: t("Vocabulary"),
     pronunciation: t("Pronunciation"),

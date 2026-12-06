@@ -178,10 +178,11 @@ export function PronunciationReviewScreen({
 
   if (step.kind === "result" || !current) {
     const result = step.kind === "result" ? step.result : null;
+    const done = t({ description: "[button] Closes the practice result.", message: "Done" });
 
     const wayOn = (
       <TaskMainLink href={exitHref} toApp>
-        {total === 0 ? t("Continue studying") : t("Done")}
+        {total === 0 ? t("Continue studying") : done}
       </TaskMainLink>
     );
 

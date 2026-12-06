@@ -3,7 +3,7 @@
 {
   "ceremony_belt": "b43bd575cd46ad4c8a898c8fd2aee30970c5d13c1541987d05d27560e4f7259b",
   "ceremony_belt_detail": "c8d66553b4963f79c8266c5f56e42af0f2352d74a27c7197a2c8fb137cefdc9e",
-  "ceremony_belt_reached": "4b5a5b180d3f8f20e675b2bb665e63792cdc7777058717e736135372d28097a2",
+  "ceremony_belt_reached": "a89147cf80809d7613a9085d0ff87efb3710c2a61e7c469c52ff080191fc4ce5",
   "ceremony_glasses_aviator": "16274ee644e0c52ef575db199b3a734458e1f7b43fee76683aed9f3f6f1b10d5",
   "ceremony_glasses_aviator_detail": "3e048e115a7535c4409f050c337ad448d9ba0f3a59cd9e50539d32344a5c9296",
   "ceremony_glasses_cat_eye": "80850e42e9626315453c39c6c5610dd9b9232b6dc06e57cd65c6c26723f9b441",
@@ -17,20 +17,20 @@
   "ceremony_glasses_star": "359bc2ffc217f9f20d2d1817eb70fd9ab46dc1b2da59e5a8f24a50e6b3aa848c",
   "ceremony_glasses_star_detail": "833ae8d2824c749e6981159aef9e0975c8b4047f9fa84d969479139ba058e9d1",
   "ceremony_grew_up": "69046caf71af2ea5452ea31d51fa5ea72a260c25bb162c3e8018f5507e7445dc",
-  "ceremony_new_belt": "111810f9f2d774004d742e05b54355601294f7d41712e2a1e4e0afb1c2dc8b86",
+  "ceremony_new_belt": "150075e5cb65e652a54386cf0c156dbffcdea6ae0792df0576e2af0b1e4648f3",
   "ceremony_not_now": "dc8cec51e81d63be3d11f696b4bcfea30ae1437b87cc0ec3226cbe654fed082b",
   "ceremony_stage_adult": "b04e8f41ed01c6478b8fa77dead0b71737441ced876d1a7100ffb862368ed43c",
   "ceremony_stage_young": "9639a35c129137201fa12825d42fd3f9e6dd04d2650d1fa2f7a16576908621f1",
-  "ceremony_wear": "d3e17a740f8be4f35688fd7c0926cd5f7f9bc2c5b591f872ce71d4ba335bc34e",
+  "ceremony_wear": "78c1459ffa975abede3ce3c30c1e88affad0fc45666d6aa125c0be1012d62851",
   "ceremony_wearing": "ec2f73a4833ecd9c203fc711d64d9df0362e522649572a856294d6fc7e6aea14"
 }
 -->
 <resources>
     <!-- %1$s is the belt's name, such as Yellow belt. -->
     <string name="ceremony_belt">%1$s!</string>
-    <string name="ceremony_new_belt">Uma nova faixa!</string>
+    <string name="ceremony_new_belt">Uma faixa nova!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">Você chegou a %1$s de Poder Mental aprendendo.</string>
+    <string name="ceremony_belt_reached">Você chegou a %1$s de Poder Mental estudando.</string>
     <string name="ceremony_belt_detail">Você conquistou essa faixa com seu Poder Mental.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_grew_up">%1$s cresceu!</string>
@@ -51,7 +51,7 @@
     <string name="ceremony_glasses_new">Óculos novos!</string>
     <string name="ceremony_glasses_new_detail">Eles vêm com seu colega.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
-    <string name="ceremony_wear">Usar os óculos</string>
+    <string name="ceremony_wear">Colocar os óculos</string>
     <string name="ceremony_not_now">Agora não</string>
     <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
     <string name="ceremony_wearing">Usando</string>

@@ -54,7 +54,8 @@ export function useCertificateName() {
     }
 
     return t({
-      description: 'A language and a CEFR level, such as "Spanish B1": a certificate\'s name.',
+      description:
+        '[joined-parts] A language and a CEFR level, such as "Spanish B1": a certificate\'s name.',
       message: "{language} {level}",
       values: { language: languageName(facts.targetLanguage), level: facts.level ?? "" },
     });

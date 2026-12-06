@@ -31,7 +31,7 @@ private struct LevelProgression: View {
             localized: "\(level.level) \(String(localized: level.belt.localizedTitle))",
             table: "Progress", locale: .appLanguage,
             comment:
-              "The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number."
+              "[belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number."
           ))
 
         Text(

@@ -286,7 +286,7 @@ private struct RightAnswersStatRow: View {
       section: .score,
       title: Text(
         "Right answers", tableName: "Progress",
-        comment: "Statistics row: the share of answers right"),
+        comment: "[accuracy-rate] Statistics row: the share of answers right"),
       value: score.map { metricPercent($0.score) } ?? dash
     ) {
       Image(systemName: "checkmark.circle").foregroundStyle(.success)

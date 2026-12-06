@@ -50,7 +50,10 @@ export function CheckpointCallPreparing({
       footer={
         <TaskActions>
           <TaskMainButton busy={call.isStarting} onClick={call.start}>
-            {t("Start")}
+            {t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })}
           </TaskMainButton>
         </TaskActions>
       }

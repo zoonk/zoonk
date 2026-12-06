@@ -30,7 +30,10 @@ function useShortcutLines(): Record<ShortcutName, string> {
     audio: t("Play or pause the audio"),
     leave: t("Close or leave"),
     main: t("Continue, Check or Start"),
-    next: t("Next"),
+    next: t({
+      description: "[navigation-action] Advance to the next question, screen, map, or suggestion.",
+      message: "Next",
+    }),
     pick: t("Pick an answer"),
     previous: t("Back"),
     save: t("Save a mind map"),

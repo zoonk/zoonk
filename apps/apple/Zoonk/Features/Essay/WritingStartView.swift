@@ -108,7 +108,9 @@ struct WritingStartView: View {
         PageHeader(
           task?.title ?? WritingLabels.header(unasked),
           supporting: task?.minutes.map {
-            Text("About \(studyDuration(minutes: $0))", tableName: "Essay")
+            Text(
+              "About \(studyDuration(minutes: $0))", tableName: "Essay",
+              comment: "[duration] How long the writing task is expected to take.")
           }
         ) {
           EmptyView()

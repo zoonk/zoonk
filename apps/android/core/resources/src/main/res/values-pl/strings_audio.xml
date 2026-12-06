@@ -10,10 +10,10 @@
   "audio_microphone_blocked": "6678eb057dcb54c2252e2ae34be4c869abe3d4e4ebcf277edee4ff695e46c7ba",
   "audio_microphone_getting_ready": "cb05a533214a7804aabbc6f57c4b87a8b4428d1d3c8ca027947beb25e774b848",
   "audio_microphone_off_title": "c9682e144fb4b557c387e784154f9f4e7e399b41e18489b760ffdc42cc25a6f2",
-  "audio_microphone_unavailable": "056b98c730c0da55704351c4a649f02dbd8b2b3c900ff8804679bcb5a833e69e",
+  "audio_microphone_unavailable": "2c572125d9e6390b777f857c5ededd15bbfe358c327c553c488b398c64baf226",
   "audio_missed_start": "84320a75a9c20af3bf5221240428b6ad13dd32bb6cf16438cccd0efac1f8e5c1",
   "audio_no_speech": "bc7a4777dd617d1c7ed962574d0738e21a94681a320f981fcbcea26ad907174c",
-  "audio_open_settings": "254d1e1928829c039ff9d74a1077a1b6447f53c19457421aa1e950d51eed3677",
+  "audio_open_settings": "9881595c106858a2996641f5e913bff4ed753db4707c159832261a4158ab4650",
   "audio_record": "e5e63c7b203b5ffb642aa74f3aab779ae4aab1e8d3375505d85bcffb87c1483e",
   "audio_record_stop": "7816575b06d1910b02636e2ea15967cd543e5d433854723fad77ca7eae90fd2e",
   "audio_say_when_cue_appears": "ccd76924fe03a3d8ad8941234ef4d0e912744bd71f66a5d8cc87c705952ece81",
@@ -49,6 +49,7 @@
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_blocked">Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">Nie możemy użyć mikrofonu. Sprawdź go, a potem stuknij „Nagraj”.</string>
-    <string name="audio_open_settings">Otwórz ustawienia</string>
+    <string name="audio_microphone_unavailable">Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
+    <string name="audio_open_settings">Otwórz Ustawienia</string>
 </resources>

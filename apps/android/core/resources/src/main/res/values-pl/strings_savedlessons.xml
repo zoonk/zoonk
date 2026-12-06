@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "savedlessons_empty": "d60c047d5f47b8e903eb51883ab6403cd909f8c9839e72777f6e33ea7fdbbab3",
-  "savedlessons_no_longer_available": "616ea316e93052f6dabd1c8fd6dfcb94f772fddc4963b99f7de85d060e99f21b",
+  "savedlessons_no_longer_available": "c8d41cd92cf6be9a5df877e73bd10ba2c68a637bc70e856c2aa21cae1853b4ae",
   "savedlessons_remove": "ad0bf228a8d6f9fd159f39b564e89c876fc39b06fd51eaac5f6361400e8d8d04",
   "savedlessons_remove_failed": "64b15fece671ff0839e708bba893649a10eec22d88b36e19130da9db1adbd87e",
   "savedlessons_remove_spoken": "fd55731c79839e26681fc5ec9e694afd9b2508109abb3a553df77b670b20ca51",
@@ -17,16 +17,17 @@
 -->
 <resources>
     <string name="savedlessons_save">Zapisz</string>
-    <!-- Says the lesson is saved to do again later: the bookmark's state. -->
+    <!-- [item-status] Says the lesson is saved to do again later: the bookmark's state. -->
     <string name="savedlessons_saved">Zapisano</string>
     <string name="savedlessons_save_named">Zapisz %1$s</string>
-    <!-- Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
+    <!-- [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
     <string name="savedlessons_saved_named">Zapisano: %1$s</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Usuń z zapisanych</string>
     <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">Stuknij ikonę zakładki w dowolnej lekcji.</string>
-    <string name="savedlessons_no_longer_available">Już niedostępna</string>
+    <string name="savedlessons_no_longer_available">Już niedostępne</string>
+    <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">Usuń</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">Usuń %1$s z zapisanych lekcji</string>

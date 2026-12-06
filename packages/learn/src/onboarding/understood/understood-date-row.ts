@@ -49,13 +49,19 @@ function useToBeConfirmed() {
     }
 
     if (month === null) {
-      return t("{year}, to be confirmed", { year: String(year) });
+      return t({
+        description: "[bare-year-row] An unconfirmed exam date with a bare year number.",
+        message: "{year}, to be confirmed",
+        values: { year: String(year) },
+      });
     }
 
     const isoMonth = `${year}-${String(month).padStart(2, "0")}-01`;
 
-    return t("{date}, to be confirmed", {
-      date: toLabelCase(formatDate(isoMonth, "rowMonth", { year: "always" })),
+    return t({
+      description: "[formatted-date-row] An unconfirmed exam date with a formatted month and year.",
+      message: "{date}, to be confirmed",
+      values: { date: toLabelCase(formatDate(isoMonth, "rowMonth", { year: "always" })) },
     });
   };
 }
@@ -132,18 +138,6 @@ function useExamDaysValue() {
       { type: "conjunction" },
     );
   };
-}
-
-function findOfficialDay({
-  draft,
-  examDates,
-}: {
-  draft: GoalDraft;
-  examDates: OnboardingExamDate[];
-}): OnboardingExamDate | null {
-  return (
-    examDates.find((day) => day.source && !day.estimated && day.date === draft.targetDate) ?? null
-  );
 }
 
 const SITTING_CHOICES = 3;
@@ -246,7 +240,10 @@ function useOwnDateRow() {
     targetDate: string;
     today: string;
   }): UnderstoodRow {
-    const official = findOfficialDay({ draft, examDates });
+    const official = examDates.find(
+      (day) => day.source && !day.estimated && day.date === draft.targetDate,
+    );
+
     const suggested = official ? null : findSuggestedDay({ draft, examDates, today });
 
     const note = official
