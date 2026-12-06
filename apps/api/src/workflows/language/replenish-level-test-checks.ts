@@ -4,10 +4,9 @@ import {
   readLevelTestCheckShortage,
   writeLevelTestChecks,
 } from "@zoonk/core/language/level-test/replenish-level-test-checks";
-import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { getWorkflowMetadata } from "workflow";
-import { acquireRunToken } from "../_shared/run-token";
-import { voiceLevelTestPassageStep } from "./steps/level-test-bank-steps";
+import { acquireRunToken, startOnce } from "../_shared/run-token";
+import { getLevelTestAudioToken, levelTestAudioWorkflow } from "./level-test-audio-workflow";
 
 async function readShortageStep(input: Replenishment & { userId: string }) {
   "use step";
@@ -67,20 +66,11 @@ export async function replenishLevelTestChecksWorkflow(
 
   const { goalId, pair, userId } = input;
   const { workflowRunId } = getWorkflowMetadata();
-  const passages = await prepareChecks({ ...input, runId: workflowRunId });
+  await prepareChecks({ ...input, runId: workflowRunId });
 
-  if (!isTTSSupportedLanguage(pair.targetLanguage)) {
-    return;
-  }
-
-  await Promise.allSettled(
-    passages.map((text) =>
-      voiceLevelTestPassageStep({
-        analytics: { distinctId: userId, goalId },
-        language: pair.targetLanguage,
-        text,
-        workflowRunId,
-      }),
-    ),
+  await startOnce(
+    levelTestAudioWorkflow,
+    [{ analytics: { distinctId: userId, goalId }, pair }],
+    getLevelTestAudioToken(pair),
   );
 }

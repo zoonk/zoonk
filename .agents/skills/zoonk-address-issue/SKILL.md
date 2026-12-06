@@ -5,7 +5,7 @@ description: Use when asked to address, fix, work on, look into, triage or verif
 
 # Addressing an issue
 
-An issue is someone's report of a problem or an idea, not a spec. Agents file and address issues in parallel, so one problem often arrives as a few slightly different issues, and agents that take them separately end up with competing PRs. So find the related issues and open PRs first (minutes, against an hour to reproduce), make sure nobody else is on them, mark them In progress, question them, verify them, then address them together. The commands for each step are in [issue commands](references/commands.md).
+An issue is someone's report of a problem or an idea, not a spec. Agents file and address issues in parallel, so one problem often arrives as a few slightly different issues, and agents that take them separately end up with competing PRs. So find the related issues and open PRs first (minutes, against an hour to reproduce), make sure nobody else is on them, mark them In progress, question them, verify them, name what the learner gets, then address them together. The commands for each step are in [issue commands](references/commands.md).
 
 Being asked to address or verify an issue covers the issues related to it too, and is the go-ahead for what this skill does on GitHub for all of them: comments, closing, links, type, priority, labels and status. Every comment you post opens with the [disclosure](../zoonk-post-on-behalf/SKILL.md#the-disclosure).
 
@@ -38,7 +38,6 @@ Once nobody else is on them, set this issue and every related one you'll address
 An issue describes a problem as someone saw it on the day they filed it. Question it before you spend time reproducing it:
 
 - **Is it still relevant?** Read what changed on the latest `main` since it was filed in the code it touches (`git log --since=<filed date> -- <paths>`, merged PRs, linked issues). If a fix shipped or a change of direction made it moot, close it with a comment naming what fixed or superseded it: as completed when a change fixed it, as not planned when the product moved on. If it changed, address it as it stands now.
-- **What's the need behind it?** What the learner was trying to do, and what got in the way. The issue's framing, like its suggested fix, is one view of that need.
 - **What would we build today?** Treat a bug as a possible symptom of a design: clients disagreeing on the behavior, the same kind of bug recurring in one area, or a fix that needs a guard, flag, special case or second code path are signs the design should change.
 
 ## 6. Verify them
@@ -55,9 +54,13 @@ A valid issue doesn't always need a PR:
 - A question, or a problem with someone's own account or payment: answer it or point them to the [Help page](https://www.zoonk.com/support), then close it.
 - A security hole, such as one learner seeing another's data: track it in a [private advisory](../zoonk-github-issues/references/security-advisory.md), give the user its link at once, and add nothing more about it in public.
 
-## 7. Address them
+## 7. Name the outcome
 
-The fix an issue suggests is one idea, not the plan: work out the best way to solve the problem, and say in the PR why when it differs. Judge the kind from what the issue asks, not its type or title; related issues usually share one fix at their common cause.
+An issue's Desired outcome, its recommended fix and the options it rules out are its author's first idea, not a decision. Before you choose an approach, write down the case (the real one, from production, when the issue came from there), what that learner gets once it's fixed, in their terms, and two or more approaches with how much of it each delivers on the case, following [naming the outcome](references/outcome.md). Build the one that delivers the most, and say in the PR why when it isn't the issue's.
+
+## 8. Address them
+
+Judge the kind from what the issue asks, not its type or title; related issues usually share one fix at their common cause.
 
 When the design holds up, fix narrowly. When the better approach changes what learners see or is a real UX or structural call, check it with a model from another family, or with a [design debate](../../guides/design-debate.md) for a big new flow or a structural change, then build what you recommend and list it under **Judgment calls**.
 
@@ -65,8 +68,10 @@ When the design holds up, fix narrowly. When the better approach changes what le
 - **Enhancement:** check what our dependencies already offer ([zoonk-capability-research](../zoonk-capability-research/SKILL.md)) and build the simplest approach that serves learners best. A change to what learners pay for is the user's call: ask first, with your pick.
 - **New feature:** find who has the need and what Zoonk does today, then build it like an enhancement.
 
-Before you mark the PR ready, read the issues again: a comment added while you worked can widen one, and a related issue filed meanwhile belongs in this PR when it shares the fix. The PR body has a `Fixes #<n>` line for each issue it fixes, and a mention without `Fixes` for one it fixes only in part.
+Before you mark the PR ready, [check the outcome on the case](references/outcome.md#check-it-on-the-case) and open the PR body with its `## Outcome` section, which `pnpm pr:status` requires of a PR that fixes an issue.
+
+Then read the issues again: a comment added while you worked can widen one, and a related issue filed meanwhile belongs in this PR when it shares the fix. The PR body has a `Fixes #<n>` line for each issue it fixes, and a mention without `Fixes` for one it fixes only in part.
 
 ## Hand back
 
-Say what you found and did for each issue, with links: closed as a duplicate (of which), closed as completed or not planned (and why), linked to an open PR, left to another agent (which) or held because someone else is likely on it, a PR opened, a question waiting on an answer, and the judgment calls the PR lists.
+Say what you found and did for each issue, with links, and the outcome with what the branch produced on its case: closed as a duplicate (of which), closed as completed or not planned (and why), linked to an open PR, left to another agent (which) or held because someone else is likely on it, a PR opened, a question waiting on an answer, and the judgment calls the PR lists.

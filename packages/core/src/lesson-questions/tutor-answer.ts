@@ -231,7 +231,9 @@ async function readCompletion({
   const { generation, provenance } = run.answer;
   const [finalStep, steps] = await Promise.all([generation.finalStep, generation.steps]);
 
-  const failed = finalStep.finishReason === "error";
+  // An answer's last step always writes (its tools are off), so one that ends on a tool call was
+  // cut off: a provider error after a tool step leaves no error on the step before it.
+  const failed = finalStep.finishReason === "error" || finalStep.finishReason === "tool-calls";
   const words = joinStepTexts(steps);
   const confirmed = failed || words ? null : confirmation;
   const text = words || confirmed;
@@ -286,11 +288,17 @@ export async function finishTutorAnswer({
     };
   } catch (error) {
     logError("[Lesson Question Answer Error]", {
+      name: error instanceof Error ? error.name : typeof error,
       questionId: target.questionId,
       revision: target.revision,
     });
 
-    await failLessonQuestionAnswer({ questionId: target.questionId, revision: target.revision });
+    await failLessonQuestionAnswer({
+      answerShown: run.answer.wroteWords(),
+      questionId: target.questionId,
+      revision: target.revision,
+    });
+
     throw error;
   }
 }
