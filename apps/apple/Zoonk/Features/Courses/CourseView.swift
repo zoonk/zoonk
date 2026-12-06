@@ -172,7 +172,7 @@ private struct CourseHeroSection: View {
         PlanLine(start: exam == nil ? .course : .examCourse)
 
         CatalogStartActions(
-          courseID: detail.course.id, goal: goal, tryLessonID: detail.tryLessonID
+          courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID
         )
         .padding(.top, 4)
       }

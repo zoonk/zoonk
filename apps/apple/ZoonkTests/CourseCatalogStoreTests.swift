@@ -145,47 +145,28 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertEqual(resource.state, .loaded(refreshedPage))
   }
 
-  func testCourseDetailOffersItsFirstWrittenLessonToTry() async {
-    let unwritten = CourseLesson.testFixture.with(id: "lesson-unwritten", status: .pending)
-    let written = CourseLesson.testFixture.with(id: "lesson-written", status: .completed)
+  func testCourseDetailOffersTheLessonTheCoursePicksToTry() async {
+    var course = Course.testFixture
+    course.tryLessonID = CourseLesson.testFixture.id
     let api = CourseCatalogAPIStub(
       chapterResults: [.success([.testFixture])],
-      courseResults: [.success(.testFixture)],
-      lessonResults: [.success([unwritten, written])])
+      courseResults: [.success(course)])
     let store = CourseCatalogStore(api: api, language: "en")
 
     await store.course(id: Course.testFixture.id).load()
 
     XCTAssertEqual(
       store.course(id: Course.testFixture.id).state,
-      .loaded(
-        CourseDetail(course: .testFixture, chapters: [.testFixture], tryLessonID: written.id)))
+      .loaded(CourseDetail(course: course, chapters: [.testFixture])))
     let chapterKeys = await api.chapterKeys
-    XCTAssertEqual(
-      chapterKeys,
-      [CatalogChapterKey(chapterID: CourseChapter.testFixture.id, courseID: Course.testFixture.id)])
-  }
-
-  func testFailedTryLessonReadDoesNotHideTheCourse() async {
-    let api = CourseCatalogAPIStub(
-      chapterResults: [.success([.testFixture])],
-      courseResults: [.success(.testFixture)],
-      lessonResults: [.failure(APIError.network)])
-    let store = CourseCatalogStore(api: api, language: "en")
-
-    await store.course(id: Course.testFixture.id).load()
-
-    XCTAssertEqual(
-      store.course(id: Course.testFixture.id).state,
-      .loaded(CourseDetail(course: .testFixture, chapters: [.testFixture])))
+    XCTAssertEqual(chapterKeys, [])
   }
 
   func testCoursePagesStayAcrossASessionChange() async throws {
     let session = SessionStore.preview(account: makeCourseCatalogTestAccount())
     let api = CourseCatalogAPIStub(
       chapterResults: [.success([.testFixture])],
-      courseResults: [.success(.testFixture)],
-      lessonResults: [.success([.testFixture])])
+      courseResults: [.success(.testFixture)])
     let store = CourseCatalogStore(api: api, language: "en", session: session)
 
     await store.course(id: Course.testFixture.id).load()
@@ -196,17 +177,14 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertEqual(courseRequestCount, 1)
     XCTAssertEqual(
       store.course(id: Course.testFixture.id).state,
-      .loaded(
-        CourseDetail(
-          course: .testFixture, chapters: [.testFixture],
-          tryLessonID: CourseLesson.testFixture.id)))
+      .loaded(CourseDetail(course: .testFixture, chapters: [.testFixture])))
   }
 
   func testMissingChapterRefreshesTheCourseItWasOpenedFrom() async {
     let api = CourseCatalogAPIStub(
       chapterResults: [.success([.testFixture]), .success([])],
       courseResults: [.success(.testFixture), .success(.testFixture)],
-      lessonResults: [.success([]), .failure(APIError.notFound)])
+      lessonResults: [.failure(APIError.notFound)])
     let store = CourseCatalogStore(api: api, language: "en")
 
     await store.course(id: Course.testFixture.id).load()
