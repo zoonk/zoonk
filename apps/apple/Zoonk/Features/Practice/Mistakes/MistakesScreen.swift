@@ -75,8 +75,7 @@ struct MistakesScreen: View {
     }
     .barTitleAfterHero(
       String(
-        localized: "Mistakes notebook", table: "Practice",
-        comment: "Title of the mistakes notebook.")
+        localized: "Mistakes notebook", table: "Practice")
     )
     .modifier(LoadsPattern(pattern: pattern))
     .environment(lesson)
@@ -85,20 +84,23 @@ struct MistakesScreen: View {
 
   private var title: LocalizedStringResource {
     LocalizedStringResource(
-      "Mistakes notebook", table: "Practice", comment: "Title of the mistakes notebook.")
+      "Mistakes notebook", table: "Practice")
   }
 
   private func picker() -> some View {
     Section {
       Picker(selection: $showsFixed) {
-        Text("To fix", tableName: "Practice", comment: "Notebook list of open mistakes.")
+        Text("To fix", tableName: "Practice")
           .tag(false)
-        Text("Fixed", tableName: "Practice", comment: "Notebook list of fixed mistakes.")
-          .tag(true)
+        Text(
+          "Fixed", tableName: "Practice",
+          comment:
+            "One word at a verdict's end: this mistake is fixed and leaves the notebook."
+        )
+        .tag(true)
       } label: {
         Text(
-          "Mistakes", tableName: "Practice",
-          comment: "VoiceOver name of the notebook's list picker.")
+          "Mistakes", tableName: "Practice")
       }
       .pickerStyle(.segmented)
     }
@@ -125,13 +127,16 @@ struct MistakesScreen: View {
         "To fix \(counts.open)", tableName: "Practice",
         comment: "Notebook list of open mistakes, with its count.")
     case (false, nil):
-      Text("To fix", tableName: "Practice", comment: "Notebook list of open mistakes.")
+      Text("To fix", tableName: "Practice")
     case (true, let counts?):
       Text(
         "Fixed \(counts.fixed)", tableName: "Practice",
         comment: "Notebook list of fixed mistakes, with its count.")
     case (true, nil):
-      Text("Fixed", tableName: "Practice", comment: "Notebook list of fixed mistakes.")
+      Text(
+        "Fixed", tableName: "Practice",
+        comment:
+          "One word at a verdict's end: this mistake is fixed and leaves the notebook.")
     }
   }
 
@@ -291,7 +296,10 @@ private struct MistakeListSections: View {
           BusyButton(isBusy: isLoadingMore, isRow: true) {
             Task { await loadMore() }
           } label: {
-            Text("Show more", tableName: "Practice", comment: "Loads the notebook's next page.")
+            Text(
+              "Show more", tableName: "Practice",
+              comment:
+                "A button under a list that loads more of its rows.")
           }
         }
       }
@@ -306,12 +314,10 @@ private struct MistakeListSections: View {
   private var emptyText: LocalizedStringResource {
     fixed
       ? LocalizedStringResource(
-        "Mistakes you fix in practice show up here.", table: "Practice",
-        comment: "Empty fixed list of the notebook.")
+        "Mistakes you fix in practice show up here.", table: "Practice")
       : LocalizedStringResource(
         "Nothing to fix right now. Mistakes from your lessons and reviews show up here.",
-        table: "Practice",
-        comment: "Empty open list of the notebook.")
+        table: "Practice")
   }
 
   private struct SkillGroup {
@@ -337,8 +343,7 @@ private struct MistakeListSections: View {
         key: key,
         name: mistakes.first?.skill?.name
           ?? String(
-            localized: "Other questions", table: "Practice",
-            comment: "Notebook group of mistakes without a skill."),
+            localized: "Other questions", table: "Practice"),
         mistakes: mistakes)
     }
   }
@@ -443,8 +448,7 @@ private struct MistakeEntryView: View {
           hooks.navigate(.mistakePractice(.skill(skillId)))
         } label: {
           Text(
-            "Practice this topic", tableName: "Practice",
-            comment: "Practices only this topic's mistakes.")
+            "Practice this topic", tableName: "Practice")
         }
         .buttonStyle(.outline)
       }
@@ -453,8 +457,7 @@ private struct MistakeEntryView: View {
         lesson.open(mistake, practice: practice, hooks: hooks)
       } label: {
         Text(
-          "Open the lesson", tableName: "Practice",
-          comment: "Opens the lesson that teaches a mistake's idea.")
+          "Open the lesson", tableName: "Practice")
       }
       .buttonStyle(.ghost.onEdge(skillId == nil ? .leading : nil))
     }
@@ -491,19 +494,31 @@ private struct MistakeEntryView: View {
     case .gap:
       String(
         localized: "Didn't know it", table: "Practice",
-        comment: "Label of a mistake's cause: the learner didn't know or misunderstood the idea.")
+        comment:
+          "Why the learner got a question wrong: they didn't know the content yet. Not missing course content."
+      )
     case .misread:
       String(
-        localized: "Misread", table: "Practice", comment: "Mistake cause: misread the question.")
+        localized: "Misread", table: "Practice",
+        comment:
+          "Why the learner got a question wrong: they misread the question.")
     case .trap:
       String(
         localized: "Fell for a trap", table: "Practice",
-        comment: "Mistake cause: fell for a trap answer.")
+        comment:
+          "Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question."
+      )
     case .time:
       String(
-        localized: "Ran out of time", table: "Practice", comment: "Mistake cause: ran out of time.")
+        localized: "Ran out of time", table: "Practice",
+        comment:
+          "Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time."
+      )
     case .guess:
-      String(localized: "Guessed", table: "Practice", comment: "Mistake cause: guessed.")
+      String(
+        localized: "Guessed", table: "Practice",
+        comment:
+          "Why the learner got a question wrong, as a short tag on a mistake card: they guessed.")
     case .unrecognized, nil:
       nil
     }
@@ -529,8 +544,7 @@ struct MistakeAnswerRow: View {
       isRight
         ? Text(verbatim: "")
         : Text(
-          "Your answer", tableName: "Practice",
-          comment: "VoiceOver value of the learner's wrong answer shown after the fact."))
+          "Your answer", tableName: "Practice"))
   }
 }
 
@@ -557,11 +571,9 @@ private struct PatternRow: View {
           Text(
             pattern.isTypos
               ? LocalizedStringResource(
-                "Just typos", table: "Practice",
-                comment: "Title when recent mistakes were only typos.")
+                "Just typos", table: "Practice")
               : LocalizedStringResource(
-                "We noticed a pattern", table: "Practice",
-                comment: "Eyebrow over a noticed mistake pattern.")
+                "We noticed a pattern", table: "Practice")
           )
           .foregroundStyle(.primary)
 

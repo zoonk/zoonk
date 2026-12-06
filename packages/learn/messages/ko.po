@@ -84,6 +84,7 @@ msgstr "건너뜀"
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -1254,6 +1255,12 @@ msgstr "예상이 맞았어요!"
 msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "정답이 아니에요"
+
+#. Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.
+#: src/_components/verdict-bar.tsx
+msgctxt "jL04fm"
+msgid "Not counted"
+msgstr "점수에 반영되지 않음"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -3346,12 +3353,6 @@ msgstr "추천"
 msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "나라 검색"
-
-#. {variety} is a language with its country, such as “Portuguese (Brazil)”. It always follows the colon, so it never needs an article or a case.
-#: src/country/use-country-lines.ts
-msgctxt "J3aEI6"
-msgid "Lesson language: {variety}"
-msgstr "레슨 언어: {variety}"
 
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
@@ -6586,7 +6587,7 @@ msgid "The rule"
 msgstr "규칙"
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/session/question-block/question-feedback.tsx
 #: src/wait/wait-quiz.tsx
 msgctxt "HvLGEN"
@@ -6599,7 +6600,7 @@ msgid "You've got this rule."
 msgstr "이 규칙을 잘 익혔어요."
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "연습 완료"
@@ -6756,16 +6757,6 @@ msgid "Words that were hard to say come back here."
 msgstr "말하기 어려웠던 단어가 여기에 다시 나와요."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "kA_8QW"
-msgid "We heard “{heard}”"
-msgstr "이렇게 들렸어요: “{heard}”"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "XYrbkk"
-msgid "Nothing said this time"
-msgstr "이번에는 말한 단어가 없어요"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "문장 전체를 듣지 못했어요. 다시 시도해 보세요."
@@ -6782,19 +6773,25 @@ msgid "Say the sentence after “Speak now”"
 msgstr "‘지금 말해 보세요’ 다음에 문장을 말해 주세요"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "uyl5ga"
-msgid "Continue studying"
-msgstr "학습 계속하기"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "{total, number}문장 중 {current, number}번째"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "다시 소리 내어 말하기"
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "tEkD6s"
-msgid "Sentence {current, number} of {total, number}"
-msgstr "{total, number}문장 중 {current, number}번째"
+#: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "uyl5ga"
+msgid "Continue studying"
+msgstr "학습 계속하기"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+msgctxt "kA_8QW"
+msgid "We heard “{heard}”"
+msgstr "이렇게 들렸어요: “{heard}”"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6802,8 +6799,8 @@ msgid "Listen"
 msgstr "듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "bOkF-3"
-msgid "Listen slowly"
+msgctxt "BvZ66J"
+msgid "Slowly"
 msgstr "천천히 듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
@@ -13261,6 +13258,48 @@ msgstr "음성이 재생되지 않았어요."
 msgctxt "VCI_Bp"
 msgid "Here's what it says:"
 msgstr "이런 내용이에요:"
+
+#. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
+#: src/speech/spoken-dispute.tsx
+msgctxt "CiCYxA"
+msgid "I said it right"
+msgstr "맞게 말했어요"
+
+#. After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4ETOMK"
+msgid "We couldn't take this answer back. Wait a moment and try “{action}” again."
+msgstr "이 답변을 정정하지 못했어요. 잠시 기다렸다가 “{action}”을(를) 다시 눌러 보세요."
+
+#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.
+#: src/speech/spoken-dispute.tsx
+msgctxt "c4Top6"
+msgid "This answer already counted as a mistake."
+msgstr "이 답변은 이미 오답으로 처리됐어요."
+
+#. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Io44LE"
+msgid "Our team can listen to this recording and fix how we check speech."
+msgstr "저희 팀에서 이 녹음을 듣고 음성 답변 확인 방식을 개선할 수 있어요."
+
+#. Button that sends the learner's recording to our team again, after the first send failed.
+#: src/speech/spoken-dispute.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "다시 보내기"
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "녹음 보내기"
+
+#. After the learner sent the recording of their spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Dj9BIG"
+msgid "Recording sent"
+msgstr "녹음을 보냈어요"
 
 #. Marks a topic that comes up often in the exam.
 #: src/syllabus/frequency-chip.tsx

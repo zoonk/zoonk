@@ -77,14 +77,15 @@ class PronunciationRoundTest {
         }
 
     @Test
-    fun nothingSaidEndsWithoutCountingTheRound() =
+    fun nothingSaidClosesTheRoundWithoutAResult() =
         runTest {
             val round = round(sentence(1, "a"), sentence(2, "b"))
 
             round.next()
             round.next()
 
-            assertEquals(RoundStep.Result(null), round.step)
+            assertEquals(Unit, round.ended.value)
+            assertEquals(RoundStep.Sentence(1), round.step)
             assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Read), round.outcomes)
             assertTrue(finished.isEmpty())
         }

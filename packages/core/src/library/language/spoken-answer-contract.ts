@@ -5,6 +5,7 @@ import { type RefusedUsage } from "../../entitlements/contract";
 import { answerDurationSchema, answerTimeZoneSchema } from "../../learner/contract";
 import { MAX_PRACTICE_ANSWERS } from "../../mistakes/contract";
 import { mistakePracticeFeedbackSchema } from "../../mistakes/practice-feedback";
+import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
 
 /** What every app records: Opus in WebM, or AAC in MP4. */
 const SPOKEN_AUDIO_MEDIA_TYPES = ["audio/webm", "audio/mp4", "audio/m4a", "audio/x-m4a"] as const;
@@ -128,6 +129,7 @@ export const spokenAnswerGradeSchema = z
         description:
           "False when the sentence was corrected after the learner started the lesson: the take wasn't scored or saved and counts neither way. Absent when it was scored",
       }),
+    disputeId: disputeIdSchema,
     explanation: z
       .string()
       .nullable()
@@ -148,6 +150,7 @@ export const spokenAnswerGradeSchema = z
 
 export const recordingGradeSchema = spokenAnswerGradeSchema.omit({
   attemptId: true,
+  disputeId: true,
   practice: true,
 });
 

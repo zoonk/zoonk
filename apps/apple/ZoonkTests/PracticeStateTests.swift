@@ -290,6 +290,31 @@ final class GradedRunTests: XCTestCase {
 }
 
 extension MistakePracticeStateTests {
+  @MainActor
+  func testTheNextMistakeAnswerWaitsForTheDispute() async throws {
+    let accountAPI = SwitchingAccountAPI()
+    let session = await accountAPI.signedIn(as: "learner-a")
+    let api = PracticeAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()))
+    let store = PracticeStore(api: api, cache: AppCache(session: session))
+    let held = HeldDispute()
+    let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)
+    dispute.dispute()
+    dispute.release()
+    try await held.waitForRequest()
+
+    let answer = Task { () -> SpokenTakeDispute.Status? in
+      let canSend = await store.waitForMistakeAnswer(after: [dispute])
+      return canSend ? dispute.status : nil
+    }
+    for _ in 0..<1_000 { await Task.yield() }
+    held.answer(.done(.disputed(wantsRecording: false)))
+
+    let statusAtSend = await answer.value
+    XCTAssertEqual(statusAtSend, .disputed)
+  }
+
   func testLessonReplayKeepsTheOriginalContextAndOptionsInAMixedRun() throws {
     let replay = try mistakeReplayFixture()
     guard case .check(let check) = replay.step.content else {
@@ -325,6 +350,27 @@ extension MistakePracticeStateTests {
     XCTAssertEqual(state.segments, [.read])
     state.next()
     XCTAssertEqual(state.phase, .ending)
+  }
+
+  func testAReplayTakeTheServerTookBackCountsNeitherWayButStillEndsTheRun() throws {
+    var entry = makeEntry("lesson", questions: [])
+    entry.lesson = try mistakeReplayFixture()
+    var state = MistakePracticeState(entries: [makeEntry("bank", questions: ["a"]), entry])
+    answer(&state, grade: makeGrade(isCorrect: true))
+    state.next()
+    var grade = makeGrade(isCorrect: false)
+    grade.answerId = "take"
+    state.checkingLesson()
+    state.answeredLesson(grade)
+    XCTAssertEqual(state.segments, [.right, .wrong])
+
+    state.notCounted("take")
+    state.notCounted("unknown")
+
+    XCTAssertEqual(state.segments, [.right, .read])
+    XCTAssertEqual(state.countedAnswers, 1)
+    XCTAssertEqual(state.rightAnswers, 1)
+    XCTAssertEqual(state.answerIds.count, 2, "the run's end still names it, and leaves it out")
   }
 }
 

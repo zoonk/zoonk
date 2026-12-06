@@ -15,13 +15,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
-import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { gradingTranscriptions } from "../_test-utils/transcriptions";
 import { trackServerEvent } from "../analytics/server";
-import { followUpSchema } from "../follow-ups/follow-up-contract";
-import { schedulePronunciationReviews } from "../language/pronunciation/schedule-pronunciation-reviews";
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
 import { loadSayItWork } from "./_utils/load-say-it";
 import { placeSayIts } from "./_utils/say-it-blocks";
@@ -581,7 +578,7 @@ describe("answering a say-it", () => {
     ).resolves.toBe(0);
   });
 
-  it("owes a miss's pronunciation work with the answer and keeps it across replay", async () => {
+  it("schedules a miss's pronunciation review with the answer, once across replay", async () => {
     const { block, screen, session, user } = await practiceWithSayIt();
     vi.mocked(transcribeSpeech).mockResolvedValue(heard("How much is the rain?"));
 
@@ -621,31 +618,18 @@ describe("answering a say-it", () => {
 
     expect(result).toMatchObject({ grade: { isCorrect: false }, status: "graded" });
 
-    const allOwed = await listOwed(user.id);
-    const owed = allOwed.filter((followUp) => followUp.kind === "schedulePronunciationReviews");
+    const reviews = () =>
+      prisma.pronunciationReview.findMany({
+        select: { word: { select: { word: true } } },
+        where: { userId: user.id },
+      });
 
-    expect(owed).toMatchObject([
-      { input: { missedIn: "How much is the rent?", words: [expect.stringMatching(/^rent/u)] } },
+    await expect(reviews()).resolves.toMatchObject([
+      { word: { word: expect.stringMatching(/^rent/u) } },
     ]);
 
-    await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(0);
     await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual(result);
-
-    const afterReplay = await listOwed(user.id);
-
-    expect(
-      afterReplay.filter((followUp) => followUp.kind === "schedulePronunciationReviews"),
-    ).toStrictEqual(owed);
-
-    const work = followUpSchema.parse(owed[0]);
-
-    if (work?.kind !== "schedulePronunciationReviews") {
-      throw new Error("No pronunciation follow-up");
-    }
-
-    await schedulePronunciationReviews({ ...work.input, userId: user.id });
-
-    await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(reviews()).resolves.toHaveLength(1);
   });
 
   it("refuses another learner's block, another screen and a block not started before any help check", async () => {

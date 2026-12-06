@@ -315,7 +315,7 @@ private struct SayItRecorder: View {
 
           return outcome
         },
-        onGraded: { grade in context.onGraded(SpokenAnswerVerdict(grade)) },
+        onGraded: { grade, _ in context.onGraded(SpokenAnswerVerdict(grade)) },
         onCheckingChanged: context.onCheckingChanged)
     }
   }

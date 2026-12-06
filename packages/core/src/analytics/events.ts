@@ -24,6 +24,7 @@ type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
 type MemoryCategory = "background" | "context" | "goals" | "learning" | "preferences" | "routine";
 type InsightKind = "plan_change" | "tip";
+type SpokenTakeSurface = "lesson" | "replay" | "review";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
 type CallEndReason =
@@ -138,6 +139,12 @@ type LearningEvents = {
     mode: "listening" | "spoken";
     source: "due" | "missed";
   };
+  /** A spoken take was heard as wrong and held, so the learner can still say they said it right. */
+  "Spoken Verdict Wrong": { surface: SpokenTakeSurface; target_language: string };
+  /** The learner said a held take was right, so it doesn't count. */
+  "Spoken Take Disputed": { surface: SpokenTakeSurface; target_language: string };
+  /** The learner sent a disputed take's recording for the team to listen to. */
+  "Disputed Recording Sent": { surface: SpokenTakeSurface; target_language: string };
   /**
    * Sent by the app once per connection, best effort, however it ended. A reply gap runs from the
    * learner's microphone going quiet to the next character transcript arriving: a proxy for the

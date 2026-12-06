@@ -1,4 +1,4 @@
-import { bleedLeads, spanLeads } from "./alignment-bleed.mts";
+import { bleedLeads, spanLeads, textColumnLeads } from "./alignment-bleed.mts";
 import {
   type AlignmentFile,
   type AlignmentFinding,
@@ -307,7 +307,9 @@ export function evaluateCapture(capture: Capture): AlignmentFinding[] {
     ...groupsOf(capture).flatMap((group) => groupLeads(context, group)),
     ...filledLeads(context),
     // A gallery's specimens each draw in a frame of their own, not on the page's column.
-    ...(specimen(capture) ? [] : [...bleedLeads(context), ...spanLeads(context)]),
+    ...(specimen(capture)
+      ? []
+      : [...bleedLeads(context), ...spanLeads(context), ...textColumnLeads(context)]),
     ...pinnedLeads(context),
     ...lineEndLeads(context),
     ...loneWordLeads(context),

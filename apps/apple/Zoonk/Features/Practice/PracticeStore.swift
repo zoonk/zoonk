@@ -124,6 +124,12 @@ final class PracticeStore {
     cache.invalidate(change.domains)
   }
 
+  func waitForMistakeAnswer(after disputes: [SpokenTakeDispute]) async -> Bool {
+    guard let identity = cache.session.authenticatedSession else { return false }
+    await disputes.settlePendingDisputes()
+    return !Task.isCancelled && cache.session.authenticatedSession == identity
+  }
+
   /// Returns `.obsolete` (never publish, navigate or start the next write) when the learner or the
   /// screen is gone. Refusals the screens name (`PracticeAPIError`) come back as values. A write
   /// the learner made on purpose (`onPurpose`), such as stopping, saves even when its screen goes

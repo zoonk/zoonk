@@ -2,6 +2,7 @@ package com.zoonk.android.ui.components
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -47,6 +48,21 @@ fun Modifier.fadingHorizontalScroll(
             )
         }.layoutScrollSign()
         .horizontalScroll(state)
+
+/** Main's `scroll-fade-b`: scrolls down and fades the bottom only while there's more below, growing over the last stretch of scroll. */
+fun Modifier.fadingVerticalScroll(state: ScrollState): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            val height = size.height
+            val fade = min(height * FADE_SHARE, FADE_WIDTH.toPx()) * min(1f, (state.maxValue - state.value) / REVEAL.toPx())
+            if (height <= 0f || fade <= 0f) return@drawWithContent
+            drawRect(
+                Brush.verticalGradient(0f to Color.Black, (height - fade) / height to Color.Black, 1f to Color.Transparent),
+                blendMode = BlendMode.DstIn,
+            )
+        }.layoutScrollSign()
+        .verticalScroll(state)
 
 private const val FADE_SHARE = 0.12f
 private val FADE_WIDTH = 40.dp

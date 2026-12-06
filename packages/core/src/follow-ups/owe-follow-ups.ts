@@ -28,7 +28,6 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.goalId;
     case "replenishLevelTestChecks":
       return `${followUp.input.goalId}:${followUp.input.level}`;
-    case "schedulePronunciationReviews":
     case "prepareLevelTestOut":
       return followUp.input.attemptId;
     case "preparePlacementItems":

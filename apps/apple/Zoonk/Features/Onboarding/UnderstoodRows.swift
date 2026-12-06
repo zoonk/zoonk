@@ -249,7 +249,6 @@ enum UnderstoodRows {
           comment: "Row with the country a goal's lessons are about, such as Portugal"),
       value: country.name,
       badge: badge,
-      note: country.lessonVariety.map(lessonLanguageLine),
       field: country.editable ? .contentCountry : nil)
   }
 

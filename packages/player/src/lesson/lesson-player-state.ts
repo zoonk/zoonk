@@ -1,5 +1,6 @@
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import {
   type LessonPlayerAnswer,
   type LessonPlayerCompletionState,
@@ -110,6 +111,7 @@ export type LessonPlayerAction =
   | { answer: LessonPlayerAnswer | null; stepId: string; type: "selectAnswer" }
   | { counts: boolean; result: LessonStepResult; stepId: string; type: "checkResolved" }
   | { attemptId: string; savedMistake: boolean; stepId: string; type: "checkConfirmed" }
+  | { dispute: SpokenDispute | null; stepId: string; takeId: string; type: "disputeChanged" }
   | { direction: "next" | "prev"; type: "navigate" }
   | { opening?: boolean; stepId?: string; type: "skipWriting" }
   | { opening?: boolean; stepIds: string[]; type: "skipSpeaking" }

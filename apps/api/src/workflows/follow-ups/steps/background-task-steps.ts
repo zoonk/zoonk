@@ -1,5 +1,4 @@
 import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
-import { schedulePronunciationReviews } from "@zoonk/core/language/pronunciation/schedule-pronunciation-reviews";
 import { voiceSilentAudio } from "@zoonk/core/library/language/silent-audio";
 import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
 import {
@@ -95,11 +94,4 @@ export async function writeDailyInsightStep(
 export async function saveDailyInsightStep(input: Parameters<typeof saveDailyInsight>[0]) {
   "use step";
   await saveDailyInsight(input);
-}
-
-export async function schedulePronunciationReviewsStep(
-  input: Parameters<typeof schedulePronunciationReviews>[0],
-) {
-  "use step";
-  await schedulePronunciationReviews(input);
 }

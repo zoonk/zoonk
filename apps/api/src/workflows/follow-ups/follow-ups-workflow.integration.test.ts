@@ -12,13 +12,11 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
-import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getHookByToken, getRun } from "workflow/api";
@@ -236,52 +234,6 @@ describe(followUpsWorkflow, () => {
       .mockResolvedValue({ decision: "keep", sensitive: true } as Awaited<
         ReturnType<typeof gateMemoryFact>
       >);
-  });
-
-  it("runs and acknowledges a spoken answer's owed pronunciation review", async () => {
-    const [user, organization] = await Promise.all([userFixture(), organizationFixture()]);
-    const sentence = `Please bring the ${crypto.randomUUID().replaceAll("-", "")} today.`;
-    const word = sentence.split(" ")[3]!;
-
-    const [spoken, missed] = await Promise.all([
-      sentenceFixture({ organizationId: organization.id, sentence, targetLanguage: "en" }),
-      wordFixture({
-        audioUrl: "https://audio.test/word.mp3",
-        organizationId: organization.id,
-        targetLanguage: "en",
-        word,
-      }),
-    ]);
-
-    const attemptId = crypto.randomUUID();
-
-    await prisma.followUp.create({
-      data: {
-        input: {
-          attemptId,
-          missedIn: sentence,
-          targetLanguage: "en",
-          timeZone: "UTC",
-          userLanguage: "es",
-          words: [word],
-        },
-        key: attemptId,
-        kind: "schedulePronunciationReviews",
-        userId: user.id,
-      },
-    });
-
-    await runFollowUps(user.id);
-
-    await vi.waitFor(async () => {
-      await expect(
-        prisma.pronunciationReview.findUnique({
-          where: { userWord: { userId: user.id, wordId: missed.id } },
-        }),
-      ).resolves.toMatchObject({ sentenceId: spoken.id, userLanguage: "es" });
-    }, WAIT);
-
-    await expect(countOwed(user.id)).resolves.toBe(0);
   });
 
   it("replenishes only the short level", async () => {

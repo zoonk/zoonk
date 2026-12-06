@@ -100,6 +100,11 @@ function getListeningReason({
   return cantTalk ? "cantTalk" : "noMicrophone";
 }
 
+/** A say-it's take is never held for a dispute: its verdict counts when it's given. */
+function noDispute() {
+  return null;
+}
+
 export function useCanSayIt(): boolean {
   const [cantTalk] = useTodayChoice(CANT_TALK_TODAY);
   const [cantListen] = useTodayChoice(CANT_LISTEN_TODAY);
@@ -205,18 +210,21 @@ export function SayItStep({
           <LessonPracticeStep
             answer={phase.selected}
             disabled={phase.kind === "checking"}
+            dispute={null}
             explainBar={mainAction}
             lesson={{ ...lesson, step }}
             notes={null}
             onAnswer={(answer) => setPhase({ kind: "answering", selected: answer })}
             onCheck={(answer) => void check(answer)}
             onContinue={() => onDone({ isCorrect: feedback?.isCorrect ?? false })}
+            onDispute={noDispute}
             onDontKnow={() => setPhase({ kind: "answering", selected: null })}
             onRecord={(recording) => void record(recording)}
             recordIssue={recordIssue}
             result={feedback?.result ?? null}
             runCode={runCode}
             spoken={feedback?.spoken}
+            spokenTakes={undefined}
             verdictEnd={null}
           />
         </TaskBody>

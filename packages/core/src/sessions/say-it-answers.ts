@@ -2,11 +2,14 @@ import "server-only";
 import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
-import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import {
   loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
+import {
+  findPronunciationReviewWords,
+  schedulePronunciationReviews,
+} from "../language/pronunciation/schedule-pronunciation-reviews";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import {
@@ -30,7 +33,7 @@ async function readSavedGrade(attempt: Attempt): Promise<SpokenAnswerGrade | nul
     isJsonObject(saved?.result) ? saved.result.grade : null,
   );
 
-  return grade.success ? { ...grade.data, attemptId: attempt.id } : null;
+  return grade.success ? { ...grade.data, attemptId: attempt.id, disputeId: null } : null;
 }
 
 async function replaySpokenSayIt(found: FoundSayIt): Promise<GradeSpokenAnswerResult | null> {
@@ -56,16 +59,23 @@ async function recordSpokenSayIt({
   charged: boolean;
   fields: SpokenAnswerFields;
   found: FoundSayIt;
-  grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">;
+  grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
 }): Promise<GradeSpokenAnswerResult> {
   const { lesson, userId } = found;
   const { content } = lesson.step;
 
-  const evidence = await loadSpokenAnswerEvidence({
-    lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
-    score: grade.score,
-    userId,
-  });
+  const [evidence, reviewWords] = await Promise.all([
+    loadSpokenAnswerEvidence({
+      lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
+      score: grade.score,
+      userId,
+    }),
+    findPronunciationReviewWords({
+      missedIn: content.targetText,
+      targetLanguage: content.language,
+      words: grade.wordsToPractice.map((word) => word.text),
+    }),
+  ]);
 
   const recorded = await recordSessionAttempt({
     blockId: found.block.id,
@@ -86,23 +96,13 @@ async function recordSpokenSayIt({
         await writeLanguageStepEvidence(transaction, evidence);
       }
 
-      if (grade.wordsToPractice.length > 0) {
-        await oweFollowUps({
-          db: transaction,
-          followUps: [
-            {
-              input: {
-                attemptId: attempt.id,
-                missedIn: content.targetText,
-                targetLanguage: content.language,
-                timeZone: found.timeZone,
-                userLanguage: lesson.language,
-                words: grade.wordsToPractice.map((word) => word.text),
-              },
-              kind: "schedulePronunciationReviews",
-            },
-          ],
+      if (reviewWords) {
+        await schedulePronunciationReviews(transaction, {
+          found: reviewWords,
+          now: attempt.answeredAt,
+          timeZone: found.timeZone,
           userId,
+          userLanguage: lesson.language,
         });
       }
     },
@@ -135,7 +135,10 @@ async function recordSpokenSayIt({
     trackSayIt({ charged, fallback: null, found, isCorrect: grade.isCorrect, mode: "spoken" });
   }
 
-  return { grade: { ...grade, attemptId: recorded.recorded.attempt.id }, status: "graded" };
+  return {
+    grade: { ...grade, attemptId: recorded.recorded.attempt.id, disputeId: null },
+    status: "graded",
+  };
 }
 
 /**

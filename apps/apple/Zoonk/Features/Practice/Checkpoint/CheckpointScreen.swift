@@ -220,13 +220,13 @@ struct CheckpointScreen: View {
       if question == nil || feedback != nil {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Continue", table: "Practice", comment: "Moves on after a grade."),
+            "Continue", table: "Practice"),
           isBusy: state.isPending
         ) { Task { await next() } }
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Check", table: "Practice", comment: "Sends the answer to be graded."),
+            "Check", table: "Practice"),
           isBusy: state.isPending, isDisabled: question?.answerToSubmit(draft) == nil
         ) { Task { await confirm() } }
       }
@@ -508,7 +508,7 @@ private struct CheckpointResultView: View {
   private func continueButton(_ action: @escaping () -> Void) -> some View {
     PracticeMainButton(
       title: LocalizedStringResource(
-        "Continue", table: "Practice", comment: "Moves on after a grade."), action: action)
+        "Continue", table: "Practice"), action: action)
   }
 
   /// When a lost fight can be had again. One just lost has no saved answer yet: the week's comes
@@ -696,8 +696,7 @@ enum CheckpointCopy {
         comment: "A lost weekly Trickster fight comes back this week, after short lessons.")
     case (false, true):
       String(
-        localized: "Rematch next time you study", table: "Practice",
-        comment: "A lost Trickster duel is back in the plan for the next session.")
+        localized: "Rematch next time you study", table: "Practice")
     case (false, false):
       String(
         localized: "Rematch next time you study, after \(lessons) short lessons",

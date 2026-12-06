@@ -14,7 +14,6 @@ import {
   proposeSessionMemoryStep,
   resolveMistakeCauseStep,
   saveDailyInsightStep,
-  schedulePronunciationReviewsStep,
   settleSessionDayStep,
   updateLessonsShowingStep,
   voiceWordStep,
@@ -106,8 +105,6 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return checkFactSensitivityStep(task.input);
     case "settleSessionDay":
       return settleSessionDayStep({ ...task.input, userId });
-    case "schedulePronunciationReviews":
-      return schedulePronunciationReviewsStep({ ...task.input, userId });
     case "voiceWord":
       return voiceWordStep(task.input);
     case "updateLessonsShowing":
