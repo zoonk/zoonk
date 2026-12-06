@@ -131,6 +131,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { format: "multipleChoice", kind: "format" },
         { kind: "scoring", method: "raw" },
         { kind: "topic", subject: "Judiciária", topic: "2. Princípios fundamentais" },
+        // A later item of the block the notice gives every TI specialty, so each one keeps all of it.
+        { kind: "topic", subject: "Infraestrutura de TI", topic: "Engenharia de requisitos" },
+        { kind: "topic", subject: "Governança de TI", topic: "Engenharia de requisitos" },
       ],
     },
     id: "tjpb-2026-analista-specialties",

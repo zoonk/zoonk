@@ -21,7 +21,12 @@ import { type SubjectTopics, type TopicSubject } from "./subject-topics";
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
 const defaultReasoning: Reasoning = "low";
-const TIMEOUT_MS = 180_000;
+/**
+ * A notice's subjects are read at once, so one long syllabus waits on the provider's load: a TJPB
+ * read passed 180 seconds (5 Dec 2026) where the topics alone take about a minute. It stays under
+ * the five-minute wait for response headers an answer that doesn't stream has.
+ */
+const TIMEOUT_MS = 290_000;
 
 const topicsSchema = z.object({
   matrix: z.array(z.string()),
@@ -66,8 +71,17 @@ function toSubjectPart({
     throw new Error(`No subject ${subject} among the reading's ${subjects.length}`);
   }
 
+  const passages = target.passages ?? [];
+
   const text = formatUntrustedInput({
     SUBJECT: describeSubject(target),
+    ...(passages.length > 0
+      ? {
+          SUBJECT_PASSAGES: passages
+            .map(({ document, passage }) => `- Document ${document}: ${passage}`)
+            .join("\n"),
+        }
+      : {}),
     SUBJECTS: subjects.map((item) => `- ${describeSubject(item)}`).join("\n"),
     ...(earlierUnconfirmed ? { EARLIER_TOPICS: "none of them is in the documents" } : {}),
   });
