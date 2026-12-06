@@ -210,86 +210,139 @@ describe(loadPlannedUnitCalls, () => {
     });
   });
 
-  it("adds the call to today once the unit's last lesson is done, wherever it was played", async () => {
-    const { arriving, context, finish, plan, user } = await setup();
+  it.each(["pending", "active"] as const)(
+    "adds the call next after the unit's last lesson is played elsewhere, keeping %s work",
+    async (status) => {
+      const { arriving, context, finish, plan, user } = await setup();
 
-    const session = await studySessionFixture({
-      goalId: context.goal.id,
-      localDate: context.localDate,
-      userId: user.id,
-    });
+      const session = await studySessionFixture({
+        goalId: context.goal.id,
+        localDate: context.localDate,
+        startedAt: context.now,
+        status: "active",
+        userId: user.id,
+      });
 
-    const lesson = await prisma.planItem.findFirstOrThrow({
-      orderBy: { position: "desc" },
-      where: { chapterId: arriving.id, kind: "lesson", planId: plan.id },
-    });
+      const kept = await Promise.all([
+        studySessionBlockFixture({
+          completedAt: context.now,
+          estimatedMinutes: 1,
+          position: 0,
+          sessionId: session.id,
+          startedAt: context.now,
+          status: "completed",
+        }),
+        studySessionBlockFixture({
+          estimatedMinutes: 1,
+          kind: "practice",
+          payload: { mistakeIds: [randomUUID()] },
+          position: 1,
+          sessionId: session.id,
+          startedAt: status === "active" ? context.now : null,
+          status,
+        }),
+        studySessionBlockFixture({
+          estimatedMinutes: 1,
+          kind: "practice",
+          payload: { patternId: randomUUID() },
+          position: 2,
+          sessionId: session.id,
+        }),
+        studySessionBlockFixture({
+          estimatedMinutes: 1,
+          payload: { extra: true },
+          position: 3,
+          sessionId: session.id,
+        }),
+      ]);
 
-    await finish(arriving.id);
+      const lesson = await prisma.planItem.findFirstOrThrow({
+        orderBy: { position: "desc" },
+        where: { chapterId: arriving.id, kind: "lesson", planId: plan.id },
+      });
 
-    await Promise.all([
-      prisma.planItem.update({
-        data: { completedAt: null, status: "todo" },
-        where: { id: lesson.id },
-      }),
-      prisma.lesson.update({
-        data: { contentStatus: "completed", specStatus: "completed" },
-        where: { id: lesson.lessonId! },
-      }),
-      libraryStepFixture({
-        content: playableStepContent.summary,
-        kind: "summary",
-        lessonId: lesson.lessonId!,
-        position: 0,
-      }),
-    ]);
+      await finish(arriving.id);
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const graph = parsePlanGraph(saved.graph);
+      await Promise.all([
+        prisma.planItem.update({
+          data: { completedAt: null, status: "todo" },
+          where: { id: lesson.id },
+        }),
+        prisma.lesson.update({
+          data: { contentStatus: "completed", specStatus: "completed" },
+          where: { id: lesson.lessonId! },
+        }),
+        libraryStepFixture({
+          content: playableStepContent.summary,
+          kind: "summary",
+          lessonId: lesson.lessonId!,
+          position: 0,
+        }),
+      ]);
 
-    await Promise.all([
-      prisma.plan.update({
-        data: {
-          graph: {
-            ...graph,
-            phases: graph.phases.slice(0, 1),
-            skills: graph.skills.map((skill) => ({ ...skill, phase: 0 })),
+      const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      const graph = parsePlanGraph(saved.graph);
+
+      await Promise.all([
+        prisma.plan.update({
+          data: {
+            graph: {
+              ...graph,
+              phases: graph.phases.slice(0, 1),
+              skills: graph.skills.map((skill) => ({ ...skill, phase: 0 })),
+            },
+            phases: parsePlanPhases(saved.phases).slice(0, 1),
           },
-          phases: parsePlanPhases(saved.phases).slice(0, 1),
-        },
-        where: { id: plan.id },
-      }),
-      prisma.planItem.deleteMany({ where: { kind: "boss", planId: plan.id } }),
-    ]);
+          where: { id: plan.id },
+        }),
+        prisma.planItem.deleteMany({ where: { kind: "boss", planId: plan.id } }),
+      ]);
 
-    await prisma.planItem.updateMany({ data: { phase: 0 }, where: { planId: plan.id } });
-    await layOutPlanFixture(plan.id);
+      await prisma.planItem.updateMany({ data: { phase: 0 }, where: { planId: plan.id } });
+      await layOutPlanFixture(plan.id);
 
-    mockSession(user.id);
+      mockSession(user.id);
 
-    const opened = await startLibraryLesson({
-      input: { timeZone: "UTC" },
-      lessonId: lesson.lessonId!,
-    });
-
-    expect(opened.status).toBe("started");
-
-    if (opened.status !== "started") {
-      throw new Error("The library lesson did not open");
-    }
-
-    await expect(
-      completeLibraryLesson({
-        input: { runId: opened.run.runId, timeZone: "UTC" },
+      const opened = await startLibraryLesson({
+        input: { timeZone: "UTC" },
         lessonId: lesson.lessonId!,
-      }),
-    ).resolves.toMatchObject({ status: "completed" });
+      });
 
-    const blocks = await prisma.studySessionBlock.findMany({ where: { sessionId: session.id } });
+      expect(opened.status).toBe("started");
 
-    expect(
-      blocks.map((block) => readBlockPayload(block).checkpoint?.unitCall?.chapterId),
-    ).toContain(arriving.id);
-  });
+      if (opened.status !== "started") {
+        throw new Error("The library lesson did not open");
+      }
+
+      await expect(
+        completeLibraryLesson({
+          input: { runId: opened.run.runId, timeZone: "UTC" },
+          lessonId: lesson.lessonId!,
+        }),
+      ).resolves.toMatchObject({ status: "completed" });
+
+      const blocks = await prisma.studySessionBlock.findMany({
+        orderBy: { position: "asc" },
+        where: { sessionId: session.id },
+      });
+
+      const callIndex = status === "active" ? 2 : 1;
+
+      expect(
+        blocks.findIndex(
+          (block) => readBlockPayload(block).checkpoint?.unitCall?.chapterId === arriving.id,
+        ),
+      ).toBe(callIndex);
+
+      expect(
+        blocks
+          .filter((block) => kept.some((entry) => entry.id === block.id))
+          .map((block) => block.id),
+      ).toStrictEqual(kept.map((block) => block.id));
+
+      expect(blocks.slice(0, callIndex)).toStrictEqual(kept.slice(0, callIndex));
+    },
+  );
 
   it("picks the most recently finished never-called unit for the weekly call", async () => {
     const { arriving, context, finish, load, plan, renting } = await setup({ level: "A2" });

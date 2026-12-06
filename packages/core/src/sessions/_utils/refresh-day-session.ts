@@ -14,6 +14,7 @@ import { withSessionAppendLock } from "./extra-blocks";
 import { loadSessionBuildInput } from "./load-build-inputs";
 import { oweStartedDaySettlements } from "./owe-started-day-settlements";
 import { planStudyDay } from "./plan-study-day";
+import { positionRefreshedBlocks } from "./position-refreshed-blocks";
 import { buildRemainingDay } from "./rebuild-day-input";
 import { prepareSelectedPlanSave, saveSelectedPlan } from "./save-selected-plan";
 import { type SelectedDayPlan, selectDayPlan, selectDayPlanFromContext } from "./selected-day-plan";
@@ -189,8 +190,6 @@ async function replaceNotStartedBlocks({
 
       const ids = new Map(rows.map((item) => [getItemKey(item), item.id]));
 
-      const firstPosition = Math.max(-1, ...kept.map((block) => block.position)) + 1;
-
       const missions = await rebuildMissions({
         client: transaction,
         facts,
@@ -202,8 +201,10 @@ async function replaceNotStartedBlocks({
         where: { id: { in: replaced.map((block) => block.id) }, status: "pending" },
       });
 
+      const positioned = await positionRefreshedBlocks({ kept, planned, tx: transaction });
+
       await transaction.studySessionBlock.createMany({
-        data: planned.map((block, index) => ({
+        data: positioned.map((block) => ({
           ...block,
           payload: {
             ...block.payload,
@@ -212,7 +213,6 @@ async function replaceNotStartedBlocks({
               ? (ids.get(block.payload.planItemKey) ?? block.payload.planItemId)
               : block.payload.planItemId,
           },
-          position: firstPosition + index,
           sessionId: session.id,
         })),
       });
