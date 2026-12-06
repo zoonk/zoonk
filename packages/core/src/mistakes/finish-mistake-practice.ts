@@ -130,26 +130,20 @@ function getPracticeId({
 }
 
 type PracticeSettlement = {
-  held?: SpokenTakeWhereInput;
   heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
-  runAt?: Date;
+  sweep?: { answeredAt: Date; held: SpokenTakeWhereInput };
   userId: string;
 };
 
-async function loadCompletionScope({
-  held: heldWhere,
-  heldScope,
-  input,
-  runAt = new Date(),
-  userId,
-}: PracticeSettlement) {
-  const since = practiceRunCutoff(runAt);
+async function loadCompletionScope({ heldScope, input, sweep, userId }: PracticeSettlement) {
+  const since = practiceRunCutoff(sweep?.answeredAt ?? new Date());
 
   const held = await resolveHeldAnswers({
-    held: heldWhere ?? { createdAt: { gte: since } },
+    held: sweep?.held ?? { createdAt: { gte: since } },
     heldScope,
     input,
+    sweep: Boolean(sweep),
     userId,
   });
 
@@ -256,8 +250,8 @@ async function finishPracticeBlock({
 
 /**
  * Internal: `userId` must come from a session, or a held take's own row when the daily sweep settles
- * a notebook run the learner left after that take; the sweep passes `held`, the takes it may count,
- * so a newer take of the same block the learner came back to stays held.
+ * a notebook run the learner left after that take. The sweep validates answers relative to the
+ * held answer and counts only takes old enough to sweep.
  */
 export async function settleMistakePractice(
   settlement: PracticeSettlement,

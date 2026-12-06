@@ -7,7 +7,7 @@ import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/
 import { spokenPracticeAnswerSchema } from "../mistakes/_utils/record-spoken-practice";
 import { settleMistakePractice } from "../mistakes/finish-mistake-practice";
 import { countHeldTakes } from "./_utils/count-held-takes";
-import { DISPUTED_REVIEW_GRADE } from "./_utils/held-takes";
+import { DISPUTED_REVIEW_GRADE, dropHeldTake } from "./_utils/held-takes";
 import { getRetentionStart } from "./_utils/kept-recordings";
 
 /** Learners per step, so each step stays well within a function's time. */
@@ -40,22 +40,35 @@ async function countLearnerTakes({
         const run = answer.success ? answer.data.run : null;
 
         if (!answer.success || !run) {
-          return total;
+          const counted = await countHeldTakes({
+            platform: null,
+            userId,
+            where: { ...stale, id: take.id },
+          });
+
+          return total + counted;
         }
 
         const result = await settleMistakePractice({
-          held: stale,
           input: { ...run, answerIds: [...run.answerIds, take.id], timeZone: answer.data.timeZone },
-          runAt: new Date(answer.data.answeredAt),
+          sweep: { answeredAt: new Date(answer.data.answeredAt), held: stale },
           userId,
         });
 
+        await dropHeldTake(take.id, userId);
         return result.status === "ready" ? total + 1 : total;
       }),
     Promise.resolve(0),
   );
 
-  return settled + (await countHeldTakes({ platform: null, userId, where: stale }));
+  return (
+    settled +
+    (await countHeldTakes({
+      platform: null,
+      userId,
+      where: { ...stale, surface: { not: "replay" } },
+    }))
+  );
 }
 
 /**

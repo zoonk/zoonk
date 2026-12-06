@@ -61,12 +61,13 @@ export type SpokenPracticeAnswer = z.infer<typeof spokenPracticeAnswerSchema>;
 
 /**
  * Records a notebook replay's spoken take at the time it arrived, with its language evidence and
- * the words it missed. A take that was held counts only if this write takes it from the held rows.
+ * the words it missed. A held take counts only while it is still undisputed under the learner's lock.
  */
 export async function recordSpokenPracticeAnswer({
   answer,
   attemptId,
   heldTakeId,
+  keepForSettlement,
   mistake,
   platform,
   userId,
@@ -74,6 +75,7 @@ export async function recordSpokenPracticeAnswer({
   answer: SpokenPracticeAnswer;
   attemptId: string;
   heldTakeId?: string;
+  keepForSettlement?: boolean;
   mistake: Mistake;
   platform?: AnalyticsPlatform | null;
   userId: string;
@@ -135,7 +137,9 @@ export async function recordSpokenPracticeAnswer({
     },
     claim: heldTakeId
       ? async (transaction) =>
-          (await claimHeldTake(transaction, heldTakeId)) ? null : HELD_TAKE_GONE
+          (await claimHeldTake(transaction, heldTakeId, { keepForSettlement, userId }))
+            ? null
+            : HELD_TAKE_GONE
       : undefined,
     mistakeId: mistake.id,
     platform,

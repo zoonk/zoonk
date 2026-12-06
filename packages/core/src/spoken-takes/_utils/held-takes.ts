@@ -155,16 +155,23 @@ async function insertHeldTake(tx: TransactionClient, take: HeldTake): Promise<nu
   return count;
 }
 
-/**
- * Takes the held row for the write that counts it, under the learner's lock: only one write ever
- * counts a take, and never one the learner disputed first.
- */
-export async function claimHeldTake(tx: TransactionClient, takeId: string): Promise<boolean> {
-  const { count } = await tx.spokenTake.deleteMany({ where: { disputedAt: null, id: takeId } });
+/** Under the learner's lock, the sweep can keep the row until its replay run is settled. */
+export async function claimHeldTake(
+  tx: TransactionClient,
+  takeId: string,
+  { keepForSettlement = false, userId }: { keepForSettlement?: boolean; userId?: string } = {},
+): Promise<boolean> {
+  const where = { disputedAt: null, id: takeId, userId };
+
+  if (keepForSettlement) {
+    return Boolean(await tx.spokenTake.findFirst({ select: { id: true }, where }));
+  }
+
+  const { count } = await tx.spokenTake.deleteMany({ where });
   return count > 0;
 }
 
 /** A held take that can't count, such as one whose screen another answer already closed. */
-export async function dropHeldTake(takeId: string): Promise<void> {
-  await prisma.spokenTake.deleteMany({ where: { disputedAt: null, id: takeId } });
+export async function dropHeldTake(takeId: string, userId?: string): Promise<void> {
+  await prisma.spokenTake.deleteMany({ where: { disputedAt: null, id: takeId, userId } });
 }

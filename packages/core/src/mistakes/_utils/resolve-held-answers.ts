@@ -14,11 +14,13 @@ export async function resolveHeldAnswers({
   held = {},
   heldScope,
   input,
+  sweep = false,
   userId,
 }: {
   held?: SpokenTakeWhereInput;
   heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
+  sweep?: boolean;
   userId: string;
 }): Promise<{ answerIds: string[]; uncountedIds: string[] }> {
   const named = input.answerIds.length > 0 ? [{ id: { in: input.answerIds } }] : [];
@@ -28,6 +30,8 @@ export async function resolveHeldAnswers({
 
   if (heldScope !== "none") {
     await countHeldTakes({
+      keepReplayForSettlement: sweep,
+      platform: sweep ? null : undefined,
       userId,
       where: { AND: [{ OR: [...named, ...inBlock], surface: "replay" }, held] },
     });

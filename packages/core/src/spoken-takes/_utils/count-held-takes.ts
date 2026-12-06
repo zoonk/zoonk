@@ -1,5 +1,6 @@
 import "server-only";
 import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { logError } from "@zoonk/utils/logger";
 import { type ZodType } from "zod";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
@@ -17,7 +18,11 @@ import {
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { HELD_TAKE_GONE, dropHeldTake } from "./held-takes";
 
-type Counting = { platform?: AnalyticsPlatform | null; take: SpokenTake };
+type Counting = {
+  keepReplayForSettlement?: boolean;
+  platform?: AnalyticsPlatform | null;
+  take: SpokenTake;
+};
 
 function readAnswer<T>(take: SpokenTake, schema: ZodType<T>): T | null {
   const parsed = schema.safeParse(take.context);
@@ -57,7 +62,18 @@ async function countLessonTake({ platform, take }: Counting) {
   return dropUncounted(take, outcome);
 }
 
-async function countReplayTake({ platform, take }: Counting) {
+async function dropUncountableReplay({ id, userId }: Pick<SpokenTake, "id" | "userId">) {
+  await prisma.$transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+    const counted = await tx.attempt.findFirst({ select: { id: true }, where: { id, userId } });
+
+    if (!counted) {
+      await claimHeldTake(tx, id, { userId });
+    }
+  });
+}
+
+async function countReplayTake({ keepReplayForSettlement, platform, take }: Counting) {
   const answer = readAnswer(take, spokenPracticeAnswerSchema);
 
   const mistake = answer
@@ -67,19 +83,22 @@ async function countReplayTake({ platform, take }: Counting) {
     : null;
 
   if (!answer || !mistake) {
-    return dropHeldTake(take.id);
+    return dropUncountableReplay(take);
   }
 
   const outcome = await recordSpokenPracticeAnswer({
     answer,
     attemptId: take.id,
     heldTakeId: take.id,
+    keepForSettlement: keepReplayForSettlement,
     mistake,
     platform,
     userId: take.userId,
   });
 
-  return dropUncounted(take, outcome);
+  if (outcome.status === "refused" && outcome.refusal !== HELD_TAKE_GONE) {
+    await dropUncountableReplay(take);
+  }
 }
 
 async function countReviewTake({ platform, take }: Counting) {
@@ -96,9 +115,8 @@ async function countReviewTake({ platform, take }: Counting) {
 }
 
 /**
- * Counts one held take exactly as its grade would have, at the time it was said, deleting it in
- * the write that records it. A take the learner disputed first, or another write counted, stays as
- * it is.
+ * Counts a held take at the time it was said. An abandoned replay keeps its row until its run
+ * settles, so a retry can recover after the answer commits.
  */
 async function countHeldTake(counting: Counting): Promise<void> {
   switch (counting.take.surface) {
@@ -119,10 +137,12 @@ async function countHeldTake(counting: Counting): Promise<void> {
  * null for a sweep, which no app's request sent.
  */
 export async function countHeldTakes({
+  keepReplayForSettlement,
   platform,
   userId,
   where,
 }: {
+  keepReplayForSettlement?: boolean;
   platform?: AnalyticsPlatform | null;
   userId: string;
   where: SpokenTakeWhereInput;
@@ -133,7 +153,8 @@ export async function countHeldTakes({
   });
 
   await takes.reduce(
-    (previous, take) => previous.then(() => countHeldTake({ platform, take })),
+    (previous, take) =>
+      previous.then(() => countHeldTake({ keepReplayForSettlement, platform, take })),
     Promise.resolve(),
   );
 

@@ -98,12 +98,16 @@ export async function disputeSpokenTake({
   const result = await writeLearnerChange<Disputed>({ userId }, async (tx) => {
     const take = await tx.spokenTake.findFirst({ where: { id: takeId, userId } });
 
-    if (!take) {
+    if (!take || (take.surface === "replay" && !take.disputedAt)) {
       const counted = await findCountedTake(tx, { takeId, userId });
 
-      return unchanged<Disputed>(
-        counted ? { recording: "notWanted", status: "counted" } : { status: "notFound" },
-      );
+      if (counted) {
+        return unchanged<Disputed>({ recording: "notWanted", status: "counted" });
+      }
+    }
+
+    if (!take) {
+      return unchanged<Disputed>({ status: "notFound" });
     }
 
     const now = new Date();

@@ -6,7 +6,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { assert, describe, expect, it } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
 import { SENTENCE, TIME_ZONE, sayInReplay, spokenMistake } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
@@ -128,5 +128,54 @@ describe("held replay takes", () => {
     await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
       status: "disputed",
     });
+  });
+
+  it("retries an abandoned replay settlement after the attempt committed", async () => {
+    const { attemptId, userId } = await abandonedReplay(2);
+    const where = { lessonKind: "mistakePractice" as const, userId };
+    const failure = "Connection lost while reading the run's recorded answers";
+    const findMany = prisma.attempt.findMany.bind(prisma.attempt);
+
+    // Interrupt the read after the real attempt transaction commits, without interrupting its write.
+    const interrupted = vi.spyOn(prisma.attempt, "findMany").mockImplementation((args) => {
+      const answer = args?.where?.answer;
+      const ids = args?.where?.id;
+
+      if (
+        answer &&
+        "path" in answer &&
+        answer.path?.includes("practiceMistakeId") &&
+        typeof ids === "object" &&
+        Array.isArray(ids.in) &&
+        ids.in.includes(attemptId)
+      ) {
+        throw new Error(failure);
+      }
+
+      return findMany(args);
+    });
+
+    try {
+      await expect(countAbandonedSpokenTakes()).rejects.toThrow(failure);
+    } finally {
+      interrupted.mockRestore();
+    }
+
+    await expect(prisma.attempt.count({ where: { id: attemptId } })).resolves.toBe(1);
+    await expect(prisma.learningEvent.count({ where })).resolves.toBe(0);
+
+    await expect(disputeSpokenTake({ takeId: attemptId })).resolves.toMatchObject({
+      status: "counted",
+    });
+
+    await Promise.all([countAbandonedSpokenTakes(), countAbandonedSpokenTakes()]);
+
+    await expect(prisma.attempt.count({ where: { id: attemptId } })).resolves.toBe(1);
+
+    await expect(prisma.learningEvent.findMany({ where })).resolves.toMatchObject([
+      { incorrectAnswers: 1 },
+    ]);
+
+    await expect(prisma.spokenTake.count({ where: { id: attemptId } })).resolves.toBe(0);
   });
 });
