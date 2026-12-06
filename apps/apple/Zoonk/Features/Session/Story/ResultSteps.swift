@@ -85,10 +85,10 @@ struct ResultStepMoves: Equatable {
 
 /// Main's `Steps` on a result's own page: one step at a time, the bar Back · the next step's name
 /// (or the way on, on the last) · the buddy, and the steps counted in the story's dots with what
-/// the result earned after them. Where the screen has two panes, the steps take the leading one and
-/// the trailing one holds `aside` with the bar, as the story's earned screens do. The place is kept
-/// above the panes, so sheets, folding and resizing keep it; coming back from what was earned opens
-/// on the last step.
+/// the result earned after them. With an `aside`, where the screen has two panes, the steps take
+/// the leading one and the trailing one holds it with the bar; without one they're one column, as
+/// main's. The place is kept above the panes, so sheets, folding and resizing keep it; coming back
+/// from what was earned opens on the last step.
 struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
   let page: ResultPage
   let steps: [ResultStep]
@@ -112,24 +112,37 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
   var body: some View {
     let current = moves(wide: isWide).current
 
-    PaneSplit {
-      stepPage(wide: true)
-    } secondary: {
-      (aside ?? AnyView(Color.clear))
-        .bottomBar(note: barNote(wide: true), ask: ask) { bar(wide: true) }
-    } single: {
-      stepPage(wide: false)
-        .bottomBar(note: barNote(wide: false), ask: ask) { bar(wide: false) }
+    panes
+      .taskProgressBar(dots(wide: isWide))
+      .environment(\.resultStepHeading, $heading)
+      // VoiceOver starts each step at its title, once the step has drawn it.
+      .task(id: steps.indices.contains(current) ? steps[current].id : nil) {
+        guard reached != nil, steps.indices.contains(current) else { return }
+        try? await Task.sleep(for: .milliseconds(100))
+        if !Task.isCancelled { heading = steps[current].id }
+      }
+  }
+
+  @ViewBuilder
+  private var panes: some View {
+    if let aside {
+      PaneSplit {
+        stepPage(wide: true)
+      } secondary: {
+        aside
+          .bottomBar(note: barNote(wide: true), ask: ask) { bar(wide: true) }
+      } single: {
+        column
+      }
+      .onPreferenceChange(PaneSplitKey.self) { isWide = $0 }
+    } else {
+      column
     }
-    .onPreferenceChange(PaneSplitKey.self) { isWide = $0 }
-    .taskProgressBar(dots(wide: isWide))
-    .environment(\.resultStepHeading, $heading)
-    // VoiceOver starts each step at its title, once the step has drawn it.
-    .task(id: steps.indices.contains(current) ? steps[current].id : nil) {
-      guard reached != nil, steps.indices.contains(current) else { return }
-      try? await Task.sleep(for: .milliseconds(100))
-      if !Task.isCancelled { heading = steps[current].id }
-    }
+  }
+
+  private var column: some View {
+    stepPage(wide: false)
+      .bottomBar(note: barNote(wide: false), ask: ask) { bar(wide: false) }
   }
 
   private var start: Int { page.returned ? steps.count - 1 : 0 }
