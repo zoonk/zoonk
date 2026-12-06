@@ -11,23 +11,21 @@ import com.zoonk.android.data.shownLocale
 import com.zoonk.api.apis.GoalsApi.LanguageListCountries
 import com.zoonk.api.models.CountryPickerChoice
 import com.zoonk.api.models.LearningProfileSuggestedInner
-import com.zoonk.api.models.LearningProfileSuggestedInnerLessonVariety
 import kotlin.time.Duration.Companion.days
 
-/** A country a picker offers: [lessonVariety] is the language lessons would use for it, when core discloses one; [home] marks where the learner lives. */
+/** A country a picker offers: [home] marks where the learner lives. */
 @Immutable
 data class CountryChoice(
     val code: String,
     val name: String,
-    val lessonVariety: LearningProfileSuggestedInnerLessonVariety? = null,
     val home: Boolean = false,
 )
 
-fun LearningProfileSuggestedInner.choice() = CountryChoice(code, name, lessonVariety, home = tag == LearningProfileSuggestedInner.Tag.HOME)
+fun LearningProfileSuggestedInner.choice() = CountryChoice(code, name, home = tag == LearningProfileSuggestedInner.Tag.HOME)
 
 fun List<LearningProfileSuggestedInner>.choices() = map { it.choice() }
 
-fun CountryPickerChoice.choice() = CountryChoice(code, name, lessonVariety)
+fun CountryPickerChoice.choice() = CountryChoice(code, name)
 
 fun interface CountryApi {
     /** Every country, named and sorted in [language]. */

@@ -21,6 +21,7 @@ import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
 import { MOBILITY_LESSON } from "./mobility-lesson-spec";
 import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
+import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
@@ -90,6 +91,24 @@ const BROAD_CASES: TestCase<never, LessonWriterInput>[] = Object.entries(BROAD_L
 );
 
 export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
+  {
+    expectations: `
+      - MUST be in European Portuguese, as Portugal writes it (tu, "estás a", autocarro, telemóvel, "recibo de vencimento"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, "está recebendo", ônibus or celular
+      - Every amount is in euros as Portugal writes them, and every institution is Portugal's (IRS, Segurança Social, subsídio de férias and de Natal): never reais, INSS, FGTS or 13º salário
+      - People and towns come from CAST (Portuguese names and towns), never Brazilian cities
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-payslip-portugal",
+    userInput: toInput({
+      chapterTitle: "Salário e impostos",
+      country: "PT",
+      courseTitle: "Finanças pessoais",
+      language: "pt",
+      level: "beginner",
+      spec: PORTUGAL_PAYSLIP_SPEC,
+    }),
+  },
   {
     expectations: `
       - MUST be in US English, for beginners

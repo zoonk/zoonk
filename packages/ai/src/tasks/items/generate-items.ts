@@ -134,7 +134,7 @@ function buildUserPrompt(params: GenerateItemsParams): string {
   return `
     FORMAT: ${format}
     COUNT: ${count}${optionCount}${select}${entryLine}${levelLine}
-    LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+    LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
 ${formatItemSetting({ country: params.country, language: params.language, seed, targetLanguage: params.targetLanguage })}
     SKILL: ${skill.name}
     SKILL_DESCRIPTION: ${skill.description}
@@ -172,6 +172,7 @@ export async function generateItems(params: GenerateItemsParams) {
 
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.language,
+    learnerRegion: params.country,
     targetLanguage: params.targetLanguage ?? undefined,
     template: withItemRules(instructions, {
       data: Boolean(params.data?.length),

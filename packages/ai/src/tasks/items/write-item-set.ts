@@ -129,7 +129,7 @@ function buildUserPrompt(params: WriteItemSetParams): string {
   return `
     FORMAT: ${format}
     QUESTION_COUNT: ${questionCount}${optionCount}
-    LANGUAGE: ${getPromptLanguageName({ language })}
+    LANGUAGE: ${getPromptLanguageName({ language, region: params.country })}
 ${formatItemSetting({ country: params.country, language, seed: skills.map((skill) => skill.name).join(":"), targetLanguage: params.targetLanguage })}
     EXAM: ${examFormat?.name ?? "none"}
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatPastQuestions(examFormat)}${usedTitles}
@@ -164,6 +164,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
 
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.language,
+    learnerRegion: params.country,
     targetLanguage: params.targetLanguage ?? undefined,
     template: withItemRules(setPrompt, {
       field: false,

@@ -4,7 +4,7 @@ import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getRegionChoices } from "@zoonk/utils/language-regions";
 import { MAX_SUGGESTED_COUNTRIES, type SuggestedCountry } from "../country-contract";
-import { getLessonVariety, toCountryChoice } from "./content-country-view";
+import { toCountryChoice } from "./content-country-view";
 
 const MAX_RECENT_COUNTRIES = 3;
 
@@ -40,12 +40,15 @@ function recentCountry(goal: RecentCountries[number]): string | null {
     : null;
 }
 
+/** An exam's own countries come first: its name says more about whose it is than the app's language. */
 export function getCountrySuggestions({
+  examCountries = [],
   goalId,
   homeCountry,
   language,
   recent,
 }: {
+  examCountries?: readonly string[];
   goalId?: string;
   homeCountry: string | null;
   language: string;
@@ -65,6 +68,7 @@ export function getCountrySuggestions({
 
   const codes = [
     ...new Set([
+      ...examCountries,
       ...earlier,
       ...(homeCountry ? [homeCountry] : []),
       ...(own ? [own] : []),
@@ -76,13 +80,7 @@ export function getCountrySuggestions({
     const choice = toCountryChoice({ code, language });
 
     return choice
-      ? [
-          {
-            ...choice,
-            lessonVariety: getLessonVariety({ code, language }),
-            tag: choice.code === homeCountry ? ("home" as const) : null,
-          },
-        ]
+      ? [{ ...choice, tag: choice.code === homeCountry ? ("home" as const) : null }]
       : [];
   });
 }

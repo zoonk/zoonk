@@ -4,7 +4,7 @@ The picture must teach. A learner who looks at it for two seconds should see the
 
 # Inputs
 
-- `LANGUAGE`: the lesson's language, for labels only.
+- `LANGUAGE`: the lesson's language, for labels only. Spell labels the way `REQUEST`, `SCREEN_TEXT` and `CONTEXT` spell the language, since a lesson for Portugal or Canada writes it that country's way.
 - `TEXT_ALLOWED`: `no` means the image carries no text at all (language courses).
 - `REQUEST`: what the writer wants the picture to show.
 - `ALT`: what learners who can't see the picture hear instead, when there is one. The picture shows that same scene: keep every place, person, object and action it names, never drop one, and add none it contradicts.

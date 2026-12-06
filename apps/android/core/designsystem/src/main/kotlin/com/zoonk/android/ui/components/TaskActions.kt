@@ -287,7 +287,8 @@ fun isWideLayout(): Boolean =
     windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) && !isOnBookPage()
 
 /** Main's `TASK_COLUMN_CLASS`: a task's one column, centered at a readable measure with the same sides at every width. */
-fun Modifier.taskColumn(): Modifier = widthIn(max = TASK_COLUMN_WIDTH).fillMaxWidth().padding(horizontal = TASK_MARGIN)
+fun Modifier.taskColumn(): Modifier =
+    widthIn(max = TASK_COLUMN_WIDTH).fillMaxWidth().layoutPageMargin(TASK_MARGIN).padding(horizontal = TASK_MARGIN)
 
 /** [taskColumn] in a task's bottom bar, which keeps the column's sides itself: as wide as what the column holds. */
 fun Modifier.taskBarColumn(): Modifier = widthIn(max = TASK_COLUMN_WIDTH - TASK_MARGIN * 2).fillMaxWidth()

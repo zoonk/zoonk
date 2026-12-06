@@ -82,7 +82,7 @@ function formatList(items: readonly string[]): string {
 
 function buildUserPrompt(params: ChallengePlanParams): string {
   const lines = [
-    `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
+    `LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}`,
     formatLocalContext({ country: params.country, language: params.language }).trim(),
     `LEVEL: ${params.level}`,
     params.field && `FIELD: ${params.field}`,

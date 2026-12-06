@@ -5,6 +5,8 @@ import XCTest
 
 /// Review renders of written estimates and answers, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test-mac ONLY_TESTING=ZoonkTests/WrittenStandingRenderTests`.
+/// On a simulator (`make test`) with `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the level grade a zero
+/// rule zeroes is also measured into the folder's `measured/`, as `pr:media adopt` takes a render.
 @MainActor
 final class WrittenStandingRenderTests: XCTestCase {
   private static let states: [(name: String, standing: String, range: String)] = [
@@ -110,6 +112,25 @@ final class WrittenStandingRenderTests: XCTestCase {
       ZoonkList { WritingResultSections(grade: levels, prompt: prompt, text: "Cities grow.") },
       height: 1100, to: folder.appending(path: "ios-result-levels.png"))
 
+    let zeroed = try decode(
+      WritingResult.self,
+      """
+      {"kind":"levels","criteria":[{"comment":"Clear.","id":"c1","level":"complete","name":"Argument","quote":null},\
+      {"comment":"Linked.","id":"c2","level":"complete","name":"Cohesion","quote":null},\
+      {"comment":"Few slips.","id":"c3","level":"strong","name":"Language","quote":null}],\
+      "errors":[],"ignoredFrom":null,"progress":null,\
+      "nextStep":{"criterionId":"","example":null,"kind":"zero","quote":null,"text":"","title":null},\
+      "zeroKind":"identification",\
+      "zeroReason":"An answer with a name, a signature or any other mark that identifies the candidate scores zero."}
+      """)
+    try await write(
+      ZoonkList {
+        WritingResultSections(
+          grade: zeroed, prompt: prompt, text: "Cities grow.\nSigned by Maria Silva")
+      },
+      height: 844, to: folder.appending(path: "ios-result-levels-zero.png"),
+      measuredAs: "written-result-levels-zero")
+
     let line = "Control keeps public power accountable. "
     for (name, lines) in [("fits", 20), ("may-not-fit", 36), ("over", 60)] {
       let essay = try decode(
@@ -138,7 +159,9 @@ final class WrittenStandingRenderTests: XCTestCase {
       height: 1600, to: folder.appending(path: "ios-result-not-read.png"))
   }
 
-  private func write(_ view: some View, height: Double, to file: URL) async throws {
+  private func write(
+    _ view: some View, height: Double, to file: URL, measuredAs shot: String? = nil
+  ) async throws {
     let window = try show(view.zoonkStyles())
     window.frame = CGRect(x: 0, y: 0, width: 390, height: height)
     try await waitForLayout(in: window)
@@ -150,7 +173,26 @@ final class WrittenStandingRenderTests: XCTestCase {
       window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
     }
     try XCTUnwrap(image.pngData()).write(to: file)
+
+    if let shot, LayoutCapture.isOn, !ProcessInfo.processInfo.isMacCatalystApp {
+      try measure(shot, in: file.deletingLastPathComponent())
+    }
+
     window.isHidden = true
+  }
+
+  private func measure(_ shot: String, in folder: URL) throws {
+    let measured = folder.appending(path: "measured")
+    try FileManager.default.createDirectory(at: measured, withIntermediateDirectories: true)
+    var capture = LayoutCaptureWriter.capture(
+      scenario: shot, screen: shot, picture: measured.appending(path: "\(shot)-phone-light.png"))
+    XCTAssertNil(capture["error"], "\(shot): \(capture["error"] ?? "")")
+
+    var picture = try XCTUnwrap(capture["picture"] as? [String: Any])
+    picture["build"] = capture["build"]
+    capture["picture"] = picture
+    try JSONSerialization.data(withJSONObject: capture, options: [.sortedKeys, .prettyPrinted])
+      .write(to: measured.appending(path: "\(shot)-phone-light.json"))
   }
 
   private func decode<Value: Decodable>(_ type: Value.Type, _ json: String) throws -> Value {

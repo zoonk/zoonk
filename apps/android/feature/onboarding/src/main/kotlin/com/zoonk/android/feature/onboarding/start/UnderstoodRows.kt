@@ -161,10 +161,6 @@ class UnderstoodRows(
                     GoalContentCountry.Source.HOME -> text(R.string.onboarding_country_from_home)
                     else -> null
                 },
-            note =
-                country.lessonVariety?.let {
-                    text(R.string.country_lesson_language_value, varietyName(it.language, it.region, locale))
-                },
             editable = EditableField.ContentCountry.takeIf { country.editable },
         )
     }
