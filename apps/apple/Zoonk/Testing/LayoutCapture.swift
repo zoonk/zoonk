@@ -1406,7 +1406,8 @@
           }
           out.append(element)
         case .action(let variant):
-          if record.isCellControl, let host = record.host,
+          // A shared action is measured, so a list cell that holds one is a reported cell.
+          if let host = record.host,
             let cell = cells.cells.last(where: { host.isDescendant(of: $0.view) })
           {
             controlCells.insert(cellKey(cell))

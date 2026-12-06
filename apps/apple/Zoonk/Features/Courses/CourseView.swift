@@ -147,11 +147,7 @@ private struct CourseHeroSection: View {
           Chip(Text(subject.localizedTitle))
         }
 
-        Text(detail.course.title)
-          .typeStyle(.heroTitle)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityAddTraits(.isHeader)
-          .heroTitle()
+        HeroTitle(detail.course.title)
 
         if let exam {
           CourseExamDates(exam: exam)
@@ -282,6 +278,7 @@ private struct CourseFitSections: View {
       Section {
         ForEach(audience, id: \.self) { line in
           Text(line)
+            .layoutPart(.label, text: Text(line))
         }
       } header: {
         SectionTitle(
@@ -312,9 +309,11 @@ struct CheckLine<Content: View>: View {
       Image(systemName: "checkmark")
         .foregroundStyle(.success)
         .markColumn()
+        .layoutPart(.mark)
         .accessibilityHidden(true)
 
       content
+        .layoutPart(.label)
     }
   }
 }
@@ -330,31 +329,49 @@ private struct CourseClosingSection: View {
   let goal: LearnerGoal?
 
   var body: some View {
+    if goal != nil {
+      CatalogClosing(
+        title: Text(
+          "Your plan follows this course", tableName: "Courses",
+          comment: "A course page's last call for a learner whose goal follows the course")
+      ) {
+        EmptyView()
+      } start: {
+        CatalogStartActions(courseID: courseID, goal: goal, tryLessonID: nil)
+      }
+    } else {
+      CatalogClosing(
+        title: Text(
+          "Start today, at your level", tableName: "Courses", comment: "A course page's last call")
+      ) {
+        Text(
+          "A few quick questions, then your plan and your first lesson.", tableName: "Courses",
+          comment: "Under a course page's last call")
+      } start: {
+        CatalogStartActions(courseID: courseID, goal: goal, tryLessonID: nil)
+      }
+    }
+  }
+}
+
+/// A catalog page's last call: its heading, a quiet line under it, then the ways to start.
+struct CatalogClosing<Line: View, Start: View>: View {
+  let title: Text
+  @ViewBuilder let line: Line
+  @ViewBuilder let start: Start
+
+  var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
-        Group {
-          if goal != nil {
-            Text(
-              "Your plan follows this course", tableName: "Courses",
-              comment: "A course page's last call for a learner whose goal follows the course")
-          } else {
-            Text(
-              "Start today, at your level", tableName: "Courses",
-              comment: "A course page's last call")
-          }
-        }
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
+        title
+          .typeStyle(.section)
+          .layoutBlock(.heading, text: title)
+          .accessibilityAddTraits(.isHeader)
 
-        if goal == nil {
-          Text(
-            "A few quick questions, then your plan and your first lesson.", tableName: "Courses",
-            comment: "Under a course page's last call"
-          )
+        line
           .foregroundStyle(.mutedForeground)
-        }
 
-        CatalogStartActions(courseID: courseID, goal: goal, tryLessonID: nil)
+        start
           .padding(.top, 8)
       }
       .listRowBackground(Color.clear)

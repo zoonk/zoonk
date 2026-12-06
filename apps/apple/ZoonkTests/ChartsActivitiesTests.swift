@@ -467,7 +467,7 @@ final class ChartsActivitiesTests: XCTestCase {
     let reading = GeometryBoardModel.read(fields.points, measure: .angleSum)
     XCTAssertEqual(reading.parts.reduce(0, +), 180)
     XCTAssertEqual(reading.total, 180)
-    XCTAssertEqual(GeometryBoardModel.roundParts([33.4, 33.3, 33.3], digits: 0), [34, 33, 33])
+    XCTAssertEqual(roundParts([33.4, 33.3, 33.3], digits: 0), [34, 33, 33])
 
     let step = GeometryBoardModel.gridStep(fields.points)
     XCTAssertEqual(step, 1)

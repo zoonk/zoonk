@@ -61,11 +61,7 @@ private struct CatalogLessonList: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
 
-          Text(value.title)
-            .typeStyle(.heroTitle)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-            .heroTitle()
+          HeroTitle(value.title)
 
           if !value.description.isEmpty {
             Text(value.description)
@@ -229,25 +225,17 @@ private struct LessonPlanDay: View {
 
     // Main's `StartPlanLink`, secondary beside the lesson's own start: past the first chapter
     // the plan starts from this one.
-    Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Text(
-          "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
-          comment:
-            "Heads the way into a plan on a lesson's Library page; the argument is the course"
-        )
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-
-        PlanLine(start: startsAtChapter ? .chapter : .course)
-
-        CatalogStartActions(
-          courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-          tryLessonID: nil, isSecondary: true
-        )
-        .padding(.top, 8)
-      }
-      .listRowBackground(Color.clear)
+    CatalogClosing(
+      title: Text(
+        "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
+        comment:
+          "Heads the way into a plan on a lesson's Library page; the argument is the course")
+    ) {
+      PlanLine(start: startsAtChapter ? .chapter : .course)
+    } start: {
+      CatalogStartActions(
+        courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
+        tryLessonID: nil, isSecondary: true)
     }
   }
 

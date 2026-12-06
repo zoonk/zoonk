@@ -100,11 +100,7 @@ private struct ChapterLandingList: View {
   private var header: some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
-        Text(chapter.title)
-          .typeStyle(.heroTitle)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityAddTraits(.isHeader)
-          .heroTitle()
+        HeroTitle(chapter.title)
 
         if let description = catalogText(detail.chapter?.description ?? chapter.description) {
           Text(description)
@@ -155,40 +151,26 @@ private struct ChapterLandingList: View {
   }
 
   private var closing: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Group {
-          if startsHere {
-            Text(
-              "Start from this chapter", tableName: "Courses",
-              comment: "A chapter page's last call, when the plan starts there")
-          } else {
-            Text(
-              "Start today, at your level", tableName: "Courses",
-              comment: "A course page's last call")
-          }
-        }
-        .sectionTitleStyle()
-
-        Group {
-          if startsHere {
-            Text(
-              "You get a plan for each day, from this chapter to the end of the course.",
-              tableName: "Courses", comment: "Under a chapter page's last call")
-          } else {
-            Text(
-              "A few quick questions, then your plan and your first lesson.",
-              tableName: "Courses", comment: "Under a course page's last call")
-          }
-        }
-        .foregroundStyle(.mutedForeground)
-
-        ChapterStart(
-          chapter: chapter, hasLesson: hasLesson, startsHere: startsHere, tryLessonID: nil
-        )
-        .padding(.top, 8)
+    CatalogClosing(
+      title: startsHere
+        ? Text(
+          "Start from this chapter", tableName: "Courses",
+          comment: "A chapter page's last call, when the plan starts there")
+        : Text(
+          "Start today, at your level", tableName: "Courses", comment: "A course page's last call")
+    ) {
+      if startsHere {
+        Text(
+          "You get a plan for each day, from this chapter to the end of the course.",
+          tableName: "Courses", comment: "Under a chapter page's last call")
+      } else {
+        Text(
+          "A few quick questions, then your plan and your first lesson.", tableName: "Courses",
+          comment: "Under a course page's last call")
       }
-      .listRowBackground(Color.clear)
+    } start: {
+      ChapterStart(
+        chapter: chapter, hasLesson: hasLesson, startsHere: startsHere, tryLessonID: nil)
     }
   }
 }
