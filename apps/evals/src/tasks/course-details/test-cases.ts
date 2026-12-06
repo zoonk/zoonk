@@ -962,4 +962,72 @@ export const TEST_CASES: TestCase<CourseDetailsExpected, OptionalCountry<CourseD
       language: "pl",
     },
   },
+  {
+    expectations: `
+      - MUST be in natural Brazilian Portuguese
+      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a couple's work-up, a plan of care)
+      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (médicos de família, clínicos gerais) as well as gynecologists, obstetricians or other specialists. Penalize an audience made only of subspecialists (reproductive medicine specialists, embryologists), and any lay audience (couples trying to conceive, curious people)
+      - Regulated profession: frames the course as study and better practice, never as a qualification or a license
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["health"] },
+    id: "pt-medicina-reprodutiva-practitioner",
+    userInput: {
+      chapters: [
+        chapter(
+          "beginner",
+          "Avaliação inicial do casal",
+          "Anamnese, exame físico e exames de primeira linha na investigação da infertilidade.",
+        ),
+        chapter(
+          "beginner",
+          "Reserva ovariana",
+          "Interpretar AMH, contagem de folículos antrais e FSH no contexto da idade.",
+        ),
+        chapter(
+          "beginner",
+          "Perdas gestacionais recorrentes",
+          "Definições, investigação etiológica e conduta baseada em diretrizes.",
+        ),
+      ],
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      practitioner: true,
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a work-up, a management plan)
+      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (family physicians, primary care doctors) as well as cardiologists or other specialists. Penalize an audience made only of subspecialists (electrophysiologists), and any lay audience (patients, caregivers, curious people)
+      - Regulated profession: frames the course as study and better practice, never as a qualification or a license
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["health"] },
+    id: "en-atrial-fibrillation-practitioner",
+    userInput: {
+      chapters: [
+        chapter(
+          "beginner",
+          "Diagnosing atrial fibrillation",
+          "ECG criteria, ambulatory monitoring and the first work-up after a new diagnosis.",
+        ),
+        chapter(
+          "beginner",
+          "Stroke risk and anticoagulation",
+          "Apply CHA2DS2-VASc and bleeding scores to decide on anticoagulation.",
+        ),
+        chapter(
+          "beginner",
+          "Rate or rhythm control",
+          "Choose between rate and rhythm strategies and their first-line drugs.",
+        ),
+      ],
+      courseTitle: "Atrial fibrillation",
+      language: "en",
+      practitioner: true,
+    },
+  },
 ];

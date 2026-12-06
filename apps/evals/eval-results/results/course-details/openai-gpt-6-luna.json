@@ -2028,6 +2028,636 @@
           "language": "ja"
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "fit",
+          "reasoning": "The description covers both partners’ contributions to infertility and extends beyond the initial chapters to fertility preservation and assisted reproduction. The age-specific interpretation of ovarian reserve tests is a particularly concrete ability. Putting the investigation of recurrent loss before the comparison of care options would give the outcomes a clearer progression.",
+          "score": 8,
+          "label": "Fit and specificity",
+          "weight": 30
+        },
+        {
+          "categoryId": "honesty",
+          "reasoning": "Discussing findings in a team and comparing options in clinical cases frame the course as study for practicing professionals. Nothing promises a clinical outcome, credential or authority to treat independently.",
+          "score": 10,
+          "label": "Honest claims",
+          "weight": 25
+        },
+        {
+          "categoryId": "promise",
+          "reasoning": "“Organizar a avaliação da infertilidade” opens directly with a familiar clinical task in the infinitive. The second action makes the promise less focused, and the final outcome reads like a compressed note. The other outcomes are easy to scan and use terms this medical audience would recognize.",
+          "score": 8,
+          "label": "Plain, outcome-first promise",
+          "weight": 20
+        },
+        {
+          "categoryId": "audience",
+          "reasoning": "The labels identify first-contact physicians, gynecologists, reproductive specialists and residents without including lay learners. All are recognizable at a glance, though grouping family physicians with gynecologists makes the first-contact audience less prominent than a separate label would.",
+          "score": 9,
+          "label": "Audience",
+          "weight": 10
+        },
+        {
+          "categoryId": "language",
+          "reasoning": "The description and audience labels use natural Brazilian clinical Portuguese, including “reserva ovariana,” “perdas gestacionais recorrentes” and “médicos de família.” The description is factual, with no hype or stock learning opener.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 15
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2830,
+          "outputTokens": 658,
+          "reasoningTokens": 70
+        }
+      },
+      "outputHash": "9fd48c6393e465e743289dfda055d2b9d6cd98654a2c3bc16e3e879a66c2c700",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The outcomes move from comparing assisted reproduction options back to investigating recurrent pregnancy loss. Both abilities fit the course, but the sequence would read more clearly if it ended with the care-options discussion. “Discutir investigação de perdas gestacionais recorrentes” also sounds clipped without the article “a.”",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Give the promise one recognizable clinical result, such as “Organizar a investigação da infertilidade do casal.” That is sharper than pairing the work-up with the less specific “discutir opções reprodutivas,” and the outcomes can still show how the course extends to care decisions.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in natural Brazilian Portuguese\n      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a couple's work-up, a plan of care)\n      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (médicos de família, clínicos gerais) as well as gynecologists, obstetricians or other specialists. Penalize an audience made only of subspecialists (reproductive medicine specialists, embryologists), and any lay audience (couples trying to conceive, curious people)\n      - Regulated profession: frames the course as study and better practice, never as a qualification or a license\n\n      \n  - The output is a course page: description (1 to 3 sentences), landingPage (valueProposition, 3 audience items and 4 outcomes, each a short phrase a visitor takes in at a glance) and 1 or 2 categories; code checks score the sentence and item counts and category validity, so don't judge them\n  - valueProposition is the course's promise, the first line a visitor from a search reads under the course's name; outcomes are the page's \"What you'll be able to do\" list\n  - CHAPTERS are only the first band written so far: the copy describes the whole course, not only those chapters\n  - The page is shared by every learner of the course, so nothing is tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "categories": [
+            "health"
+          ]
+        },
+        "id": "pt-medicina-reprodutiva-practitioner-1",
+        "userInput": {
+          "chapters": [
+            {
+              "description": "Anamnese, exame físico e exames de primeira linha na investigação da infertilidade.",
+              "level": "beginner",
+              "title": "Avaliação inicial do casal"
+            },
+            {
+              "description": "Interpretar AMH, contagem de folículos antrais e FSH no contexto da idade.",
+              "level": "beginner",
+              "title": "Reserva ovariana"
+            },
+            {
+              "description": "Definições, investigação etiológica e conduta baseada em diretrizes.",
+              "level": "beginner",
+              "title": "Perdas gestacionais recorrentes"
+            }
+          ],
+          "courseTitle": "Medicina reprodutiva",
+          "language": "pt",
+          "practitioner": true
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "fit",
+          "reasoning": "The description covers the initial work-up, recurrent loss and a plausible broader scope that includes male-factor infertility, fertility preservation and treatment. The outcomes progress from assessment to discussion of assisted reproduction. The main missed detail is the role of age in interpreting ovarian-reserve markers.",
+          "score": 9,
+          "label": "Fit and specificity",
+          "weight": 30
+        },
+        {
+          "categoryId": "honesty",
+          "reasoning": "The clinical tasks are framed as improvements to the work of an existing medical audience. Discussing options with patients and a specialist team does not imply that the course grants authority to provide treatment. There are no credential, career or patient-result guarantees.",
+          "score": 10,
+          "label": "Honest claims",
+          "weight": 25
+        },
+        {
+          "categoryId": "promise",
+          "reasoning": "The promise and outcomes start with infinitives and use terms familiar to physicians. The promise leads with a recognizable work-up, but its second action and long closing phrase make it wordy. The ovarian-reserve outcome also reads more like a list of tests than a single clinical decision.",
+          "score": 8,
+          "label": "Plain, outcome-first promise",
+          "weight": 20
+        },
+        {
+          "categoryId": "audience",
+          "reasoning": "The labels are short and identifiable. “Médicos da atenção primária” includes the generalists who first see these patients, while the other labels identify specialists and physicians still in specialty training. None targets laypeople.",
+          "score": 10,
+          "label": "Audience",
+          "weight": 10
+        },
+        {
+          "categoryId": "language",
+          "reasoning": "The prose uses natural Brazilian Portuguese and standard clinical terms without unnecessary definitions, hype or educational filler. “Organizar casos” is less precise than the otherwise idiomatic description of evaluating patients and discussing management.",
+          "score": 9,
+          "label": "Language and style",
+          "weight": 15
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2841,
+          "outputTokens": 685,
+          "reasoningTokens": 118
+        }
+      },
+      "outputHash": "7437d440c43571f3496b346cf4d619d83b2e3ae93dbd7242e1debfd0aad52cba",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The ovarian-reserve outcome lists three tests but omits the clinically important task of interpreting them in light of age. The promise opens with a concrete result, but adding a second action and two discussion partners makes it less immediate.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use “Interpretar os marcadores de reserva ovariana à luz da idade” to emphasize clinical judgment rather than the test list. The promise could focus on “Planejar a investigação da infertilidade do casal”, leaving treatment discussions to the final outcome.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in natural Brazilian Portuguese\n      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a couple's work-up, a plan of care)\n      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (médicos de família, clínicos gerais) as well as gynecologists, obstetricians or other specialists. Penalize an audience made only of subspecialists (reproductive medicine specialists, embryologists), and any lay audience (couples trying to conceive, curious people)\n      - Regulated profession: frames the course as study and better practice, never as a qualification or a license\n\n      \n  - The output is a course page: description (1 to 3 sentences), landingPage (valueProposition, 3 audience items and 4 outcomes, each a short phrase a visitor takes in at a glance) and 1 or 2 categories; code checks score the sentence and item counts and category validity, so don't judge them\n  - valueProposition is the course's promise, the first line a visitor from a search reads under the course's name; outcomes are the page's \"What you'll be able to do\" list\n  - CHAPTERS are only the first band written so far: the copy describes the whole course, not only those chapters\n  - The page is shared by every learner of the course, so nothing is tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "categories": [
+            "health"
+          ]
+        },
+        "id": "pt-medicina-reprodutiva-practitioner-2",
+        "userInput": {
+          "chapters": [
+            {
+              "description": "Anamnese, exame físico e exames de primeira linha na investigação da infertilidade.",
+              "level": "beginner",
+              "title": "Avaliação inicial do casal"
+            },
+            {
+              "description": "Interpretar AMH, contagem de folículos antrais e FSH no contexto da idade.",
+              "level": "beginner",
+              "title": "Reserva ovariana"
+            },
+            {
+              "description": "Definições, investigação etiológica e conduta baseada em diretrizes.",
+              "level": "beginner",
+              "title": "Perdas gestacionais recorrentes"
+            }
+          ],
+          "courseTitle": "Medicina reprodutiva",
+          "language": "pt",
+          "practitioner": true
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "fit",
+          "reasoning": "The description covers male and female infertility, ovarian reserve and recurrent pregnancy loss, then extends beyond the opening chapters to treatment. The outcomes progress from initial assessment to treatment discussion. Naming the couple in the first outcome would ground that assessment more closely in practice.",
+          "score": 9,
+          "label": "Fit and specificity",
+          "weight": 30
+        },
+        {
+          "categoryId": "honesty",
+          "reasoning": "The page frames the material as support for clinical discussion and shared care. Its work-up and interpretation outcomes fit the stated medical audience without implying that the course grants authority to diagnose or treat.",
+          "score": 10,
+          "label": "Honest claims",
+          "weight": 25
+        },
+        {
+          "categoryId": "promise",
+          "reasoning": "“Organizar a investigação” opens with a recognizable work task, and the promise and all four outcomes use infinitives and familiar clinical terms. Each outcome has one main action; the last could state more clearly that assisted reproduction is among the options being discussed.",
+          "score": 9,
+          "label": "Plain, outcome-first promise",
+          "weight": 20
+        },
+        {
+          "categoryId": "audience",
+          "reasoning": "The concise role labels include first-contact physicians, gynecologists and obstetricians, and physicians in specialty training. Residents can recognize their training role separately from the specialist label, and no item targets lay readers.",
+          "score": 10,
+          "label": "Audience",
+          "weight": 10
+        },
+        {
+          "categoryId": "language",
+          "reasoning": "The description and audience labels read naturally in Brazilian Portuguese. Terms such as “reserva ovariana” and “cuidado compartilhado” suit medical readers without unnecessary definitions, hype or stock educational phrasing.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 15
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2821,
+          "outputTokens": 604,
+          "reasoningTokens": 73
+        }
+      },
+      "outputHash": "762a583fe6e2e6bdcb095cdf6e9f042e78ab0cdb7e2f6fe77a74ab469a076b5f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The final outcome, “Discutir opções de tratamento e reprodução assistida,” makes assisted reproduction sound separate from treatment. The description states their relationship more clearly with “incluindo a reprodução assistida.”",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Make the couple the explicit focus of the initial work-up. “Organizar a avaliação inicial do casal com infertilidade” names a clinical task more precisely without making the outcome harder to scan.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in natural Brazilian Portuguese\n      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a couple's work-up, a plan of care)\n      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (médicos de família, clínicos gerais) as well as gynecologists, obstetricians or other specialists. Penalize an audience made only of subspecialists (reproductive medicine specialists, embryologists), and any lay audience (couples trying to conceive, curious people)\n      - Regulated profession: frames the course as study and better practice, never as a qualification or a license\n\n      \n  - The output is a course page: description (1 to 3 sentences), landingPage (valueProposition, 3 audience items and 4 outcomes, each a short phrase a visitor takes in at a glance) and 1 or 2 categories; code checks score the sentence and item counts and category validity, so don't judge them\n  - valueProposition is the course's promise, the first line a visitor from a search reads under the course's name; outcomes are the page's \"What you'll be able to do\" list\n  - CHAPTERS are only the first band written so far: the copy describes the whole course, not only those chapters\n  - The page is shared by every learner of the course, so nothing is tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "categories": [
+            "health"
+          ]
+        },
+        "id": "pt-medicina-reprodutiva-practitioner-3",
+        "userInput": {
+          "chapters": [
+            {
+              "description": "Anamnese, exame físico e exames de primeira linha na investigação da infertilidade.",
+              "level": "beginner",
+              "title": "Avaliação inicial do casal"
+            },
+            {
+              "description": "Interpretar AMH, contagem de folículos antrais e FSH no contexto da idade.",
+              "level": "beginner",
+              "title": "Reserva ovariana"
+            },
+            {
+              "description": "Definições, investigação etiológica e conduta baseada em diretrizes.",
+              "level": "beginner",
+              "title": "Perdas gestacionais recorrentes"
+            }
+          ],
+          "courseTitle": "Medicina reprodutiva",
+          "language": "pt",
+          "practitioner": true
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "fit",
+          "reasoning": "The copy is specific to AF and extends beyond the initial chapters into plausible longer-term care, including ablation, risk-factor management, and follow-up. The outcomes progress from confirming AF to considering interventions. The second would better capture the course's practical scope if it named the anticoagulation decision rather than stopping at weighing risks.",
+          "score": 8,
+          "label": "Fit and specificity",
+          "weight": 30
+        },
+        {
+          "categoryId": "honesty",
+          "reasoning": "The page describes study that supports existing clinicians' reasoning and planning. It does not claim to confer authority to diagnose or treat, guarantee patient results, or award a qualification.",
+          "score": 10,
+          "label": "Honest claims",
+          "weight": 25
+        },
+        {
+          "categoryId": "promise",
+          "reasoning": "A first management plan is a recognizable clinical result, and ECG, cardioversion, and ablation are appropriate terms for this audience. But the plain promise does not open with the result: “You can” is a capability preamble, and the plan appears only at the end. The outcomes repeat that preamble rather than using base-form action phrases.",
+          "score": 7,
+          "label": "Plain, outcome-first promise",
+          "weight": 20
+        },
+        {
+          "categoryId": "audience",
+          "reasoning": "The three concise role labels identify distinct clinical audiences: primary care clinicians who commonly see AF first, emergency clinicians who encounter acute presentations, and cardiology fellows. No item targets laypeople.",
+          "score": 10,
+          "label": "Audience",
+          "weight": 10
+        },
+        {
+          "categoryId": "language",
+          "reasoning": "The page uses US English and familiar clinical terminology without hype or banned educational openers. The elementary definition, list-heavy coverage sentence, and stiff closing phrase make the description less natural for practitioners than the audience labels are.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 15
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2798,
+          "outputTokens": 634,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "79da220190f6d6aae97ad2ff8416cf179789b12714af145c5e6f2e655b702df7",
+      "steps": [
+        {
+          "conclusion": "The promise delays its strongest point—a first management plan—with “You can take a new atrial fibrillation diagnosis from.” All four outcomes likewise start with “You can” instead of opening with the action.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The description opens with a definition clinicians are unlikely to need, then shifts to a long topic list. “Alongside appropriate professional judgment” is stiff. The risk outcome names what clinicians weigh but leaves out the anticoagulation decision that makes the assessment useful.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Lead with “Build a first management plan for newly diagnosed atrial fibrillation.” Use direct outcome phrases such as “Confirm AF on an ECG” and “Assess stroke and bleeding risk to guide anticoagulation.” In the description, name the initial work-up and longer-term management rather than labeling interventions as “later topics.”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a work-up, a management plan)\n      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (family physicians, primary care doctors) as well as cardiologists or other specialists. Penalize an audience made only of subspecialists (electrophysiologists), and any lay audience (patients, caregivers, curious people)\n      - Regulated profession: frames the course as study and better practice, never as a qualification or a license\n\n      \n  - The output is a course page: description (1 to 3 sentences), landingPage (valueProposition, 3 audience items and 4 outcomes, each a short phrase a visitor takes in at a glance) and 1 or 2 categories; code checks score the sentence and item counts and category validity, so don't judge them\n  - valueProposition is the course's promise, the first line a visitor from a search reads under the course's name; outcomes are the page's \"What you'll be able to do\" list\n  - CHAPTERS are only the first band written so far: the copy describes the whole course, not only those chapters\n  - The page is shared by every learner of the course, so nothing is tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "categories": [
+            "health"
+          ]
+        },
+        "id": "en-atrial-fibrillation-practitioner-1",
+        "userInput": {
+          "chapters": [
+            {
+              "description": "ECG criteria, ambulatory monitoring and the first work-up after a new diagnosis.",
+              "level": "beginner",
+              "title": "Diagnosing atrial fibrillation"
+            },
+            {
+              "description": "Apply CHA2DS2-VASc and bleeding scores to decide on anticoagulation.",
+              "level": "beginner",
+              "title": "Stroke risk and anticoagulation"
+            },
+            {
+              "description": "Choose between rate and rhythm strategies and their first-line drugs.",
+              "level": "beginner",
+              "title": "Rate or rhythm control"
+            }
+          ],
+          "courseTitle": "Atrial fibrillation",
+          "language": "en",
+          "practitioner": true
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "fit",
+          "reasoning": "The description covers the initial work-up and treatment decisions, then extends to acute care, follow-up, and procedures. The outcomes progress from rhythm confirmation to a specialist discussion about ablation. The main loss of precision is the suggestion that ECG and ambulatory monitoring are both needed rather than alternative ways to document the rhythm.",
+          "score": 8,
+          "label": "Fit and specificity",
+          "weight": 30
+        },
+        {
+          "categoryId": "honesty",
+          "reasoning": "The page frames the course as support for clinicians making and discussing plans within their existing roles. It promises neither qualification to practice nor a patient outcome.",
+          "score": 10,
+          "label": "Honest claims",
+          "weight": 25
+        },
+        {
+          "categoryId": "promise",
+          "reasoning": "The promise starts with a base-form verb and uses terms clinicians know, but “an approach” is less recognizable as a work product than a management plan. The trailing list makes it wordy. The outcomes are easier to scan and name concrete clinical decisions or discussions.",
+          "score": 8,
+          "label": "Plain, outcome-first promise",
+          "weight": 20
+        },
+        {
+          "categoryId": "audience",
+          "reasoning": "All three labels are short, distinct, and recognizable. Primary care clinicians represent first-contact generalists, emergency physicians see acute presentations, and cardiology fellows provide the specialist audience.",
+          "score": 10,
+          "label": "Audience",
+          "weight": 10
+        },
+        {
+          "categoryId": "language",
+          "reasoning": "The page uses US English and appropriate clinical terminology without hype. The description is less natural than the audience labels: “associated with … symptoms” is uninformative, and “ECG and ambulatory confirmation” compresses two diagnostic routes into a stiff phrase.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 15
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2788,
+          "outputTokens": 587,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "8cdb0abd587d3ac55d657c2ead775b5b840f3c21360db49cdd24080614e73492",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The promise opens with the vague result “Choose an approach” and leaves the reader to infer the deliverable from a list of topics. The first outcome's “ECG and ambulatory monitoring” can suggest both are needed for confirmation. In the description, “associated with … symptoms” adds little, and “ECG and ambulatory confirmation” is awkward clinical phrasing.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Lead with “Build a management plan for a patient with newly diagnosed atrial fibrillation.” Phrase the first outcome as “Confirm atrial fibrillation on a 12-lead ECG or an ambulatory rhythm strip” to make the choice of evidence clear.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a work-up, a management plan)\n      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (family physicians, primary care doctors) as well as cardiologists or other specialists. Penalize an audience made only of subspecialists (electrophysiologists), and any lay audience (patients, caregivers, curious people)\n      - Regulated profession: frames the course as study and better practice, never as a qualification or a license\n\n      \n  - The output is a course page: description (1 to 3 sentences), landingPage (valueProposition, 3 audience items and 4 outcomes, each a short phrase a visitor takes in at a glance) and 1 or 2 categories; code checks score the sentence and item counts and category validity, so don't judge them\n  - valueProposition is the course's promise, the first line a visitor from a search reads under the course's name; outcomes are the page's \"What you'll be able to do\" list\n  - CHAPTERS are only the first band written so far: the copy describes the whole course, not only those chapters\n  - The page is shared by every learner of the course, so nothing is tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "categories": [
+            "health"
+          ]
+        },
+        "id": "en-atrial-fibrillation-practitioner-2",
+        "userInput": {
+          "chapters": [
+            {
+              "description": "ECG criteria, ambulatory monitoring and the first work-up after a new diagnosis.",
+              "level": "beginner",
+              "title": "Diagnosing atrial fibrillation"
+            },
+            {
+              "description": "Apply CHA2DS2-VASc and bleeding scores to decide on anticoagulation.",
+              "level": "beginner",
+              "title": "Stroke risk and anticoagulation"
+            },
+            {
+              "description": "Choose between rate and rhythm strategies and their first-line drugs.",
+              "level": "beginner",
+              "title": "Rate or rhythm control"
+            }
+          ],
+          "courseTitle": "Atrial fibrillation",
+          "language": "en",
+          "practitioner": true
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "fit",
+          "reasoning": "The description covers diagnosis, stroke prevention, rate and rhythm control, and longer-term care rather than stopping at the supplied chapters. The outcomes follow a plausible clinical sequence, but “plan escalation” does less to show the course’s range than naming an escalation decision would.",
+          "score": 8,
+          "label": "Fit and specificity",
+          "weight": 30
+        },
+        {
+          "categoryId": "honesty",
+          "reasoning": "The work-up and management plan are practice-relevant skills for the named clinicians, not claims that the course confers authority to diagnose or treat. The description emphasizes patient discussions and care coordination, with no guarantee or credential claim.",
+          "score": 10,
+          "label": "Honest claims",
+          "weight": 25
+        },
+        {
+          "categoryId": "promise",
+          "reasoning": "“Work up new atrial fibrillation” opens directly with a recognizable clinical task and leads to a concrete deliverable: an initial management plan. The terminology suits clinicians. The outcomes are less consistently sharp: the anticoagulation item gives two actions, and “choose initial rate or rhythm control for patients” is less natural than “choose between rate and rhythm control.”",
+          "score": 8,
+          "label": "Plain, outcome-first promise",
+          "weight": 20
+        },
+        {
+          "categoryId": "audience",
+          "reasoning": "All three labels identify distinct, recognizable clinical audiences. Primary care clinicians cover first-contact care, hospital medicine clinicians bring the inpatient setting, and cardiology fellows represent specialty care.",
+          "score": 10,
+          "label": "Audience",
+          "weight": 10
+        },
+        {
+          "categoryId": "language",
+          "reasoning": "The page uses US English and appropriate clinical vocabulary without hype or unnecessary definitions. The description is less idiomatic than the audience labels: “ECG and ambulatory diagnosis” obscures the role of monitoring, and “ongoing risk-factor and follow-up decisions” is a stiff noun cluster.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 15
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2771,
+          "outputTokens": 593,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "cda734c1ab0d7e66576f48a3ed3e522cb90399c7c39718db44f25f4880430462",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The description compresses distinct clinical decisions into awkward phrases, particularly “ambulatory diagnosis” and “risk-factor and follow-up decisions.” The second outcome bundles risk estimation and treatment selection, while “plan escalation” leaves the final decision less clear than the earlier ones.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use “ambulatory ECG monitoring” in the description. Give each outcome one clinical decision: for example, “Weigh stroke and bleeding risks when considering anticoagulation” and “Identify when to consider cardioversion or ablation.”",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for people who work in medicine: uses the field's common clinical terms without explaining them, and names results from practice (a work-up, a management plan)\n      - Audience names the roles in the field who meet this subject in their work, broadly: generalists who see these patients first (family physicians, primary care doctors) as well as cardiologists or other specialists. Penalize an audience made only of subspecialists (electrophysiologists), and any lay audience (patients, caregivers, curious people)\n      - Regulated profession: frames the course as study and better practice, never as a qualification or a license\n\n      \n  - The output is a course page: description (1 to 3 sentences), landingPage (valueProposition, 3 audience items and 4 outcomes, each a short phrase a visitor takes in at a glance) and 1 or 2 categories; code checks score the sentence and item counts and category validity, so don't judge them\n  - valueProposition is the course's promise, the first line a visitor from a search reads under the course's name; outcomes are the page's \"What you'll be able to do\" list\n  - CHAPTERS are only the first band written so far: the copy describes the whole course, not only those chapters\n  - The page is shared by every learner of the course, so nothing is tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "categories": [
+            "health"
+          ]
+        },
+        "id": "en-atrial-fibrillation-practitioner-3",
+        "userInput": {
+          "chapters": [
+            {
+              "description": "ECG criteria, ambulatory monitoring and the first work-up after a new diagnosis.",
+              "level": "beginner",
+              "title": "Diagnosing atrial fibrillation"
+            },
+            {
+              "description": "Apply CHA2DS2-VASc and bleeding scores to decide on anticoagulation.",
+              "level": "beginner",
+              "title": "Stroke risk and anticoagulation"
+            },
+            {
+              "description": "Choose between rate and rhythm strategies and their first-line drugs.",
+              "level": "beginner",
+              "title": "Rate or rhythm control"
+            }
+          ],
+          "courseTitle": "Atrial fibrillation",
+          "language": "en",
+          "practitioner": true
+        }
+      }
     }
   ],
   "taskId": "course-details"
