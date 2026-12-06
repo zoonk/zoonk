@@ -159,16 +159,11 @@ final class ResultStepsPictures: XCTestCase {
     try await Task.sleep(for: .milliseconds(600))
   }
 
-  /// The key window's picture and layout capture, as `<name>.png` and `.json` in the folder.
   private func save(_ name: String) throws {
     let path = try XCTUnwrap(ProcessInfo.processInfo.environment["ZOONK_CALLS_CAPTURE"])
     XCTAssertTrue(LayoutCapture.isOn, "Capture runner must pass -ZOONK_LAYOUT_CAPTURE 1")
-    let folder = URL(fileURLWithPath: path, isDirectory: true)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let capture = LayoutCaptureWriter.capture(
-      scenario: name, screen: name, picture: folder.appending(path: "\(name).png"))
-    try JSONSerialization.data(withJSONObject: capture, options: [.sortedKeys, .prettyPrinted])
-      .write(to: folder.appending(path: "\(name).json"))
+    try writeRender(
+      scenario: name, named: name, in: URL(fileURLWithPath: path, isDirectory: true))
   }
 
   /// Presses the enabled control VoiceOver reads as `label`, if the screen has one.
