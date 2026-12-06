@@ -33,11 +33,10 @@ struct SuggestionMark: View {
 
 /// Main's `SuggestionHeader`: a suggestion's title alone, starting on the edge its lines and buttons
 /// start on, the kind's mark staying with its line; at a sheet title's size in its sheet.
-/// In its sheet the title's row holds the sheet's close button, as main's sheet header does, so no
-/// empty bar stands over it.
+/// In its sheet the title shares its row with the sheet's close button, as main's sheet header
+/// does, so no empty bar stands over it.
 struct SuggestionHeader: View {
   @Environment(\.isInSuggestionSheet) private var isInSheet
-  @Environment(\.dismiss) private var dismiss
 
   let title: Text
 
@@ -47,16 +46,12 @@ struct SuggestionHeader: View {
 
   var body: some View {
     if isInSheet {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        styled
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-        Button(role: .close) { dismiss() }
-          .buttonStyle(.glass)
-          .buttonBorderShape(.circle)
-          .controlSize(.large)
-      }
-      .preference(key: SuggestionHeaderCloses.self, value: true)
+      // The close button's row: as tall as the button, the title centered on it and clear of it.
+      styled
+        .padding(.trailing, 56)
+        .frame(minHeight: 44, alignment: .leading)
+        .padding(.top, 2)
+        .preference(key: SuggestionHeaderCloses.self, value: true)
     } else {
       styled
     }
@@ -70,7 +65,7 @@ struct SuggestionHeader: View {
   }
 }
 
-/// A suggestion's header drew the sheet's close button on its own row.
+/// A suggestion's header is the sheet's first row, beside its close button.
 private struct SuggestionHeaderCloses: PreferenceKey {
   static let defaultValue = false
 
@@ -454,7 +449,10 @@ struct SuggestionSheet<Content: View>: View {
         .environment(\.isInSuggestionSheet, true)
         .environment(size)
         .sheetClose { dismiss() }
-        .toolbarVisibility(headerCloses ? .hidden : .automatic, for: .navigationBar)
+        // The header rises into the close button's row: the bar draws nothing behind it.
+        .ignoresSafeArea(.container, edges: headerCloses ? .top : [])
+        .toolbarBackgroundVisibility(headerCloses ? .hidden : .automatic, for: .navigationBar)
+        .scrollEdgeEffectHidden(headerCloses, for: .top)
         .onPreferenceChange(SuggestionHeaderCloses.self) { headerCloses = $0 }
     }
     .onGeometryChange(for: CGFloat.self) {
