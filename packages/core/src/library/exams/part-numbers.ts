@@ -3,7 +3,23 @@ import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
 import { type BlueprintContent, type Citation, type PartNumbers } from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
-import { findQuotedStretches, statesNumber } from "./passage-check";
+import {
+  type NumberPlace,
+  isLabeled,
+  lineAt,
+  listCounts,
+  listJoinedNames,
+  placeNumber,
+} from "./part-number-layout";
+import { listScoredParts, listSubjectNames, mapPartWritings } from "./part-writings";
+import {
+  type PageName,
+  type QuotedEntry,
+  type QuotedStretch,
+  type Span,
+  findQuotedStretches,
+  findStatedNumbers,
+} from "./passage-check";
 import { isQualifyingSubject } from "./subject-shares";
 
 type Structure = BlueprintContent["structure"];
@@ -13,10 +29,6 @@ type Stated = PartNumbersFinding["questions"];
 
 /** Numbers per part only matter when a subject sits in two parts that count. */
 const MIN_PARTS = 2;
-
-function listScoredParts(structure: Structure) {
-  return structure.mock?.scoring.parts ?? [];
-}
 
 function isQualifyingPart({ part, structure }: { part: string; structure: Structure }): boolean {
   return listScoredParts(structure).some((scored) => scored.qualifying && scored.name === part);
@@ -46,62 +58,6 @@ export function listPartPairs(content: BlueprintContent): PartPair[] {
   return listPairs(content.structure).map(({ part, subject }) => ({ part, subject: subject.name }));
 }
 
-const LABEL_PATTERN = /\((?<label>[^()]+)\)\s*$/u;
-const PIECE_SEPARATOR = /\s*(?::|\s[-–—]\s)\s*/u;
-
-/**
- * How the page may write a part: "Alan Yeterlilik Testleri (AYT)", its name or its label, and each
- * piece of "2ª Fase: Prova de Conhecimentos Específicos".
- */
-function listPartWritings(part: string): string[] {
-  const label = LABEL_PATTERN.exec(part)?.groups?.label?.trim() ?? "";
-  const name = part.replace(LABEL_PATTERN, "").trim();
-  const pieces = name.split(PIECE_SEPARATOR);
-  const writings = [part, name, label, ...(pieces.length > 1 ? pieces : [])];
-
-  return [...new Set(writings.map((writing) => writing.trim()))].filter(
-    (writing) => writing.length > 0,
-  );
-}
-
-function listSubjectNames(subject: Subject): string[] {
-  return [subject.name, subject.shortName ?? ""].filter((name) => name.length > 0);
-}
-
-/**
- * Each way of writing a part that names only that part and no subject, since a test named after its
- * subject (a redação) is read as the subject.
- */
-function mapPartWritings(structure: Structure): Map<string, string> {
-  const subjectNames = new Set(
-    structure.subjects
-      .flatMap((subject) => listSubjectNames(subject))
-      .map((name) => normalizeString(name)),
-  );
-
-  const parts = new Set([
-    ...structure.subjects.flatMap((subject) => listSubjectGroups(subject)),
-    ...listScoredParts(structure).map((scored) => scored.name),
-  ]);
-
-  const owners = Map.groupBy(
-    [...parts].flatMap((part) =>
-      listPartWritings(part)
-        .filter((writing) => !subjectNames.has(normalizeString(writing)))
-        .map((writing) => ({ part, writing })),
-    ),
-    ({ writing }) => writing,
-  );
-
-  return new Map(
-    [...owners].flatMap(([writing, items]) => {
-      const named = new Set(items.map((item) => item.part));
-      const [only] = named;
-      return named.size === 1 && only ? [[writing, only]] : [];
-    }),
-  );
-}
-
 type Reader = {
   /** The names of the subjects each part is asked about, normalized. */
   asked: ReadonlyMap<string, ReadonlySet<string>>;
@@ -110,52 +66,46 @@ type Reader = {
   writings: ReadonlyMap<string, string>;
 };
 
-type Entry = { entry: string; lead: string; line: number; name: string };
-
 /**
- * The text that holds the entry's number: the entry, and the number before its name ("12 questões
- * de Linguagens") unless the line names another subject the part asks, since "24 questões de
- * Física, Química e Biologia" counts them together.
+ * The nearest part the page names before the quote, such as its table's title, unless that line
+ * names another part too, the way a header with a column per part does.
  */
-function listNumberText({
-  entries,
-  index,
-  others,
+function findHeadingPart({
+  before,
+  page,
+  writings,
 }: {
-  entries: readonly Entry[];
-  index: number;
-  others: ReadonlySet<string>;
-}): string[] {
-  const entry = entries[index];
+  before: readonly PageName[];
+  page: string;
+  writings: ReadonlyMap<string, string>;
+}): string | null {
+  const named = before.flatMap((name) => {
+    const part = writings.get(name.name);
+    return part ? [{ line: lineAt({ page, position: name.start }).start, part }] : [];
+  });
 
-  if (!entry) {
-    return [];
-  }
+  const nearest = named.at(-1);
+  const onItsLine = named.filter((item) => item.line === nearest?.line);
 
-  const isShared = entries.some(
-    (other, at) =>
-      at !== index && other.line === entry.line && others.has(normalizeString(other.name)),
-  );
-
-  return isShared ? [entry.entry] : [entry.entry, entry.lead];
+  return nearest && onItsLine.every((item) => item.part === nearest.part) ? nearest.part : null;
 }
 
 /**
  * The part a subject's entry sits in: the nearest part the quote names before it, else a part named
- * right after it ("Physics: 14 questions in Paper 2"), else the nearest part the page names before
- * the quote, such as its table's title.
+ * right after it ("Physics: 14 questions in Paper 2"), else the part of the heading it sits under.
  */
 function findEntryPart({
-  before,
-  entries,
   index,
+  page,
+  stretch,
   writings,
 }: {
-  before: readonly string[];
-  entries: readonly { name: string }[];
   index: number;
+  page: string;
+  stretch: QuotedStretch;
   writings: ReadonlyMap<string, string>;
 }): string | null {
+  const { before, entries } = stretch;
   const partOf = (name: string | undefined) => (name ? (writings.get(name) ?? null) : null);
 
   return (
@@ -164,15 +114,63 @@ function findEntryPart({
       .map((entry) => partOf(entry.name))
       .findLast(Boolean) ??
     partOf(entries[index + 1]?.name) ??
-    before.map((name) => partOf(name)).findLast(Boolean) ??
-    null
+    findHeadingPart({ before, page, writings })
   );
+}
+
+/** The text that may hold the entry's number: after its name, and before it on its own line. */
+function listNumberSpans(entry: QuotedEntry): Span[] {
+  return [
+    { end: entry.start, start: entry.leadStart },
+    { end: entry.end, start: entry.nameEnd },
+  ].filter((span) => span.end > span.start);
+}
+
+type EntryRead = {
+  /** The part the entry sits in, which a table's column for each part overrides. */
+  entryPart: string | null;
+  entry: QuotedEntry;
+  page: string;
+  pair: Pair;
+  reader: Reader;
+  stated: NonNullable<Stated>;
+};
+
+/**
+ * The entry writes the value in the pair's part, by its column when the table has one per part,
+ * and beside the label the reading names when the entry holds several numbers in that part.
+ */
+function readsValue({ entry, entryPart, page, pair, reader, stated }: EntryRead): boolean {
+  const place = (number: Span) => placeNumber({ number, page, writings: reader.writings });
+
+  const isInPart = (placed: NumberPlace) =>
+    (placed.part === undefined ? entryPart : placed.part) === pair.part;
+
+  const spans = listNumberSpans(entry);
+
+  const counts = spans
+    .flatMap((span) => listCounts({ page, span }))
+    .filter((count) => isInPart(place(count)));
+
+  const needsLabel = new Set(counts.map((count) => count.text)).size > 1;
+
+  return spans
+    .flatMap((span) =>
+      findStatedNumbers({ text: page.slice(span.start, span.end), value: stated.value }).map(
+        (number) => ({ end: span.start + number.end, start: span.start + number.start }),
+      ),
+    )
+    .some((number) => {
+      const placed = place(number);
+      return isInPart(placed) && (!needsLabel || isLabeled({ label: stated.label, place: placed }));
+    });
 }
 
 /**
  * The citation of a number whose passage the page holds with the number in the subject's own entry
  * and in the pair's part, so a number beside another subject or under another part can't become
- * this pair's.
+ * this pair's. A number the page gives the subject together with another subject of the part, in
+ * the whole sentence or row the quote sits in, is theirs together and no one's alone.
  */
 function checkStated({
   pair,
@@ -191,22 +189,31 @@ function checkStated({
 
   const own = new Set(listSubjectNames(pair.subject).map((name) => normalizeString(name)));
   const asked = reader.asked.get(pair.part) ?? new Set<string>();
-  const others = new Set([...asked].filter((name) => !own.has(name)));
 
-  const stretches = findQuotedStretches({
+  const { names, page, stretches } = findQuotedStretches({
     names: reader.names,
     passage: stated.passage,
     text: document.text,
   });
 
-  const holds = stretches.some(({ before, entries }) =>
-    entries.some(
+  const isShared = (entry: QuotedEntry) =>
+    listJoinedNames({ index: names.findIndex((name) => name.start === entry.start), names, page })
+      .map((name) => normalizeString(name))
+      .some((name) => asked.has(name) && !own.has(name));
+
+  const holds = stretches.some((stretch) =>
+    stretch.entries.some(
       (entry, index) =>
         own.has(normalizeString(entry.name)) &&
-        listNumberText({ entries, index, others }).some((passage) =>
-          statesNumber({ passage, value: stated.value }),
-        ) &&
-        findEntryPart({ before, entries, index, writings: reader.writings }) === pair.part,
+        !isShared(entry) &&
+        readsValue({
+          entry,
+          entryPart: findEntryPart({ index, page, stretch, writings: reader.writings }),
+          page,
+          pair,
+          reader,
+          stated,
+        }),
     ),
   );
 
@@ -240,10 +247,7 @@ function findChecked({
   );
 }
 
-/**
- * Its numbers as the findings state them and the page shows them; the part its `questions` already
- * counts keeps only its points. Null when nothing checks.
- */
+/** Its numbers as the findings state them and the page shows them; null when nothing checks. */
 function toPartNumbers({
   findings,
   pair,
@@ -253,17 +257,11 @@ function toPartNumbers({
   pair: Pair;
   reader: Reader;
 }): PartNumbers | null {
-  const countsQuestions = pair.subject.group === pair.part;
-
-  const questions = countsQuestions
-    ? null
-    : findChecked({
-        pair,
-        reader,
-        stated: findings
-          .map((finding) => finding.questions)
-          .filter((item) => isQuestionCount(item)),
-      });
+  const questions = findChecked({
+    pair,
+    reader,
+    stated: findings.map((finding) => finding.questions).filter((item) => isQuestionCount(item)),
+  });
 
   const maxPoints = findChecked({
     pair,

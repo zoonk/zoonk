@@ -67068,7 +67068,7 @@
                       },
                       "questions": {
                         "nullable": true,
-                        "description": "The subject's questions in the part; null when the notice doesn't say, and in the part its `questions` counts",
+                        "description": "The subject's questions in the part; null when the notice doesn't say",
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 9007199254740991

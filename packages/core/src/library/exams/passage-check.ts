@@ -101,7 +101,7 @@ function isLongEnough(normalizedPassage: string): boolean {
   return normalizedPassage.length >= MIN_PASSAGE_LENGTH;
 }
 
-type Span = { end: number; start: number };
+export type Span = { end: number; start: number };
 type NameAt = Span & { name: string };
 
 function findNameAt({ name, text }: { name: string; text: string }): NameAt[] {
@@ -133,12 +133,15 @@ function isInsideLonger(found: NameAt, all: readonly NameAt[]): boolean {
   );
 }
 
+/** `nameEnd` is where the name itself ends and `end` where its entry does, at the next name. */
+export type PageName = NameAt & { nameEnd: number };
+
 /**
  * Each name the page holds with what follows it up to the next name: a table row or a list item, the
  * way specifications print a heading and then its number. A name inside a longer one ("Algebra" in
  * "Advanced Algebra") doesn't start an entry.
  */
-function splitAtNames({ names, page }: { names: readonly string[]; page: string }): NameAt[] {
+function splitAtNames({ names, page }: { names: readonly string[]; page: string }): PageName[] {
   const found = names.flatMap((name) => findNameAt({ name, text: page }));
 
   const cuts = found
@@ -148,6 +151,7 @@ function splitAtNames({ names, page }: { names: readonly string[]; page: string 
   return cuts.map((cut, index) => ({
     end: cuts[index + 1]?.start ?? page.length,
     name: cut.name,
+    nameEnd: cut.end,
     start: cut.start,
   }));
 }
@@ -235,31 +239,46 @@ export function findQuotedEntries({
   passage: string;
   text: string;
 }): { entry: string; name: string }[] {
-  return findQuotedStretches({ names, passage, text }).flatMap((stretch) =>
+  return findQuotedStretches({ names, passage, text }).stretches.flatMap((stretch) =>
     stretch.entries.map(({ entry, name }) => ({ entry, name })),
   );
 }
 
-/** `line` is the page line the entry starts on. */
-type QuotedEntry = { entry: string; lead: string; line: number; name: string };
+/** Positions are in the stretch's `page`; `lead` starts at `leadStart`. */
+export type QuotedEntry = PageName & { entry: string; lead: string; leadStart: number };
 
 /**
  * The text before an entry on its own line, inside the stretch, when no other entry starts there:
  * where "12 questões de Linguagens" writes a name's number before it.
  */
-function findLead({ entry, page, span }: { entry: Span; page: string; span: Span }): string {
+function findLeadStart({ entry, page, span }: { entry: Span; page: string; span: Span }): number {
   const lineStart = page.lastIndexOf("\n", entry.start - 1) + 1;
-  return page.slice(Math.max(span.start, lineStart), entry.start);
+  return Math.max(span.start, lineStart);
 }
 
-function countLines(text: string): number {
-  return text.split("\n").length;
+const NUMBER_BEFORE = /(?:\d+[.,])+$/u;
+const NUMBER_AFTER = /^(?:[.,]\d+)+/u;
+
+/** A quote that stops inside a number ("1" of "1.000") holds the whole number the page writes. */
+function widenToNumbers({ page, span }: { page: string; span: Span }): Span {
+  const startsWithDigit = /\d/u.test(page[span.start] ?? "");
+  const endsWithDigit = /\d/u.test(page[span.end - 1] ?? "");
+  const before = startsWithDigit ? NUMBER_BEFORE.exec(page.slice(0, span.start)) : null;
+  const after = endsWithDigit ? NUMBER_AFTER.exec(page.slice(span.end)) : null;
+
+  return {
+    end: span.end + (after?.[0].length ?? 0),
+    start: span.start - (before?.[0].length ?? 0),
+  };
 }
+
+export type QuotedStretch = { before: PageName[]; entries: QuotedEntry[] };
 
 /**
  * Each stretch of the page that holds the passage, with its entries as `findQuotedEntries` reads
  * them, each with its `lead`, and the names the page holds before it, nearest last, so a table row
- * is read under the heading or title it sits under.
+ * is read under the heading or title it sits under. `page` is the normalized text the positions
+ * point into, and `names` every name it holds, in order.
  */
 export function findQuotedStretches({
   names,
@@ -269,36 +288,52 @@ export function findQuotedStretches({
   names: readonly string[];
   passage: string;
   text: string;
-}): { before: string[]; entries: QuotedEntry[] }[] {
+}): { names: PageName[]; page: string; stretches: QuotedStretch[] } {
   const page = joinHyphenatedWords(text);
-  const spans = findPassageSpans({ page, passage });
-  const entries = spans.length > 0 ? splitAtNames({ names, page }) : [];
+  const spans = findPassageSpans({ page, passage }).map((span) => widenToNumbers({ page, span }));
+  const all = spans.length > 0 ? splitAtNames({ names, page }) : [];
 
-  return spans.map((span) => {
-    const inside = entries.filter((entry) => span.start <= entry.start && entry.start < span.end);
+  const stretches = spans.map((span) => {
+    const inside = all.filter((entry) => span.start <= entry.start && entry.start < span.end);
 
     return {
-      before: entries.filter((entry) => entry.start < span.start).map((entry) => entry.name),
+      before: all.filter((entry) => entry.start < span.start),
       entries: inside.map((entry, index) => {
-        const lead = findLead({ entry, page, span });
+        const leadStart = findLeadStart({ entry, page, span });
         const previous = inside[index - 1];
-        const isFirstOnLine = !previous || previous.start < entry.start - lead.length;
+        const isFirstOnLine = !previous || previous.start < leadStart;
+        const end = Math.min(entry.end, span.end);
 
         return {
-          entry: page.slice(entry.start, Math.min(entry.end, span.end)),
-          lead: isFirstOnLine ? lead : "",
-          line: countLines(page.slice(0, entry.start)),
-          name: entry.name,
+          ...entry,
+          end,
+          entry: page.slice(entry.start, end),
+          lead: isFirstOnLine ? page.slice(leadStart, entry.start) : "",
+          leadStart: isFirstOnLine ? leadStart : entry.start,
         };
       }),
     };
   });
+
+  return { names: all, page, stretches };
+}
+
+function toNumberPattern(value: number): RegExp {
+  const written = String(value).replace(".", "[.,]");
+  return new RegExp(`(?<![\\d.,])${written}(?:[.,]00?)?(?![\\d]|[.,]\\d)`, "gu");
+}
+
+/** Where the text writes the number on its own, as `statesNumber` reads it. */
+export function findStatedNumbers({ text, value }: { text: string; value: number }): Span[] {
+  return [...text.matchAll(toNumberPattern(value))].map((match) => ({
+    end: match.index + match[0].length,
+    start: match.index,
+  }));
 }
 
 /** The page writes the number on its own, maybe with a decimal comma or cents ("28,00" for 28, never "1.000" for 1). */
 export function statesNumber({ passage, value }: { passage: string; value: number }): boolean {
-  const written = String(value).replace(".", "[.,]");
-  return new RegExp(`(?<![\\d.,])${written}(?:[.,]00?)?(?![\\d]|[.,]\\d)`, "u").test(passage);
+  return findStatedNumbers({ text: passage, value }).length > 0;
 }
 
 /**
