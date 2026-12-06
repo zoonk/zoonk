@@ -70,12 +70,12 @@ struct LessonMapFigure: View {
       Label {
         Text("Enlarge map", tableName: "Player", comment: "Opens a lesson's map full screen")
       } icon: {
-        Image(systemName: "arrow.up.left.and.arrow.down.right")
+        Image(systemName: "arrow.up.right.and.arrow.down.left")
           .font(.system(size: 15, weight: .medium))
       }
       .labelStyle(.iconOnly)
       .foregroundStyle(.mutedForeground)
-      .frame(width: 36, height: 36)
+      .frame(width: 44, height: 44)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
