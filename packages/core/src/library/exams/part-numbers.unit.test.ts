@@ -362,6 +362,27 @@ describe("a count several subjects share", () => {
     expect(partNumbersOf(result).Chemistry).toBeNull();
   });
 
+  it("gives no one a count shared with a subject that sits only in that part", () => {
+    const exam = content({
+      subjects: [
+        subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] }),
+        subject({ group: "Paper 2", name: "Chemistry" }),
+      ],
+    });
+
+    const result = applyPartNumbers({
+      content: exam,
+      documents: [
+        { sourceId: "guide", text: "Paper 2\n24 questions covering Physics and Chemistry" },
+      ],
+      findings: [
+        finding(1, { questions: stated("24 questions covering Physics", 24, "questions") }),
+      ],
+    });
+
+    expect(partNumbersOf(result).Physics).toBeNull();
+  });
+
   it("still keeps a count a subject shares only with a test scored on its own", () => {
     const line =
       "2º dia: 12 questões contemplando a área de Linguagens e suas tecnologias (elementos de língua portuguesa e literatura, língua inglesa, educação física e arte) e Redação.";

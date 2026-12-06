@@ -59,7 +59,7 @@ export function listPartPairs(content: BlueprintContent): PartPair[] {
 }
 
 type Reader = {
-  /** The names of the subjects each part is asked about, normalized. */
+  /** The names of the subjects in each part, normalized, but a test scored on its own (a redação). */
   asked: ReadonlyMap<string, ReadonlySet<string>>;
   documents: readonly ExtractionDocument[];
   names: readonly string[];
@@ -299,8 +299,18 @@ export function applyPartNumbers({
 
   const pairs = listPairs(structure);
 
+  const ownTests = new Set(listScoredParts(structure).map((part) => normalizeString(part.name)));
+
+  const sharers = structure.subjects.filter(
+    (subject) => !listSubjectNames(subject).some((name) => ownTests.has(normalizeString(name))),
+  );
+
+  const memberships = sharers.flatMap((subject) =>
+    listSubjectGroups(subject).map((part) => ({ part, subject })),
+  );
+
   const asked = new Map(
-    [...Map.groupBy(pairs, (pair) => pair.part)].map(([part, items]) => [
+    [...Map.groupBy(memberships, (item) => item.part)].map(([part, items]) => [
       part,
       new Set(
         items
