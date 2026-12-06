@@ -438,14 +438,13 @@ private fun doneFoldLabel(done: List<DayStep>): String {
 }
 
 @Composable
-internal fun stepsDone(bar: SessionBar): String {
-    return pluralStringResource(
+internal fun stepsDone(bar: SessionBar): String =
+    pluralStringResource(
         R.plurals.today_session_steps_done,
         bar.completed,
         bar.completed,
         formatNumber(bar.total.toDouble(), currentLocale()),
     )
-}
 
 @Composable
 private fun TodayDayStatus(
