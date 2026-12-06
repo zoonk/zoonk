@@ -42,15 +42,32 @@ function groups(...boxes: [number, number, number][]) {
   );
 }
 
+/** A page's text at `x` and `width` in a phone column running 20 to 400, as iOS writes a hero title. */
+function text(x: number, width: number, ink?: [number, number, number, number]) {
+  return fixtureCapture([
+    element({
+      bounds: [x, 120, width, 68],
+      column: [20, 400],
+      group: null,
+      id: "block0",
+      ink: ink ?? null,
+      part: "text",
+      piece: "page",
+      text: "Learn Spanish for travel",
+      textRole: "title",
+    }),
+  ]);
+}
+
 /** A highlighted row's fill at 2x text. */
 function scaled(x: number, width: number) {
   const capture = fill("highlight", x, width);
   return { ...capture, configuration: { ...capture.configuration, textScale: 2 } };
 }
 
-function columnMisses(capture: Capture) {
+function columnMisses(capture: Capture, rule = "column") {
   return evaluateCapture(capture)
-    .filter((finding) => finding.rule === "column")
+    .filter((finding) => finding.rule === rule)
     .map((finding) => finding.detail);
 }
 
@@ -112,5 +129,23 @@ describe("the page's column (craft E7)", () => {
     assert.deepEqual(columnMisses(groups([16, 0, 169], [205, 20, 169])), []);
     // Apart, the left half stops short (#13); the right half reaches the end.
     assert.equal(columnMisses(groups([16, 0, 169], [205, 200, 169])).length, 1);
+  });
+
+  it("fails a title that leaves its column on either side, and says by how much (#3958)", () => {
+    assert.deepEqual(columnMisses(text(20, 380), "text-column"), []);
+    assert.deepEqual(columnMisses(text(60, 300), "text-column"), []);
+
+    assert.deepEqual(columnMisses(text(0, 380), "text-column"), [
+      '"Learn Spanish for travel" starts 20 past it and ends 20 inside it',
+    ]);
+
+    assert.deepEqual(columnMisses(text(30, 380), "text-column"), [
+      '"Learn Spanish for travel" starts 10 inside it and ends 10 past it',
+    ]);
+  });
+
+  it("judges a text by its letters where the capture read them, not by a box that bleeds with its row", () => {
+    assert.deepEqual(columnMisses(text(10, 400, [20, 120, 200, 68]), "text-column"), []);
+    assert.equal(columnMisses(text(20, 380, [12, 120, 200, 68]), "text-column").length, 1);
   });
 });

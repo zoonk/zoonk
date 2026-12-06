@@ -957,6 +957,51 @@ export function readAlignment({
    * column's content edges and its frame (the column with its gutter). The closest column that
    * draws a box is the box's own; the bottom bar reaches the frame by design and isn't read.
    */
+  const chain = (element: Element): Element[] =>
+    element.parentElement ? [element, ...chain(element.parentElement)] : [element];
+
+  /** What the boxes clipping an element (it included) leave shown, on each axis they clip. */
+  const shownArea = (element: Element): Rect =>
+    chain(element).reduce(
+      (clipped, clipping) => {
+        const style = getComputedStyle(clipping);
+        const clip = clipping.getBoundingClientRect();
+        const across = style.overflowX !== "visible";
+        const down = style.overflowY !== "visible";
+
+        return {
+          bottom: down ? Math.min(clipped.bottom, clip.bottom) : clipped.bottom,
+          left: across ? Math.max(clipped.left, clip.left) : clipped.left,
+          right: across ? Math.min(clipped.right, clip.right) : clipped.right,
+          top: down ? Math.max(clipped.top, clip.top) : clipped.top,
+        };
+      },
+      { bottom: Infinity, left: -Infinity, right: Infinity, top: -Infinity },
+    );
+
+  /**
+   * Where a strip that scrolls sideways (`HorizontalScroll`, `SidewaysScroll`) continues, it fades
+   * past the column, the sign that it scrolls: what passes the column on that side is under the fade.
+   */
+  const unfaded = (element: Element, area: Rect, edges: { left: number; right: number }) => {
+    const scroller = element.closest(
+      "[data-slot=horizontal-scroll] > *,[data-slot=sideways-scroll]",
+    );
+
+    if (!(scroller instanceof HTMLElement)) {
+      return area;
+    }
+
+    const left = scroller.scrollLeft > 1;
+    const right = scroller.scrollLeft < scroller.scrollWidth - scroller.clientWidth - 1;
+
+    return {
+      ...area,
+      left: left ? Math.max(area.left, edges.left) : area.left,
+      right: right ? Math.min(area.right, edges.right) : area.right,
+    };
+  };
+
   function readBleeds(): CaptureElement[] {
     const PAST = 1;
     const HAIRLINE = 2;
@@ -1022,9 +1067,6 @@ export function readAlignment({
         : { bottom: box.bottom, left: box.left, right: box.right, top: box.bottom - width };
     };
 
-    const chain = (element: Element): Element[] =>
-      element.parentElement ? [element, ...chain(element.parentElement)] : [element];
-
     /**
      * The rules a positioned element draws on its `::before` or `::after`, a top or a bottom border
      * (the catalog's last tile carrying its row's line on to the grid's end), as much of them as the
@@ -1072,25 +1114,6 @@ export function readAlignment({
         return [{ bottom: from + width, left, right, top: from }];
       });
     };
-
-    /** What the boxes clipping an element (it included) leave shown, on each axis they clip. */
-    const shownArea = (element: Element): Rect =>
-      chain(element).reduce(
-        (clipped, clipping) => {
-          const style = getComputedStyle(clipping);
-          const clip = clipping.getBoundingClientRect();
-          const across = style.overflowX !== "visible";
-          const down = style.overflowY !== "visible";
-
-          return {
-            bottom: down ? Math.min(clipped.bottom, clip.bottom) : clipped.bottom,
-            left: across ? Math.max(clipped.left, clip.left) : clipped.left,
-            right: across ? Math.min(clipped.right, clip.right) : clipped.right,
-            top: down ? Math.max(clipped.top, clip.top) : clipped.top,
-          };
-        },
-        { bottom: Infinity, left: -Infinity, right: Infinity, top: -Infinity },
-      );
 
     /** The part of `box` an area shows, or null where none of it shows. */
     const within = (area: Rect, box: Rect | null): Rect | null => {
@@ -1146,29 +1169,6 @@ export function readAlignment({
     const isGhost = (element: Element) =>
       element.matches("a, button, [role=button]") &&
       getComputedStyle(element).getPropertyValue("--button-variant").trim() === "ghost";
-
-    /**
-     * Where a strip that scrolls sideways (`HorizontalScroll`, `SidewaysScroll`) continues, it fades
-     * past the column, the sign that it scrolls: what passes the column on that side is under the fade.
-     */
-    const unfaded = (element: Element, area: Rect, edges: { left: number; right: number }) => {
-      const scroller = element.closest(
-        "[data-slot=horizontal-scroll] > *,[data-slot=sideways-scroll]",
-      );
-
-      if (!(scroller instanceof HTMLElement)) {
-        return area;
-      }
-
-      const left = scroller.scrollLeft > 1;
-      const right = scroller.scrollLeft < scroller.scrollWidth - scroller.clientWidth - 1;
-
-      return {
-        ...area,
-        left: left ? Math.max(area.left, edges.left) : area.left,
-        right: right ? Math.min(area.right, edges.right) : area.right,
-      };
-    };
 
     type Kind = NonNullable<CaptureElement["kind"]>;
 
@@ -1471,6 +1471,7 @@ export function readAlignment({
    */
   function readLines(element: Element): {
     lastLineShare?: number;
+    letters: Rect | null;
     lineTexts: string[];
     loneWordRoom?: boolean;
   } {
@@ -1561,6 +1562,7 @@ export function readAlignment({
     const widest = Math.max(...sorted.map((line) => line.right - line.left));
 
     return {
+      letters: union(sorted.map((line) => ({ ...line, bottom: line.top + line.height }))),
       lineTexts: sorted.map((line) => line.text.trim()),
       ...(before && last
         ? {
@@ -1652,12 +1654,49 @@ export function readAlignment({
       }
     }
 
-    return [...roots].map((element, index) => ({
-      ...pagePart(element, "text", index),
-      ...readLines(element),
-      text: element.textContent?.trim() ?? "",
-      ...(textRole(element) ? { textRole: textRole(element) } : {}),
-    }));
+    return [...roots].map((element, index) => {
+      const { letters, ...lines } = readLines(element);
+
+      return {
+        ...pagePart(element, "text", index),
+        ...lines,
+        ...textColumn(element, letters),
+        text: element.textContent?.trim() ?? "",
+        ...(textRole(element) ? { textRole: textRole(element) } : {}),
+      };
+    });
+  }
+
+  /**
+   * A page text's column and the letters it shows, which `textColumnLeads` keeps inside it. A text
+   * in no column (a dialog, a pinned bar) isn't judged, nor what a box or a sideways strip clips.
+   */
+  function textColumn(
+    element: Element,
+    letters: Rect | null,
+  ): Partial<Pick<CaptureElement, "column" | "ink">> {
+    const column =
+      element.closest(columns) && !element.closest("[data-slot=bottom-bar]")
+        ? columnOf(element)
+        : null;
+
+    if (!column || !letters) {
+      return {};
+    }
+
+    const edges = edgesOf(column, element);
+    const area = unfaded(element, shownArea(element), edges);
+    const left = Math.max(letters.left, area.left);
+    const right = Math.min(letters.right, area.right);
+
+    if (right <= left) {
+      return {};
+    }
+
+    return {
+      column: [edges.left + scrollX, edges.right + scrollX],
+      ink: bounds({ ...letters, left, right }),
+    };
   }
 
   function readPageControls(): CaptureElement[] {

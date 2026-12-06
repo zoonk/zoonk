@@ -72,3 +72,25 @@ test("a path row's title is judged even when it is a plain span", () => {
 
   assert.equal(evaluateCapture(read()).filter((part) => part.rule === "lone-word").length, 1);
 });
+
+const textColumnMisses = () =>
+  evaluateCapture(read()).filter((part) => part.rule === "text-column");
+
+test("a page's title keeps its letters inside its column, and words a sideways strip clips aren't judged (#3958)", () => {
+  document.body.innerHTML = `<main data-slot="page" style="padding:0 16px" data-box="0,0,390,600">
+    <h1 id="title" data-box="16,0,358,40">Learn Spanish for travel</h1>
+    <div style="overflow-x:auto" data-box="16,60,358,40">
+      <span data-box="16,60,600,40">Monday Tuesday Wednesday Thursday Friday</span>
+    </div>
+  </main>`;
+
+  assert.deepEqual(textColumnMisses(), []);
+  const title = document.querySelector<HTMLElement>("#title");
+  assert.ok(title);
+  title.dataset.box = "0,0,358,40";
+
+  assert.deepEqual(
+    textColumnMisses().map((part) => part.detail),
+    ['"Learn Spanish for travel" starts 16 past it and ends 16 inside it'],
+  );
+});
