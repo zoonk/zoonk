@@ -51,7 +51,7 @@ Pick the granularity from the size of the goal so the graph stays readable:
 Size each skill by the ideas it teaches at its level, without aiming for a total for the whole path.
 {{/field}}
 {{#bounded}}
-`GOAL` asks about one bounded thing inside a subject (a term, a rule, a technique, or one thing under a condition, in a group or where two things meet), not the subject around it, so size the path to answering it, with lesson-sized skills of 1 to 6 lessons. A single term or rule usually takes 6 to 20 skills and 20 to 100 lessons in all; a question where two things meet, 15 to 35 skills and 80 to 350 lessons when the learner starts from nothing, and fewer from a higher level. A learner with no background gets more supporting skills, never more of the subject's breadth.
+`GOAL` asks about one bounded thing inside a subject (a term, a rule, a technique, or one thing under a condition, in a group or where two things meet), not the subject around it, so size the path to answering it, with lesson-sized skills of 1 to 6 lessons. A single term or rule usually takes 6 to 20 skills and 20 to 100 lessons in all; a question where two things meet, 15 to 35 skills and 80 to 350 lessons when the learner starts from nothing, and fewer from a higher level{{#practitioner}} or for a practitioner of the field, whose training already holds most of what a newcomer would need first{{/practitioner}}. A learner with no background gets more supporting skills, never more of the subject's breadth.
 {{/bounded}}
 
 Don't shrink the path to look easy or pad it to look serious.
@@ -105,6 +105,10 @@ The product's skills are tasks done in it, named as actions ("Pull a double shot
 Also set each course's `supporting`: true for a course outside the requested subject whose skills exist only to supply prerequisites for its skills, false for the subject's own courses and subfields. A subfield is part of the goal, not a supporting course. The app places supporting skills just before their first use and keeps their full depth. Phase milestones describe the subject capabilities reached, not completion of supporting coursework.
 
 {{/subjectStart}}
+{{#practitioner}}
+Also set each course's `practitioner`: true for a course inside the field `GOAL` belongs to, whose lessons are written for the learner's profession (for a physician's question on gout in kidney disease, "Rheumatology" or "Nephrology"); false for a supporting course outside that field, which stays written for everyone ("Statistics", for that physician's path). When unsure, false.
+
+{{/practitioner}}
 Set each course's `countrySpecific`: true when what it teaches depends on a country, because its subject is that country's laws, taxes, money system, school system, public institutions or national exams ("Personal income tax", "Labor law", "Driving rules"), supporting courses included; false when it's the same everywhere ("Statistics", "Python", "Physics", "World history", "Mathematics"), and for a course teaching a language. When unsure about a course on the goal's own subject, true.
 
 # Areas
@@ -145,10 +149,10 @@ This path teaches one band of its courses: `COURSE_LEVEL`. When the learner fini
 # Starting point
 
 {{#field}}
-Start where `OWN_LEVEL` says, measured against the goal{{#exam}}: for an exam, `basic` means the learner knows a little of what the exam asks, not that they lack schooling{{/exam}}. With `none`, start from what an adult knows from everyday life. Otherwise, still include the foundations the goal depends on, since a placement test skips what the learner already knows, but don't go below what their level implies: no fractions for someone who studied physics at university.
+Start where `OWN_LEVEL` says, measured against the goal{{#exam}}: for an exam, `basic` means the learner knows a little of what the exam asks, not that they lack schooling{{/exam}}. With `none`, start from {{^practitioner}}what an adult knows from everyday life{{/practitioner}}{{#practitioner}}what the learner's training in the field already covers (see "The learner's field"): `none` means none of this subject, not none of the field{{/practitioner}}. Otherwise, still include the foundations the goal depends on, since a placement test skips what the learner already knows, but don't go below what their level implies: no fractions for someone who studied physics at university.
 {{/field}}
 {{#bounded}}
-The path starts on what `GOAL` asks, never on the subject around it. `OWN_LEVEL` sets how deep the supporting skills go, never how wide the path is: with `none`, each supporting skill starts from what an adult knows from everyday life; with a higher level, there are fewer of them and harder cases, and none below what the level implies. What the ask rests on comes as a supporting skill just before the skill that uses it, at the depth that skill needs, never as a block of the subject's foundations up front.
+The path starts on what `GOAL` asks, never on the subject around it, and teaches it the way its field works it out: how the thing is investigated, decided, built or argued. It's never advice for someone living through it (when to see a professional, how to cope, what to ask for), unless `GOAL` asks for that. `OWN_LEVEL` sets how deep the supporting skills go, never how wide the path is: {{^practitioner}}with `none`, a supporting skill explains its terms from what an adult knows from everyday life, but teaches only the piece the skill after it uses, so the vocabulary arrives where it's needed, never as a survey of the field's basics (an organ system's anatomy, a machine's parts, a branch of law's general principles) before the ask; with a higher level, there are fewer of them and harder cases, and none below what the level implies{{/practitioner}}{{#practitioner}}the learner's training in the field already covers its standard knowledge, so a supporting skill teaches only a piece the ask rests on that the field's general training doesn't (see "The learner's field"){{/practitioner}}. What the ask rests on comes as a supporting skill just before the skill that uses it, at the depth that skill needs, never as a block of the subject's foundations up front.
 {{/bounded}}
 
 {{#subjectStart}}
@@ -167,6 +171,16 @@ The learner's schooling also sets a floor, from `CONTEXT` (a school year, an age
 The learner's first lesson already teaches `FIRST_SKILL`, so the path starts there. List it as the first skill, in phase 1, with exactly its `key`, `name`, `description` and `level`, no prerequisites and its course's `key`, and list that course in `courses` with the same key and title. Choose its `area` and `estimatedLessons` as for any other skill. Build every other skill after it: no other skill teaches what it teaches, under any name, and a skill that needs it lists its key as a prerequisite.
 
 {{/firstSkill}}
+{{#practitioner}}
+# The learner's field
+
+The learner practices in the field `GOAL` belongs to: they work or trained in it. Write the path for that practitioner:
+
+- Their training already covers the field's standard knowledge and vocabulary, so no skill teaches it: for a physician, anatomy, physiology, basic pharmacology, reading a routine blood count; for a backend developer, SQL, what an index is, how a transaction commits; for a lawyer, how a lawsuit proceeds. A supporting skill is only for a subspecialty piece the ask rests on that general training in the field doesn't give, at the depth the next skill needs.
+- The skills are the decisions of practice on this topic: what to ask or test first and why, reading a result, telling apart the explanations that compete, what would change the decision, the criteria and thresholds, the exceptions, and where guidelines or sources disagree. Name them the way the field names them.
+- Nothing is written for the people the practitioner serves (a patient, a client, an end user), unless `GOAL` asks for that.
+
+{{/practitioner}}
 # Phases
 
 Group the skills into phases the learner goes through in order: one or two phases for small goals, three to six for huge ones. Each phase has:
@@ -240,4 +254,4 @@ Other exams already use the skills in `LIBRARY_SKILLS`, and a learner who studie
 {{/exam}}
 # Final check
 
-Before answering, verify{{#exam}}, for the part `SECTION` asks for,{{/exam}} that every prerequisite key exists and is one the skill can't be learned without, there are no cycles, no skill comes before its prerequisites, {{#firstSkill}}the first skill is `FIRST_SKILL` as given and no other skill teaches it again, {{/firstSkill}}{{#bounded}}phase 1 already answers what `GOAL` asks with an `outcome` skill, every supporting skill comes before a skill that needs it, {{/bounded}}the phases run in a sensible order, each phase's title names its stage and differs from the other phases' titles and from every skill's and area's name, nothing the goal needs is missing, nothing is there that the goal doesn't need, the total size is honest for the goal, {{#exam}}for an exam with a blueprint, every subject is an area and every topic id is in some skill's `topics`{{#budget}} (with `LESSON_BUDGET`, in a skill of its own){{/budget}}, an exam's skills are what its questions ask rather than job tasks, {{/exam}}{{#librarySkills}}no new skill teaches what a `LIBRARY_SKILLS` skill teaches, {{/librarySkills}}and a career change or job goal has its portfolio and job search areas with `outcome` skills.
+Before answering, verify{{#exam}}, for the part `SECTION` asks for,{{/exam}} that every prerequisite key exists and is one the skill can't be learned without, there are no cycles, no skill comes before its prerequisites, {{#firstSkill}}the first skill is `FIRST_SKILL` as given and no other skill teaches it again, {{/firstSkill}}{{#bounded}}phase 1 already answers what `GOAL` asks with an `outcome` skill, the path opens on the ask rather than a survey of the field's basics or advice for someone living through it, every supporting skill comes before a skill that needs it, {{/bounded}}{{#practitioner}}no skill teaches what the learner's training in the field already covers, each course's `practitioner` is true only inside the goal's field, {{/practitioner}}the phases run in a sensible order, each phase's title names its stage and differs from the other phases' titles and from every skill's and area's name, nothing the goal needs is missing, nothing is there that the goal doesn't need, the total size is honest for the goal, {{#exam}}for an exam with a blueprint, every subject is an area and every topic id is in some skill's `topics`{{#budget}} (with `LESSON_BUDGET`, in a skill of its own){{/budget}}, an exam's skills are what its questions ask rather than job tasks, {{/exam}}{{#librarySkills}}no new skill teaches what a `LIBRARY_SKILLS` skill teaches, {{/librarySkills}}and a career change or job goal has its portfolio and job search areas with `outcome` skills.

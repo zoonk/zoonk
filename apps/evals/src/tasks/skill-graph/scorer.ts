@@ -301,6 +301,51 @@ function checkAsk({
   };
 }
 
+function checkNoSkillTerms({
+  graph,
+  terms,
+}: {
+  graph: SkillGraphOutput;
+  terms: readonly string[];
+}): ExpectedCheck {
+  const found = graph.skills.filter((skill) =>
+    terms.some((term) => isAskSkill({ skill, terms: [[term]] })),
+  );
+
+  return {
+    criterion: "noFiller",
+    problem:
+      found.length > 0
+        ? `Skills the goal doesn't need: ${found.map((skill) => `"${skill.name}"`).join(", ")}.`
+        : null,
+  };
+}
+
+function checkPractitionerCourse({
+  expected,
+  graph,
+}: {
+  expected: boolean;
+  graph: SkillGraphOutput;
+}): ExpectedCheck {
+  const practitioner = graph.courses.filter((course) => course.practitioner);
+
+  if (expected) {
+    return {
+      criterion: "goalFit",
+      problem: practitioner.length === 0 ? "No course is written for practitioners." : null,
+    };
+  }
+
+  return {
+    criterion: "goalFit",
+    problem:
+      practitioner.length > 0
+        ? `Courses written for practitioners on a general path: ${practitioner.map((course) => course.title).join(", ")}.`
+        : null,
+  };
+}
+
 /** A narrow goal's learner reaches what they asked in their first sessions, in a path its size. */
 function checkNarrowShape({
   expected,
@@ -309,11 +354,15 @@ function checkNarrowShape({
   expected: SkillGraphExpected;
   graph: SkillGraphOutput;
 }): ExpectedCheck[] {
-  const { ask, maxHours, minHours } = expected;
+  const { ask, maxHours, minHours, noSkillTerms, practitionerCourse } = expected;
   const hours = graph.estimatedHours;
 
   return [
     ...(ask ? [checkAsk({ ask, graph })] : []),
+    ...(noSkillTerms ? [checkNoSkillTerms({ graph, terms: noSkillTerms })] : []),
+    ...(practitionerCourse === undefined
+      ? []
+      : [checkPractitionerCourse({ expected: practitionerCourse, graph })]),
     ...(maxHours === undefined
       ? []
       : [
