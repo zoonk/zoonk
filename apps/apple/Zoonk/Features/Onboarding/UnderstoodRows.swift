@@ -10,6 +10,7 @@ enum UnderstoodField: String, Equatable, Sendable {
   case targetPosition
   case targetScore
   case targetRegion
+  case readingScript
   case contentCountry
   case studyTime
 
@@ -43,6 +44,8 @@ struct UnderstoodRow: Identifiable, Equatable {
   var choiceDates: [String] = []
   /// A language goal's aim is edited by picking one of these levels, never as free text.
   var aimChoices: [String] = []
+  /// A language read in more than one script is edited by picking one of its greetings.
+  var scripts: ReadingScripts?
 }
 
 struct UnderstoodSource: Equatable {
@@ -135,6 +138,16 @@ enum UnderstoodRows {
     }
 
     rows += languageRows(facts: facts, countryAsked: countryAsked, locale: locale)
+
+    if let index = rows.firstIndex(where: { $0.id == "readingScript" }),
+      let scripts = ReadingScripts(
+        language: facts.targetLanguage,
+        current: rows[index].editValue.flatMap(ReadingScript.init(rawValue:)),
+        choices: goal.scriptChoices)
+    {
+      rows[index].field = .readingScript
+      rows[index].scripts = scripts
+    }
 
     if let target = facts.targetLanguage,
       let index = rows.firstIndex(where: { $0.id == "targetLanguage" })
@@ -353,12 +366,8 @@ enum UnderstoodRows {
       return []
     }
 
-    // A tag that names the alphabet (`sr-Latn`) says it in its own row; `Locale.Language` would
-    // guess one for every tag.
-    let subtags = target.split(separator: "-").map(String.init)
-    let script = facts.readingScript ?? subtags.dropFirst().first { $0.count == 4 }
-    let language = locale.varietyName(
-      language: subtags.first ?? target, region: facts.targetRegion)
+    let script = facts.readingScript
+    let language = locale.varietyName(language: target, region: facts.targetRegion)
     let hasCountry = facts.targetRegion != nil || countryAsked
     let native = text(facts.details?.nativeLanguage) ?? facts.language
     var rows: [UnderstoodRow] = []
@@ -380,8 +389,8 @@ enum UnderstoodRows {
           label: LocalizedStringResource(
             "Alphabet", table: "Onboarding",
             comment:
-              "Row with the alphabet a language goal is shown in, such as Latin for Serbian"),
-          value: name.labelCased(locale)))
+              "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"),
+          value: name.labelCased(locale), editValue: script))
     }
 
     rows.append(

@@ -495,7 +495,7 @@ private struct LessonPlayerContent: View {
               "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic"
           )
         } icon: {
-          Image(systemName: isOn ? "checkmark" : "character")
+          Image(systemName: isOn ? "checkmark" : "textformat")
         }
       }
       .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
