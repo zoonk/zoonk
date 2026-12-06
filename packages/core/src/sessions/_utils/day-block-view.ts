@@ -73,6 +73,7 @@ function toViewCheckpoint({
     mockQuestions: _mockQuestions,
     ...view
   } = checkpoint;
+
   return studyCheckpointSchema.parse({ ...view, call: isCallCheckpoint({ checkpoint, goalKind }) });
 }
 
