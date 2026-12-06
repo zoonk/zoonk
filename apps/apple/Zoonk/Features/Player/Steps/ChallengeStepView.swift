@@ -148,7 +148,7 @@ struct ChallengeStepView: View {
         }
 
         if let visual = upcoming.visual {
-          LessonVisualView(visual: visual)
+          LessonVisualView(visual: visual, isQuestion: true)
             .id(Self.decisionVisualId)
         }
       }
@@ -288,7 +288,7 @@ struct ChallengeStepView: View {
       }
       // Stays where it was while deciding, so the pick moves nothing.
       if let visual = decision.node.visual {
-        LessonVisualView(visual: visual)
+        LessonVisualView(visual: visual, isQuestion: true)
       }
       VStack(alignment: .trailing, spacing: 8) {
         pick(decision.choice.text)
