@@ -6,7 +6,7 @@ import {
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
-import { BriefcaseIcon, RotateCcwIcon } from "lucide-react";
+import { BriefcaseIcon, RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { type LessonAudience, useAudienceNames } from "../_components/audience-mark";
@@ -91,7 +91,6 @@ function RetryRebuild({ onRetry }: { onRetry: () => Promise<boolean> }) {
     <form action={retry} className="contents">
       <Button
         busy={retrying}
-        className="self-start"
         icon={<RotateCcwIcon aria-hidden="true" />}
         size="sm"
         type="submit"
@@ -105,7 +104,7 @@ function RetryRebuild({ onRetry }: { onRetry: () => Promise<boolean> }) {
 
 /**
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped,
- * how that's going instead, since the promise isn't true yet.
+ * how that's going instead, with Today's and Plan's mark for it, since the promise isn't true yet.
  */
 function usePickedLine(audience: PlanAudience | null | undefined) {
   const words = useRebuildWords();
@@ -120,7 +119,12 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
   }
 
   if (audience?.switching && audience.rebuild === "failed") {
-    return words.failed.title;
+    return (
+      <span className="flex items-center gap-1.5">
+        <TriangleAlertIcon aria-hidden="true" className="text-warning size-3 shrink-0" />
+        {words.failed.title}
+      </span>
+    );
   }
 
   return null;
@@ -129,6 +133,7 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
 export function PlanAudienceChoice() {
   const t = useExtracted();
   const labelId = useId();
+  const names = useAudienceNames();
   const title = useAudienceSectionTitle();
   const audience = usePlanScreen().goal.audience;
   // The pick stays after the question closes, so its words hold still while it leaves.
@@ -166,6 +171,11 @@ export function PlanAudienceChoice() {
   const describe = (value: LessonAudience, promise: string) =>
     value === shown && pickedLine ? pickedLine : promise;
 
+  const retry =
+    audience.switching && audience.rebuild === "failed" ? (
+      <RetryRebuild onRetry={audience.onRetry} />
+    ) : undefined;
+
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-2">
       <h3 className="text-sm font-medium" id={labelId}>
@@ -175,6 +185,7 @@ export function PlanAudienceChoice() {
       <ChoiceList
         choices={[
           {
+            attached: shown === "practitioner" ? retry : undefined,
             description: describe(
               "practitioner",
               t({
@@ -182,14 +193,11 @@ export function PlanAudienceChoice() {
                 message: "Lessons use the field's terms and cases",
               }),
             ),
-            label: t({
-              description:
-                "A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.",
-              message: "I work in this field",
-            }),
+            label: names.practitioner,
             value: "practitioner",
           },
           {
+            attached: shown === "general" ? retry : undefined,
             description: describe(
               "general",
               t({
@@ -197,11 +205,7 @@ export function PlanAudienceChoice() {
                 message: "Lessons explain the field's terms as they come up",
               }),
             ),
-            label: t({
-              description:
-                "A choice about the learner's background: they don't work in the field of the subject they're learning.",
-              message: "I'm new to this field",
-            }),
+            label: names.general,
             value: "general",
           },
         ]}
@@ -215,10 +219,6 @@ export function PlanAudienceChoice() {
         readOnly={saving}
         value={shown}
       />
-
-      {audience.switching && audience.rebuild === "failed" && (
-        <RetryRebuild onRetry={audience.onRetry} />
-      )}
 
       <ChangeAudienceDialog
         asking={asking}

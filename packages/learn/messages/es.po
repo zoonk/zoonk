@@ -10562,23 +10562,11 @@ msgctxt "Yl1z7m"
 msgid "Lessons use the field's terms and cases"
 msgstr "Las lecciones usan los términos y casos del campo"
 
-#. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
-#: src/plan/plan-audience.tsx
-msgctxt "_Kx9qa"
-msgid "I work in this field"
-msgstr "Trabajo en este campo"
-
 #. Under the choice of being new to the goal's field
 #: src/plan/plan-audience.tsx
 msgctxt "NW6zwH"
 msgid "Lessons explain the field's terms as they come up"
 msgstr "Las lecciones explican los términos del campo a medida que aparecen"
-
-#. A choice about the learner's background: they don't work in the field of the subject they're learning.
-#: src/plan/plan-audience.tsx
-msgctxt "kzwN1S"
-msgid "I'm new to this field"
-msgstr "Estoy empezando en este campo"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
