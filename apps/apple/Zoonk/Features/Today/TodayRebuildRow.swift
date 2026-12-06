@@ -16,7 +16,7 @@ struct TodayRebuildRow: View {
   var body: some View {
     // Try again sits under the words, as Plan's notice has it, so a narrow column never squeezes
     // them.
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(spacing: 12) {
       Group {
         if failed {
           Image(systemName: "exclamationmark.triangle")
