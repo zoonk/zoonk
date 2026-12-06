@@ -29,6 +29,7 @@ import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlanPhaseChaptersInner
 import com.zoonk.api.models.PlanPhaseChaptersInnerUnitCall
 
@@ -82,7 +83,12 @@ internal fun UnitCallRow(
                 else -> null
             },
         leading = { UnitCallMark(call.state) },
-        meta = if (todo) ({ TrailingText(sameWords(formatMinutes(call.minutes.toInt(), currentLocale()))) }) else null,
+        meta =
+            if (todo) {
+                { Text(formatMinutes(call.minutes.toInt(), currentLocale()), color = quiet, style = MaterialTheme.zoonkType.data, maxLines = 1) }
+            } else {
+                null
+            },
         onClick =
             when {
                 locked -> ({ gate = true })
