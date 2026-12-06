@@ -1907,16 +1907,6 @@
   {
     "configuration": "tablet touch en-US",
     "issue": 3761,
-    "maxMeasured": 7.5,
-    "piece": "page",
-    "reason": "The same Android render leaves its column on main",
-    "relation": "text-column",
-    "scenario": "OnboardingScreenshots.tablet",
-    "words": "8%"
-  },
-  {
-    "configuration": "tablet touch en-US",
-    "issue": 3761,
     "maxMeasured": 16,
     "piece": "page",
     "reason": "The same Android render leaves its column on main",
