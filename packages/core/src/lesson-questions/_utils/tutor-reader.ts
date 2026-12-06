@@ -16,11 +16,10 @@ import { type TutorSubject } from "./tutor-subject";
 export type TutorReader = { language: string; script: ReadingScript | null };
 
 /** The learner's own questions, and what they answered on the screen they asked about. */
-export const tutorLearnerText: LearnerText = (key) =>
-  key === "question" || key === "selectedAnswer";
+const tutorLearnerText: LearnerText = (key) => key === "question" || key === "selectedAnswer";
 
 /** The language a thread's subject teaches: its lesson's, or its goal's. */
-export function getSubjectLanguage(subject: TutorSubject): string | null {
+function getSubjectLanguage(subject: TutorSubject): string | null {
   if (subject.kind === "lesson") {
     return subject.lesson.targetLanguage;
   }
