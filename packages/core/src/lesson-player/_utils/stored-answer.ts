@@ -49,6 +49,51 @@ function getMatchTiles(exercise: SerializedStep) {
   };
 }
 
+function collectTexts(value: unknown): string[] {
+  if (typeof value === "string") {
+    return [value];
+  }
+
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => collectTexts(item));
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.values(value).flatMap((item) => collectTexts(item))
+    : [];
+}
+
+function toStoredTexts(value: unknown, tiles: Tiles): unknown {
+  if (typeof value === "string") {
+    return tiles.get(value) ?? value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => toStoredTexts(item, tiles));
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [key, toStoredTexts(item, tiles)]),
+      )
+    : value;
+}
+
+/** An activity's answer echoes texts of its screen (a pattern table's ending), so each goes back to the screen's own. */
+function storedActivityAnswer({
+  answer,
+  content,
+  language,
+}: {
+  answer: LessonStepAnswer;
+  content: unknown;
+  language: string;
+}): LessonStepAnswer {
+  const tiles = readTiles({ language, tiles: collectTexts(content) });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the walk keeps the answer's shape and only rewrites strings.
+  return toStoredTexts(answer, tiles) as LessonStepAnswer;
+}
+
 function storedExerciseAnswer({
   answer,
   exercise,
@@ -88,8 +133,8 @@ function storedExerciseAnswer({
 /**
  * A learner reading the language in another script sends back tile text as they read it. Each
  * echoed tile becomes the tile as stored, within the screen it answers, so grading, attempts and
- * mistakes keep the stored script. A listening's tiles are in the learner's own language, and
- * options are picked by id, so neither changes.
+ * mistakes keep the stored script, and so does an activity's answer. A listening's tiles are in
+ * the learner's own language, and options are picked by id, so neither changes.
  */
 export function toStoredAnswer({
   answer,
@@ -101,9 +146,15 @@ export function toStoredAnswer({
   language: string | null;
   step: PlayableLibraryStep;
 }): LessonStepAnswer {
-  if (!language || getReadingScripts(language).length === 0 || !("exercise" in step)) {
+  if (!language || getReadingScripts(language).length === 0) {
     return answer;
   }
 
-  return storedExerciseAnswer({ answer, exercise: step.exercise, language });
+  if (step.kind === "activity") {
+    return storedActivityAnswer({ answer, content: step.content, language });
+  }
+
+  return "exercise" in step
+    ? storedExerciseAnswer({ answer, exercise: step.exercise, language })
+    : answer;
 }
