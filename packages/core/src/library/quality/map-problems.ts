@@ -83,6 +83,10 @@ function getNameProblems({ language, visual }: { language: string; visual: MapVi
     item.regions.flatMap((region) => {
       const written = normalizeString(region.name);
 
+      if (written === "") {
+        return [`The map's region ${region.id} has no name: give it the place's name.`];
+      }
+
       if (names.get(region.id)?.includes(written) ?? true) {
         return [];
       }

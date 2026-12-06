@@ -194,6 +194,40 @@ describe(checkWrittenItemSet, () => {
     });
   });
 
+  it("takes a place with its money value as the map shows it on a tap", () => {
+    const shown = new Intl.NumberFormat("pt", {
+      currency: "USD",
+      maximumFractionDigits: 0,
+      style: "currency",
+    }).format(1250);
+
+    const map = {
+      baseMapId: "world",
+      classes: [
+        {
+          label: "Até US$ 1.000",
+          regions: [{ id: "DE", name: "Alemanha", value: 900 }],
+          upTo: 1000,
+        },
+        {
+          label: "Mais de US$ 1.000",
+          regions: [{ id: "FR", name: "França", value: 1250 }],
+          upTo: null,
+        },
+      ],
+      kind: "map" as const,
+      scale: "ranges" as const,
+      source: null,
+      title: "Gasto por pessoa",
+      unit: "USD",
+    };
+
+    expect(checkVisualEvidence(map, [`França ${shown}`, "Alemanha"])).toStrictEqual({
+      questions: [[], []],
+      set: [],
+    });
+  });
+
   it("repairs a set's map and sends back what only the writer can fix", () => {
     const map = brazilRegionsMapFixture();
     const [low, high] = map.classes;

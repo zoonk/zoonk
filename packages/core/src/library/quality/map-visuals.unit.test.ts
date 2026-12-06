@@ -445,6 +445,20 @@ describe(getMapProblems, () => {
     expect(check(blankLabel)).toStrictEqual([
       expect.stringContaining("A class of the map has no label"),
     ]);
+
+    const unnamed: MapVisual = {
+      baseMapId: "world",
+      classes: [{ label: "Incluído", regions: [region("BR", " ")], upTo: null }],
+      kind: "map",
+      scale: "categories",
+      source: null,
+      title: "Países incluídos",
+      unit: null,
+    };
+
+    expect(check(unnamed)).toStrictEqual([
+      "The map's region BR has no name: give it the place's name.",
+    ]);
   });
 
   it("sends back amounts in order written as categories, and keeps categories that only carry a number", () => {
