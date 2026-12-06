@@ -4,6 +4,7 @@
   "visual_chart_point": "2c0b130a64a0636a8ab1cf5cd41e151829ff26540e2e84f6cc9ea3a798758b20",
   "visual_chart_series_value": "6c487ce70ce83a9bd1977139bdb21598313777d0511d6bd8a68a80ee17ab8d39",
   "visual_chart_summary": "3d9ba3cd91d01199fbed0340d7ded29ce7f34ad4aadb685b0784f529a2e56e3c",
+  "visual_example_data": "f140aa893ea4a6da5faf3b13ba0c2581124d52357dbd0a431e01405b755a9a6b",
   "visual_plot_horizontal_axis": "b52dd00fbead4287123fd50d4b14a40872f115fbd4bb0577d76163a52509839f",
   "visual_plot_point": "f77348ac5d9de99d7fdd59f6adfc03716fd1c9c2378192b305aa81cfbe8dc57d",
   "visual_plot_references": "29a4a36f8bb449005d87804bcd7a5e47f39b9b1ca4c9d008500f0f49c10016fd",
@@ -12,6 +13,7 @@
 }
 -->
 <resources>
+    <string name="visual_example_data">Örnek sayılar, gerçek veri değil</string>
     <string name="visual_source">Kaynak: %1$s</string>
     <!-- A chart read aloud: what it measures (%1$s) by what (%2$s), then each category with its values (%3$s). -->
     <string name="visual_chart_summary">%1$s, %2$s bazında. %3$s</string>

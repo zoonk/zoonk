@@ -3796,7 +3796,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiffres donnés en exemple, pas des données réelles"
+            "value" : "Chiffres donnés à titre d’exemple, pas des données réelles"
           }
         },
         "it" : {
@@ -3808,19 +3808,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数値は説明用の例で、実際のデータではありません"
+            "value" : "例として示した数値で、実際のデータではありません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실제 데이터가 아닌 예시 수치"
+            "value" : "실제 데이터가 아닌 예시 수치예요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przykładowe liczby, nie rzeczywiste dane"
+            "value" : "Przykładowe liczby, a nie rzeczywiste dane"
           }
         },
         "pt" : {
@@ -3832,7 +3832,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sayılar örnek amaçlıdır, gerçek veri değildir"
+            "value" : "Örnek sayılar, gerçek veri değil"
           }
         }
       }
