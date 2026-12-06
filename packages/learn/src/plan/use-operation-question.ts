@@ -160,6 +160,20 @@ function useLessonsQuestion() {
       return t("Study up to {level}?", { level: operation.aim });
     }
 
+    if (operation.kind === "setLanguageFocus") {
+      return operation.focus === "conversation"
+        ? t({
+            description:
+              "Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.",
+            message: "Practice conversation most?",
+          })
+        : t({
+            description:
+              "Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.",
+            message: "Practice every skill evenly?",
+          });
+    }
+
     if (operation.kind === "setExtras") {
       return operation.skillIds.length > 0
         ? t("Study exam strategy too?")

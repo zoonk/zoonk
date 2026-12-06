@@ -2,7 +2,10 @@
 
 import { FOCUS_TEST_SOURCE } from "@zoonk/core/learner/placement/focus-test-contract";
 import { OWN_LEVEL_SOURCE } from "@zoonk/core/plans/own-level-contract";
-import { PHASE_DATES_SOURCE } from "@zoonk/core/plans/plan-change-contract";
+import {
+  BALANCED_LANGUAGE_SOURCE,
+  PHASE_DATES_SOURCE,
+} from "@zoonk/core/plans/plan-change-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -27,6 +30,21 @@ function useEstimatedDateQuestion() {
 
     return day?.kind === "setNoticeDate" && day.estimated
       ? t("Move your exam date to around {date}?", { date: formatDate(day.targetDate, "sentence") })
+      : null;
+  };
+}
+
+/** Why a proposal the plan made by itself is asked, where it saved no reason of its own. */
+function useSourceReason() {
+  const t = useExtracted();
+
+  return function sourceReason(change: Pick<PlanChangeContent, "source">): string | null {
+    return change.source === BALANCED_LANGUAGE_SOURCE
+      ? t({
+          description:
+            "Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.",
+          message: "You skipped most of your calls lately.",
+        })
       : null;
   };
 }
@@ -66,6 +84,7 @@ export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKi
   const systemSentence = useSystemChangeSentence();
   const phaseDatesQuestion = usePhaseDatesQuestion();
   const space = useSentenceSpace();
+  const sourceReason = useSourceReason();
 
   const statements = (change: PlanChangeContent): string =>
     change.operations
@@ -89,7 +108,7 @@ export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKi
     const own = first && others.length === 0 ? question(first, dateKind) : null;
 
     if (own) {
-      return { title: own, why: change.reason };
+      return { title: own, why: change.reason ?? sourceReason(change) };
     }
 
     return {
