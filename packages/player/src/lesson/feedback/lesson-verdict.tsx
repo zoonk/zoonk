@@ -17,10 +17,16 @@ import {
   type VerdictSave,
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
+import { VerdictBarEnd } from "@zoonk/learn/_components/verdict-bar-end";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 import { useCountOf } from "@zoonk/learn/_utils/count-of";
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import {
+  SpokenDisputeAction,
+  SpokenDisputedLines,
+  isDisputed,
+} from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { type AnswerDiffPart, diffAnswer, placeCorrections } from "../_utils/answer-diff";
@@ -69,6 +75,10 @@ export function useShownVerdict(): ShownVerdict | null {
 }
 
 export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step">): Verdict {
+  if (result.disputed) {
+    return "notCounted";
+  }
+
   if (step.kind === "hook") {
     return result.isCorrect ? "guessRight" : "guess";
   }
@@ -279,10 +289,25 @@ function ComesBack({ shown }: { shown: ShownVerdict }) {
   ) : null;
 }
 
+/** "I said it right" where the host can send it and the take is still open to it. */
+function DisputeAction({ shown }: { shown: ShownVerdict }) {
+  const { actions } = useLessonPlayer();
+  const { adapters } = useLessonPlayerConfig();
+  const { dispute } = shown.result;
+
+  return adapters.spokenTakes ? (
+    <SpokenDisputeAction
+      dispute={dispute}
+      onDispute={() => actions.disputeSpokenAnswer(shown.step.id)}
+    />
+  ) : null;
+}
+
 /**
  * The lesson's verdict for the bottom bar's band: the small label, the right answer on a miss as
  * its heaviest line, one reason, and the row that opens everything else (`explains`). `end` closes
- * the verdict's line in place of the lesson's own mark, where another task replays the step.
+ * the verdict's line in place of the lesson's own mark, where another task replays the step. A
+ * spoken take the learner disputed shows only that it doesn't count.
  */
 export function LessonVerdict({
   end,
@@ -294,7 +319,7 @@ export function LessonVerdict({
   shown: ShownVerdict;
 }) {
   const t = useExtracted();
-  const { lesson } = useLessonPlayerConfig();
+  const { adapters, lesson } = useLessonPlayerConfig();
   const { fixing, result } = shown;
   const answer = getBarAnswer(shown);
   const unchecked = useUncheckedReason(result);
@@ -304,11 +329,25 @@ export function LessonVerdict({
     language: lesson.language,
   });
 
+  if (result.disputed) {
+    return (
+      <VerdictBar aria-label={t("Answer feedback")} tone={getVerdictTone(shown)}>
+        <SpokenDisputedLines
+          dispute={isDisputed(result.dispute) ? result.dispute : null}
+          sendRecording={adapters.spokenTakes?.sendRecording}
+        />
+      </VerdictBar>
+    );
+  }
+
   return (
     <VerdictBar aria-label={t("Answer feedback")} tone={getVerdictTone(shown)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(shown)} />
-        {end ?? <VerdictEnd shown={shown} />}
+        <VerdictBarEnd>
+          {end ?? <VerdictEnd shown={shown} />}
+          <DisputeAction shown={shown} />
+        </VerdictBarEnd>
       </VerdictBarHeader>
 
       {answer && (

@@ -17,7 +17,7 @@
   "recap_start": "b4559be2acdc14f142b78ff667aa64c543d6991e0e3f491779bccd7d87bfd798",
   "recap_time_more": "9abdb372075b458a98c419032ab1acdf387022f7e58c5f1c3f42692bac3e9f83",
   "recap_trap_hunter_badge_count": "5bf2b379f043a70cd0c99311269fe0337971d7294ac1f66a9fed296b119599e0",
-  "recap_up_next": "a9e41f4d1c697b30cd13baddd0f218569e117968415c5f3ec652cca0e4e202b2",
+  "recap_up_next": "f0a49e3f470a78687846296a74a3e81cbd0b8f9a380385fbe1a861e9e7d88a8d",
   "recap_what_a_week": "1e4be2a3d649422a2b0c8c7a585dfeb2f644eb7171e8db5d7d06711f45145ecf",
   "recap_what_a_week_name": "c3e0841c2d657761f7c8331adde325341498d0f3f4a9eadbb84b618a74368e93"
 }
@@ -53,6 +53,6 @@
     <string name="recap_most_improved">실력이 가장 늘어난 주제</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · %2$s → %3$s</string>
-    <string name="recap_up_next">다음 레슨</string>
+    <string name="recap_up_next">다음</string>
     <string name="recap_start">시작하기</string>
 </resources>

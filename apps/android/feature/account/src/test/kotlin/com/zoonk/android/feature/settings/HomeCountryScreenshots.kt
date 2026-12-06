@@ -76,8 +76,8 @@ class HomeCountryScreenshots {
         ApiJson.decodeFromString(
             """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":${if (home) "\"PT\"" else "null"},
                "homeCountryName":${if (home) "\"Portugal\"" else "null"},
-               "suggested":[{"code":"PT","name":"Portugal","lessonVariety":{"language":"pt","region":"BR"},"tag":"home"},
-                 {"code":"BR","name":"Brasil","lessonVariety":null,"tag":null}],
+               "suggested":[{"code":"PT","name":"Portugal","tag":"home"},
+                 {"code":"BR","name":"Brasil","tag":null}],
                "buddy":{"glasses":"round","kind":"zu","name":null,"picked":false},"shareUsageData":null,"soundsEnabled":true}""",
         )
 

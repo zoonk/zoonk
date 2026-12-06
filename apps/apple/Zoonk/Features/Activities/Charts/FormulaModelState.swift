@@ -284,13 +284,11 @@ struct FormulaModelView {
           readoutBaseline?.kind == .whatIf
           ? String(
             localized: "\(ActivityNumberFormat.format(before, unit: output.unit)) before",
-            table: "ActivitiesCharts",
-            comment: "An output's value before the what-ifs, like $1,200 before")
+            table: "ActivitiesCharts")
           : String(
             localized:
               "\(change.label(unit: output.unit)) from the start",
-            table: "ActivitiesCharts",
-            comment: "How much an output changed, like +$300 from the start")
+            table: "ActivitiesCharts")
       }
 
       return Readout(

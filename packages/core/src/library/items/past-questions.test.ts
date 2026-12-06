@@ -132,6 +132,7 @@ describe(listPastQuestionPapers, () => {
 
     await expect(listPastQuestionPapers({ goalId: goal.id })).resolves.toStrictEqual([
       {
+        country: blueprint.country,
         exam: "Enem",
         examBlueprintId: blueprint.id,
         format: "multipleChoice",

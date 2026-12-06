@@ -96,7 +96,13 @@ export async function answerMistakePractice({
 
   if (saved && feedback) {
     return {
-      feedback: await finishPracticeAnswer({ attempt: saved, feedback, input, mistakeId }),
+      feedback: await finishPracticeAnswer({
+        attempt: saved,
+        feedback,
+        input,
+        mistakeId,
+        replayed: true,
+      }),
       status: "ready",
     };
   }

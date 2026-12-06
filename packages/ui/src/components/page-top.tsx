@@ -3,6 +3,7 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
+import { PINNED_TOP_PROPS } from "@zoonk/ui/lib/pinned-top";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronLeftIcon } from "lucide-react";
 import { BusyIcon, buttonVariants } from "./button";
@@ -139,6 +140,7 @@ function PageTopBar({
       )}
       data-slot="page-top-bar"
       ref={ref}
+      {...PINNED_TOP_PROPS}
     >
       <PageTopRow actions={actions} back={back} middle={middle} />
     </div>

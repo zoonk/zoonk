@@ -78,10 +78,11 @@ export async function runAnswerGrade({
       return unchanged({ status: "retryable" as const });
     }
 
-    const admitted = await tx.modelGrade.findUnique({
-      select: { id: true },
-      where: { id: attemptId },
-    });
+    const admitted = await tx.modelGrade.findUnique({ where: { id: attemptId } });
+
+    if (admitted && isJsonObject(admitted.result) && acceptsSaved(admitted.result)) {
+      return { result: admitted.result, status: "ready" as const };
+    }
 
     if (!admitted && !cacheWithoutModelClaim) {
       return { result: data, status: "ready" as const };

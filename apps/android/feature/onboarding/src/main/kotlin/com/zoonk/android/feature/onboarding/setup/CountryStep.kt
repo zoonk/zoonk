@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,22 +14,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountrySheet
 import com.zoonk.android.feature.country.choices
-import com.zoonk.android.feature.country.lessonLanguageLine
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.LocalOnboardingAnnounce
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.api.models.LearningProfileSuggestedInnerLessonVariety
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.OnboardingAnswerInputContentCountry
 import com.zoonk.api.models.OnboardingContentCountry
@@ -68,7 +62,6 @@ internal fun ColumnScope.CountryStep(
             ),
         )
     }
-    val notice = lessonLanguageLine(picked?.lessonVariety)
 
     StepForm(
         title = stringResource(if (exam) R.string.onboarding_country_title_exam else R.string.onboarding_country_title),
@@ -78,17 +71,6 @@ internal fun ColumnScope.CountryStep(
         pending = pending,
         onContinue = { picked?.let { answer(it.code) } },
         onSkip = { answer(null) },
-        notice =
-            notice?.let {
-                {
-                    Text(
-                        it,
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            },
     ) {
         Column {
             ChoiceList(
@@ -127,17 +109,8 @@ internal fun ColumnScope.CountryStep(
 
 private val ChoiceSaver =
     listSaver<CountryChoice?, String?>(
-        save = { listOf(it?.code, it?.name, it?.lessonVariety?.language, it?.lessonVariety?.region, it?.home?.toString()) },
-        restore = { (code, name, language, region, home) ->
-            if (code == null || name == null) {
-                null
-            } else {
-                CountryChoice(
-                    code,
-                    name,
-                    if (language != null && region != null) LearningProfileSuggestedInnerLessonVariety(language, region) else null,
-                    home == "true",
-                )
-            }
+        save = { listOf(it?.code, it?.name, it?.home?.toString()) },
+        restore = { (code, name, home) ->
+            if (code == null || name == null) null else CountryChoice(code, name, home == "true")
         },
     )

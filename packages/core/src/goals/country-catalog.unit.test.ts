@@ -29,16 +29,11 @@ describe("country choices", () => {
     });
 
     expect(suggested.slice(0, 5)).toStrictEqual([
-      { code: "FR", lessonVariety: null, name: "França", tag: null },
-      { code: "DE", lessonVariety: null, name: "Alemanha", tag: null },
-      { code: "US", lessonVariety: null, name: "Estados Unidos", tag: null },
-      {
-        code: "PT",
-        lessonVariety: { language: "pt", region: "BR" },
-        name: "Portugal",
-        tag: "home",
-      },
-      { code: "BR", lessonVariety: null, name: "Brasil", tag: null },
+      { code: "FR", name: "França", tag: null },
+      { code: "DE", name: "Alemanha", tag: null },
+      { code: "US", name: "Estados Unidos", tag: null },
+      { code: "PT", name: "Portugal", tag: "home" },
+      { code: "BR", name: "Brasil", tag: null },
     ]);
 
     expect(suggested.length).toBeLessThanOrEqual(8);

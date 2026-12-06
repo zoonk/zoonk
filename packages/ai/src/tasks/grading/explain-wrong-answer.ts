@@ -61,7 +61,7 @@ export async function explainWrongAnswer({
   useFallback = true,
 }: ExplainWrongAnswerParams) {
   const userPrompt = `
-    LANGUAGE: ${getPromptLanguageName({ language })}
+    LANGUAGE: ${getPromptLanguageName({ language, region: country })}
 ${formatLocalContext({ country, language, targetLanguage })}
     QUESTION: ${question}
     CORRECT_ANSWER: ${correctAnswer}

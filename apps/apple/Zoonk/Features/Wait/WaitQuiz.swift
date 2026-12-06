@@ -151,7 +151,7 @@ struct WaitQuizVerdict: View {
   static func announcement(card: WarmUpCard, pickedID: String) -> String {
     let shown = WaitQuizVerdict(card: card, pickedID: pickedID)
     let answer = shown.right.flatMap {
-      $0.id == pickedID ? nil : String(localized: "Right answer: \($0.text)", table: "DesignSystem")
+      $0.id == pickedID ? nil : VerdictBarAnswer.spoken($0.text)
     }
 
     return [String(localized: shown.verdict.title), answer, card.reveal].compactMap { $0 }

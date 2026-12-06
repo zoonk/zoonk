@@ -52,7 +52,7 @@ struct RunProblem {
     RunProblem(
       message: LocalizedStringResource(
         "\(runtimeName) didn't load. Check your connection and try again.",
-        table: "ActivitiesCode", comment: "A code runtime (Python) failed to download"),
+        table: "ActivitiesCode"),
       tone: .neutral)
   }
 }
@@ -117,7 +117,7 @@ struct CodeRunBar: View {
       if status == .failed {
         Button(action: retry) {
           Label {
-            Text("Try again", tableName: "ActivitiesCode", comment: "Load a code runtime again")
+            Text("Try again", tableName: "ActivitiesCode")
           } icon: {
             Image(systemName: "arrow.counterclockwise")
           }
@@ -145,9 +145,9 @@ struct CodeRunBar: View {
   private var runButton: some View {
     BusyButton(isBusy: isRunning, icon: .play, action: run) {
       if isExploring && hasRun {
-        Text("Run again", tableName: "ActivitiesCode", comment: "Run a program or query again")
+        Text("Run again", tableName: "ActivitiesCode")
       } else {
-        Text("Run", tableName: "ActivitiesCode", comment: "Run a program or query")
+        Text("Run", tableName: "ActivitiesCode")
       }
     }
     .buttonStyle(.outline)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "listening_elapsed": "84c754dc8bb4ef1f8fd0a10ec2567a732be2247954bf34327cdb808ac71d7968",
+  "listening_elapsed": "5d71943384df2a2ecd96ef09f7cc1f8dfa8ad59d5e971e7e70c6847832c560e8",
   "listening_failed": "d8700d92a852fa41bf33e65a2d63b6af038c6d04c7470f37af39ca3ad0f25711",
   "listening_note_free": "721d6441d493019fb42cdfa2bf1d192d88434836a3a1cef4d495a916ce910c2e",
   "listening_note_once": "eca542010ae0de8e9d7afc6bb0dcdf0df4d4d71f3b33490a2e82a51101fea4b5",
@@ -25,8 +25,7 @@
     <string name="listening_play_again">Riascolta</string>
     <string name="listening_playing">Riproduzione in corso</string>
     <string name="listening_stop">Interrompi</string>
-    <!-- How far the recording played: "0:42 of 2:10". -->
-    <string name="listening_elapsed">%1$s di %2$s</string>
+    <string name="listening_elapsed">%1$s su %2$s</string>
     <string name="listening_note_free">Riascolta tutte le volte che vuoi.</string>
     <string name="listening_note_restarted">La registrazione si è interrotta prima della fine, quindi puoi riascoltarla un’altra volta dall’inizio.</string>
     <string name="listening_note_used">Hai esaurito gli ascolti. Rispondi in base a ciò che hai sentito.</string>

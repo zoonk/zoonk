@@ -2,9 +2,9 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mindmaps_alt": "d0e8c44f3835858ba7a4277e609260fb4a6db5c3d833ec9bf3e1733b2c260993",
-  "mindmaps_alt_chapter": "efb3ea461cbe640e34042e21e349a98b79ac894a10719d7b9e4ba64960b20fe6",
+  "mindmaps_alt_chapter": "113039f2fce77c9fb7c0ad8a021d1587595d2756b123a87d6f9747635df06e39",
   "mindmaps_alt_sentence": "621b4f34b62d7f3f2e0c6c45d0f0ed0374c364fd1a54f1bf4687187f29e79717",
-  "mindmaps_as_text": "df22cfa3d091a3c3670fb3b5331483dcbfd8fae9a6d33a5712746f9b952950f4",
+  "mindmaps_as_text": "08231a68f7c2b155ecd48c56065e9e8f1affede1988db65538e8e6b22a8bad9c",
   "mindmaps_as_text_note": "9c97e18de39b24b735c81ba66ed6103e923d3c756558113520fc45346a473a91",
   "mindmaps_being_made": "bfb5acd34a02ab135938c28d9728de0dc9497306a56b8a10e67499b574126439",
   "mindmaps_chapter_count": "ff6f716cb1955b1b6665b7cbf339c6a5cedb6c9e055fcb46ef6031b20e9e50f9",
@@ -14,9 +14,9 @@
   "mindmaps_chapters_with_no_map": "3df28a0eb388fe9ada74aea71c4c02e93568b2e7c4b75e28de3ebdeda7fd92c9",
   "mindmaps_count": "2d6a09adf096ceb24bbc34644a8817f9813e077a3919f56e4ef33775cef31b40",
   "mindmaps_create": "03191730764d64d8b6a55a0688d1329343d34b7435d02efb7e37a15f5919c385",
-  "mindmaps_create_all": "5ffa65390045d120111c95785eb1acedf660f1c164c8aa185e7b04ec79eee8b2",
+  "mindmaps_create_all": "3acf04638ae425118cbc6335aa2eea09c1b797b31f7946e514c38ee59297d452",
   "mindmaps_create_spoken": "ca96a4020ef46f6f29ff2eca9e73ba5ceb0c797b662d80225a9454127ee5ef91",
-  "mindmaps_done": "96e6fd7c9a675d813a82ea29a68c84b67cb29264270a2e7d5b0967ef789c0dda",
+  "mindmaps_done": "a38a5c448a43c6538301ef9eef78705c922bdc0e221712b55742bd9ba0d7b6ad",
   "mindmaps_download": "b333b45450d635eedd4efa549fd4caa8e85650846a62884b7d00f505a9097d64",
   "mindmaps_drawing": "80ed264a9a7f6d48626aa45683a9a21b23c5666b703d125baf29cb1a7ae3d5a6",
   "mindmaps_drawing_wait": "bd6efb602cbe1b94f02cf083a25f7ce53ced54d2f0910b77f679fdfa1ffc0f21",
@@ -35,7 +35,7 @@
   "mindmaps_lessons_first_plus": "d387162e42ccd430f715ef8357d08e51576f2f917ba779ff9ed18e49ddd93153",
   "mindmaps_lessons_to_write": "7faee3711fb245b146e9ad6aa4a118e7374b2467c82147cdf977ec33cf7ff818",
   "mindmaps_map_gone": "c82ece4765be89a798eac8121630990a9c39669386139a510bdfb2e278279a9b",
-  "mindmaps_next": "0e5c421137a192f89eeb8f88728cfb2a2ad68139913e09bf5e14579fafd57e04",
+  "mindmaps_next": "e40e8aeb96e577659ab30dab4ef2d4e91231d318d007ee7653e5ac7dc8f6ac1d",
   "mindmaps_no_longer_available": "dcfa4384b77018cb710abbab311c9f945f7d378032403f8c9e22df1229276248",
   "mindmaps_open": "05b2a0f112825e7ec7a811acb736d631928d5267cf66260c1679a741ed978d1c",
   "mindmaps_open_chapter": "85da9e6e46c7b6d7e46e0bd35096858e8831d18cdab3cc7a5185cf38567ed38a",
@@ -105,19 +105,13 @@
     <string name="mindmaps_chapter_number">Ünite %1$s</string>
     <string name="mindmaps_empty">Henüz ünite haritası yok. Bitirdiğin her ünite için bir harita hazırlanır.</string>
     <string name="mindmaps_empty_stopped">Henüz ünite haritası yok.</string>
-    <!-- A mind map's description for screen readers when it has no words yet. -->
-    <string name="mindmaps_alt_chapter">%1$s için zihin haritası</string>
-    <!-- A mind map's description for screen readers: its title, then its central idea. -->
+    <string name="mindmaps_alt_chapter">Zihin haritası: %1$s</string>
     <string name="mindmaps_alt">Zihin haritası: %1$s. %2$s</string>
-    <!-- The same, for a title that already ends a sentence. -->
     <string name="mindmaps_alt_sentence">Zihin haritası: %1$s %2$s</string>
-    <!-- A map whose picture had mistakes, in its row on the Mind maps page; also what screen readers say for the viewer's switch that shows the map in words. -->
-    <string name="mindmaps_as_text">Metin olarak</string>
-    <!-- The title of a chapter's mind map row on the chapter's page. -->
+    <string name="mindmaps_as_text">Metin olarak gör</string>
     <string name="mindmaps_row_title">Zihin haritası</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">Ana kavramlarını gösteren bir zihin haritası</string>
-    <!-- A mind map whose picture failed, so it opens as text. -->
     <string name="mindmaps_shown_as_text">Metin olarak gösteriliyor</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -134,7 +128,6 @@
         <item quantity="one">Hazırlanacak %1$s ders</item>
         <item quantity="other">Hazırlanacak %1$s ders</item>
     </plurals>
-    <!-- Above the chapters whose maps aren't made yet, for a free learner or a guest, when some need their lessons written first. -->
     <string name="mindmaps_lessons_count_free">Harita oluşturmak ücretsiz ders hakkından düşer.</string>
     <string name="mindmaps_writing_lessons">Önce dersleri, sonra zihin haritasını hazırlıyoruz…</string>
     <string name="mindmaps_writing_lessons_wait">Birkaç dakika sürer. Sayfadan ayrılabilirsin; haritan hazır olduğunda burada olacak.</string>
@@ -142,11 +135,8 @@
     <string name="mindmaps_drawing_wait">Yaklaşık yarım dakika sürer. Sayfadan ayrılabilirsin; haritan hazır olduğunda burada olacak.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_ready">Zihin haritası hazır</string>
-    <!-- Where a lesson or a test ends, over the row of the chapter it finished and its mind map. -->
     <string name="mindmaps_chapter_finished">Ünite tamamlandı</string>
-    <!-- Makes a chapter's mind map. -->
     <string name="mindmaps_create">Oluştur</string>
-    <!-- Opens a chapter's mind map. -->
     <string name="mindmaps_open">Aç</string>
     <string name="mindmaps_try_again">Tekrar dene</string>
     <!-- What screen readers say for a row's Create, naming its chapter. -->
@@ -158,24 +148,24 @@
     <string name="mindmaps_failed">Bu kez oluşturulamadı.</string>
     <string name="mindmaps_unreachable">Sunucuya ulaşamadık. Bağlantını kontrol et.</string>
     <string name="mindmaps_as_text_note">Görselde hatalar vardı, bu yüzden zihin haritasını metin olarak gösteriyoruz.</string>
-    <!-- Saves the mind map's picture. -->
     <string name="mindmaps_download">İndir</string>
     <string name="mindmaps_saved">Zihin haritası kaydedildi</string>
     <string name="mindmaps_save_failed">Zihin haritası kaydedilemedi. Tekrar dene.</string>
-    <!-- Starts the one-line gist at the end of a mind map in words. -->
     <string name="mindmaps_in_short">Kısaca:</string>
     <string name="mindmaps_zoom_in">Yakınlaştır</string>
     <string name="mindmaps_zoom_out">Uzaklaştır</string>
     <string name="mindmaps_fit">Ekrana sığdır</string>
     <string name="mindmaps_viewer_hint">Yakınlaştırıp uzaklaştırmak için iki parmağını açıp kapat, kaydır veya + ve - tuşlarını kullan; hareket ettirmek için sürükle veya ok tuşlarını kullan.</string>
+    <!-- Button on the Mind maps page that starts studying its maps. -->
     <string name="mindmaps_study">Haritaları öğren</string>
-    <string name="mindmaps_create_all">Tümünü oluştur</string>
+    <string name="mindmaps_create_all">Hepsini oluştur</string>
     <!-- Heading over the chapters whose mind map hasn't been made yet. -->
     <string name="mindmaps_other_chapters">Henüz harita yok</string>
     <!-- A tab's name: the mind maps of the goal's chapters, one per chapter. -->
     <string name="mindmaps_tab_chapters">Ünite haritaları</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
     <string name="mindmaps_tab_lessons">Ders haritaları</string>
+    <!-- A tab's name: the list of mind maps the learner saved. -->
     <string name="mindmaps_tab_saved">Kaydedilenler</string>
     <!-- What screen readers say for a tab: its name and how many maps it holds. -->
     <plurals name="mindmaps_tab_spoken">
@@ -187,17 +177,15 @@
         <item quantity="one">%1$s ders haritası</item>
         <item quantity="other">%1$s ders haritası</item>
     </plurals>
-    <!-- A kind of mind map, under a saved map's title: one for a whole chapter. -->
+    <!-- A kind of mind map: one for a whole chapter. -->
     <string name="mindmaps_chapter_map">Ünite haritası</string>
-    <!-- A kind of mind map, under a saved map's title: a small diagram of one lesson's main ideas, not the chapter's mind map. -->
+    <!-- A small diagram of one lesson's main ideas. Not the chapter's mind map. -->
     <string name="mindmaps_lesson_map">Ders haritası</string>
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Tümünü göster (%1$s)</string>
     <string name="mindmaps_lessons_empty">Henüz ders haritası yok. Her ders bir haritayla biter.</string>
     <string name="mindmaps_saved_empty">Henüz kayıtlı harita yok. Bir haritayı buraya kaydetmek için üzerindeki yer imi simgesine dokun.</string>
-    <!-- Over saved maps that can't open anymore, such as a chapter that left the plan. -->
     <string name="mindmaps_no_longer_available">Artık kullanılamıyor</string>
-    <!-- Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Kaldır</string>
     <!-- What screen readers say for Remove, naming the map. -->
     <string name="mindmaps_remove_spoken">%1$s haritasını kaydedilenlerden kaldır</string>
@@ -216,9 +204,8 @@
         <item quantity="one">Haritasız ünite: %1$d</item>
         <item quantity="other">%1$d haritası olmayan ünite</item>
     </plurals>
-    <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Kaydet</string>
-    <!-- A map the learner saved; tapping it again removes it. -->
+    <!-- A mind map the learner saved: the Save button's state, and a mark on its row. -->
     <string name="mindmaps_saved_state">Kaydedildi</string>
     <string name="mindmaps_save_named">Kaydet: %1$s</string>
     <!-- Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
@@ -230,25 +217,16 @@
     <!-- The study screen's menu of other ways to go. -->
     <string name="mindmaps_options">Diğer seçenekler</string>
     <string name="mindmaps_previous">Öncekine git</string>
-    <string name="mindmaps_next">Sonraki</string>
-    <!-- Closes the maps being studied after the last one. -->
-    <string name="mindmaps_done">Bitir</string>
-    <!-- In the study menu: goes back to the first map. -->
+    <string name="mindmaps_next">Devam et</string>
+    <string name="mindmaps_done">Tamamlandı</string>
     <string name="mindmaps_start_from_first">İlk haritadan başla</string>
-    <!-- In the study menu: opens the chapter of the map shown. -->
     <string name="mindmaps_open_chapter">Üniteyi aç</string>
-    <!-- In the study menu: opens the lesson of the map shown. -->
     <string name="mindmaps_open_lesson">Dersi aç</string>
     <!-- What screen readers say a tap on a map's picture does. -->
     <string name="mindmaps_zoom">Yakınlaştır</string>
-    <!-- A map the deck counted that can't open anymore. -->
     <string name="mindmaps_map_gone">Bu harita artık kullanılamıyor.</string>
-    <!-- Names the study screen's switch between a map's picture and its text. -->
     <string name="mindmaps_shown_as">Haritanın görünümü</string>
-    <!-- The study screen's switch: shows a map as its picture. -->
     <string name="mindmaps_shown_map">Harita</string>
-    <!-- The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Metin</string>
-    <!-- Under a map's picture on the study screen: tapping it opens the picture to zoom. -->
     <string name="mindmaps_zoom_hint">Yakınlaştırmak için haritaya dokun</string>
 </resources>
