@@ -83,6 +83,8 @@ type Context = {
   areas: readonly string[];
   goalKind: string;
   request?: string;
+  /** What the model says it changed, which a narrowed focus has to agree with. */
+  summary?: string;
   language?: string;
   skills?: readonly PlanEditSkill[];
   targetDate?: string | null;
@@ -167,6 +169,7 @@ function toNamedSubjectParts({
       areas: context.areas,
       request: context.request ?? "",
       subjects: [...new Set(own.flatMap((skill) => (skill.subject ? [skill.subject] : [])))],
+      summary: context.summary ?? "",
     });
 
     return parts.some((part) => part.area === area)
@@ -337,7 +340,9 @@ export function normalizePlanEdit({
 }): PlanEdit {
   const operations = raw.understood
     ? keepReducedOutOfFocus(
-        raw.changes.flatMap((change) => toOperation({ change, context: input }) ?? []),
+        raw.changes.flatMap(
+          (change) => toOperation({ change, context: { ...input, summary: raw.summary } }) ?? [],
+        ),
       )
     : [];
 

@@ -73,18 +73,21 @@ function findAreaMention({
  * The subjects of an area the request asks for by their whole names ("direito penal"), or none when
  * it means the whole area: it names every subject, or names the area before any of them ("mais
  * humanas, história também"). Named after them, the area only says where they sit ("mais história,
- * é o que mais cai em humanas").
+ * é o que mais cai em humanas"). The model's summary has to name each one too, since a request can
+ * name a subject to rule it out ("não quero focar só em história, quero mais humanas").
  */
 export function listNamedSubjects({
   area,
   areas,
   request,
   subjects,
+  summary,
 }: {
   area: string;
   areas: readonly string[];
   request: string;
   subjects: readonly string[];
+  summary: string;
 }): string[] {
   const mentions = subjects.flatMap((subject) => {
     const at = findWords({ request, words: subject });
@@ -95,5 +98,9 @@ export function listNamedSubjects({
   const firstAt = Math.min(...mentions.map((mention) => mention.at));
   const whole = mentions.length === subjects.length || (areaAt !== null && areaAt < firstAt);
 
-  return whole ? [] : mentions.map((mention) => mention.subject);
+  return whole
+    ? []
+    : mentions
+        .filter(({ subject }) => findWords({ request: summary, words: subject }) !== null)
+        .map((mention) => mention.subject);
 }

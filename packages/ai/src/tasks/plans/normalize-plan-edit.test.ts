@@ -307,15 +307,26 @@ describe(normalizePlanEdit, () => {
     {
       expected: [{ area: "Ciências Humanas", name: "História", skillIds: ["republic"] }],
       request: "quero estudar mais história",
+      summary: "História vem primeiro.",
     },
     {
       expected: [{ area: "Ciências Humanas", name: "História", skillIds: ["republic"] }],
       request: "quero estudar mais história, é o que mais cai pra mim em humanas",
+      summary: "História terá mais foco nos seus estudos de Ciências Humanas.",
     },
-    { expected: [], request: "quero mais ciências humanas, história também" },
+    {
+      expected: [],
+      request: "quero mais ciências humanas, história também",
+      summary: "Ciências Humanas e História terão mais foco.",
+    },
+    {
+      expected: [],
+      request: "Não quero focar só em história, quero mais ciências humanas de forma geral",
+      summary: "Ciências Humanas inteira terá mais foco.",
+    },
   ])(
     "narrows a whole area to the subject the learner names ($request)",
-    ({ expected, request }) => {
+    ({ expected, request, summary }) => {
       const humanities = "Ciências Humanas";
 
       const skills = [
@@ -332,7 +343,7 @@ describe(normalizePlanEdit, () => {
         input: { ...input, areas: ["Ciências da Natureza", humanities], request, skills },
         raw: {
           changes: [change({ areas: [humanities], kind: "focusAreas", parts: [] })],
-          summary: "História vem primeiro.",
+          summary,
           understood: true,
         },
       });
