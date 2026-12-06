@@ -18,7 +18,10 @@ import { TASK_TITLE_CLASS } from "./task-header";
 
 const PERCENT = 100;
 
-export function ZoomDialog({ children, ...props }: ComponentProps<typeof Dialog>) {
+export function ZoomDialog({
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Dialog>, "children"> & { children: ReactNode }) {
   return (
     <Dialog {...props}>
       <DialogPortal>{children}</DialogPortal>
