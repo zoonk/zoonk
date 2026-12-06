@@ -188,6 +188,8 @@ class LessonPlayerScreenshots {
             "completed-map" to
                 { onMap(NESTED_MAP, NESTED_TITLE, LessonAction.Continue, LessonAction.CompletionSaved(completion(COMPLETION))) },
             "explanation" to { at(*pastHook()) },
+            "explanation-sourced-chart" to { played(listOf(explanationStep("idea", visual = LITERACY))) },
+            "explanation-old-sourced-chart" to { played(listOf(explanationStep("idea", visual = LITERACY_WITHOUT_LINK))) },
             "worked-example" to { at(*toWorked(), LessonAction.Continue) },
             "check-wrong" to {
                 val wrong = checkResult(false, "That's the trap.").toStepResult("Wrong").copy(correctAnswer = "Right")
@@ -571,3 +573,17 @@ private val RIDERSHIP: StepVisual =
         "categories":["Blue","Red","Green"],"series":[{"name":"2025","values":[1200,800,450]}]}
         """,
     )
+
+private const val LITERACY_JSON =
+    """
+    {"kind":"chart","chart":"bar","title":"Literacy rate of people aged 15 or older, by region, 2022","categoryLabel":"Region",
+    "valueLabel":"Literacy rate","unit":"%","categories":["North","Northeast","Southeast","South","Central-West"],
+    "series":[{"name":"Literacy rate","values":[91.84,85.79,96.08,96.55,94.94]}],"source":"IBGE, Censo Demográfico 2022"
+    """
+
+/** A chart drawn from IBGE's table, with the page it opens. */
+private val LITERACY: StepVisual =
+    ApiJson.decodeFromString("""$LITERACY_JSON,"sourceUrl":"https://sidra.ibge.gov.br/tabela/10091"}""")
+
+/** The same chart saved before charts carried their table's page. */
+private val LITERACY_WITHOUT_LINK: StepVisual = ApiJson.decodeFromString("$LITERACY_JSON}")
