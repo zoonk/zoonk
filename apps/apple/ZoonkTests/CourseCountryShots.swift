@@ -93,8 +93,8 @@ final class CourseCountryShots: XCTestCase {
   /// A course set in the United Kingdom, decoded the way the API sends it. Before this branch, core
   /// also sent the US variety its lessons were written in, which a build that reads it shows.
   private static func ukCourse() throws -> Course {
-    let fixture = try JSONEncoder().encode(Course.testFixture)
-    var course = try XCTUnwrap(JSONSerialization.jsonObject(with: fixture) as? [String: Any])
+    var course = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: inUK(Course.testFixture)) as? [String: Any])
     course["title"] = "Personal Finance"
     course["description"] = "Budget, save and invest with the UK's own accounts and taxes."
     course["slug"] = "personal-finance-uk"
@@ -116,6 +116,24 @@ final class CourseCountryShots: XCTestCase {
     return try JSONDecoder().decode(
       Course.self, from: JSONSerialization.data(withJSONObject: course))
   }
+
+  /// The catalog fixtures with their astronomy chapter and lesson retold as UK personal finance.
+  nonisolated static func inUK<Value: Codable>(_ value: Value) throws -> Data {
+    var json = try XCTUnwrap(String(data: JSONEncoder().encode(value), encoding: .utf8))
+    for (astronomy, finance) in [
+      ("The Solar System", "Income Tax"), ("Meet our cosmic neighborhood.", "How PAYE works."),
+      ("Name the planets", "Read your tax code"),
+      ("A first look at our star.", "What each line means."),
+      ("The Sun", "Read your payslip"), ("solar-system", "income-tax"), ("the-sun", "payslip"),
+    ] {
+      json = json.replacingOccurrences(of: astronomy, with: finance)
+    }
+    return Data(json.utf8)
+  }
+
+  nonisolated static func ukFixture<Value: Codable>(_ value: Value) throws -> Value {
+    try JSONDecoder().decode(Value.self, from: inUK(value))
+  }
 }
 
 private struct UKCourseCatalog: CourseCatalogAPIClient {
@@ -131,12 +149,16 @@ private struct UKCourseCatalog: CourseCatalogAPIClient {
 
   func getCourse(id: String) async throws -> Course { course }
 
-  func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter { .testFixture }
+  func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter {
+    try CourseCountryShots.ukFixture(CourseChapter.testFixture)
+  }
 
-  func listCourseChapters(courseID: String) async throws -> [CourseChapter] { [.testFixture] }
+  func listCourseChapters(courseID: String) async throws -> [CourseChapter] {
+    [try CourseCountryShots.ukFixture(CourseChapter.testFixture)]
+  }
 
   func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson] {
-    [.testFixture]
+    [try CourseCountryShots.ukFixture(CourseLesson.testFixture)]
   }
 
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson { throw APIError.notFound }
