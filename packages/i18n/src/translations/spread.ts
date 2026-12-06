@@ -1,0 +1,118 @@
+import { type CatalogWrite, type ReadCatalog, readCatalogs } from "./catalogs.ts";
+import {
+  type Group,
+  type Occurrence,
+  addressOf,
+  groupsOf,
+  hasTranslation,
+  wordingOf,
+} from "./groups.ts";
+import { rewrite } from "./rewrite.ts";
+
+export type Spread = { occurrence: Occurrence<ReadCatalog>; locale: string; translation: string };
+
+/** Copies `from`'s wording in each of `locales` to every other copy of its string that reads differently. */
+export function spreadFrom({
+  group,
+  from,
+  locales,
+}: {
+  group: Group<ReadCatalog>;
+  from: Occurrence<ReadCatalog>;
+  locales: readonly string[];
+}): Spread[] {
+  return locales.flatMap((locale) => {
+    if (!hasTranslation(from, locale)) {
+      return [];
+    }
+
+    const wording = wordingOf({ locale, occurrence: from });
+
+    return group.occurrences.flatMap((occurrence): Spread[] => {
+      const isSame =
+        hasTranslation(occurrence, locale) && wordingOf({ locale, occurrence }) === wording;
+
+      if (occurrence === from || isSame) {
+        return [];
+      }
+
+      const translation = rewrite({
+        from: from.shape,
+        to: occurrence.shape,
+        translation: from.message.translations[locale] ?? "",
+      });
+
+      if (translation === undefined) {
+        throw new Error(
+          `Can't copy ${addressOf(from)}'s ${locale} wording to ${addressOf(occurrence)}: their arguments don't match.`,
+        );
+      }
+
+      return [{ locale, occurrence, translation }];
+    });
+  });
+}
+
+function writesOf(spreads: Spread[]) {
+  return Map.groupBy(spreads, (spread) => spread.occurrence.catalog);
+}
+
+/**
+ * Writes the spreads through each catalog's own codec, then reads every catalog again and fails unless each copy now
+ * reads as intended, since a codec can drop a translation it can't store.
+ */
+export async function applySpreads(spreads: Spread[]) {
+  await Promise.all(
+    [...writesOf(spreads)].map(([catalog, entries]) =>
+      catalog.write(
+        entries.map(({ occurrence, locale, translation }): CatalogWrite => ({
+          id: occurrence.message.id,
+          locale,
+          translation,
+        })),
+      ),
+    ),
+  );
+
+  const groups = groupsOf(await readCatalogs());
+
+  const written = new Map(
+    groups.flatMap((group) =>
+      group.occurrences.map((occurrence) => [addressOf(occurrence), occurrence] as const),
+    ),
+  );
+
+  const failures = spreads.filter((spread) => !reads({ spread, written }));
+
+  if (failures.length > 0) {
+    const lines = failures.map(
+      ({ occurrence, locale }) => `  ${addressOf(occurrence)} · ${locale}`,
+    );
+
+    throw new Error(`These copies didn't keep the wording written to them:\n${lines.join("\n")}`);
+  }
+}
+
+function reads({
+  spread: { occurrence, locale, translation },
+  written,
+}: {
+  spread: Spread;
+  written: Map<string, Occurrence>;
+}) {
+  const after = written.get(addressOf(occurrence));
+
+  const expected = {
+    ...occurrence,
+    message: {
+      ...occurrence.message,
+      translations: { ...occurrence.message.translations, [locale]: translation },
+    },
+  };
+
+  return (
+    after !== undefined &&
+    hasTranslation(after, locale) &&
+    wordingOf({ locale, occurrence: after }) === wordingOf({ locale, occurrence: expected })
+  );
+}

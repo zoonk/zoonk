@@ -118,6 +118,7 @@
     },
     "i18n:extract": { "cache": false },
     "i18n:lint": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/i18n/src/**"] },
+    "@zoonk/i18n#i18n:lint": { "cache": false },
     "i18n": { "cache": false },
     "start": { "cache": false, "dependsOn": ["build", "^start"], "persistent": true },
     "test": {

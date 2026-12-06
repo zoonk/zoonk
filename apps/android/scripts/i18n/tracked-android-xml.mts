@@ -50,6 +50,25 @@ export function createTrackedAndroidXmlCodec({
   reportUnwritable?: (report: string) => void;
   sourceLocale?: string;
 }) {
+  const decodedSources = new Map<string, ReturnType<typeof decodeXml>[]>();
+
+  /** Every catalog decodes against all sources, so decoding them again per file made a full read take half a minute. */
+  function sourceCatalogs() {
+    const xml = readSources();
+    const key = xml.join("\u0000");
+
+    if (!decodedSources.has(key)) {
+      decodedSources.clear();
+
+      decodedSources.set(
+        key,
+        xml.map((source) => decodeXml(source)),
+      );
+    }
+
+    return { catalogs: decodedSources.get(key) ?? [], xml };
+  }
+
   return defineCodec(() => ({
     decode(content, { locale }) {
       const messages = decodeXml(stripFingerprints(content));
@@ -61,9 +80,9 @@ export function createTrackedAndroidXmlCodec({
       const fingerprints = readFingerprints(content);
 
       const sources = new Map(
-        readSources()
-          .flatMap((xml) => decodeXml(xml))
-          .map((message) => [message.id, message]),
+        sourceCatalogs().catalogs.flatMap((catalog) =>
+          catalog.map((message) => [message.id, message] as const),
+        ),
       );
 
       function markStale(target: (typeof messages)[number]) {
@@ -83,8 +102,10 @@ export function createTrackedAndroidXmlCodec({
       const codec = createAndroidXmlCodec();
       const [sourceId] = sourceMessagesById.keys();
 
+      const { xml: sourceFiles, catalogs } = sourceCatalogs();
+
       const sourceXml =
-        readSources().find((xml) => decodeXml(xml).some((message) => message.id === sourceId)) ??
+        sourceFiles[catalogs.findIndex((catalog) => catalog.some(({ id }) => id === sourceId))] ??
         "<resources />";
 
       codec.decode(locale === sourceLocale ? sourceXml : translationTemplate(sourceXml));
