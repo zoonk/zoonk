@@ -53,7 +53,7 @@ export type ExamResearchPlanParams = {
 };
 
 /** Models sometimes add a scheme or a path; the search tools take bare domains. */
-function toDomain(value: string): string {
+export function toDomain(value: string): string {
   return value
     .trim()
     .toLowerCase()

@@ -3,7 +3,7 @@ import { type DataTable, prisma } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 import { sourceFixture } from "./sources";
 
-export const CENSO_REGION_OBSERVATIONS = [
+const CENSO_REGION_OBSERVATIONS = [
   { column: null, id: "o1", printed: "91.84", row: "Norte", status: "value", value: 91.84 },
   { column: null, id: "o2", printed: "85.79", row: "Nordeste", status: "value", value: 85.79 },
   { column: null, id: "o3", printed: "96.08", row: "Sudeste", status: "value", value: 96.08 },

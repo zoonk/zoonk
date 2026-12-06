@@ -16,7 +16,7 @@ const CONFIRMED_FILTER = {
   url: { not: null },
 } as const;
 
-function toConfirmedDataTable(row: Omit<DataTable, "cells">): ConfirmedDataTable | null {
+export function toConfirmedDataTable(row: Omit<DataTable, "cells">): ConfirmedDataTable | null {
   return confirmedDataTableSchema.safeParse(row).data ?? null;
 }
 
