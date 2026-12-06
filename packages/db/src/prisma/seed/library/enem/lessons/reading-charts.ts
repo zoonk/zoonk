@@ -65,12 +65,12 @@ export const readingChartsLesson: SeedLesson = {
     {
       content: {
         text: t(
-          "This chart's axis starts at 75, not 0. Class C's bar looks almost three times Class A's, but the real gap is 83 − 78 = 5 points.\n\nWhen the axis is cut, compare the numbers, not the bar heights.",
-          "O eixo deste gráfico começa em 75, não em 0. A barra da turma C parece quase o triplo da turma A, mas a diferença real é 83 − 78 = 5 pontos.\n\nQuando o eixo é cortado, compare os números, não a altura das barras.",
+          "The axis starts at 70. That makes Class C's bar look much taller than Class A's, even though the scores are only 5 points apart: 83 − 78 = 5.\n\nWhen the axis is cut, compare the numbers, not the bar heights.",
+          "O eixo começa em 70. Isso faz a barra da turma C parecer bem mais alta que a da turma A, embora as notas tenham só 5 pontos de diferença: 83 − 78 = 5.\n\nQuando o eixo é cortado, compare os números, não a altura das barras.",
         ),
         title: t("Check where the axis starts", "Veja onde o eixo começa"),
         visual: {
-          axisStart: 75,
+          axisStart: 70,
           categories: ["A", "B", "C"],
           categoryLabel: t("Class", "Turma"),
           chart: "bar",
@@ -105,7 +105,7 @@ export const readingChartsLesson: SeedLesson = {
           option(
             "south",
             t("Sul (South)", "Sul"),
-            t("The South has the highest rate, 96.55%.", "O Sul tem a maior taxa, 96,55%."),
+            t("Sul (the South) has the highest rate, 96.55%.", "O Sul tem a maior taxa, 96,55%."),
           ),
         ],
         question: t(
