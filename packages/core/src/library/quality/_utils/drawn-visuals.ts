@@ -14,7 +14,9 @@ import {
 } from "@zoonk/ai/tasks/visuals/visual-schema";
 import {
   type DataTables,
+  cellLabelAt,
   cellLabelNumbers,
+  chartLabels,
   findRepeatedCells,
   findTable,
   formatTableSource,
@@ -121,13 +123,26 @@ function drawTableChart({
     return { problems, table, visual: null };
   }
 
+  const labels = chartLabels({ series, table });
+
+  if (!labels) {
+    return {
+      problems: [
+        "Each chart series must use the same distinct row or column labels in the same order and share one label on the other axis.",
+      ],
+      table,
+      visual: null,
+    };
+  }
+
   const { series: _series, table: _table, ...about } = visual;
 
   const drawn: ChartVisual = {
     ...about,
     ...tableFields({ observations: visual.series.map((entry) => entry.observations), table }),
-    series: series.map((entry) => ({
-      name: entry.name,
+    categories: labels.categories,
+    series: series.map((entry, index) => ({
+      name: labels.names[index] ?? table.measure,
       values: entry.cells.map((cell) => cellValue(cell)),
     })),
     unit: table.unit,
@@ -212,7 +227,7 @@ function drawTablePlot({ tables, visual }: { tables: DataTables; visual: TablePl
       mark: entry.mark,
       name: entry.name,
       points: entry.points.map((point, index) => ({
-        label: point.label,
+        label: point.label === null ? null : cellLabelAt({ cell: entry.cells[index], x: point.x }),
         x: point.x,
         y: cellValue(entry.cells[index]),
       })),
@@ -330,7 +345,7 @@ export function checkDrawnVisual({
   return isDeepStrictEqual(redrawn.visual, visual)
     ? []
     : [
-        `The ${visual.kind}'s values, unit, source or reference lines differ from what table "${drawnFrom.table}" publishes for its cells: draw them again from the table.`,
+        `The ${visual.kind}'s labels, values, unit, source or reference lines differ from what table "${drawnFrom.table}" publishes for its cells: draw them again from the table.`,
       ];
 }
 

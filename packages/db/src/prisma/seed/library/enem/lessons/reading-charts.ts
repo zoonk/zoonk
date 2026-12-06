@@ -6,25 +6,19 @@ import { censoLiteracyTable } from "../enem-data-tables";
 /** IBGE's table 10091 as published, for the five regions. */
 const literacyChart = {
   axisStart: null,
-  categories: [
-    t("North", "Norte"),
-    t("Northeast", "Nordeste"),
-    t("Southeast", "Sudeste"),
-    t("South", "Sul"),
-    t("Central-West", "Centro-Oeste"),
-  ],
+  categories: censoLiteracyTable.observations.map(({ row }) => row),
   categoryLabel: t("Region", "Região"),
   chart: "bar",
   drawnFrom: {
-    observations: [censoLiteracyTable.observationIds],
+    observations: [censoLiteracyTable.observations.map(({ id }) => id)],
     sourceHash: censoLiteracyTable.sourceHash,
     table: censoLiteracyTable.id,
   },
   kind: "chart",
   series: [
     {
-      name: t("Literacy rate", "Taxa de alfabetização"),
-      values: [91.84, 85.79, 96.08, 96.55, 94.94],
+      name: censoLiteracyTable.measure,
+      values: censoLiteracyTable.observations.map(({ value }) => value),
     },
   ],
   source: "IBGE, Censo Demográfico 2022",
@@ -60,7 +54,7 @@ export const readingChartsLesson: SeedLesson = {
     {
       content: {
         text: t(
-          "Before comparing bars, read what frames them:\n\n- The **title** says what was measured: the share of people aged 15 or older who can read and write\n- The **unit** says how: a percentage of each region's people, not a count\n- The **source** says who measured it and when: IBGE's 2022 census\n\nOnly then compare: the Northeast is lowest, at 85.79%.",
+          "Before comparing bars, read what frames them:\n\n- The **title** says what was measured: the share of people aged 15 or older who can read and write\n- The **unit** says how: a percentage of each region's people, not a count\n- The **source** says who measured it and when: IBGE's 2022 census\n\nOnly then compare: Nordeste (the Northeast) is lowest, at 85.79%.",
           "Antes de comparar as barras, leia o que está em volta delas:\n\n- O **título** diz o que foi medido: a parcela das pessoas de 15 anos ou mais que sabem ler e escrever\n- A **unidade** diz como: uma porcentagem das pessoas de cada região, não uma contagem\n- A **fonte** diz quem mediu e quando: o Censo 2022 do IBGE\n\nSó então compare: o Nordeste tem a menor taxa, 85,79%.",
         ),
         title: t("Read the frame before the bars", "Leia a moldura antes das barras"),
@@ -96,13 +90,13 @@ export const readingChartsLesson: SeedLesson = {
         options: [
           option(
             "northeast",
-            t("Northeast", "Nordeste"),
+            t("Nordeste (Northeast)", "Nordeste"),
             t("Its bar is the shortest: 85.79%.", "A barra dele é a mais curta: 85,79%."),
             true,
           ),
           option(
             "north",
-            t("North", "Norte"),
+            t("Norte (North)", "Norte"),
             t(
               "The North comes second from the bottom, at 91.84%.",
               "O Norte vem em segundo de baixo para cima, com 91,84%.",
@@ -110,7 +104,7 @@ export const readingChartsLesson: SeedLesson = {
           ),
           option(
             "south",
-            t("South", "Sul"),
+            t("Sul (South)", "Sul"),
             t("The South has the highest rate, 96.55%.", "O Sul tem a maior taxa, 96,55%."),
           ),
         ],
