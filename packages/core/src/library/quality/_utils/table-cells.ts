@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import {
   type ConfirmedDataTable,
   type DataObservation,
@@ -138,7 +137,7 @@ function labelsAlong({
         label.names.length !== 1 ||
         (series.length > 1 && !label.names[0]) ||
         label.categories.length !== series[index]?.cells.length ||
-        !isDeepStrictEqual(label.categories, categories),
+        label.categories.some((entry, position) => entry !== categories[position]),
     )
   ) {
     return null;
