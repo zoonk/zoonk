@@ -31,6 +31,7 @@ function readBaseMap(id: string): Promise<Loaded> {
   return load;
 }
 
+/** @internal Browser tests load drawings before a lesson renders. */
 export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
   return Promise.all(
     [...ids].map((id) => {
@@ -45,6 +46,7 @@ export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
   );
 }
 
+/** @internal */
 export function findBaseMapIds(data: unknown, found = new Set<string>()): Set<string> {
   if (Array.isArray(data)) {
     for (const item of data) {

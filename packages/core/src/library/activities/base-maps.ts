@@ -2,6 +2,7 @@ type GeoArea = { east: number; north: number; south: number; west: number };
 
 type BaseMapDefinition = { covers: string; id: string; areas: readonly GeoArea[] };
 
+/** @internal The base-map build script and its tests read every map. */
 export const activityBaseMaps = [
   {
     areas: [{ east: 180, north: 90, south: -90, west: -180 }],

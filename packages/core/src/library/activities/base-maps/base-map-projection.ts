@@ -21,6 +21,7 @@ const PROJECTIONS: Record<BaseMapProjection["kind"], (spec: BaseMapProjection) =
   mercator: (spec) => geoMercator().rotate(spec.rotate ?? NO_ROTATION),
 };
 
+/** @internal The base-map render script draws with it. */
 export function createBaseMapProjection(spec: BaseMapProjection): GeoProjection {
   return PROJECTIONS[spec.kind](spec).scale(spec.scale).translate(spec.translate);
 }

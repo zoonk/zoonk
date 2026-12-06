@@ -18,6 +18,7 @@ const REGIONS = [
   ["southeast", "Sudeste"],
 ] as const;
 
+/** @internal Browser tests build the same question. */
 export function regionsCheckContent({
   answer,
   question,

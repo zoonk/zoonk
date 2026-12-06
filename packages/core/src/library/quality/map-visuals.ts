@@ -24,7 +24,7 @@ export function getIndex(baseMapId: string): BaseMapIndex {
   return index;
 }
 
-/** Only unambiguous spellings: the code itself, a bare subdivision code on its map, or UK. */
+/** @internal Only unambiguous spellings: the code itself, a bare subdivision code on its map, or UK. */
 export function resolveMapRegionId({ baseMapId, id }: { baseMapId: string; id: string }): string {
   const written = id.trim().toUpperCase();
   const { regions } = getIndex(baseMapId);
