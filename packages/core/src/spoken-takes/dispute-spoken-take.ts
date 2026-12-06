@@ -12,18 +12,23 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { addUncheckedBlockMistakes } from "../mistakes/_utils/practice-block";
 import { getSession } from "../users/get-session";
 import { DISPUTED_REVIEW_GRADE } from "./_utils/held-takes";
-import { keptRecordingsWhere } from "./_utils/kept-recordings";
+import { getRetentionStart, keptRecordingsWhere } from "./_utils/kept-recordings";
 import {
   type DisputeSpokenTakeResult,
   MAX_STORED_SPOKEN_TAKES,
   type SpokenTakeDispute,
 } from "./spoken-take-contract";
 
-/** A recording already sent stays wanted, so a repeat answers as the first dispute did. */
+/** A recording previously requested stays wanted through its retention window. */
 async function readRecordingWish(
   tx: TransactionClient,
-  take: Pick<SpokenTake, "sharedAt" | "userId">,
+  take: Pick<SpokenTake, "disputedAt" | "sharedAt" | "userId">,
+  now: Date,
 ): Promise<SpokenTakeDispute["recording"]> {
+  if (take.disputedAt && take.disputedAt < getRetentionStart(now)) {
+    return "notWanted";
+  }
+
   if (take.sharedAt) {
     return "wanted";
   }
@@ -32,7 +37,7 @@ async function readRecordingWish(
     return "notWanted";
   }
 
-  const kept = await tx.spokenTake.count({ where: keptRecordingsWhere(take.userId) });
+  const kept = await tx.spokenTake.count({ where: keptRecordingsWhere(take.userId, now) });
   return kept < MAX_STORED_SPOKEN_TAKES ? "wanted" : "notWanted";
 }
 
@@ -101,14 +106,14 @@ export async function disputeSpokenTake({
       );
     }
 
+    const now = new Date();
+
     if (take.disputedAt) {
       return unchanged<Disputed>({
-        recording: await readRecordingWish(tx, take),
+        recording: await readRecordingWish(tx, take, now),
         status: "disputed",
       });
     }
-
-    const now = new Date();
 
     await tx.spokenTake.updateMany({
       data: { disputedAt: now },
@@ -135,7 +140,7 @@ export async function disputeSpokenTake({
 
     return {
       disputedNow: { language: take.language, surface: take.surface },
-      recording: await readRecordingWish(tx, take),
+      recording: await readRecordingWish(tx, take, now),
       status: "disputed",
     };
   });

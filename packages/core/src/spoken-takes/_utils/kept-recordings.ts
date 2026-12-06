@@ -18,6 +18,6 @@ export function unexpiredTakesWhere(now: Date = new Date()): SpokenTakeWhereInpu
 }
 
 /** A learner's recordings kept or being sent: what the cap counts. */
-export function keptRecordingsWhere(userId: string): SpokenTakeWhereInput {
-  return { ...unexpiredTakesWhere(), sharedAt: { not: null }, userId };
+export function keptRecordingsWhere(userId: string, now: Date = new Date()): SpokenTakeWhereInput {
+  return { ...unexpiredTakesWhere(now), sharedAt: { not: null }, userId };
 }
