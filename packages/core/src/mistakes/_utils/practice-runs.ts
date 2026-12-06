@@ -17,6 +17,10 @@ const MISTAKE_PRACTICE_LEDGER_KIND = "mistakePractice";
 /** Answers from an abandoned day-old run must not join a new run's finish. */
 const MAX_RUN_AGE_MS = 86_400_000;
 
+export function practiceRunCutoff(at: Date): Date {
+  return new Date(at.getTime() - MAX_RUN_AGE_MS);
+}
+
 /** Cap idle answer time so an abandoned tab cannot inflate the study day. */
 const MAX_SECONDS_PER_ANSWER = 180;
 
@@ -44,16 +48,18 @@ export type PracticeAnswer = Awaited<ReturnType<typeof findAnswers>>[number];
 /** Returns answers only if every id belongs to the learner's recent standalone mistake practice. */
 export async function loadPracticeAnswers({
   answerIds,
+  since,
   userId,
 }: {
   answerIds: readonly string[];
+  since: Date;
   userId: string;
 }): Promise<PracticeAnswer[] | null> {
   const ids = [...new Set(answerIds)];
 
   const answers = await findAnswers(prisma, {
     answer: { not: "", path: ["practiceMistakeId"] },
-    answeredAt: { gte: new Date(Date.now() - MAX_RUN_AGE_MS) },
+    answeredAt: { gte: since },
     id: { in: ids },
     studySessionId: null,
     userId,

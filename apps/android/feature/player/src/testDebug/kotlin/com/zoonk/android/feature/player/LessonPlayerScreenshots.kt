@@ -249,7 +249,7 @@ class LessonPlayerScreenshots {
                         .decodeFromString(
                             SpokenAnswerGrade.serializer(),
                             """
-                            {"attemptId":"00000000-0000-4000-8000-000000000021","explanation":"Keep the h silent and start with the vowel sound.","isCorrect":false,"score":0.5,
+                            {"attemptId":"00000000-0000-4000-8000-000000000021","disputeId":null,"explanation":"Keep the h silent and start with the vowel sound.","isCorrect":false,"score":0.5,
                              "transcript":"Tengo ambre","words":[{"heard":"Tengo","status":"correct","text":"Tengo"},{"heard":null,"status":"missed","text":"mucha"},{"heard":"ambre","status":"different","text":"hambre"}],
                              "wordsToPractice":[{"audioUrl":null,"heard":"ambre","respelling":"AHM-breh","status":"different","text":"hambre","tip":"The h is silent in Spanish."}]}
                             """.trimIndent(),

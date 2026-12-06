@@ -4,14 +4,15 @@
   "practice_already_answered": "3347398909e718469e04c189b1cbe30b21e01a68c77afd662f0a96b1341a6fec",
   "practice_check": "219a07227035d0f246ca24923d1b1fc3e35798e091836043c625d2edc200b852",
   "practice_continue": "7650da6357fd8a77a5319173f7a9b4dcd88da81f0b6271ce4b91ca8e18b0d074",
-  "practice_count": "fecd5bdc19290c8f90cb7f3c9155abe759d53ca4fa8dc16bc763356300926ec4",
+  "practice_count": "e319a42bfcd70f05ecc2678097bb850e02074606091ed8dbf558fc8055d95c81",
   "practice_done_review": "8283401843db0c1f6f734f3ef5e1a8a334e7fad2d513c6adaf2a50f62cc1efa3",
   "practice_done_title": "53a74236f3cdae8ee59a8fe5db229e63dd18cf7b1cbe8d36a53ba1f0d8f92e3b",
   "practice_finish": "eb06b51359c70dfffb5217ff579119b79d621b3c83bbd24c032f48e9707d01e7",
   "practice_finish_now": "b396452ddb7fb2ff22547cd79ab9321f970971122eb5822fb8ea432d0eaa45a0",
   "practice_finish_ready_detail": "cabc02ce2f6cdf899d46b5950fcf74a643d60f62984be4214c3256bc59055e54",
   "practice_finish_ready_title": "bfa8ccebb06abdf7397896df40aa3915f25cbff6bb33cddd12863d7cb553e01f",
-  "practice_net": "13e215abb6523cbb117f38e91dca4f45f4c5141e9322b499a8cbd2f3b29be16a",
+  "practice_leave_saved": "e75562223f62d6655fc6aa616f68ccef2115198075a1079d7606977173c5450f",
+  "practice_net": "8c4a53ff756ed0b058e51e5ec966ed89076fe9771b021a7ccec835db1fb72e02",
   "practice_net_hint": "5a68e6cf17896089b631988045a1bb040d2c1e33cce305de6000a0fc82c6569a",
   "practice_net_right": "af2e88cb1c7177abe26366da1855594fb31e06640248f2c72b70aa206612aa3d",
   "practice_net_tally": "626503113da8962ea4835d99a7cdea53cb169ed0a279e5a63baeeb80cded1b4f",
@@ -30,14 +31,13 @@
     <string name="practice_check">答え合わせ</string>
     <string name="practice_continue">続ける</string>
     <string name="practice_finish">終了する</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <string name="practice_leave_saved">中断する。回答は保存されています。</string>
     <string name="practice_next">次へ</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">この回答で提出する</string>
     <string name="practice_undo">元に戻す</string>
     <string name="practice_undo_failed">保存できませんでした。もう一度お試しください。</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
-    <string name="practice_count">%1$d問目／全%2$d問</string>
+    <string name="practice_count">%1$d / %2$d</string>
     <string name="practice_try_again">もう一度試す</string>
     <string name="practice_finish_ready_title">すべての問題に回答しました</string>
     <string name="practice_finish_ready_detail">終了すると結果を確認できます。</string>
@@ -50,8 +50,7 @@
     <plurals name="practice_net_wrong">
         <item quantity="other">%d問不正解</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
-    <string name="practice_net">差し引き%1$d</string>
+    <string name="practice_net">差し引き %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
     <string name="practice_net_hint">1問間違えると、正解1問分が差し引かれます。自信がないときは、空欄のままにしてください。</string>

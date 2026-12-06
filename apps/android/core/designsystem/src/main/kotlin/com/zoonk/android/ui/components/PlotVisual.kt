@@ -217,7 +217,7 @@ private fun plotReading(
         val references =
             visual.references.takeIf { it.isNotEmpty() }?.let { lines ->
                 val spoken = lines.joinToString("; ") { named(it.label, formatVisualValue(it.y, locale, visual.yUnit)) }
-                resources.getString(R.string.visual_plot_references, spoken)
+                named(resources.getString(R.string.visual_plot_reference_lines), spoken)
             }
 
         PlotReading(

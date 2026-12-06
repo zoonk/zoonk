@@ -284,16 +284,16 @@ pnpm --filter evals sample:library --limit 12
 
 ## Grading Real Voices
 
-`eval:spoken-grading` grades the recordings of real people in `data/real-voice` the way a lesson grades a spoken sentence (transcribers, Azure's speech recognizer, the judge and their rules), not one model alone. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` in `.env` to grade the way lessons do; without them it grades as a server without Azure would. Run it before and after changing how spoken answers are graded. It prints how many right readings were marked wrong or heard as silence, how many wrong words were caught, how many words said right were flagged anyway, and the wait at p50 and p90, overall and per language and source. Then it lists every grade that missed its labels, and it exits with an error when a grade failed. `data/real-voice/README.md` says where the recordings come from and how they're labeled.
+`eval:spoken-grading` grades the recordings of real people in `data/real-voice` the way a lesson grades a spoken sentence (transcribers, Azure's speech recognizer, the judge and their rules), not one model alone. With a staff login on the machine, it also grades learners' labeled disputed recordings and reports them as a separate private group. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` in `.env` to grade the way lessons do; without them it grades as a server without Azure would. Run it before and after changing how spoken answers are graded. It prints how many right readings were marked wrong or heard as silence, how many wrong words were caught, how many words said right were flagged anyway, and the wait at p50 and p90, overall and per language and source, for each group. Then it lists every grade that missed its labels, and it exits with an error when a grade failed. `data/real-voice/README.md` says where the recordings come from and how they're labeled.
 
 ```bash
 pnpm --filter evals eval:spoken-grading --runs 2 --out /tmp/spoken-grading.jsonl
 ```
 
 - `--runs <n>` grades each recording `n` times (2 by default), since a grader that listens can pass a recording once and fail it the next time.
-- `--only <prefix>` keeps the recordings whose id starts with it, such as `--only it-` or `--only en-so762-slip`.
+- `--only <prefix>` keeps the recordings whose id starts with it, such as `--only it-`, `--only en-so762-slip` or `--only disputed-` for learners' recordings alone.
 - `--concurrency <n>` grades that many recordings at once (8 by default).
-- `--out <file>` saves each grade as a JSON line as it lands, to compare runs.
+- `--out <file>` saves each grade of a public recording as a JSON line as it lands, to compare runs. Learners' recordings stay out of it.
 
 ## Removing Test Cases
 

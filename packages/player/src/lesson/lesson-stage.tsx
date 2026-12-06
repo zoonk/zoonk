@@ -53,7 +53,7 @@ function getUpcomingSteps(state: LessonPlayerState) {
 /**
  * A check adds nothing under the question: its verdict is the bottom bar's. What the check judged
  * is marked where the learner answered: on a first miss they fix themselves too, and on the words
- * heard in an answer said out loud.
+ * heard in an answer said out loud, until the learner disputes that take.
  */
 export function LessonStage({
   isShown,
@@ -102,7 +102,7 @@ export function LessonStage({
         </AnswerFeelContext>
       </LessonScreenFrame>
 
-      {result?.heard && step.kind === "spokenAnswer" && (
+      {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
         <PlayerContentFrame className="pb-6">
           <LessonSpokenWords heard={result.heard} language={step.content.language} />
         </PlayerContentFrame>

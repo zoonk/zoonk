@@ -257,8 +257,7 @@ enum TrueFalseWords {
   {
     guard case .trueFalse(let isTrue) = answer else {
       return LocalizedStringResource(
-        "Leave blank", table: "Practice",
-        comment: "Answer that leaves a statement blank where a wrong answer cancels a right one.")
+        "Leave blank", table: "Practice")
     }
 
     return label(isTrue: isTrue, labels: labels)
@@ -274,10 +273,10 @@ enum TrueFalseWords {
         "Wrong", table: "Practice", comment: "Judging an exam statement as wrong (Cebraspe style).")
     case (.trueFalse, true):
       LocalizedStringResource(
-        "True", table: "Practice", comment: "Answer to a true-or-false statement.")
+        "True", table: "Practice")
     case (.trueFalse, false):
       LocalizedStringResource(
-        "False", table: "Practice", comment: "Answer to a true-or-false statement.")
+        "False", table: "Practice")
     }
   }
 
@@ -531,7 +530,7 @@ struct OrderItemView: View {
 }
 
 private var answerPlaceholder: String {
-  String(localized: "Your answer", table: "Practice", comment: "Placeholder of an answer field.")
+  String(localized: "Your answer", table: "Practice")
 }
 
 struct NumericItemView: View {
@@ -614,12 +613,10 @@ struct NumericItemView: View {
       decimalEntryRule(entry?.places ?? 0)
     case .fraction:
       LocalizedStringResource(
-        "A fraction, like 2/3, or a decimal.", table: "Practice",
-        comment: "Rule under a math answer field that takes a fraction.")
+        "A fraction, like 2/3, or a decimal.", table: "Practice")
     case .integer:
       LocalizedStringResource(
-        "A whole number.", table: "Practice",
-        comment: "Rule under a math answer field that takes a whole number.")
+        "A whole number.", table: "Practice")
     case .number, nil:
       nil
     }
@@ -631,16 +628,13 @@ struct NumericItemView: View {
     switch entry?.kind {
     case .fraction:
       return LocalizedStringResource(
-        "Type a fraction, like 2/3, or a number, like \(example).", table: "Practice",
-        comment: "Hint after typing something a fraction answer field can't read.")
+        "Type a fraction, like 2/3, or a number, like \(example).", table: "Practice")
     case .integer:
       return LocalizedStringResource(
-        "Type a whole number, like 12.", table: "Practice",
-        comment: "Hint after typing something a whole-number answer field can't read.")
+        "Type a whole number, like 12.", table: "Practice")
     case .decimals, .number, nil:
       return LocalizedStringResource(
-        "Type a number, like \(example).", table: "Practice",
-        comment: "Hint after typing something a number answer field can't read.")
+        "Type a number, like \(example).", table: "Practice")
     }
   }
 }

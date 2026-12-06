@@ -3,8 +3,6 @@
     <string name="pronunciation_title">Say it again</string>
     <string name="pronunciation_position">Sentence %1$s of %2$s</string>
     <string name="pronunciation_listen">Listen</string>
-    <string name="pronunciation_listen_slowly">Listen slowly</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">Hear the sentence again</string>
     <string name="pronunciation_options">Screen options</string>
     <string name="pronunciation_skip">Skip</string>
@@ -12,17 +10,14 @@
     <string name="pronunciation_microphone_unavailable">We can\'t use your microphone, so skip this sentence.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Say the sentence after “Speak now”</string>
-    <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">We heard “%1$s”</string>
     <string name="pronunciation_no_speech">We couldn\'t hear the whole sentence. Try again.</string>
-    <!-- Says the same sentence again. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Try again</string>
-    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Continue</string>
-    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">See result</string>
     <string name="pronunciation_save_failed">That didn\'t go through. Your answers are kept.</string>
-    <!-- Retries saving the round. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">Try again</string>
     <string name="pronunciation_no_words">No words to say again today</string>
     <string name="pronunciation_no_words_detail">Words that were hard to say come back here.</string>
@@ -32,10 +27,7 @@
         <item quantity="other">%1$d hard words come back</item>
     </plurals>
     <string name="pronunciation_nothing_today">Nothing to say again today.</string>
-    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Continue studying</string>
     <string name="pronunciation_practice_done">Practice done</string>
-    <string name="pronunciation_nothing_said">Nothing said this time</string>
-    <!-- Closes the finished round. -->
     <string name="pronunciation_done">Done</string>
 </resources>

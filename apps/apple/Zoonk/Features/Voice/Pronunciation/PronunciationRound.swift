@@ -22,7 +22,7 @@ final class PronunciationRound {
 
   enum Step: Equatable {
     case sentence(index: Int, state: SentenceState)
-    /// The round's end: what it earned, or nil when nothing was said.
+    /// The round's end: what it earned, or nil when no sentence was due.
     case result(Result?)
   }
 
@@ -30,6 +30,8 @@ final class PronunciationRound {
     case right
     case wrong
     case skipped
+    /// "I said it right" took the take back.
+    case notCounted
   }
 
   enum Verdict: Equatable {
@@ -44,6 +46,7 @@ final class PronunciationRound {
         Grade
       >
     let finish: @MainActor (_ roundId: String) async -> MutationResult<Result>
+    let disputes: SpokenTakeDispute.Requests
   }
 
   let sentences: [Sentence]
@@ -52,7 +55,15 @@ final class PronunciationRound {
   private(set) var outcomes: [Int: Outcome] = [:]
   private(set) var isPending = false
   private(set) var finishFailures = 0
-  @ObservationIgnored private var answered = 0
+  /// The round ended with nothing that counts, so it has no result: its screen closes.
+  private(set) var isClosed = false
+  /// The graded take in view, when "I said it right" can take it back.
+  private(set) var dispute: SpokenTakeDispute?
+  /// Takes that count, which the round's end needs at least one of.
+  private var answered = 0
+  @ObservationIgnored private var disputes: [SpokenTakeDispute] = []
+  /// The take each sentence's mark came from, when that take can be disputed.
+  @ObservationIgnored private var markedTakes: [Int: String] = [:]
   /// As in lessons, a sentence asks for a retake after a missed start only once.
   @ObservationIgnored private var missedStartAt: Int?
   @ObservationIgnored private let actions: Actions
@@ -79,8 +90,13 @@ final class PronunciationRound {
     index + 1 == sentences.count
   }
 
+  /// Nothing said so far counts, so the round's end has no result to show.
+  var countsNothing: Bool {
+    answered == 0
+  }
+
   func record(_ recording: VoiceRecording) async {
-    guard case .sentence(let index, _) = step, let sentence = current else {
+    guard !isPending, !isClosed, case .sentence(let index, _) = step, let sentence = current else {
       return
     }
 
@@ -93,10 +109,15 @@ final class PronunciationRound {
     isPending = true
     defer { isPending = false }
 
+    await disputes.settlePendingDisputes()
+    guard !Task.isCancelled else { return }
+
     switch await actions.answer(sentence.id, roundId, recording) {
     case .graded(let grade):
       answered += 1
       outcomes[index] = grade.isCorrect ? .right : .wrong
+      markedTakes[index] = grade.disputeId
+      offerDispute(grade.disputeId, audio: recording.audio, at: index)
       step = .sentence(index: index, state: .graded(grade))
     case .noSpeech:
       step = .sentence(index: index, state: .ready(.noSpeech))
@@ -113,22 +134,26 @@ final class PronunciationRound {
   }
 
   func tryAgain() {
-    guard case .sentence(let index, _) = step else {
+    guard !isPending, !isClosed, case .sentence(let index, _) = step else {
       return
     }
 
     outcomes[index] = nil
+    markedTakes[index] = nil
+    leaveTake()
     step = .sentence(index: index, state: .ready(nil))
   }
 
   func next() async {
-    guard case .sentence(let index, _) = step else {
+    guard !isPending, !isClosed, case .sentence(let index, _) = step else {
       return
     }
 
     if outcomes[index] == nil {
       outcomes[index] = .skipped
     }
+
+    leaveTake()
 
     if index + 1 < sentences.count {
       step = .sentence(index: index + 1, state: .ready(nil))
@@ -139,13 +164,17 @@ final class PronunciationRound {
   }
 
   func finish() async {
-    guard answered > 0 else {
-      step = .result(nil)
-      return
-    }
-
+    guard !isPending, !isClosed else { return }
     isPending = true
     defer { isPending = false }
+
+    await disputes.settlePendingDisputes()
+    guard !Task.isCancelled else { return }
+
+    guard answered > 0 else {
+      isClosed = true
+      return
+    }
 
     switch await actions.finish(roundId) {
     case .done(let result):
@@ -156,6 +185,33 @@ final class PronunciationRound {
     case .obsolete:
       break
     }
+  }
+}
+
+extension PronunciationRound {
+  /// A dispute is pure un-counting: the take leaves the round's count, and its sentence's mark
+  /// while that mark is still its own, even once the round moved on.
+  private func offerDispute(_ takeId: String?, audio: Data, at index: Int) {
+    guard let takeId else {
+      dispute = nil
+      return
+    }
+
+    let dispute = SpokenTakeDispute(takeId: takeId, audio: audio, requests: actions.disputes)
+    dispute.onDisputed = { [weak self] in
+      guard let self else { return }
+      answered -= 1
+      if markedTakes[index] == takeId {
+        outcomes[index] = .notCounted
+      }
+    }
+    disputes.append(dispute)
+    self.dispute = dispute
+  }
+
+  /// The take's bar goes, and its audio with it.
+  private func leaveTake() {
+    dispute?.release()
   }
 }
 

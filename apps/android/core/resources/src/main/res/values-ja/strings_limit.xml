@@ -31,7 +31,7 @@
   "limit_map_enough_today": "2afdc932668881f216cbe66a157be64e09e1bdcd0d70be64a40d93f5eec4d8af",
   "limit_map_enough_tomorrow": "ac59c5cd57b53ee2c7828e8384c1bd88b63267d61aadc091bc99803987e982a1",
   "limit_map_needs_subscription": "ba42fc32513961cde9521d5c97c89bd218d5c25af0afd81937eed9a74e8f8807",
-  "limit_map_needs_subscription_line": "1a79957de73ed4bc5327f3357ee49c35378815e8d259cb0ce0a607a8651c6429",
+  "limit_map_needs_subscription_line": "108d9988da219360f856165767163bd7da59be7dc3465b017fe0a4abfefb0444",
   "limit_map_not_enough": "9e580be12dbc3bee490a0b74cc6135f6987306ee67e7bb419508674a235e4edd",
   "limit_map_ready": "1809a885108c7b293b01019517281ef2e2d853e076768401518ae53a6a6615b6",
   "limit_messages_day": "079d624f0b139ff6e51f9faafcf25b12c975cfe2df5ba14f51860b36def16813",
@@ -81,7 +81,9 @@
         <item quantity="other">少し休憩してください。%1$s分後にもう一度試せます。</item>
     </plurals>
     <string name="limit_sign_up_required">無料アカウントが必要です</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow">明日また利用できます。</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">明日また利用できます。有料プランに登録すると、今すぐ続けられます。</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">今日このあと、また利用できます。</string>
@@ -128,7 +130,7 @@
     <string name="limit_map_ready">このマップを作成できます</string>
     <string name="limit_map_needs_subscription">このマップの作成にはサブスクリプションが必要です</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start. -->
-    <string name="limit_map_needs_subscription_line">このチャプターには、無料で利用できる数を超えるレッスンがあります。</string>
+    <string name="limit_map_needs_subscription_line">この章には、無料で利用できる数を超えるレッスンがあります</string>
     <string name="limit_mind_maps_guest">アカウントなしで作れるマインドマップはここまでです</string>
     <string name="limit_mind_maps_day">今日はこれ以上新しいマインドマップを作れません</string>
     <string name="limit_mind_maps_used">マインドマップの利用上限に達しました</string>
@@ -170,7 +172,7 @@
     <string name="limit_label_uploads">アップロード</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">新しいマップ</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">会話時間</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">先行レッスン</string>

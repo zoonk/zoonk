@@ -1,14 +1,12 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type JsonObject } from "@zoonk/utils/json";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
-import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { persistLearnerAnswer, publishLearnerAnswer } from "../../learner/record-learner-answer";
 import {
   type SpokenAudio,
   hearSpokenSentence,
@@ -16,13 +14,21 @@ import {
 } from "../../library/language/_utils/hear-spoken-sentence";
 import { hasMissedStart } from "../../library/language/spoken-answer-match";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
+import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
+import {
+  DISPUTED_REVIEW_GRADE,
+  namesGradedRecording,
+  toGradedRecording,
+} from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
+import { findFinishedPronunciationRound } from "./_utils/finished-round";
+import { heardTakeSchema, recordOrHoldTake } from "./_utils/record-or-hold-take";
+import { type PronunciationAnswer } from "./_utils/record-pronunciation-answer";
 import {
   type PronunciationAnswerFields,
   type PronunciationAnswerGrade,
   pronunciationAnswerGradeSchema,
 } from "./pronunciation-contract";
-import { nextPronunciationReview } from "./pronunciation-rules";
 import {
   type SentencePiece,
   gradeSentencePieces,
@@ -38,6 +44,44 @@ export type AnswerPronunciationReviewResult =
   | { status: "noSpeech" }
   | { status: "notFound" }
   | { status: "unauthorized" };
+
+async function replayFinishedRoundGrade({
+  recordingId,
+  userId,
+}: {
+  recordingId: string;
+  userId: string;
+}): Promise<AnswerPronunciationReviewResult> {
+  const saved = await prisma.modelGrade.findFirst({ where: { id: recordingId, userId } });
+  const result = saved?.result;
+
+  if (!isJsonObject(result)) {
+    return { status: "notFound" };
+  }
+
+  if (result.status === "graded" && isJsonObject(result.grade)) {
+    return {
+      grade: pronunciationAnswerGradeSchema.parse({ ...result.grade, disputeId: null }),
+      status: "graded",
+    };
+  }
+
+  const heard = heardTakeSchema.safeParse(result);
+
+  if (!heard.success || !(await prisma.attempt.findFirst({ where: { id: recordingId, userId } }))) {
+    return { status: "notFound" };
+  }
+
+  return {
+    grade: {
+      attemptId: recordingId,
+      disputeId: null,
+      isCorrect: heard.data.answer.isCorrect,
+      pieces: heard.data.pieces,
+    },
+    status: "graded",
+  };
+}
 
 /**
  * Grades the review's word inside its sentence. A take of the word alone isn't graded: said alone,
@@ -99,87 +143,22 @@ async function gradeTake({
     return { status: "noSpeech" as const };
   }
 
-  return { graded, status: "graded" as const, transcript };
+  return { graded, status: "graded" as const, transcript, words: match.words };
 }
 
-/**
- * The answer, the word's next review and the saved grade commit together, so a retry of the same
- * recording finds the grade and never records or schedules it twice.
- */
-async function recordTake({
-  fields,
-  recordingId,
-  review,
-  take,
-  userId,
-}: {
-  fields: PronunciationAnswerFields;
-  recordingId: string;
-  review: { id: string; language: string; stage: number; userLanguage: string };
-  take: { graded: ReturnType<typeof gradeSentencePieces>; transcript: string };
-  userId: string;
-}): Promise<PronunciationAnswerGrade> {
-  const timeZone = await getLearnerTimeZone({ timeZone: fields.timeZone, userId });
-  const now = new Date();
-  const { graded, transcript } = take;
+function toReviewResult({ grade, status }: JsonObject): AnswerPronunciationReviewResult {
+  if (status === "notFound" || status === DISPUTED_REVIEW_GRADE.status) {
+    return { status: "notFound" };
+  }
 
-  const next = nextPronunciationReview({
-    isCorrect: graded.isCorrect,
-    now,
-    stage: review.stage,
-    timeZone,
-  });
-
-  const { events, grade } = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const answered = await persistLearnerAnswer({
-      input: {
-        answer: {
-          kind: "spoken",
-          pronunciationReviewId: review.id,
-          roundId: fields.roundId,
-          transcript,
-        },
-        answeredAt: now,
-        attemptId: recordingId,
-        graded: { durationMs: fields.durationMs, isCorrect: graded.isCorrect, score: graded.score },
-        language: review.userLanguage,
-        purpose: "learning",
-        targetLanguage: review.language,
-        timeZone,
-        userId,
-      },
-      transaction: tx,
-    });
-
-    const saved = {
-      attemptId: answered.recorded.attempt.id,
-      isCorrect: graded.isCorrect,
-      pieces: graded.pieces,
-    };
-
-    await Promise.all([
-      tx.pronunciationReview.update({
-        data: { ...next, lastReviewedAt: now },
-        where: { id: review.id },
-      }),
-      tx.modelGrade.upsert({
-        create: {
-          id: recordingId,
-          questionId: review.id,
-          result: { grade: saved, status: "graded" },
-          userId,
-        },
-        update: { result: { grade: saved, status: "graded" } },
-        where: { id: recordingId },
-      }),
-    ]);
-
-    return { ...answered, grade: saved };
-  });
-
-  publishLearnerAnswer({ events, userId });
-
-  return grade;
+  return status === "noSpeech" || status === "missedStart"
+    ? { status }
+    : {
+        grade: pronunciationAnswerGradeSchema.parse(
+          isJsonObject(grade) ? { disputeId: null, ...grade } : grade,
+        ),
+        status: "graded",
+      };
 }
 
 export async function answerPronunciationReview({
@@ -191,6 +170,7 @@ export async function answerPronunciationReview({
   fields: PronunciationAnswerFields;
   reviewId: string;
 }): Promise<AnswerPronunciationReviewResult> {
+  const receivedAt = new Date();
   const session = await getSession();
 
   if (!session) {
@@ -227,16 +207,20 @@ export async function answerPronunciationReview({
     return { status: "notFound" };
   }
 
+  const recordingId = getAnswerAttemptId({
+    key: fields.attemptId,
+    questionId: `pronunciation-recording:${review.id}`,
+    userId,
+  });
+
+  if (await findFinishedPronunciationRound({ roundId: fields.roundId, userId })) {
+    return replayFinishedRoundGrade({ recordingId, userId });
+  }
+
   await saveDayBeforeActivity({
     goalId: fields.goalId,
     language: review.language,
     timeZone: fields.timeZone,
-    userId,
-  });
-
-  const recordingId = getAnswerAttemptId({
-    key: fields.attemptId,
-    questionId: `pronunciation-recording:${review.id}`,
     userId,
   });
 
@@ -246,30 +230,70 @@ export async function answerPronunciationReview({
     return usage;
   }
 
-  const result = await runAnswerGrade({
+  const claim = {
     attemptId: recordingId,
     cacheWithoutModelClaim: true,
+    questionId: review.id,
+    userId,
+  };
+
+  let result = await runAnswerGrade({
+    ...claim,
+    acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
     grade: async (): Promise<JsonObject> => {
+      // A new answer moves past the round's previous takes and earlier takes of the same word.
+      await countHeldTakes({
+        userId,
+        where: {
+          OR: [{ questionId: review.id }, { roundId: fields.roundId }],
+          createdAt: { lt: receivedAt },
+          id: { not: recordingId },
+          surface: "review",
+        },
+      });
+
       const take = await gradeTake({ audio, fields, pieces, review, sentence, userId });
 
       if (take.status !== "graded") {
         return { status: take.status };
       }
 
-      const grade = await recordTake({ fields, recordingId, review, take, userId });
-      return { grade, status: "graded" };
+      const answer: PronunciationAnswer = {
+        answeredAt: receivedAt.toISOString(),
+        durationMs: fields.durationMs,
+        isCorrect: take.graded.isCorrect,
+        roundId: fields.roundId,
+        score: take.graded.score,
+        timeZone: await getLearnerTimeZone({ timeZone: fields.timeZone, userId }),
+        transcript: take.transcript,
+      };
+
+      return {
+        answer,
+        pieces: take.graded.pieces,
+        recording: toGradedRecording(audio),
+        status: "heard",
+        words: take.words.map((word) => ({ ...word })),
+      };
     },
-    questionId: review.id,
-    userId,
   });
+
+  if (result.status === "ready" && result.result.status === "heard") {
+    const heard = heardTakeSchema.parse(result.result);
+
+    result = await runAnswerGrade({
+      ...claim,
+      acceptsSaved: (saved) => saved.status !== "heard",
+      grade: async (): Promise<JsonObject> => {
+        const grade = await recordOrHoldTake({ heard, recordingId, review, sentence, userId });
+        return grade ? { grade, status: "graded" } : { status: "notFound" };
+      },
+    });
+  }
 
   if (result.status === "retryable") {
     return { retryAfterSeconds: 1, status: "slowDown" };
   }
 
-  const { grade, status } = result.result;
-
-  return status === "noSpeech" || status === "missedStart"
-    ? { status }
-    : { grade: pronunciationAnswerGradeSchema.parse(grade), status: "graded" };
+  return toReviewResult(result.result);
 }

@@ -13,7 +13,7 @@ struct LessonRecapView: View {
         VStack(alignment: .leading, spacing: 4) {
           Text(
             "From the lesson", tableName: "Player",
-            comment: "Heading of the row under a question that recaps the screen it comes after")
+            comment: "Heading of the panel that recaps the lesson, not a button.")
 
           if let title {
             LessonRichText(title)
@@ -39,7 +39,7 @@ struct LessonRecapSection: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(
         "From the lesson", tableName: "Player",
-        comment: "Heading of the row under a question that recaps the screen it comes after"
+        comment: "Heading of the panel that recaps the lesson, not a button."
       )
       .typeStyle(.body.weight(.medium))
       .foregroundStyle(.mutedForeground)
@@ -107,7 +107,7 @@ private struct LessonRecapContent: View {
     }
 
     VStack(alignment: .leading, spacing: 4) {
-      Text("Result", tableName: "Player", comment: "Above a worked example's result in a recap")
+      Text("Result", tableName: "Player")
         .typeWeight(.medium)
         .foregroundStyle(.mutedForeground)
 

@@ -6,6 +6,7 @@ import { type MistakePracticeResult } from "@zoonk/core/mistakes/get-mistake-pra
 import { type QuestionAnswer } from "@zoonk/core/sessions/contract";
 import { type TaskSegment } from "../_components/task-header";
 import { initialOrderAnswer } from "../questions/initial-order-answer";
+import { type SpokenDispute, isDisputed, openSpokenDispute } from "../speech/spoken-dispute";
 import { type AnswerSender, isIdeaFirst, isUnchangedAnswer } from "./drill/drill-types";
 
 export type PracticeEntry = Extract<MistakePracticeResult, { status: "ready" }>["practice"][number];
@@ -70,7 +71,12 @@ type PracticePhase =
   | { kind: "answering"; selected: PracticeAnswer | null }
   | ({ kind: "checking" } & SentPracticeAnswer)
   | ({ kind: "answerFailed" } & SentPracticeAnswer)
-  | ({ feedback: Graded; kind: "feedback"; spoken?: SpokenAnswerGrade } & SentPracticeAnswer)
+  | ({
+      dispute: SpokenDispute | null;
+      feedback: Graded;
+      kind: "feedback";
+      spoken?: SpokenAnswerGrade;
+    } & SentPracticeAnswer)
   | { kind: "ending" }
   | { kind: "finishFailed" }
   | { kind: "ended"; summary: MistakePracticeSummary | null };
@@ -81,6 +87,8 @@ type PracticePhase =
  */
 type PracticeState = {
   answerIds: string[];
+  /** Answers the learner said they said right: sent with the run, counted neither way. */
+  disputedIds: string[];
   failures: number;
   /** Mistakes this run took out of the notebook. */
   fixed: number;
@@ -94,7 +102,8 @@ export type PracticeAction =
   | { type: "start" }
   | { answer: PracticeAnswer | null; type: "select" }
   | ({ type: "check" } & SentPracticeAnswer)
-  | { feedback: Graded; spoken?: SpokenAnswerGrade; type: "answered" }
+  | { audio?: Blob; feedback: Graded; spoken?: SpokenAnswerGrade; type: "answered" }
+  | { dispute: SpokenDispute | null; index: number; takeId: string; type: "disputeChanged" }
   | { type: "answerFailed" }
   | { type: "retry" }
   | { type: "next" }
@@ -134,6 +143,7 @@ export function createPracticeState(practice: readonly PracticeEntry[]): Practic
 
   return {
     answerIds: [],
+    disputedIds: [],
     failures: 0,
     fixed: 0,
     index: 0,
@@ -177,6 +187,10 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
       answer: action.spoken
         ? { kind: "spokenAnswer" as const, text: action.spoken.transcript }
         : phase.answer,
+      dispute: openSpokenDispute({
+        audio: action.audio ?? null,
+        disputeId: action.spoken?.disputeId,
+      }),
       feedback: action.feedback,
       kind: "feedback" as const,
       spoken: action.spoken,
@@ -187,6 +201,32 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
         ? "read"
         : getPracticeVerdict({ ...phase, isCorrect: action.feedback.isCorrect }),
     ],
+  };
+}
+
+/**
+ * The server's answer to "I said it right" on the take at `index`, which may come once the run has
+ * moved on: a disputed take counts neither way, so its mark on the run is neutral.
+ */
+function changeDispute(
+  state: PracticeState,
+  { dispute, index, takeId }: Extract<PracticeAction, { type: "disputeChanged" }>,
+): PracticeState {
+  const { phase } = state;
+
+  const next =
+    phase.kind === "feedback" && state.index === index && phase.dispute?.takeId === takeId
+      ? { ...state, phase: { ...phase, dispute } }
+      : state;
+
+  if (!isDisputed(dispute) || state.disputedIds.includes(takeId)) {
+    return next;
+  }
+
+  return {
+    ...next,
+    disputedIds: [...state.disputedIds, takeId],
+    verdicts: state.verdicts.map((verdict, position) => (position === index ? "read" : verdict)),
   };
 }
 
@@ -217,6 +257,8 @@ export function practiceReducer(state: PracticeState, action: PracticeAction): P
       };
     case "answered":
       return answered(state, action);
+    case "disputeChanged":
+      return changeDispute(state, action);
     case "answerFailed":
       return state.phase.kind === "checking"
         ? {
@@ -265,7 +307,7 @@ export function getPracticeScore(state: PracticeState): {
   fixed: number;
 } {
   return {
-    answered: state.answerIds.length,
+    answered: state.answerIds.filter((id) => !state.disputedIds.includes(id)).length,
     correct: state.verdicts.filter((verdict) => verdict === "right").length,
     fixed: state.fixed,
   };

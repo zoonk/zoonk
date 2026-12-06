@@ -70,21 +70,23 @@ struct CallTurnRow: View {
   private var title: Text {
     switch state {
     case .calling:
-      Text("Calling \(name)…", tableName: "Voice", comment: "The call is ringing the character")
+      Text("Calling \(name)…", tableName: "Voice")
     case .reconnecting:
-      Text("Reconnecting…", tableName: "Voice", comment: "The call reconnects")
+      Text("Reconnecting…", tableName: "Voice")
     case .goodbye:
       Text(
-        "\(name) is saying goodbye", tableName: "Voice",
-        comment: "The character says goodbye before the call ends")
+        "\(name) is saying goodbye", tableName: "Voice")
     case .characterTalking:
-      Text("\(name) is talking", tableName: "Voice", comment: "The character is speaking")
+      Text("\(name) is talking", tableName: "Voice")
     case .muted:
-      Text("Muted", tableName: "Voice", comment: "The learner muted themselves")
+      Text("Muted", tableName: "Voice")
     case .listening:
-      Text("Listening…", tableName: "Voice", comment: "The call hears the learner speaking")
+      Text(
+        "Listening…", tableName: "Voice",
+        comment:
+          "Call status while Zoonk hears the learner speak.")
     case .typing, .yourTurn:
-      Text("Your turn", tableName: "Voice", comment: "The learner should answer now")
+      Text("Your turn", tableName: "Voice")
     }
   }
 
@@ -92,8 +94,7 @@ struct CallTurnRow: View {
     switch state {
     case .calling:
       return Text(
-        "\(name) answers first.", tableName: "Voice",
-        comment: "While calling: the character speaks first")
+        "\(name) answers first.", tableName: "Voice")
     case .reconnecting, .goodbye:
       return nil
     default:
@@ -109,16 +110,13 @@ struct CallTurnRow: View {
       return call.turns.contains(where: { $0.speaker == .learner })
         ? nil
         : Text(
-          "Listen, then answer.", tableName: "Voice",
-          comment: "The character's first turn: the learner answers after it")
+          "Listen, then answer.", tableName: "Voice")
     case .muted:
       return Text(
-        "Unmute to answer out loud, or type your reply.", tableName: "Voice",
-        comment: "While muted: how to answer")
+        "Unmute to answer out loud, or type your reply.", tableName: "Voice")
     case .typing:
       return Text(
-        "Type your reply below.", tableName: "Voice",
-        comment: "A call without the microphone: how to answer")
+        "Type your reply below.", tableName: "Voice")
     case .yourTurn:
       return yourTurnDetail
     default:
@@ -135,13 +133,12 @@ struct CallTurnRow: View {
   private var yourTurnDetail: Text? {
     if call.signals.isQuietLong {
       return Text(
-        "Take your time.", tableName: "Voice", comment: "The learner has been quiet a while")
+        "Take your time.", tableName: "Voice")
     }
 
     if !call.hasLearnerSpoken {
       return Text(
-        "Answer \(name) out loud.", tableName: "Voice",
-        comment: "Before the learner's first spoken answer")
+        "Answer \(name) out loud.", tableName: "Voice")
     }
 
     guard conversation.speakingTask == nil,
@@ -150,7 +147,7 @@ struct CallTurnRow: View {
       return nil
     }
 
-    return Text("Tip: \(next.description)", tableName: "Voice", comment: "A hint for the next goal")
+    return Text("Tip: \(next.description)", tableName: "Voice")
   }
 }
 
@@ -159,12 +156,10 @@ private func wrapUpLine(_ reason: LiveCallEnding.Reason?, name: String) -> Strin
   switch reason {
   case .time:
     String(
-      localized: "Almost time. \(name) will say goodbye after your answer.", table: "Voice",
-      comment: "The call's time is up: the character ends it after the learner's answer")
+      localized: "Almost time. \(name) will say goodbye after your answer.", table: "Voice")
   case .done:
     String(
-      localized: "All goals done. \(name) will wrap up after your answer.", table: "Voice",
-      comment: "Every goal is met: the character ends the call after the learner's answer")
+      localized: "All goals done. \(name) will wrap up after your answer.", table: "Voice")
   case .goodbye, .quiet, nil:
     nil
   }
@@ -186,7 +181,7 @@ struct CallAnnouncements: ViewModifier {
       .onChange(of: call.muted) { _, muted in
         announcePolitely(
           muted
-            ? String(localized: "Muted", table: "Voice", comment: "The learner muted themselves")
+            ? String(localized: "Muted", table: "Voice")
             : String(
               localized: "Microphone on", table: "Voice", comment: "The learner unmuted themselves"
             ))
@@ -194,7 +189,7 @@ struct CallAnnouncements: ViewModifier {
       .onChange(of: call.reconnecting) { _, reconnecting in
         if reconnecting {
           announcePolitely(
-            String(localized: "Reconnecting…", table: "Voice", comment: "The call reconnects"))
+            String(localized: "Reconnecting…", table: "Voice"))
         }
       }
   }

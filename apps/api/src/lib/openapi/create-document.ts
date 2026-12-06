@@ -78,6 +78,7 @@ import { savedLessonPaths } from "./paths/saved-lessons";
 import { sessionPaths } from "./paths/sessions";
 import { skillOutlinePaths } from "./paths/skill-outlines";
 import { speechClipPaths } from "./paths/speech-clips";
+import { spokenTakePaths } from "./paths/spoken-takes";
 import { staffPaths } from "./paths/staff";
 import { studyBlockSkipPaths } from "./paths/study-block-skips";
 import { studyReminderPaths } from "./paths/study-reminder";
@@ -151,6 +152,7 @@ const paths = withInternalErrorResponses({
   ...languageConversationPaths,
   ...pronunciationPaths,
   ...speechClipPaths,
+  ...spokenTakePaths,
   ...learnerProfilePaths,
   ...learnerSummaryPaths,
   ...libraryLessonPaths,

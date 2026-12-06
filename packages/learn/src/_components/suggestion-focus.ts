@@ -24,9 +24,10 @@ export function useFocusOnAnswer({
   }, [answered, focusOnMount, section]);
 }
 
+/** `target` is told which control left, as it was when it last had focus. */
 export function useFocusOnRemovedControl(
   section: React.RefObject<HTMLElement | null>,
-  target: () => HTMLElement | null = () => section.current,
+  target: (removed: Element) => HTMLElement | null = () => section.current,
 ) {
   const control = useRef<Element | null>(null);
 
@@ -45,7 +46,28 @@ export function useFocusOnRemovedControl(
     const lost = document.activeElement === document.body;
 
     if (lost && control.current && !control.current.isConnected) {
-      target()?.focus();
+      target(control.current)?.focus();
     }
   });
+}
+
+/**
+ * Where focus goes when a control leaves a bottom bar's verdict: after its line's action
+ * (`VerdictBarAction`), to the new verdict when it takes focus, so it's read once; otherwise to the
+ * verdict's next control, or the screen's main action.
+ */
+export function findNextBarControl(
+  section: HTMLElement | null,
+  removed: Element,
+): HTMLElement | null {
+  const verdict = removed.matches("[data-slot=verdict-action]")
+    ? section?.querySelector<HTMLElement>("[data-slot=verdict-word][tabindex]")
+    : null;
+
+  return (
+    verdict ??
+    section?.querySelector<HTMLElement>("button:not(:disabled)") ??
+    section?.closest("[data-slot=bottom-bar]")?.querySelector<HTMLElement>("[data-enter]") ??
+    null
+  );
 }

@@ -13,7 +13,7 @@ struct ExplainFirstButton: View {
           Text(
             "Explain first", tableName: "Player",
             comment:
-              "Asks Zoonk to show the explanation before the learner answers; the learner doesn't explain"
+              "Button the learner taps to see the lesson's explanation before answering this question."
           )
         } icon: {
           Image(systemName: "book")
@@ -59,8 +59,7 @@ struct LessonScreenHelp: View {
     VStack(alignment: .leading, spacing: 12) {
       Label {
         Text(
-          "Ask \(learnerSummary.buddyDisplayName) about this screen", tableName: "Player",
-          comment: "Above the buddy's suggestions beside a teaching screen")
+          "Ask \(learnerSummary.buddyDisplayName) about this screen", tableName: "Player")
       } icon: {
         Image(systemName: "bubble.left.and.text.bubble.right")
       }
@@ -119,7 +118,7 @@ struct LessonAskBuddyOffer: View {
           Button {
             isDismissed = true
           } label: {
-            Text("No thanks", tableName: "Player", comment: "Puts away the offer to ask the buddy")
+            Text("No thanks", tableName: "Player")
           }
           .buttonStyle(.borderless)
         }
@@ -147,21 +146,19 @@ struct LessonAskBuddyOffer: View {
         comment: "Offer to ask the buddy after two misses")
     case (.pause, let name?):
       String(
-        localized: "Taking your time? \(name) can explain it another way.", table: "Player",
-        comment: "Offer to ask the buddy after a long pause")
+        localized: "Taking your time? \(name) can explain it another way.", table: "Player")
     case (.pause, nil):
       String(
-        localized: "Taking your time? Your buddy can explain it another way.", table: "Player",
-        comment: "Offer to ask the buddy after a long pause")
+        localized: "Taking your time? Your buddy can explain it another way.", table: "Player")
     }
   }
 
   @ViewBuilder
   private var askLabel: some View {
     if let buddyName {
-      Text("Ask \(buddyName)", tableName: "Player", comment: "Opens the Ask panel with the buddy")
+      Text("Ask \(buddyName)", tableName: "Player")
     } else {
-      Text("Ask your buddy", tableName: "Player", comment: "Opens the Ask panel with the buddy")
+      Text("Ask your buddy", tableName: "Player")
     }
   }
 }
@@ -274,7 +271,7 @@ struct LessonDidntGetIt: View {
           Text(
             "I didn't get this", tableName: "Player",
             comment:
-              "Quiet button under a lesson's explanation, in the learner's own voice: what they'd say when the screen lost them (\"Não entendi\" in Portuguese). Tapping it has the buddy explain the screen more simply."
+              "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
           )
         } icon: {
           BuddyFace(kind: buddy.kind, glasses: buddy.glasses)
