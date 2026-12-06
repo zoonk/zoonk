@@ -198,7 +198,7 @@ export async function answerPronunciationReview({
       }
 
       const answer: PronunciationAnswer = {
-        answeredAt: new Date().toISOString(),
+        answeredAt: receivedAt.toISOString(),
         durationMs: fields.durationMs,
         isCorrect: take.graded.isCorrect,
         roundId: fields.roundId,

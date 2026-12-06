@@ -68,9 +68,12 @@ export async function writePronunciationAnswer(
     transaction: tx,
   });
 
-  await tx.pronunciationReview.update({
+  await tx.pronunciationReview.updateMany({
     data: { ...next, lastReviewedAt: answeredAt },
-    where: { id: review.id },
+    where: {
+      OR: [{ lastReviewedAt: null }, { lastReviewedAt: { lt: answeredAt } }],
+      id: review.id,
+    },
   });
 
   return answered;
