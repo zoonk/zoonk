@@ -6,7 +6,7 @@ import {
   type PlotVisual,
 } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
-import { fractionDigitsFor } from "@zoonk/utils/localized-number";
+import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { normalizeString, replaceEmDashes, segmentWords } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
@@ -126,7 +126,7 @@ function getVisibleMapLabels({
           ]),
           formatWithUnit({
             locale: language,
-            maximumFractionDigits: fractionDigitsFor(region.value),
+            maximumFractionDigits: writtenFractionDigits(region.value),
             unit: visual.unit,
             value: region.value,
           }),

@@ -3,6 +3,7 @@
 import { type BaseMapDrawing } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
 import { type MapVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 import { useAppLocale } from "../_utils/locale";
 import { useFormatNumber } from "../_utils/use-format-number";
 import {
@@ -203,7 +204,10 @@ function RegionValue({ entry, visual }: { entry: MapEntry; visual: MapVisual }) 
     return visual.classes[entry.classIndex]?.label ?? null;
   }
 
-  return format(entry.value, { unit: visual.unit ?? undefined });
+  return format(entry.value, {
+    maximumFractionDigits: writtenFractionDigits(entry.value),
+    unit: visual.unit ?? undefined,
+  });
 }
 
 function MapClassRegions({
@@ -225,7 +229,10 @@ function MapClassRegions({
           <span className="min-w-0">{entry.name}</span>
           {entry.value !== null && (
             <span className="text-foreground tabular-nums">
-              {format(entry.value, { unit: visual.unit ?? undefined })}
+              {format(entry.value, {
+                maximumFractionDigits: writtenFractionDigits(entry.value),
+                unit: visual.unit ?? undefined,
+              })}
             </span>
           )}
         </li>

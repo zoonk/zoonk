@@ -173,7 +173,7 @@ struct LessonMapModel {
   /// A region's value with the map's unit, or its class's label on a map without values.
   func reading(_ region: LessonMapVisual.Region) -> String {
     if let value = region.value {
-      return ActivityNumberFormat.format(value, unit: map.unit)
+      return ActivityNumberFormat.format(value, unit: map.unit, digits: writtenFractionDigits(value))
     }
 
     return classOf[region.id].map { map.classes[$0].label } ?? ""
@@ -606,4 +606,14 @@ struct LessonMapEnlarged: View {
       .scaledBy(x: scale, y: scale)
       .translatedBy(x: -crop.midX, y: -crop.midY)
   }
+}
+
+/// The decimals a value was written with, up to three, so a value just past a range's limit never rounds onto it.
+func writtenFractionDigits(_ value: Double) -> Int {
+  guard value.isFinite else { return 0 }
+  let written = String(abs(value))
+  guard !written.contains("e") else { return 3 }
+  let fraction = written.split(separator: ".").dropFirst().first.map { String($0) } ?? ""
+  let trimmed = fraction.replacingOccurrences(of: "0+$", with: "", options: .regularExpression)
+  return min(trimmed.count, 3)
 }

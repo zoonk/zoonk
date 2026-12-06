@@ -18,6 +18,7 @@ import {
   formatLocalizedNumber,
   fractionDigitsFor,
   parseLocalizedNumber,
+  writtenFractionDigits,
 } from "./localized-number";
 
 const locales = constantFrom(...SUPPORTED_LOCALES);
@@ -220,5 +221,23 @@ describe(parseLocalizedNumber, () => {
     expect(parseLocalizedNumber({ locale: "en", text: "1.234,5,6" })).toBeNull();
     expect(parseLocalizedNumber({ locale: "en", text: "12 kg" })).toBeNull();
     expect(parseLocalizedNumber({ locale: "en", text: "1e5" })).toBeNull();
+  });
+});
+
+describe(writtenFractionDigits, () => {
+  it("keeps the decimals a value was written with, so 10.04 never reads as a range's 10 limit", () => {
+    expect(writtenFractionDigits(10.04)).toBe(2);
+    expect(writtenFractionDigits(12.6)).toBe(1);
+    expect(writtenFractionDigits(7)).toBe(0);
+    expect(writtenFractionDigits(-0.5)).toBe(1);
+    expect(writtenFractionDigits(0.123_456)).toBe(3);
+
+    expect(
+      formatLocalizedNumber({
+        locale: "pt",
+        maximumFractionDigits: writtenFractionDigits(10.04),
+        value: 10.04,
+      }),
+    ).toBe("10,04");
   });
 });
