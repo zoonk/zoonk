@@ -21,8 +21,9 @@ export type SetReadingScriptResult =
   | { status: "unauthorized" };
 
 /**
- * A reader of another script has no alphabet to learn, so the day's alphabet blocks leave it. The
- * goal records no skip: switching back offers the alphabet again.
+ * A reader of another script has no alphabet to learn, so the day's alphabet blocks leave it, on
+ * every goal in the language, a country's (`sr-ME`) included. The goal records no skip: switching
+ * back offers the alphabet again.
  */
 async function releaseAlphabetBlocks(
   tx: TransactionClient,
@@ -35,7 +36,7 @@ async function releaseAlphabetBlocks(
     JOIN goals AS goal ON goal.id = session.goal_id
     WHERE block.status = 'pending' AND session.user_id = ${userId}::uuid
       AND lesson.identity_key = ${getAlphabetIdentityKey(language)}
-      AND goal.target_language = ${language}
+      AND (goal.target_language = ${language} OR goal.target_language LIKE ${`${language}-%`})
     ORDER BY block.id FOR UPDATE OF block
   `;
 
@@ -51,14 +52,17 @@ async function releaseAlphabetBlocks(
   await oweStartedDaySettlements(tx, blocks);
 }
 
+/** One script per language, whichever country's goal (`sr-ME`) saves it. */
 async function saveReadingScript(
   tx: TransactionClient,
   {
-    language,
+    language: sentLanguage,
     readingScript,
     userId,
   }: { language: string; readingScript: ReadingScript; userId: string },
 ): Promise<void> {
+  const language = getBaseLanguage(sentLanguage);
+
   await tx.learnerLanguage.upsert({
     create: { language, readingScript, userId },
     update: { readingScript },

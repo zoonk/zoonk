@@ -146,6 +146,35 @@ describe(createGoals, () => {
     ).resolves.toStrictEqual([{ language: "sr", readingScript: "Latn" }]);
   });
 
+  it("saves a country's Serbian goal's script for Serbian, so its goal reads in it", async () => {
+    const user = await useLearner();
+
+    const input = goalCreateInputSchema.parse({
+      dailyMinutes: 30,
+      goals: [
+        draft({
+          kind: "language",
+          prompt: "Serbian as they speak it in Podgorica",
+          readingScript: "Latn",
+          targetLanguage: "sr-ME",
+          title: "Serbian",
+        }),
+      ],
+    });
+
+    await expect(createGoals(input)).resolves.toMatchObject({
+      goals: [{ readingScript: "Latn" }],
+      status: "created",
+    });
+
+    await expect(
+      prisma.learnerLanguage.findMany({
+        select: { language: true, readingScript: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ language: "sr", readingScript: "Latn" }]);
+  });
+
   it("keeps the learner's script when a Serbian goal names none", async () => {
     const user = await useLearner({ plus: true });
 
