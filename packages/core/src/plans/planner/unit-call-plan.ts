@@ -12,6 +12,7 @@ import { LEARN_KINDS } from "./plan-item-rules";
 import { type PlannedItem, getUnitCallKey } from "./plan-items";
 
 export type UnitCallPlan = {
+  activeGoals?: number;
   budgetMinutes: number;
   chapterMinutes: number;
   checkpointMinutes: number;

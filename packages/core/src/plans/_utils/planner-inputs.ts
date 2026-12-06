@@ -5,6 +5,7 @@ import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-chall
 import { isWeeklyCall } from "../../checkpoints/_utils/weekly-call";
 import { getUsageRule } from "../../entitlements/limits";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
+import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import {
   CHECKPOINT_CALL_BLOCK_MINUTES,
@@ -124,23 +125,37 @@ async function loadCallPlan({
   goal,
   languageFocus,
   userId,
-}: Parameters<typeof isWeeklyCall>[0] & { languageFocus: LanguageFocus }) {
+}: Parameters<typeof isWeeklyCall>[0] & { goal: Pick<Goal, "id">; languageFocus: LanguageFocus }) {
   const { targetLanguage } = goal;
 
   if (goal.kind !== "language" || !targetLanguage || languageFocus !== "conversation") {
     return { weeklyCall: await isWeeklyCall({ goal, userId }) };
   }
 
-  const [plus, level] = await Promise.all([
+  const [plus, level, goals] = await Promise.all([
     arePhaseChallengesRequired({ goalKind: goal.kind, userId }),
     getSpeakingLevel({ goal, targetLanguage, userId }),
+    prisma.goal.findMany({
+      select: { details: true, kind: true },
+      where: {
+        id: { not: goal.id },
+        kind: "language",
+        status: "active",
+        targetLanguage: { not: null },
+        userId,
+      },
+    }),
   ]);
+
+  const activeGoals =
+    1 + goals.filter((other) => readGoalLanguageFocus(other) === "conversation").length;
 
   const monthlySeconds = getUsageRule({ kind: "conversation", tier: "plus" }).rolling30Days ?? 0;
 
   return {
     unitCalls: {
-      budgetMinutes: Math.floor((monthlySeconds / 60) * PLANNED_CALL_BUDGET_SHARE),
+      activeGoals,
+      budgetMinutes: Math.floor(((monthlySeconds / 60) * PLANNED_CALL_BUDGET_SHARE) / activeGoals),
       chapterMinutes: getUnitCallMinutes(level),
       checkpointMinutes: getCheckpointMinutes(level),
       plus,
