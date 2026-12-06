@@ -9,10 +9,10 @@ import {
 } from "@zoonk/ai/tasks/language/live-call-session";
 import { LIVE_CALL_WRAP_UP_SECONDS } from "@zoonk/core/entitlements/limits";
 import {
+  languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { languageConversationObjectiveCheckSchema } from "@zoonk/core/language/conversations/objective-check-contract";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER, RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { headers } from "next/headers";
