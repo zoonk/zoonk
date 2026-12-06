@@ -5,10 +5,10 @@ import { type MistakePracticeFinishInput } from "../contract";
 
 /**
  * The run's held takes count first, since the learner moved past them. Some answers count as
- * nothing: a take the learner disputed, and one counting dropped because another device fixed or
- * removed its mistake first, which leaves no attempt and no take, so a repeat finish knows it
- * too. `held` narrows which ones count, as the daily sweep counts only takes left for over an
- * hour.
+ * nothing: a take the learner disputed, and one counting dropped because another device fixed its
+ * mistake first. A dropped take leaves no attempt and no take with its id, for anyone, so a
+ * repeat finish knows it too, while another learner's answer still exists and is refused. `held`
+ * narrows which ones count, as the daily sweep counts only takes left for over an hour.
  */
 export async function resolveHeldAnswers({
   held = {},
@@ -33,17 +33,18 @@ export async function resolveHeldAnswers({
 
   const [takes, attempts] = await Promise.all([
     prisma.spokenTake.findMany({
-      select: { disputedAt: true, id: true },
-      where: { id: { in: input.answerIds }, userId },
+      select: { disputedAt: true, id: true, userId: true },
+      where: { id: { in: input.answerIds } },
     }),
-    prisma.attempt.findMany({
-      select: { id: true },
-      where: { id: { in: input.answerIds }, userId },
-    }),
+    prisma.attempt.findMany({ select: { id: true }, where: { id: { in: input.answerIds } } }),
   ]);
 
   const found = new Set([...takes, ...attempts].map((row) => row.id));
-  const disputedIds = takes.filter((take) => take.disputedAt).map((take) => take.id);
+
+  const disputedIds = takes
+    .filter((take) => take.disputedAt && take.userId === userId)
+    .map((take) => take.id);
+
   const droppedIds = input.answerIds.filter((id) => !found.has(id));
   const uncountedIds = [...disputedIds, ...droppedIds];
 

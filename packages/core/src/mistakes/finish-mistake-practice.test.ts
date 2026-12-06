@@ -310,10 +310,9 @@ describe(finishMistakePractice, () => {
 
     mockSession(stranger.id);
 
-    // Like an answer counting dropped, it counts as nothing, without saying whether it exists.
     await expect(
       finishMistakePractice({ answerIds: [answerId], timeZone: "UTC" }),
-    ).resolves.toMatchObject({ result: { total: 0 }, status: "ready" });
+    ).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(loadRuns(stranger.id)).resolves.toHaveLength(0);
     await expect(loadToday(stranger.id)).resolves.toBeNull();
