@@ -124,7 +124,7 @@ private struct ExamCriteriaStep: View {
       ForEach(rows) { row in
         let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
 
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 2) {
             name
               .typeWeight(.medium)
@@ -143,6 +143,7 @@ private struct ExamCriteriaStep: View {
 
           if let grade = row.grade {
             estimate(grade, isFocus: row.criterion.key == feedback.focus)
+              .layoutPart(.value, words: false)
           } else {
             let notRated = Text(
               "Not rated", tableName: "Voice", comment: "A criterion without an estimate")
@@ -205,13 +206,10 @@ private struct ExamCriteriaStep: View {
   }
 
   private func estimate(_ grade: ExamSpeakingSteps.Grade, isFocus: Bool) -> some View {
-    let figure = Text(SpeakingEstimateText.text(grade.estimate))
-
-    return VStack(alignment: .trailing, spacing: 4) {
-      figure
+    VStack(alignment: .trailing, spacing: 4) {
+      Text(SpeakingEstimateText.text(grade.estimate))
         .typeWeight(.medium)
         .monospacedDigit()
-        .layoutPart(.value, text: figure)
       if let standing = Self.standingText(grade.standing, level: task.level) {
         Text(standing)
           .typeStyle(.meta)
@@ -450,11 +448,11 @@ private struct SpeakingMockCriteriaStep: View {
           HStack(spacing: 8) {
             name
               .typeWeight(.medium)
-              .layoutPart(.label, text: name)
             if key == focus {
               Text("Focus", tableName: "Voice", comment: "The criterion to work on first").chip()
             }
           }
+          .layoutPart(.label, text: name)
         }
         .layoutRow(.listGroup)
       }
@@ -489,16 +487,17 @@ private struct SpeakingFocusStep: View {
     }
 
     Section {
-      Label {
+      RowLayout {
+        Image(systemName: "lightbulb")
+          .accessibilityHidden(true)
+      } words: {
         Text(tip)
           .layoutPart(.label, text: Text(tip))
-      } icon: {
-        Image(systemName: "lightbulb")
-          .layoutPart(.mark)
+      } value: {
+        EmptyView()
       }
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
-      .layoutRow(.listGroup)
     }
   }
 }

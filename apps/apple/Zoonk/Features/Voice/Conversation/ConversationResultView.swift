@@ -535,31 +535,31 @@ private struct CallImproveStep: View {
 
     if let improve = feedback?.improve {
       Section {
-        VStack(alignment: .leading, spacing: 8) {
-          labeled(
-            Text("You said", tableName: "Voice", comment: "What the learner said in the call")
-          ) {
-            Text(improve.said)
-              .typesettingLanguage(.init(identifier: language))
-              .layoutPart(.label, text: Text(improve.said))
-          }
+        HStack(spacing: 12) {
+          VStack(alignment: .leading, spacing: 8) {
+            labeled(
+              Text("You said", tableName: "Voice", comment: "What the learner said in the call")
+            ) {
+              Text(improve.said)
+                .typesettingLanguage(.init(identifier: language))
+                .layoutPart(.label, text: Text(improve.said))
+            }
 
-          labeled(Text("Better", tableName: "Voice", comment: "A better way to say it")) {
-            Text(improve.better)
-              .typeWeight(.medium)
-              .typesettingLanguage(.init(identifier: language))
-          }
+            labeled(Text("Better", tableName: "Voice", comment: "A better way to say it")) {
+              Text(improve.better)
+                .typeWeight(.medium)
+                .typesettingLanguage(.init(identifier: language))
+            }
 
-          HStack(alignment: .top, spacing: 12) {
             Text(improve.why)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
               .layoutPart(.note, text: Text(improve.why))
-              .frame(maxWidth: .infinity, alignment: .leading)
-
-            SpeakButton(sound: .text(improve.better, language: language, personal: true))
-              .layoutPart(.end, words: false)
           }
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+          SpeakButton(sound: .text(improve.better, language: language, personal: true))
+            .layoutPart(.end, words: false)
         }
         .layoutRow(.listGroup)
       }
@@ -576,7 +576,7 @@ private struct CallImproveStep: View {
     if let words = feedback?.pronunciation, !words.isEmpty {
       Section {
         ForEach(words, id: \.word) { item in
-          HStack(alignment: .firstTextBaseline) {
+          HStack {
             VStack(alignment: .leading, spacing: 2) {
               ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -643,16 +643,17 @@ private struct CallGoalRow: View {
   let language: String
 
   var body: some View {
-    Label {
+    RowLayout {
+      Image(systemName: met ? "checkmark.circle.fill" : "circle")
+        .foregroundStyle(met ? .success : .faint)
+        .accessibilityHidden(true)
+    } words: {
       Text(label)
         .typesettingLanguage(.init(identifier: language))
         .layoutPart(.label, text: Text(label))
-    } icon: {
-      Image(systemName: met ? "checkmark.circle.fill" : "circle")
-        .foregroundStyle(met ? .success : .faint)
-        .layoutPart(.mark)
+    } value: {
+      EmptyView()
     }
-    .layoutRow(.listGroup)
   }
 }
 
