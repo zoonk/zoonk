@@ -38,7 +38,7 @@
   "subscription_deletion_google_play": "95dd88cee189db120e5c792c7095fab233ed16be2a991681a4a855dba3264c32",
   "subscription_deletion_notice": "e35c2bf090fa66afd9d4b0292679ee6e7f25683250f63ed3b0e6249d5b821609",
   "subscription_ending": "6e923193b32ec4b716a214542a952b80634ae4b8fada3e16ec09685f1c754411",
-  "subscription_ends_on": "725bb759a3090794ca18dd729c35b71b8ccc9514f693d626da2ec32cf8f76251",
+  "subscription_ends_on": "63e5a93b4e4a60dd7373d754e52d1d4d30f31bf2f55493499ba8a5e757337ee0",
   "subscription_free": "ef9f35d283bc847c3cc86acaec29477ff8f2296a435f5b596bac9e5314591d50",
   "subscription_free_buddy": "a499591d41e68d9862d9c149b5e7ee9ce6760b57eadc9bcf81abfdbb6ed35cfa",
   "subscription_free_buddy_monthly": "475d7186b14ce6191ecd74454cd588f270f682675770861138d8b26224c71ce1",
@@ -91,7 +91,7 @@
     <string name="subscription_active">Aktywna</string>
     <string name="subscription_ending">Wygasa</string>
     <!-- %1$s is a date. -->
-    <string name="subscription_ends_on">Plus wygasa %1$s.</string>
+    <string name="subscription_ends_on">Plus wygaśnie %1$s.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_renews_on">Odnowi się %1$s.</string>
     <!-- %1$s is a date. -->

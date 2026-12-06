@@ -7,7 +7,7 @@
   "questions_drill_not_sure": "7b7bc17ba93bc9fb45ea2e40cc7f249d14a08ca772211f7bf2733666227cadfb",
   "questions_drill_not_sure_praise": "7c49c9c0d998b83c710caa0035d9db651a03e05793e680c4d1a2c5ba1e810295",
   "questions_drill_open_lesson": "1fa3e18be44e873f3b29f9e218c815ad80af39841d850ad9e8b3c53e6cffe6f4",
-  "questions_drill_redo": "4ce01a4097bb4c50e69c62d14a938139bd74880814ec4510c26f4f635c5ece63",
+  "questions_drill_redo": "a49b8c7a8f16aed7b872c7a9e062331fcdc47b3148cdce067c543f647e44c6ff",
   "questions_drill_spot_the_trap": "b3ecd71166f8f01b1ed8c3dd49e3038bc6eca744c1a6429944cef933c3906fc3",
   "questions_drill_start": "ad540da3e93e7035a77eabc7b793d8287ff78f127e2ef27d0d8cbb38f0bea86d",
   "questions_drill_trap": "6d3adab94b18c8181dbc186a845e3ac76793d99db46a021180c58a660d036261",
@@ -122,7 +122,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_open_lesson">Revoir la leçon</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
     <plurals name="questions_drill_redo">
-        <item quantity="one">%1$s questions à refaire</item>
+        <item quantity="one">%1$s question à refaire</item>
         <item quantity="many">%1$s questions à refaire</item>
         <item quantity="other">%1$s questions à refaire</item>
     </plurals>

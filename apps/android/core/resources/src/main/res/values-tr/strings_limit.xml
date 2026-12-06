@@ -52,7 +52,7 @@
   "limit_questions_used": "cb3677106a49741d48e2d8ec63f5a03aba2b98e16f3f33e497b39626c3632d1b",
   "limit_quick_explanations_used": "f557bf77ef6df9d439e77688013f94bcf5167e555712d8a4d6447626bd003508",
   "limit_readout_later_today": "46a94636ff730d946ba552c44cf4855f2263e69a66fd7f27d0937c22291908fc",
-  "limit_readout_on": "3f93ac3a89fb8b3492e5bc2a6d1722a9f1b0314ba7867271159257463f8e8882",
+  "limit_readout_on": "9ec99b7574e3e265a7579c72b23ef8e0775251ebb068bb8b6203108ba8cee0eb",
   "limit_readout_tomorrow": "045f25fd5b274076ff60a00e70d0d744f892e97dc5c8dc42ec8f425ed73d976e",
   "limit_readout_when": "0489ecfb121e5e80e1c3287595471133d00a76ab92ca658d9b3c0d0ead8d6888",
   "limit_row_back_on": "f04383af0103544642826e611b81f54120419cfcfbbf9b83a03bb940dfb5d0b6",
@@ -153,7 +153,7 @@
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
     <string name="limit_readout_later_today">bugün daha sonra</string>
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
-    <string name="limit_readout_on">%1$s günü daha fazla</string>
+    <string name="limit_readout_on">%1$s tarihinde daha fazlası</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
     <string name="limit_left_of_total">%1$s / %2$s kaldı</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->

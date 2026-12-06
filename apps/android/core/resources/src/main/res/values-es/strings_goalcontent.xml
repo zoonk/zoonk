@@ -12,14 +12,14 @@
   "goalcontent_chapters_done": "d1c2d2bdfed36cd4a75c55ba4ea605086f5e231f7209486699c35969fd4693c0",
   "goalcontent_chapters_known_after_done": "ce875f01855e9c00c5f28cdaff9f6a30c3fece293107d6dff75f75bae5dbdce4",
   "goalcontent_continue": "732f7f60f48267e992d65eb8911d22bcc3fca69928320fc72d8e4c6431d9adf3",
-  "goalcontent_course_weights_even": "b85f353f71704987c4a42081954390021047c0643ac43ee4f91010ecaeb838dd",
-  "goalcontent_course_weights_heavier": "1a5e0732f08dff7272079297358bd3f09362cf88966c43035cc1e0aa1fd2744b",
+  "goalcontent_course_weights_even": "f13d1aeabb9ba6ca9f697df8efa1164298d839a44a7abd41da76c46bbe195913",
+  "goalcontent_course_weights_heavier": "21c69e7015a3cdaf296d118466298b344d73236a738b1864f0435cb395b1b672",
   "goalcontent_covers": "2cc69931e8c9968f2917573b2052e91f35599801190598772bebb66536ef0c41",
   "goalcontent_details": "62ed36f25c7ccd499d9fef315added3c84f57e5a1d75baf569bdadc66991dd4b",
   "goalcontent_done_and_known": "d1006774cf9a83c369cfe4340a6243021ef84874a35bdc558503e59b6d3745e2",
   "goalcontent_exam_asks": "1d237130e5826e97ed2f03a1e216d1c976582f4d986e75a98547e40118bedc0f",
   "goalcontent_for_reference": "0e5ebcc719be9c419959af272889c942b7a84a1e84ddc3ca45a97b97887ef910",
-  "goalcontent_frequency_source": "45771ffb7274b6d8b3fcfc604b76baca46e7ed8f928074885dd10d7384ff24a7",
+  "goalcontent_frequency_source": "53bbae35bfb49817ecce2e956a7e38dea0e1fd04e34a3760ab908ed92cbc000b",
   "goalcontent_from_material": "4148fcd277c44d43cc62fc267c557fea7aa8b63cada4535ae71ae908480c0c2f",
   "goalcontent_known": "21e13a5feabeea546aaabd22e80be6d39463153fe704b337a91c9b3ec2aba526",
   "goalcontent_known_before": "77fa7c906ac8e70c38d3ed51f41bcd65c764e7eeb7f6a6ab550ed1e3f5a32c99",
@@ -141,8 +141,8 @@
     <!-- %1$s is the site that counted the questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_latest">Preguntas por materia en el examen más reciente, según el conteo de %1$s.</string>
     <!-- %1$s is a course, %2$s a university, %3$s the parts of the exam it weighs more, %4$s a link to the source's site. -->
-    <string name="goalcontent_course_weights_heavier">%1$s en %2$s da más peso a %3$s, así que tu plan les dedica más tiempo. Fuente: %4$s.</string>
-    <string name="goalcontent_course_weights_even">%1$s en %2$s da el mismo peso a todas las partes del examen. Fuente: %3$s.</string>
+    <string name="goalcontent_course_weights_heavier">Para %1$s en %2$s, se da más peso a %3$s, así que tu plan reserva más tiempo para su estudio. Peso de cada sección según %4$s.</string>
+    <string name="goalcontent_course_weights_even">Para %1$s en %2$s, todas las secciones del examen tienen el mismo peso. Peso de cada sección según %3$s.</string>
     <!-- On one exam's plan. %1$s names the learner's other exams that test some of the same topics. -->
     <plurals name="goalcontent_shared_exams_named">
         <item quantity="one">Los temas en común con %1$s cuentan para ambos exámenes, así que solo los estudias una vez.</item>
@@ -242,7 +242,7 @@
     <!-- Marks a topic that comes up often in the exam. -->
     <string name="goalcontent_asked_a_lot">Muy frecuente</string>
     <!-- Under a subject's topics, behind "Sources". %1$s is what was counted, such as "ENEM 2009–2024"; %2$s is the publisher's site, shown as a link. -->
-    <string name="goalcontent_frequency_source">Frecuencia con la que aparecieron los temas en exámenes anteriores: %1$s, según %2$s.</string>
+    <string name="goalcontent_frequency_source">Frecuencia de cada tema en exámenes anteriores: %1$s, según %2$s.</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">Lo que piden las preguntas</string>
     <string name="goalcontent_see_all">Ver todo (%1$s)</string>

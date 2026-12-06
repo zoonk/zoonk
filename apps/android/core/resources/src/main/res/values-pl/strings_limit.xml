@@ -52,7 +52,7 @@
   "limit_questions_used": "7c8596a170c85f469c5bb7f7ff9bd537d2aba824c7453b64748b8cd654055ad1",
   "limit_quick_explanations_used": "cf475c18224ba3705c254a1ba12782febf5df61a2b89bdcce97ff0e45d4e1960",
   "limit_readout_later_today": "cb0f832a89c59317b71293c3ee72f829c6b2b681f92b76dfed0b223e5bc5632e",
-  "limit_readout_on": "3e540b31ccf873d5670ab04e468dfd39464b9cf952f3248c2ebad7e27cb4cb34",
+  "limit_readout_on": "1fe6d4e5dbb275c12752e1a8b3dff6199624daf986dea97001b8d7af9857a354",
   "limit_readout_tomorrow": "6689592cca88f845689c135c3ef8bb285eab2644276877ced32b94cae4eea74a",
   "limit_readout_when": "657b8a4f09f0dd94e5ea95bc3106167a16faa9692b4281b59d49b03a3dd77690",
   "limit_row_back_on": "822d05559f804bcc56df3bfcbcffab836bc3869d0f4e9ecaa6de8449d016ef1f",
@@ -157,7 +157,7 @@
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
     <string name="limit_readout_later_today">później dzisiaj</string>
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
-    <string name="limit_readout_on">więcej: %1$s</string>
+    <string name="limit_readout_on">więcej %1$s</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
     <string name="limit_left_of_total">Pozostało %1$s z %2$s</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->

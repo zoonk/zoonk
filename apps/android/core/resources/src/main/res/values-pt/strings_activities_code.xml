@@ -7,7 +7,7 @@
   "activities_code_changed_query": "8ea258a58be7b4802e8713621b85c6ce50fa1667381bc26301fd31ca3fbe2159",
   "activities_code_code": "cd8bd99f6c388b50cecf6185482451810d5a4f530eb806f46c10b733e6ecee81",
   "activities_code_current_line": "5717da6aeb50bd14294dfb3b5ba7ba7c427b1d05a2f0611015e8af910f91bf61",
-  "activities_code_edit_lines": "6b043900a8d7d523e5b4a3dcdb922fa5e885535abe5f9735748f87be5c241c7a",
+  "activities_code_edit_lines": "92e08f844cdb37e3a800492a0ffc57369556b5ff6945162de334bf072e1cca3a",
   "activities_code_error_line": "952f7b5fe55d7a571c11cce07acdb390d5f9fd6ca689b2d754b7b8056e59e0e0",
   "activities_code_examples_pass": "ec7aa585fc75ab1f998aca31b951e99d6dc8c047abc6bbd0740ddf29a2028225",
   "activities_code_expected": "0d286e8402d7d52cb9b1b297fe76e516ad37de7b1d082990bd85f1dcb6b89646",
@@ -130,7 +130,7 @@
     <string name="activities_code_code">Código</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
-        <item quantity="one">Edite as linhas %1$s</item>
+        <item quantity="one">Edite a linha %1$s</item>
         <item quantity="many">Edite as linhas %1$s</item>
         <item quantity="other">Edite as linhas %1$s</item>
     </plurals>

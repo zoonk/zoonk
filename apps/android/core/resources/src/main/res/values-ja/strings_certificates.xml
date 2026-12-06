@@ -36,7 +36,7 @@
   "certificates_empty_title": "a1f1ba3e8d0c1a793bff88a9475431777c97b52b2ab4e87b3e19d6e5c5276d82",
   "certificates_gate_title": "b88826404c2541834cdf7857e2fabb69b72385d9547fffb279f9a2ab9e9889b9",
   "certificates_get": "eb3ce16cce76f8c7be697c59beadba0b23014aefaaeeb0c9e3c0877cea22b3af",
-  "certificates_issued_on": "c2e87325d4c12bdd2be852bcbfc25d51e9d9e6d9e94e7ae0cbeba63a85ea3980",
+  "certificates_issued_on": "f5b3a7e58df7ae85a50c479cf1185970a7f7076ddcd1a63647974f3a3b1b223a",
   "certificates_language_level": "9987e63967f64a86ca3261cd00169010e92b2a1980b8f74aba1ac1b59c9f59ea",
   "certificates_lessons": "44e370d609869892fd9ec871c88ae1c5af633a808b835e4169a41d428b029515",
   "certificates_level_complete": "043bc1152f69d1518b8977e962d53b1fe6e9b281559ba8cb658e593a97c74ce3",
@@ -142,7 +142,7 @@
     <!-- Above a certificate's headline on its page, beside a check mark. -->
     <string name="certificates_verified">認証済みの証明書・Zoonk発行</string>
     <!-- Under a certificate's headline on its page. %1$s is the day it was issued, such as "October 28, 2026". -->
-    <string name="certificates_issued_on">%1$s発行の修了証明書です。</string>
+    <string name="certificates_issued_on">%1$sに発行された修了証明書です。</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">詳細</string>
     <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->

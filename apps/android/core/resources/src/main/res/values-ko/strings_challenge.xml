@@ -33,7 +33,7 @@
   "challenge_opens_tomorrow": "9ccc584234d953a0edfba1b9e24ec914fc4a1ca7efd57828b956d7456dac556b",
   "challenge_penalty_cancels": "4f2a927a5b6e5edd1ed12160f55b76ae3d66d286c7aeb6a16e8c7cc670d88aef",
   "challenge_penalty_costs": "d7dc6d43793e7c1fcd251461e1d89f8f466366394634635f9fce341ed45ffd42",
-  "challenge_prize": "3944494d0aea69d5092b8a6b42836ca760a24d7b5e1981227b9f787b240d8b75",
+  "challenge_prize": "ac56a9f65c1ada5cd0ce55feed897ed5d1f1ea2c6176c18930f4b165675944d6",
   "challenge_questions": "7b02144f59588febc3ff5dd3993030c8eaa954a35d5412cefd09b231ba376469",
   "challenge_result_at_end": "befdefa80293dc0657cd56aa32f8e8cf7c7b627637dc3ccfd2edec32f4f862e7",
   "challenge_section_questions": "cd65c66ce28f8735ce5337d5ec6f689ad27552df62219801d223052396622db5",
@@ -86,7 +86,7 @@
     <!-- As challenge_win_line, when the questions are recordings to listen to. -->
     <string name="challenge_win_line_recordings">%1$s, %2$s, 녹음 문제</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
-    <string name="challenge_prize">두뇌력 +%1$s</string>
+    <string name="challenge_prize">+%1$s 두뇌력</string>
     <string name="challenge_topics_weekly">이번 주 주제</string>
     <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">나왔던 주제</string>

@@ -13,7 +13,7 @@
   "practice_finish_ready_title": "b0141f7af2598cb3ca93780450a0fc11b9e7a6f2c4bdaf6359e5e3cb47b28d75",
   "practice_net": "be520ef82794e2582e3d5d6594a60b7430e6b275886e89eaae5c980dfe89cd6d",
   "practice_net_hint": "c57d9348a171f4c70fef539b98bc010dfd84fb21cca683b4a0dc39e73a148517",
-  "practice_net_right": "69e21aafa2397199a907135eb38fc06c9d72370dadac728153f55276f1e60045",
+  "practice_net_right": "ca98b419d088d7b6e272ef8a5bb0b39fe48fe5a7f63781bb316cf99ed41a5127",
   "practice_net_tally": "ecdf5a073ca775ceea7705b1ebc710b1f25c6787344add34e5c5c368eca785f6",
   "practice_net_wrong": "0d1dc1a85b10014dcd3aaadecab9b85197ed4256f7861a47d029fd5ed3312118",
   "practice_next": "9f575ee0eb4faa6e4e3025dee6676540eb5baaa17ffd27e65661ded2b330b787",
@@ -46,9 +46,9 @@
     <string name="practice_save_error">L’invio non è riuscito. Le tue risposte sono al sicuro.</string>
     <string name="practice_save_error_repeat">L’invio non è riuscito neanche questa volta. Puoi tornare più tardi.</string>
     <plurals name="practice_net_right">
-        <item quantity="one">%d corretta</item>
-        <item quantity="many">%d corrette</item>
-        <item quantity="other">%d corrette</item>
+        <item quantity="one">%d risposta giusta</item>
+        <item quantity="many">%d risposte giuste</item>
+        <item quantity="other">%d risposte giuste</item>
     </plurals>
     <plurals name="practice_net_wrong">
         <item quantity="one">%d sbagliata</item>

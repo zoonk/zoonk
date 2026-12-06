@@ -19,7 +19,7 @@
   "goalcontent_done_and_known": "93bed72651842ca0ddc3599914930c8c11216e37bd55f0cb5831f3eb629b78bb",
   "goalcontent_exam_asks": "1381cc3e230142b919dbea5aa5329e3fa1fbb67444e5b7a7b3fcccf80c58e9d4",
   "goalcontent_for_reference": "98859ab1998a321cbba0523fb218006204edb1fa1ff4f3ba3f181658fdacde2a",
-  "goalcontent_frequency_source": "c845206968a15fac4235c90d6b79dbaf2e727ff27a9c6eb18014044e797a6a1d",
+  "goalcontent_frequency_source": "7673c4bb0f65f6441128503d66c730880084e1aa6599a40a024120a9d2981f13",
   "goalcontent_from_material": "d8a7bb9519036180ff33f1bdca301d314bc948193fc1c41aae5258251104e3b2",
   "goalcontent_known": "3bd6b979255fa780814b072d6428a5fb1bf83a7ef8a15f2a2be0c9c4c304273d",
   "goalcontent_known_before": "08dc3af16e0411c5236fd517895aa19e470c8025a9427f66f0c9777208baaf24",
@@ -214,7 +214,7 @@
     <!-- Marks a topic that comes up often in the exam. -->
     <string name="goalcontent_asked_a_lot">よく出る</string>
     <!-- Under a subject's topics, behind "Sources". %1$s is what was counted, such as "ENEM 2009–2024"; %2$s is the publisher's site, shown as a link. -->
-    <string name="goalcontent_frequency_source">各トピックが過去の試験で出題された回数：%1$s（%2$sによる）。</string>
+    <string name="goalcontent_frequency_source">過去の試験での各トピックの出題頻度は、%1$sに基づいています（出典：%2$s）。</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">問題で問われる力</string>
     <string name="goalcontent_see_all">全%1$s件を見る</string>

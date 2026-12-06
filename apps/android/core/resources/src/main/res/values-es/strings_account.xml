@@ -5,7 +5,7 @@
   "account_change": "a7c79f435e9fa6ed1732e6aa761cbee18cb416bdaa075c7e1cdb48d0d60f336f",
   "account_change_email": "6ea8b11b6e97a450d951b228b9a41fccce9f3bb83635d8955d3ece16d1dcb738",
   "account_change_username": "70c9bbfee3b2876a6934c53837bfa384551208281a75352dbc1d932ea5d78aac",
-  "account_check_email_description": "c5cfee23eab413aa116f9e9d4c488510b913c31885a4de538a7d565f3a95dfc3",
+  "account_check_email_description": "228f2cbedeb23c40949a610e6a4eae72bdeef4a101f872e3d5a42a17280eafce",
   "account_check_email_title": "1553b830596d08e4a2bf7c7ea51d31eb8edd1a74fc2ad29cb6c3b9f083074efa",
   "account_code_label": "7af06b966dc72ee6ff2485dafda5b2234b4339bda95266113238417e463b47e0",
   "account_continue": "63a477316da21437e7aab02372e1892603298211029b3a6df63548cc1c20cbac",
@@ -75,7 +75,7 @@
     <string name="account_agreement">Al continuar, aceptas los %1$s y la %2$s de Zoonk.</string>
     <string name="account_check_email_title">Revisa tu correo</string>
     <!-- %1$s is an email address. -->
-    <string name="account_check_email_description">Ingresa el código que te enviamos a %1$s.</string>
+    <string name="account_check_email_description">Ingresa el código que enviamos a %1$s.</string>
     <string name="account_code_label">Código del correo</string>
     <string name="account_send_new_code">Enviar un nuevo código</string>
     <string name="account_did_not_get_it">¿No lo recibiste?</string>

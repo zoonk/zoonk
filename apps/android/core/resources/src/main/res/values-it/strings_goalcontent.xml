@@ -19,7 +19,7 @@
   "goalcontent_done_and_known": "a0d185e21a596e46d9eaf1dde0bc5fbf747f4146164185010ab5d65ba7bb7ae8",
   "goalcontent_exam_asks": "75f25e74df6389261dd079e762c75a8d0259fb39f15afaacc7d75e895f686054",
   "goalcontent_for_reference": "ad338130b3220120babc7c76e108f1bc0784e3fbdc77160010b4ad38a76c7324",
-  "goalcontent_frequency_source": "538b4ac866340bfb91b46e670bcd49365521b23dde54589b8343ca77139041c2",
+  "goalcontent_frequency_source": "6356267432c806bebeea88c04f3915a11b05c9071f8e75cc335abc609947b8f7",
   "goalcontent_from_material": "1d4180e50d9f42e2d6143567aaa1647c443faf31cbb44182efdc062c363c8163",
   "goalcontent_known": "2a95e72a569a33d6b722d18d4e8233a00b5c4de7225aa58c8b9b3c7a52f2caec",
   "goalcontent_known_before": "db5be1b666f09160c5e9ff36a18ebc01564b42728da4dcd2b7f6efe5bc5b2f63",
@@ -242,7 +242,7 @@
     <!-- Marks a topic that comes up often in the exam. -->
     <string name="goalcontent_asked_a_lot">Molto frequente</string>
     <!-- Under a subject's topics, behind "Sources". %1$s is what was counted, such as "ENEM 2009–2024"; %2$s is the publisher's site, shown as a link. -->
-    <string name="goalcontent_frequency_source">Frequenza con cui gli esami passati hanno chiesto ciascun argomento: %1$s, secondo %2$s.</string>
+    <string name="goalcontent_frequency_source">Frequenza di ogni argomento negli esami passati: %1$s, secondo %2$s.</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">Cosa richiedono le domande</string>
     <string name="goalcontent_see_all">Mostra tutto (%1$s)</string>

@@ -36,7 +36,7 @@
   "certificates_empty_title": "84311c3c49732fb7eb8b3d42184fcf50acd4fd91c9f03066437c15dc7050692f",
   "certificates_gate_title": "169d3f2b20b1264e96603e8553024bce9edb897bde54da5d45c6d3b960bfc3b3",
   "certificates_get": "1c4e496abd25f900a57edb9ff9caa9a048d22043ae103c7b4723052962bd0611",
-  "certificates_issued_on": "bd4cb48cc453f1fa3ba2dc15f814f08138e1970e5b6dae115d48f3721d1b8b34",
+  "certificates_issued_on": "9b305cc4c72d7dacd4b40a4ba951e7c7e008f60796bd49006ca1903b96d1138b",
   "certificates_language_level": "3ee9f0404dc69531a128e1d435eadd3b0c82417f2f76b0c654a8a9b88d7dd764",
   "certificates_lessons": "f3327f1a9cc956117dac4ef83c29e4a3e1f2ff166f7d14f1e3219c670cdc0836",
   "certificates_level_complete": "f9861a5ced569dc935964c6af4cbdab7bd001d75f207e64da90433cb0a756e34",
@@ -142,7 +142,7 @@
     <!-- Above a certificate's headline on its page, beside a check mark. -->
     <string name="certificates_verified">Zweryfikowany certyfikat · wystawca: Zoonk</string>
     <!-- Under a certificate's headline on its page. %1$s is the day it was issued, such as "October 28, 2026". -->
-    <string name="certificates_issued_on">Certyfikat ukończenia, wystawiony %1$s.</string>
+    <string name="certificates_issued_on">Certyfikat ukończenia, wydany %1$s.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Szczegóły</string>
     <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->

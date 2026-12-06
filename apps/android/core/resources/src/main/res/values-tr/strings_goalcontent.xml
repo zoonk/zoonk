@@ -13,13 +13,13 @@
   "goalcontent_chapters_known_after_done": "d6a90b078ee558983c7cf278449029cb0e58f211c09422ebae5ba2c8ce4818f2",
   "goalcontent_continue": "5250aa8355addb0a0a6549feac1c6df40d3fa6a34b6e392699a52d8612ce9e70",
   "goalcontent_course_weights_even": "e0e69a49f21b1dfc706bb98dfb99085e6b07da5bbeb6b608c170b01a9a16743d",
-  "goalcontent_course_weights_heavier": "aeb96f78ed3f5046b3e55cbba221a073497a3b51ef92e6f4c03dac76ebe7b777",
+  "goalcontent_course_weights_heavier": "f92ac29473131525d8b7dc2db5c3ca0dc19ddb28ca6ff622d8b994be19c3f457",
   "goalcontent_covers": "7e8c3365eb584146a5c65bf19290cd4a0b6b9333f480a51f263dad4cd542c8cd",
   "goalcontent_details": "f0972f4e74e4f82493d0b1bb63b0c10258ebefb2fe4b7dc530eccdc0ff87f118",
   "goalcontent_done_and_known": "f40b10de066255d2fa049e1fd08813e5ae5bfd7d0912f532b3842aa13ce10936",
   "goalcontent_exam_asks": "21774707d9e70e22ab22bc506b01c8e04cd06bce62aebe82e9b797c6fd479a06",
   "goalcontent_for_reference": "911602e4fb2ae7cb35a44641a83f1d448b20368678e23922442e09eaa715f4dd",
-  "goalcontent_frequency_source": "afa76b4cd12f0558363ea87b65de758eef379ca784d58448d6b95454909c2bb0",
+  "goalcontent_frequency_source": "643a7f4ab392987b58c684fa48207c5092b5dbf07a43f045476910a16e5bdc4c",
   "goalcontent_from_material": "9c8bdaaeeb73f07372b89e95af3c53bea91a9ba3b178a3f74fac325ba151b355",
   "goalcontent_known": "1f206163056a1fba12ac3c9108f5b3c003f9482878c8d27ac975555f33609914",
   "goalcontent_known_before": "710de6d91f587772af03772c5fceb92b1963b407aca01486421efb53e910abb4",
@@ -136,7 +136,7 @@
     <!-- %1$s is the site that counted the questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_latest">Son sınavdaki branş başına soru sayısı, %1$s sayımına dayanır.</string>
     <!-- %1$s is a course, %2$s a university, %3$s the parts of the exam it weighs more, %4$s a link to the source's site. -->
-    <string name="goalcontent_course_weights_heavier">%1$s bölümü için %2$s şu alanlara daha fazla ağırlık verir: %3$s. Bu yüzden planın bu alanlara daha fazla zaman ayırır. Ağırlıkların kaynağı: %4$s.</string>
+    <string name="goalcontent_course_weights_heavier">%1$s için %2$s sınavın %3$s alanlarına daha fazla ağırlık verir, bu yüzden planın bu alanlara daha fazla zaman ayırır. Ağırlıkların kaynağı: %4$s.</string>
     <string name="goalcontent_course_weights_even">%1$s için %2$s sınavın her alanına eşit ağırlık verir. Ağırlıkların kaynağı: %3$s.</string>
     <!-- On one exam's plan. %1$s names the learner's other exams that test some of the same topics. -->
     <plurals name="goalcontent_shared_exams_named">
@@ -228,7 +228,7 @@
     <!-- Marks a topic that comes up often in the exam. -->
     <string name="goalcontent_asked_a_lot">Sık sorulan</string>
     <!-- Under a subject's topics, behind "Sources". %1$s is what was counted, such as "ENEM 2009–2024"; %2$s is the publisher's site, shown as a link. -->
-    <string name="goalcontent_frequency_source">Geçmiş sınavlarda her konunun sorulma sıklığı: %1$s; kaynak: %2$s.</string>
+    <string name="goalcontent_frequency_source">Geçmiş sınavlarda her konunun sorulma sıklığı: %1$s (kaynak: %2$s).</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">Sorularda istenenler</string>
     <string name="goalcontent_see_all">Tümünü gör (%1$s)</string>

@@ -38,7 +38,7 @@
   "subscription_deletion_google_play": "7acb516ac8faf9fd50701ea67934ff4bc157fad1570320cebe4740bc260b6a0b",
   "subscription_deletion_notice": "7d33a8958869c99d2201da4350e57bbf4f86bd59e8f4396ebf95521be81ae4d9",
   "subscription_ending": "e2eec7c926668002e126c8e34f1084dd24ad11f3e58bf027b07a9ad9ac30d1e8",
-  "subscription_ends_on": "aae6ae9dc74c62b9a69049e2d1fbd4e8ed99fed7bd6887c313ede2f24f6b2066",
+  "subscription_ends_on": "8848c1cc9f372168d46427abbd8746a9559cea6c0dff762882a06953df7dc11f",
   "subscription_free": "6430c9ff058610b9cc2e62334400b88550249fce68abe8ee9baacbc699b26227",
   "subscription_free_buddy": "324cbf3a3bbb82ae31feadc5f01c7db88b781148fa65b4d801b7355b9a699663",
   "subscription_free_buddy_monthly": "99a86ca097326548ddefcb19f5dee2e2ecc28277d78edec836bbc60d5a1ef7c5",
@@ -91,7 +91,7 @@
     <string name="subscription_active">Aktif</string>
     <string name="subscription_ending">Yenilenmeyecek</string>
     <!-- %1$s is a date. -->
-    <string name="subscription_ends_on">Plus %1$s tarihinde sona eriyor.</string>
+    <string name="subscription_ends_on">Plus %1$s tarihinde sona erer.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_renews_on">%1$s tarihinde yenilenecek.</string>
     <!-- %1$s is a date. -->

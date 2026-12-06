@@ -28,7 +28,7 @@
   "mock_result_down_from": "243572c2ea90ea37a3f52c26369ff9d5c87e8622939755f2915b929bebcf9c1c",
   "mock_result_easy_missed": "8fdf3c293524e9c4e4758679f321bce6dd078cb417f5548adb265e291e4832af",
   "mock_result_easy_questions": "3dbe3e04c58a1db69e84359cb9bf7627d79e29e9b57bde414e5f9e5f06b97848",
-  "mock_result_estimate_detail": "67fa1c409fbd943f669ce4bb664e6d9fad82b0fe102a77341c49b7b9b84f06f3",
+  "mock_result_estimate_detail": "f0fccd63898fbeb74fa50121795063807c7263cfabfc7f67629ad028beb018c1",
   "mock_result_every_minimum": "fbe92e0e2d3c51f61cb0f95ea8cc7ed884c3988f6dcee3308f8079ce4265ab03",
   "mock_result_grade_it": "91ff3cda1d757e7927b4d910698e7f0e8adb339010c7e546e51aa3bbe1e6df10",
   "mock_result_grading": "91f1ecd7440178fc3539b56b2daba47250eadb48cbbda058f2c5cfa93abbe97b",
@@ -327,7 +327,7 @@
     <!-- %1$s is the estimated points, %2$s the paper's total. -->
     <string name="mock_result_about_points">Etwa %1$s von %2$s</string>
     <!-- %1$s is the paper's top score, such as "20". -->
-    <string name="mock_result_estimate_detail">Geschätzter Score von 0 bis %1$s</string>
+    <string name="mock_result_estimate_detail">Geschätzter Score, von 0 bis %1$s</string>
     <string name="mock_result_not_every_task">Nicht alle Aufgaben wurden bearbeitet, deshalb gibt es für diesen Prüfungsteil keine Schätzung.</string>
     <string name="mock_result_typed_no_estimate">Du hast bei mindestens einer Aufgabe getippt. Dabei lässt sich nicht beurteilen, wie du sprichst. Deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung. Sprich beim nächsten Mal bei jeder Aufgabe, um eine Schätzung zu erhalten.</string>
     <string name="mock_result_task_not_graded">Eine Aufgabe konnte nicht bewertet werden, deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung.</string>

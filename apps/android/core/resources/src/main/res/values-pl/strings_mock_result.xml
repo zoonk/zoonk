@@ -28,7 +28,7 @@
   "mock_result_down_from": "f992f6e7483d9d9d4d62410ab02663aa76b4846264e5ba730e4cae43da7917fd",
   "mock_result_easy_missed": "a5611fb98abc415fb5f18d7099abfb5982f7d098154a74f07d4965af40d8cfd3",
   "mock_result_easy_questions": "23ba1bc398f2a3f18891b24d88204590bc83611adb2c6216396fa39ce7915ab0",
-  "mock_result_estimate_detail": "0234bc084ad68e8992827ba331d22b24e7e04be3106fd7696e6cdf790e805f05",
+  "mock_result_estimate_detail": "6b7c447fb886d587c8be7da69b128ae2f200672eedbe5bab1cd236f42ffb6c25",
   "mock_result_every_minimum": "2a6229e0b19966b51a79f69b86475e5d9f0946e40e0debf34f7f384c5ecd1f36",
   "mock_result_grade_it": "ebae1a9a9a40e1504fd644ca4808010ca63fe57866ffa8e8eafba5fd648a8ed8",
   "mock_result_grading": "104f5e27c793ef6ca44386bab83847b30e4f639f90f855eef32974fe45fb6b6d",
@@ -359,7 +359,7 @@
     <!-- %1$s is the estimated points, %2$s the paper's total. -->
     <string name="mock_result_about_points">Około %1$s z %2$s</string>
     <!-- %1$s is the paper's top score, such as "20". -->
-    <string name="mock_result_estimate_detail">Szacowany wynik w skali od 0 do %1$s</string>
+    <string name="mock_result_estimate_detail">Szacunkowy wynik w skali od 0 do %1$s</string>
     <string name="mock_result_not_every_task">Nie wykonano wszystkich zadań, więc nie ma szacunkowego wyniku tej części.</string>
     <string name="mock_result_typed_no_estimate">Co najmniej jedna odpowiedź została wpisana, a tekst nie pokazuje, jak brzmisz, więc nie ma szacunkowego wyniku części ustnej. Następnym razem odpowiedz na głos w każdym zadaniu, by go otrzymać.</string>
     <string name="mock_result_task_not_graded">Nie udało się ocenić zadania, więc nie ma szacunkowego wyniku części ustnej.</string>

@@ -19,7 +19,7 @@
   "goalcontent_done_and_known": "07a23d3b769fa67202f76b17006c4b3ee158685d5457502d89dff66413a106bf",
   "goalcontent_exam_asks": "34f1274df7ee713f1bac697302af13374f42751b777b53d928b759435fd4fa71",
   "goalcontent_for_reference": "bfecced53f58ff94b67523032dd848cb5c973b729b3854c34420cc64e48f490a",
-  "goalcontent_frequency_source": "d7b92c5d20f2a201c4a09022ff9284361e22391bbd438107c5f191ae6f8e176d",
+  "goalcontent_frequency_source": "83d98c6f538bd85916177c827c49cd1cc34af193dcf5c61767047083131c2e34",
   "goalcontent_from_material": "b68779814e0f5657b309c7306d0e9ec4d098763fba055e32e3e01ed7977e176a",
   "goalcontent_known": "47fd4be583d447c18bd6710df060a072fa9ea7a3d03e90ec9c374a5f3ff45bb6",
   "goalcontent_known_before": "b36c5ea3d2284bd2f4211f7a94c3d00b8da071318b8c572cadc4e5ca1c965f30",
@@ -214,7 +214,7 @@
     <!-- Marks a topic that comes up often in the exam. -->
     <string name="goalcontent_asked_a_lot">자주 출제</string>
     <!-- Under a subject's topics, behind "Sources". %1$s is what was counted, such as "ENEM 2009–2024"; %2$s is the publisher's site, shown as a link. -->
-    <string name="goalcontent_frequency_source">지난 시험에 각 주제가 나온 횟수: %1$s. 출처: %2$s.</string>
+    <string name="goalcontent_frequency_source">지난 시험의 주제별 출제 빈도는 %1$s 기준이에요. 출처는 %2$s예요.</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">문제에서 묻는 내용</string>
     <string name="goalcontent_see_all">%1$s개 모두 보기</string>

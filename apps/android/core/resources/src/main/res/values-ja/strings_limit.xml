@@ -52,7 +52,7 @@
   "limit_questions_used": "2b6b14c001a4beaeb8d93f11b7d21e84f5f93e1047880e0eed7ac76c1bfd9eb6",
   "limit_quick_explanations_used": "d19b9456b360c5d4e85d44786f338aa1880ad5a6d0c776430907b4e567b45e2a",
   "limit_readout_later_today": "00945918fca030abca47844a7e2171164e0522b9a454ebfb722e8454b2cffa45",
-  "limit_readout_on": "d77a9da523ced024498422a782d48286d83d4904fbeae2fdbd6491c532bbc563",
+  "limit_readout_on": "af654ad8a064c466e9cf7defc53d35008f847fffd7dc66acf9b288851973d9cb",
   "limit_readout_tomorrow": "1eb568472d19409e20cee5b3962f4d8bd34b7dbde815e6980b87ecaba6095156",
   "limit_readout_when": "8be21535c0e142a2be2ff952c8c434eccf6cc98d94e0ac41b48187176f37a818",
   "limit_row_back_on": "8b3f2db1f871ac70321782b183eeb3857d9bb48564d1d553c713176c3b619e7d",
@@ -151,7 +151,7 @@
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
     <string name="limit_readout_later_today">今日の後半</string>
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
-    <string name="limit_readout_on">%1$sに補充</string>
+    <string name="limit_readout_on">%1$sに追加</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
     <string name="limit_left_of_total">残り%1$s/%2$s</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->

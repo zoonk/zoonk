@@ -28,7 +28,7 @@
   "mock_result_down_from": "4f68072330a9eba47ba5b09d01126d29caa2676d7e6796a2c3383072cec7e506",
   "mock_result_easy_missed": "486e8cff0ccf9a6128074e84db87b55cd47e1fc49346c300c597b15945c83b88",
   "mock_result_easy_questions": "299313bafcf1905d1025b23f89515dce0807730b817247f8d09e44343cff6752",
-  "mock_result_estimate_detail": "83f77622868302bc53a350b24e378704d9ae8e45f76e1e650952af92f5ddc12a",
+  "mock_result_estimate_detail": "15f5f4bb92a96f343c8355e82a398f1ec135577d3ed6eab92fa9ff466eae2c05",
   "mock_result_every_minimum": "e1adb321d7f4676de351fb10d41bcabcd4150bbdba10347a259365d8abf45faf",
   "mock_result_grade_it": "adf9ea0b8b41a222bb16459f4c84d07184ca8035cb3cec1e3f43b33550bead0e",
   "mock_result_grading": "7c008e5f78230a42551f147a3a01c3557fb76615d9ce8cb6bb87399fe0ee23ff",
@@ -311,7 +311,7 @@
     <!-- %1$s is the estimated points, %2$s the paper's total. -->
     <string name="mock_result_about_points">약 %1$s / %2$s</string>
     <!-- %1$s is the paper's top score, such as "20". -->
-    <string name="mock_result_estimate_detail">예상 점수(0~%1$s)</string>
+    <string name="mock_result_estimate_detail">예상 점수, 0부터 %1$s까지</string>
     <string name="mock_result_not_every_task">끝내지 않은 과제가 있어서 이 파트의 예상 점수가 없어요.</string>
     <string name="mock_result_typed_no_estimate">글로 답한 과제가 있어요. 글만으로는 발음이나 말하는 방식을 알 수 없어 말하기 파트의 예상 점수를 낼 수 없어요. 예상 점수를 받으려면 다음에는 모든 과제에 말로 답해 주세요.</string>
     <string name="mock_result_task_not_graded">채점하지 못한 과제가 있어서 말하기 예상 점수가 없어요.</string>

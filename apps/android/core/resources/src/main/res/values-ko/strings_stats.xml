@@ -22,7 +22,7 @@
   "stats_belt_yellow": "f4dec2345f0b0ec8c1893c8533e8e4b71ee3041c7e32badbfd6c25f05a627a0a",
   "stats_belts": "83dee5b48387345518fac7cc9ef23210432f4e43f8bab0c8e09e46b40f314850",
   "stats_best_day": "64dc48fdad7127201081ec85034e756342f8aef92f3e2bb803a86677d6198daf",
-  "stats_best_day_readout": "124679a7dae038a78f4bfaf8db9c67ee9afcdf95a645faaf5b4bf8ccc7299808",
+  "stats_best_day_readout": "58120a0a7d6e444321bd345a2b1b780f3188beb700212d7475d8ada5998d1644",
   "stats_best_day_same": "39dcc817fec493d84e57f36dfc63a4c41fd6c59d42033d59378cd7030de39a95",
   "stats_best_time": "6b7587fbbfc71cf0dc1c8619add2106ecb0090e77b90f75e317cee60532856a3",
   "stats_bp": "7024363e1464d765c2234048ba2c3cb38bb19b19222df4b225838cce97ddafd6",
@@ -94,7 +94,7 @@
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">비슷</string>
     <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s 최고 요일</string>
+    <string name="stats_best_day_readout">%1$s 점수가 가장 높은 날</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">매일 %1$s</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->

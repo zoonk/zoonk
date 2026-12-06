@@ -23,7 +23,7 @@
   "exam_current": "37286b2b1e9d0170af07b5ed75f79c3bb330fc89a47630f159b2392a74dba818",
   "exam_cutoff_goal": "7d94770549c76becf3fb901976926e4e232d3daff2de412c1d0ae283fb3e24d7",
   "exam_cutoff_score": "30138925892f6aca62ad4b8f75116f1781348eacd6af0b958dca8aedcb01927e",
-  "exam_cutoff_source": "87fd3b84a4c87543dfd4336e06ed360f44f114997b3b4612c36207f7841e2eff",
+  "exam_cutoff_source": "5cbe5bc729dc2318a2127ed06434044019507c0aa81e18b5d2a0be02de8be518",
   "exam_cutoff_title": "5e916ca288d3c4eaf489c4061a9f63b5e56c07004c5985dbf5a48af98bbefc4c",
   "exam_date_tag_day_not_set": "c010a871b01179b433bb5b7d62231680f2b711cbee514ed5048bc6639bc4a043",
   "exam_date_tag_day_not_set_detail": "6dff36e68a5feff47b3deae12f5e89e4fe5aa734eff5aee6d77f9c49e26b1253",
@@ -214,7 +214,7 @@
     <string name="exam_cutoff_title">Son taban puanı: %1$s</string>
     <string name="exam_cutoff_score">%1$s / %2$s</string>
     <!-- %1$s describes the cut-off (course, place, edition), %2$s is the website it comes from, such as sisu.mec.gov.br. -->
-    <string name="exam_cutoff_source">%1$s, %2$s verilerine göre</string>
+    <string name="exam_cutoff_source">%1$s (%2$s sitesine göre)</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Hedefin: %1$s</string>
     <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->

@@ -23,7 +23,7 @@
   "exam_current": "1f395028b34838874ea626c8dbcb3e3116b1818c87019ca5eef39768d5280a7a",
   "exam_cutoff_goal": "8d2b14ac7a5052806e2d88389e2d729b5aef6c285711c54acd5d3742b5f6d591",
   "exam_cutoff_score": "53273a3d6224b571a9dffb4ad9b071df3daa0668d407e748ba1ec9da52c3b55f",
-  "exam_cutoff_source": "b28a00678064fee88bf1c372a4ecc7b73f2fa37da2f28e54065db7379f46fe39",
+  "exam_cutoff_source": "7d957c5c356427003cbb87ca61a0cd7f6c6e68221ecd547b34e6e2d153cac92c",
   "exam_cutoff_title": "75d9dd0f02ed9ef6a2c6cad390e1c94c58397da7497fec299c4025e9dca8bb56",
   "exam_date_tag_day_not_set": "211865081fc1470416787c23a4b1bf983bbaf9cf6ec15c8810816becc3801f32",
   "exam_date_tag_day_not_set_detail": "cd06e5a8489ab4a4d19e5d474420d27af1a27c5ee3f990f39c0e42fcabd52a97",
@@ -226,7 +226,7 @@
     <string name="exam_cutoff_title">Ostatni próg punktowy: %1$s</string>
     <string name="exam_cutoff_score">%1$s z %2$s</string>
     <!-- %1$s describes the cut-off (course, place, edition), %2$s is the website it comes from, such as sisu.mec.gov.br. -->
-    <string name="exam_cutoff_source">%1$s, źródło: %2$s</string>
+    <string name="exam_cutoff_source">%1$s, według %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Twój cel: %1$s</string>
     <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->

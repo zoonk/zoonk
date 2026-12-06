@@ -23,7 +23,7 @@
   "exam_current": "08a96b9deaf6d5694db54727bb765548b952259a89c9c38d6713489ba93f42d4",
   "exam_cutoff_goal": "e74c7edc64e335a2f9a2ffcc8167d85b3c99ad108d19ed9c88fa9e94a4cabfac",
   "exam_cutoff_score": "520616049cc5e187bed87a896ea826a004427e04aad67bd16163f617ee7a442e",
-  "exam_cutoff_source": "339e963fbd420e3bffd6710b55383e21859ab84d146349dec271f82818b30e09",
+  "exam_cutoff_source": "22eec72cea12b9b74d4d59e55d749363eb8afe4e25ba560f630652411d22d2a1",
   "exam_cutoff_title": "64608e831699a2f7b71da97c0d7b336055eec92b63b542c331875d6a2a9d4705",
   "exam_date_tag_day_not_set": "b2f30c6a4792cf24cb940bac9e24cb8d8d4caff373735902519286974920870d",
   "exam_date_tag_day_not_set_detail": "81606df37e2b0ce1a06fc25f2f101e08fb6f70765ebe965a259b251d1e47bee2",
@@ -208,7 +208,7 @@
     <string name="exam_cutoff_title">최근 합격선: %1$s</string>
     <string name="exam_cutoff_score">%1$s / %2$s</string>
     <!-- %1$s describes the cut-off (course, place, edition), %2$s is the website it comes from, such as sisu.mec.gov.br. -->
-    <string name="exam_cutoff_source">%1$s, 출처: %2$s</string>
+    <string name="exam_cutoff_source">%1$s (출처: %2$s)</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">내 목표: %1$s</string>
     <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->

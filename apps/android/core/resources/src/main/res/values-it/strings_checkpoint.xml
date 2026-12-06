@@ -14,7 +14,7 @@
   "checkpoint_hit": "0edd917eb44bd30a814c5bf66386c1629d698053644b69571626789ca16b612d",
   "checkpoint_lost_answers": "d76c83a4b22a94b4877485f7783408f85abf6022e15aa783e3ebfcd7089da8e9",
   "checkpoint_lost_misses": "8a0ace7d1c1ad4dd6a63f360a974eb9f28964d7a32918ab1b8fe55c69cbea001",
-  "checkpoint_lost_right": "5c4391adf471eaa1605ced972d20aa9be5cde3715b5f6f9dcb3cc72b6193970f",
+  "checkpoint_lost_right": "63c8f9bd66ceb32aea324ba7dd88e18843f29650fe2a587dba6eb5442f445417",
   "checkpoint_misses": "ac1647e88d77420063525782adbc4548c09df4ab7d8401ba7a416555f441ba97",
   "checkpoint_misses_value": "2e99e009a6cd13f0429dca3beb3676217c7dee3c24ef13c1dece41381ce79260",
   "checkpoint_more_and_he_wins": "d93c9205dab2f785d8b67fed961644d0fe04a8c994d29b39b910c9111699ee7b",
@@ -170,9 +170,9 @@
     </plurals>
     <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
     <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d corretta</item>
-        <item quantity="many">%d corrette</item>
-        <item quantity="other">%d corrette</item>
+        <item quantity="one">%d risposta giusta</item>
+        <item quantity="many">%d risposte giuste</item>
+        <item quantity="other">%d risposte giuste</item>
     </plurals>
     <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
     <plurals name="checkpoint_lost_misses">

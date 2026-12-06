@@ -52,7 +52,7 @@
   "limit_questions_used": "8ad748bed5048d78d42447408ea74ad6a621a701921721133036d09bbd7a6dc4",
   "limit_quick_explanations_used": "0bfd2cb50c58900b78ce0de337431641c32a0486c22604850f021a985ce271b8",
   "limit_readout_later_today": "398283497586e4f5c6af4d21d674fab46069c52c053c5dd642bc568c910e4d5d",
-  "limit_readout_on": "bb114daff362505c9eae509cafd6345b890345064f7cada7befc891a0893bd95",
+  "limit_readout_on": "67cb91912383dc799038f7456e7220de487029273a9e00efa1b5bf81f002a288",
   "limit_readout_tomorrow": "62ab576dd4fa94b3b8a2727a2b4a5acfc46aeb968d966899461e9964d3d6dbaf",
   "limit_readout_when": "8705ba8759a3f84a48df32d64fc896d2559527d07d482eaab52a8a7d0e479b03",
   "limit_row_back_on": "51b9bad38bcb43b5ab7595c7a17a3d32325cf141d6b26c1abf31877f9af605fd",
@@ -151,7 +151,7 @@
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
     <string name="limit_readout_later_today">오늘 늦게</string>
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
-    <string name="limit_readout_on">%1$s에 추가 제공</string>
+    <string name="limit_readout_on">더 이용 가능: %1$s</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
     <string name="limit_left_of_total">전체 %2$s개 중 %1$s개 남음</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->

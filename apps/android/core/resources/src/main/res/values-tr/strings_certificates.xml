@@ -36,7 +36,7 @@
   "certificates_empty_title": "c52e11f81ea5d868b3e5e6dfab5208f296228425fb79eaaeb6e676408f9d2bff",
   "certificates_gate_title": "e974dc64dc3829737c37c8c116d35e51d53c19070368969607e354eba4e0593f",
   "certificates_get": "d08cb9679a701fbe4fdaf80a72ee9d77334278d8007c0e705705be9b0b9e78f3",
-  "certificates_issued_on": "224a13cc301906df2c29692334888d205fd9f72929c9598fa4670294d49409e2",
+  "certificates_issued_on": "4366a6379e28caa5f0ddfe4b9ecf247d851e75ca0e07df94c796859c7e239f79",
   "certificates_language_level": "942070bd341fcc34f5cf7e3d7133194d944054a0e70eba1f2aa380b4ae35c408",
   "certificates_lessons": "c1ff000e889b6cf45614b278202ef229ed8c42ae3550c3459a01eb1e6e30be8d",
   "certificates_level_complete": "a13652607fbf5370bbe837c527761a65554c4be84de994cda021428105e00968",
@@ -142,7 +142,7 @@
     <!-- Above a certificate's headline on its page, beside a check mark. -->
     <string name="certificates_verified">Doğrulanmış sertifika · Zoonk tarafından verildi</string>
     <!-- Under a certificate's headline on its page. %1$s is the day it was issued, such as "October 28, 2026". -->
-    <string name="certificates_issued_on">Bitirme sertifikası %1$s tarihinde düzenlendi.</string>
+    <string name="certificates_issued_on">Bitirme sertifikası, %1$s tarihinde verildi.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Ayrıntılar</string>
     <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->

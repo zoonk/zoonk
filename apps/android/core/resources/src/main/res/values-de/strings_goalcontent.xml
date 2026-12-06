@@ -19,7 +19,7 @@
   "goalcontent_done_and_known": "4f537c1b5091df63156d0efd4269287fdf36509eb0dde67275cdb783a5413746",
   "goalcontent_exam_asks": "add442c8028f9e569c4b062e545f4c903f6b50102c5e6b96068151e25a6eee22",
   "goalcontent_for_reference": "dcc61fa2ddac6a878706c1c020e59d7cfcab4de3d7b1813e1ca8cbb2b2e1ff45",
-  "goalcontent_frequency_source": "df2700d3468956797c0b4fa0c42321d99a6c343f178b08c86c4d6f51a96d6d47",
+  "goalcontent_frequency_source": "5ec2fbb2dd1f1e41c069b18f009b380f4b2023427423db8697d71d7adbc433f5",
   "goalcontent_from_material": "d50e45eb188b5d39afa3862dc59bddabf3acf37e04a03c1a22c439048651ec12",
   "goalcontent_known": "921636b98c7fc20bae5fde1f376c06af9d986a1c95614991b295f74a104f3a09",
   "goalcontent_known_before": "cc3f08ce946895ade9ed071517ebfb0456bf7d1fdf9e4e5bb2ddf01c5bb9b41d",
@@ -228,7 +228,7 @@
     <!-- Marks a topic that comes up often in the exam. -->
     <string name="goalcontent_asked_a_lot">Häufig abgefragt</string>
     <!-- Under a subject's topics, behind "Sources". %1$s is what was counted, such as "ENEM 2009–2024"; %2$s is the publisher's site, shown as a link. -->
-    <string name="goalcontent_frequency_source">Wie oft vergangene Prüfungen jedes Thema abgefragt haben: %1$s, laut %2$s.</string>
+    <string name="goalcontent_frequency_source">Wie oft die einzelnen Themen in früheren Prüfungen abgefragt wurden: %1$s, laut %2$s.</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">Was die Fragen behandeln</string>
     <string name="goalcontent_see_all">Alle %1$s ansehen</string>

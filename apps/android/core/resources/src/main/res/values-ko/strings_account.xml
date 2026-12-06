@@ -5,7 +5,7 @@
   "account_change": "6a5a83381a62e9ec92d282ebebcebefd9fd0192032b66f78c894cae371bdd72a",
   "account_change_email": "41e2cb2178289894a83b1e4af813f1b9e524f58f6b88c53904a39c4caf95602c",
   "account_change_username": "ac2b523025241d931710f68a45083e1c46d40fd55efe85407b946ff98b17ed81",
-  "account_check_email_description": "ef595fb6e6741dddae90d3c9bd59e94b4ff0096eb17da1883ea289489c6d8434",
+  "account_check_email_description": "28d89f10e6880b9ad60cc477010b56acb837f0a1b4982c011b0f895012cda7e7",
   "account_check_email_title": "ff06756e9493bc099b48ce3f6cab8df40d0edc3f84e011e956afa0fc8a2fb1d8",
   "account_code_label": "86fc908b063a2a498aebbc69bfd623889d53eefa5b1db9c35ee2754a43f5f9fc",
   "account_continue": "d84687dbcba07ccbe50f0920e4e7c83fc81288dd750d015175aaa7901295aa07",
@@ -75,7 +75,7 @@
     <string name="account_agreement">계속하면 Zoonk의 %1$s 및 %2$s에 동의하게 돼요.</string>
     <string name="account_check_email_title">이메일을 확인하세요</string>
     <!-- %1$s is an email address. -->
-    <string name="account_check_email_description">%1$s 주소로 보낸 코드를 입력하세요.</string>
+    <string name="account_check_email_description">%1$s에 보낸 코드를 입력하세요.</string>
     <string name="account_code_label">이메일로 받은 코드</string>
     <string name="account_send_new_code">새 코드 보내기</string>
     <string name="account_did_not_get_it">코드를 받지 못했나요?</string>
