@@ -40,12 +40,13 @@ export async function isBalancedLanguageDue({
     },
   });
 
+  const cutoff = new Date(now.getTime() - UNIT_CALL_OBSERVATION_DAYS * MS_PER_DAY);
   const presented = new Map<string, boolean>();
 
   for (const block of blocks) {
     const { checkpoint, skippedAt } = readBlockPayload(block);
 
-    if (checkpoint?.unitCall) {
+    if (checkpoint?.unitCall && block.createdAt >= cutoff && block.createdAt <= now) {
       presented.set(
         checkpoint.unitCall.chapterId,
         block.status === "skipped" && Boolean(skippedAt),

@@ -229,7 +229,7 @@ describe(loadPlannedUnitCalls, () => {
     });
 
     await Promise.all(
-      [15, 12, 8].map(async (days, position) => {
+      [15, 12, 8, 4].map(async (days, position) => {
         const createdAt = new Date(now.getTime() - days * MS_PER_DAY);
 
         const session = await studySessionFixture({
@@ -247,10 +247,10 @@ describe(loadPlannedUnitCalls, () => {
           createdAt,
           payload: {
             ...historical.payload,
-            skippedAt: position < 2 ? createdAt.toISOString() : undefined,
+            skippedAt: position > 0 && position < 3 ? createdAt.toISOString() : undefined,
           },
           sessionId: session.id,
-          status: position < 2 ? "skipped" : "completed",
+          status: position > 0 && position < 3 ? "skipped" : "completed",
         });
       }),
     );
