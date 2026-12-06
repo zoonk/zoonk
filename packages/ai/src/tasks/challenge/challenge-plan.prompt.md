@@ -110,14 +110,15 @@ A panel shows numbers and short facts, never a chart, table or picture drawn in 
 
 # Charts
 
-`visuals`: the charts the case shows, which the app draws from their data above a decision's question. When one of `SKILLS` is about reading a chart or a graph, the decision that needs it shows one. Use a chart only where the learner reads data the job would show as one; otherwise `visuals` is empty. Each entry has:
+`visuals`: the charts and maps the case shows, which the app draws from their data above a decision's question. When one of `SKILLS` is about reading a chart, a graph or a map, the decision that needs it shows one. Use one only where the learner reads data the job would show that way; otherwise `visuals` is empty. Below, "chart" means either. Each entry has:
 
 - `id`: short and in English, never the id of a fact: facts and charts share one set of ids.
 - `known`: `start` when the first decision shows it; `later` when a choice `establishes` it (a report pulled, a check run, the data after a wait) and the decision that choice leads to shows it.
-- `visual`: the chart, one of two kinds:
+- `visual`: the chart, one of three kinds:
   - `chart` when the x axis holds categories (groups, products, months): `bar` to compare them, `line` for change across ordered categories, short `categories`, one value per category in each of 1 to 3 `series`, and `axisStart` null, or where the value axis starts when the case is about a cropped axis.
   - `plot` when both axes are numbers: a scatter of measured pairs (`mark` `points`), a line through measurements at uneven times or distances, spaced to scale (`line` or `lineWithPoints`, points in increasing `x`), points with a `label` the text can name, and `references`: horizontal lines at a `y` value, such as a limit, a target or a mean, each with a `label`.
-  - `title` says what it shows, and `source` is null for the case's own data.
+  - `map` when the data is a value or a class for each state, country or region and where each one stands matters (which regions a sales team covers, where a rate is highest): `baseMapId` (`brazil-states`, `brazil-regions`, `usa-states`, `world`, `europe`, `americas`, `africa` or `asia`), `scale` (`ranges` for 2 to 5 ordered classes, `categories` for 1 to 6 kinds with no order), `classes` from the lowest range up, each with its legend `label`, `upTo` (the largest value the range holds, a value on that limit included; null on the last range, on ranges without numbers and on categories) and `regions` (`id`, `name` in `LANGUAGE`, and `value` on every region of a ranges map with numbers or on none), and `unit`. Ids are ISO country codes (`DE`, `JP`), `US-` or `BR-` and a state's code (`US-CA`, `BR-SP`), and `BR-N`, `BR-NE`, `BR-CO`, `BR-SE` or `BR-S` for Brazil's regions. A ranges map of states or regions puts every one of them in a range (Washington, DC may be left out). The text names a place by its name and a class by its label, never by its color or shade.
+  - `title` says what it shows, and `source` is null for the case's own data, which the title says is the case's (a company's stores, a team's territories). A measure of real places, or a real place put in a range, is a fact: it needs real published figures, with `source` naming them and their year.
 
 A chart is ledger data like a fact: write it once here, and never write its data into any text. Its numbers are values in the case's world, consistent with `facts`.
 

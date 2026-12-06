@@ -6,6 +6,7 @@ import { type TaskSegment } from "../../_components/task-header";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ContentFeedbackMenu } from "../../feedback/content-feedback-menu";
+import { usePreloadBaseMaps } from "../../maps/base-map-store";
 import { type LessonHref } from "../../mistakes/drill/drill-types";
 import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
@@ -121,6 +122,7 @@ export function QuestionBlock({
   lessonHref?: LessonHref | null;
   tutor?: QuestionTutor | null;
 }) {
+  usePreloadBaseMaps(detail);
   const blockTitle = useBlockTitle();
   const run = useQuestionBlock({ actions, detail });
   usePreloadMath(detail);

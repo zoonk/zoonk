@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,15 +61,18 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
+/** [compact] in a question, a set or a challenge: a map then keeps its legend beside it when it fits, so the question stays in view. */
 @Composable
 fun LessonVisual(
     visual: LessonVisual,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     when (visual) {
         is LessonVisual.Chart -> ChartVisual(visual, modifier)
         is LessonVisual.Timeline -> TimelineVisual(visual, modifier)
         is LessonVisual.Plot -> PlotVisual(visual, modifier)
+        is LessonVisual.Map -> MapVisual(visual, compact, modifier)
         LessonVisual.Unknown -> Unit
     }
 }
@@ -84,17 +88,26 @@ private fun ChartVisual(
     }
 }
 
-/** A chart's card: its title, the drawing and the data's source. */
+/** A chart's card: its title, the drawing and the data's source; [action] is one button at the end of the title's row, such as a map's enlarge button. */
 @Composable
 internal fun ChartCard(
     title: String,
     source: String?,
     modifier: Modifier,
+    action: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     OutlinedCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(text = title, style = MaterialTheme.zoonkType.sectionTitle)
+            Box(Modifier.fillMaxWidth()) {
+                Text(
+                    text = title,
+                    modifier = if (action == null) Modifier else Modifier.padding(end = ACTION_ROOM),
+                    style = MaterialTheme.zoonkType.sectionTitle,
+                )
+                // The button's touch target reaches into the card's padding, so the title keeps its first line.
+                action?.let { Box(Modifier.align(Alignment.TopEnd).offset(x = ACTION_PULL, y = -ACTION_PULL)) { it() } }
+            }
             content()
             source?.let {
                 Text(
@@ -712,6 +725,8 @@ private fun TimelineVisual(
     }
 }
 
+private val ACTION_ROOM = 36.dp
+private val ACTION_PULL = 12.dp
 internal val CHART_LABEL_GAP = 6.dp
 internal val CHART_PLOT_END = 8.dp
 internal val CHART_PLOT_HEIGHT = 160.dp

@@ -42,6 +42,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,6 +65,7 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
+import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.missions.BrainPowerReward
 import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -99,6 +102,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MapVisualFixtures
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.MeterPart
@@ -178,6 +182,7 @@ internal val gallerySections =
         GallerySection("Acts") { Acts() },
         GallerySection("Answer tones") { Answers() },
         GallerySection("Lesson visuals") { LessonVisuals() },
+        GallerySection("Maps") { MapVisuals() },
         GallerySection("Question choices") { QuestionChoices() },
         GallerySection("Question math") { QuestionMath() },
         GallerySection("Question code") { QuestionCode() },
@@ -707,6 +712,22 @@ private fun AnswerSample(
                 AnswerTag(picked = picked, result = result)
             }
         }
+    }
+}
+
+/** Main's map fixtures, each as a lesson shows it and the first as a question does; the drawings load first, as a lesson's do. */
+@Composable
+private fun MapVisuals() {
+    val maps = LocalBaseMaps.current
+    val ready by produceState(maps == null, maps) {
+        maps?.prepare(MapVisualFixtures.all.map { it.baseMapId })
+        value = true
+    }
+    if (!ready) return
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        MapVisualFixtures.all.forEach { LessonVisual(it) }
+        LessonVisual(MapVisualFixtures.literacy, compact = true)
     }
 }
 

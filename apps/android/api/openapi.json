@@ -2801,6 +2801,87 @@
         }
       }
     },
+    "/base-maps/{baseMapId}": {
+      "get": {
+        "operationId": "getBaseMap",
+        "security": [],
+        "summary": "Get a base-map drawing",
+        "tags": [
+          "Library"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "baseMapId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The base-map drawing",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseMapGeometry"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The cached drawing matches the current representation",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/code-languages": {
       "get": {
         "operationId": "listCodeLanguages",
@@ -37605,6 +37686,9 @@
             "nullable": true,
             "anyOf": [
               {
+                "$ref": "#/components/schemas/ItemSetVisualMap"
+              },
+              {
                 "$ref": "#/components/schemas/ItemSetVisualChart"
               },
               {
@@ -37635,6 +37719,9 @@
       "LessonVisual": {
         "anyOf": [
           {
+            "$ref": "#/components/schemas/LessonVisualMap"
+          },
+          {
             "$ref": "#/components/schemas/LessonVisualChart"
           },
           {
@@ -37647,7 +37734,7 @@
             "$ref": "#/components/schemas/LessonVisualUnknown"
           }
         ],
-        "description": "A category chart, numeric plot, or timeline of dated events, drawn from its data"
+        "description": "A thematic map, category chart, numeric plot, or timeline of dated events, drawn from its data"
       },
       "TrueFalseLabels": {
         "type": "string",
@@ -38370,6 +38457,208 @@
           "date"
         ],
         "additionalProperties": false
+      },
+      "BaseMapGeometry": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "number"
+          },
+          "insets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "height": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "height",
+                "width",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "angle": {
+                  "type": "number"
+                },
+                "key": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "region",
+                    "street"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "angle",
+                "key",
+                "kind",
+                "text",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "legend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "context",
+                    "focus",
+                    "groupA",
+                    "groupB",
+                    "groupC"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "maxZoom": {
+            "type": "number"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "box": {
+                  "type": "object",
+                  "properties": {
+                    "height": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "height",
+                    "width",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "context",
+                    "focus",
+                    "groupA",
+                    "groupB",
+                    "groupC"
+                  ]
+                }
+              },
+              "required": [
+                "box",
+                "id",
+                "name",
+                "path",
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sphere": {
+            "nullable": true,
+            "type": "string"
+          },
+          "streets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "height",
+          "insets",
+          "labels",
+          "legend",
+          "maxZoom",
+          "regions",
+          "sphere",
+          "streets",
+          "width"
+        ],
+        "additionalProperties": false,
+        "description": "Base-map drawing in SVG units, without geographic projection or activity places"
       },
       "CodeLanguageCatalog": {
         "type": "object",
@@ -47305,167 +47594,11 @@
       },
       "ActivityBaseMap": {
         "nullable": true,
-        "description": "The base map a `mapExplorer` activity's places sit on, drawn in its own units (`width` by `height`): region and street paths are SVG path data, and each place is already projected to its spot. Null on any other activity, or when the map can't be shown",
+        "description": "The map identifier and projected places for a mapExplorer activity; geometry is available from /base-maps/{baseMapId}. Null for other activities",
         "type": "object",
         "properties": {
-          "height": {
-            "type": "number"
-          },
-          "insets": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "height": {
-                  "type": "number"
-                },
-                "width": {
-                  "type": "number"
-                },
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "height",
-                "width",
-                "x",
-                "y"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "labels": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "angle": {
-                  "type": "number"
-                },
-                "key": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "region",
-                    "street"
-                  ]
-                },
-                "text": {
-                  "type": "string"
-                },
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "angle",
-                "key",
-                "kind",
-                "text",
-                "x",
-                "y"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "legend": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "tone": {
-                  "type": "string",
-                  "enum": [
-                    "context",
-                    "focus",
-                    "groupA",
-                    "groupB",
-                    "groupC"
-                  ]
-                }
-              },
-              "required": [
-                "key",
-                "tone"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "maxZoom": {
-            "type": "number"
-          },
-          "regions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "tone": {
-                  "type": "string",
-                  "enum": [
-                    "context",
-                    "focus",
-                    "groupA",
-                    "groupB",
-                    "groupC"
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "name",
-                "path",
-                "tone"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "sphere": {
-            "nullable": true,
+          "baseMapId": {
             "type": "string"
-          },
-          "streets": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name",
-                "path"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "width": {
-            "type": "number"
           },
           "places": {
             "type": "array",
@@ -47488,20 +47621,11 @@
                 "y"
               ],
               "additionalProperties": false
-            },
-            "description": "Each place the map covers, at its spot in the drawing's units"
+            }
           }
         },
         "required": [
-          "height",
-          "insets",
-          "labels",
-          "legend",
-          "maxZoom",
-          "regions",
-          "sphere",
-          "streets",
-          "width",
+          "baseMapId",
           "places"
         ],
         "additionalProperties": false
@@ -60597,6 +60721,9 @@
           "visual": {
             "nullable": true,
             "anyOf": [
+              {
+                "$ref": "#/components/schemas/MistakeSnapshotVisualMap"
+              },
               {
                 "$ref": "#/components/schemas/MistakeSnapshotVisualChart"
               },
@@ -76171,6 +76298,112 @@
         ],
         "additionalProperties": false
       },
+      "ItemSetVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
+      },
       "ItemSetVisualChart": {
         "type": "object",
         "properties": {
@@ -76440,6 +76673,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -76457,6 +76691,112 @@
           "kind"
         ],
         "type": "object"
+      },
+      "LessonVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
       },
       "LessonVisualChart": {
         "type": "object",
@@ -76727,6 +77067,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -85943,6 +86284,9 @@
                     "visual": {
                       "anyOf": [
                         {
+                          "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualMap"
+                        },
+                        {
                           "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualChart"
                         },
                         {
@@ -86234,6 +86578,112 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepChallengeContentNodesItemVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
+      },
       "PlayableLibraryStepChallengeContentNodesItemVisualChart": {
         "type": "object",
         "properties": {
@@ -86453,6 +86903,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "plot",
               "__unknown_api_union_tag__"
@@ -86619,6 +87070,9 @@
               "visual": {
                 "anyOf": [
                   {
+                    "$ref": "#/components/schemas/PlayableLibraryStepCheckContentVisualMap"
+                  },
+                  {
                     "$ref": "#/components/schemas/PlayableLibraryStepCheckContentVisualChart"
                   },
                   {
@@ -86757,6 +87211,112 @@
           "picture"
         ],
         "additionalProperties": false
+      },
+      "PlayableLibraryStepCheckContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
       },
       "PlayableLibraryStepCheckContentVisualChart": {
         "type": "object",
@@ -87027,6 +87587,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -87206,6 +87767,9 @@
               },
               "visual": {
                 "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentVisualMap"
+                  },
                   {
                     "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentVisualChart"
                   },
@@ -90858,6 +91422,112 @@
         ],
         "type": "object"
       },
+      "PlayableLibraryStepExplanationContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
+      },
       "PlayableLibraryStepExplanationContentVisualChart": {
         "type": "object",
         "properties": {
@@ -91127,6 +91797,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -91399,6 +92070,9 @@
           "visual": {
             "anyOf": [
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepHookContentGuessVisualMap"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepHookContentGuessVisualChart"
               },
               {
@@ -91420,6 +92094,112 @@
           "variant"
         ],
         "additionalProperties": false
+      },
+      "PlayableLibraryStepHookContentGuessVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
       },
       "PlayableLibraryStepHookContentGuessVisualChart": {
         "type": "object",
@@ -91690,6 +92470,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -91755,6 +92536,9 @@
           "visual": {
             "anyOf": [
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepHookContentTextVisualMap"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepHookContentTextVisualChart"
               },
               {
@@ -91774,6 +92558,112 @@
           "variant"
         ],
         "additionalProperties": false
+      },
+      "PlayableLibraryStepHookContentTextVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
       },
       "PlayableLibraryStepHookContentTextVisualChart": {
         "type": "object",
@@ -92044,6 +92934,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -92515,6 +93406,9 @@
               "visual": {
                 "anyOf": [
                   {
+                    "$ref": "#/components/schemas/PlayableLibraryStepTypedAnswerContentVisualMap"
+                  },
+                  {
                     "$ref": "#/components/schemas/PlayableLibraryStepTypedAnswerContentVisualChart"
                   },
                   {
@@ -92654,6 +93548,112 @@
           "picture"
         ],
         "additionalProperties": false
+      },
+      "PlayableLibraryStepTypedAnswerContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
       },
       "PlayableLibraryStepTypedAnswerContentVisualChart": {
         "type": "object",
@@ -92924,6 +93924,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -93037,6 +94038,9 @@
               },
               "visual": {
                 "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepWorkedExampleContentVisualMap"
+                  },
                   {
                     "$ref": "#/components/schemas/PlayableLibraryStepWorkedExampleContentVisualChart"
                   },
@@ -93176,6 +94180,112 @@
           "picture"
         ],
         "additionalProperties": false
+      },
+      "PlayableLibraryStepWorkedExampleContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
       },
       "PlayableLibraryStepWorkedExampleContentVisualChart": {
         "type": "object",
@@ -93446,6 +94556,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -99657,6 +100768,112 @@
         ],
         "type": "object"
       },
+      "MistakeSnapshotVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "A thematic map of values or categories by country, state, or geographic region"
+      },
       "MistakeSnapshotVisualChart": {
         "type": "object",
         "properties": {
@@ -99926,6 +101143,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",

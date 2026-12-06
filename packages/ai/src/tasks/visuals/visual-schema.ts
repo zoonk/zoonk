@@ -17,6 +17,43 @@ const MIN_EVENTS = 2;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the kind first, then what the visual is about, then its data. */
 
+export const THEMATIC_BASE_MAP_IDS = [
+  "brazil-states",
+  "brazil-regions",
+  "usa-states",
+  "world",
+  "europe",
+  "americas",
+  "africa",
+  "asia",
+] as const;
+
+const mapRegionSchema = z.strictObject({
+  id: z.string(),
+  name: label,
+  value: z.number().nullable(),
+});
+
+const mapClassSchema = z.strictObject({
+  label,
+  upTo: z.number().nullable(),
+  regions: z.array(mapRegionSchema).min(1),
+});
+
+const mapVisualSchema = z
+  .strictObject({
+    kind: z.literal("map"),
+    title,
+    baseMapId: z.enum(THEMATIC_BASE_MAP_IDS),
+    scale: z.enum(["ranges", "categories"]),
+    unit: aimForCharacters(z.string(), CHART_UNIT_TARGET).nullable(),
+    classes: z.array(mapClassSchema).min(1),
+    source: title.nullable(),
+  })
+  .meta({
+    description: "A thematic map of values or categories by country, state, or geographic region",
+  });
+
 const chartSeriesSchema = z.object({
   name: label,
   values: z.array(z.number()).min(MIN_CATEGORIES),
@@ -81,12 +118,14 @@ const timelineVisualSchema = z.object({
  * a discriminated union becomes.
  */
 export const lessonVisualSchema = z.union([
+  mapVisualSchema,
   chartVisualSchema,
   timelineVisualSchema,
   plotVisualSchema,
 ]);
 
 export const challengeVisualSchema = z.union([
+  mapVisualSchema,
   chartVisualSchema.strict().extend({ series: z.array(chartSeriesSchema.strict()).min(1) }),
   plotVisualSchema,
 ]);
@@ -96,3 +135,7 @@ export type ChallengeVisual = z.infer<typeof challengeVisualSchema>;
 export type PlotVisual = z.infer<typeof plotVisualSchema>;
 export type ChartVisual = z.infer<typeof chartVisualSchema>;
 export type TimelineVisual = z.infer<typeof timelineVisualSchema>;
+
+export type MapVisual = z.infer<typeof mapVisualSchema>;
+export type MapRegion = z.infer<typeof mapRegionSchema>;
+export type MapClass = z.infer<typeof mapClassSchema>;

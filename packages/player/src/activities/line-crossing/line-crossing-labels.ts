@@ -1,3 +1,4 @@
+import { clamp } from "@zoonk/utils/clamp";
 import {
   LABEL_CLEARANCE as CLEARANCE,
   type LabelBox,
@@ -10,7 +11,6 @@ import {
   touchesBox,
   touchesSegment,
 } from "../_utils/drawing-label";
-import { clamp } from "../_utils/snap-value";
 import { type Point } from "./line-crossing-model";
 
 export { type LabelBox } from "../_utils/drawing-label";

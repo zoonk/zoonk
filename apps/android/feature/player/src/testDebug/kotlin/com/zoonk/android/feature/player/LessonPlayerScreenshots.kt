@@ -30,8 +30,11 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.PrivateImages
+import com.zoonk.android.data.recode
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.audio.previewSpeech
+import com.zoonk.android.feature.maps.FixtureBaseMaps
+import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -52,10 +55,12 @@ import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.MapVisualFixtures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -182,6 +187,8 @@ class LessonPlayerScreenshots {
                     LessonAction.CheckResolved("hook", revealGuess(FOUR_OPTION_HOOK, "o0")!!, counts = false),
                 )
             },
+            "thematic-map-lesson" to { played(listOf(explanationStep("idea", visual = LITERACY_MAP))) },
+            "thematic-map-check" to { played(listOf(MAP_CHECK)) },
             "map-stored" to { onMap(STORED_MAP, "Receitas regulares e eventuais") },
             "map-hub" to { onMap(HUB_MAP, "Características dos seres vivos") },
             "map-nested" to { onMap(NESTED_MAP, NESTED_TITLE) },
@@ -423,6 +430,7 @@ class LessonPlayerScreenshots {
                 CompositionLocalProvider(
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalPrivatePictures provides pictures,
+                    LocalBaseMaps provides FixtureBaseMaps,
                     LocalChallengeTeam provides listOf("Priya"),
                     LocalLessonSpeech provides previewSpeech(),
                 ) {
@@ -563,6 +571,19 @@ private val DRAWING_HOOK =
         imagePending = true,
         picture = ScreenPicture(alt = "A food truck parked on a street", required = false),
     )
+
+private val LITERACY_MAP: StepVisual = MapVisualFixtures.literacy.recode<LessonVisual, StepVisual>()
+
+private val MAP_CHECK =
+    checkStep("quiz").let { step ->
+        val check = (step.content as StepContent.Check).content
+        step.copy(
+            content =
+                StepContent.Check(
+                    check.copy(question = "Em qual região ficam todos os estados com taxa acima de 15%?", visual = LITERACY_MAP),
+                ),
+        )
+    }
 
 private val RIDERSHIP: StepVisual =
     ApiJson.decodeFromString(

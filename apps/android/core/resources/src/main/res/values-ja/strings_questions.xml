@@ -43,6 +43,7 @@
   "questions_set_place_audio": "0d6ef4d250f2e69e52f7cbe903d1de6a230843a87b2ed2fd02a659c963862c62",
   "questions_set_place_case": "4765937817a9621837eb827a292a2daa6748599a950b95857aaf6eaaa9b21539",
   "questions_set_place_chart": "2ceced7efa1e5ab8d2e3d373058a86b653b0141c67377bdff04b102c0b234a68",
+  "questions_set_place_map": "c1d40c1d9018ecb05ac41fd87e8d1dfdd7e8fa496748685c33c4ad08c1609fb5",
   "questions_set_place_text": "589fec78098e3cc1b13cffdfcad77646ca409ae0d7e34bb31e507d490e197eca",
   "questions_show_less": "98c190d851de95a6fa7305704c62c4557ab3e5c187ba54a0c9c14de54f652362",
   "questions_true": "f6cf4c903c2c674f1d918e543835b6a2a8908b3d249df3a439c37cf984dbe483",
@@ -101,6 +102,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">この音声の%1$d問目（全%2$d問）</string>
     <string name="questions_set_place_case">この事例の%1$d問目（全%2$d問）</string>
     <string name="questions_set_place_chart">この図表の%1$d問目（全%2$d問）</string>
+    <string name="questions_set_place_map">このマップの問題：%1$d/%2$d</string>
     <string name="questions_set_place_text">この文章の%1$d問目（全%2$d問）</string>
     <string name="questions_placement_note">学習計画を調整しています。ここで間違えても、間違いノートには保存されません。</string>
     <!-- %1$s names the exam and year the question was printed in. -->

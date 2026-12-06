@@ -1,7 +1,7 @@
 import { getScreenPicture } from "@zoonk/core/lesson-player/picture-policy";
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
+import { getBaseMapView } from "@zoonk/core/library/activities/base-maps/base-map-view";
 import { describeCodeLanguage } from "@zoonk/core/library/activities/programs/program-languages";
-import { getBaseMapView } from "@zoonk/player/activities/_assets/base-maps/base-map-view";
 
 function mapFields(step: PlayableLibraryStep) {
   if (step.kind === "activity" && step.content.template === "mapExplorer") {

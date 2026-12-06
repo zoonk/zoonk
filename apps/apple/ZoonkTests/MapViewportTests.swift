@@ -51,7 +51,7 @@ final class MapViewportTests: XCTestCase {
   private let map = CGSize(width: 1000, height: 800)
 
   func testCloseUpIsCenteredOnThePlacesAndStaysInsideTheMap() {
-    let crop = MapViewport.fit(
+    let crop = BaseMapFit.fit(
       map: map, maxZoom: 4, points: [CGPoint(x: 900, y: 700), CGPoint(x: 980, y: 780)])
 
     XCTAssertGreaterThanOrEqual(crop.width, map.width / 4, "no closer than the map's zoom allows")

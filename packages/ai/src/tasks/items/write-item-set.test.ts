@@ -16,7 +16,7 @@ vi.mock("./item-rules", () => ({
     (taskPrompt: string) =>
       `${taskPrompt}\n# Rules in {{LEARNER_LANGUAGE}} for {{TARGET_LANGUAGE}}`,
   ),
-  withPlotRule: vi.fn((taskPrompt: string) => taskPrompt),
+  withVisualRules: vi.fn((taskPrompt: string) => taskPrompt),
 }));
 
 vi.mock("ai", async (importOriginal) => {

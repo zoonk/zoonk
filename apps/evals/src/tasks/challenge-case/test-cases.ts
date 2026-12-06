@@ -274,4 +274,26 @@ export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
       variant: "work",
     },
   },
+  {
+    expectations: `A work case in US English for a regional sales manager deciding where to send a limited support team, using the company's own data (a fictional company, named as such, with \`source\` null). The case shows a \`map\` from \`visuals\` of \`usa-states\` or \`brazil-regions\` with the company's figure by state or region, and it is \`later\`: a choice establishes it (a report pulled after a wait) and the decision that choice leads to shows it, while no decision before shows it or reads its data. Every path reaches a decision that shows the map. Code checks the map's ids, names and classes against the drawing, and that a ranges map of states puts every state in a range. The strong path reads the map's classes before sending the team and doesn't hand the reading to a colleague or the AI. Places are named by name and classes by their labels, never by color or shade, and every reading the text states matches the map and is a fact with a \`derivation\` that cites it.`,
+    id: "en-sales-territory-map-work",
+    userInput: {
+      chapterDescription: "Read thematic maps to see where a measure is high or low.",
+      chapterTitle: "Reading maps of data",
+      courseTitle: "Business analytics",
+      language: "en",
+      level: "beginner",
+      skills: [
+        {
+          description: "Read which places fall in each class of a thematic map's legend.",
+          name: "Read a thematic map",
+        },
+        {
+          description: "Decide where to act first from how a measure spreads across places.",
+          name: "Prioritize places from a map",
+        },
+      ],
+      variant: "work",
+    },
+  },
 ];

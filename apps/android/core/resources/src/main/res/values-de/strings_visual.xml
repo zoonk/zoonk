@@ -4,6 +4,7 @@
   "visual_chart_point": "ebaef00a9bb5c93ec82f6a436f547b43fb72eb61db437bb64ed7af28cb76045f",
   "visual_chart_series_value": "0dddd0bb78b67525b9fb60f290f4580dd5d280a3699ce7ca8567e6b835e7b734",
   "visual_chart_summary": "d87ad292d53a0040addc33395b4e24b9e62d36b1b3c095975e0f70390b7829c4",
+  "visual_map_enlarge": "2ba5a79171df078711061134104378ae7a276cb2c34f40474e94639592827631",
   "visual_plot_horizontal_axis": "3eb499b155689b150d5d14748806268daafbedd865f86de0cd04455da47d09ae",
   "visual_plot_point": "20943f0747cd4f3d1067ee5bb6825fe46b6aac9b255abd3cca3fa94ff9c5fb21",
   "visual_plot_references": "974f7ee43944010720bbb78f9009bc5b073e3d91e8d1b4f71502d20f1e9a189c",
@@ -27,4 +28,6 @@
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <!-- A plot's dashed reference lines read aloud, such as a target or a limit: each line's name with its value (%1$s). -->
     <string name="visual_plot_references">Referenzlinien: %1$s</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">Karte vergrößern</string>
 </resources>

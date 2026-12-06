@@ -51,8 +51,8 @@
       "project": ["src/**/*.ts!", "!**/_test-utils/**!", "!src/{e2e,testing}.ts"]
     },
     "packages/core": {
-      "entry": ["scripts/build-sandbox-bases.ts!"],
-      "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
+      "entry": ["scripts/build-sandbox-bases.ts!", "scripts/base-maps/build-base-maps.ts"],
+      "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },
     "packages/db": {
       "entry": [
@@ -74,8 +74,8 @@
       "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
     },
     "packages/player": {
-      "entry": [".eloqnt/config.ts", "scripts/base-maps/build-base-maps.ts!"],
-      "project": ["src/**/*.{ts,tsx,css}!", "scripts/**/*.ts!", "!**/_test-utils/**!"]
+      "entry": [".eloqnt/config.ts"],
+      "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]
     },
     "packages/ui": { "includeEntryExports": false }
   }

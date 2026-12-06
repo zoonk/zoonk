@@ -105,6 +105,43 @@ sealed interface LessonVisual {
         )
     }
 
+    /**
+     * A thematic map: each listed region of [baseMapId]'s drawing filled by its class, ordered ranges
+     * lowest first or categories in their legend's order. Ranges have a value on every region or on none.
+     */
+    @Serializable
+    data class Map(
+        override val title: String,
+        val baseMapId: String,
+        val scale: Scale,
+        val classes: List<Class>,
+        val unit: String? = null,
+        val source: String? = null,
+    ) : LessonVisual {
+        @Serializable
+        enum class Scale {
+            @SerialName("ranges")
+            Ranges,
+
+            @SerialName("categories")
+            Categories,
+        }
+
+        @Serializable
+        data class Class(
+            val label: String,
+            val regions: List<Region>,
+            val upTo: Double? = null,
+        )
+
+        @Serializable
+        data class Region(
+            val id: String,
+            val name: String,
+            val value: Double? = null,
+        )
+    }
+
     @Serializable
     data object Unknown : LessonVisual {
         override val title: String? get() = null
@@ -131,6 +168,7 @@ internal object LessonVisualSerializer : KSerializer<LessonVisual> {
                 is LessonVisual.Chart -> "chart" to output.json.encodeToJsonElement(LessonVisual.Chart.serializer(), value)
                 is LessonVisual.Timeline -> "timeline" to output.json.encodeToJsonElement(LessonVisual.Timeline.serializer(), value)
                 is LessonVisual.Plot -> "plot" to output.json.encodeToJsonElement(LessonVisual.Plot.serializer(), value)
+                is LessonVisual.Map -> "map" to output.json.encodeToJsonElement(LessonVisual.Map.serializer(), value)
                 LessonVisual.Unknown -> null to JsonObject(emptyMap())
             }
         output.encodeJsonElement(kind?.let { JsonObject(mapOf("kind" to JsonPrimitive(it)) + element.jsonObject) } ?: element)
@@ -141,5 +179,6 @@ internal object LessonVisualSerializer : KSerializer<LessonVisual> {
             "chart" to LessonVisual.Chart.serializer(),
             "timeline" to LessonVisual.Timeline.serializer(),
             "plot" to LessonVisual.Plot.serializer(),
+            "map" to LessonVisual.Map.serializer(),
         )
 }

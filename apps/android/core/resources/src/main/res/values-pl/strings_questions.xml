@@ -43,6 +43,7 @@
   "questions_set_place_audio": "2f68a63329acb2c025e18ff8e1e229e2c9a5a7bd7418b310da446bff0362d6aa",
   "questions_set_place_case": "4551bacab646f6477a7a6362fc26d3de4c3916590ff718c42d6c0247bc4ae101",
   "questions_set_place_chart": "b0a534f1f5625a112424afcdc8d665148f72998f987008d4b40b8d537b13b314",
+  "questions_set_place_map": "89fc8f03ec6dff04a6a7186934fdc346f4bf1d925b0a0cdf702d2f1e5be7bd48",
   "questions_set_place_text": "2ad04c95f7b80887ed1ecc69b26336c72e3ddccee33ab414aa44bb00ba362a25",
   "questions_show_less": "80651909c1988326593888cb7101ee37d425d8e375f35891b34692969acebd9c",
   "questions_true": "db8508c88aa4f5e73b555c9c40c6bad213c66c51da629a5917d9f084456405ce",
@@ -110,6 +111,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">Pytanie %1$d z %2$d do tego nagrania</string>
     <string name="questions_set_place_case">Pytanie %1$d z %2$d dotyczące tego przypadku</string>
     <string name="questions_set_place_chart">Pytanie %1$d z %2$d do tego wykresu</string>
+    <string name="questions_set_place_map">Pytanie %1$d z %2$d na tej mapie</string>
     <string name="questions_set_place_text">Pytanie %1$d z %2$d do tego tekstu</string>
     <string name="questions_placement_note">Dopracowujemy twój plan. Pomyłki w tym zadaniu nigdy nie trafiają do zeszytu błędów.</string>
     <!-- %1$s names the exam and year the question was printed in. -->

@@ -2,6 +2,7 @@ import {
   challengePlotFixture,
   writtenChallengeCaseFixture,
 } from "@zoonk/testing/fixtures/challenge-written-case";
+import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
 import { safeParseStepContent } from "../steps/contract/step-contract";
 import { checkWrittenChallenge } from "./challenge-case-content";
@@ -65,7 +66,7 @@ describe(checkWrittenChallenge, () => {
     });
 
     expect(missing.problems).toStrictEqual([
-      expect.stringContaining("points at a chart but shows none"),
+      expect.stringContaining("points at a chart or map but shows none"),
     ]);
 
     const withChart = {
@@ -86,7 +87,7 @@ describe(checkWrittenChallenge, () => {
     expect(
       checkWrittenChallenge({ language: "de", variant: "work", written: { ...withChart, endings } })
         .problems,
-    ).toStrictEqual([expect.stringContaining("the ending has no chart")]);
+    ).toStrictEqual([expect.stringContaining("the ending shows neither")]);
   });
 
   it.each([
@@ -108,6 +109,70 @@ describe(checkWrittenChallenge, () => {
     const missingChart = expect.stringContaining('Decision "start" points at a chart');
 
     expect(problems).toStrictEqual(needsChart ? [missingChart] : []);
+  });
+
+  it("repairs a decision's map and names what only the writer can fix", () => {
+    const written = writtenChallengeCaseFixture();
+    const map = brazilRegionsMapFixture();
+    const [low, high] = map.classes;
+
+    const withMap = (visual: typeof map) => ({
+      ...written,
+      nodes: written.nodes.map((node) =>
+        node.id === written.startNodeId
+          ? { ...node, prompt: "Qual região fica mais escura no mapa?", visual }
+          : node,
+      ),
+    });
+
+    const misplaced = {
+      ...map,
+      classes: [
+        { ...low!, regions: [...low!.regions, { id: "n", name: "Norte", value: 6.4 }] },
+        { ...high!, regions: high!.regions.filter((region) => region.id !== "BR-N") },
+      ],
+    };
+
+    const checked = checkWrittenChallenge({
+      language: "pt",
+      variant: "work",
+      written: withMap(misplaced),
+    });
+
+    expect(checked.problems).toStrictEqual([]);
+
+    expect(
+      checked.content?.nodes.find((node) => node.id === written.startNodeId)?.visual,
+    ).toStrictEqual(map);
+
+    const unknown = {
+      ...map,
+      classes: [
+        { ...low!, regions: [...low!.regions, { id: "BR-SP", name: "São Paulo", value: 3 }] },
+        high!,
+      ],
+    };
+
+    expect(
+      checkWrittenChallenge({ language: "pt", variant: "work", written: withMap(unknown) })
+        .problems,
+    ).toStrictEqual([
+      expect.stringContaining(
+        'Decision "start": The map\'s region "BR-SP" (São Paulo) isn\'t on the `brazil-regions` map',
+      ),
+      expect.stringContaining("BR-N = North"),
+    ]);
+
+    const nodes = written.nodes.map((node) =>
+      node.id === written.startNodeId
+        ? { ...node, prompt: "Qual região fica mais escura no mapa?" }
+        : node,
+    );
+
+    expect(
+      checkWrittenChallenge({ language: "pt", variant: "work", written: { ...written, nodes } })
+        .problems,
+    ).toStrictEqual([expect.stringContaining("points at a chart or map but shows none")]);
   });
 
   it.each(["Pressure: ███", "y | * * *"])(

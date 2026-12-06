@@ -297,6 +297,11 @@
     "./library/activities/activity-schemas": "./src/library/activities/activity-schemas.ts",
     "./library/activities/activity-templates": "./src/library/activities/activity-templates.ts",
     "./library/activities/base-maps": "./src/library/activities/base-maps.ts",
+    "./library/activities/base-maps/base-map-drawing": "./src/library/activities/base-maps/base-map-drawing.ts",
+    "./library/activities/base-maps/base-map-index": "./src/library/activities/base-maps/base-map-index.ts",
+    "./library/activities/base-maps/base-map-projection": "./src/library/activities/base-maps/base-map-projection.ts",
+    "./library/activities/base-maps/base-map-view": "./src/library/activities/base-maps/base-map-view.ts",
+    "./library/activities/base-maps/load-base-map": "./src/library/activities/base-maps/load-base-map.ts",
     "./library/activities/excerpt-passages": "./src/library/activities/excerpt-passages.ts",
     "./library/activities/expression/evaluate-expression": "./src/library/activities/expression/evaluate-expression.ts",
     "./library/activities/expression/parse-expression": "./src/library/activities/expression/parse-expression.ts",
@@ -498,6 +503,8 @@
     "./library/quality/lesson-program-checks": "./src/library/quality/lesson-program-checks.ts",
     "./library/quality/lesson-quality-gate": "./src/library/quality/lesson-quality-gate.ts",
     "./library/quality/lesson-repairs": "./src/library/quality/lesson-repairs.ts",
+    "./library/quality/map-problems": "./src/library/quality/map-problems.ts",
+    "./library/quality/map-visuals": "./src/library/quality/map-visuals.ts",
     "./library/quality/published-lesson-check": "./src/library/quality/published-lesson-check.ts",
     "./library/quality/pull-lesson-for-fix": "./src/library/quality/pull-lesson-for-fix.ts",
     "./library/quality/set-aside-published-lesson": "./src/library/quality/set-aside-published-lesson.ts",
@@ -867,7 +874,8 @@
     "seed": "NEXT_PUBLIC_APP_DOMAIN=localhost:3000 tsx --conditions=react-server scripts/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "tsrs --noEmit",
+    "maps:build": "tsx scripts/base-maps/build-base-maps.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",
@@ -883,6 +891,7 @@
     "@zoonk/mailer": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "acorn": "8.19.0",
+    "d3-geo": "3.1.2",
     "fflate": "0.8.3",
     "jose": "catalog:",
     "mediabunny": "1.66.5",
@@ -903,13 +912,24 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/d3-geo": "3.1.1",
+    "@types/geojson": "7946.0.16",
     "@types/react": "catalog:",
+    "@types/topojson-client": "3.1.5",
+    "@types/topojson-simplify": "3.0.3",
+    "@types/topojson-specification": "1.0.5",
     "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "fast-check": "catalog:",
+    "polyclip-ts": "0.16.8",
+    "sane-topojson": "4.0.0",
+    "topojson-client": "3.1.0",
+    "topojson-simplify": "3.0.3",
     "tsx": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "us-atlas": "3.0.1",
+    "vitest": "catalog:",
+    "world-atlas": "2.0.2"
   },
   "peerDependencies": {
     "next": "catalog:",

@@ -34,6 +34,8 @@ import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
+import com.zoonk.android.feature.maps.FixtureBaseMaps
+import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -147,6 +149,7 @@ internal class LessonPlayerHarness(
                     LocalCodeSandbox provides sandbox,
                     LocalCodeRuns provides codeRuns,
                     LocalPrivatePictures provides pictures,
+                    LocalBaseMaps provides FixtureBaseMaps,
                     LocalLayoutDirection provides (layoutDirection ?: LocalLayoutDirection.current),
                     LocalLessonSpeech provides if (withSpeech) previewSpeech() else null,
                 ) {

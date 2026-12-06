@@ -9,6 +9,7 @@ import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { createContext, use } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type ContentWriting } from "../generation/writing-wait";
+import { usePreloadBaseMaps } from "../maps/base-map-store";
 import { type DraftSaveStatus } from "./draft-save-queue";
 import { type SectionMoves } from "./section-moves";
 
@@ -100,6 +101,7 @@ export function MockProvider({
   children: React.ReactNode;
   value: MockScreenValue;
 }) {
+  usePreloadBaseMaps(value.runner.view);
   return <MockContext value={value}>{children}</MockContext>;
 }
 

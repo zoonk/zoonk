@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ChartVisual, lessonVisualSchema } from "./visual-schema";
+import { type ChartVisual, challengeVisualSchema, lessonVisualSchema } from "./visual-schema";
 
 const months = Array.from({ length: 14 }, (_, index) => `M${index + 1}`);
 
@@ -35,5 +35,26 @@ describe("lesson visual schema", () => {
 
     expect(lessonVisualSchema.safeParse(chart(7)).success).toBe(true);
     expect(lessonVisualSchema.safeParse(timeline).success).toBe(true);
+  });
+});
+
+const map = {
+  baseMapId: "brazil-regions",
+  classes: [{ label: "North", regions: [{ id: "BR-N", name: "North", value: null }], upTo: null }],
+  kind: "map",
+  scale: "categories",
+  source: null,
+  title: "Brazil's regions",
+  unit: null,
+};
+
+describe("map contracts", () => {
+  it("accepts maps in lesson and challenge visual contracts", () => {
+    expect(lessonVisualSchema.parse(map)).toStrictEqual(map);
+    expect(challengeVisualSchema.parse(map)).toStrictEqual(map);
+
+    expect(lessonVisualSchema.safeParse({ ...map, baseMapId: "world-continents" }).success).toBe(
+      false,
+    );
   });
 });
