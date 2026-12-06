@@ -474,7 +474,7 @@ private struct LessonMapEnlarged: View {
   @GestureState private var pinch = 1.0
   @GestureState private var drag = CGSize.zero
 
-  private static let maxZoom = 8.0
+  private static let maxZoom = 5.0
   private static let step = 1.6
 
   var body: some View {
@@ -517,11 +517,25 @@ private struct LessonMapEnlarged: View {
               at: point, in: geometry, transform: transform(size), among: model.listed)
             selection = LessonMapModel.toggled(selection, to: id.map(LessonMapSelection.region))
           }
-          .overlay(alignment: .bottomTrailing) {
-            zoomButtons.padding(16)
-          }
         }
         .clipped()
+
+        ZoomControls(
+          scale: zoom, canFit: zoom > 1 || offset != .zero, maxScale: Self.maxZoom,
+          onZoomOut: { setZoom(zoom / Self.step) },
+          onFit: {
+            zoom = 1
+            offset = .zero
+          },
+          onZoomIn: { setZoom(zoom * Self.step) },
+          zoomOutLabel: Text(
+            "Zoom out", tableName: "Player", comment: "Zooms out of a lesson's map"),
+          fitLabel: Text(
+            "Fit to screen", tableName: "Player",
+            comment: "Shows a lesson's whole map again after zooming"),
+          zoomInLabel: Text("Zoom in", tableName: "Player", comment: "Zooms into a lesson's map")
+        )
+        .padding(.vertical, 8)
 
         Divider()
 
@@ -547,54 +561,6 @@ private struct LessonMapEnlarged: View {
         .keyboardShortcut(.cancelAction)
       }
     }
-  }
-
-  private var zoomButtons: some View {
-    VStack(spacing: 0) {
-      zoomButton("plus", disabled: zoom >= Self.maxZoom) {
-        setZoom(zoom * Self.step)
-      } label: {
-        Text("Zoom in", tableName: "Player", comment: "Zooms into a lesson's map")
-      }
-      Divider()
-      zoomButton("minus", disabled: zoom <= 1) {
-        setZoom(zoom / Self.step)
-      } label: {
-        Text("Zoom out", tableName: "Player", comment: "Zooms out of a lesson's map")
-      }
-      Divider()
-      zoomButton("arrow.counterclockwise", disabled: zoom <= 1 && offset == .zero) {
-        zoom = 1
-        offset = .zero
-      } label: {
-        Text(
-          "Fit to screen", tableName: "Player",
-          comment: "Shows a lesson's whole map again after zooming")
-      }
-    }
-    .frame(width: 44)
-    .background(Color.card, in: .rect(cornerRadius: Radius.xl))
-    .overlay { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Color.border) }
-    .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
-  }
-
-  private func zoomButton(
-    _ symbol: String, disabled: Bool, action: @escaping () -> Void, label: () -> Text
-  ) -> some View {
-    Button(action: action) {
-      Label {
-        label()
-      } icon: {
-        Image(systemName: symbol)
-      }
-      .labelStyle(.iconOnly)
-      .font(.system(size: 17, weight: .medium))
-      .foregroundStyle(Color(.foreground))
-      .frame(width: 44, height: 44)
-      .contentShape(.rect)
-    }
-    .buttonStyle(.plain)
-    .disabled(disabled)
   }
 
   private func setZoom(_ value: Double) {
