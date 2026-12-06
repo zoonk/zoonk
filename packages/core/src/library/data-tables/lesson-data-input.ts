@@ -1,6 +1,7 @@
 import "server-only";
 import { type NameDataParams } from "@zoonk/ai/tasks/data-tables/name-data";
 import { prisma } from "@zoonk/db";
+import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 
 type LessonDataInput = { prompt: NameDataParams; ownerId: string | null };
 
@@ -28,21 +29,11 @@ export async function loadLessonDataInput(lessonId: string): Promise<LessonDataI
     return null;
   }
 
-  const chapter = lesson.homeChapter;
-  const course = chapter?.homeCourse;
-
   return {
     ownerId: lesson.ownerId,
     prompt: {
-      chapterTitle: chapter?.title,
-      country: course?.country ?? undefined,
-      courseTitle: course?.title ?? chapter?.title ?? lesson.title,
-      isPrivate: lesson.visibility === "private",
-      language: lesson.language,
-      lessonCanDo: lesson.canDo ?? undefined,
-      lessonDescription: lesson.description,
-      lessonTitle: lesson.title,
-      skills: lesson.skills.map(({ skill }) => skill.name),
+      ...toLessonPromptContext(lesson),
+      country: lesson.homeChapter?.homeCourse?.country ?? undefined,
     },
   };
 }

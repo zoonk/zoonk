@@ -90,20 +90,12 @@ function cellValue(cell: DataObservation | undefined): number {
 }
 
 function drawTableChart({
-  tables,
+  table,
   visual,
 }: {
-  tables: DataTables;
+  table: ConfirmedDataTable;
   visual: TableChart;
 }): DrawnVisual {
-  const found = findTable({ id: visual.table, tables, what: "The chart" });
-
-  if (!found.ok) {
-    return { problems: [found.problem], table: null, visual: null };
-  }
-
-  const { table } = found;
-
   const series = visual.series.map((entry) => ({
     name: entry.name,
     ...readCells({ ids: entry.observations, table, what: `The chart's series "${entry.name}"` }),
@@ -169,15 +161,13 @@ function placementProblem({
     : `Plot series "${series}" places cell "${point.observation}" at x ${point.x}, but its row and column name ${numbers.join(", ")}: place it at the number they name.`;
 }
 
-function drawTablePlot({ tables, visual }: { tables: DataTables; visual: TablePlot }): DrawnVisual {
-  const found = findTable({ id: visual.table, tables, what: "The plot" });
-
-  if (!found.ok) {
-    return { problems: [found.problem], table: null, visual: null };
-  }
-
-  const { table } = found;
-
+function drawTablePlot({
+  table,
+  visual,
+}: {
+  table: ConfirmedDataTable;
+  visual: TablePlot;
+}): DrawnVisual {
   const series = visual.series.map((entry) => ({
     ...entry,
     ...readCells({
@@ -249,9 +239,15 @@ export function drawWrittenVisual({
   visual: WrittenVisual;
 }): DrawnVisual {
   if ("table" in visual) {
+    const found = findTable({ id: visual.table, tables, what: `The ${visual.kind}` });
+
+    if (!found.ok) {
+      return { problems: [found.problem], table: null, visual: null };
+    }
+
     return visual.kind === "chart"
-      ? drawTableChart({ tables, visual })
-      : drawTablePlot({ tables, visual });
+      ? drawTableChart({ table: found.table, visual })
+      : drawTablePlot({ table: found.table, visual });
   }
 
   if (visual.kind === "timeline") {
