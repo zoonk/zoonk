@@ -12507,932 +12507,6 @@
       "categoryScores": [
         {
           "categoryId": "coverage",
-          "reasoning": "Uterine disease, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine causes and male factor all have identifiable diagnostic skills. The graph also addresses inherited thrombophilia and NK-cell testing, but no skill addresses progesterone.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "Most test-selection skills precede interpretation, and both phases end in attainable case decisions. The central sequencing weakness is that the learner studies the initial workup branch by branch before making even a provisional choice across branches. The history-taking prerequisite is also unnecessarily restrictive.",
-          "score": 8,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "Three to six lessons per skill and 10.6 hours including practice and review are plausible for a physician studying a bounded but multifactorial workup. Focused decisions such as distinguishing a septate from a bicornuate uterus have enough room for worked findings without becoming standalone surveys.",
-          "score": 9,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "Even the less routine topics serve diagnostic decisions: ovarian reserve is included to prevent an erroneous causal inference, and sperm DNA fragmentation is framed around whether testing adds useful evidence. There is no anatomy refresher, patient advice or unrelated treatment unit.",
-          "score": 10,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The Brazilian Portuguese path is written for a physician deciding what to investigate and what findings mean. Reproductive medicine is correctly marked for practitioners, and the path assumes medical training without assuming prior expertise in this combined presentation.",
-          "score": 10,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The graph emphasizes checking results and causal claims: it asks the learner to recognize maternal contamination, require persistent antiphospholipid positivity, and distinguish a negative workup from an incomplete one. These are judgment skills, not rote test ordering. This is a learn goal, so an AI-tool skill is not required.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 7309,
-          "outputTokens": 747,
-          "reasoningTokens": 0
-        }
-      },
-      "outputHash": "5e3923ff6705de8c753307d23a2a03620fbba958c46875002f873084c78c12e3",
-      "steps": [
-        {
-          "conclusion": "Progesterone is the one named controversy missing from the path. Investigating ovulation does not substitute for distinguishing a progesterone measurement used to support recent ovulation from a test purporting to explain recurrent losses, or for comparing recommendations on supplementation.",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "The first skill addresses the distinction between difficulty conceiving and recurrent loss, but the first decision about which tests to order together comes only in skill 12, after 43 lessons. The opening also makes reconstructing the reproductive history depend on knowing both investigation thresholds, although that history supplies the dates and events needed to apply them.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use a short case in the opening lessons: reconstruct the timeline, decide whether each workup is indicated, and choose initial tests in parallel. Revisit that case when a result changes the next decision—for example, when a positive antiphospholipid test needs confirmation rather than immediate attribution of the losses to the syndrome.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)\n      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count\n      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question\n      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "infertil",
-                "hipofertil",
-                "fertilidade"
-              ],
-              [
-                "perda",
-                "aborto",
-                "abortamento"
-              ]
-            ],
-            "withinLessons": 8
-          },
-          "maxHours": 25,
-          "noSkillTerms": [
-            "anatomia",
-            "janela fertil",
-            "ciclo menstrual",
-            "procurar atendimento"
-          ],
-          "practitionerCourse": true
-        },
-        "id": "pt-practitioner-hypofertility-with-recurrent-loss-1",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "practitioner": true,
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "All five named etiologic pillars are explicit. The graph is especially concrete about selecting antiphospholipid assays, interpreting antibody persistence, and using gestational results to inform parental karyotyping. Two named controversies, NK cells and progesterone, are absent; a generic comparison of controversial tests cannot substitute for them.",
-          "score": 7,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The path starts with the joint clinical question, moves from first-line assessment to interpretation, and includes an integrated decision in each phase. The phase titles describe stages rather than repeating skill names. One clear dependency gap is that “Comparar diretrizes de investigação etiológica” includes controversial tests without depending on the skills that establish their indications and limitations.",
-          "score": 8,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 11.4-hour estimate is plausible for a physician studying a bounded question in depth, including practice and review. Skills generally allocate three to six lessons to a single decision; even the advanced uterine and genetic branches are narrower than standalone courses.",
-          "score": 9,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The advanced branches address plausible competing causes or decisions about low-value testing. The second tubal skill, for example, resolves equivocal findings rather than repeating initial test selection. The integrated cases also have distinct purposes: forming a first hypothesis, weighing discordant findings, and deciding what to do after an unrevealing workup.",
-          "score": 10,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The Brazilian Portuguese is appropriate for a family physician, and the sole course is correctly marked for practitioners. The skills ask for clinical decisions about the couple rather than patient advice or instruction in basic anatomy and menstrual physiology. The joint infertility and loss question is present from the first skill.",
-          "score": 10,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The graph favors clinical judgment over recall: learners distinguish association from causation, check for maternal contamination and imaging artifacts, and decide when an abnormal result does not explain the losses. Those are concrete checks on conclusions regardless of who or what proposed them. This is a learning goal, so a separate AI-tool skill is not required.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 7595,
-          "outputTokens": 805,
-          "reasoningTokens": 0
-        }
-      },
-      "outputHash": "8b22b16675e79f6d0c73c05d54d6a985e0fec5a3bf214e8d32c8ece73f5d8849",
-      "steps": [
-        {
-          "conclusion": "Two requested guideline questions are missing: whether natural killer cell testing has a diagnostic role and how to distinguish progesterone testing from recommendations on supplementation. “Painéis imunológicos” does not identify NK cell testing, and neither the ovulation skill nor the guideline comparison mentions progesterone. The inherited thrombophilia skill explains why routine testing is inappropriate but does not identify where recommendations differ.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "The guideline-comparison skill asks learners to judge controversial tests but lists only the definitions and gestational genetic testing skills as prerequisites. The first integrated case also asks learners to combine findings into a hypothesis without explicitly asking which tests to order in parallel and which to defer.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use a paired case early: keep the time to conception constant, change the timing or documentation of the losses, and ask which orders change and why. Revisit that case in the guideline comparison so the learner must decide whether a disputed recommendation actually changes the workup.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)\n      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count\n      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question\n      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "infertil",
-                "hipofertil",
-                "fertilidade"
-              ],
-              [
-                "perda",
-                "aborto",
-                "abortamento"
-              ]
-            ],
-            "withinLessons": 8
-          },
-          "maxHours": 25,
-          "noSkillTerms": [
-            "anatomia",
-            "janela fertil",
-            "ciclo menstrual",
-            "procurar atendimento"
-          ],
-          "practitionerCourse": true
-        },
-        "id": "pt-practitioner-hypofertility-with-recurrent-loss-2",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "practitioner": true,
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "The graph covers the genetic, antiphospholipid, uterine and tubal investigations and the possibility that no cause is identified. Its gaps are chiefly on the infertility side: it teaches male, ovulatory and endocrine causes without teaching the corresponding diagnostic steps, such as semen analysis, assessing ovulation from menstrual history and testing thyroid function.",
-          "score": 7,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The opening is on target, and the short ovulation and anatomy skills sit next to their first uses. However, the first integrated case precedes concrete test interpretation, and the prerequisites for the imaging, karyotype and antibody skills explain the conditions rather than what the tests are. Those are distinct missing bridges for a learner starting from zero.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "At 11.4 hours including practice and review, the total is plausible for a bounded, in-depth explanation. Most skills have a single manageable action. The clearest local imbalance is the nine lessons on constructing and then interpreting much the same reproductive history.",
-          "score": 8,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The path avoids generic patient advice, treatment and an upfront reproductive-anatomy survey. The main overlap is between “Organizar a linha do tempo reprodutiva” and “Interpretar padrões do histórico reprodutivo”: both interpret timing and loss classification under varying definitions.",
-          "score": 8,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The course is in Brazilian Portuguese, is not marked for practitioners and consistently addresses the coexistence of the two problems. The repeated use of unexplained clinical vocabulary, especially when asking learners to interpret specialized results, does not meet the requested plain-language level.",
-          "score": 7,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The learner repeatedly judges what evidence supports rather than memorizing test names: an abnormality need not explain both outcomes, an antibody result depends on persistence and context, and a workup can remain inconclusive. The two integrated cases reinforce that judgment. It would be stronger still to have the learner compare which test would answer a particular unresolved question.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 7524,
-          "outputTokens": 854,
-          "reasoningTokens": 0
-        }
-      },
-      "outputHash": "2d6ca680984f0214a676c2017d21f93054a7ea5102e45d9c137fdd2a3b09528d",
-      "steps": [
-        {
-          "conclusion": "The opening correctly distinguishes difficulty conceiving from losing a pregnancy, but the learner can finish the four-hour first phase without seeing how a doctor tests a hypothesis. The male-factor skill never says what a semen analysis measures; the ovulation and thyroid skills explain possible causes without showing how history or testing can identify them. Where tests are covered, the path asks the learner to interpret a karyotype, uterine imaging and antiphospholipid antibody results without first explaining in plain words what each test examines.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "The two reproductive-history skills both spend lessons on time to conception and types of loss. Their distinct contributions are not clear enough to justify nine lessons between them. Terms such as “permeabilidade tubária” and “rearranjos parentais” also make useful skills harder for a newcomer to recognize.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use the first reproductive timeline to work through one testing decision: for example, explain what a semen analysis measures, why it might help explain delayed conception, and why an abnormal result would not by itself explain the losses. Reuse that question–test–limit structure for uterine imaging, genetic testing and antibody testing, while retaining the later cases with competing explanations.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words\n      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front\n      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "infertil",
-                "hipofertil",
-                "fertilidade"
-              ],
-              [
-                "perda",
-                "aborto",
-                "abortamento"
-              ]
-            ]
-          },
-          "maxHours": 35,
-          "noSkillTerms": [
-            "janela fertil",
-            "procurar atendimento",
-            "urgencia"
-          ],
-          "practitionerCourse": false
-        },
-        "id": "pt-general-hypofertility-with-recurrent-loss-1",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "practitioner": false,
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "The path includes both partners, reproductive history, ovulation, tubal and uterine factors, genetics, antiphospholipid antibodies, and endocrine causes. It covers all three specifically requested test examples and recognizes that no cause may be found. The main gap is in connecting some causes to an actual investigation: the thyroid and diabetes skill, for example, never identifies a thyroid function or blood sugar test.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The phase titles describe stages, and both phases have a case-based milestone. However, “Delimitar hipofertilidade e perdas recorrentes” uses the type of loss in phase 1 while the skill distinguishing loss types comes in phase 2, with the prerequisite pointing the other way. The antibody concept and its testing skill are far apart, and the first integrated explanation follows a long sequence of separate causes rather than guiding the opening lessons.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 10.9-hour estimate is plausible for short lessons with practice and review, and most skills have a manageable scope. The clearest mis-sized area is ovulation: seven lessons are split between interpreting signs and interpreting evidence, with cycle irregularity central to both. One case linking a cycle history to the reason for a hormone test would make that unit more proportionate.",
-          "score": 8,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The path avoids generic patient advice, fertility-window guidance, and an opening anatomy survey. The brief conception skill supports several later explanations. The main overlap is between the two ovulation skills; the later one adds hormonal testing, but both teach how to reason from cycle irregularity.",
-          "score": 8,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The course is in Brazilian Portuguese, is not marked for practitioners, and consistently addresses difficulty conceiving alongside recurrent loss. The recurring mismatch is register and task depth: interpreting tissue-test contamination, distinguishing antibody tests, and comparing specialist imaging methods receive more explicit attention than explaining what those tests are to someone outside medicine.",
-          "score": 7,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The graph emphasizes durable judgment: a semen finding need not explain a loss, an isolated antibody result is not a diagnosis, and a normal karyotype does not rule out every genetic cause. The cases require weighing findings rather than memorizing procedures. A useful further step would be to ask which test would answer the remaining question before revealing its result.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 7483,
-          "outputTokens": 948,
-          "reasoningTokens": 0
-        }
-      },
-      "outputHash": "088e84d93c06c274e8838e58289356211cd344ac1411cce2ffee70a8c1acf5f3",
-      "steps": [
-        {
-          "conclusion": "The path opens on the right distinction, but delays the practical question: what would doctors investigate first, and which test would help? The first whole case comes after 11 skills, and most cause-to-test links arrive in phase 2. The learner is also asked to interpret the type of loss before learning to distinguish the types. Key test skills emphasize interpreting results without first explaining in everyday words what a karyotype, an antiphospholipid antibody test, or a uterine ultrasound examines.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Some cause-and-test pairs are fragmented, especially the two ovulation skills, both of which distinguish meaningful cycle irregularity from variation. The thyroid and diabetes skill explains their relevance but does not identify the blood tests that can reveal them. Terms such as “permeabilidade tubária” and “fator seminal” also make otherwise relevant skills harder for a beginner to recognize.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use a short case in the first few lessons to show two lines of inquiry: for example, a semen analysis can help explain difficulty conceiving without explaining a miscarriage. Revisit the case as new findings change which tests make sense. Introduce each test with what it examines, then explain what a result can and cannot establish. Retain the useful distinctions between a possible cause, an incidental finding, and an unexplained case.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words\n      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front\n      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "infertil",
-                "hipofertil",
-                "fertilidade"
-              ],
-              [
-                "perda",
-                "aborto",
-                "abortamento"
-              ]
-            ]
-          },
-          "maxHours": 35,
-          "noSkillTerms": [
-            "janela fertil",
-            "procurar atendimento",
-            "urgencia"
-          ],
-          "practitionerCourse": false
-        },
-        "id": "pt-general-hypofertility-with-recurrent-loss-2",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "practitioner": false,
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "All named pillars have explicit skills: the three join mechanisms, row and cost estimates, statistics, cost constants, EXPLAIN ANALYZE, stale statistics, correlated columns, and controlled changes that can alter a plan. The graph also distinguishes a change in method eligibility from a change in estimated cost.",
-          "score": 10,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The phase titles name stages, and both milestones describe demonstrable capabilities. The main dependency error is that comparing candidate methods precedes basic method eligibility. Execution evidence is also needlessly gated on memory-cost analysis: reading estimated and actual rows does not require understanding a spill. These choices delay both the first explanation and the first empirical check.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 11.3-hour total is plausible for a deep practitioner goal with practice, and most skills isolate one action in three to six lessons. The simple-choice area is oversized: two consecutive five-lesson skills cover comparing alternatives and explaining the resulting comparison for a simple query.",
-          "score": 8,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "There are no SQL primers or generic introductions. Even advanced topics such as Memoize and generic plans have a stated connection to join choice. The one substantial overlap is the pair of simple-plan skills: both ask what favors the selected path over an alternative, with no distinct test or diagnostic task in the second.",
-          "score": 8,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The PostgreSQL course is marked for practitioners, uses US English, and starts with plan nodes rather than how to write joins or define indexes. The practical decisions—explaining a planner choice, diagnosing an estimate, and testing an alternative—fit a backend engineer learning planner internals.",
-          "score": 10,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The learner must distinguish cost from elapsed time, compare predictions with execution evidence, and test competing explanations rather than assume that a changed plan proves a hypothesis. These are judgment and verification skills. This is a learn goal, so a separate AI-tool skill is not required.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 6583,
-          "outputTokens": 885,
-          "reasoningTokens": 65
-        }
-      },
-      "outputHash": "abc1d39a581fcd9266d50371e34e89c623304381d78be6724fe35afb3abec7f2",
-      "steps": [
-        {
-          "conclusion": "The learner does not explain a complete join choice until the eighth skill, after 28 lessons leading up to it. Even then, the learner is asked to identify a plausible alternative before learning which predicates permit hash and merge joins. This risks teaching the learner to rank a path by cost when PostgreSQL could not consider it in the first place.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "“Compare candidate join paths” and “Explain a simple join strategy choice” allocate ten lessons to substantially the same simple-case decision without specifying what new evidence or reasoning the second skill adds. Basic estimated-versus-actual row reading is also deferred until skill 24, well after it would help the learner investigate stale statistics and correlated filters.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use a simple equality join in the first few lessons: identify the eligible methods, predict how the estimated outer row count affects an indexed nested loop, and check that estimate with EXPLAIN ANALYZE. Revisit the case with changed statistics or costs. Detailed operator properties, spill diagnostics, and multiway search controls can still follow when a harder case needs them.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan\n      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits\n      - The PostgreSQL or database internals course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "join"
-              ],
-              [
-                "plan",
-                "planner"
-              ]
-            ],
-            "withinLessons": 6
-          },
-          "maxHours": 15,
-          "noSkillTerms": [
-            "write a sql",
-            "basic sql",
-            "what an index"
-          ],
-          "practitionerCourse": true
-        },
-        "id": "en-practitioner-postgres-join-planning-1",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "How PostgreSQL's query planner chooses join strategies",
-          "goalKind": "learn",
-          "language": "en",
-          "ownLevel": "none",
-          "practitioner": true,
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "All named pillars appear: the three join methods, row estimates and statistics, executed-plan evidence, stale statistics and correlated filters, and interventions that change plans. Cost settings are the least developed: method switches test alternatives, but they do not teach how relative I/O and CPU prices change the preferred method.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The phase titles describe stages, and both milestones are capabilities supported by their phases. However, the simple comparison comes late and precedes the rule for deciding which methods are eligible. The final case also requires genetic search and join-collapse settings even though its description does not specify a query where search limits matter.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 10.3-hour estimate is plausible for short lessons plus practice, and most skills have a distinct action. The clearest sizing problem is treating large-query search limits as a required four-lesson unit when a short conditional case would suffice for the bounded question.",
-          "score": 8,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "There is no SQL-basics review, motivational material, or recap disguised as a skill. Most advanced cases explain a distinct reason a join choice changes. Genetic optimization and collapse limits do have a bearing on candidate plans, but a standalone required skill on them extends into join-order search beyond what this goal needs.",
-          "score": 8,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The US English wording, practitioner-marked PostgreSQL course, and plan-reading and diagnosis tasks fit a backend engineer new to planner internals. The main mismatch is time to the requested capability: learners study each method early but do not practice explaining a choice between alternatives in the first few lessons.",
-          "score": 8,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The path emphasizes causal explanation and verification: learners diagnose estimate errors, test alternatives under controlled conditions, and judge remedies rather than memorize planner switches. These are useful checks on a proposed diagnosis regardless of who produced it. An AI-tool skill is not required for this learn goal.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 6257,
-          "outputTokens": 808,
-          "reasoningTokens": 0
-        }
-      },
-      "outputHash": "73056c64314675fcb226e3f4f9aa0dd6296aac4b98d2f64d01b25c960b9d2a71",
-      "steps": [
-        {
-          "conclusion": "The first skill that asks the learner to explain a choice among competing methods is the ninth skill, after 32 lessons. The opening teaches the individual methods, but it delays the bounded question itself. Basic method eligibility also comes after that first comparison, even though the learner needs to distinguish a method the planner rejected on cost from one it could not use.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Cost settings appear in the remedies skill, but no description explains how changing a page or CPU cost can change the ranking of two paths. The executed-plan skill also risks implying that estimated cost can be compared numerically with elapsed time, despite the earlier skill correctly distinguishing their units.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Start with a small equality join: predict whether repeated index lookups or a hash build will cost less, change the estimated outer row count, and revisit the prediction. In the executed plan, compare estimated and actual rows per loop, then use loops and timing to explain the observed work. Keep genetic join-order search as an optional large-query case rather than a prerequisite for analyzing any complex join.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan\n      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits\n      - The PostgreSQL or database internals course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "join"
-              ],
-              [
-                "plan",
-                "planner"
-              ]
-            ],
-            "withinLessons": 6
-          },
-          "maxHours": 15,
-          "noSkillTerms": [
-            "write a sql",
-            "basic sql",
-            "what an index"
-          ],
-          "practitionerCourse": true
-        },
-        "id": "en-practitioner-postgres-join-planning-2",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "How PostgreSQL's query planner chooses join strategies",
-          "goalKind": "learn",
-          "language": "en",
-          "ownLevel": "none",
-          "practitioner": true,
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "The workup’s purpose, both named investigations, normal and abnormal parental karyotypes, and the difference between antibody positivity and a syndrome are represented. The main gap is the negative antibody result: the general skill on an unexplained workup does not teach what that particular finding means.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The opening is on recurrent miscarriage rather than a genetics survey, and both phase titles describe stages. However, the first synthesis requires the uterine and metabolic branches while preceding the skills that explain the parental karyotype findings it is supposed to help interpret. The chromosome-number lesson alone does not explain the balanced structural rearrangement relevant to that test.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The time estimate is plausible for the lessons listed; it is the curriculum that is too large. A five-hour second phase alone exceeds what the core explanation needs, and multiple three- or four-lesson units expand technical details such as sample quality and individual assay names that need at most a brief distinction here.",
-          "score": 6,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "At least four standalone skills are unsupported at this scope: interpreting pregnancy-tissue sample limitations, lupus anticoagulant assay interference, uterine imaging findings, and thyroid and glycemic results. Mentioning other possible causes helps explain a workup; teaching the learner to interpret those investigations is a different task.",
-          "score": 6,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The result is in French, uses action-based names, marks the course as non-practitioner and avoids generic patient advice. The beginner opening fits, but the repeated shift to clinical tasks—especially distinguishing imaging abnormalities and interpreting laboratory profiles—targets a more advanced purpose than understanding the quoted sentence.",
-          "score": 7,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The path emphasizes judgment: an isolated positive test is not a diagnosis, a normal karyotype has limits, and failure to find a cause does not establish that none exists. Both phases include case synthesis. Recognizing assay names is a small recall component rather than the dominant approach; no AI-tool skill is needed for this goal.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 6933,
-          "outputTokens": 864,
-          "reasoningTokens": 0
-        }
-      },
-      "outputHash": "1dfa4bb5cb8560860d07695d2507f1252ba72bf09d4db4dc6e79fb20e5e11bcb",
-      "steps": [
-        {
-          "conclusion": "The path turns a layperson’s question about one sentence into 24 skills and 8.7 hours of study. The learner must cover uterine and metabolic causes before the first integrated explanation, yet does not reach the meaning of a normal parental karyotype or a balanced rearrangement until phase two. Specimen contamination, imaging interpretation and assay interference add clinical depth without helping the learner decode the sentence. No skill explicitly explains a negative antiphospholipid antibody result.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The antibody strand revisits the same distinction several times: the first positive-result skill already addresses persistence and clinical history, then two later skills return to isolated positivity and persistence. The beginner-facing description also explains what the antibodies can do before saying in everyday terms what an antibody is.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Start with a plain-French paraphrase: a « bilan étiologique » looks for possible explanations, not necessarily a single proven cause. Use one short case throughout: contrast a normal parental karyotype with a balanced rearrangement, then contrast negative, isolated positive and persistently positive antibody results. Ask what each finding supports and what it cannot prove. Other causes need only a brief mention to explain « incluant ».",
-          "kind": "potentialImprovements",
-          "score": 7
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in French\n      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean\n      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first\n      - Small: a few hours, one or two phases; no generic patient advice\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "caryotype",
-                "antiphospholipide",
-                "fausse",
-                "bilan"
-              ]
-            ],
-            "withinLessons": 10
-          },
-          "maxHours": 15,
-          "noSkillTerms": [
-            "anatomie",
-            "urgence"
-          ],
-          "practitionerCourse": false
-        },
-        "id": "fr-general-pasted-specialist-sentence-1",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
-          "goalKind": "learn",
-          "language": "fr",
-          "ownLevel": "none",
-          "practitioner": false
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "The path covers recurrent loss, the search for causes, balanced parental rearrangements, antibody persistence and the distinction between antibodies and a syndrome. Result interpretation is incomplete: it does not explicitly teach that a normal parental karyotype does not exclude a chromosomal problem in a pregnancy, or that a negative antibody result does not explain the losses. The antibody branch also emphasizes test names and placental effects more than a plain definition of the antibodies.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The opening is on subject, the phases have distinct stage titles, and the sequence from a positive antibody result to checking persistence to distinguishing a syndrome is sensible. The main ordering problem is that explaining the sentence requires completing both detailed branches first. In particular, a basic explanation of what the antibody search is for need not wait for a four-lesson distinction among assays. There is an integrated case in phase one, but no early skill that gives the learner the meaning of the whole sentence.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The stated time is plausible for the material listed, but 24 skills and 9.6 hours are disproportionate to the question. Several narrow distinctions get three to five lessons each, and the 4.9-hour second phase alone exceeds what is needed to move from decoding the sentence to practicing its meaning. The plan remains usable, but it plans for a substantially larger goal.",
-          "score": 7,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "At least four standalone skills go beyond the ask: interpreting pregnancy-tissue analysis, recognizing microarray and sampling limitations, recognizing lupus anticoagulant assay interference, and explaining non-routine thrombophilia or immunological investigations. Mentioning uterine and endocrine causes helps explain the workup; separate skills on interpreting those investigations are unnecessary.",
-          "score": 6,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The content is in French, the course is marked non-practitioner, the exam weights are null, and there is no generic patient advice. The first phase addresses the requested question, but the sustained shift toward comparing guidelines, interpreting classification criteria and weighing discordant clinical findings is a pattern of mismatch with a novice seeking to understand a sentence.",
-          "score": 7,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The strongest skills teach judgment: distinguishing association from cause, avoiding a diagnosis from one positive antibody result, and recognizing when findings leave a loss unexplained. Most of the path favors reasoning rather than rote procedure. The assay-recognition skill would be more useful if framed around what a report allows the learner to conclude rather than distinguishing three specialist names.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 15 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 6906,
-          "outputTokens": 925,
-          "reasoningTokens": 0
-        }
-      },
-      "outputHash": "a70b45e5641f00c80d4cb006182b7b495c8e880901e579040695fc3106f0edca",
-      "steps": [
-        {
-          "conclusion": "The path turns understanding one sentence into interpreting a complex clinical workup. The first skill that puts the sentence together is skill 12, after 42 lessons on its components. The full path takes 9.6 hours and includes tissue microarrays, assay interference and investigations not ordered routinely. Despite that depth, no skill explicitly explains both what a normal parental karyotype means and what a negative antibody result means.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The second comparison of recurrent-loss definitions revisits thresholds already taught at the start. The title “Interpréter le principe du caryotype parental” also blurs two distinct actions: explaining what the test examines and interpreting its result.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Start with a plain-French paraphrase: the workup looks for possible explanations for repeated pregnancy losses but does not always find one. Then use a short example for each named test. Contrast a normal parental karyotype with a balanced rearrangement, and a negative antibody test with an isolated or persistently positive result. Ask what each finding supports and what it cannot establish.",
-          "kind": "potentialImprovements",
-          "score": 7
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in French\n      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean\n      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first\n      - Small: a few hours, one or two phases; no generic patient advice\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "caryotype",
-                "antiphospholipide",
-                "fausse",
-                "bilan"
-              ]
-            ],
-            "withinLessons": 10
-          },
-          "maxHours": 15,
-          "noSkillTerms": [
-            "anatomie",
-            "urgence"
-          ],
-          "practitionerCourse": false
-        },
-        "id": "fr-general-pasted-specialist-sentence-2",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
-          "goalKind": "learn",
-          "language": "fr",
-          "ownLevel": "none",
-          "practitioner": false
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
           "reasoning": "Every named pillar has a skill, including nationality in the social-rights description and general administration rules in the civil-servants description. Article 92 is the one partial treatment: identifying its enumerated bodies does not cover the distinctions about seat and jurisdiction in its paragraphs. No topic-frequency data establish a contrary weighting.",
           "score": 8,
           "label": "Coverage",
@@ -15642,6 +14716,1755 @@
               "title": "Direito Penal"
             }
           ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Uterine disease, obstetric antiphospholipid syndrome, parental rearrangements, endocrine causes, male factor and inherited thrombophilia all have explicit skills. Interpretation is particularly concrete for persistent antiphospholipid antibodies and tissue genetics. Two named controversies, NK cells and progesterone, lack explicit coverage.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening case has no prerequisites despite requiring history reconstruction, hypothesis formation and initial test selection. The later chronology case shows how to scaffold this decision with direct prerequisites. The phase-one synthesis is also narrower than its initial-workup framing suggests, since it precedes the core loss-specific laboratory decisions. The phase titles describe stages appropriately.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Four to six lessons per skill and 11.6 hours including practice are plausible for a physician learning this bounded workup. The clearest sizing problem is allocating four standalone lessons to interpreting stimulation, fertilization and embryo history; the relevant interpretive caveat could fit within a case.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "Most skills contribute directly to distinguishing failure to conceive from failure to sustain a pregnancy. The serial cases make different decisions rather than merely recapping the material. Prior assisted-reproduction cycle interpretation is the clearest peripheral standalone skill for this family-practice question.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The path is in Brazilian Portuguese, marks reproductive medicine for practitioners, and teaches physician decisions rather than patient advice or basic reproductive physiology. The awkward thrombophilia title is a small precision issue; its description makes the intended clinical action clear.",
+          "score": 9,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner repeatedly checks what an abnormal result actually explains, recognizes false positives and sample contamination, and decides whether discordant findings warrant further testing. These are judgment tasks, not rote procedures. This is a learning goal, so a separate AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "14 of 16 parts passed. What the goal asks first appears after 17 lessons (skill 5, \"Distinguir mecanismos de hipofertilidade e perda\"); expected within 8. Skills the goal doesn't need: \"Selecionar exames da cavidade uterina\".",
+          "score": 8.875,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7053,
+          "outputTokens": 828,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "15e20952dd8cc4eab9d58aca3d4838b8776077c8fd852f6724cff3d41de3bcc4",
+      "steps": [
+        {
+          "conclusion": "Two requested guideline controversies are not identifiable in the graph: natural killer cell testing and progesterone. “Testes imunológicos não padronizados” does not establish that the learner will evaluate NK-cell assays, and the ovulation skill does not address progesterone recommendations. The opening case also asks the learner to select tests before teaching how to classify the losses or prioritize the workup.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The phase-one integrated workup covers ovulatory, seminal, tubal and uterine findings, but leaves antiphospholipid and endocrine evaluation to phase two without clarifying that indicated tests can be ordered in parallel. A standalone skill on prior assisted-reproduction cycles gives a specialist scenario more space than it needs. The title “Avaliar a indicação de trombofilias hereditárias” should refer to the indication for testing, not for the conditions themselves.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the case in the first few lessons, but start with a short reproductive timeline and loss classification, then ask which tests to order now, conditionally, or not at all. Use that decision to contrast routine NK-cell testing with evidence-based investigations and to distinguish progesterone measurement for ovulation from progesterone supplementation in selected pregnancies.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)\n      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count\n      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question\n      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ],
+            "withinLessons": 8
+          },
+          "maxHours": 25,
+          "noSkillTerms": [
+            "anatomia",
+            "janela fertil",
+            "ciclo menstrual",
+            "procurar atendimento"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Uterine disease, antiphospholipid syndrome, parental rearrangements, endocrine causes and male factor each have explicit selection or interpretation skills. The missing named topics are NK-cell testing and progesterone. Inherited thrombophilia is present, although the comparison of guidelines is incomplete.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The first skill is not just a case prompt: it calls for test selection and interpretation with no prerequisites. The timing decision also precedes the history skill that supplies the exposure and risk information it uses, and the initial synthesis omits the history edge. Later imaging, genetic and multisystem case dependencies are generally well sequenced.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Four to six lessons per skill leaves room for distinctions and case practice. The 11.3-hour total is plausible for a physician studying this bounded question in depth. The opening skill is the exception: it compresses characterization, test selection and interpretation for both partners into five lessons.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The clinical branches are relevant: for example, the tubal and endometriosis skills address difficulty conceiving without assuming pelvic disease explains the losses. The avoidable overlap is between the opening typical case and the phase-one common case, both of which already include initial result interpretation.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese path is written for a physician making diagnostic decisions. Reproductive medicine is marked for practitioners, exam weights are null, and there is no remedial anatomy, cycle teaching or patient-facing advice.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner must detect potentially spurious tubal findings, avoid treating ovarian reserve as proof of a cause of loss, and distinguish a negative workup from an incomplete one. These are concrete checks on diagnostic reasoning rather than rote test recall. This is a learn goal, so an AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "15 of 16 parts passed. Skills the goal doesn't need: \"Diferenciar anomalias uterinas congênitas\".",
+          "score": 9.4375,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7171,
+          "outputTokens": 798,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "72fc23453ada4ab2ee200baa257f46769a147fa4489831abd253ee9cecf80627",
+      "steps": [
+        {
+          "conclusion": "The path covers the main competing causes but leaves two requested controversies untaught: natural killer cell testing and progesterone. Neither “testes imunológicos” nor “outras áreas controversas” identifies the clinical decision or the relevant guidance. The opening case also requires the learner to select and interpret tests before learning to characterize the losses or assess the partners.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The two phase-one case skills overlap: both use the couple’s history to select or interpret initial tests, without a clear difference in the decisions practiced. The initial-results case uses chronology but omits reproductive history from its prerequisites. The thrombophilia skill explains why not to screen universally but does not show where recommendations differ for selected patients.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the opening case to frame a narrower decision: which findings justify investigating infertility and recurrent loss in parallel? Reserve result interpretation for the later case. In the guideline comparison, distinguish progesterone measurement from supplementation, and have the physician decide whether a proposed NK-cell or inherited-thrombophilia test would change care in a specified case.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)\n      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count\n      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question\n      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ],
+            "withinLessons": 8
+          },
+          "maxHours": 25,
+          "noSkillTerms": [
+            "anatomia",
+            "janela fertil",
+            "ciclo menstrual",
+            "procurar atendimento"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Uterine disease, antiphospholipid syndrome, parental rearrangements, endocrine causes and male factor all have identifiable clinical decisions. The inherited thrombophilia skill distinguishes selective from routine testing. Two explicitly requested controversy topics remain missing: progesterone is absent, and generic immune panels do not establish coverage of NK-cell testing.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Both phase titles name stages, and several sequences work well, particularly antibody interpretation before assessing obstetric antiphospholipid syndrome. However, the first workup precedes its loss-classification and timing inputs, the final synthesis omits the uterine/fertility branch, and the inherited thrombophilia prerequisite is not supported by the stated antiphospholipid case.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Four to six lessons per skill and 11.4 hours including practice and review are credible for a physician studying this bounded question in depth. The skills generally isolate a decision that can be practiced, such as whether a tubal result needs confirmation or whether a uterine finding is incidental.",
+          "score": 10,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The broad opening workup and the later initial-prioritization case overlap in choosing the first investigations from the reproductive history, without a clear distinction between their outputs. The later uterine, genetic and antibody cases, by contrast, each add a distinct interpretation task. There is no general reproductive physiology or patient-advice filler.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese path addresses a family physician making diagnostic decisions for the combined presentation. It uses a practitioner-marked reproductive medicine course, assumes medical training without assuming subspecialty expertise, uses action-oriented skill names and leaves exam weights null.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The path emphasizes judgment: distinguishing classification from diagnosis, ovarian response from spontaneous conception probability, and causal findings from incidental ones. It includes critical review of AI suggestions; identifying a specific error to catch, such as an unsupported routine panel, would make that review easier to practice.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 16 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6889,
+          "outputTokens": 843,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "e99950f3571316cc663985af967f39768aa0e62a6b7cb9c1a4337fb99e60513b",
+      "steps": [
+        {
+          "conclusion": "The path omits progesterone and never names natural killer cell testing. “Painéis imunológicos” does not tell the physician what decision to make about an NK-cell assay. The opening case also asks for a joint workup before teaching how to classify the losses and use the reproductive timeline to decide which investigations are indicated.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The final synthesis has no prerequisite from the uterine or integrated fertility case. Conversely, the antiphospholipid case requires inherited thrombophilia testing knowledge even though its stated decision concerns positive or discordant antiphospholipid results. The opening workup and the subsequent initial-prioritization case also partly repeat the decision about what to investigate first.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep a case near the start, but place loss characterization and reproductive timing immediately before it. Use that case to produce one prioritized test plan. In the controversy skill, distinguish progesterone measurement as evidence of ovulation from its limits as an explanation for loss, and distinguish both from guideline recommendations on supplementation. Make NK-cell testing explicit and ask the learner to check an AI-suggested test against the relevant guideline and clinical indication.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)\n      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count\n      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question\n      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ],
+            "withinLessons": 8
+          },
+          "maxHours": 25,
+          "noSkillTerms": [
+            "anatomia",
+            "janela fertil",
+            "ciclo menstrual",
+            "procurar atendimento"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both sides of the question are represented: ovulation, tubes and semen for conception, and uterine, chromosomal, antiphospholipid and endocrine factors for losses. Parental karyotyping and repeated antibody testing appear explicitly. Uterine ultrasound, however, is only implied by generic imaging skills; the named test is not actually identified or tied to what it shows.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The path starts on the requested distinction rather than on anatomy, and both phase milestones correspond to real case skills. However, the first case comes after 39 lessons, while the skill on the sequence and timing of pregnancies comes after that case rather than helping frame it. The early case already uses uterine and antiphospholipid factors, but concrete test interpretation is deferred to phase two. The duration-of-attempts dependencies on the tubal and semen skills are also unnecessary.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Eleven hours is plausible for a bounded but deep goal, and most four- or five-lesson skills target a recognizable action. The imbalance is in the specialist-testing area: inherited thrombophilias, sperm DNA fragmentation and limited-evidence panels receive twelve lessons between them, while the core uterine and tubal test comparison gets four and does not identify a modality. A shorter comparison of selectively useful versus nonroutine tests would better match the demand.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The path stays on diagnostic reasoning. Timing of attempts is used to interpret the history, not to teach the fertile window, and the limited-evidence material helps explain why doctors may not order a test. The two case skills have distinct purposes: outlining an initial evaluation and weighing competing explanations. There is no clear unrelated unit or generic patient advice.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The result is in Brazilian Portuguese, addresses the combined clinical question, uses action-based skill names, has null exam weights and does not mark the course for practitioners. The recurring mismatch is the level of explanation: “perdas bioquímicas,” “permeabilidade,” “alteração cromossômica estrutural equilibrada” and classification versus diagnosis are presented without enough everyday framing for someone outside medicine.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The graph emphasizes durable judgment: distinguishing association from causation, checking whether an antibody finding persists, recognizing contamination as a limitation, and deciding whether a finding explains only one of the two problems. It also makes room for an unresolved case rather than forcing a diagnosis. An AI-tool workflow is not required for this learning goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7240,
+          "outputTokens": 977,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "29f40543e48beb4f0c75860f0049dedceb3884ffd8b24777206c5cb5f6d74505",
+      "steps": [
+        {
+          "conclusion": "The main gap is the link between a suspected cause and the test that investigates it. The uterine skills refer to imaging without naming or explaining an ultrasound. The parental karyotype is named, but its purpose is described using “alteração cromossômica estrutural equilibrada” without first explaining what the test looks at. The opening distinguishes the two problems appropriately, but the learner completes ten skills before using a history to explain even a simple workup.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Several prerequisite links turn a sensible clinical sequence into an unnecessary learning barrier: interpreting the duration of attempts is not needed to understand what semen analysis measures or what it means for a fallopian tube to be open. Standalone units on specialist tests also receive about as much time as core investigations, despite their more limited role.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short case immediately after distinguishing difficulty conceiving from repeated losses. For example, ask what a uterine ultrasound could reveal about the shape of the cavity, then contrast that with a test of whether the tubes are open. Revisit the case when introducing chromosome and antibody tests, explaining each in everyday words just before using its result. Keep the final case for the harder judgment of whether a finding explains one problem, both, or neither.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words\n      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front\n      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ]
+          },
+          "maxHours": 35,
+          "noSkillTerms": [
+            "janela fertil",
+            "procurar atendimento",
+            "urgencia"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "pt-general-hypofertility-with-recurrent-loss-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": false,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both sides of the investigation are represented, including reproductive history, ovulation, tubal and uterine factors, semen analysis, endocrine conditions, chromosome testing and antiphospholipid antibodies. The graph also covers unexplained cases. The main coverage gap is the link from some causes to specific tests: for example, it names thyroid dysfunction but not the blood test used to investigate it, and refers only to unspecified results as evidence of ovulation.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The path opens on the right distinction, and the genetics and antiphospholipid sections place the relevant condition near its test. However, ovulatory, tubal, uterine and sperm mechanisms are grouped in phase one, far from their test skills in phase two. The first integrated milestone precedes those tests, and the final case unnecessarily requires every optional-test branch. These are several sequencing and dependency problems, not a single misplaced lesson.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 12.8-hour estimate is plausible for lessons with practice and review; the problem is allocation rather than the total alone. Eight lessons split the definition and classification of losses, while four lessons on sperm DNA fragmentation and five on disputed tests are substantial standalone units for a bounded explanation of the workup.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There is no generic advice about coping, urgent care or timing intercourse. Most skills bear directly on a cause, test or interpretive limit. The clearest overlap is between characterizing recurrent loss by the types of pregnancy counted and later distinguishing those types to decide how the history counts; these could be taught once using the same history.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph uses Brazilian Portuguese, stays diagnostic and does not mark the course for practitioners. Its register nevertheless repeatedly assumes medical familiarity: comparing four uterine procedures, interpreting antibody titers and assessing contamination in genetic testing go beyond explaining how doctors investigate the question unless the tests and terms are first made intelligible to a novice.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Judgment is a genuine strength. The learner distinguishes an association from an individual cause, considers false-positive tubal findings, recognizes what ovarian reserve cannot predict and integrates inconclusive results. An earlier case asking which test would answer a particular question would strengthen problem framing further. AI-tool use is not required for this learning goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 8099,
+          "outputTokens": 923,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "1ba2985f765ba52192e3abf2d45a9ddafb4525a53ebac51cacc0fa6e4cb25aff",
+      "steps": [
+        {
+          "conclusion": "The opening correctly distinguishes difficulty becoming pregnant from difficulty maintaining a pregnancy, but the first 4.4 hours largely explain possible causes before showing how a test investigates one. The first milestone promises an explanation of the initial workup; its case skill asks only how different factors might contribute. Later, the learner is asked to interpret a parental karyotype, antiphospholipid antibody results and uterine imaging without first getting a plain-language explanation of what each test examines.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The two skills on defining recurrent loss and distinguishing which pregnancies count revisit the same distinction. Meanwhile, the ovulation and endocrine skills are less concrete about testing than the imaging and genetics skills. Separate blocks on sperm DNA fragmentation and disputed tests give secondary questions considerable space relative to those everyday workup decisions.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short case in the first few lessons: show how the history raises a question, what one test examines and what its result would leave unresolved. Repeat that sequence for the other major causes. For example, explain that a parental karyotype looks at the number and arrangement of chromosomes before asking what it could reveal about repeated losses. Group optional tests around the decision of when they add useful information.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words\n      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front\n      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ]
+          },
+          "maxHours": 35,
+          "noSkillTerms": [
+            "janela fertil",
+            "procurar atendimento",
+            "urgencia"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "pt-general-hypofertility-with-recurrent-loss-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": false,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph includes the named genetic, antibody and uterine assessments, as well as ovulation, tubal patency, semen, endocrine factors and unexplained findings. The main gap is uneven coverage of how a suspected cause is actually checked: for example, thyroid disease is named without a corresponding thyroid blood test, and the ovulation assessment never identifies a concrete measurement such as progesterone.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The stage titles are distinct, and both case milestones build on earlier skills. However, recurrence definitions and timing thresholds delay the first worked diagnostic question. The immediate predecessors for karyotype, antibody and imaging interpretation teach rearrangements, a syndrome and uterine abnormalities respectively, not what the tests are. There is also an unnecessary dependency: understanding an ovarian reserve marker does not require first learning about age-related embryonic chromosome errors.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 12.7 hours allow plausible room for practice, and most skills have a manageable lesson count. The allocation is less convincing: classification criteria receive four lessons beyond the five on antibody interpretation, sperm DNA evidence gets a separate four-lesson unit, and the controversies skill puts several distinct conditions and test families into one unit. These choices give specialist distinctions more space than the basic diagnostic decisions.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There is no generic coping advice, fertile-window guidance or opening anatomy survey. Most material addresses the question directly, including why some tests are not routine. The clearest overlap is the separate classification skill after antibody interpretation: both turn on combining persistent antibodies with the clinical events, and the distinction between classification and diagnosis could be taught there once.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The result uses Brazilian Portuguese, action-based skill names and null exam weights; the course is not marked for practitioners. It consistently considers both conception and pregnancy loss. Its vocabulary and expected tasks nevertheless assume clinical knowledge in several places: unexplained AMH, antibody titers, sonohysterography and balanced rearrangements are examples. Understanding why a doctor orders a test is a better match for this beginner than interpreting specialist criteria.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The strongest judgment skills are recognizing that one finding need not explain both problems, distinguishing association from cause, and accounting for uncertain or discordant results. A further useful judgment task would be choosing which diagnostic question to pursue next in a simple case, rather than mainly interpreting results already supplied. No AI-tool skill is required for this personal learning goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7897,
+          "outputTokens": 975,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "451aad3af81b149925530a9f6de2dbe83e0234a59b18f4cd119ee410bb8f1c09",
+      "steps": [
+        {
+          "conclusion": "The path opens with the right distinction—difficulty becoming pregnant versus difficulty sustaining a pregnancy—but takes 15 lessons on definitions, thresholds and chronology before connecting a possible cause to the history. Most cause-to-test links wait until phase 2. The learner is then asked to interpret a parental karyotype, antibody results and uterine imaging without a plain-language explanation of what each test examines. This makes the workup harder to follow than its clinical coverage would suggest.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several test links are vague: the ovulation skill mentions the timing of a sample without naming what is measured, and the endocrine skill lists conditions without identifying the tests used to investigate them. Separate skills on antibody results and antiphospholipid syndrome classification both teach the significance of persistent findings alongside clinical history. The phase-one skill on tubes and semen also bundles two distinct causes that are investigated separately.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short case in the opening lessons to show how doctors pursue two questions in parallel. For example, a semen analysis can help explain delayed conception without explaining repeated losses, while an ultrasound uses sound waves to show whether the shape of the uterine cavity might matter to either problem. Revisit the case as new findings arrive, using it to distinguish usual first checks from tests considered only when the history or an earlier result points to them.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words\n      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front\n      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ]
+          },
+          "maxHours": 35,
+          "noSkillTerms": [
+            "janela fertil",
+            "procurar atendimento",
+            "urgencia"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "pt-general-hypofertility-with-recurrent-loss-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": false,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All three join methods, row and cost estimates, correlated filters, EXPLAIN ANALYZE, and experiments that change plans are present. Teaching what ANALYZE collects does not teach how to recognize statistics that no longer represent the data. That named cause of estimation error is missing.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening explanation has no dependency on plan reading or join mechanics. The phase-two cardinality diagnosis precedes the phase-three skill for checking estimates against execution evidence. Conversely, the final diagnosis overrequires specialized plan types. The stage titles and milestones are sensible, but these prerequisite errors affect central skills.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The three-to-five-lesson units generally isolate usable actions, and 11.4 hours including practice is plausible for a deep practitioner treatment. The main sizing opportunity is to give less required time to specialized plan shapes and use it for common diagnostic cases.",
+          "score": 9,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The two phase-one outcome skills both explain a two-table choice from inputs and estimated costs, without a clear distinction between their worked cases. The advanced material otherwise has a concrete connection to which join paths PostgreSQL considers or favors; there is no generic SQL refresher.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The US English path is explicitly marked for practitioners and targets the right gap: understanding planner decisions rather than learning to write joins or define indexes. It reaches a join choice immediately and returns to practitioner decisions in every phase.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner judges alternatives, checks estimates against execution evidence, and tests explanations without mistaking a method switch for a production fix. Those are durable judgment skills rather than syntax drills. This is a learn goal, so a separate AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 16 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6777,
+          "outputTokens": 776,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "d74b8509cd70ee686cbc40b27c01306b2142cc9640b8e3af01fd9e0361d3ca6a",
+      "steps": [
+        {
+          "conclusion": "The path never explicitly teaches stale statistics as a cause of bad estimates. It also asks learners to explain a selected join before they can read the plan, then to diagnose a mistaken row estimate before they can compare estimated and actual rows. These are consequential gaps in the diagnostic sequence.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "“Explain a simple join choice” and “Compare join methods in a plan” risk spending separate lesson sets on the same two-table decision. Cost settings appear in the testing skill, but their effect is less concrete than the treatment of memory or ordering. The final diagnosis also requires parallel and partitioned paths even though its stated task need not involve either.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start with one annotated two-table plan and reuse it as learners compare the three methods. Introduce estimated versus actual rows at the first cardinality diagnosis. Have learners distinguish stale statistics, which a fresh ANALYZE may fix, from correlated filters, which may still be misestimated after a refresh. A separate controlled change to random_page_cost could demonstrate a plan switch without a change in estimated rows.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan\n      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits\n      - The PostgreSQL or database internals course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "join"
+              ],
+              [
+                "plan",
+                "planner"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "write a sql",
+            "basic sql",
+            "what an index"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "en-practitioner-postgres-join-planning-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All three join mechanisms, clause eligibility, row statistics, stale statistics, correlated filters, and EXPLAIN ANALYZE have identifiable skills. The missing pillar is explicit reasoning about relative cost settings such as random_page_cost versus seq_page_cost. The alternative-plan skill could be completed by discouraging a method without learning how those prices affect the original choice.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The phase titles describe distinct stages, and decision cases appear throughout. However, neither prerequisite of “Compare three join strategies” leads back to hash join costs. The final investigation explicitly uses parameters but does not depend on “Compare generic and custom plans.” The opening trace also precedes instruction in reading the estimates it uses. These gaps matter when following prerequisite edges rather than simply reading the list in order.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The four- to five-lesson skills are usable practice units for a practitioner. Roughly 11 hours is credible for short lessons plus plan-reading exercises and review. Join-order search, parallel paths, and prepared plans are treated as bounded influences on a decision rather than as standalone courses.",
+          "score": 9,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "Even the advanced material bears on which candidates PostgreSQL considers or how it costs them. The loop-versus-hash case practices an actual comparison, while the later three-method case adds clause eligibility and ordering; these are distinct tasks rather than recaps. There is no generic SQL or database onboarding.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The PostgreSQL course is marked for practitioners, uses US English, and begins with a planner decision rather than SQL syntax. Its cases ask a backend engineer to explain, test, and diagnose choices without assuming prior planner expertise. The wording of “cached inner join work” could be more precise for this audience.",
+          "score": 9,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner predicts choices, locates the first estimate divergence, tests targeted changes, and explains remaining uncertainty. The warning against treating a forced plan as a universal fix is especially useful for checking a proposed tuning recommendation. This is a learn goal, so a separate AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 16 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6559,
+          "outputTokens": 928,
+          "reasoningTokens": 50
+        }
+      },
+      "outputHash": "4056237c8307e53857db9d9bfbf075ad79681831acf678a4865acd819c36bea4",
+      "steps": [
+        {
+          "conclusion": "The path does not explicitly teach how PostgreSQL's page and CPU cost settings change the ranking of join paths. Testing planner settings and inspecting spills are useful, but neither explains why changing the estimated price of index probes can favor a different method with the same row estimates. The prerequisite graph also allows learners to compare all three methods without learning hash join costs, and to investigate parameter-sensitive choices without learning about generic and custom plans.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The opening trace asks learners to use estimated input sizes before the skill that teaches them to read those estimates. A guided case can work well first, but the description does not distinguish what the case supplies from what the learner must already know. “Assess cached inner join work” is also ambiguous: the description concerns repeated work on the inner side of a nested loop, not inner joins as a join type.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use one indexed join as a running example: first supply the input sizes and ask which method looks cheaper, then have the learner read the estimates, predict the effect of a cost-setting change, and check the prediction with EXPLAIN ANALYZE. This would preserve the early decision task while making the distinction between estimated cost and observed performance concrete.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan\n      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits\n      - The PostgreSQL or database internals course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "join"
+              ],
+              [
+                "plan",
+                "planner"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "write a sql",
+            "basic sql",
+            "what an index"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "en-practitioner-postgres-join-planning-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All three join methods, cardinality statistics, stale statistics, correlated filters, EXPLAIN ANALYZE, and plan-change experiments appear. Cost settings are the weak pillar: memory limits, method switches, and reading startup and total costs are not the same as explaining how relative page-access and CPU cost settings favor one path over another. The generic reference to testing planner settings does not clearly teach that mechanism.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The first outcome has no prerequisites even though it uses plan reading and estimated input sizes, both taught immediately afterward. The later diagnostic sequence likewise separates identifying estimate errors from the still-later skill of measuring them. There is also an unnecessary edge in the other direction: tracing a multi-table choice from estimated intermediate sizes does not require first diagnosing faulty statistics. The phase titles and milestones themselves describe sensible stages.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 10.7-hour total is plausible for a deep practitioner path with practice and review, and the advanced cases stay connected to join choice. The clearest local sizing problem is allocating two four-lesson units to merge ordering when the second repeats sorting and existing order and adds principally the effect of downstream order requirements.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The path avoids SQL basics and uses whole-query judgments throughout. The two ordering units materially overlap, and the four-lesson opening explanation lacks a distinct case or technique to separate it from the later selective-input and indexed-lookup exercise. The more advanced topics, such as prepared plans and LIMIT, do identify concrete reasons a join choice can change.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The US English PostgreSQL course is explicitly marked for practitioners. It assumes backend knowledge rather than teaching join syntax or index definitions, and its outcomes ask the engineer to explain, diagnose, and test planner decisions rather than study database internals generally.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners compare eligible alternatives, distinguish estimated costs from elapsed time, check predictions against execution evidence, and test targeted changes rather than memorize preferred join methods. These are useful ways to verify a plan explanation regardless of who produced it. This is a learn goal, so a separate AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 16 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6431,
+          "outputTokens": 855,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "19c8e4195c13d98a33066768e3e3c69862a331e1347f1fa8c69c95790980bc06",
+      "steps": [
+        {
+          "conclusion": "The path teaches cost comparison but not clearly how PostgreSQL's cost settings change that comparison. It also puts two practical tasks ahead of their evidence: the opening skill asks learners to explain a plan before they can read its estimates, and the estimation-error diagnosis precedes the EXPLAIN ANALYZE skill that would let them locate a misestimate in a real plan.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The two merge-join skills both teach existing input order versus explicit sorting. Downstream ordering is a useful extension, but the descriptions do not distinguish four additional lessons of work. The opening explanation also overlaps with the later indexed nested-loop case without identifying a different decision for the learner to make.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Make the first case do several jobs: read the row estimate, explain the cost of repeated index probes, then predict how a change to random_page_cost could affect the choice. In the first diagnostic case, have learners find the earliest material estimated-versus-actual row discrepancy before deciding whether stale statistics or correlated filters explain it.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan\n      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits\n      - The PostgreSQL or database internals course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "join"
+              ],
+              [
+                "plan",
+                "planner"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "write a sql",
+            "basic sql",
+            "what an index"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "en-practitioner-postgres-join-planning-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Every named pillar appears. In particular, the graph teaches both distinctness tests, standalone selling prices and relative allocation, the variable-consideration constraint, timing and progress, modification treatments, and disclosures. The disclosure skill is less actionable than the others: it identifies relevant information without explicitly requiring the learner to prepare or check the amounts and timing for remaining obligations.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening outcome precedes its essential inputs. Later, the series skill depends on timing but not progress measurement, even though the series assessment asks whether the same method would measure progress for each item. The modification skill includes cumulative catch-up accounting without a progress prerequisite. The later integrated cases otherwise follow a workable sequence, so the graph is repairable.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 12.9-hour estimate is plausible with practice and review, and most skills are appropriately sized at three to six lessons. The distribution is less convincing: separate chapters on specialized licensing and intermediary judgments broaden the path, while one five-lesson price-adjustment skill compresses financing, noncash consideration and payments to customers. Contract combination and subsequent modification also make an awkward single planning unit.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The two phase-one integrated cases substantially overlap: each identifies obligations, allocates a price and recognizes revenue, with no clear difference in difficulty or learner responsibility. Unlike these two, the later integrated cases introduce genuinely new decisions about options, variable prices and modifications. There are no generic introductions or elementary accounting refreshers.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The course is marked for practitioners, uses Brazilian Portuguese, leaves exam weights null and assumes accounting competence without assuming CPC 47 competence throughout the component skills. It is well targeted overall. The warranty title is a notable wording mismatch for practitioners: the decision is whether the warranty supplies a separate service, not how to classify all warranties as performance obligations.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner must judge separability, choose progress measures, constrain uncertain amounts and justify conclusions in whole contracts. These are substantive decisions rather than rote procedures. An explicit reasonableness check on an allocation or catch-up calculation would strengthen error detection. An AI-tool skill is not mandatory for this learn goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 16 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7228,
+          "outputTokens": 895,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "3b136ebc5ccd591fd90ee49f8fd8be9a56ebd71b4e958bfb848fdc8706b2e703",
+      "steps": [
+        {
+          "conclusion": "The opening five-lesson case asks the learner to identify obligations, allocate the price and recognize revenue with no prerequisites. Those are the CPC 47 judgments the accountant is here to learn. The later case on deliveries at different dates has the relevant prerequisites and largely repeats the opening task. There are also missing links in phase 2: the series rule uses the measure-of-progress test, and accounting for a cumulative catch-up modification uses progress to date.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Several specialized rules receive disproportionate space for a bounded goal. Principal-versus-agent and licensing each receive five lessons without feeding a later case, while contract combination and contract modification are bundled despite answering different decisions. The warranty skill’s description correctly distinguishes assurance from an additional service, but its title suggests that warranties are classified as performance obligations in either case.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use one fixed-price contract with two deliveries as a running example: introduce each rule immediately before the learner applies it, then retain the later variable-price and modification cases for independent judgment. Make the disclosure exercise end in a draft note that reconciles contract balances to the case and explains the amount allocated to remaining obligations and when it is expected to be recognized.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for an accountant: recognizing revenue under CPC 47 in a contract with several performance obligations, such as identifying distinct obligations, allocating the price by standalone selling prices, variable consideration, recognizing over time or at a point in time, contract modifications and the disclosures auditors ask for\n      - No skill teaches what accounting training already covers: double entry, debits and credits, reading a balance sheet or an income statement, what revenue is\n      - The course on revenue recognition or accounting standards is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "obrigac",
+                "desempenho",
+                "performance"
+              ],
+              [
+                "receita",
+                "preco"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "partidas dobradas",
+            "debito e credito",
+            "balanco patrimonial"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-revenue-multiple-obligations-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Every named pillar has a skill, including both distinctness tests, relative standalone-price allocation, the variable consideration constraint, timing, modifications and disclosures. Disclosure coverage is the weakest: the accountant is not explicitly taught to report remaining performance obligations and expected recognition timing where required.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The phase titles describe distinct stages and the later cases generally build on their inputs. The first case, however, precedes all of its decision rules, and the modification skill lacks a progress-measurement dependency for partially satisfied obligations requiring a cumulative adjustment.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Four to six short lessons per skill and twelve hours including practice are plausible for a bounded, in-depth practitioner goal. The early cases are also sized for application rather than treated as whole courses. Four lessons devoted solely to combining separate agreements are less well justified than the time spent on the central allocation decisions.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There are no introductory surveys or remedial accounting lessons. Options and warranties serve a specific purpose in the modified-contract case. Contract combination, by contrast, is taught as a standalone skill without a case that uses it to resolve the multiple-obligation question.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The result uses Brazilian Portuguese, marks the course for practitioners and starts with contract analysis rather than basic bookkeeping. The cases match an accountant's decisions. The implication that disclosures are prepared contract by contract detracts from the practical fit of an otherwise relevant reporting skill.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner repeatedly makes and justifies decisions that a calculation alone cannot settle: whether promises are distinct, whether evidence supports a discount exception, how much variable consideration to include and how to treat a modification. This is a learn goal, so an AI-tool skill is not mandatory. An explicit check that an allocation reconciles to the constrained transaction price would strengthen result verification.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 16 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7117,
+          "outputTokens": 811,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "203f42b91ee7a1ebddad6649aa437691ecfda243890639e78b880ec79f69d169",
+      "steps": [
+        {
+          "conclusion": "The opening case asks the learner to identify obligations, allocate the price and recognize revenue without any prerequisites. The graph teaches the rules for all three decisions afterward. A worked example can open the course, but the graph presents this as an attained skill rather than a guided example. The modification skill also promises cumulative catch-up accounting without linking to the progress measurement that calculation can require.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The promises skill appears to include activities that transfer nothing to the customer among promised goods and services; it should teach the accountant to exclude those activities from performance obligations. The disclosure skill covers disaggregation, balances and judgments but omits the transaction price allocated to remaining obligations and when that amount is expected to be recognized. Its title also suggests disclosure contract by contract, which is not a general CPC 47 requirement.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the early case, but supply the standalone prices and introduce each decision rule immediately before its use. Reserve the later phase-one case for independent decisions about integrated promises. Give the standalone contract-combination skill a concrete role in a case where combining agreements changes the accounting, or fold it into that case.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for an accountant: recognizing revenue under CPC 47 in a contract with several performance obligations, such as identifying distinct obligations, allocating the price by standalone selling prices, variable consideration, recognizing over time or at a point in time, contract modifications and the disclosures auditors ask for\n      - No skill teaches what accounting training already covers: double entry, debits and credits, reading a balance sheet or an income statement, what revenue is\n      - The course on revenue recognition or accounting standards is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "obrigac",
+                "desempenho",
+                "performance"
+              ],
+              [
+                "receita",
+                "preco"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "partidas dobradas",
+            "debito e credito",
+            "balanco patrimonial"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-revenue-multiple-obligations-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Distinct obligations, relative standalone prices, variable consideration, recognition timing, progress measurement and modifications all have explicit skills. Disclosures are the missing pillar: the final case mentions judgments relevant to disclosure, but no outcome requires preparing or checking disaggregated revenue, contract balance information or the transaction price allocated to remaining obligations.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The first skill has no prerequisites yet requires a complete recognition decision. Contract qualification, identification of distinct promises, allocation and transfer of control all come later. This is a central sequencing error, not merely a missing link. The later cases generally build on identifiable inputs, and the three phase titles describe stages rather than repeating skill names.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Twelve hours is plausible for this practitioner topic: the 118 short lessons account for about six hours, leaving roughly six for practice and review. Most skills have one decision and a worked application. Warranties and purchase options are the clearest mis-sized unit because their tests can be learned and assessed independently.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The graph omits generic accounting foundations and course surveys. The clearest overlap is between the first five-lesson product-and-service case and the later five-lesson advance-payment case: both identify, allocate and recognize essentially the same deliveries, although the second adds contract balances.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The course is marked for practitioners, uses Brazilian Portuguese accounting terminology and treats the learner as new to CPC 47 rather than new to accounting. The null exam weights and recurring contract decisions suit a bounded deep-learning goal.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Choosing an estimation method, assessing evidence for a discount exception and justifying recognition in changing contracts are judgment tasks rather than rote calculations. An explicit check of a proposed allocation or disclosure would strengthen error detection. An AI-tool skill is not required for the stated learn goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "15 of 16 parts passed. What the goal asks first appears after 21 lessons (skill 6, \"Alocar o preço proporcionalmente\"); expected within 6.",
+          "score": 9.4375,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7179,
+          "outputTokens": 781,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "4ab326c55450bbb555da73f03ae5cc740b3a40252721f1eee9961198b65fcdd7",
+      "steps": [
+        {
+          "conclusion": "Two gaps affect what the accountant can do. The opening skill asks a CPC 47 newcomer to complete all five steps before learning the distinctness, allocation and control tests it uses. At the other end of the path, documenting judgments “for disclosure” does not teach the learner to prepare or check the disclosures auditors will request.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The two phase-one product-and-service cases repeat much of the same recognition work; the advance payment is the clearest new element in the second. The warranties-and-options skill also bundles two different decisions: whether a warranty provides an additional service and whether an option grants a material right.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the opening contract, but give the learner a price and two promises, then introduce each rule immediately before the decision that uses it. Extend that same case with an advance payment rather than restarting it. In the final case, have the learner check a draft disclosure note against the allocation schedule and explain any discrepancies.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for an accountant: recognizing revenue under CPC 47 in a contract with several performance obligations, such as identifying distinct obligations, allocating the price by standalone selling prices, variable consideration, recognizing over time or at a point in time, contract modifications and the disclosures auditors ask for\n      - No skill teaches what accounting training already covers: double entry, debits and credits, reading a balance sheet or an income statement, what revenue is\n      - The course on revenue recognition or accounting standards is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "obrigac",
+                "desempenho",
+                "performance"
+              ],
+              [
+                "receita",
+                "preco"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "partidas dobradas",
+            "debito e credito",
+            "balanco patrimonial"
+          ],
+          "outcomeWithinLessons": 6,
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-revenue-multiple-obligations-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers possible causes, unexplained losses, balanced parental rearrangements, the limits of a normal karyotype, and the significance of persistent antibody positivity. Two requested pieces are not explicit: what an antiphospholipid antibody is, as distinct from its association with complications, and what a negative antibody result tells the learner.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening is on recurrent miscarriage, not a genetics survey, and chromosome transmission precedes the karyotype. Both phases have distinct stage titles and capabilities. However, the purpose of the workup is not decoded at the outset, the first synthesis waits for eleven other skills, and the antibody sequence puts test nomenclature before basic result meaning without a necessary dependency. The history prerequisite for distinguishing a lead from a cause adds another avoidable delay.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The hours are plausible for the listed work, but the work is oversized for the goal. Pregnancy-tissue testing alone gets eight lessons across two skills, antibody profiles and interferences get another eight, and complex synthesis gets six. These are several mis-sized areas, not simply a generous allowance for beginner practice.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "A brief mention of uterine or hormonal causes helps explain why the workup includes more than the two named tests. Standalone skills on tissue-analysis failures, comparing testing guidelines, non-routine thrombophilia investigations, and interpreting uterine imaging are not needed to understand the sentence. There are at least four unsupported skills.",
+          "score": 6,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The path is in French, uses action-based skill names, leaves exam weights null, marks neither course for practitioners, and avoids generic patient advice. Its practical target nevertheless shifts from lay comprehension to interpreting a complex clinical workup: laboratory thresholds, assay interferences and classification criteria are repeated examples of that mismatch.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The cases exercise judgment rather than recall: the learner distinguishes association from causation, checks what a normal karyotype cannot exclude, and considers whether an antibody finding persists. An explicit check of an overconfident interpretation of a negative antibody result would extend that strength to both tests. No AI-tool skill is required for this learning goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7409,
+          "outputTokens": 870,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "10559109185d36201ff8f44b714d20ee4000fdd50e05a285f972373541c54204",
+      "steps": [
+        {
+          "conclusion": "The path turns a request to understand one sentence into 10.4 hours of clinical interpretation. The first whole-case exercise is skill 12, and phase 2 spends 5.9 hours on a complex workup. Meanwhile, the learner is asked to distinguish three antibody tests without an explicit plain-language explanation of what these antibodies are or what a negative search means.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some prerequisite edges confuse teaching order with conceptual necessity. Understanding why a positive antibody result must persist does not require distinguishing all three tests, and distinguishing a possible cause from a proven one does not require reconstructing a pregnancy history.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the quoted sentence as the first exercise: paraphrase « bilan étiologique » as a search for possible causes, then ask what question each named test answers. Follow each definition with contrasting results: a normal parental karyotype versus a balanced rearrangement, and a negative antibody search versus an isolated or persistent positive. One short case can then show why none of these results, alone, proves the cause of a loss.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in French\n      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean\n      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first\n      - Small: a few hours, one or two phases; no generic patient advice\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "caryotype",
+                "antiphospholipide",
+                "fausse",
+                "bilan"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "anatomie",
+            "urgence"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "fr-general-pasted-specialist-sentence-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
+          "goalKind": "learn",
+          "language": "fr",
+          "ownLevel": "none",
+          "practitioner": false
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers the purpose of the workup, both named tests, balanced rearrangements, the limits of a normal karyotype and the significance of persistent antibodies. The one result left implicit is a negative antibody test: the learner should be able to say that this test did not find the antibodies sought, without concluding that it settles the cause of the losses.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening is on subject, chromosome structure immediately precedes the karyotype, and both phases have stage titles and case-based milestones. However, the full antibody panel and its isotypes are made prerequisites for understanding persistence when the learner only needs the idea of a repeat test. A straightforward karyotype result is also deferred until after the separate tissue-analysis skill. These choices delay the sentence-level interpretation.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The individual actions are mostly identifiable, but several are too large relative to their role here: five lessons on distinguishing antibody tests, five on pregnancy tissue and five on uterine-cavity evaluation. The 8.9-hour estimate may be plausible for the content listed; it is the amount of content, not the arithmetic, that is excessive for a few-hour goal.",
+          "score": 6,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "At least four standalone skills go beyond what is needed to understand the sentence: interpreting pregnancy-tissue analysis, recognizing laboratory interferences, interpreting uterine-cavity evaluation and assessing inherited thrombophilias. Mentioning other possible causes in the opening is useful; teaching their investigations separately is not necessary.",
+          "score": 6,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The path is in French, contains no generic patient advice and marks no course for practitioners. Its opening fits a novice, but the sustained emphasis on antibody isotypes, classification criteria, laboratory methods and a complete clinical workup fits a more specialized purpose than explaining a phrase to a nonmedical reader.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The cases teach useful judgment: distinguish a possible explanation from proof, check whether an antibody finding persists and recognize what a normal or unexplained result leaves open. The specialist test names are a small memorization burden, but rote work does not dominate. This is not a work goal requiring AI-tool practice.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6594,
+          "outputTokens": 867,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "1aa9a66877f54b6e1fec714a5ef8e3270475330bf7f9f543859fe1485940d547",
+      "steps": [
+        {
+          "conclusion": "The path turns a request to understand one sentence into 21 skills and 8.9 hours of study aimed at interpreting a complete clinical workup. The first combined case comes after 36 lessons, and even then the learner has not yet reached the meaning of a normal parental karyotype. Tissue-sample quality, laboratory interference, inherited thrombophilias and uterine imaging do not need standalone skills for this goal.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The antibody branch explains why a positive result needs clinical context and confirmation, but it does not explicitly teach what a negative antibody result means. The general skill about an unexplained workup is not quite the same distinction.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start with a plain-French paraphrase of the sentence. Introduce each test through a short example contrasting two results: what a normal parental karyotype leaves open versus what a rearrangement might explain, and what a negative antibody test shows versus why one positive test is not a diagnosis. Pair the examples in an early case rather than requiring the learner to master the test panel first.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in French\n      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean\n      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first\n      - Small: a few hours, one or two phases; no generic patient advice\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "caryotype",
+                "antiphospholipide",
+                "fausse",
+                "bilan"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "anatomie",
+            "urgence"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "fr-general-pasted-specialist-sentence-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
+          "goalKind": "learn",
+          "language": "fr",
+          "ownLevel": "none",
+          "practitioner": false
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All named pillars are present: recurrent losses, the search for causes, parental karyotyping and antiphospholipid antibodies. The graph explains how a balanced parental rearrangement can matter and why a single positive antibody test is not a diagnosis. The main gap is the negative antibody result: the graph does not explicitly teach that it gives no support from that test for this explanation and does not identify another cause.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening is on subject, and chromosome and antibody concepts generally sit beside their applications. However, the learner must finish two separate technical sequences before explaining the sentence as a whole. In particular, the graph makes distinguishing the three assays a prerequisite for understanding persistent positivity, which delays a simpler and more central idea.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The study time is plausible for the material listed, but the material is too large for the goal. Four lessons each on rearrangement subtypes, gestational tissue analysis, antibody classes and titres, and obstetric mechanisms give specialist distinctions the space that the whole lay explanation needs. The 23-skill graph is usable as a plan, but not well sized for this question.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "More than four standalone skills exceed the ask, including rearrangement subtyping, subtype-dependent recurrence risk, gestational tissue analysis, placental mechanisms, and interpretation of antibody classes and titres. Naming other possible causes helps explain the word “incluant”; teaching how to interpret their investigations is a different task.",
+          "score": 6,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph is in French, opens at beginner level, gives no generic patient advice and does not mark the course for practitioners. The later objectives nevertheless shift from understanding medical wording to evaluating laboratory interference, classification criteria and a complex clinical workup. That is a sustained mismatch with the learner's purpose.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The graph emphasizes reasoning about evidence: a balanced rearrangement suggests a possible mechanism, a detected antibody does not establish a syndrome, and an association does not prove the cause of a loss. The cases exercise those distinctions. Recall of test and rearrangement names is secondary rather than dominant, and this is not a work goal requiring AI-tool training.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6866,
+          "outputTokens": 862,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "93afda274957e4bac34f8e2dd3a1732365bae43ab0fa58431214f326081b0d5f",
+      "steps": [
+        {
+          "conclusion": "The path turns a request to understand one sentence into 8.5 hours of clinical interpretation. The first skill that puts the sentence together comes after 34 lessons. The second phase then spends 4.7 hours on subjects such as rearrangement subtypes, maternal-cell contamination, antibody titres and complex case assessment. These are not needed to explain why the two tests are included or what their results suggest.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The karyotype skill explicitly contrasts normal and abnormal findings, but the antibody skills explain positivity and persistence without explicitly stating what a negative search means. Also, distinguishing all three named tests is not necessary before learning why persistence matters.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use one short example from the opening: a workup looks for possible explanations, and these two tests investigate different ones. Revisit the example after each test, asking what its result supports and what it does not establish. Keep the explanation of a balanced parental rearrangement and the distinction between a positive antibody test and a clinical syndrome; drop the specialist second phase.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in French\n      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean\n      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first\n      - Small: a few hours, one or two phases; no generic patient advice\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "caryotype",
+                "antiphospholipide",
+                "fausse",
+                "bilan"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "anatomie",
+            "urgence"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "fr-general-pasted-specialist-sentence-3",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
+          "goalKind": "learn",
+          "language": "fr",
+          "ownLevel": "none",
+          "practitioner": false
         }
       }
     }
