@@ -3,7 +3,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describe, expect, it } from "vitest";
-import { writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import { drawnScreen, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 import { addQuestionBases, findQuestionBases } from "./question-bases";
 import { toStepContent } from "./written-screens";
 
@@ -37,7 +37,7 @@ function lessonWith({
 
 function convert(lesson: WrittenLesson) {
   return lesson.screens.map((screen) =>
-    toStepContent(screen, { allowImage: true, language: "en" }),
+    toStepContent(drawnScreen(screen), { allowImage: true, language: "en" }),
   );
 }
 

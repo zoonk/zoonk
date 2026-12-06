@@ -6,6 +6,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, chooseServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { formatSkillBullets } from "../_utils/skill-bullets";
 import { normalizeResearchPlan } from "../research/research-plan";
 import systemPrompt from "./lesson-laws.prompt.md";
 
@@ -56,10 +57,6 @@ export type LessonLawsParams = {
   analytics?: AiGenerationContext;
 };
 
-function formatSkills(skills: readonly string[]): string {
-  return skills.length === 0 ? "none" : skills.map((skill) => `\n- ${skill}`).join("");
-}
-
 function buildUserPrompt(params: LessonLawsParams): string {
   return [
     `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
@@ -68,7 +65,7 @@ function buildUserPrompt(params: LessonLawsParams): string {
     `LESSON_TITLE: ${params.lessonTitle}`,
     `LESSON_DESCRIPTION: ${params.lessonDescription}`,
     `LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}`,
-    `SKILLS: ${formatSkills(params.skills)}`,
+    `SKILLS: ${formatSkillBullets(params.skills) || "none"}`,
   ].join("\n");
 }
 

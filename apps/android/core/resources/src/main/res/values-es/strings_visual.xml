@@ -4,6 +4,7 @@
   "visual_chart_point": "1eab1f96c90f161eda164c04cd3dbe300269390e17b9fbd3d5d374e6943d5d79",
   "visual_chart_series_value": "b7386157eab1421745f65805c497e9283aea99112e2249708996ea4c47922562",
   "visual_chart_summary": "ccf1cd475815216c06ca686525fbd1bcb715bbafc52d0194d36f51cefa7c1915",
+  "visual_example_data": "3bbc42cff11ec1d99b958b7b7af537ef63055f95a1dc19d9b123b052eab0bb7b",
   "visual_plot_horizontal_axis": "ca2814d1be4508f4c9921b740a575f84f563ac0f81be6fdb701c5c02a1498019",
   "visual_plot_point": "bbda4982f6de6b89d4dd5f3bccfad9bf21c5ef13ebbabea8942cfd8cd71b3ba6",
   "visual_plot_reference_lines": "1509fdb40c65940272ed5f5c0926609c3fb719124647d46ba096a54ed0876fdc",
@@ -12,6 +13,7 @@
 }
 -->
 <resources>
+    <string name="visual_example_data">Números de ejemplo, no datos reales</string>
     <string name="visual_source">Fuente: %1$s</string>
     <!-- A chart read aloud: what it measures (%1$s) by what (%2$s), then each category with its values (%3$s). -->
     <string name="visual_chart_summary">%1$s por %2$s. %3$s</string>

@@ -1,9 +1,10 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { exampleData } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { validateActivity } from "../validate-activity";
 
-function issues(content: unknown) {
-  const result = validateActivity(content);
+function issues(content: object) {
+  const result = validateActivity({ ...content, data: exampleData });
   return result.ok ? [] : result.issues;
 }
 

@@ -4,12 +4,14 @@ import { placeChartUnit } from "@zoonk/core/library/steps/contract/chart-unit";
 import { type PlotVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { isLarge } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
+import { DataNote } from "../_components/data-note";
 import { useAppLocale } from "../_utils/locale";
 import { useFormatNumber } from "../_utils/use-format-number";
 import { HEIGHT, LABEL_LINE_HEIGHT } from "./_utils/chart-layout";
 import { type PlotLayout, drawsDot, getPlotLayout, getPlotTextScale } from "./_utils/plot-layout";
 import { getSeriesMark } from "./_utils/series-marks";
 import { useChartSize } from "./_utils/use-chart-size";
+import { useFormatVisualValue } from "./_utils/use-format-visual-value";
 import { useTextWidth } from "./_utils/use-text-width";
 import { ChartDrawing, ChartFigure, ScreenReaderData, ValueGrid } from "./chart-frame";
 import { SeriesLegend, SeriesLine, SeriesPoint } from "./series-marks";
@@ -132,6 +134,7 @@ function PlotData({
 }) {
   const t = useExtracted();
   const format = useFormatNumber();
+  const formatValue = useFormatVisualValue();
   const xUnit = visual.xUnit ?? undefined;
   const yUnit = visual.yUnit ?? undefined;
 
@@ -169,8 +172,8 @@ function PlotData({
               {series.points.map((point, index) => (
                 <tr key={`${String(point.x)}-${String(point.y)}-${String(index)}`}>
                   {named && <th scope="row">{point.label}</th>}
-                  <td>{format(point.x, { grouping: groupX, unit: xUnit })}</td>
-                  <td>{format(point.y, { unit: yUnit })}</td>
+                  <td>{formatValue(point.x, { grouping: groupX, unit: xUnit })}</td>
+                  <td>{formatValue(point.y, { unit: yUnit })}</td>
                 </tr>
               ))}
             </tbody>
@@ -184,7 +187,7 @@ function PlotData({
             <li key={`${reference.label}-${String(reference.y)}`}>
               {t("{label}: {value}", {
                 label: reference.label,
-                value: format(reference.y, { unit: yUnit }),
+                value: formatValue(reference.y, { unit: yUnit }),
               })}
             </li>
           ))}
@@ -204,12 +207,7 @@ export function PlotVisualView({ className, visual }: { className?: string; visu
   const groupX = isLarge(visual.series.flatMap((series) => series.points.map((point) => point.x)));
 
   return (
-    <ChartFigure
-      className={className}
-      slot="plot-visual"
-      source={visual.source}
-      title={visual.title}
-    >
+    <ChartFigure className={className} slot="plot-visual" title={visual.title}>
       <PlotData groupX={groupX} layout={layout} visual={visual} />
 
       <SeriesLegend
@@ -243,6 +241,8 @@ export function PlotVisualView({ className, visual }: { className?: string; visu
       </div>
 
       <PlotKey layout={layout} />
+
+      {visual.source && <DataNote source={visual.source} url={visual.sourceUrl} />}
     </ChartFigure>
   );
 }
