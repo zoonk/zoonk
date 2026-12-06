@@ -29,7 +29,8 @@
   "stats_bp_to_go": "74b9f7f40025b5364670978bedde7343dbda58b083c94bda4a67f5fea27a8641",
   "stats_by_day": "b8a91fe3f4c60cc47d588c35f1f9a3507b2642c98d3bdcab583ff656176710d0",
   "stats_by_time_of_day": "48248db915aab5f7df199cf6632ae36975eb15d5f324dc5c8befc4f4f3b30bc3",
-  "stats_calendar_activity_summary": "3fa551a7af988d575161e7442b60cc6d8d5f1dc5c6676ad6caae21ffa57bf91a",
+  "stats_calendar_activity_summary": "707ff951e346c6fcce5ee5f611d70825c6e115fc4662a65e6888e2a3be4254f5",
+  "stats_days_studied": "5bc97da6d3b3ebcaf6d2465670127450b6553b0586ca9cbc7ce9811faff044c7",
   "stats_days_studied_count": "e27905589bbc5fe3c168672fdd11fddc6c793cb79987b19993ec6c47fee2f437",
   "stats_empty_line": "12200026bca8fc66a6aaa0eba8a75efc60c6a6c58f8ac388acc94c60f64dba9c",
   "stats_empty_title": "90882f66476fc1c0153e90576be6e7e37ad67201fba6432caef47fa5c5cb23a9",
@@ -59,11 +60,8 @@
   "stats_overview": "f27afc28473f6042c82fe3ab032bb7bcdcaeac8bfb96b9090da8ef0b80aa221c",
   "stats_part_failed": "a8f3ccc7646186fa41386b7aae753f32161eea3b67bee75be6e5587058f94ed2",
   "stats_past_30_days": "0fb8c64c75bf84ac9814a5ec26a6c89cfa5225418cd94c09db7f55c6c6e3434e",
-  "stats_past_3_months": "d83cf48d3ab0b67482cc89ab1e77302d4c3f46b5eaf5413dfee2b8a477d4ca19",
   "stats_past_6_months": "92482f8b07e7f6050a9dfac4a6524b63c15b3e318792e07a38742d41ade58d73",
-  "stats_past_month": "ccc3b6c23398a65169ba31d8d4cec7b017a1681fc701edfa1371ee3cfbc85cba",
   "stats_past_year": "97d58686f2b9b25987315cbd1378a370ab1c38e487d062a60862b3d670cb0405",
-  "stats_past_year_period": "0559988fb07341307728f418ababbf1ee2e7b35375e7140ef43706262721cd44",
   "stats_patterns": "80aff82d785203b325a0ccb5281eb8dc9960d8635112c4388ebb1db89a530f31",
   "stats_percent_right_90_days": "2fa4ca0b83ade561f699dea2d33060fd522b7272386b211e93bc9ee2d250c4a3",
   "stats_right_in_last_days": "21232b162c196a1ff48877e5380791588fbdb7727d6a77db4b85f14a2e94d5d7",
@@ -89,6 +87,7 @@
     <string name="stats_go_to_today">Bugün</string>
     <string name="stats_not_yet">Henüz değil</string>
     <string name="stats_part_failed">Bu kısmı yükleyemedik.</string>
+    <string name="stats_days_studied">Çalışılan gün</string>
     <string name="stats_best_day">En iyi gün</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Aynı</string>
@@ -136,8 +135,8 @@
     <string name="stats_less">Az</string>
     <string name="stats_more">Çok</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">Son 12 ayda %1$s gün çalıştın</item>
-        <item quantity="other">Son 12 ayda %1$s gün çalıştın</item>
+        <item quantity="one">Son %2$d ayda ders çalışılan %1$s gün</item>
+        <item quantity="other">Son %2$d ayda %1$s çalışma günü</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Çalışma yok</string>
@@ -214,10 +213,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Günlere göre Enerji</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Son 1 ay</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">Son 3 ay</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Son 1 yıl</string>
 </resources>
