@@ -13,6 +13,7 @@ import {
   speakingSittingFixture,
 } from "../exams/mocks/_test-utils/speaking-sitting";
 import { anotherLiveConversation } from "../language/conversations/_test-utils/live-call-fixture";
+import { examSpeakingScenarioSchema } from "../language/conversations/conversation-contract";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -181,6 +182,39 @@ describe("questions about a call", () => {
     });
 
     expect(silentAsked.snapshot).toMatchObject({ review: null, scope: { kind: "call" } });
+  });
+
+  it("sees what each of an exam card's photos shows, in the card's order", async () => {
+    const user = await userFixture();
+    const task = await examTaskCallFixture({ userId: user.id });
+    const scenario = examSpeakingScenarioSchema.parse(task.scenario);
+
+    const photos = [
+      { alt: "Two chefs cooking in a busy kitchen", url: "https://example.com/chefs.jpg" },
+      { alt: "Farmers harvesting wheat at sunset", url: "https://example.com/farm.jpg" },
+    ];
+
+    await prisma.languageConversation.update({
+      data: {
+        scenario: {
+          ...scenario,
+          examTask: { ...scenario.examTask, card: { ...scenario.examTask.card, photos } },
+        },
+      },
+      where: { id: task.id },
+    });
+
+    mockSession(user.id);
+
+    const { snapshot } = await askedSnapshot(task.id);
+
+    expect(snapshot).toMatchObject({
+      examTask: {
+        card: {
+          photos: ["Two chefs cooking in a busy kitchen", "Farmers harvesting wheat at sunset"],
+        },
+      },
+    });
   });
 
   it("keeps each call its own conversation, its owner's alone, and one question for a repeated request", async () => {

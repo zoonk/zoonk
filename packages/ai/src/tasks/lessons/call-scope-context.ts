@@ -72,6 +72,8 @@ export type CallScopeContext = {
   examTask: {
     card: {
       instructions: string[];
+      /** What each of the card's photos shows, in the card's order (a task can ask to compare them). */
+      photos: string[];
       prompts: string[];
       summary: string;
       table: { columns: string[]; rows: string[][]; title: string } | null;

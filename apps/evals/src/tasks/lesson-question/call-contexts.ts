@@ -196,6 +196,7 @@ export const PT_DELE_TYPED_TASK = {
   examTask: {
     card: {
       instructions: ["Lea las propuestas y valórelas durante 3 minutos."],
+      photos: [],
       prompts: ["Crear más carriles bici", "Cerrar el centro a los coches"],
       summary: "Valore as propostas para melhorar o trânsito e depois converse com a examinadora.",
       table: null,

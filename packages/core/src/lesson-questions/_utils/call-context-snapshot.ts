@@ -120,10 +120,10 @@ function toExamTask(call: CallView): CallScopeContext["examTask"] {
 
   const format = getSpeakingFormat(examTask);
   const task = format ? getSpeakingTask({ format, task: examTask.task.key }) : null;
-  const { instructions, prompts, summary, table, text } = examTask.card;
+  const { instructions, photos, prompts, summary, table, text } = examTask.card;
 
   return {
-    card: { instructions, prompts, summary, table, text },
+    card: { instructions, photos: photos.map((photo) => photo.alt), prompts, summary, table, text },
     exam: examTask.title,
     level: examTask.level,
     task: { brief: task?.brief ?? null, name: examTask.task.name, role: examTask.task.role },

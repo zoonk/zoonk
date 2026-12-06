@@ -71,6 +71,7 @@ const cardTableSchema = z.object({
 const examTaskSchema = z.object({
   card: z.object({
     instructions: z.array(z.string()),
+    photos: z.array(z.string()),
     prompts: z.array(z.string()),
     summary: z.string(),
     table: cardTableSchema.nullable(),
