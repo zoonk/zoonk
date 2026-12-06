@@ -25,6 +25,7 @@ import { schedulePronunciationReviews } from "../language/pronunciation/schedule
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
 import { loadSayItWork } from "./_utils/load-say-it";
 import { placeSayIts } from "./_utils/say-it-blocks";
+import { keepSayItsWithinDay } from "./_utils/say-it-day-limit";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload, toBlockPayload } from "./block-payload";
 import { getStudyBlock } from "./get-study-block";
@@ -249,6 +250,31 @@ describe("choosing a say-it", () => {
         skillId: skill.id,
       }),
     ).resolves.toMatchObject({ practice: true, review: false });
+  });
+
+  it("drops a say-it another goal's day already saved, when both days were built before either saved", async () => {
+    const { block, session, user } = await practiceWithSayIt();
+    const payload = readBlockPayload(block);
+    const planned = { estimatedMinutes: 6, payload };
+
+    const kept = await prisma.$transaction((tx) =>
+      keepSayItsWithinDay({
+        blocks: [
+          { ...planned, kind: "practice" as const },
+          { ...planned, kind: "review" as const },
+        ],
+        localDate: session.localDate,
+        tx,
+        userId: user.id,
+      }),
+    );
+
+    expect(kept.map((entry) => [entry.kind, Boolean(entry.payload.sayIt)])).toStrictEqual([
+      ["practice", false],
+      ["review", true],
+    ]);
+
+    expect(kept[0]?.payload.itemIds).toStrictEqual(payload.itemIds);
   });
 });
 
