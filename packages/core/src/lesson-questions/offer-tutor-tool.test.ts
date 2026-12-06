@@ -685,4 +685,42 @@ describe("every feature the buddy can suggest", () => {
       offerTutorTool({ ...asked, country: "XX", tool: "contentCountry" }),
     ).resolves.toMatchObject({ reason: "countryNotOffered", status: "unavailable" });
   });
+
+  it("keeps a country card saved when it still named the lessons' language", async () => {
+    const { goal } = await learnSetup();
+    const asked = await askBuddy(goal.id, "I live in Portugal and need Portugal's finance lessons");
+
+    await prisma.lessonQuestion.update({
+      data: {
+        toolOffer: {
+          country: "PT",
+          countryName: "Portugal",
+          goalId: goal.id,
+          kind: "contentCountry",
+          languageFlag: "pt",
+          lessonVariety: { language: "pt", region: "BR" },
+        },
+      },
+      where: { id: asked.questionId },
+    });
+
+    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+
+    const thread = await getLessonQuestionThread({
+      contextKind: "plan",
+      target: buddyTarget(goal.id),
+    });
+
+    expect(thread.status === "ready" ? thread.thread?.questions : null).toMatchObject([
+      {
+        toolOffer: {
+          country: "PT",
+          countryName: "Portugal",
+          goalId: goal.id,
+          kind: "contentCountry",
+          languageFlag: "pt",
+        },
+      },
+    ]);
+  });
 });

@@ -43,8 +43,18 @@ function getContextSummary(question: LessonQuestionResourceSource): LessonQuesti
   return { kind, stepId: question.libraryStepId, stepNumber: question.stepNumber };
 }
 
+/** Country offers saved before lessons followed the country's variety carry a `lessonVariety` key. */
+function withoutLessonVariety(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || !("lessonVariety" in value)) {
+    return value;
+  }
+
+  const { lessonVariety: _retired, ...offer } = value;
+  return offer;
+}
+
 function readToolOffer(value: unknown): TutorToolOffer | null {
-  const parsed = tutorToolOfferSchema.safeParse(value);
+  const parsed = tutorToolOfferSchema.safeParse(withoutLessonVariety(value));
   return parsed.success ? parsed.data : null;
 }
 
