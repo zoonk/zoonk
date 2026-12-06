@@ -75,7 +75,13 @@ data class BlockQuestions(
     /** Resumes at the first unanswered question, then the say-it; a fully answered block waits for Finish. */
     fun begin(): QuestionRun {
         val run = QuestionRun.begin(questions)
-        return if (run.phase == RunPhase.FinishReady && sayIt != null && sayItAnswered == null) run.copy(phase = RunPhase.Answering) else run
+        return if (run.phase == RunPhase.FinishReady && sayIt != null &&
+            sayItAnswered == null
+        ) {
+            run.copy(phase = RunPhase.Answering)
+        } else {
+            run
+        }
     }
 }
 
@@ -317,8 +323,14 @@ class QuestionBlockViewModel(
         saying.value = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
         viewModelScope.launch {
             when (val result = store.listenSayIt(key, step.id, answer, attemptId, now() - shownAt, reason)) {
-                is MutationResult.Done -> sayItAnswered(result.value.toStepResult(null))
-                is MutationResult.Failed -> sayItFailed(result.code, counts = true)
+                is MutationResult.Done -> {
+                    sayItAnswered(result.value.toStepResult(null))
+                }
+
+                is MutationResult.Failed -> {
+                    sayItFailed(result.code, counts = true)
+                }
+
                 MutationResult.Obsolete -> {}
             }
         }

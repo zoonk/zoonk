@@ -82,8 +82,8 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingDraftEdit
 import com.zoonk.api.models.OnboardingDraftEditContentCountry
-import com.zoonk.api.models.OnboardingDraftEditLanguageFocus
 import com.zoonk.api.models.OnboardingDraftEditDetails
+import com.zoonk.api.models.OnboardingDraftEditLanguageFocus
 import com.zoonk.api.models.OnboardingDraftEditName
 import com.zoonk.api.models.OnboardingDraftEditStudyTime
 import com.zoonk.api.models.OnboardingDraftEditTargetDate
@@ -156,7 +156,16 @@ internal fun ColumnScope.UnderstoodScreen(
 
     startable.forEachIndexed { index, understood ->
         Column {
-            (rows.rows(understood, index in clearedCountry, callsRequirePlus) + if (index == 0) firstGoalRows else emptyList()).forEachIndexed {
+            (
+                rows.rows(understood, index in clearedCountry, callsRequirePlus) +
+                    if (index ==
+                        0
+                    ) {
+                        firstGoalRows
+                    } else {
+                        emptyList()
+                    }
+            ).forEachIndexed {
                 place,
                 row,
                 ->
@@ -422,7 +431,15 @@ private fun FactRow(
             IconButton(onClick = { onEdit(true) }, modifier = Modifier.iconButtonEdge(ButtonEdge.End)) {
                 Icon(
                     // A row whose edit is a list of choices opens them, as main's own pickers do.
-                    painterResource(if (languageAim != null || editor == EditorKind.Focus) R.drawable.ic_expand_more else R.drawable.ic_edit),
+                    painterResource(
+                        if (languageAim != null ||
+                            editor == EditorKind.Focus
+                        ) {
+                            R.drawable.ic_expand_more
+                        } else {
+                            R.drawable.ic_edit
+                        },
+                    ),
                     contentDescription = stringResource(R.string.onboarding_edit_fact, row.label),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

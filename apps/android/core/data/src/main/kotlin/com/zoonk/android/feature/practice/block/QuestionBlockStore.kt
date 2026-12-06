@@ -175,7 +175,14 @@ class QuestionBlockStore(
             api.listenSayIt(
                 session,
                 key,
-                SayItListeningInput(answer, attemptId, durationMs.coerceAtMost(MAX_DURATION_MS), reason, UUID.fromString(stepId), timeZone()),
+                SayItListeningInput(
+                    answer,
+                    attemptId,
+                    durationMs.coerceAtMost(MAX_DURATION_MS),
+                    reason,
+                    UUID.fromString(stepId),
+                    timeZone(),
+                ),
             )
         }
 

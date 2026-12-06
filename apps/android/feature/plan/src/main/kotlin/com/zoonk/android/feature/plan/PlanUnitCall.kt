@@ -85,7 +85,14 @@ internal fun UnitCallRow(
         leading = { UnitCallMark(call.state) },
         meta =
             if (todo) {
-                { Text(formatMinutes(call.minutes.toInt(), currentLocale()), color = quiet, style = MaterialTheme.zoonkType.data, maxLines = 1) }
+                {
+                    Text(
+                        formatMinutes(call.minutes.toInt(), currentLocale()),
+                        color = quiet,
+                        style = MaterialTheme.zoonkType.data,
+                        maxLines = 1,
+                    )
+                }
             } else {
                 null
             },

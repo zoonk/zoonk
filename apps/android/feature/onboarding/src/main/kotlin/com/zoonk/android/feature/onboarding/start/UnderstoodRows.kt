@@ -189,7 +189,15 @@ class UnderstoodRows(
             id = "languageFocus",
             label = text(R.string.plan_focus_title),
             value = text(if (conversation) R.string.plan_focus_conversation else R.string.plan_focus_balanced),
-            note = if (conversation) text(com.zoonk.android.feature.plan.languageFocusLineResource(callsRequirePlus)) else null,
+            note =
+                if (conversation) {
+                    text(
+                        com.zoonk.android.feature.plan
+                            .languageFocusLineResource(callsRequirePlus),
+                    )
+                } else {
+                    null
+                },
             editable = EditableField.LanguageFocus,
         )
     }

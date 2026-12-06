@@ -102,7 +102,11 @@ internal fun SayItStep(
                 val current = viewModel.sayIt.value ?: return
                 when {
                     current.answered -> viewModel.sayItDone()
-                    current.lesson.screen().primary?.enabled == true -> viewModel.checkSayIt()
+
+                    current.lesson
+                        .screen()
+                        .primary
+                        ?.enabled == true -> viewModel.checkSayIt()
                 }
             }
 
@@ -130,7 +134,9 @@ internal fun SayItStep(
     val language = rememberLessonLanguage(task.language, task.targetLanguage, app.speech)
     val boardMisses = rememberBoardMisses(run.index)
     val saveReport = rememberSaveFailureReport(app, "question-block")
-    language.prompt?.let { PromptAudioEffect(task.step.takeIf { viewModel.todayChoicesRead }, lesson, viewModel.cantTalk, viewModel.cantListen, it) }
+    language.prompt?.let {
+        PromptAudioEffect(task.step.takeIf { viewModel.todayChoicesRead }, lesson, viewModel.cantTalk, viewModel.cantListen, it)
+    }
     val verdict =
         practiceVerdict(
             lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen),
@@ -153,7 +159,10 @@ internal fun SayItStep(
         report = null,
         progress = { BlockSegments(read, run, state) },
         note = if (state.answered) null else lessonBarNote(task.step, lesson, actions),
-        onNumberKey = { index -> !state.answered && lesson.phase == LessonPhase.Playing && stepKeys.press(task.step, index, lesson, actions::select) },
+        onNumberKey = { index ->
+            !state.answered && lesson.phase == LessonPhase.Playing &&
+                stepKeys.press(task.step, index, lesson, actions::select)
+        },
         actions = {
             if (state.failures > 0 && !checking) SaveErrorText(state.failures, onRetry = viewModel::checkSayIt, onReport = saveReport::open)
             TaskActions { width ->

@@ -1,14 +1,5 @@
 package com.zoonk.android.feature.practice
 
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.JsonNull
-import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.TodayChoice
-import com.zoonk.android.feature.player.TodayChoices
-import com.zoonk.api.models.LessonStepCheckResult
-import com.zoonk.api.models.SayItListeningInput
-import com.zoonk.api.models.SpokenAnswerGrade
-import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -18,10 +9,14 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.player.TodayChoice
+import com.zoonk.android.feature.player.TodayChoices
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.MapReviewFinish
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
@@ -33,6 +28,9 @@ import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.SayItListeningInput
+import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
@@ -51,9 +49,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -126,7 +126,8 @@ class QuestionBlockViewModelTest {
         return JsonObject(
             mapOf(
                 "answered" to (answered?.let { JsonObject(mapOf("isCorrect" to JsonPrimitive(it))) } ?: JsonNull),
-                "lesson" to JsonObject(entry + ("step" to JsonObject(step + mapOf("kind" to JsonPrimitive("spokenAnswer"), "content" to spoken)))),
+                "lesson" to
+                    JsonObject(entry + ("step" to JsonObject(step + mapOf("kind" to JsonPrimitive("spokenAnswer"), "content" to spoken)))),
                 "replacesItemIds" to JsonArray(listOf(JsonPrimitive(SECOND))),
             ),
         )
@@ -508,7 +509,12 @@ class QuestionBlockViewModelTest {
 
             assertEquals(1, viewModel.state.value?.index)
             assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
-            assertEquals("La cuenta, por favor.", viewModel.sayIt.value?.task?.step?.let { (it.content as StepContent.SpokenAnswer).content.targetText })
+            assertEquals(
+                "La cuenta, por favor.",
+                viewModel.sayIt.value?.task?.step?.let {
+                    (it.content as StepContent.SpokenAnswer).content.targetText
+                },
+            )
             assertEquals(0, finishes)
         }
 

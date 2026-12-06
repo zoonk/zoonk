@@ -44,7 +44,12 @@ internal fun PlanAimChoices(
                 }.awaitAll()
                 .toMap()
     }
-    val asked = edits.asked(PlanPart.Aim).filterIsInstance<PlanOp.Aim>().firstOrNull()?.aim
+    val asked =
+        edits
+            .asked(PlanPart.Aim)
+            .filterIsInstance<PlanOp.Aim>()
+            .firstOrNull()
+            ?.aim
     val pending = edits.isPending(PlanPart.Aim)
     val title = languageAimTitle(LocalResources.current, languageAim.targetLanguage, currentLocale())
 
@@ -99,7 +104,12 @@ internal fun PlanLanguageFocus(
         } else {
             emptyMap()
         }
-    val asked = edits.asked(PlanPart.LanguageFocus).filterIsInstance<PlanOp.LanguageFocus>().firstOrNull()?.focus
+    val asked =
+        edits
+            .asked(PlanPart.LanguageFocus)
+            .filterIsInstance<PlanOp.LanguageFocus>()
+            .firstOrNull()
+            ?.focus
     val pending = edits.isPending(PlanPart.LanguageFocus)
 
     LanguageSection(stringResource(R.string.plan_focus_title), modifier, failed = edits.hasFailed(PlanPart.LanguageFocus)) {

@@ -57,9 +57,9 @@ import com.zoonk.android.feature.session.StudyBlockSkipViewModel
 import com.zoonk.android.feature.session.StudyBlockSkipVisit
 import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.mapReviewOffer
-import com.zoonk.android.feature.session.unitCall
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.rememberWaitState
+import com.zoonk.android.feature.session.unitCall
 import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -431,7 +431,10 @@ private fun TodayAction(
 
             TodayMainAction.Continue -> {
                 // Continue names a unit's call by who the learner calls, so the button says what happens next.
-                val call = model.day.nextStep?.unitCall?.characterName
+                val call =
+                    model.day.nextStep
+                        ?.unitCall
+                        ?.characterName
                 val label =
                     when {
                         call != null -> stringResource(R.string.conversation_call, call)

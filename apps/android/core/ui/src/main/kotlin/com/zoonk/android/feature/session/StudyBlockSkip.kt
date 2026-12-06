@@ -255,11 +255,17 @@ val DayStep.skipNoun: SkipNoun
         when {
             // A unit's call skipped is settled: it doesn't come back another day.
             unitCall != null -> SkipNoun.UnitCall
+
             isCall -> SkipNoun.Call
+
             checkpointFacts != null || kind == StudyBlock.Kind.CHECKPOINT -> SkipNoun.Challenge
+
             fullReview || kind == StudyBlock.Kind.REVIEW -> SkipNoun.Review
+
             kind == StudyBlock.Kind.LEARN -> SkipNoun.Lesson
+
             kind == StudyBlock.Kind.PRODUCE -> SkipNoun.Writing
+
             else -> SkipNoun.Practice
         }
 
