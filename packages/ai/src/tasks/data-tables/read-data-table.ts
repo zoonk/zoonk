@@ -115,7 +115,6 @@ function formatDocuments(documents: readonly DataTableDocument[]): string {
     .join("\n\n");
 }
 
-/** Positions only: code reads every printed value from the cells and checks every passage. */
 export async function readDataTable({
   analytics,
   documents,

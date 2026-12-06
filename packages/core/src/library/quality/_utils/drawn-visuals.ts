@@ -32,7 +32,6 @@ export type DrawnVisual = {
 
 type TablePoint = TablePlot["series"][number]["points"][number];
 
-/** What a writer can't set: these come from the table, or are null for made-up numbers. */
 function tableFields({
   observations,
   table,
@@ -65,7 +64,6 @@ function repeatedCellProblems({ ids, kind }: { ids: readonly string[]; kind: str
   );
 }
 
-/** Problems for every cell that can't be drawn; otherwise each id's published cell, in order. */
 function readCells({
   ids,
   table,
@@ -349,7 +347,6 @@ export function checkDrawnVisual({
       ];
 }
 
-/** The source versions the drawn visuals read, so a change to a table's source flags them. */
 export function listDrawnSources(tables: readonly (ConfirmedDataTable | null)[]) {
   const used = new Map(
     tables.flatMap((table) => (table ? [[table.id, toTableSourceVersion(table)] as const] : [])),

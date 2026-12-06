@@ -102,10 +102,6 @@ function exploreProblems({ before, content, tables }: DataCheck): string[] {
 
 type DataCheck = { before?: Json; content: Json; tables: DataTables };
 
-/**
- * A screen names a real source only for numbers drawn from a confirmed table, as a writer's would:
- * a named source without its table, or values that differ from the table's cells, is refused.
- */
 function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null {
   const { before, content, tables } = check;
 
@@ -124,11 +120,9 @@ export function screenContentProblem({
   kind,
   tables,
 }: {
-  /** The screen as it's stored now, so a drawn chart it keeps unchanged isn't checked again. */
   before?: Json;
   content: Json;
   kind: StepKind;
-  /** The confirmed tables of the screen's lesson, which a drawn chart or activity must match. */
   tables: DataTables;
 }): string | null {
   const parsed = safeParseStepContent(kind, content);

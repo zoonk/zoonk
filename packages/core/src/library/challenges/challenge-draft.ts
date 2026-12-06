@@ -26,7 +26,6 @@ export type ScriptedChallenge = {
   provenance: ReturnType<typeof combineTaskProvenance>;
   /** The model that wrote the case's text, which also fixes it. */
   scriptModel: string;
-  /** The confirmed tables' sources its charts were drawn from. */
   sources: SourceVersion[];
   written: WrittenChallengeCase;
   writerModels: string[];

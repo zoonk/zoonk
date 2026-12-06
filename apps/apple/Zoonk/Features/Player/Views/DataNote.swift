@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Main's `DataNote`: a nil `source` means the numbers are a made-up example.
 struct DataNote: View {
   let source: String?
   var url: URL?

@@ -1,6 +1,5 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 
-/** A geography lesson whose plan, written from memory, asks for illiteracy figures by region. */
 export const REGIONAL_LITERACY_SPEC: LessonSpec = {
   canDo: "Ler num gráfico de barras como a alfabetização muda entre as regiões do Brasil",
   description: "Compare as regiões do Brasil pela parte dos adultos que sabe ler e escrever.",

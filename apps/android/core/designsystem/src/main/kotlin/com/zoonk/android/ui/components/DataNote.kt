@@ -15,7 +15,6 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 
-/** Main's `DataNote`: a null [source] means the numbers are a made-up example. */
 @Composable
 fun DataNote(
     source: String?,

@@ -54,7 +54,6 @@ export type PlacementItemsParams = {
   /** A language goal's questions are written in it. */
   targetLanguage?: string | null;
   examFormat?: ItemExamFormat | null;
-  /** Confirmed official tables, from lessons that teach these skills, a chart may draw from. */
   data?: readonly ConfirmedDataTable[];
   model?: string;
   serviceTier?: ServiceTier;

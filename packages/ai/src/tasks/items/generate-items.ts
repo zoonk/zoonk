@@ -85,7 +85,6 @@ export type GenerateItemsParams = {
   field?: string | null;
   examFormat?: ItemExamFormat | null;
   usedSituations?: readonly string[];
-  /** Confirmed official tables, from lessons that teach the skill, a chart may draw from. */
   data?: readonly ConfirmedDataTable[];
   model?: string;
   serviceTier?: ServiceTier;

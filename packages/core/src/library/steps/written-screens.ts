@@ -16,7 +16,6 @@ export type ConvertedScreen =
       kind: StepKind;
       content: object;
       mathItem: ScreenMathItem | null;
-      /** The confirmed tables' sources a chart, plot or activity on it was drawn from. */
       sources?: SourceVersion[];
       standsAlone?: boolean;
     }

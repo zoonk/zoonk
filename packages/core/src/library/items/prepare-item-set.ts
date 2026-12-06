@@ -38,7 +38,6 @@ export function prepareWrittenItemSet({
   provenance: LibraryProvenance;
   skillIds: readonly string[];
   optionLanguage?: string | null;
-  /** The confirmed tables the writer read in `DATA`; a chart drawn from one is filled from it. */
   tables?: DataTables;
   written: WrittenItemSet;
 }): ItemSetToStore<WrittenSetItem> | null {

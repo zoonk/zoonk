@@ -23,10 +23,10 @@ async function confirmFirstCandidate(input: DataTableResearch) {
 
   for (const candidate of candidates) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- Try the next address only when this one fails.
+      // oxlint-disable-next-line no-await-in-loop -- Stop at the first confirmed table to avoid extra model calls.
       const read = await readDataTableCandidateStep({ ...input, candidate });
 
-      // oxlint-disable-next-line no-await-in-loop -- Each candidate is independently verified.
+      // oxlint-disable-next-line no-await-in-loop -- Finish checking this candidate before spending on the next.
       if (read && (await checkDataTableStep({ ...input, read }))) {
         return { cells: read.prepared.cells, table: read.prepared.table };
       }

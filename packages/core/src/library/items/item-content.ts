@@ -17,7 +17,6 @@ import { ANY_NUMBER } from "./_utils/numeric-entry";
 
 const quotedField = { quoted: z.literal(true).optional() };
 
-/** Core draws a written visual from its table before storing it, so the stored one names its source. */
 const storedVisual = { visual: lessonVisualSchema.nullable() };
 
 const ITEM_CONTENT_SCHEMAS = {

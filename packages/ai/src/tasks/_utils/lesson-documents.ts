@@ -6,7 +6,6 @@ export function formatLessonDocuments({
   material,
   sources,
 }: {
-  /** `formatDataTables`' text. */
   data?: string;
   material?: string;
   sources?: string;

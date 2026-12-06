@@ -200,7 +200,6 @@ export function checkWrittenChallenge({
   written,
 }: {
   language: string;
-  /** The confirmed tables the case's charts were drawn from; each chart must match its cells. */
   tables: DataTables;
   variant: ChallengeLessonSpec["variant"];
   written: WrittenChallengeCase;

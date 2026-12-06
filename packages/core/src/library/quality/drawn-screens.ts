@@ -12,7 +12,6 @@ type WithDrawnVisual<SCREEN> = SCREEN extends { visual: unknown }
   ? Omit<SCREEN, "visual"> & { visual: LessonVisual | null }
   : SCREEN;
 
-/** A written screen whose chart or plot core filled from its table, as the checks and the app read it. */
 export type DrawnScreen = WithDrawnVisual<WrittenScreen>;
 
 export type DrawnLesson = Omit<WrittenLesson, "screens"> & { screens: DrawnScreen[] };

@@ -6,7 +6,6 @@ import { type DataTables, findTable } from "../quality/_utils/table-cells";
 
 type DrawnItem = { item: GeneratedItem; problems: string[]; table: ConfirmedDataTable | null };
 
-/** A visual an earlier step already drew is checked against its table again instead of redrawn. */
 function drawVisual({ tables, visual }: { tables: DataTables; visual: WrittenVisual }) {
   const stored = "drawnFrom" in visual ? lessonVisualSchema.safeParse(visual) : null;
 

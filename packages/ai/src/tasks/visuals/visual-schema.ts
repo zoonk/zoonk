@@ -77,7 +77,6 @@ const examplePlotSchema = z.strictObject({
   references: z.array(z.strictObject({ label, y: z.number() })),
 });
 
-/** A table plot's `x` is the number its cell's row or column names (a year, an age). */
 const tablePointSchema = z.strictObject({
   x: z.number(),
   observation: observationId,
@@ -158,7 +157,6 @@ export const writtenChallengeVisualSchema = z.union([
   tablePlotSchema,
 ]);
 
-/** A visual as it's stored and sent to the apps. */
 export const lessonVisualSchema = z.union([
   chartVisualSchema,
   timelineVisualSchema,

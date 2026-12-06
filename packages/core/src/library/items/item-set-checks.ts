@@ -42,7 +42,6 @@ export function repairWrittenItemSet(set: WrittenItemSet): WrittenItemSet {
   };
 }
 
-/** A set whose chart or plot core filled from its table, as the checks and the app read it. */
 export type DrawnItemSet = Omit<WrittenItemSet, "visual"> & { visual: LessonVisual | null };
 
 /** A stimulus that names a source it wasn't drawn from, or cells it can't draw, fails the set. */

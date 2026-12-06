@@ -77,7 +77,6 @@ export const activityDataSchema = z
   ])
   .meta({ id: "ActivityData" });
 
-/** What a writer sets: made-up numbers, or one cell of a `DATA` table per value the fields show. */
 export const writtenActivityDataSchema = z.union([
   z.object({ isExample: z.literal(true) }).strict(),
   z.object({ observations: z.array(z.string()).min(1), table: z.string() }).strict(),

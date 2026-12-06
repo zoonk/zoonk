@@ -70,7 +70,6 @@ export type ChallengePlan = z.infer<typeof whatIfPlanSchema> & { deadline?: stri
 
 type PlannedVisual = ChallengePlan["visuals"][number];
 
-/** A plan whose charts core drew from their tables, which the script and the finished case read. */
 export type BoundChallengePlan = Omit<ChallengePlan, "visuals"> & {
   visuals: (Omit<PlannedVisual, "visual"> & { visual: ChallengeVisual })[];
 };

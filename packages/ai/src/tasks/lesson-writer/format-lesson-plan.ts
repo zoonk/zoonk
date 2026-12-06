@@ -31,7 +31,6 @@ export type LessonWritingContext = {
   chapterLessons?: ChapterLesson[];
   material?: string;
   sources?: string;
-  /** Confirmed official tables a chart, plot or activity may draw its numbers from. */
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
   setup?: boolean;

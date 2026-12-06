@@ -117,7 +117,6 @@ export type LessonSpecParams = {
   activityTemplates: ActivityTemplateOption[];
   material?: string;
   sources?: string;
-  /** Confirmed official tables a planned chart can show. */
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
   /** The branded product a product course's lesson teaches people to use. */

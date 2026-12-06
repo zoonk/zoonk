@@ -27,7 +27,6 @@ export type ItemSetToStore<Question = SetItem> = {
   provenance: LibraryProvenance;
   /** A language exam's options are in the practiced language, so their numbers are read its way. */
   optionLanguage?: string | null;
-  /** The confirmed table's source a chart stimulus was drawn from, so a change to it flags the set. */
   source?: SourceVersion | null;
 };
 

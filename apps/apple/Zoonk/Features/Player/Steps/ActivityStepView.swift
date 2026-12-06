@@ -148,7 +148,6 @@ extension ActivityStepView {
   }
 }
 
-/// Main's `ActivityDataNote`.
 struct ActivityDataNote: View {
   let data: ActivityData?
 

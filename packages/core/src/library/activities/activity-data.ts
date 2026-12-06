@@ -132,7 +132,6 @@ export function drawActivityData({
     : { content, problems: [found.problem], table: null };
 }
 
-/** A stored activity's named source must be the table and cells it was drawn from, as they read now. */
 export function checkDrawnActivityData({
   content,
   tables,

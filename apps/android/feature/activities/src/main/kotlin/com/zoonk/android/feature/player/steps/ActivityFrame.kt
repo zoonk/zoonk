@@ -389,7 +389,6 @@ internal fun ExploredActivityCanvas(
     }
 }
 
-/** Main's `ActivityDataNote`. */
 @Composable
 private fun ActivityDataNote(frame: ActivityFrame) {
     when (val data = frame.data ?: return) {

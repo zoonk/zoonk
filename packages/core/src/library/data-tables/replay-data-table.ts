@@ -8,7 +8,6 @@ const MAX_OBSERVATIONS = 60;
 const MIN_VALUES = 2;
 const MAX_EVIDENCE_CELL_LENGTH = 160;
 
-/** Where a reader says the table, its headers and each observation sit in the artifact's grids. */
 type DataTableSelection = {
   categorical: boolean;
   table: number;

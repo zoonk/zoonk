@@ -14,7 +14,6 @@ const REGIONS: DataObservation[] = [
   { column: null, id: "o7", printed: "Alta", row: "Faixa", status: "value", value: null },
 ];
 
-/** The 2022 Census literacy rates by region, as the lookup confirms them from IBGE's table. */
 export function censoLiteracyTable(attrs?: Partial<ConfirmedDataTable>): ConfirmedDataTable {
   return {
     geography: "Brasil e Grandes Regiões",
@@ -35,7 +34,6 @@ export function censoLiteracyTable(attrs?: Partial<ConfirmedDataTable>): Confirm
   };
 }
 
-/** Literacy in three regions, as a writer picks the cells from `DATA`. */
 export function regionLiteracyChart(attrs?: Partial<TableChart>): TableChart {
   return {
     axisStart: null,

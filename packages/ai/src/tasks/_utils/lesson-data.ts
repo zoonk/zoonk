@@ -41,10 +41,6 @@ function formatTable(table: ConfirmedDataTable): string {
   ].join("\n");
 }
 
-/**
- * The official tables a writer may draw from: each table's id, citation, facts and observation ids
- * with the values as published. Undefined when there are none.
- */
 export function formatDataTables(tables: readonly ConfirmedDataTable[]): string | undefined {
   return tables.length > 0 ? tables.map((table) => formatTable(table)).join("\n\n") : undefined;
 }

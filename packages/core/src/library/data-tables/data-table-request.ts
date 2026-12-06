@@ -49,10 +49,6 @@ export function toDataTableKey(request: KeyFields): string {
   return [...parts, toPublisherDomains(request.officialDomains).join(",")].join("|");
 }
 
-/**
- * The request with only domains a publisher can own. A suffix or a shared platform would let
- * anyone's file pass as official, so a lookup never trusts one.
- */
 export function withPublisherDomains<Request extends KeyFields>(request: Request): Request {
   return {
     ...request,
@@ -60,12 +56,10 @@ export function withPublisherDomains<Request extends KeyFields>(request: Request
   };
 }
 
-/** Lessons and sets naming the same data at once join one run. */
 export function getDataTableLookupToken(request: KeyFields): string {
   return `data-table:${toDataTableKey(request)}`;
 }
 
-/** Data can be looked up only with its publisher, publication, measure, period and official sites. */
 export function canLookUpDataTable(request: DataTableSearchRequest): boolean {
   return (
     /^[A-Za-z]{2}$/u.test(request.country) &&

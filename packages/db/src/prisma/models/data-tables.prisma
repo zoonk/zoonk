@@ -24,7 +24,6 @@ model DataTable {
   sourceHash   String?           @map("source_hash")
   /// Which table of the artifact, its header cells and each observation's cell (`DataTableCells`).
   cells        Json?
-  /// `DataObservation[]`, rebuilt by code from the cells.
   observations Json?
   checkedAt    DateTime          @map("checked_at")
   createdAt    DateTime          @default(now()) @map("created_at")

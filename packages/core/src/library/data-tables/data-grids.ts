@@ -78,7 +78,6 @@ function toJsonCell(value: unknown): DataCell {
   );
 }
 
-/** `{ indicator: { id, value } }` reads as columns `indicator.id` and `indicator.value`. */
 function flattenRecord(record: Record<string, unknown>): [string, unknown][] {
   return Object.entries(record).flatMap(([key, value]): [string, unknown][] =>
     isJsonObject(value)
@@ -124,7 +123,6 @@ function isRowArray(value: unknown): value is unknown[][] {
   );
 }
 
-/** Every array of records or of rows in a JSON response, such as SIDRA's or the World Bank's. */
 function findJsonGrids(value: unknown, depth = 0): DataGrid[] {
   if (depth > MAX_JSON_DEPTH) {
     return [];

@@ -253,7 +253,6 @@ export function checkWrittenLesson({
 }: {
   allowActivityFallback?: boolean;
   chapterLessons?: Parameters<typeof findRepeatedExamples>[0]["chapterLessons"];
-  /** The confirmed tables the writer read in `DATA`; a visual drawn from one is filled from it. */
   data?: DataTables;
   language: string;
   lesson: WrittenLesson;
@@ -313,7 +312,6 @@ export function checkWrittenLesson({
   };
 }
 
-/** A screen drawn from a table records the table's source, so a change to it flags the screen. */
 function withDrawnSources({
   converted,
   tables,

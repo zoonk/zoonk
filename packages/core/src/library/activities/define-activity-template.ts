@@ -53,10 +53,6 @@ export type DrawnCells = {
   unit: string | null;
 };
 
-/**
- * How a template shows a confirmed table's cells: how many values its fields show, which fields
- * the cells fill, and what keeps a cell from its place (an x that isn't the cell's year).
- */
 type DataDrawing<TFields> = {
   count: (fields: TFields) => number;
   fill: (fields: TFields, drawn: DrawnCells) => TFields;
@@ -212,6 +208,5 @@ export type ActivityTemplate = {
   minTolerance?: ActivityTolerance;
   showsData: (fields: unknown) => boolean;
   verifyFields: (fields: unknown) => ActivityIssue[];
-  /** What a writer returns: `data` names a `DATA` table's cells instead of a source. */
   writtenContent: z.ZodType;
 };

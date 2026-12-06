@@ -55,7 +55,6 @@ export type WriteItemSetParams = {
   targetLanguage?: string | null;
   examFormat?: ItemExamFormat | null;
   usedTitles?: readonly string[];
-  /** Confirmed official tables the stimulus's chart may draw from. */
   data?: readonly ConfirmedDataTable[];
   model?: string;
   serviceTier?: ServiceTier;

@@ -60,7 +60,6 @@ export function pointsAtFigure({
   );
 }
 
-/** A visual with its values in place: one a writer made up, or one core drew from its table. */
 type ValuedVisual = Exclude<WrittenVisual, TableChart | TablePlot>;
 type ChartVisual = Extract<ValuedVisual, { kind: "chart" }>;
 type PlotVisual = Extract<ValuedVisual, { kind: "plot" }>;

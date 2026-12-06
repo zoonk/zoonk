@@ -17,7 +17,6 @@ import systemPrompt from "./check-cited-facts.prompt.md";
 const defaultModel = "google/gemini-3.8-flash";
 const defaultFallbackModels = ["openai/gpt-6-luna"] as const;
 
-/** Haiku 5.5 checks only facts another provider's model read, when that provider is Google or OpenAI. */
 const CHECKERS = [defaultModel, ...defaultFallbackModels, "anthropic/claude-haiku-5.5"] as const;
 
 const schema = z.object({ results: z.array(z.object({ id: z.string(), supported: z.boolean() })) });

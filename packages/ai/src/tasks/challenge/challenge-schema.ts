@@ -85,7 +85,6 @@ export type ChallengeCaseParams = {
   field?: string | null;
   /** What code found wrong with an earlier attempt. */
   problems?: string[];
-  /** Confirmed official tables a chart may draw its numbers from. */
   data?: readonly ConfirmedDataTable[];
   model?: string;
   useFallback?: boolean;

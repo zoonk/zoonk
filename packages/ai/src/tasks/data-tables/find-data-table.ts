@@ -26,7 +26,6 @@ const schema = z.object({ tables: z.array(tableSchema) });
 
 export type FoundDataTable = z.infer<typeof tableSchema>;
 
-/** What `name-data` named, in the publisher's language. */
 export type DataTableSearchRequest = {
   country: string;
   language: string;
@@ -58,10 +57,6 @@ function buildUserPrompt(request: DataTableSearchRequest): string {
   ].join("\n");
 }
 
-/**
- * Each address must sit on a site a search returned, or on a subdomain of an official domain a
- * search returned, since a publisher's API often has its own; the rest were invented and are dropped.
- */
 export async function findDataTable({
   analytics,
   model = defaultModel,

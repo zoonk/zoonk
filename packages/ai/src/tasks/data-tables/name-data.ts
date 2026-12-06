@@ -52,7 +52,6 @@ export type NameDataParams = {
   lessonDescription?: string;
   lessonCanDo?: string;
   examName?: string;
-  /** The goal's or the skills' country, when one is known. */
   country?: string;
   skills: string[];
   /** Built for one learner's own goal, so its titles may hold their words. */

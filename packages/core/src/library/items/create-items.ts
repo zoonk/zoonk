@@ -176,7 +176,6 @@ export async function createItems({
     sourceCitation?: string | null;
     /** A language goal's options are in the practiced language, so their numbers are read its way. */
     optionLanguage?: string | null;
-    /** The confirmed tables the writer read in `DATA`; a chart drawn from one is filled from it. */
     tables?: DataTables;
   }): Promise<{ created: Item[]; rejected: RejectedItem[]; unchecked: string[] }> {
   const answerFormat = { entry, select };

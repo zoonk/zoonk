@@ -5,7 +5,6 @@ import {
 } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type DataTable, DbNull, prisma } from "@zoonk/db";
 
-/** A practice set offers a few tables, so its writer reads each one closely. */
 const MAX_SKILL_TABLES = 6;
 
 const CONFIRMED_FILTER = {

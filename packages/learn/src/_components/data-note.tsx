@@ -1,6 +1,5 @@
 import { useExtracted } from "next-intl";
 
-/** A null source means the numbers are a made-up example. */
 export function DataNote({ source, url }: { source: string | null; url?: string | null }) {
   const t = useExtracted();
 

@@ -17,7 +17,6 @@ import typedSpokenRules from "./item-rules/typed-spoken.prompt.md";
 import { GENERATED_ITEM_SCHEMAS, type ItemFormat } from "./item-schemas";
 
 export type ItemRulesScope = {
-  /** Confirmed official tables are given in `DATA` for a chart to draw from. */
   data?: boolean;
   formats: readonly ItemFormat[];
   field: boolean;

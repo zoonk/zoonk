@@ -176,8 +176,6 @@ private struct HookStepView: View {
       StepMedia(step: step, visual: content.visual, asks: true, opens: true)
       LessonQuestionText(text: question)
     } else {
-      // A read screen leads with its picture and draws its chart under the text; a spread has both
-      // on the facing page.
       if !isPaneSplit {
         StepMedia(step: step, visual: nil, hero: true)
       }

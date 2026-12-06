@@ -184,7 +184,6 @@ export const censoLiteracyTable = {
 
 const sourceId = libraryIds.source("ibge-sidra-10091-regions");
 
-/** The table as a lookup confirms it: the artifact, the cells read from it and the lesson it drew. */
 export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: PrismaClient }) {
   const source = {
     contentHash: censoLiteracyTable.sourceHash,

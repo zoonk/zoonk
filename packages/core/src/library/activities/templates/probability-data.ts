@@ -119,7 +119,6 @@ function chartIssues(fields: ChartReaderFields) {
   ].filter((item) => item !== false);
 }
 
-/** Each point's `x` is the number its cell's row or column names, such as the year. */
 function chartPlacementProblems(fields: ChartReaderFields, { cells }: DrawnCells): string[] {
   return fields.points.flatMap((point, index) => {
     const cell = cells[index];
