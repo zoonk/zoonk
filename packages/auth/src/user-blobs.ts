@@ -3,14 +3,13 @@ import { prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
-import {
-  getPrivateAudioFolder,
-  getPrivateImageFolder,
-  getUserBlobFolders,
-} from "@zoonk/utils/user-blobs";
+import { getPrivateImageFolder, getUserBlobFolders } from "@zoonk/utils/user-blobs";
 
 /** The Blob API lists and deletes up to 1,000 files per call. */
 const PAGE_SIZE = 1000;
+
+/** One Blob call deletes a learner's recordings while their takes stay locked. */
+const RECORDING_DELETE_TIMEOUT_MS = 30_000;
 
 /** A public upload, such as an exam notice, is shared with every learner, so it stays when its uploader goes. */
 async function withoutSharedUploads(urls: string[]): Promise<string[]> {
@@ -44,31 +43,22 @@ async function deleteFolderPage({
   }
 }
 
-/** Pictures of a course and recordings moved from a guest stay in the guest's folder. */
+/** A private course's pictures that came from a guest stay in the guest's folder. */
 async function deleteMovedPictures(userId: string): Promise<void> {
-  const [pictures, maps, recordings] = await Promise.all([
+  const [pictures, maps] = await Promise.all([
     prisma.mediaAsset.findMany({ select: { url: true }, where: { ownerId: userId } }),
     prisma.chapterMindMap.findMany({
       select: { imageUrl: true, thumbnailUrl: true },
       where: { chapter: { ownerId: userId, visibility: "private" } },
     }),
-    prisma.spokenTake.findMany({
-      select: { recordingPath: true, recordingUrl: true },
-      where: { OR: [{ recordingPath: { not: null } }, { recordingUrl: { not: null } }], userId },
-    }),
   ]);
 
-  const ownFolders = [`/${getPrivateImageFolder(userId)}`, `/${getPrivateAudioFolder(userId)}`];
+  const ownFolder = `/${getPrivateImageFolder(userId)}`;
 
   const moved = [
     ...pictures.map((picture) => picture.url),
     ...maps.flatMap((map) => [map.imageUrl, map.thumbnailUrl]),
-    ...recordings.map((take) => take.recordingUrl ?? take.recordingPath),
-  ].filter(
-    // A recording whose address wasn't saved has only its path, which has no leading slash.
-    (url): url is string =>
-      url !== null && !ownFolders.some((folder) => `/${url}`.includes(folder)),
-  );
+  ].filter((url): url is string => url !== null && !url.includes(ownFolder));
 
   if (moved.length > 0) {
     await del(moved, getPrivateBlobStore());
@@ -76,32 +66,34 @@ async function deleteMovedPictures(userId: string): Promise<void> {
 }
 
 /**
- * A recording can still be on its way after the folders were emptied. A take claims its place,
- * under the learner's lock, before its upload, so deleting the takes under that lock finds every
- * file already claimed by its path; an upload that lands afterwards finds no take and deletes its
- * own file.
+ * Deletes the learner's takes with their recordings, those moved from a guest's folder included,
+ * under the learner's lock. A take claims its place under that lock before its upload, so every
+ * file already claimed is found by its path, and an upload that lands later finds no take and
+ * deletes its own file. The takes go only once their files are gone: a failed delete keeps them
+ * for the retry, which nothing else would find again.
  */
 async function deleteTakesAndRecordings(userId: string): Promise<void> {
-  const takes = await prisma.$transaction(async (tx) => {
-    await lockLearner(tx, { userId });
+  await prisma.$transaction(
+    async (tx) => {
+      await lockLearner(tx, { userId });
 
-    const recordings = await tx.spokenTake.findMany({
-      select: { recordingPath: true, recordingUrl: true },
-      where: { userId },
-    });
+      const takes = await tx.spokenTake.findMany({
+        select: { recordingPath: true, recordingUrl: true },
+        where: { userId },
+      });
 
-    await tx.spokenTake.deleteMany({ where: { userId } });
+      const files = takes
+        .map((take) => take.recordingUrl ?? take.recordingPath)
+        .filter((file): file is string => file !== null);
 
-    return recordings;
-  });
+      if (files.length > 0) {
+        await del(files, getPrivateBlobStore());
+      }
 
-  const files = takes
-    .map((take) => take.recordingUrl ?? take.recordingPath)
-    .filter((file): file is string => file !== null);
-
-  if (files.length > 0) {
-    await del(files, getPrivateBlobStore());
-  }
+      await tx.spokenTake.deleteMany({ where: { userId } });
+    },
+    { timeout: RECORDING_DELETE_TIMEOUT_MS },
+  );
 }
 
 /**

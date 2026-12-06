@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { del, list } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureAccountDeletionCleanup,
@@ -389,6 +389,56 @@ describe("deleting a learner's private files", () => {
     await expect(
       prisma.spokenTake.count({ where: { id: { in: takes.map((item) => item.id) } } }),
     ).resolves.toBe(0);
+  });
+
+  it("keeps a take until its recording is deleted, so a retry finds one that landed in a guest's folder late", async () => {
+    const user = await createTestUser();
+    const id = randomUUID();
+    const recordingPath = `audio/${randomUUID()}/${id}.webm`;
+    const recordingUrl = `https://store.private.blob.vercel-storage.com/${recordingPath}`;
+    vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
+
+    await prisma.spokenTake.create({
+      data: {
+        audioSha256: "0".repeat(64),
+        context: {},
+        disputedAt: new Date(),
+        id,
+        language: "en",
+        mediaType: "audio/webm",
+        questionId: randomUUID(),
+        sharedAt: new Date(),
+        surface: "lesson",
+        targetText: "How much is the rent?",
+        transcript: "How much is the hent?",
+        userId: user.id,
+        userLanguage: "pt",
+        words: [],
+      },
+    });
+
+    // The upload the guest claimed attaches after the folders were emptied, before the takes go.
+    const transaction = prisma.$transaction.bind(prisma);
+
+    vi.spyOn(prisma, "$transaction").mockImplementationOnce(
+      async (callback: (tx: TransactionClient) => Promise<unknown>, options) => {
+        await prisma.spokenTake.update({ data: { recordingPath, recordingUrl }, where: { id } });
+        return transaction(callback, options);
+      },
+    );
+
+    vi.mocked(del).mockRejectedValueOnce(new Error("Blob unavailable"));
+
+    await expect(deleteUserDependenciesBeforeAuthDelete(user)).rejects.toThrow("Blob unavailable");
+
+    await deleteUserDependenciesBeforeAuthDelete(user);
+
+    expect(vi.mocked(del).mock.calls.map(([files]) => files)).toStrictEqual([
+      [recordingUrl],
+      [recordingUrl],
+    ]);
+
+    await expect(prisma.spokenTake.count({ where: { id } })).resolves.toBe(0);
   });
 
   it("stops the deletion when the files can't be deleted, so a retry finishes it", async () => {
