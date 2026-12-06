@@ -34,7 +34,7 @@ export function regionsCheckContent({
     options: REGIONS.map(([id, text]) => ({
       id,
       isCorrect: id === answer,
-      reason: id === answer ? "É o que o mapa mostra." : "Confira as cores no mapa.",
+      reason: id === answer ? "É o que o mapa mostra." : "Confira a legenda do mapa.",
       text,
     })),
     question,
