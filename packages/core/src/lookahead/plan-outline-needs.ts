@@ -21,6 +21,15 @@ type NeedSkill = Pick<Skill, "description" | "id" | "level" | "name">;
 type NeedCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility"> &
   Partial<Pick<Course, "audience">>;
 
+export const PLAN_COURSE_SCOPE_SELECT = {
+  audience: true,
+  id: true,
+  language: true,
+  targetLanguage: true,
+  userId: true,
+  visibility: true,
+} as const;
+
 type PlanGoal = Pick<
   Goal,
   "details" | "examBlueprintId" | "kind" | "primaryCourseId" | "targetLanguage"
@@ -166,17 +175,7 @@ async function toOutlineNeeds(standIns: StandIns): Promise<CourseOutlineNeed[]> 
       select: { description: true, id: true, level: true, name: true },
       where: { id: { in: standIns.skillIds } },
     }),
-    prisma.course.findMany({
-      select: {
-        audience: true,
-        id: true,
-        language: true,
-        targetLanguage: true,
-        userId: true,
-        visibility: true,
-      },
-      where: { id: { in: courseIds } },
-    }),
+    prisma.course.findMany({ select: PLAN_COURSE_SCOPE_SELECT, where: { id: { in: courseIds } } }),
     goalUsesTools(standIns.goal),
   ]);
 
