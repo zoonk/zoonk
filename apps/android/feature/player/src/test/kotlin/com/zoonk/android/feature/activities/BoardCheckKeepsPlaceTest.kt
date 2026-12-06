@@ -15,6 +15,7 @@ import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.ui.components.ReservedRoomKey
+import com.zoonk.android.ui.components.WrappedLineKey
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.api.ApiJson
 import kotlinx.serialization.json.JsonArray
@@ -43,14 +44,29 @@ private val movesOnPurpose: Map<String, (JsonObject) -> Set<String>> =
         "timeline" to { fields -> texts(fields["events"], "label") },
     )
 
+/**
+ * A wrong square of a grid shows the right value and its trait where the learner's were, with theirs struck under it in a line
+ * every square holds from the start, so the learner's words and their trait trade places with others in the same squares. By
+ * template, from the fields and the miss: the values the learner put in and the traits they show.
+ */
+private val wordsAMissTrades: Map<String, (JsonObject, JsonObject) -> Set<String>> =
+    mapOf(
+        "combinationGrid" to { fields, missed ->
+            val cells = (missed["cells"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+            val traits = (fields["traits"] as? JsonObject)?.values.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+            (cells + traits).toSet()
+        },
+    )
+
 /** On a phone, a wrong ending stays in its cell, struck through, with the right form under it. */
 private val movesOnPurposeOnAPhone: Map<String, (JsonObject) -> Set<String>> =
     mapOf("patternTable" to { fields -> texts(fields["rows"], "answer") + texts(fields["rows"], "form") })
 
 /**
  * At large text a labeled diagram's wrong spot may not hold the struck name and the right one on one line, so that row grows to
- * hold both, as on Apple at the accessibility sizes. Only a wrong row that wraps may grow, and only by what it wraps: what's
- * under it moves down by as much, and the page grows by as much. Every right row, and everything above the first row that
+ * hold both, as on Apple at the accessibility sizes. Only a wrong row whose right name starts under the struck one may grow,
+ * and only by the line that takes and the gap above it, as the row measures them ([WrappedLineKey]): what's under it moves
+ * down by as much, and the page grows by as much. Every right row, and everything above the first row that
  * grew, holds still. By template: the label of the list of rows, and the numbers of the rows the miss got wrong.
  */
 private val rowsThatWrapAtLargeText: Map<String, Pair<Int, (JsonObject, JsonObject) -> Set<Int>>> =
@@ -106,10 +122,11 @@ private class Place(
     val top: Float,
 )
 
-/** A row of a list that may grow, by where it starts and ends on its page. */
+/** A row of a list that may grow, by where it starts and ends on its page, and what a correction wrapped under its answer adds. */
 private class Row(
     val top: Float,
     val bottom: Float,
+    val wrapped: Float,
 )
 
 /** What a page shows: its pieces, where the last thing on it ends, by the page's id (a wide screen can show two), and the rows that may grow. */
@@ -125,7 +142,8 @@ private class Pages(
  * board draws the right state on what is already there; the words a check adds go to the bar or to Explain.
  *
  * Named exceptions, as on main: the process order's steps and the timeline's events move into place on purpose, and a pattern
- * table's last column on a phone puts the right form under a wrong one. As on Apple, at large text a labeled diagram's wrong
+ * table's last column on a phone puts the right form under a wrong one, and a grid's wrong square shows the right value in the
+ * learner's place with theirs struck under it. As on Apple, at large text a labeled diagram's wrong
  * spot that can't hold the struck name and the right one on its line grows to hold both, and only by that. The argument builder, the guitar chord, the molecule builder and the
  * SQL playground keep their right state in Explain, so they hold still like the rest. Match pairs are judged pair by pair, so
  * their check is the last pair's, and they hold still too.
@@ -254,15 +272,16 @@ class BoardCheckKeepsPlaceTest(
                         0f
                     }
 
-                    change > 0f && index + 1 in wrong -> {
+                    change > 0f && index + 1 in wrong && after[index].wrapped > 0f && change <= after[index].wrapped + 1f -> {
                         change
                     }
 
                     else -> {
                         0f.also {
+                            val wrapped = after.getOrNull(index)?.wrapped ?: 0f
                             problems += "row ${index + 1} ${if (change > 0f) "grew" else "shrank"} ${abs(
                                 change,
-                            ).roundToInt()}dp"
+                            ).roundToInt()}dp, with ${wrapped.roundToInt()}dp of wrapped correction"
                         }
                     }
                 }
@@ -274,7 +293,9 @@ class BoardCheckKeepsPlaceTest(
         val fields = ActivityFixtures.fields(fixture)
         val always = movesOnPurpose[template]?.invoke(fields).orEmpty()
         val phone = movesOnPurposeOnAPhone[template]?.takeIf { size.isPhone }?.invoke(fields).orEmpty()
-        return always + phone
+        val answer = ApiJson.encodeToJsonElement(ActivityAnswer.serializer(), missed) as JsonObject
+        val traded = wordsAMissTrades[template]?.invoke(fields, answer).orEmpty()
+        return always + phone + traded
     }
 
     /** A piece Compose drew again is the same piece: the nearest new one with the same words. */
@@ -329,7 +350,7 @@ class BoardCheckKeepsPlaceTest(
                 rows +=
                     node.children.map {
                         val top = (it.positionInRoot.y - page.positionInRoot.y + scrolled) / density
-                        Row(top, top + it.size.height / density)
+                        Row(top, top + it.size.height / density, it.config.getOrNull(WrappedLineKey)?.invoke() ?: 0f)
                     }
             }
             // Unclipped, so a piece the page scrolled partly out of view still says where it sits. A box that names the
