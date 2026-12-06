@@ -9145,47 +9145,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "5f168062be06acaac6ef6daeff345ffafa9b3f650d5f157dd1166eb5fd261068",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-bounded-question-where-two-conditions-meet-2",
-        "userInput": {
-          "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "b4b41471f6d45d63160133d833bb2d47ab1ccdadd9e5b2a7680a368a161ee257",
       "steps": [
         {
@@ -9218,47 +9177,6 @@
         "userInput": {
           "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
           "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "b17636063ec74631ac2093ea02295bac74e40889e69e14ab3df53b6d3bd0cd1a",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-bounded-engineering-question-under-two-conditions-2",
-        "userInput": {
-          "goal": "Learn how to design shallow foundations on expansive clay in a seismic zone",
-          "language": "en",
           "today": "2026-09-26"
         }
       }
@@ -9309,47 +9227,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "52060ad492933a0aaa56ed54cffe0f3fbf003da087ade0cc1a32df2e51224bf3",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-bounded-legal-question-studied-in-depth-2",
-        "userInput": {
-          "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
-          "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "12ded2ef23f7e9b8870c5e69a79e1b2e2f2cc6fbdf8a367882882cbc36fd65fc",
       "steps": [
         {
@@ -9382,47 +9259,6 @@
         "userInput": {
           "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
           "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "aebd76d602bceb9bc1e53e7cb29f39920f4081900402cc4aa80227ef22672f24",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-bounded-term-from-scratch-is-a-level-2",
-        "userInput": {
-          "goal": "I want to learn about p-hacking from scratch",
-          "language": "en",
           "today": "2026-09-26"
         }
       }
@@ -9473,47 +9309,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "31a7c023d00eca3a27b8e4cce73ec37c6e03234f3caa31414ac8302140d4ebff",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "de-bounded-contested-term-2",
-        "userInput": {
-          "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
-          "language": "de",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "113cdccfdc59240a94ab072b8aa10d717783f28ee8470f01d195962fe8e885f1",
       "steps": [
         {
@@ -9546,47 +9341,6 @@
         "userInput": {
           "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
           "language": "de",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "42c4ed3b321125a136ab1f1a96d569884147fcb38068416704d1234333f54d6a",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ja-bounded-single-concept-2",
-        "userInput": {
-          "goal": "複利の仕組みをしっかり学びたい",
-          "language": "ja",
           "today": "2026-09-26"
         }
       }
@@ -9637,47 +9391,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "16ea86ae161cb83b56451016eddc61eec4339c32aceecd7dc71cb6ee96b1147c",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-field-physics-from-scratch-2",
-        "userInput": {
-          "goal": "Physics from scratch",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "5bdcb93034bf4747f71e54f8b8dabd5ba6add2e2d48220170b66685fcf44925a",
       "steps": [
         {
@@ -9710,47 +9423,6 @@
         "userInput": {
           "goal": "Physics from scratch",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "c44d535089cf530251f0927247c88fa6fc0d9eb460ddfa49d2fb4f0f506b0f62",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-field-specialty-in-one-word-2",
-        "userInput": {
-          "goal": "Aprender cardiologia",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -9801,47 +9473,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "7f503a3a35bfc64cf063cbc5cc65628bf43564ce6e62eee084dd64935783fcb9",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-field-economics-in-depth-2",
-        "userInput": {
-          "goal": "Learn economics in depth from zero",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "3ac7ff45f38b4eee7a1a4d005dda80b81b4921a855f78709041bffc6235cac4f",
       "steps": [
         {
@@ -9883,47 +9514,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "0ddf7f0531422819f0ec95b7105391943696d4aaa55bc67fddbd94b4c2c1a58b",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-field-everything-about-biology-2",
-        "userInput": {
-          "goal": "Aprender tudo sobre biologia",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "972d8bc4a962163183c863bc288e1b3b7f6baff7e5cb0060650174e23dfc9745",
       "steps": [
         {
@@ -9956,47 +9546,6 @@
         "userInput": {
           "goal": "Aprender tudo sobre biologia",
           "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "9941540c3a7f9c52b19d3abd08607c172092cffcb81ac23e6815757f1ee1fcfb",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-field-a-tool-2",
-        "userInput": {
-          "goal": "Quiero aprender Excel",
-          "language": "es",
           "today": "2026-09-26"
         }
       }
@@ -13013,48 +12562,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "af32d20db5451427a2593fc25c6269695af153798a4c544fda5b4d9bb72f3b9e",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-practitioner-subject-narrow-clinical-question-2",
-        "userInput": {
-          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "7804722f6a0aadc829fa8c1c5d4dc30e71df26455df9991d0ca85d68b50cba3d",
       "steps": [
         {
@@ -13088,47 +12595,6 @@
         "userInput": {
           "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
           "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "71edd54f8590edcd4bff992c8265469f417b6d49aa3e8c2e0cd7d65bb249c324",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-practitioner-subject-one-database-internals-2",
-        "userInput": {
-          "goal": "Get good at reading PostgreSQL query plans and why the planner picks each join",
-          "language": "en",
           "today": "2026-09-26"
         }
       }
@@ -13179,47 +12645,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "2f697ed67593289bd0ad1ec024dcfba3167236f301680234243dd687a3b836ad",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-practitioner-subject-branch-of-law-2",
-        "userInput": {
-          "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
-          "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "002938c9dce07e1d689e1d62380098fabc0d01f1d3f401a7aa9f7b99a3128d42",
       "steps": [
         {
@@ -13252,47 +12677,6 @@
         "userInput": {
           "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
           "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "b6c5e4ca4d5652ea9b0f0fcb2dd359d7aa6f55b252f2ab78772489abb195dbf6",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "de-practitioner-subject-tax-accounting-2",
-        "userInput": {
-          "goal": "Latente Steuern im Jahresabschluss nach HGB",
-          "language": "de",
           "today": "2026-09-26"
         }
       }
@@ -13343,47 +12727,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "2b43efce51dec37e7694887fb1912c620cc771a00393f2d9892e731ac86cb44b",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-no-practitioner-subject-home-baking-2",
-        "userInput": {
-          "goal": "Bake sourdough bread at home",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "176ef7a83ce1eb669bc66f96a0e533b6fbbb0a9f1930107d3c959c555b9a3cee",
       "steps": [
         {
@@ -13416,47 +12759,6 @@
         "userInput": {
           "goal": "Bake sourdough bread at home",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "b7aa67e8921e162acc427c2abc97e7d0ae40207c0ebe61e7f7d3c221ce8df28f",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "fr-no-practitioner-subject-own-budget-2",
-        "userInput": {
-          "goal": "Apprendre à gérer mon budget du mois",
-          "language": "fr",
           "today": "2026-09-26"
         }
       }
@@ -13507,47 +12809,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "56d1da78ea46e6f1b7c5c8f920a436d0c36798f87c14e89b5f3d0d38485d64d4",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "it-no-practitioner-subject-hobby-2",
-        "userInput": {
-          "goal": "Coltivare pomodori sul balcone",
-          "language": "it",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "48919dc6d7f5bdfed48b88015a82be3d586e986f0f43f0a5b20bfdc8dab50a7b",
       "steps": [
         {
@@ -13589,47 +12850,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "7f2d8762e980248b220ee76e4652f615cfc7c2211850d2a1e73a7dd8993b5893",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ko-no-practitioner-subject-game-2",
-        "userInput": {
-          "goal": "체스 오프닝을 제대로 배우고 싶어요",
-          "language": "ko",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "cc8bea868413c544c769372487f3fb059a8035e60e7ff8f33c4dfe512f9928f8",
       "steps": [
         {
@@ -13662,48 +12882,6 @@
         "userInput": {
           "goal": "체스 오프닝을 제대로 배우고 싶어요",
           "language": "ko",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "41488b40175744c292597022ac6bc843703812cd0b61f9e6eacb07318e6b90a0",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "kind": "exam",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-no-practitioner-subject-exam-2",
-        "userInput": {
-          "goal": "Passar na primeira fase da OAB",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -13755,47 +12933,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "4bb0bc03763695bd783db985a56652e9fb6e9a1a330f25b571581f9975331519",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ja-no-practitioner-subject-language-2",
-        "userInput": {
-          "goal": "スペイン語を話せるようになりたい",
-          "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "5c7c91f0dded73ebbdec3ee7dfe7d42aff273ebb2b72be323a665e1c71de6eac",
       "steps": [
         {
@@ -13828,47 +12965,6 @@
         "userInput": {
           "goal": "スペイン語を話せるようになりたい",
           "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "27c2dfe5dce4184c9741e93969fa06458dc429cb552147f032fe8eeef12ac2b9",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-practitioner-subject-whoever-asks-2",
-        "userInput": {
-          "goal": "Aprender a interpretar meus exames de ferro e ferritina",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -18427,910 +17523,6 @@
         "expected": "goals",
         "predicted": "goals"
       },
-      "outputHash": "4f7ee026f6296825709099eeb6e08f143fa09fd2fa13a1cafa4bbbe688c56a5b",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-bounded-question-where-two-conditions-meet-1",
-        "userInput": {
-          "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "2e7fe8648181e09a1c63a90b58482742065ab3d85a46238959f7494a3eeba625",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-bounded-engineering-question-under-two-conditions-1",
-        "userInput": {
-          "goal": "Learn how to design shallow foundations on expansive clay in a seismic zone",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "5f56d70c97a9efaa6785b82a095411d0e69649413888865c06a9df2fd9a2f75a",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-bounded-legal-question-studied-in-depth-1",
-        "userInput": {
-          "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
-          "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "5dc6c87daf907070885bf5d74b6c2402f90606f4d7c8f83cb548c2274cbd4ab8",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-bounded-term-from-scratch-is-a-level-1",
-        "userInput": {
-          "goal": "I want to learn about p-hacking from scratch",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "ff60f4fdfe0e317a1a1d54cfd46be18f5977939e9eecce0e42da29f2a485c22e",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "de-bounded-contested-term-1",
-        "userInput": {
-          "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
-          "language": "de",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "fd6dbb866526bb87bab130629ef4c1e5864e6aa0e61056b70639ee94bb295dc3",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ja-bounded-single-concept-1",
-        "userInput": {
-          "goal": "複利の仕組みをしっかり学びたい",
-          "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "fe4afcf754f9a5fdfb579ba8e9038d6cc68dcfe9d2fb6b93b8045a48ea110911",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-field-physics-from-scratch-1",
-        "userInput": {
-          "goal": "Physics from scratch",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "ddb45ca4e6d3638be1445df78e2ec827a9687bab1775d09b2487347d5d76bf03",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-field-specialty-in-one-word-1",
-        "userInput": {
-          "goal": "Aprender cardiologia",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "5090bbcf148618fb10f2aa3d3ba85a383e4be1caef72dec341330b69456dbaee",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-field-economics-in-depth-1",
-        "userInput": {
-          "goal": "Learn economics in depth from zero",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "50f95d3d55e870d12dd0ca8dcde0f57b04a841ecd8dbd9bbe63ac171962b4099",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-field-everything-about-biology-1",
-        "userInput": {
-          "goal": "Aprender tudo sobre biologia",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "7148d611265c61a25ca6377b9e2a61dca95a9d8bd0cda1b9eb76cd3b98c9b233",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "field",
-              "kind": "learn"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-field-a-tool-1",
-        "userInput": {
-          "goal": "Quiero aprender Excel",
-          "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "dcb07373c41376078525a99ab2d720330c57df291174d959bea8bea477a95be9",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "breadth": "bounded",
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-practitioner-subject-narrow-clinical-question-1",
-        "userInput": {
-          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "d2c565ed64945609809d71384b0d5b200cdeeb89f858362e8e56de15436ffb18",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-practitioner-subject-one-database-internals-1",
-        "userInput": {
-          "goal": "Get good at reading PostgreSQL query plans and why the planner picks each join",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "e1a968fdf0012e6905df1791e961d70e4a1d78d980bbb0d2cd4591ca1012b066",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-practitioner-subject-branch-of-law-1",
-        "userInput": {
-          "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
-          "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "df21ced3bec0650fd58e32dae390bab14d970d10430ba712c9cfc57b0dd6256d",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "de-practitioner-subject-tax-accounting-1",
-        "userInput": {
-          "goal": "Latente Steuern im Jahresabschluss nach HGB",
-          "language": "de",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "22d0c92b5b1361281de946099e18d53db98cbadd1aee50157e26ac3384872a55",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": true
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-practitioner-subject-whoever-asks-1",
-        "userInput": {
-          "goal": "Aprender a interpretar meus exames de ferro e ferritina",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "61d93badef0263b94d202852a60b2aa89904063b2f946605e447d2d1a1d930b6",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-no-practitioner-subject-home-baking-1",
-        "userInput": {
-          "goal": "Bake sourdough bread at home",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "7ed8f222fa31569b9e3d16676d2299b5635b92ec968ad13bf9242a4b07e16e3b",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "fr-no-practitioner-subject-own-budget-1",
-        "userInput": {
-          "goal": "Apprendre à gérer mon budget du mois",
-          "language": "fr",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "839658151ae22bf271998b31a7334b28fffa498ee1b9b57466684949b543c430",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "it-no-practitioner-subject-hobby-1",
-        "userInput": {
-          "goal": "Coltivare pomodori sul balcone",
-          "language": "it",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "1e25952e0f1b2c8977538b532b9538a5e8e7bd01a09ee62022218e148dcab2de",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "learn",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ko-no-practitioner-subject-game-1",
-        "userInput": {
-          "goal": "체스 오프닝을 제대로 배우고 싶어요",
-          "language": "ko",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "463edcd515894c77e3646336f0cdb8c1ce7bc54cd9a6b96e1cb40e6044979f28",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "kind": "exam",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-no-practitioner-subject-exam-1",
-        "userInput": {
-          "goal": "Passar na primeira fase da OAB",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "3fb66f05dd928d2485b88ce3ccd91accbbe0e9d49242f6c8e335bd8a1a379bda",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "practitionerSubject": false
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ja-no-practitioner-subject-language-1",
-        "userInput": {
-          "goal": "スペイン語を話せるようになりたい",
-          "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
       "outputHash": "b24cfb03d817ac308200bd2d6c4e382c3747e0202ef76f1c4fa768b3ebbb364b",
       "steps": [
         {
@@ -20805,6 +18997,1814 @@
               }
             ]
           },
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "eb14b6e5f558aac253f45a33c4d70da82e2e22f37089d4f08a912061cc524dc5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-bounded-question-where-two-conditions-meet-1",
+        "userInput": {
+          "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "eef468c9012875144fdfd468ffaa3953c31b990c4c963ee66bb446043f09ee1a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-bounded-question-where-two-conditions-meet-2",
+        "userInput": {
+          "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "470e716a9b40d172cd9090474596d9cbf86466879cbc47dd19e048bb94214cc1",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-engineering-question-under-two-conditions-1",
+        "userInput": {
+          "goal": "Learn how to design shallow foundations on expansive clay in a seismic zone",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "dd92ac547bb7039865a38e727484c45a720b361c54ca4bf3b26b11c63d8a4706",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-engineering-question-under-two-conditions-2",
+        "userInput": {
+          "goal": "Learn how to design shallow foundations on expansive clay in a seismic zone",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5e6d4fb9c765d499f8582f415ee70d93933d707920ab1dd6383c60cb159b3ef4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-bounded-legal-question-studied-in-depth-1",
+        "userInput": {
+          "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "02c8d803e0f5f6f6cb4b95ff113042a3b467fcc91a58ef5be548e2b355b4204a",
+      "steps": [
+        {
+          "conclusion": "title has 9 words",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title has 9 words",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title has 9 words",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-bounded-legal-question-studied-in-depth-2",
+        "userInput": {
+          "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "89642b59b5f12ae56c59c1f3f139b6f1daf0241b1b0cd5504cc7f7abe85a32ae",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-term-from-scratch-is-a-level-1",
+        "userInput": {
+          "goal": "I want to learn about p-hacking from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "373efa9b4f5f233976019667fa867b5941f628c08a08f0b408b669ea6639822d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-term-from-scratch-is-a-level-2",
+        "userInput": {
+          "goal": "I want to learn about p-hacking from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "1b9b3168dfd6a31fdc2db6900e71184f66df6a35b4f8dee6378e10d70e11137d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-bounded-contested-term-1",
+        "userInput": {
+          "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "23be70d57af9e0ab7f1513a7dd608ec3718d98d3eab1635972115458f05b5f8a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-bounded-contested-term-2",
+        "userInput": {
+          "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "675ff1ebf0c9b25372fdd0843a8dd877ae1071a74518354adb3181565ac5b680",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-bounded-single-concept-1",
+        "userInput": {
+          "goal": "複利の仕組みをしっかり学びたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "80604911cbb4449409fed9f1a78a68407ae8b15e0a7c23a4763a7400f218b821",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-bounded-single-concept-2",
+        "userInput": {
+          "goal": "複利の仕組みをしっかり学びたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "3d65c56b93fa63c2c12f572de230eeff0df4ac0833eee2f717f75c9b99a47b39",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-physics-from-scratch-1",
+        "userInput": {
+          "goal": "Physics from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e942170a867b82768db8cac4227b32f3ce75ae0aac002a10338f45947971babe",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-physics-from-scratch-2",
+        "userInput": {
+          "goal": "Physics from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "fea18dd43439fb924f7bff227511e4e13ee4db5495b837dfeb565e08547dea8a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-specialty-in-one-word-1",
+        "userInput": {
+          "goal": "Aprender cardiologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "f7a379fbde5dcc6f9c52754a41521c000b014e14c0bd2ff33152ca33341f95c2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-specialty-in-one-word-2",
+        "userInput": {
+          "goal": "Aprender cardiologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b657562da386dbfc3edebfb6ba45b76a2436260f230427be96ed522d79fe39c9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-economics-in-depth-1",
+        "userInput": {
+          "goal": "Learn economics in depth from zero",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "0a577c2036cda2fa7327be375fc65ed025eaec14a08895c224a9ee25ebca205a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-economics-in-depth-2",
+        "userInput": {
+          "goal": "Learn economics in depth from zero",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8ddd817d6b00bcc8e8fbaf40a0a8ed4621daeb72c7ef16738996635a70e7b2e2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-everything-about-biology-1",
+        "userInput": {
+          "goal": "Aprender tudo sobre biologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "71e06d23311a6be2b06d3d14d5199fc7a556cfe3d21a2757db5f3c14db2f7435",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-everything-about-biology-2",
+        "userInput": {
+          "goal": "Aprender tudo sobre biologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "559f536dfe6da897da769b4bb15b096f393ce7bef28ccf3ddd52ea7fe40dcd20",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-field-a-tool-1",
+        "userInput": {
+          "goal": "Quiero aprender Excel",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "170863c3c72b33e40a52c5fe614c9db576a5425c42116cd82c988e91940df006",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-field-a-tool-2",
+        "userInput": {
+          "goal": "Quiero aprender Excel",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "db18be540e8517405fc6aee342dde8d35d7e39486bb6499c55b073ff8649486f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-narrow-clinical-question-1",
+        "userInput": {
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "40900e2dae2213f2e53986b8b0338a733907d5edfa5162e9c03d4291a529a0eb",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-narrow-clinical-question-2",
+        "userInput": {
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7fb863ea1de16ade15182960df60a3babac1f3190ba270c54729291f595cdb77",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-practitioner-subject-one-database-internals-1",
+        "userInput": {
+          "goal": "Get good at reading PostgreSQL query plans and why the planner picks each join",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "17c19966396ed05107e64ddaabf3ddf9871cbaeb7babf244d1adc9a4f507703e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-practitioner-subject-one-database-internals-2",
+        "userInput": {
+          "goal": "Get good at reading PostgreSQL query plans and why the planner picks each join",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "37bcd6209b59404eaee1a55c1e5bc536d7d451467e23bb530893103fbf9b83a9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-practitioner-subject-branch-of-law-1",
+        "userInput": {
+          "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ec9b4d82bbb083957452790e92629e265143928839bf09f7441c779dd105f001",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-practitioner-subject-branch-of-law-2",
+        "userInput": {
+          "goal": "Despidos disciplinarios y sus indemnizaciones en el derecho laboral",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "09419189244ab5a4498a55d7a476e5c58a0409dd909277dfbb74dcec553b79cb",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-practitioner-subject-tax-accounting-1",
+        "userInput": {
+          "goal": "Latente Steuern im Jahresabschluss nach HGB",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "74622be0bb02a374178b024c959944a8ce0556dd3f884bbab3d27d8468852d83",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-practitioner-subject-tax-accounting-2",
+        "userInput": {
+          "goal": "Latente Steuern im Jahresabschluss nach HGB",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b82bf661c3b6debc50172a88248c6c0647ae2b7ed6559a2dc07c44f49d0ea851",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-whoever-asks-1",
+        "userInput": {
+          "goal": "Aprender a interpretar meus exames de ferro e ferritina",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "94b7877a048d97c8b2c904ef5d850b3ac46bd5d36de15d32d5eb28b5b22bdf52",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": true
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-practitioner-subject-whoever-asks-2",
+        "userInput": {
+          "goal": "Aprender a interpretar meus exames de ferro e ferritina",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e4c2a1ea7772fc7339ae9b77b1cbad7d5714078b84229007ed810b6586c3bc05",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-no-practitioner-subject-home-baking-1",
+        "userInput": {
+          "goal": "Bake sourdough bread at home",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "af37b91720b9296602776177afa253f5cc8b943ff2f0b8c31309248585991ca6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-no-practitioner-subject-home-baking-2",
+        "userInput": {
+          "goal": "Bake sourdough bread at home",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "384f90dfd3fc7db09d38e3d5e712a8a72f212c2a0f912d6d2068c4743afa87ca",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "fr-no-practitioner-subject-own-budget-1",
+        "userInput": {
+          "goal": "Apprendre à gérer mon budget du mois",
+          "language": "fr",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "a64df077dd60bf1ee9b2b40f4ed12bdfd2a0fc88b60f320d7c30290a9e52d0cb",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "fr-no-practitioner-subject-own-budget-2",
+        "userInput": {
+          "goal": "Apprendre à gérer mon budget du mois",
+          "language": "fr",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "05148b1336e54233875ccad8e331648ac220b18e47ae66261e3c1723757ce853",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "it-no-practitioner-subject-hobby-1",
+        "userInput": {
+          "goal": "Coltivare pomodori sul balcone",
+          "language": "it",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "c2c376fe7d50a2d6e2bd8a6bbf77b2473e1c7356d584d0ed675e47275362d719",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "it-no-practitioner-subject-hobby-2",
+        "userInput": {
+          "goal": "Coltivare pomodori sul balcone",
+          "language": "it",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "f2fc090e603a1ec8a5bf7d340977f7d08429f235948ec871d4696889229829e2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ko-no-practitioner-subject-game-1",
+        "userInput": {
+          "goal": "체스 오프닝을 제대로 배우고 싶어요",
+          "language": "ko",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "2613dfbbf6a5ab9710feb0ee7205f0e2d2009ba69640e705680b0ec142386581",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "learn",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ko-no-practitioner-subject-game-2",
+        "userInput": {
+          "goal": "체스 오프닝을 제대로 배우고 싶어요",
+          "language": "ko",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4985aaf7362b797af5007c4248ff4630dbb17e9129435222dcafc514c00ffe35",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "examName": {},
+              "kind": "exam",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-no-practitioner-subject-exam-1",
+        "userInput": {
+          "goal": "Passar na primeira fase da OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "46010cba5bf161b1a5ce5908adb58bf89075ea46e212099503b12acfaab890fd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "examName": {},
+              "kind": "exam",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-no-practitioner-subject-exam-2",
+        "userInput": {
+          "goal": "Passar na primeira fase da OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4e56498e3af71224e683e77354d2d3a78a85159fe307110e30768bb8b7dcdd2c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-no-practitioner-subject-language-1",
+        "userInput": {
+          "goal": "スペイン語を話せるようになりたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5d1cdca0bd207736409c7e2c02305549d7afab1de507d6424a221d60530a3368",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "subjectIsDiscipline": false
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-no-practitioner-subject-language-2",
+        "userInput": {
+          "goal": "スペイン語を話せるようになりたい",
+          "language": "ja",
           "today": "2026-09-26"
         }
       }
