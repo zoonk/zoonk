@@ -33,7 +33,7 @@ interface BaseMaps {
     /** [baseMapId]'s drawing once a load brought it; null while it hasn't, or couldn't. */
     fun drawn(baseMapId: String): BaseMap?
 
-    /** Loads each drawing in [baseMapIds] that isn't here yet, and returns once every one has loaded or failed. */
+    /** Loads each drawing in [baseMapIds] that isn't here or is a day old, and returns once every one has loaded or failed. */
     suspend fun prepare(baseMapIds: Collection<String>)
 }
 
@@ -56,7 +56,7 @@ class BaseMapStore(
 
     override suspend fun prepare(baseMapIds: Collection<String>) =
         coroutineScope {
-            baseMapIds.distinct().map { async { drawings[it].prepare() } }.awaitAll()
+            baseMapIds.distinct().map { async { drawings[it].load() } }.awaitAll()
             Unit
         }
 }
