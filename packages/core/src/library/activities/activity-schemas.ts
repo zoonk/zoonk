@@ -59,12 +59,24 @@ export const toleranceSchema = z
 
 export const namedValueSchema = z.object({ name: identifierSchema, value: z.number() }).strict();
 
+/** The confirmed table and cells an activity's values were drawn from, in the template's order. */
+const activityDrawnFromSchema = z
+  .object({ observations: z.array(z.string()), sourceHash: z.string(), table: z.string() })
+  .strict();
+
+/** Activities saved before tables existed name a `source` without `drawnFrom`. */
 export const activityDataSchema = z
   .union([
     z.object({ isExample: z.literal(true) }).strict(),
-    z.object({ source: citationSchema }).strict(),
+    z.object({ drawnFrom: activityDrawnFromSchema.optional(), source: citationSchema }).strict(),
   ])
   .meta({ id: "ActivityData" });
+
+/** What a writer sets: made-up numbers, or one cell of a `DATA` table per value the fields show. */
+export const writtenActivityDataSchema = z.union([
+  z.object({ isExample: z.literal(true) }).strict(),
+  z.object({ observations: z.array(z.string()).min(1), table: z.string() }).strict(),
+]);
 
 const checkTargetShape = {
   inputs: z.array(namedValueSchema).optional(),

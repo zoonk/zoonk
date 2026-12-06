@@ -6,6 +6,7 @@ import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonCountry } from "../content-country";
 import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
+import { loadLessonDataTables } from "../lessons/_utils/data-table-loaders";
 import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesson-exams";
 import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
@@ -198,7 +199,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     lessonId,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers] = await Promise.all([
+  const [{ material, sources }, chapterLessons, exams, shortAnswers, data] = await Promise.all([
     loadLessonDocuments({
       ...goalsOf,
       query: [lesson.title, lesson.description, lesson.canDo, ...skills].join(" "),
@@ -210,6 +211,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     }),
     loadLessonExams(goalsOf),
     loadLessonShortAnswers(goalsOf),
+    loadLessonDataTables(lessonId),
   ]);
 
   return {
@@ -220,6 +222,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       chapterTitle: chapter?.title ?? lesson.title,
       country,
       courseTitle: chapter?.homeCourse?.title ?? chapter?.title ?? lesson.title,
+      data: data.length > 0 ? data : undefined,
       exams: material.length > 0 ? [] : exams,
       isPrivate: lesson.visibility === "private",
       language: lesson.language,

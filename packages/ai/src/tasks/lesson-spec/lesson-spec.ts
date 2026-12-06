@@ -7,6 +7,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
+import { formatDataTables } from "../_utils/data-tables-prompt";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { formatLocalContext } from "../_utils/language-context";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
@@ -17,6 +18,7 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import activityRules from "./activities.prompt.md";
 import {
   LESSON_SCREEN_KINDS,
@@ -115,6 +117,8 @@ export type LessonSpecParams = {
   activityTemplates: ActivityTemplateOption[];
   material?: string;
   sources?: string;
+  /** Confirmed official tables a planned chart can show. */
+  data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
   /** The branded product a product course's lesson teaches people to use. */
   product?: PromptProduct | null;
@@ -148,6 +152,7 @@ function buildSystemPrompt(params: LessonSpecParams): string {
   const prompt = selectPromptVariants({
     template: systemPrompt,
     variants: {
+      data: Boolean(params.data?.length),
       deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
@@ -197,7 +202,7 @@ ${formatLocalContext(place)}
     OUTLINE_SKILLS: ${formatList(params.skills ?? [])}
     CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
     ACTIVITY_TEMPLATES: ${formatList(templates)}
-${formatLessonDocuments({ material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
+${formatLessonDocuments({ data: formatDataTables(params.data), material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
 }
 
 async function planLesson(params: LessonSpecParams) {

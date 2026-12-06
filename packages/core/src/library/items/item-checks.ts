@@ -164,14 +164,18 @@ function getItemTexts(item: GeneratedItem): string[] {
 }
 
 function checkVisuals(item: GeneratedItem, language: string): Problem[] {
+  const visual = "visual" in item ? item.visual : null;
+
+  if (visual && "table" in visual) {
+    return [
+      `Its ${visual.kind} names table "${visual.table}" but wasn't drawn from it: draw it from a \`DATA\` table's cells, or make it a made-up example.`,
+    ];
+  }
+
   return getVisualProblems({
     canShowImage: "image" in item,
     language,
-    shown: {
-      hasImage: "image" in item && item.image !== null,
-      texts: getItemTexts(item),
-      visual: "visual" in item ? item.visual : null,
-    },
+    shown: { hasImage: "image" in item && item.image !== null, texts: getItemTexts(item), visual },
   });
 }
 

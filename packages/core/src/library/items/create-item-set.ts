@@ -1,6 +1,7 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Item, type ItemSet, type ItemSetKind, prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
+import { type SourceVersion, reconcileItemReviewFlags } from "../sources/content-review-flags";
 import { type KeyCheckedItem, type KeyedFormat } from "./check-item-keys";
 import { type RejectedItem } from "./create-items";
 import { toCheckedItem } from "./item-checks";
@@ -26,6 +27,8 @@ export type ItemSetToStore<Question = SetItem> = {
   provenance: LibraryProvenance;
   /** A language exam's options are in the practiced language, so their numbers are read its way. */
   optionLanguage?: string | null;
+  /** The confirmed table's source a chart stimulus was drawn from, so a change to it flags the set. */
+  source?: SourceVersion | null;
 };
 
 /** Throws if the stimulus does not match its kind's schema; retries of the same run reuse its stored set. */
@@ -40,6 +43,7 @@ export async function createItemSet({
   optionCount = null,
   provenance,
   optionLanguage = null,
+  source = null,
 }: ItemSetToStore): Promise<{
   rejected: RejectedItem[];
   set: (ItemSet & { items: Item[] }) | null;
@@ -87,7 +91,7 @@ export async function createItemSet({
       return existing;
     }
 
-    return transaction.itemSet.create({
+    const created = await transaction.itemSet.create({
       data: {
         ...shared,
         content,
@@ -97,6 +101,8 @@ export async function createItemSet({
             ...shared,
             setPosition: position,
             skillId,
+            sourceHash: source?.contentHash ?? null,
+            sourceId: source?.sourceId ?? null,
             ...toProvenanceData(provenance),
           })),
         },
@@ -105,6 +111,15 @@ export async function createItemSet({
       },
       include: { items: { orderBy: { setPosition: "asc" } } },
     });
+
+    if (source) {
+      await reconcileItemReviewFlags(transaction, {
+        itemIds: created.items.map((item) => item.id),
+        source,
+      });
+    }
+
+    return created;
   });
 
   return { rejected, set };

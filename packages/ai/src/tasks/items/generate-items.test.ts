@@ -44,6 +44,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenCalledWith("# Goal", {
+      data: false,
       field: false,
       formats: ["essay"],
       language: "pt",
@@ -124,6 +125,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenCalledWith("# Goal", {
+      data: false,
       field: true,
       formats: ["multipleChoice"],
       language: "en",
@@ -151,6 +153,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenLastCalledWith("# Goal", {
+      data: false,
       field: false,
       formats: ["multipleChoice"],
       language: "en",
@@ -174,6 +177,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenLastCalledWith("# Goal", {
+      data: false,
       field: false,
       formats: ["numeric"],
       language: "en",

@@ -2,6 +2,8 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { loadLessonDataTables } from "../../../library/lessons/_utils/data-table-loaders";
+import { type DataTables } from "../../../library/quality/_utils/table-cells";
 import { normalizeStepContentValue } from "../../../library/steps/contract/normalize-step-content";
 import { isRelationKind } from "../../../library/steps/contract/step-contract";
 import {
@@ -92,15 +94,17 @@ function resolveContent<Model extends ScreenModel>({
   id,
   model,
   step,
+  tables,
 }: {
   after: Json;
   before: Json;
   id: string;
   model: Model;
   step: ScreenRow;
+  tables: DataTables;
 }): Resolution<ContentStored<Model>> {
   const after = toJson(normalizeStepContentValue(sent));
-  const invalid = screenContentProblem({ content: after, kind: step.kind });
+  const invalid = screenContentProblem({ before, content: after, kind: step.kind, tables });
 
   if (invalid) {
     return refuse(invalid);
@@ -203,7 +207,16 @@ async function resolveStepContent(
   }
 
   const before = toJson(step.content);
-  const resolved = resolveContent({ after: set.content ?? null, before, id, model: "Step", step });
+  const tables = await loadLessonDataTables(step.lessonId);
+
+  const resolved = resolveContent({
+    after: set.content ?? null,
+    before,
+    id,
+    model: "Step",
+    step,
+    tables,
+  });
 
   return withWrittenFromScreen(db, {
     resolved: resolved.ok
@@ -247,6 +260,7 @@ async function resolveVariantContent(
     id,
     model: "StepVariant",
     step: variant.step,
+    tables: await loadLessonDataTables(variant.step.lessonId),
   });
 
   return withWrittenFromScreen(db, { resolved, stepId: variant.stepId });

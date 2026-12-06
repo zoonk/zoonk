@@ -214,6 +214,7 @@ export function buildScreens({
       path,
       problems,
       screen,
+      tables: lesson.tables,
       vocabulary,
     });
 

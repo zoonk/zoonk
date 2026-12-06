@@ -178,7 +178,6 @@ describe("checkWrittenLesson's flow checks", () => {
         chart: "line",
         kind: "chart",
         series: [{ name: "Temperature", values: [-3, 2] }],
-        source: null,
         title: "A morning warming up",
         unit: "°C",
         valueLabel: "Temperature",

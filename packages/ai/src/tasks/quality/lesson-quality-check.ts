@@ -50,7 +50,7 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
 
   const systemPrompt = selectPromptVariants({
     template: promptTemplate,
-    variants: { alphabet: Boolean(params.alphabet) },
+    variants: { alphabet: Boolean(params.alphabet), data: Boolean(params.data?.length) },
   });
 
   const userPrompt = `${formatLessonPlan(params)}

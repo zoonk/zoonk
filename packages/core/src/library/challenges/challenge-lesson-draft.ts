@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { getScopeModel } from "../curriculum/curriculum-scope";
 import { parseHeldBackDrafts } from "../generation/held-back-drafts";
 import { holdBackLessonDraft } from "../generation/hold-back-lesson";
+import { loadLessonDataTables } from "../lessons/_utils/data-table-loaders";
 import { saveLessonContent } from "../lessons/_utils/save-lesson-content";
 import { toChallengeCaseInputs } from "./_utils/challenge-inputs";
 import { type ScriptedChallenge } from "./challenge-draft";
@@ -32,10 +33,13 @@ export async function loadChallengeLessonDraft({
     return null;
   }
 
+  const data = await loadLessonDataTables(lesson.id);
+
   return {
     params: {
       ...toChallengeCaseInputs({ lesson, spec }),
       ...options,
+      data: data.length > 0 ? data : undefined,
       model: getScopeModel(lesson),
       problems: parseHeldBackDrafts(lesson.heldBackDrafts).flatMap((draft) =>
         draft.problems.map((problem) => problem.problem),
@@ -64,7 +68,7 @@ export async function publishChallengeLessonDraft({
         content: scripted.content,
         kind: "challenge",
         mathItem: null,
-        provenance: { ...scripted.provenance, sources: [] },
+        provenance: { ...scripted.provenance, sources: scripted.sources },
         skillId: null,
       },
     ],

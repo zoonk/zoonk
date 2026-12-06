@@ -102,6 +102,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
   const rules = selectPromptVariants({
     template: systemPrompt,
     variants: {
+      data: Boolean(params.data?.length),
       exams: (params.exams?.length ?? 0) > 0,
       material: Boolean(params.material),
       novice,

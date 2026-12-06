@@ -75,6 +75,7 @@ describe(generatePlacementItems, () => {
     expect(systemPrompt).toBe("# Goal\n\nQuick.\n\n# Rules");
 
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
+      data: false,
       field: false,
       formats: ["multipleChoice"],
       language: "pt",
@@ -123,6 +124,7 @@ describe(generatePlacementItems, () => {
     expect(systemPrompt).toBe("# Goal\n\nQuick.\nHalf true.\nTaps.\n\n# Rules");
 
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
+      data: false,
       field: false,
       formats: ["trueFalse", "matchPairs", "order"],
       language: "pt",

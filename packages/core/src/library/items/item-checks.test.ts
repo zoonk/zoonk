@@ -62,7 +62,6 @@ describe(checkItem, () => {
         chart: "bar",
         kind: "chart",
         series: [{ name: "Ofícios", values: [40, 30] }],
-        source: null,
         title: "Ofícios por mês",
         unit: null,
         valueLabel: "Ofícios",
