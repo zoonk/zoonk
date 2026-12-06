@@ -19,6 +19,7 @@ import {
 } from "./_utils/chart-layout";
 import { getSeriesMark } from "./_utils/series-marks";
 import { useChartSize } from "./_utils/use-chart-size";
+import { useFormatVisualValue } from "./_utils/use-format-visual-value";
 import { useTextWidth } from "./_utils/use-text-width";
 import { BarRows } from "./chart-bar-rows";
 import { ChartDrawing, ChartFigure, ScreenReaderData, ValueGrid } from "./chart-frame";
@@ -68,7 +69,7 @@ function Bars({
   unit: string | null;
   visual: ChartVisual;
 }) {
-  const format = useFormatNumber();
+  const format = useFormatVisualValue();
   const group = layout.band * GROUP_SHARE;
   const barWidth = group / visual.series.length;
   const zero = layout.y.toPixel(Math.max(layout.y.domain[0], 0));
@@ -123,7 +124,7 @@ function Lines({
   unit: string | null;
   visual: ChartVisual;
 }) {
-  const format = useFormatNumber();
+  const format = useFormatVisualValue();
 
   const showValues =
     visual.series.length === 1 &&
@@ -172,7 +173,7 @@ function Lines({
 }
 
 function ChartData({ visual }: { visual: ChartVisual }) {
-  const format = useFormatNumber();
+  const format = useFormatVisualValue();
 
   return (
     <ScreenReaderData>
@@ -212,6 +213,7 @@ export function ChartVisualView({
   visual: ChartVisual;
 }) {
   const format = useFormatNumber();
+  const formatValue = useFormatVisualValue();
   const { boxWidth, ref, scale, width } = useChartSize();
   const textWidth = useTextWidth(ref);
 
@@ -222,7 +224,7 @@ export function ChartVisualView({
 
   const layout = getLayout({
     formatTick: (tick, options) => format(tick, { ...options, unit: numberUnit ?? undefined }),
-    formatValue: (value) => format(value, { unit: numberUnit ?? undefined }),
+    formatValue: (value) => formatValue(value, { unit: numberUnit ?? undefined }),
     textWidth,
     visual,
     width,
