@@ -3,6 +3,7 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
+import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { withQuery } from "@/lib/with-query";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
@@ -36,7 +37,7 @@ function ConversationSkeleton() {
 }
 
 async function ConversationContent({ params, searchParams }: Props) {
-  const [{ conversationId }, query] = await Promise.all([params, searchParams]);
+  const [{ conversationId, lang }, query] = await Promise.all([params, searchParams]);
 
   const [result, buddy] = await Promise.all([
     getLanguageConversation(conversationId),
@@ -53,6 +54,10 @@ async function ConversationContent({ params, searchParams }: Props) {
         <TaskNotFound />
       </NotFoundPage>
     );
+  }
+
+  if (result.conversation.runningMockId) {
+    redirect({ href: `/mock/${result.conversation.runningMockId}`, locale: lang });
   }
 
   return (

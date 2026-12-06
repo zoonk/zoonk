@@ -232,14 +232,15 @@ export function ConversationScreen({
   callAudio,
   conversation,
   hrefs,
-  onSaved,
+  openMock,
 }: {
   actions: ConversationActions;
   buddy?: LearnBuddy | null;
   callAudio?: TappedCallAudio;
   conversation: LanguageConversationView;
   hrefs: ConversationHrefs;
-  onSaved?: () => void;
+  /** A task of a mock still running saves without a result: the mock shows none until it's over. */
+  openMock: (mockId: string) => void;
 }) {
   // A call opened after it ended told its story then, so it shows its result alone.
   const [view, setView] = useState<CompletedLanguageConversation>({
@@ -260,6 +261,15 @@ export function ConversationScreen({
 
   const openedWithResult = useFirstValue(Boolean(conversation.result));
   const { result } = view;
+
+  const onSaved = (saved: CompletedLanguageConversation) => {
+    if (saved.runningMockId) {
+      openMock(saved.runningMockId);
+      return;
+    }
+
+    setView(saved);
+  };
 
   const earned = getEarnedBeats({
     ceremony: view.ceremony,
@@ -329,7 +339,7 @@ export function ConversationScreen({
       hrefs={hrefs}
       key={run.attempt}
       onRestart={(next) => setRun((current) => ({ ...next, attempt: current.attempt + 1 }))}
-      onSaved={onSaved ?? setView}
+      onSaved={onSaved}
       startWith={run.startWith}
     />
   );

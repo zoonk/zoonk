@@ -53,7 +53,6 @@ function getHrefs({
   return { exit: "/plan", next: "/plan" };
 }
 
-/** A mock's task goes straight back to the mock once saved: the mock shows no feedback until it's over. */
 export function ConversationClient({
   buddy,
   callAudio,
@@ -100,7 +99,7 @@ export function ConversationClient({
       callAudio={callAudio}
       conversation={conversation}
       hrefs={getHrefs({ conversation, fromExam, fromMock })}
-      onSaved={fromMock ? () => router.replace(`/mock/${fromMock}`) : undefined}
+      openMock={(mockId) => router.replace(`/mock/${mockId}`)}
     />
   );
 }
