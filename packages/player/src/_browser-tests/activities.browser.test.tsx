@@ -28,6 +28,16 @@ function expectCenteredChipMark(chip: Element) {
   expect(icon.top + icon.height / 2).toBeCloseTo(label.top + label.height / 2, 0);
 }
 
+/** The sum under an area model, piece by piece, as the learner reads it. */
+function areaSum(): string {
+  const readout = document.querySelector("[data-slot=activity-readout]");
+
+  return [...(readout?.children ?? [])]
+    .map((piece) => piece.textContent)
+    .filter(Boolean)
+    .join(" ");
+}
+
 describe("lesson activities", () => {
   it("formula model: moving the rate produces the value to check", async () => {
     openActivity({ template: "formulaModel" });
@@ -54,17 +64,17 @@ describe("lesson activities", () => {
   it("area model: the total a choice asks for waits for the check", async () => {
     openActivity({ template: "areaModel" });
 
-    await expect.element(page.getByText(/200 \+ 30 \+ 80 \+ 12 = \?/u)).toBeVisible();
+    await expect.poll(areaSum).toBe("200 + 30 + 80 + 12 = ?");
 
     await pressOnSlider("Split across the width", "ArrowLeft", 3);
 
-    await expect.element(page.getByText(/170 \+ 60 \+ 68 \+ 24 = \?/u)).toBeVisible();
+    await expect.poll(areaSum).toBe("170 + 60 + 68 + 24 = ?");
 
     await page.getByRole("radio", { name: /322 m²/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
 
-    await expect.element(page.getByText(/170 \+ 60 \+ 68 \+ 24 = 322/u)).toBeVisible();
+    await expect.poll(areaSum).toMatch(/^170 \+ 60 \+ 68 \+ 24 = 322\b/u);
   });
 
   it("area model: an explanation that explores it shows the total", async () => {
@@ -73,7 +83,7 @@ describe("lesson activities", () => {
 
     renderLessonPlayer({ lesson: buildLesson([step]) });
 
-    await expect.element(page.getByText(/200 \+ 30 \+ 80 \+ 12 = 322/u)).toBeVisible();
+    await expect.poll(areaSum).toMatch(/^200 \+ 30 \+ 80 \+ 12 = 322\b/u);
   });
 
   it("balance: one-sided moves tip the scale and equal moves solve it", async () => {

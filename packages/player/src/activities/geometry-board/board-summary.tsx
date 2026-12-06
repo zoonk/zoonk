@@ -4,7 +4,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
-import { ActivityCanvasLabel, ActivityReadout } from "../_components/activity-canvas";
+import { ActivityCanvasLabel, ActivityReadout, AskedTotal } from "../_components/activity-canvas";
 import { type BoardMeasure } from "./board-geometry";
 import { fanWedges } from "./board-marks";
 import { type BoardReading } from "./board-measure";
@@ -110,19 +110,17 @@ export function BoardSummary({
 
   const hasFan = measure === "angleSum" && reading.parts.length <= QUADRILATERAL_CORNERS;
 
-  const total = hideTotal ? (
-    <span className="text-muted-foreground -my-px rounded-lg border border-dashed px-2">
-      {UNKNOWN}
-    </span>
-  ) : (
-    <span
-      className={cn(
+  const total = (
+    <AskedTotal
+      isHidden={hideTotal}
+      total={format(reading.total, { unit })}
+      totalClassName={cn(
         measure === "pythagoras" && BOARD_TONES.highlight.ink,
         isAnswer && "text-success-text",
       )}
-    >
-      {format(reading.total, { unit })}
-    </span>
+      unknown={UNKNOWN}
+      unknownClassName="text-muted-foreground -my-px rounded-lg border border-dashed px-2"
+    />
   );
 
   return (
