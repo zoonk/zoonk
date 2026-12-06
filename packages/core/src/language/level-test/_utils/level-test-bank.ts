@@ -163,6 +163,8 @@ export async function storeBank({
 
     const { count } = await db.languageLevelTest.updateMany({
       data: {
+        audioFailures: 0,
+        audioOwedAt: new Date(),
         checkedAt: new Date(),
         content: {
           ...(levels.some((level) => level.confirmations !== undefined) && { confirmations }),

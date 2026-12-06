@@ -64,9 +64,9 @@ export async function startChallengeAction(
   return result.status === "ready" ? result.destination : null;
 }
 
-function toSessionSearch(sessionId: unknown): string {
+function toSessionQuery(sessionId: unknown): Record<string, string> {
   const id = sessionIdSchema.safeParse(sessionId);
-  return id.success ? `?${STUDY_SESSION_PARAM}=${id.data}` : "";
+  return id.success ? { [STUDY_SESSION_PARAM]: id.data } : {};
 }
 
 type NotDone = "notDone";
@@ -117,12 +117,11 @@ export async function moveChallengeAction(
     return "notDone";
   }
 
-  const search = toSessionSearch(page.sessionId);
-  const moved = `${MOVED_PARAM}=${changeId}`;
+  const query = { ...toSessionQuery(page.sessionId), [MOVED_PARAM]: changeId };
 
   // It replaces the page it leaves, whose item is gone once moved, so Back never opens it.
   return redirect(
-    { href: `/challenge/${movedId}${search ? `${search}&${moved}` : `?${moved}`}`, locale },
+    { href: { pathname: `/challenge/${movedId}`, query }, locale },
     RedirectType.replace,
   );
 }
@@ -154,7 +153,7 @@ export async function undoChallengeMoveAction(
   return redirect(
     {
       href: result.planItemId
-        ? `/challenge/${result.planItemId}${toSessionSearch(page.sessionId)}`
+        ? { pathname: `/challenge/${result.planItemId}`, query: toSessionQuery(page.sessionId) }
         : "/today",
       locale,
     },

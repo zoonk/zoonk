@@ -8,6 +8,8 @@ import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
+import { getStartMock } from "../_test-utils/start-mock";
+import { levelTestAudioWorkflow } from "./level-test-audio-workflow";
 import { levelTestBankWorkflow } from "./level-test-bank-workflow";
 
 const TEST_LEVELS = LEVEL_TEST_LEVELS;
@@ -98,57 +100,28 @@ describe(levelTestBankWorkflow, () => {
     expect(generateLevelTestBankPart).toHaveBeenCalledTimes(7 * TEST_LEVELS.length);
   });
 
-  it("announces the test is ready while its listening clips are still being prepared", async () => {
+  it("announces the test is ready and leaves its listening clips to the bank's audio run", async () => {
     const pair = freshPair();
-    const audio = Promise.withResolvers<Awaited<ReturnType<typeof generateLanguageAudio>>>();
-
     mockWriter(crypto.randomUUID());
-    vi.mocked(generateLanguageAudio).mockReturnValue(audio.promise);
-    const writing = levelTestBankWorkflow({ pair });
 
-    await expect
-      .poll(() => vi.mocked(generateLanguageAudio).mock.calls.length)
-      .toBe(TEST_LEVELS.length);
+    await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "written" });
 
     expect(streamedSteps()).toStrictEqual([
       "writeLevelTestBank:started",
       "levelTestBankReady:completed",
     ]);
 
-    audio.resolve(voicedAudio());
-
-    await expect(writing).resolves.toStrictEqual({ status: "written" });
-  });
-
-  it("keeps the clips that were voiced when another one fails, and voices only the missing one on the pair's next run", async () => {
-    const pair = freshPair();
-    const passage = crypto.randomUUID();
-    mockWriter(passage);
-    const failing = `${passage} B1`;
-
-    vi.mocked(generateLanguageAudio).mockImplementation(async ({ text }) =>
-      text === failing ? { data: null, error: new Error("Voice unavailable") } : voicedAudio(),
-    );
-
-    await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "written" });
-
-    const clips = await prisma.mediaAsset.findMany({
-      orderBy: { prompt: "asc" },
-      select: { prompt: true },
-      where: { prompt: { startsWith: passage } },
-    });
-
-    expect(clips.map((clip) => clip.prompt)).toStrictEqual(
-      TEST_LEVELS.map((level) => `${passage} ${level}`).filter((text) => text !== failing),
-    );
-
-    vi.mocked(generateLanguageAudio).mockClear();
-
-    await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "ready" });
-
-    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toStrictEqual([
-      failing,
+    expect(
+      getStartMock().mock.calls.filter(([workflow]) => workflow === levelTestAudioWorkflow),
+    ).toStrictEqual([
+      [
+        levelTestAudioWorkflow,
+        [{ analytics: undefined, pair }],
+        { hook: { token: `level-test-audio:${pair.language}:${pair.targetLanguage}` } },
+      ],
     ]);
+
+    expect(generateLanguageAudio).not.toHaveBeenCalled();
   });
 
   it("waits for another writer's questions instead of writing them twice", async () => {

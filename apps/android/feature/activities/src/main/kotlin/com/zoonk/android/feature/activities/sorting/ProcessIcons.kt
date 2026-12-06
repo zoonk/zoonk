@@ -106,8 +106,8 @@ internal fun processIcon(icon: Icon): Int? =
         Icon.STETHOSCOPE -> R.drawable.ic_stethoscope
         Icon.STORE -> R.drawable.ic_storefront
         Icon.SUN -> R.drawable.ic_sunny
-        Icon.SUNRISE -> R.drawable.ic_wb_twilight
-        Icon.SUNSET -> R.drawable.ic_nights_stay
+        Icon.SUNRISE -> R.drawable.ic_sunrise
+        Icon.SUNSET -> R.drawable.ic_sunset
         Icon.SYRINGE -> R.drawable.ic_syringe
         Icon.TELESCOPE -> R.drawable.ic_planet
         Icon.TEST_TUBE -> R.drawable.ic_labs

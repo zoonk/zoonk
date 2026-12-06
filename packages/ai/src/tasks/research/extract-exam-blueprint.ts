@@ -329,6 +329,7 @@ async function readBlueprint({
 
   const run = streamTaskGeneration({
     analytics,
+    model,
     stream: () =>
       streamText({
         instructions,
