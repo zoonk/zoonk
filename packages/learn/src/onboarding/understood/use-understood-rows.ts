@@ -18,7 +18,7 @@ import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
 import { useCutoffWords } from "../../exam/target-cutoff";
-import { useLanguageFocusWords } from "../../language-aim/language-focus";
+import { useLanguageFocusWords } from "../../language-aim/language-focus-words";
 import { useAimWords } from "../../language-aim/use-aim-words";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import {

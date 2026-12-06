@@ -2,7 +2,8 @@
 
 import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { useId } from "react";
-import { LanguageFocusChoices, useLanguageFocusWords } from "../language-aim/language-focus";
+import { LanguageFocusChoices } from "../language-aim/language-focus";
+import { useLanguageFocusWords } from "../language-aim/language-focus-words";
 import { useAimWords } from "../language-aim/use-aim-words";
 import { usePlanScreen } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
