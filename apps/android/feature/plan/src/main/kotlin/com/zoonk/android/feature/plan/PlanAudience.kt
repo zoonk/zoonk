@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.plan
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
@@ -20,6 +21,18 @@ import com.zoonk.api.models.GoalAudience
 
 private const val PRACTITIONER = "practitioner"
 private const val GENERAL = "general"
+
+private class AudienceChoice(
+    val audience: String,
+    @param:StringRes val label: Int,
+    @param:StringRes val detail: Int,
+)
+
+private val AUDIENCE_CHOICES =
+    listOf(
+        AudienceChoice(PRACTITIONER, R.string.plan_audience_practitioner, R.string.plan_audience_practitioner_detail),
+        AudienceChoice(GENERAL, R.string.plan_audience_general, R.string.plan_audience_general_detail),
+    )
 
 /** What the learner's choice shows: the audience being written for, else the one written for. */
 private val GoalAudience.shown: String
@@ -43,30 +56,12 @@ internal fun PlanAudienceChoice(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionLabel(stringResource(R.string.plan_audience_title))
         Column(Modifier.selectableGroup()) {
-            listOf(PRACTITIONER, GENERAL).forEach { option ->
+            AUDIENCE_CHOICES.forEach { choice ->
                 ChoiceRow(
-                    label =
-                        stringResource(
-                            if (option ==
-                                PRACTITIONER
-                            ) {
-                                R.string.plan_audience_practitioner
-                            } else {
-                                R.string.plan_audience_general
-                            },
-                        ),
-                    description =
-                        stringResource(
-                            if (option ==
-                                PRACTITIONER
-                            ) {
-                                R.string.plan_audience_practitioner_detail
-                            } else {
-                                R.string.plan_audience_general_detail
-                            },
-                        ),
-                    selected = option == audience.shown,
-                    onSelect = { if (option != audience.shown) asking = option },
+                    label = stringResource(choice.label),
+                    description = stringResource(choice.detail),
+                    selected = choice.audience == audience.shown,
+                    onSelect = { if (choice.audience != audience.shown) asking = choice.audience },
                     enabled = !pending,
                 )
             }
