@@ -23,6 +23,7 @@ import { loadCourseOutline, plansFromCourseOutline } from "../../goals/_utils/co
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { findBeyondNoticeSkillIds } from "../../plans/planner/beyond-notice-skills";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { MissingExamWordsError } from "../exams/words/exam-words";
 import { getStartedCourseScope, pinPlanGraphToCourse } from "./course-start-graph";
 import { type CurriculumScope } from "./curriculum-scope";
 import { resetExamSkillGraphForAdmin } from "./exam-skill-graph-reset";
@@ -76,6 +77,7 @@ async function builtGoal({
   blueprintId,
   details = {},
   format = "core",
+  language = "pt",
   promptVersion = "v1",
   runId = crypto.randomUUID(),
   visibility = "public",
@@ -87,7 +89,7 @@ async function builtGoal({
   visibility?: "private" | "public";
 }) {
   const [inputs, course, skills] = await Promise.all([
-    newGoal({ blueprintId, details }),
+    newGoal({ blueprintId, details, language }),
     courseFixture({ format, visibility }),
     Promise.all([skillFixture(), skillFixture()]),
   ]);
@@ -111,7 +113,7 @@ async function builtGoal({
     graph,
     inputs,
     provenance: { generatedAt: new Date(), model: "openai/gpt-6-sol", promptVersion, runId },
-    scope: SHARED,
+    scope: { ...SHARED, language },
   });
 
   return { course, graph, inputs, skills };
@@ -202,6 +204,70 @@ describe(findReusableCurriculum, () => {
     ]);
 
     await expect(findReusableCurriculum({ inputs: inPrivate, scope: SHARED })).resolves.toBeNull();
+
+    await expect(
+      findReusableCurriculum({ inputs: english, scope: { ...SHARED, language: "en" } }),
+    ).resolves.toBeNull();
+  });
+
+  it("keeps a graph for each language the exam's learners read, once the exam has words in it", async () => {
+    const blueprint = await examBlueprintFixture({ language: "pt", name: "Prova de Imunologia" });
+    const english = { ...SHARED, language: "en" };
+    const portuguese = await builtGoal({ blueprintId: blueprint.id });
+
+    await expect(builtGoal({ blueprintId: blueprint.id, language: "en" })).rejects.toThrow(
+      MissingExamWordsError,
+    );
+
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        language: "en",
+        words: { "Prova de Imunologia": "Immunology Exam" },
+      },
+    });
+
+    const built = await builtGoal({ blueprintId: blueprint.id, language: "en" });
+
+    const [later, native, rows] = await Promise.all([
+      newGoal({ blueprintId: blueprint.id, language: "en" }),
+      newGoal({ blueprintId: blueprint.id }),
+      prisma.examSkillGraph.findMany({
+        orderBy: { language: "asc" },
+        select: { language: true },
+        where: { examBlueprintId: blueprint.id },
+      }),
+    ]);
+
+    expect(rows).toStrictEqual([{ language: "en" }, { language: "pt" }]);
+    expect(later.blueprintReference?.title).toBe("Immunology Exam");
+
+    await expect(findReusableCurriculum({ inputs: later, scope: english })).resolves.toMatchObject({
+      idsByKey: idsOf(built.skills),
+    });
+
+    await expect(findReusableCurriculum({ inputs: native, scope: SHARED })).resolves.toMatchObject({
+      idsByKey: idsOf(portuguese.skills),
+    });
+  });
+
+  it("reads a graph the previous release kept without a language as its notice's", async () => {
+    const blueprint = await examBlueprintFixture({ language: "pt" });
+    const { skills } = await builtGoal({ blueprintId: blueprint.id });
+
+    await prisma.examSkillGraph.updateMany({
+      data: { language: null },
+      where: { examBlueprintId: blueprint.id },
+    });
+
+    const [native, english] = await Promise.all([
+      newGoal({ blueprintId: blueprint.id }),
+      newGoal({ blueprintId: blueprint.id, language: "en" }),
+    ]);
+
+    await expect(findReusableCurriculum({ inputs: native, scope: SHARED })).resolves.toMatchObject({
+      idsByKey: idsOf(skills),
+    });
 
     await expect(
       findReusableCurriculum({ inputs: english, scope: { ...SHARED, language: "en" } }),
@@ -557,7 +623,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     });
 
     await expect(
-      prisma.examSkillGraph.findUnique({ where: { examBlueprintId: blueprint.id } }),
+      prisma.examSkillGraph.findFirst({ where: { examBlueprintId: blueprint.id } }),
     ).resolves.toBeNull();
   });
 });
@@ -863,7 +929,7 @@ describe(saveExamSkillGraph, () => {
       const built = await builtGoal({ blueprintId: blueprint.id, format });
 
       await expect(
-        prisma.examSkillGraph.findUniqueOrThrow({ where: { examBlueprintId: blueprint.id } }),
+        prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
       ).resolves.toMatchObject({ primaryCourseId: kept ? built.course.id : null });
     },
   );

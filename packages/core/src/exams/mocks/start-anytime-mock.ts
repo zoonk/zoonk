@@ -50,7 +50,7 @@ export async function startAnytimeMock({
 
   const [access, setup] = await Promise.all([
     getAnytimeMockAccess(goal),
-    loadAnytimeMockSetup(goal),
+    loadAnytimeMockSetup({ goal, wording: "store" }),
   ]);
 
   if (access !== "open") {

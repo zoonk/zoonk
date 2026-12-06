@@ -3,7 +3,10 @@ import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { applyChangeNow } from "../../plans/_utils/apply-plan-change";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { type PlanContext } from "../../plans/_utils/plan-context";
@@ -28,18 +31,21 @@ export async function findOfferedChoices({
   db = prisma,
 }: {
   choices: readonly ExamChoice[];
-  goal: Pick<Goal, "examBlueprintId">;
-  db?: Pick<TransactionClient, "examBlueprint">;
+  goal: Pick<Goal, "examBlueprintId" | "language">;
+  db?: TransactionClient;
 }): Promise<ExamChoice[] | null> {
   const blueprint = goal.examBlueprintId
-    ? await db.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+    ? await loadLearnerBlueprint(
+        { examBlueprintId: goal.examBlueprintId, language: goal.language, wording: "store" },
+        db,
+      )
     : null;
 
   if (!blueprint) {
     return null;
   }
 
-  const { structure } = readBlueprintContent(blueprint);
+  const { structure } = readLearnerExamContent(blueprint);
 
   const offered = choices.flatMap((choice) => {
     const options = findChosenOptions({ choice, structure });

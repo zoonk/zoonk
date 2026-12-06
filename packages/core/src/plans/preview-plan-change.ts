@@ -45,10 +45,7 @@ export async function previewPlanChange({
 
     const [result, partAreas] = await Promise.all([
       applyChangeOperations({ context, operations: input.operations }),
-      loadGraphPartAreas({
-        examBlueprintId: context.goal.examBlueprintId,
-        graph: context.state.graph,
-      }),
+      loadGraphPartAreas({ goal: context.goal, graph: context.state.graph }),
     ]);
 
     if ("error" in result) {

@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { type AuditClipsCommand, auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
 import { EXAM_GOAL_ANSWERS, examGoalRepairCommand } from "./exam-goal-repair.ts";
+import { type ExamNameRepairCommand, examNameRepairCommand } from "./exam-name-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { goalBreadthRepairCommand } from "./goal-breadth-repair.ts";
 import { commandUsage } from "./help.ts";
@@ -26,34 +27,13 @@ export type Command =
   | { name: "login"; repair?: true }
   | { name: "logout" }
   | AuditClipsCommand
+  | ExamNameRepairCommand
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
-type Options = {
-  after?: string;
-  apply?: boolean;
-  batch?: string;
-  breadth?: string;
-  by?: string;
-  check?: boolean;
-  choice?: string;
-  country?: string;
-  fields?: string;
-  "ids-file"?: string;
-  limit?: string;
-  offset?: string;
-  order?: string;
-  out?: string;
-  paper?: string;
-  reason?: string;
-  repair?: boolean;
-  resume?: string;
-  sum?: string;
-  "voiced-before"?: string;
-  where?: string[];
-};
+type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
 type CommandSpec = {
   arguments: number | "any" | "at least one";
@@ -105,6 +85,14 @@ const COMMANDS = new Map<string, CommandSpec>([
   [
     "staff repair-exam-goal",
     { arguments: 1, build: examGoalRepairCommand, options: ["apply", ...EXAM_GOAL_ANSWERS] },
+  ],
+  [
+    "staff repair-exam-names",
+    {
+      arguments: 0,
+      build: examNameRepairCommand,
+      options: ["after", "apply", "dry-run", "exam", "goal"],
+    },
   ],
   [
     "staff repair-goal-breadth",
@@ -291,7 +279,10 @@ function parseCommandLine(argv: string[]) {
         check: { type: "boolean" },
         choice: { type: "string" },
         country: { type: "string" },
+        "dry-run": { type: "boolean" },
+        exam: { type: "string" },
         fields: { type: "string" },
+        goal: { type: "string" },
         help: { short: "h", type: "boolean" },
         "ids-file": { type: "string" },
         limit: { type: "string" },

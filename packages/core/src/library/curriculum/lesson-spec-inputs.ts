@@ -208,8 +208,8 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       lessonId,
       ownerId: lesson.ownerId,
     }),
-    loadLessonExams(goalsOf),
-    loadLessonShortAnswers(goalsOf),
+    loadLessonExams({ ...goalsOf, language: lesson.language }),
+    loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
   ]);
 
   return {

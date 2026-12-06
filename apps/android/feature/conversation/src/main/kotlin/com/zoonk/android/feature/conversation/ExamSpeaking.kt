@@ -74,35 +74,6 @@ fun taskRoleLabel(partner: Boolean) =
 internal fun taskRoleNoun(partner: Boolean) =
     stringResource(if (partner) R.string.conversation_role_partner else R.string.conversation_role_examiner)
 
-/** Main's `useCriterionGloss`: the criterion in the learner's words, its official name otherwise. */
-@Composable
-fun criterionGloss(
-    key: String,
-    name: String,
-): String = CRITERION_GLOSSES[key]?.let { stringResource(it) } ?: name
-
-private val CRITERION_GLOSSES =
-    mapOf(
-        "accuracy" to R.string.conversation_criterion_accuracy,
-        "coherence" to R.string.conversation_criterion_coherence,
-        "discourse" to R.string.conversation_criterion_discourse,
-        "fluency" to R.string.conversation_criterion_fluency,
-        "global" to R.string.conversation_criterion_overall,
-        "grammar" to R.string.conversation_criterion_grammar,
-        "grammarVocabulary" to R.string.conversation_criterion_grammar_vocabulary,
-        "holistic" to R.string.conversation_criterion_overall,
-        "interaction" to R.string.conversation_criterion_interaction,
-        "interviewer" to R.string.conversation_criterion_interviewer,
-        "language" to R.string.conversation_criterion_language,
-        "languageUse" to R.string.conversation_criterion_language_use,
-        "lexis" to R.string.conversation_criterion_vocabulary,
-        "pronunciation" to R.string.conversation_criterion_pronunciation,
-        "questions" to R.string.conversation_criterion_questions,
-        "range" to R.string.conversation_criterion_range,
-        "taskCompletion" to R.string.conversation_criterion_task,
-        "vocabulary" to R.string.conversation_criterion_vocabulary,
-    )
-
 /** "A, B and C" in the reader's language. */
 fun spokenList(
     items: List<String>,

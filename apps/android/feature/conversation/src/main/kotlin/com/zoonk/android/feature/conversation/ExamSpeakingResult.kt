@@ -155,7 +155,7 @@ internal fun ExamSpeakingResult(
             if (feedback != null && graded.isNotEmpty()) {
                 add { CriteriaStep(conversation, task, feedback) }
                 focus?.let { (criterion, grade) ->
-                    add { FocusStep(criterionGloss(criterion.key, criterion.name), criterion.name, grade.evidence, grade.tip, language) }
+                    add { FocusStep(criterion.name, null, grade.evidence, grade.tip, language) }
                 }
             } else {
                 add { NoGradeStep(R.string.conversation_no_estimate_title) }
@@ -186,12 +186,12 @@ internal fun ExamSpeakingResult(
                             standingText(grade.standing, task.level)?.let { standing ->
                                 stringResource(
                                     R.string.conversation_criterion_line,
-                                    criterionGloss(criterion.key, criterion.name),
+                                    criterion.name,
                                     estimateText(grade.estimate),
                                     standing,
                                 )
-                            } ?: criterionGloss(criterion.key, criterion.name),
-                        official = criterion.name,
+                            } ?: criterion.name,
+                        official = null,
                         evidence = grade.evidence,
                         tip = grade.tip,
                     )
@@ -226,7 +226,7 @@ private fun CriteriaStep(
         task.criteria.forEachIndexed { index, criterion ->
             if (index > 0) HorizontalDivider()
             val grade = feedback.criteria.firstOrNull { it.criterion == criterion.key }
-            CriterionRow(criterion, grade, focus = criterion.key == feedback.focus, level = task.level, language = language)
+            CriterionRow(criterion, grade, focus = criterion.key == feedback.focus, level = task.level)
         }
     }
     Note(stringResource(R.string.conversation_estimate))
@@ -238,19 +238,13 @@ private fun CriterionRow(
     grade: ExamSpeakingFeedbackCriteriaInner?,
     focus: Boolean,
     level: ExamSpeakingTask.Level,
-    language: String,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(criterionGloss(criterion.key, criterion.name), style = MaterialTheme.typography.titleSmall)
-            Text(
-                inLanguage(criterion.name, language),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Text(criterion.name, style = MaterialTheme.typography.titleSmall)
         }
         if (grade == null) {
             Text(

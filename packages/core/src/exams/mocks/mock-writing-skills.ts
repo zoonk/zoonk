@@ -3,7 +3,7 @@ import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/item-schemas";
 import { type RecallQuestion, toRecallQuestion } from "@zoonk/ai/tasks/items/recall-question";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { readLearnerExamContent, toLearnerExamGoal } from "../../library/exams/words/learner-exam";
 import { toItemSetStimulus } from "../../library/items/check-item-set-keys";
 import { getPublicItemFilter } from "../../library/items/item-field";
 import { parseItemSetContent } from "../../library/items/item-set-content";
@@ -129,7 +129,7 @@ export async function loadMockWritingSkills({
 }): Promise<MockWritingSkill[]> {
   const [goal, rows] = await Promise.all([
     prisma.goal.findUnique({
-      select: { details: true, examBlueprint: true, kind: true, userId: true },
+      select: { details: true, examBlueprint: true, kind: true, language: true, userId: true },
       where: { id: goalId },
     }),
     prisma.skill.findMany({
@@ -142,8 +142,9 @@ export async function loadMockWritingSkills({
     return [];
   }
 
-  const blueprint = goal.examBlueprint;
-  const exam = getGoalItemExam(goal).exam;
+  const localized = await toLearnerExamGoal(goal, prisma, "store");
+  const { examBlueprint: blueprint } = localized;
+  const exam = getGoalItemExam(localized).exam;
 
   const byId = new Map(rows.map((row) => [row.id, row]));
 
@@ -176,7 +177,7 @@ export async function loadMockWritingSkills({
             pastQuestions,
           },
           wrongPenalty: getWrongPenalty(
-            blueprint ? readBlueprintContent(blueprint).structure : null,
+            blueprint ? readLearnerExamContent(blueprint).structure : null,
           ),
         };
       }),

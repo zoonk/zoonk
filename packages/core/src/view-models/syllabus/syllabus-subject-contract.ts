@@ -98,7 +98,7 @@ const syllabusTopicSchema = z
         description:
           "The heading the notice lists it under inside its subject, such as physics in ENEM's natural sciences: topics with the same heading come together, in order. Null when the subject has no headings",
       }),
-    name: z.string().meta({ description: "In the source's own words, as the notice lists it" }),
+    name: z.string().meta({ description: "The subject's name in the learner's language" }),
     nextDate: isoDateSchema
       .nullable()
       .meta({ description: "When the plan studies it next; null once studied or when unknown" }),

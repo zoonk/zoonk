@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { EGE, EGE_PASS_MARK, EGE_WORDS } from "./_test-utils/ege-exam";
+import {
+  listExamWords,
+  localizeExam,
+  missingExamWords,
+  needsExamWords,
+  toExamWords,
+} from "./exam-words";
+
+function without(text: string) {
+  return Object.fromEntries(Object.entries(EGE_WORDS).filter(([official]) => official !== text));
+}
+
+describe(listExamWords, () => {
+  it("lists each text a learner can read once, with the kind it is first used as", () => {
+    const list = listExamWords(EGE);
+
+    expect(list.map(({ text }) => text).toSorted()).toStrictEqual(
+      Object.keys(EGE_WORDS).toSorted(),
+    );
+
+    expect(list).toContainEqual({ kind: "examName", text: "ЕГЭ" });
+    expect(list).toContainEqual({ kind: "subject", text: "Алгебра" });
+    expect(list).toContainEqual({ kind: "topic", text: "Логарифмы" });
+    expect(list).toContainEqual({ kind: "rule", text: EGE_PASS_MARK });
+  });
+
+  it("finds nothing more to write in an exam it already localized", () => {
+    const localized = localizeExam(EGE, EGE_WORDS);
+    const words = Object.fromEntries(Object.values(EGE_WORDS).map((text) => [text, text]));
+
+    expect(missingExamWords({ list: listExamWords(localized), words })).toStrictEqual([]);
+  });
+});
+
+describe(missingExamWords, () => {
+  it("gives the texts that have no wording yet", () => {
+    const missing = missingExamWords({ list: listExamWords(EGE), words: without("Векторы") });
+
+    expect(missing).toStrictEqual([{ kind: "topic", text: "Векторы" }]);
+  });
+});
+
+describe(localizeExam, () => {
+  it("writes a name the same way everywhere it is a key", () => {
+    const exam = localizeExam(EGE, EGE_WORDS);
+    const [algebra, geometry] = exam.structure.subjects;
+
+    expect(exam).toMatchObject({ name: "EGE", officialName: "ЕГЭ", role: "Advanced Mathematics" });
+
+    expect(algebra).toMatchObject({
+      choiceGroup: "Elective subject",
+      group: "Part 1",
+      name: "Algebra",
+      shortName: "Alg.",
+      topicGroups: [{ name: "Equations", topics: ["Quadratic equations"] }],
+      topics: ["Quadratic equations", "Logarithms"],
+    });
+
+    expect(geometry?.topics).toStrictEqual(["Logarithms", "Vectors"]);
+    expect(exam.structure.choiceGroups).toStrictEqual([{ name: "Elective subject", take: 2 }]);
+    expect(exam.structure.mock?.sections[0]).toMatchObject({ name: "Part 1", tools: "A ruler" });
+    expect(exam.structure.mock?.scoring.parts?.[0]?.name).toBe("Part 1");
+    expect(exam.edition.dates[0]?.label).toBe("Main day");
+
+    expect(exam.topicFrequency[0]).toMatchObject({
+      basis: "Papers from 2022 to 2026",
+      subject: "Algebra",
+      topic: "Logarithms",
+    });
+  });
+
+  it("keeps what isn't text, and adds no field the documents left out", () => {
+    const exam = localizeExam(EGE, EGE_WORDS);
+    const [, geometry] = exam.structure.subjects;
+
+    expect(geometry).toStrictEqual({
+      citation: { passage: "", sourceId: "notice" },
+      group: "Part 1",
+      name: "Geometry",
+      questions: 4,
+      topics: ["Logarithms", "Vectors"],
+      weight: null,
+    });
+
+    expect(exam.structure.mock?.order).toBeNull();
+    expect(exam.edition.dates[0]).toMatchObject({ date: "2027-06-01", kind: "exam" });
+  });
+
+  it("shows a name with no wording as the documents word it, and leaves a sentence out", () => {
+    const exam = localizeExam(EGE, { Геометрия: "Geometry" });
+    const { mock, rules, subjects } = exam.structure;
+
+    expect(subjects.map(({ name }) => name)).toStrictEqual(["Алгебра", "Geometry"]);
+    expect(rules).toStrictEqual([]);
+    expect(mock?.sections[0]).toMatchObject({ name: "Часть 1", tools: null });
+    expect(mock?.scoring.description).toBe("");
+    expect(exam.edition.dates[0]?.label).toBe("");
+  });
+
+  it("reads an exam whose documents are in the learner's language as it is", () => {
+    expect(localizeExam(EGE, null)).toStrictEqual({ ...EGE, officialName: "ЕГЭ" });
+  });
+});
+
+describe(needsExamWords, () => {
+  it("is false for a learner who reads the documents' language, whatever the region", () => {
+    expect(needsExamWords({ blueprintLanguage: "pt", language: "pt-BR" })).toBe(false);
+    expect(needsExamWords({ blueprintLanguage: "ru", language: "en" })).toBe(true);
+  });
+});
+
+describe(toExamWords, () => {
+  it("keeps only texts that have a wording", () => {
+    expect(toExamWords({ blank: " ", count: 3, name: "Name" })).toStrictEqual({ name: "Name" });
+    expect(toExamWords(null)).toStrictEqual({});
+    expect(toExamWords(["a"])).toStrictEqual({});
+  });
+});

@@ -61,7 +61,6 @@
   "mock_result_partly_right": "9f50cb39878e55e5e44e67cf60d900474377ed2d9665a7800f812eeae7051618",
   "mock_result_pass_floor": "9d47a83b056149c455c1bcb8226bb21346c04c297bf010dd166d23388a1dc252",
   "mock_result_pass_group": "a04bfefc082e74c28877d4d14f82ffd9c677edb9c0f2742846bda51df35bd107",
-  "mock_result_pass_marks_language": "c4a4090d1342d103353736050246fa9cabb10b897c8ad0a52cd916d219e4abb1",
   "mock_result_pass_paper": "846c81000ca7eff20bfb4ec0ba284867a7005f3364c5a5262098202414d4d81e",
   "mock_result_pass_score": "ac3994c68dbc559b7923f1be8fd354ab7be8d64db86e7296d95f36e5d250ce38",
   "mock_result_plan_moved": "99efa37e74c10a390109af15b376782d54e2242f2c05406f16fd2444266b6e93",
@@ -163,7 +162,6 @@
     <string name="mock_result_blank_wrong">Brak odpowiedzi liczy się jako błąd.</string>
     <string name="mock_result_to_pass">Próg zaliczenia</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">Treść z dokumentów egzaminacyjnych. Język: %1$s.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">Na właściwym egzaminie obowiązuje skala %1$s, od %2$s do %3$s.</string>
     <string name="mock_result_scale">Na właściwym egzaminie można uzyskać wynik od %1$s do %2$s.</string>

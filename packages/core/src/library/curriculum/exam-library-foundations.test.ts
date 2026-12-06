@@ -62,7 +62,7 @@ describe("a foundation the frame's own course teaches", () => {
         language: "pt",
       }),
       loadSkillLessons({
-        goal: { examBlueprintId: blueprint.id, kind: "exam" },
+        goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
         skillCourses: new Map([[foundation.id, [physics.id]]]),
         skillIds: [foundation.id],
         userId: null,

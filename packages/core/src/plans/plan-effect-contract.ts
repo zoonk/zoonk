@@ -12,7 +12,7 @@ const weekdaySchema = z
 const areaTopicsSchema = z
   .object({
     area: z.string().meta({ description: "The plan's area, as plan changes name it" }),
-    topics: z.array(z.string()).meta({ description: "In the notice's own words" }),
+    topics: z.array(z.string()).meta({ description: "Notice topics in the learner's language" }),
   })
   .meta({ id: "PlanEffectTopics" });
 

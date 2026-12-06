@@ -1,3 +1,4 @@
+import { type Goal } from "@zoonk/db";
 import "server-only";
 import { loadPartAreas } from "../../exams/choices/load-exam-choices";
 import { type PlanOperation } from "../plan-contract";
@@ -12,14 +13,14 @@ import { type PlanContext } from "./plan-context";
 import { readPlanSummary } from "./plan-summary";
 
 export function loadGraphPartAreas({
-  examBlueprintId,
+  goal,
   graph,
 }: {
-  examBlueprintId: string | null;
+  goal: Pick<Goal, "examBlueprintId" | "language">;
   graph: PlanGraph;
 }): Promise<Map<string, string>> {
   const areas = [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))];
-  return loadPartAreas({ areas, examBlueprintId });
+  return loadPartAreas({ areas, examBlueprintId: goal.examBlueprintId, language: goal.language });
 }
 
 function withPartAreas({
@@ -53,10 +54,7 @@ async function loadOperationsWithParts({
     return [...operations];
   }
 
-  const partAreas = await loadGraphPartAreas({
-    examBlueprintId: context.goal.examBlueprintId,
-    graph: context.state.graph,
-  });
+  const partAreas = await loadGraphPartAreas({ goal: context.goal, graph: context.state.graph });
 
   return withPartAreas({ operations, partAreas });
 }

@@ -6,9 +6,7 @@ export const targetCutoffSchema = z
     edition: z
       .string()
       .nullable()
-      .meta({
-        description: 'The selection or edition it\'s from, as the source names it ("Sisu 2025")',
-      }),
+      .meta({ description: 'The selection or edition in the learner\'s language ("Sisu 2025")' }),
     institution: z.string().nullable(),
     maxScore: z
       .number()
@@ -21,7 +19,7 @@ export const targetCutoffSchema = z
       .string()
       .nullable()
       .meta({
-        description: "The list it's for, as the source names it, such as the general open list",
+        description: "The candidate list in the learner's language, such as the general open list",
       }),
     score: z.number().meta({ description: "On the exam's own scale, as the source gives it" }),
     source: z.object({ title: z.string().nullable(), url: z.string() }),

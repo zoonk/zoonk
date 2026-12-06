@@ -1,11 +1,15 @@
+import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { isScheduledPaperComplete } from "../../exams/mocks/_utils/mock-complete";
 import { loadMockEssays } from "../../exams/mocks/_utils/mock-essays";
 import { planWeeklyMock } from "../../exams/mocks/_utils/plan-weekly-mock";
 import { readScheduledStructure } from "../../exams/mocks/_utils/read-mock-structure";
 import { listMockWrittenRequests } from "../../exams/mocks/written-parts";
 import { hasMockWriting } from "../../exams/mocks/written-test-plan";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+} from "../../library/exams/words/learner-exam";
 import { readBlockPayload } from "../block-payload";
 import { type DayBlockInput } from "./day-block-view";
 
@@ -17,7 +21,7 @@ export async function loadPreparingMockPositions({
 }: {
   blocks: readonly (Pick<DayBlockInput, "kind" | "payload"> &
     Partial<Pick<DayBlockInput, "position" | "status">>)[];
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   goal: Goal | null;
   localDate: Date;
 }): Promise<Set<number>> {
@@ -50,7 +54,7 @@ export async function loadPreparingMockPositions({
 
   const [exam, savedPlan] = await Promise.all([
     blueprint === undefined && goal.examBlueprintId
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
       : blueprint,
     prisma.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId: goal.id } }),
   ]);

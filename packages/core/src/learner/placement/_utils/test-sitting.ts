@@ -1,5 +1,5 @@
-import "server-only";
 import { randomUUID } from "node:crypto";
+import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type z } from "zod";
@@ -12,6 +12,7 @@ import {
   getUserProgressCacheTag,
 } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
+import { loadLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { getPlanState } from "../../../plans/_utils/plan-context";
 import { type PlanState } from "../../../plans/planner/plan-state";
 import { settleAnsweredActivity } from "../../../stats/_utils/settle-answered-activity";
@@ -300,7 +301,10 @@ export async function keepSummaryCurrent({
   }
 
   const examBlueprint = goal.examBlueprintId
-    ? await tx.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+    ? await loadLearnerBlueprint(
+        { examBlueprintId: goal.examBlueprintId, language: goal.language },
+        tx,
+      )
     : null;
 
   if (

@@ -30,7 +30,7 @@ const DEFAULT_OPTION_COUNT = 3;
 export type WriteListeningSetParams = {
   /** Null for a school exam's listening. */
   exam: string | null;
-  /** The part of the exam's listening paper, in the notice's words. */
+  /** The part of the exam's listening paper, in the learner's language. */
   task: string;
   scriptLanguage: string;
   language: string;

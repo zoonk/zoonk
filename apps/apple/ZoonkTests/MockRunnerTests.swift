@@ -658,7 +658,7 @@ private actor MockTransport: ClientTransport {
         "current": \(currentJSON), "date": "2026-10-29", "day": null,
         "essays": [], "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,
         "fullLength": true, "goalId": "44444444-4444-4444-8444-444444444444", "leftOut": [],
-        "minutes": 30, "missionMoment": null, "mistakes": [], "mockId": null, "number": 1, "passMarks": null,
+        "minutes": 30, "missionMoment": null, "mistakes": [], "mockId": null, "number": 1, "passMarks": {"language": "en", "texts": ["Score at least 10 points."]},
         "practiceAvailable": false,
         "planItemId": null, "purpose": "practice", "questions": \(itemIds.count),
         "reached": {"energy": null, "level": null}, "result": null, "reusedQuestions": 0,

@@ -1,6 +1,11 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient } from "@zoonk/db";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { type Goal, type TransactionClient } from "@zoonk/db";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+  toLearnerExamGoal,
+} from "../../library/exams/words/learner-exam";
 import { readExamPicks } from "../choices/exam-choices";
 import { readEssayContent } from "./_utils/essay-content";
 import { listPracticeWritingTasks } from "./_utils/practice-writing-tasks";
@@ -63,7 +68,7 @@ export async function findWritingPrompts({
 }
 
 type WritingGoal = Pick<Goal, "examBlueprintId" | "id" | "kind" | "language" | "userId"> & {
-  examBlueprint?: ExamBlueprint | null;
+  examBlueprint?: LearnerExamBlueprint | null;
 };
 
 async function loadWritingContext({
@@ -78,10 +83,12 @@ async function loadWritingContext({
   userId: string;
 }) {
   if (!goal) {
-    return tx.goal.findFirst({
+    const stored = await tx.goal.findFirst({
       select: { examBlueprint: true, language: true, plan: { select: { settings: true } } },
       where: { id: goalId, kind: "exam", userId },
     });
+
+    return stored && toLearnerExamGoal(stored, tx);
   }
 
   if (!goal.examBlueprintId || goal.kind !== "exam" || goal.userId !== userId) {
@@ -90,7 +97,10 @@ async function loadWritingContext({
 
   const examBlueprint =
     goal.examBlueprint === undefined
-      ? await tx.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? await loadLearnerBlueprint(
+          { examBlueprintId: goal.examBlueprintId, language: goal.language },
+          tx,
+        )
       : goal.examBlueprint;
 
   const plan = await tx.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } });
@@ -118,7 +128,7 @@ export async function loadUnseenWritingPrompts({
     return [];
   }
 
-  const { structure } = readBlueprintContent(blueprint);
+  const { structure } = readLearnerExamContent(blueprint);
   const picks = readExamPicks(goal.plan?.settings);
 
   const tasks = new Map(

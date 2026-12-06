@@ -108,6 +108,7 @@ export async function loadPlannerInputs({
     | "examBlueprintId"
     | "id"
     | "kind"
+    | "language"
     | "planRevealedAt"
     | "primaryCourseId"
     | "targetLanguage"

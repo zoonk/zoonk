@@ -5,8 +5,6 @@ import {
   changeNoticesResponseSchema,
   createResearchRequestSchema,
   createUploadRequestSchema,
-  examBlueprintPathParamsSchema,
-  examBlueprintResourceSchema,
   freshnessCommandRequestSchema,
   freshnessCommandResponseSchema,
   goalUploadRequestResponseSchema,
@@ -42,23 +40,6 @@ import {
 const TAGS = ["Sources"];
 
 export const researchSourcePaths = {
-  "/exam-blueprints/{blueprintId}": {
-    get: {
-      operationId: "getExamBlueprint",
-      requestParams: { path: examBlueprintPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: examBlueprintResourceSchema } },
-          description: "The exam's canonical blueprint and current edition",
-        },
-        "400": validationErrorResponse,
-        "404": notFoundResponse,
-      },
-      security: OPTIONAL_AUTHENTICATION_SECURITY,
-      summary: "Get an exam blueprint",
-      tags: TAGS,
-    },
-  },
   "/freshness/commands": {
     post: {
       operationId: "sendFreshnessCommand",

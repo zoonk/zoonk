@@ -67,7 +67,7 @@ const examFormatDaySchema = z
       .meta({ description: "The day's time; null when the notice doesn't give every part's" }),
     parts: z.array(
       z.object({
-        name: z.string().meta({ description: "In the notice's words" }),
+        name: z.string().meta({ description: "The part's name in the learner's language" }),
         questions: z.number().int().min(0).nullable(),
         written: z
           .boolean()
@@ -178,7 +178,7 @@ export const examViewResponseSchema = z
       .nullable()
       .meta({
         description:
-          "What it takes to pass, as the notice says it, saying its language when it isn't the learner's; null when it doesn't, or when `scoring.noticeScale.passScore` says it",
+          "What it takes to pass, in the learner's language; null when the notice gives no passing marks or `scoring.noticeScale.passScore` gives the passing score",
       }),
     prepared: z
       .boolean()

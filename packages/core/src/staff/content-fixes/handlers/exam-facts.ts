@@ -147,11 +147,7 @@ export const blueprintSet = sharedRowHandler({
     });
 
     if (values.structure !== undefined) {
-      await refreshBlueprintWritingSkills({
-        blueprintId: id,
-        structure: examStructureSchema.parse(values.structure),
-        tx,
-      });
+      await refreshBlueprintWritingSkills({ blueprint: updated, tx });
     }
 
     return updated;

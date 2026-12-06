@@ -2,8 +2,11 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { loadSkillSurvivors } from "../learner/_utils/update-learner-skill";
-import { type prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
-import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
+import {
+  loadNoticeSubjects,
+  type prepareNoticeGraphRepair,
+} from "../library/curriculum/exam-graph-repair";
+import { findExamSkillGraph } from "../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
 import { addSharedNoticeSubjects } from "./_utils/add-shared-notice-subjects";
 import { commitPlan } from "./_utils/commit-plan";
@@ -109,24 +112,28 @@ function withoutSkills(graph: PlanGraph, removed: ReadonlySet<string>): PlanGrap
 async function verifyNoticeInputs({
   addsShared,
   blueprintId,
+  language,
   notice,
   tx,
 }: {
   addsShared: boolean;
   blueprintId: string;
+  language: string;
   notice: NoticeRepair;
   tx: TransactionClient;
 }) {
-  const latest = await tx.examBlueprint.findUnique({
-    select: { ...(addsShared && { skillGraph: { select: { graph: true } } }), structure: true },
-    where: { id: blueprintId },
-  });
+  const key = { examBlueprintId: blueprintId, language };
 
-  const shared = addsShared && parsePlanGraph(latest?.skillGraph?.graph);
+  const [subjects, stored] = await Promise.all([
+    loadNoticeSubjects(key, tx),
+    addsShared ? findExamSkillGraph(key, tx) : null,
+  ]);
+
+  const shared = addsShared && parsePlanGraph(stored?.graph);
 
   if (
-    !latest ||
-    !isDeepStrictEqual(notice.subjects, noticeSubjects(latest.structure)) ||
+    !subjects ||
+    !isDeepStrictEqual(notice.subjects, subjects) ||
     (shared &&
       !isDeepStrictEqual(
         { extraSkills: notice.extraSkills, skills: notice.skills },
@@ -155,7 +162,14 @@ async function checkNoticeGraph({
   notice,
 }: NoticeGraphInput) {
   const saved = await prisma.plan.findFirst({
-    select: { graph: true, id: true, inputVersion: true, settings: true, version: true },
+    select: {
+      goal: { select: { language: true } },
+      graph: true,
+      id: true,
+      inputVersion: true,
+      settings: true,
+      version: true,
+    },
     where: { goal: { examBlueprintId: blueprintId, kind: "exam", status: "active" }, goalId },
   });
 
@@ -165,18 +179,13 @@ async function checkNoticeGraph({
     return null;
   }
 
+  const { language } = saved.goal;
+
   const checkedNotice =
     notice ??
-    (await prisma.examBlueprint
-      .findUnique({ select: { structure: true }, where: { id: blueprintId } })
-      .then(
-        (blueprint) =>
-          blueprint && {
-            extraSkills: [],
-            skills: [],
-            subjects: noticeSubjects(blueprint.structure),
-          },
-      ));
+    (await loadNoticeSubjects({ examBlueprintId: blueprintId, language }).then(
+      (subjects) => subjects && { extraSkills: [], skills: [], subjects },
+    ));
 
   if (!checkedNotice) {
     return null;
@@ -229,7 +238,7 @@ async function checkNoticeGraph({
     return null;
   }
 
-  return { addsShared, checkedNotice, current, dropped, repaired, saved };
+  return { addsShared, checkedNotice, current, dropped, language, repaired, saved };
 }
 
 async function settleNoticeGraph(input: NoticeGraphInput): Promise<boolean> {
@@ -240,7 +249,7 @@ async function settleNoticeGraph(input: NoticeGraphInput): Promise<boolean> {
     return false;
   }
 
-  const { addsShared, checkedNotice, current, dropped, repaired, saved } = repair;
+  const { addsShared, checkedNotice, current, dropped, language, repaired, saved } = repair;
   const context = await loadPlanAtToken(goalId);
 
   if (
@@ -296,7 +305,8 @@ async function settleNoticeGraph(input: NoticeGraphInput): Promise<boolean> {
         : null,
     computed,
     context,
-    extraWrites: (tx) => verifyNoticeInputs({ addsShared, blueprintId, notice: checkedNotice, tx }),
+    extraWrites: (tx) =>
+      verifyNoticeInputs({ addsShared, blueprintId, language, notice: checkedNotice, tx }),
   });
 
   await followPlanToday({ changeId, context });

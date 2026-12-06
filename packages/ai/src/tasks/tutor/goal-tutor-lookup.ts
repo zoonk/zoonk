@@ -167,7 +167,7 @@ const LOOKUP_USES: Record<GoalTutorLookUp, string> = {
   mocks:
     "the mock exams they finished: each one's result by subject (an estimated range only when its scoring gives one) and the subjects that got better or still need work. For how their mocks went.",
   noticeTopics:
-    "the exam notice's topics by subject, in the notice's words, each with whether their plan studies it and when. Give `query` with a topic's or a law's words (\"Lei 8.112\") to check whether the notice asks it, or `area` for a whole subject. For what the exam asks.",
+    "the exam notice's topics by subject, in the learner's language, each with whether their plan studies it and when. Give `query` with a topic's or a law's words (\"Lei 8.112\") to check whether the notice asks it, or `area` for a whole subject. For what the exam asks.",
   subjectProgress:
     "how they're doing by subject (`area` for one): lessons done of the total (some skipped by a test they passed, `lessonsTestedOut`: never say they took those), topics studied, right answers in the last weeks, open mistakes, its chapters and when it comes next. For how they're doing in a subject.",
 };

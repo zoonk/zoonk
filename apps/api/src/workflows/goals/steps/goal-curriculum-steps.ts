@@ -10,6 +10,7 @@ import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-
 import {
   type GoalCurriculumInputs,
   loadGoalCurriculumInputs,
+  loadGraphCurriculumInputs,
 } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { pruneGoalNoticeGraph } from "@zoonk/core/library/curriculum/prune-goal-notice-graph";
@@ -35,6 +36,13 @@ export async function beginGoalCurriculumStep(input: Parameters<typeof beginGoal
   "use step";
 
   return beginGoalCurriculum(input);
+}
+
+/** The inputs a graph is built and saved from: they throw on exam text with no words yet. */
+export async function loadGraphInputsStep(goalId: string): Promise<GoalCurriculumInputs | null> {
+  "use step";
+
+  return loadGraphCurriculumInputs(goalId);
 }
 
 export async function loadGoalCurriculumStep(goalId: string): Promise<GoalCurriculumInputs | null> {

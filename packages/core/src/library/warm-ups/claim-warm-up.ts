@@ -1,9 +1,9 @@
-import "server-only";
 import { type generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
+import "server-only";
 import { type WarmUp, prisma } from "@zoonk/db";
 import { getContentCountryScope } from "../content-country";
 import { type CurriculumScope } from "../curriculum/curriculum-scope";
-import { examStructureSchema } from "../exams/blueprint-contract";
+import { readLearnerExamStructure, toLearnerBlueprint } from "../exams/words/learner-exam";
 import { NO_FINISHED_LESSON } from "./_utils/no-finished-lesson-sql";
 import { type GoalWarmUp } from "./warm-up-contract";
 import { getWarmUpKey } from "./warm-up-key";
@@ -102,7 +102,9 @@ export async function claimWarmUp({
 
   const structure =
     goal.kind === "exam" && blueprint?.visibility === "public" && !blueprint.ownerId
-      ? examStructureSchema.safeParse(blueprint.structure).data
+      ? readLearnerExamStructure(
+          await toLearnerBlueprint({ blueprint, language: goal.language, wording: "store" }),
+        )
       : null;
 
   return {

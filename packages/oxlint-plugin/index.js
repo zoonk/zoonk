@@ -14,6 +14,7 @@ import noHandPlacedIconButton from "./rules/no-hand-placed-icon-button.js";
 import noHardcodedAriaLabel from "./rules/no-hardcoded-aria-label.js";
 import noInstantOptOut from "./rules/no-instant-opt-out.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
+import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
@@ -49,6 +50,7 @@ export default eslintCompatPlugin({
     "no-instant-opt-out": noInstantOptOut,
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
+    "no-official-exam-text": noOfficialExamText,
     "no-object-params-in-cache": noObjectParamsInCache,
     "no-t-function-as-argument": noTFunctionAsArgument,
     "no-uncaught-transition-await": noUncaughtTransitionAwait,

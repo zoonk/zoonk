@@ -60,6 +60,19 @@ test.describe("Sources API", () => {
     await prisma.$disconnect();
   });
 
+  test("returns not found for the retired blueprint route even for a public exam", async () => {
+    const blueprint = await examBlueprintFixture();
+    const anonymous = await request.newContext({ baseURL });
+
+    try {
+      const response = await anonymous.get(`/v1/exam-blueprints/${blueprint.id}`);
+
+      expect(response.status()).toBe(404);
+    } finally {
+      await anonymous.dispose();
+    }
+  });
+
   test("requires a session for the learner's own material", async () => {
     const anonymous = await request.newContext({ baseURL });
 

@@ -1495,11 +1495,6 @@ msgctxt "UAppyx"
 msgid "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 msgstr "{count, plural, =0 {原子} other {原子}}"
 
-#: src/_utils/use-pass-marks-note.ts
-msgctxt "Yc8HfI"
-msgid "In {language}, as the exam's documents say it."
-msgstr "試験の資料にあるとおり、{language}で表記しています。"
-
 #: src/_utils/use-score-range.ts
 msgctxt "4Z0cf0"
 msgid "{score}%"

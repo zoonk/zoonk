@@ -10,6 +10,7 @@ import {
   type BlueprintNotice,
   isPastEdition,
   previewExamBlueprintChanges,
+  readIncomingExamWords,
   saveExamBlueprint,
 } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
@@ -21,7 +22,7 @@ function formatChanges(changes: { after: unknown; before: unknown; field: string
   return JSON.stringify(changes, null, 2);
 }
 
-async function writeNotice({
+export async function writeNoticeStep({
   analytics,
   identity,
   reading,
@@ -30,6 +31,8 @@ async function writeNotice({
   identity: ExamIdentity;
   reading: BlueprintReading;
 }): Promise<BlueprintNotice | null> {
+  "use step";
+
   if (isPastEdition({ content: reading.content })) {
     return null;
   }
@@ -72,20 +75,20 @@ function withCheck({
 }
 
 export async function saveBlueprintStep({
-  analytics,
   board,
   check,
   identity,
   notDownloaded,
+  notice,
   reading: unchecked,
   reread,
   sourceId,
 }: {
-  analytics: ResearchAnalytics;
   board: string | null;
   check: ReadingCheckInput | null;
   identity: ExamIdentity;
   notDownloaded: string[];
+  notice: BlueprintNotice | null;
   reading: BlueprintReading;
   reread?: boolean;
   sourceId: string;
@@ -98,7 +101,6 @@ export async function saveBlueprintStep({
   "use step";
 
   const reading = withCheck({ check, reading: unchecked });
-  const notice = await writeNotice({ analytics, identity, reading });
 
   const saved = await saveExamBlueprint({
     board,
@@ -159,4 +161,12 @@ export async function setAsideReadingStep({
     problem,
     sourceHash,
   });
+}
+
+export async function readIncomingExamWordsStep(
+  input: Parameters<typeof readIncomingExamWords>[0],
+) {
+  "use step";
+
+  return readIncomingExamWords(input);
 }

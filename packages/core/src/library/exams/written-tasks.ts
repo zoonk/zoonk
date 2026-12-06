@@ -238,3 +238,27 @@ export function listWrittenTasks({
     }),
   ];
 }
+
+export function preserveWrittenTaskKeys(structure: ExamStructure): ExamStructure {
+  if (!structure.mock) {
+    return structure;
+  }
+
+  return {
+    ...structure,
+    mock: {
+      ...structure.mock,
+      sections: structure.mock.sections.map((section) =>
+        section.kind === "written" && section.tasks
+          ? {
+              ...section,
+              tasks: section.tasks.map((task) => ({
+                ...task,
+                key: task.key ?? legacyKey(section, task),
+              })),
+            }
+          : section,
+      ),
+    },
+  };
+}

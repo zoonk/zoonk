@@ -44,7 +44,7 @@ This path teaches one level band of its subject: `COURSE_LEVEL`. When the learne
 
 Only when there's an `EXAM_NOTICE`. The learner sees the plan as the notice's subjects, each with every topic of its syllabus, and trusts it only when nothing is missing. So place the whole graph in the notice:
 
-- In `placements`, give each skill whose line has no area, or an area that isn't a notice subject, its subject (`area`, the subject's name exactly as the notice writes it) and the ids of the topics it teaches (`topics`). Also add each topic of `UNCOVERED_TOPICS` that a skill already teaches, even partly or under another name, to that skill, listing all of its topics. A skill that practices a written task the notice scores, such as the essay, takes as `area` the subject its `Written task` line is listed under when that subject is the written test itself (its syllabus is only its written tasks), exactly as the notice writes its name; otherwise a short name for the task in the notice's words, such as "Redação" or "Peça técnica", and no topics. A `Written task` line describes the task, its limits and points, so never copy it whole as `area`. Any other skill that belongs to no subject gets no placement.
+- In `placements`, give each skill whose line has no area, or an area that isn't a notice subject, its subject (`area`, the subject's name exactly as supplied in the learner's language) and the ids of the topics it teaches (`topics`). Also add each topic of `UNCOVERED_TOPICS` that a skill already teaches, even partly or under another name, to that skill, listing all of its topics. A skill that practices a written task the notice scores, such as the essay, takes as `area` the subject its `Written task` line is listed under when that subject is the written test itself (its syllabus is only its written tasks), using its exact name from the supplied notice; otherwise a short name for the task in the learner's language, and no topics. A `Written task` line describes the task, its limits and points, so never copy it whole as `area`. An area counts as a notice subject only when it's the subject's name exactly as supplied in the learner's language, so an area that names the subject in another language or in other words is placed too. A skill that prepares for subjects rather than teaching their topics, such as a math method physics problems use, goes in the subject it prepares for most, with no topics.
 - For each topic of `UNCOVERED_TOPICS` that no skill teaches, add a missing skill with the topic's id as `syllabusLine`, its subject as `area` and the ids of the topics it teaches as `topics`. One skill can cover neighboring small topics of the same subject.
 - Leave out every skill that is already placed right.
 
@@ -81,7 +81,7 @@ For each missing skill:
 For each change in `placements`:
 
 - `key`: the skill's key from `SKILLS`.
-- `area`: the subject, as the notice writes it, or the scored written part's short name.
+- `area`: the subject, as supplied in the learner's language, or the scored written part's short name.
 - `topics`: the ids of every notice topic it teaches.
 {{/notice}}
 {{#exam}}

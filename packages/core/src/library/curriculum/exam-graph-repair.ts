@@ -1,41 +1,58 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { findUncoveredTopics } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { joinOptionSkills } from "../../plans/planner/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/planner/plan-state";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { toGoalCandidateExams } from "../exams/candidate-exams";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamStructure,
+  toLearnerBlueprint,
+} from "../exams/words/learner-exam";
 import { type CurriculumScope } from "./curriculum-scope";
 import { toExamOutline } from "./exam-curriculum-outline";
+import { findExamSkillGraph, listExamGraphLanguages } from "./exam-skill-graph";
 import { listMissingNoticeSubjects } from "./notice-graph-sections";
 import { buildPlanSkillGraph } from "./plan-skill-graph";
 import { noticeSubjects } from "./prune-notice-skills";
 import { prunePlanNoticeGraph } from "./prune-plan-notice-graph";
 import { toExamIdentity } from "./shared-graph-prompt";
 
-function toExamScope(blueprint: ExamBlueprint): CurriculumScope {
+type GraphKey = { examBlueprintId: string; language: string };
+
+function toExamScope({
+  blueprint,
+  language,
+}: {
+  blueprint: LearnerExamBlueprint;
+  language: string;
+}): CurriculumScope {
   const exams = toGoalCandidateExams({ blueprint, kind: "exam" });
 
   return {
     country: blueprint.country,
     exams,
     generalGoal: toExamIdentity({ details: {}, exams }) ?? blueprint.name,
-    language: blueprint.language,
+    language,
     ownerId: null,
     targetLanguage: null,
   };
 }
 
-export async function loadExamGraphReconcile(examBlueprintId: string) {
-  const [stored, blueprint] = await Promise.all([
-    prisma.examSkillGraph.findUnique({ where: { examBlueprintId } }),
+/** What the reconcile adds is saved, so it reads the notice only once its wording is whole. */
+export async function loadExamGraphReconcile({ examBlueprintId, language }: GraphKey) {
+  const [stored, official] = await Promise.all([
+    findExamSkillGraph({ examBlueprintId, language }),
     prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } }),
   ]);
 
-  if (!stored || !blueprint || blueprint.ownerId) {
+  if (!stored || !official || official.ownerId) {
     return null;
   }
+
+  const blueprint = await toLearnerBlueprint({ blueprint: official, language, wording: "store" });
 
   const curriculum = await buildPlanSkillGraph({
     graph: stored.graph,
@@ -60,9 +77,9 @@ export async function loadExamGraphReconcile(examBlueprintId: string) {
     ? {
         curriculum,
         outline,
-        scope: toExamScope(blueprint),
+        scope: toExamScope({ blueprint, language }),
         storedGraph: stored.graph,
-        structure: blueprint.structure,
+        structure: official.structure,
       }
     : null;
 }
@@ -72,28 +89,32 @@ type ExamGraphReconcile = NonNullable<Awaited<ReturnType<typeof loadExamGraphRec
 export function saveReconciledExamGraph({
   examBlueprintId,
   graph,
+  language,
   storedGraph,
   structure,
-}: Pick<ExamGraphReconcile, "storedGraph" | "structure"> & {
-  examBlueprintId: string;
-  graph: PlanGraph;
-}): Promise<boolean> {
+}: Pick<ExamGraphReconcile, "storedGraph" | "structure"> &
+  GraphKey & { graph: PlanGraph }): Promise<boolean> {
   return writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
 
-    const [current, blueprint] = await Promise.all([
-      tx.examSkillGraph.findUnique({ select: { graph: true }, where: { examBlueprintId } }),
+    const [current, official] = await Promise.all([
+      findExamSkillGraph({ examBlueprintId, language }, tx),
       tx.examBlueprint.findUnique({ where: { id: examBlueprintId } }),
     ]);
 
     if (
       !current ||
-      !blueprint ||
+      !official ||
       !isDeepStrictEqual(current.graph, storedGraph) ||
-      !isDeepStrictEqual(blueprint.structure, structure)
+      !isDeepStrictEqual(official.structure, structure)
     ) {
       return false;
     }
+
+    const blueprint = await toLearnerBlueprint(
+      { blueprint: official, language, wording: "store" },
+      tx,
+    );
 
     const pruned = await prunePlanNoticeGraph({
       db: tx,
@@ -102,7 +123,7 @@ export function saveReconciledExamGraph({
     });
 
     if (!isDeepStrictEqual(parsePlanGraph(current.graph), pruned.graph)) {
-      await tx.examSkillGraph.update({ data: { graph: pruned.graph }, where: { examBlueprintId } });
+      await tx.examSkillGraph.update({ data: { graph: pruned.graph }, where: { id: current.id } });
     }
 
     return true;
@@ -115,21 +136,35 @@ function toNoticeRepair({ graph, subjects }: { graph: PlanGraph; subjects: Notic
   return { extraSkills: graph.extraSkills ?? [], skills: joinOptionSkills(graph).skills, subjects };
 }
 
-export async function prepareNoticeGraphRepair(examBlueprintId: string) {
-  const [stored, blueprint] = await Promise.all([
-    prisma.examSkillGraph.findUnique({ select: { graph: true }, where: { examBlueprintId } }),
-    prisma.examBlueprint.findUnique({
-      select: { structure: true },
-      where: { id: examBlueprintId },
-    }),
-  ]);
+/** The notice's subjects as the graph in `language` names them; null when the exam is gone. */
+export async function loadNoticeSubjects(
+  { examBlueprintId, language }: GraphKey,
+  db: TransactionClient = prisma,
+): Promise<NoticeSubjects | null> {
+  const official = await db.examBlueprint.findUnique({
+    select: { id: true, language: true, structure: true },
+    where: { id: examBlueprintId },
+  });
 
-  if (!blueprint) {
+  if (!official) {
+    return null;
+  }
+
+  const blueprint = await toLearnerBlueprint({ blueprint: official, language }, db);
+  return noticeSubjects(readLearnerExamStructure(blueprint));
+}
+
+/** Drops what the notice no longer asks from the shared graph in `language`, for a plan in it. */
+export async function prepareNoticeGraphRepair(key: GraphKey) {
+  const { examBlueprintId } = key;
+
+  const [stored, subjects] = await Promise.all([findExamSkillGraph(key), loadNoticeSubjects(key)]);
+
+  if (!subjects) {
     return null;
   }
 
   const graph = parsePlanGraph(stored?.graph);
-  const subjects = noticeSubjects(blueprint.structure);
   const { dropped } = await prunePlanNoticeGraph({ graph, subjects });
 
   if (dropped.length === 0) {
@@ -139,16 +174,14 @@ export async function prepareNoticeGraphRepair(examBlueprintId: string) {
   return writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
 
-    const [current, notice] = await Promise.all([
-      tx.examSkillGraph.findUnique({ select: { graph: true }, where: { examBlueprintId } }),
-      tx.examBlueprint.findUnique({ select: { structure: true }, where: { id: examBlueprintId } }),
+    const [current, currentSubjects] = await Promise.all([
+      findExamSkillGraph(key, tx),
+      loadNoticeSubjects(key, tx),
     ]);
 
-    if (!notice) {
+    if (!currentSubjects) {
       return null;
     }
-
-    const currentSubjects = noticeSubjects(notice.structure);
 
     const pruned = await prunePlanNoticeGraph({
       db: tx,
@@ -156,10 +189,28 @@ export async function prepareNoticeGraphRepair(examBlueprintId: string) {
       subjects: currentSubjects,
     });
 
-    if (pruned.dropped.length > 0) {
-      await tx.examSkillGraph.update({ data: { graph: pruned.graph }, where: { examBlueprintId } });
+    if (current && pruned.dropped.length > 0) {
+      await tx.examSkillGraph.update({ data: { graph: pruned.graph }, where: { id: current.id } });
     }
 
     return toNoticeRepair({ graph: pruned.graph, subjects: currentSubjects });
   });
+}
+
+/** Repairs the exam's shared graph in every language it has one; false when the exam is gone. */
+export async function prepareNoticeGraphRepairs(examBlueprintId: string): Promise<boolean> {
+  const [blueprint, languages] = await Promise.all([
+    prisma.examBlueprint.findUnique({ select: { id: true }, where: { id: examBlueprintId } }),
+    listExamGraphLanguages(examBlueprintId),
+  ]);
+
+  if (!blueprint) {
+    return false;
+  }
+
+  await Promise.all(
+    languages.map((language) => prepareNoticeGraphRepair({ examBlueprintId, language })),
+  );
+
+  return true;
 }

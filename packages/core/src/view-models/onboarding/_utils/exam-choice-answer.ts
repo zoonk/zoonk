@@ -1,8 +1,11 @@
-import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
+import "server-only";
 import { findOfferedChoices } from "../../../exams/choices/choose-exam-option";
 import { findNamedChoices } from "../../../exams/choices/named-exam-choices";
-import { examStructureSchema } from "../../../library/exams/blueprint-contract";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../../library/exams/words/learner-exam";
 import { type PlanOperation } from "../../../plans/plan-contract";
 import { type PlanState } from "../../../plans/planner/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
@@ -18,13 +21,13 @@ async function findNamedChoiceOperations({
 }): Promise<PlanOperation[]> {
   const blueprint =
     goal.kind === "exam" && goal.examBlueprintId
-      ? await tx.examBlueprint.findUnique({
-          select: { structure: true },
-          where: { id: goal.examBlueprintId },
-        })
+      ? await loadLearnerBlueprint(
+          { examBlueprintId: goal.examBlueprintId, language: goal.language, wording: "store" },
+          tx,
+        )
       : null;
 
-  const structure = examStructureSchema.safeParse(blueprint?.structure).data;
+  const structure = readLearnerExamStructure(blueprint);
 
   return structure
     ? findNamedChoices({ goal, picks: state.settings, structure }).map((choice) => ({

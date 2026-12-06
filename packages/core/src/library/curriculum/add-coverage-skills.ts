@@ -8,6 +8,7 @@ import {
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 import { insertGraphSkills, toFreeKeys } from "./insert-graph-skills";
+import { settleNoticeAreas } from "./settle-notice-areas";
 import { estimateTopicLessons, toTopicSkillName } from "./uncovered-topic-skill";
 
 type Coverage = Awaited<ReturnType<typeof checkCoverage>>["data"];
@@ -304,7 +305,11 @@ export function applyGraphCoverage({
   const checked = addCoverageSkills({ graph: placed, missing, outline });
 
   const covered = outline
-    ? coverRemainingTopics({ graph: checked, outline, sized: placed })
+    ? settleNoticeAreas({
+        before: graph,
+        graph: coverRemainingTopics({ graph: checked, outline, sized: placed }),
+        outline,
+      })
     : checked;
 
   const moved = examWeights.length > 0 || missing.length > 0 || placements.length > 0;

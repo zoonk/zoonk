@@ -34,11 +34,14 @@ export async function writeEnemCourseGraph(prisma: PrismaClient) {
           examBlueprintId: libraryIds.blueprint("enem", language),
           generatedAt: new Date(),
           graph,
+          language,
           primaryCourseId: libraryIds.course("enem", language),
           ...SEED_PROVENANCE,
         },
         update: { primaryCourseId: libraryIds.course("enem", language) },
-        where: { examBlueprintId: libraryIds.blueprint("enem", language) },
+        where: {
+          blueprintLanguage: { examBlueprintId: libraryIds.blueprint("enem", language), language },
+        },
       });
     }),
   );

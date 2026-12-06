@@ -161,23 +161,23 @@
     <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">other candidate (AI)</string>
     <string name="conversation_role_examiner">examiner (AI)</string>
-    <string name="conversation_criterion_accuracy">Accuracy</string>
-    <string name="conversation_criterion_coherence">Coherence</string>
-    <string name="conversation_criterion_discourse">Organizing what you say</string>
-    <string name="conversation_criterion_fluency">Fluency</string>
-    <string name="conversation_criterion_overall">Overall impression</string>
+
+
+
+
+
     <string name="conversation_criterion_grammar">Grammar</string>
-    <string name="conversation_criterion_grammar_vocabulary">Grammar and vocabulary</string>
-    <string name="conversation_criterion_interaction">Interaction</string>
-    <string name="conversation_criterion_interviewer">The examiner\'s overall rating</string>
-    <string name="conversation_criterion_language">Language</string>
-    <string name="conversation_criterion_language_use">Use of language</string>
+
+
+
+
+
     <string name="conversation_criterion_vocabulary">Vocabulary</string>
     <string name="conversation_criterion_pronunciation">Pronunciation</string>
-    <string name="conversation_criterion_questions">Questions and answers</string>
+
     <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
-    <string name="conversation_criterion_range">Range of language</string>
-    <string name="conversation_criterion_task">Doing the task</string>
+
+
     <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s of %2$s points</string>
     <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->

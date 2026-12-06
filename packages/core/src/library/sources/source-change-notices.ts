@@ -1,5 +1,5 @@
-import "server-only";
 import { type SourceChangeNotice, prisma } from "@zoonk/db";
+import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -9,6 +9,7 @@ import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
 import { getSession } from "../../users/get-session";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
+import { loadLearnerExamCaptionReader } from "../exams/words/learner-exam";
 import { createSourceChangeNotice } from "./content-review-flags";
 
 const NOTICE_DAYS = 14;
@@ -121,8 +122,10 @@ export async function listGoalChangeNotices({
     ? await prisma.goal.findFirst({
         select: {
           createdAt: true,
+          examBlueprint: { select: { id: true, language: true } },
           examBlueprintId: true,
           id: true,
+          language: true,
           plan: { select: { noticeWaitEndedAt: true } },
         },
         where: { id: goalId, userId: session.user.id },
@@ -153,5 +156,21 @@ export async function listGoalChangeNotices({
 
   cacheTag(...notices.map((notice) => getSourceCacheTag(notice.sourceId)));
 
-  return { notices: notices.filter((notice) => !answered.has(notice.id)), status: "ready" };
+  const say = goal.examBlueprint
+    ? await loadLearnerExamCaptionReader({ blueprint: goal.examBlueprint, language: goal.language })
+    : null;
+
+  return {
+    notices: notices
+      .filter((notice) => !answered.has(notice.id))
+      .flatMap((notice) => {
+        const message =
+          say && notice.examBlueprintId
+            ? say({ kind: "changeNotice", text: notice.message })
+            : notice.message;
+
+        return message ? [{ ...notice, message }] : [];
+      }),
+    status: "ready",
+  };
 }

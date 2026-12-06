@@ -92,7 +92,6 @@ const blueprintRuleSchema = z.object({
   citation: citationSchema,
   kind: z.enum(RULE_KINDS).optional(),
   text: z.string(),
-  translations: z.record(z.string(), z.string()).optional(),
 });
 
 export const sectionNavigationSchema = z.object({

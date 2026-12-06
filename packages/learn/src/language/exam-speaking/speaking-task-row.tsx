@@ -26,7 +26,7 @@ import {
 import { SubscribeGate } from "../../_components/subscribe-gate";
 import { useFormatDuration } from "../../_utils/time-format";
 import { LearnLink } from "../../learn-link";
-import { useCriterionGloss, useTaskRoleLabel } from "./exam-speaking-labels";
+import { useTaskRoleLabel } from "./exam-speaking-labels";
 
 /** A range keeps its own label, since the shared duration has no range form. */
 export function useTaskMinutes() {
@@ -138,7 +138,6 @@ export function TaskRow({
   const t = useExtracted();
   const format = useFormatter();
   const facts = useTaskFacts();
-  const gloss = useCriterionGloss();
   const lastTryText = useLastTryText();
   const [gated, setGated] = useState(false);
 
@@ -162,7 +161,7 @@ export function TaskRow({
           <p className="text-muted-foreground max-w-column text-sm">
             {t("Rated on {criteria}.", {
               criteria: format.list(
-                task.criteria.map((criterion) => gloss(criterion)),
+                task.criteria.map(({ name }) => name),
                 { type: "conjunction" },
               ),
             })}

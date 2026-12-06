@@ -23,22 +23,9 @@
   "conversation_challenge_passed": "f6565855d92f44dc08cc5493d70509823b8fdb1fe5bc7d5c66cbbb559abe84e4",
   "conversation_character_detail": "9e456cf68aa5fea3c3280b350ae2a4537b785e690e3942ef42e7aff64727fb5b",
   "conversation_character_said": "c2e4ccc9e9719aa6fb82d5f73ca5c62cf6ef6bda0c6eb3c8a5515e2ddda7c393",
-  "conversation_criterion_accuracy": "d8ddf8a7ac8379a27d00136ec8ebec57738a1c7eb99857ddbaec1e5fcf7d4b43",
-  "conversation_criterion_coherence": "c2a231a09f8d25ee5b9ed6f3cf6eff059e4a2c54a38d42649c053b768bde74bf",
-  "conversation_criterion_discourse": "724140ca95e79e3d2c1d019cd1a01c252d7eac7ccde21b65f80e5ae9acd42d1e",
-  "conversation_criterion_fluency": "7327fa192fb0360be50b08764cb3f5e6fde3f6a3997f4a83e9e1ac39cf71ecac",
   "conversation_criterion_grammar": "b8f55c62b43d512fb423658f83541c14344714c31367c6da6b89903f1a375a87",
-  "conversation_criterion_grammar_vocabulary": "4e3469e978fec5e702b54ebbe30386e404836ae8c79596d58dc65286c55b5655",
-  "conversation_criterion_interaction": "79a4fe51102c4c7e89cce1a3bba740d52b2cc68ee26b61bcea58c4fcc72cb3e2",
-  "conversation_criterion_interviewer": "195fc69802b60954ffe89807aed5329cffb328a010ca82e5d533f7b280dd7d94",
-  "conversation_criterion_language": "14d54da48f19424e18dce594b37455d948072c4f18e3235144a4e13e916a2bed",
-  "conversation_criterion_language_use": "2e78c50e8c0e4c4fad481411498ca737fa41be9bbb37bc85dc21b124af29de7f",
   "conversation_criterion_line": "a388086071559078802dd27193d2c812b73a594ece4b2bd082ae52f6cff3f1c5",
-  "conversation_criterion_overall": "57f9083c9340395f760b1e7103ee436173fa5b339b3559ca4d5f607827879025",
   "conversation_criterion_pronunciation": "8e1f5c5967f89974039c607caa8677313efbbabd009a05c29ff96686b4db7b2f",
-  "conversation_criterion_questions": "f9bf3f14b750b29e2788933575cc994c2aa47524a24adc447a16b825589bd68c",
-  "conversation_criterion_range": "318f4839f754354c0f3b98fe675cce8b495bf0853dc68024566fcea26bff62a1",
-  "conversation_criterion_task": "72f799e0cc49d47d8a842b72cf69b6bdcb404b376e8953846edcbcf0e949e4d9",
   "conversation_criterion_vocabulary": "084237fcb595009ba9240302532a54f3c398f83a4f669f017f6ee7b47076648d",
   "conversation_dropped": "e09ffb92a72edfca6ab1705299547ee23e4b76c9461d6d09db2bd3fbcfad9fc7",
   "conversation_dropped_title": "9353250449310415ed53fb16429a52db88f68ff7636a3e64656821afb9793bbf",
@@ -334,23 +321,10 @@
     <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">drugi zdający (AI)</string>
     <string name="conversation_role_examiner">egzaminator (AI)</string>
-    <string name="conversation_criterion_accuracy">Poprawność</string>
-    <string name="conversation_criterion_coherence">Spójność</string>
-    <string name="conversation_criterion_discourse">Organizacja wypowiedzi</string>
-    <string name="conversation_criterion_fluency">Płynność</string>
-    <string name="conversation_criterion_overall">Ogólne wrażenie</string>
     <string name="conversation_criterion_grammar">Gramatyka</string>
-    <string name="conversation_criterion_grammar_vocabulary">Gramatyka i słownictwo</string>
-    <string name="conversation_criterion_interaction">Interakcja</string>
-    <string name="conversation_criterion_interviewer">Ogólna ocena egzaminatora</string>
-    <string name="conversation_criterion_language">Język</string>
-    <string name="conversation_criterion_language_use">Posługiwanie się językiem</string>
     <string name="conversation_criterion_vocabulary">Słownictwo</string>
     <string name="conversation_criterion_pronunciation">Wymowa</string>
-    <string name="conversation_criterion_questions">Pytania i odpowiedzi</string>
     <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
-    <string name="conversation_criterion_range">Zakres środków językowych</string>
-    <string name="conversation_criterion_task">Wykonanie zadania</string>
     <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s z %2$s pkt</string>
     <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->

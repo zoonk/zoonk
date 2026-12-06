@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { readExamPicks } from "../../../exams/choices/exam-choices";
 import { loadClaimEvents } from "../../../learner/_utils/load-skill-claims";
 import {
@@ -8,7 +8,11 @@ import {
 } from "../../../learner/_utils/plan-library-rows";
 import { type ClaimEvent, listKnownSkills } from "../../../learner/_utils/skill-claims";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { listTaughtStandInSkills } from "../../../lookahead/plan-outline-needs";
 import { hasGoalPlanDeadline } from "../../../plans/_utils/plan-end";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
@@ -119,7 +123,7 @@ export async function loadSyllabusInput(
     savedPlan,
     taughtStandIns,
   }: {
-    blueprint?: ExamBlueprint | null | Promise<ExamBlueprint | null>;
+    blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
     readClaims?: (skillIds: readonly string[]) => Promise<ClaimEvent[]>;
     savedPlan?: SavedPlan | null;
     taughtStandIns?: Promise<Set<string>>;
@@ -127,7 +131,7 @@ export async function loadSyllabusInput(
 ): Promise<SyllabusInput | null> {
   const blueprintRead =
     blueprint === undefined && goal.kind === "exam" && goal.examBlueprintId
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
       : (blueprint ?? null);
 
   const [plan, knownBlueprint] = await Promise.all([
@@ -175,7 +179,7 @@ export async function loadSyllabusInput(
       goal: { ...goal, timezone: goal.timezone ?? null },
       graph,
       settings: parsePlanSettings(plan.settings),
-      structure: knownBlueprint ? readBlueprintContent(knownBlueprint).structure : null,
+      structure: knownBlueprint ? readLearnerExamContent(knownBlueprint).structure : null,
     }),
   ]);
 
@@ -207,8 +211,8 @@ export async function loadSyllabusInput(
 }
 
 export async function loadPlanSubjects(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind">,
-  blueprint?: ExamBlueprint | null,
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
+  blueprint?: LearnerExamBlueprint | null,
   savedPlan?: Pick<SavedPlan, "graph" | "settings"> | null,
 ): Promise<{ graph: PlanGraph; hasNotice: boolean; subjects: Map<string, string> }> {
   const [plan, notice] = await Promise.all([
@@ -241,8 +245,8 @@ export async function loadPlanSubjects(
 
 /** Returns no labels with fewer than two subjects; GET callers should share their blueprint and saved plan. */
 export async function loadSkillSubjects(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind"> | null,
-  blueprint?: ExamBlueprint | null,
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language"> | null,
+  blueprint?: LearnerExamBlueprint | null,
   savedPlan?: Pick<SavedPlan, "graph" | "settings"> | null,
 ): Promise<Map<string, string>> {
   if (!goal) {
@@ -257,7 +261,7 @@ export type SkillGroups = { kind: "phases" | "subjects"; names: Map<string, stri
 
 /** Each skill's group as the Plan lists it: its subject, or its phase in a plan with fewer than two subjects. */
 export async function loadSkillGroups(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind">,
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
 ): Promise<SkillGroups | null> {
   const { graph, subjects } = await loadPlanSubjects(goal);
 

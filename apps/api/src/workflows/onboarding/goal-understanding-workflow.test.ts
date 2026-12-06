@@ -3,6 +3,7 @@ import { type CourseIntent, classifyCourseIntent } from "@zoonk/ai/tasks/courses
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
+import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
 import { prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
@@ -49,7 +50,7 @@ async function createDraft(
   });
 }
 
-async function storedExam(examName: string) {
+async function storedExam(examName: string, { label = "Day 1", language = "en" } = {}) {
   const source = await sourceFixture({ title: "Official notice" });
   const citation = { passage: "The exam takes place on", sourceId: source.id };
 
@@ -57,7 +58,7 @@ async function storedExam(examName: string) {
     edition: {
       check: null,
       citations: [],
-      dates: [{ citation, date: "2099-11-08", kind: "exam", label: "Day 1", startTime: null }],
+      dates: [{ citation, date: "2099-11-08", kind: "exam", label, startTime: null }],
       noticeUrl: null,
       questionCount: null,
       sourceHash: null,
@@ -65,10 +66,41 @@ async function storedExam(examName: string) {
       year: 2099,
     },
     identityKey: buildExamIdentityKey({ country: "BR", name: examName, ownerId: null, role: null }),
+    language,
     name: examName,
   });
 
   return { blueprint, source };
+}
+
+/** A certificate whose notice is stored in the language it tests, for a learner who reads English. */
+async function spanishCertificate() {
+  const examName = `Diploma de Español ${randomUUID()}`;
+  const { blueprint } = await storedExam(examName, { label: "Día 1", language: "es" });
+
+  mockModels({
+    understanding: {
+      followUps: [],
+      goals: [
+        {
+          countryDependent: false,
+          examName,
+          examYear: 2099,
+          kind: "exam",
+          subject: "Spanish",
+          targetLanguage: "es",
+          title: "Pass it",
+        },
+      ],
+      route: "goals",
+    },
+  });
+
+  vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.id, probability: 1 });
+
+  const draft = await createDraft({ prompt: `pass the Spanish diploma in 2099 ${randomUUID()}` });
+
+  return { blueprint, draft, examName };
 }
 
 function readCard(draftId: string) {
@@ -233,6 +265,55 @@ describe(goalUnderstandingWorkflow, () => {
       { entityId: draft.id, status: "started", step: "findExamDates" },
       { entityId: draft.id, status: "completed", step: "understandingReady" },
     ]);
+  });
+
+  it("writes a stored exam's text in the learner's language before the card shows it", async () => {
+    const { blueprint, draft, examName } = await spanishCertificate();
+
+    vi.mocked(translateExamWords).mockImplementation(async ({ lines }) =>
+      taskResult({ words: Object.fromEntries(lines.map(({ text }) => [text, `EN: ${text}`])) }),
+    );
+
+    await goalUnderstandingWorkflow({ draftId: draft.id });
+
+    expect(translateExamWords).toHaveBeenCalledWith(
+      expect.objectContaining({ language: "en", serviceTier: "priority", testedLanguage: null }),
+    );
+
+    await expect(readCard(draft.id)).resolves.toMatchObject({
+      status: "understood",
+      understanding: {
+        goals: [
+          {
+            draft: { examBlueprintId: blueprint.id },
+            examDates: [{ date: "2099-11-08", label: "EN: Día 1" }],
+          },
+        ],
+      },
+    });
+
+    await expect(
+      prisma.examBlueprintWords.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
+    ).resolves.toMatchObject({
+      language: "en",
+      words: { "Día 1": "EN: Día 1", [examName]: `EN: ${examName}` },
+    });
+  });
+
+  it("completes the card without the stored exam when its words can't be written", async () => {
+    const { blueprint, draft } = await spanishCertificate();
+
+    vi.mocked(translateExamWords).mockRejectedValue(new Error("Translation unavailable"));
+
+    await expect(goalUnderstandingWorkflow({ draftId: draft.id })).resolves.toMatchObject({
+      status: "understood",
+    });
+
+    const card = await readCard(draft.id);
+
+    expect(card.status).toBe("understood");
+    expect(JSON.stringify(card.understanding)).not.toContain(blueprint.id);
+    expect(JSON.stringify(card.understanding)).not.toContain("Día 1");
   });
 
   it("starts writing a language goal's level test once the card is ready", async () => {

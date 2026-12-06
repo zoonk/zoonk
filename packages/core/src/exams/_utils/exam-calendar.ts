@@ -1,7 +1,7 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { examEditionSchema } from "../../library/exams/blueprint-contract";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
@@ -23,10 +23,10 @@ export function getExamCalendar({
   blueprint,
   goal,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: Pick<ExamBlueprint, "edition" | "ownerId"> | null;
   goal: Pick<Goal, "createdAt" | "details" | "targetDate" | "timezone">;
 }): ExamCalendar {
-  const edition = blueprint ? readBlueprintContent(blueprint).edition : null;
+  const edition = examEditionSchema.safeParse(blueprint?.edition).data ?? null;
   const startedOn = toIsoDate(getGoalStartDate(goal));
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 

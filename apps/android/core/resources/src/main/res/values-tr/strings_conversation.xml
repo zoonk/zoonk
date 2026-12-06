@@ -23,22 +23,9 @@
   "conversation_challenge_passed": "fbf9465700ee41029818cb958ff9779b89fe29fc560b5ec149aa3dee8c28fb3a",
   "conversation_character_detail": "76f7ffbf241e81b6b847a3b840efe71990e875549216081e276d18d9a02e19e6",
   "conversation_character_said": "8e0c90a070c89bcc7dec7b71cabfad954bb983cb4ba3a8c5519b037c710c27d6",
-  "conversation_criterion_accuracy": "d9eda3b18378bbf0c8b09ddd1bbaf598defe262c70caacf0b310592936a106a0",
-  "conversation_criterion_coherence": "5b316bbdc8b878ba67c7f99bcbf572e974b0e631b89deceb353b95ed0c559552",
-  "conversation_criterion_discourse": "da08bfe6048024c4283b640cab30fa01726d21d64b3d2d4874a43b3e79b6be60",
-  "conversation_criterion_fluency": "88c62ae8787d86074d2af9dc336ef717c344c7b8ea5dff22eafc76e06a93652e",
   "conversation_criterion_grammar": "05f79a607e0402131005baff792f6a70ab3cfa1a652cfed0a08eaab9632e2d2e",
-  "conversation_criterion_grammar_vocabulary": "8feff4eac794088088662038926aeea1f71f6edd0bc5c858ec723f428f791f1f",
-  "conversation_criterion_interaction": "10092daeba8d5ced2f37d567b20db096210d26cf02ae87c5f218134a0f543e0e",
-  "conversation_criterion_interviewer": "067279fb21bfd37f0f00558892ff4f700628e11b7a75f539a5d8fb68f18bebe3",
-  "conversation_criterion_language": "0c1dcf1fa42042e4348df55795ac14ab32c1ab0f7e541e66444719135e5fbf72",
-  "conversation_criterion_language_use": "1f73603cc16615ce74ac20edbca887f8ad0a9ad3051adbc3a1bdc5aeee7c4bdb",
   "conversation_criterion_line": "0ef9e61b673981505dc2e7b980fcfb2d76f9a53ffb18169df64dd0947518debb",
-  "conversation_criterion_overall": "3814f865f575c1d91da7f820bf44b7555c75629eb220533f49e634f68a939b90",
   "conversation_criterion_pronunciation": "ed910198b28732315f023952b98f94f8388184620d17878e3266453e9419d32d",
-  "conversation_criterion_questions": "8ee38f4299f9fed8da83e5a7a9b0950d3a4b02aef6e83000b5aa4b7197b923a7",
-  "conversation_criterion_range": "2390a1f9363ae29f53103be7e92a0894fe1fac24718776d7bdeeba529928ce4a",
-  "conversation_criterion_task": "52259f58f52847c898e12ccd937afb426b3e8fe63c27ef9a9d228aed15d44fd3",
   "conversation_criterion_vocabulary": "699f39b6da8b6b81fa9c700f5e58c906a9b4598e76ede54e1e179f0f2d3f92f2",
   "conversation_dropped": "49845f05503402de3a377bb24967baa3123cfa2c4d1c9b9c4202ec15efc65b7a",
   "conversation_dropped_title": "d3d31953b5c074555378e88b5b3d650d659f2d15046e7d6fbcfe791db0267bb2",
@@ -332,23 +319,10 @@
     <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">diğer aday (yapay zekâ)</string>
     <string name="conversation_role_examiner">değerlendirici (yapay zekâ)</string>
-    <string name="conversation_criterion_accuracy">Doğruluk</string>
-    <string name="conversation_criterion_coherence">Tutarlılık</string>
-    <string name="conversation_criterion_discourse">Anlatım düzeni</string>
-    <string name="conversation_criterion_fluency">Akıcılık</string>
-    <string name="conversation_criterion_overall">Genel izlenim</string>
     <string name="conversation_criterion_grammar">Dil bilgisi</string>
-    <string name="conversation_criterion_grammar_vocabulary">Dil bilgisi ve kelime bilgisi</string>
-    <string name="conversation_criterion_interaction">Etkileşim</string>
-    <string name="conversation_criterion_interviewer">Değerlendiricinin genel değerlendirmesi</string>
-    <string name="conversation_criterion_language">Dil</string>
-    <string name="conversation_criterion_language_use">Dil kullanımı</string>
     <string name="conversation_criterion_vocabulary">Kelime bilgisi</string>
     <string name="conversation_criterion_pronunciation">Telaffuz</string>
-    <string name="conversation_criterion_questions">Sorular ve cevaplar</string>
     <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
-    <string name="conversation_criterion_range">İfade zenginliği</string>
-    <string name="conversation_criterion_task">Bölümü tamamlama</string>
     <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s / %2$s puan</string>
     <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->

@@ -63,6 +63,7 @@ describe("listening set corrections", () => {
 
     const [picked] = await pickListeningSets({
       examBlueprintId: blueprint.id,
+      language: set.language,
       parts: [part],
       scriptLanguage: "en",
       userId: user.id,

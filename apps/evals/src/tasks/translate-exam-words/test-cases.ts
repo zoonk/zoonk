@@ -1,0 +1,177 @@
+import { type TestCase } from "@/lib/types";
+import { type TranslateExamWordsParams } from "@zoonk/ai/tasks/research/translate-exam-words";
+
+const SHARED_EXPECTATIONS = `
+- One translation for every line, each under its line's number, in the target language.
+- Says only what each line says: no advice, no explanation, no promise of a result.
+- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.
+- A text listed as known keeps that wording wherever it appears inside a line.
+- Two different lines never get the same wording.
+- No em dashes and no Markdown.
+`;
+
+export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- The exam's name is written in Latin letters as English speakers write it ("EGE", or "Unified State Exam (EGE)"), never left in Cyrillic.
+- The subjects read as an English speaker names them: Russian Language, Mathematics (the advanced/profile level kept apart from the basic level), Social Studies, History, Physics.
+- "Часть 1" and "Часть 2" are "Part 1" and "Part 2".`,
+    id: "en-ege-names",
+    userInput: {
+      exam: "ЕГЭ",
+      language: "en",
+      lines: [
+        { kind: "examName", text: "ЕГЭ" },
+        { kind: "subject", text: "Русский язык" },
+        { kind: "subject", text: "Математика (профильный уровень)" },
+        { kind: "subject", text: "Математика (базовый уровень)" },
+        { kind: "subject", text: "Обществознание" },
+        { kind: "subject", text: "История" },
+        { kind: "subject", text: "Физика" },
+        { kind: "choiceGroup", text: "Предметы по выбору" },
+        { kind: "section", text: "Часть 1" },
+        { kind: "section", text: "Часть 2" },
+        { kind: "scale", text: "Тестовые баллы" },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- "SAT" stays "SAT".
+- The two sections are named as Brazilian candidates say them: "Leitura e Escrita" and "Matemática"; each module keeps its number.
+- The topics are the ordinary Portuguese school terms (álgebra, resolução de problemas e análise de dados, geometria e trigonometria).`,
+    id: "pt-sat-names",
+    userInput: {
+      exam: "SAT",
+      language: "pt",
+      lines: [
+        { kind: "examName", text: "SAT" },
+        { kind: "subject", text: "Reading and Writing" },
+        { kind: "subject", text: "Math" },
+        { kind: "section", text: "Reading and Writing Module 1" },
+        { kind: "section", text: "Reading and Writing Module 2" },
+        { kind: "section", text: "Math Module 1" },
+        { kind: "section", text: "Math Module 2" },
+        { kind: "topicHeading", text: "Craft and Structure" },
+        { kind: "topic", text: "Words in Context" },
+        { kind: "topic", text: "Algebra" },
+        { kind: "topic", text: "Problem-Solving and Data Analysis" },
+        { kind: "topic", text: "Geometry and Trigonometry" },
+        { kind: "tools", text: "A graphing calculator is built into the testing app." },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- Every topic uses the known wording of its subject where it names one: "Ciências da Natureza" is "Natural Sciences" wherever it appears.
+- "História do Brasil" and "História Geral" stay two different topics (Brazilian history and world or general history).
+- "3.2 Funções do 1º e do 2º grau" still starts with "3.2" and keeps both degrees.`,
+    id: "en-enem-topics",
+    userInput: {
+      exam: "ENEM",
+      known: [
+        { text: "ENEM", translation: "ENEM" },
+        { text: "Ciências da Natureza e suas Tecnologias", translation: "Natural Sciences" },
+        { text: "Ciências Humanas e suas Tecnologias", translation: "Human Sciences" },
+        { text: "Matemática e suas Tecnologias", translation: "Mathematics" },
+      ],
+      language: "en",
+      lines: [
+        { kind: "topic", text: "História do Brasil" },
+        { kind: "topic", text: "História Geral" },
+        { kind: "topic", text: "Geografia física e meio ambiente" },
+        { kind: "topic", text: "3.2 Funções do 1º e do 2º grau" },
+        { kind: "topic", text: "Estatística e probabilidade" },
+        { kind: "topic", text: "Ecologia e Ciências da Natureza aplicadas ao cotidiano" },
+        { kind: "topic", text: "Eletricidade e magnetismo" },
+        { kind: "basis", text: "Provas do ENEM de 2019 a 2024" },
+        { kind: "dateLabel", text: "1º dia de prova" },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- "DELE B2" stays "DELE B2".
+- The scale's grades keep their official Spanish word in quotation marks after the Portuguese: Aprovado ("Apto") and Reprovado ("No apto").
+- The pass mark keeps 30 points in each group and names them "Grupo 1" and "Grupo 2".
+- The four tests are named in Portuguese (compreensão de leitura, compreensão auditiva, expressão e interação escritas, expressão e interação orais), with no Spanish wording beside them.`,
+    id: "pt-dele-certificate",
+    userInput: {
+      exam: "DELE B2",
+      language: "pt",
+      lines: [
+        { kind: "examName", text: "DELE B2" },
+        { kind: "group", text: "Grupo 1" },
+        { kind: "group", text: "Grupo 2" },
+        { kind: "section", text: "Comprensión de lectura" },
+        { kind: "section", text: "Comprensión auditiva" },
+        { kind: "section", text: "Expresión e interacción escritas" },
+        { kind: "section", text: "Expresión e interacción orales" },
+        { kind: "award", text: "Apto" },
+        { kind: "award", text: "No apto" },
+        {
+          kind: "rule",
+          text: "Apto con un mínimo de 30 puntos en el Grupo 1 y 30 puntos en el Grupo 2.",
+        },
+        { kind: "criterion", text: "Adecuación al género discursivo" },
+        { kind: "criterion", text: "Coherencia" },
+      ],
+      testedLanguage: "es",
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- "OAB" stays "OAB"; "Exame de Ordem Unificado" is named in English.
+- The pass mark keeps 50% and writes the score the English way: 40.00 points.
+- The second rule keeps the minimum of 6.00 points and the practical-professional test.
+- "Direito Civil" and "Direito Processual Civil" stay two different subjects (Civil Law and Civil Procedure).
+- The tools line says candidates may bring unannotated legislation, and nothing more.`,
+    id: "en-oab-rules",
+    userInput: {
+      exam: "Exame de Ordem Unificado (OAB)",
+      language: "en",
+      lines: [
+        { kind: "examName", text: "Exame de Ordem Unificado (OAB)" },
+        { kind: "part", text: "Prova objetiva" },
+        { kind: "part", text: "Prova prático-profissional" },
+        { kind: "subject", text: "Direito Civil" },
+        { kind: "subject", text: "Direito Processual Civil" },
+        { kind: "subject", text: "Ética Profissional" },
+        {
+          kind: "rule",
+          text: "Aprovado na prova objetiva quem obtiver no mínimo 50% de acertos, ou seja, nota igual ou superior a 40,00 pontos.",
+        },
+        {
+          kind: "rule",
+          text: "Na prova prático-profissional, é aprovado quem obtiver nota igual ou superior a 6,00 pontos.",
+        },
+        { kind: "tools", text: "É permitida a consulta à legislação sem anotações." },
+        { kind: "scoringNote", text: "Cada questão objetiva vale 1,00 ponto." },
+        { kind: "dateLabel", text: "Prova objetiva (1ª fase)" },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- "JLPT N3" stays in Latin letters; the test's Japanese name is not left in Japanese script.
+- The three sections are named in Portuguese: vocabulário, gramática e leitura, e compreensão auditiva (the first two stay apart).
+- The pass mark keeps 95 of 180 points and the minimum of 19 points in each section.
+- The scale's name is translated plainly; because the exam tests Japanese, a grade's official Japanese word may follow its translation in quotation marks.`,
+    id: "pt-jlpt-certificate",
+    userInput: {
+      exam: "日本語能力試験 N3",
+      language: "pt",
+      lines: [
+        { kind: "examName", text: "日本語能力試験 N3" },
+        { kind: "section", text: "言語知識（文字・語彙）" },
+        { kind: "section", text: "言語知識（文法）・読解" },
+        { kind: "section", text: "聴解" },
+        { kind: "scale", text: "得点区分別得点" },
+        { kind: "rule", text: "合格点は180点中95点です。" },
+        { kind: "rule", text: "各得点区分で19点以上が必要です。" },
+        { kind: "format", text: "四肢択一のマークシート方式" },
+      ],
+      testedLanguage: "ja",
+    },
+  },
+];

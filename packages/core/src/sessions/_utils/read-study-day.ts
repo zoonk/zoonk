@@ -1,5 +1,5 @@
+import { type Goal } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readPlannedDay } from "../../learner/facts/planned-day";
@@ -7,7 +7,8 @@ import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readTodayPlanSession } from "../../learner/facts/today-plan-session";
 import { readUsageTotals } from "../../learner/facts/usage-totals";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { type DayView } from "../day-view";
 import { loadUnstartedDayView } from "./load-unstarted-day";
 import { planStudyDay, toUnstartedBlocks } from "./plan-study-day";
@@ -17,7 +18,7 @@ import { type SessionDayContext } from "./session-placement";
 
 export type ReadStudyDay = {
   /** The goal's exam blueprint, read once for the day and whatever else the request shows. */
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   selection: SelectedDayPlan | null;
   session: DayView;
   timeZone: string;
@@ -48,7 +49,9 @@ export async function readStudyDay({
 
   const [saved, blueprint] = await Promise.all([
     readTodayPlanSession(userId, goal.id, timeZone),
-    goal.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+    goal.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
   ]);
 
   if (saved) {

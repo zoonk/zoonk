@@ -15,8 +15,8 @@ import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { countSkillStates } from "../../learner/mastery-state";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { type PlanReadContext } from "../../plans/_utils/plan-read-projection";
 import { getStartOfWeek } from "../../plans/planner/plan-calendar";
 import { parsePlanPhases } from "../../plans/planner/plan-state";
@@ -105,7 +105,9 @@ export async function loadOwnedGoalPreparation({
   const [inputs, savedPlan, blueprint, catchUp, phaseChallengesRequired] = await Promise.all([
     readPreparationInputs(userId, goalId),
     readSavedPlan(userId, goalId),
-    goal.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+    goal.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
     selectedPlan?.catchUp === undefined ? readCatchUpItems(userId, goalId) : [],
 
     arePhaseChallengesRequired({
@@ -125,7 +127,7 @@ export async function loadOwnedGoalPreparation({
     ? toChosenStructure({
         includePendingWriting: true,
         picks: readExamPicks(selectedPlan?.state.settings ?? savedPlan?.settings),
-        structure: readBlueprintContent(blueprint).structure,
+        structure: readLearnerExamContent(blueprint).structure,
       })
     : null;
 

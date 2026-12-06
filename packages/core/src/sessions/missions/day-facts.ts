@@ -1,5 +1,5 @@
+import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { type findActiveSubscription } from "../../auth/subscription";
 import {
   type UsageTotals,
@@ -8,6 +8,7 @@ import {
 } from "../../entitlements/_utils/usage-counts";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { getGoalDayMinutes } from "../_utils/day-minutes";
@@ -120,7 +121,7 @@ export async function loadDayMissionFacts({
 }: {
   blocks: readonly MissionFactBlock[];
   /** The goal's exam blueprint when a GET already read it; without it, it's read fresh. */
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   dayPlan?: Awaited<ReturnType<typeof loadDayPlan>>;
   goal: Goal;
   localDate: Date;

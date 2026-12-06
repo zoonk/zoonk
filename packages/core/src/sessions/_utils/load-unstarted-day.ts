@@ -1,6 +1,6 @@
 import { loadOftenTestedSkillIds } from "../../exams/map/load-often-tested";
-import "server-only";
 import { readCatchUpItems } from "../../learner/facts/catch-up-items";
+import "server-only";
 import { readDayMissionProgress } from "../../learner/facts/day-mission-progress";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";

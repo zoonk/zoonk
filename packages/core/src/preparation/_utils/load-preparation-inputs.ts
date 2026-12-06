@@ -1,7 +1,5 @@
-import "server-only";
 import {
   type Attempt,
-  type ExamBlueprint,
   type Goal,
   type LearnerSkill,
   type Plan,
@@ -9,6 +7,7 @@ import {
   prisma,
   sql,
 } from "@zoonk/db";
+import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { findActiveSubscription } from "../../auth/subscription";
 import {
@@ -20,6 +19,7 @@ import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
 import { getSkillOwners, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { isFadingRetrievability } from "../../learner/mastery-state";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { FULL_REVIEW_LEDGER_KIND } from "../../sessions/_utils/block-events";
 import { getExamPrepAccess } from "../../sessions/_utils/exam-access";
 import {
@@ -234,7 +234,7 @@ async function loadTests({
   };
 }
 
-type PreparationGoal = Pick<Goal, "details" | "examBlueprintId" | "kind">;
+type PreparationGoal = Pick<Goal, "details" | "examBlueprintId" | "kind" | "language">;
 
 async function loadGoalWithTest({
   goal: providedGoal,
@@ -250,7 +250,7 @@ async function loadGoalWithTest({
   const goal =
     providedGoal ??
     (await prisma.goal.findUnique({
-      select: { details: true, examBlueprintId: true, kind: true },
+      select: { details: true, examBlueprintId: true, kind: true, language: true },
       where: { id: goalId },
     }));
 
@@ -267,7 +267,7 @@ export async function loadPreparationInputs({
   subscription,
   userId,
 }: {
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   /** An already owned row to reuse; this doesn't authorize the read. */
   goal?: PreparationGoal;
   goalId: string;

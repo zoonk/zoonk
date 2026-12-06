@@ -40,6 +40,14 @@ Exam goal repair
                                            as the goal's exam; --apply re-researches it and rebuilds
                                            the plan for that paper; finished lessons stay.
 
+Exam wording repair
+  staff repair-exam-names [--goal <goalId> | --exam <blueprintId>] [--after <goalId>] [--dry-run | --apply]
+                                           Preview skill ids, progress, picks and areas before and
+                                           after renaming a cross-language exam's stored wording.
+                                           --apply translates missing wording before renaming.
+                                           Without a target, scan all linked goals. Use --after
+                                           to resume an exam or the full scan after a goal.
+
 Goal breadth repair
   staff repair-goal-breadth <goalId> --breadth <bounded|field> [--apply]
                                            Preview reading an active learn goal as one bounded
