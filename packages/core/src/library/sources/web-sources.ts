@@ -5,7 +5,7 @@ import { getSourceIdentitySearch } from "../identity/kinds/source-identity";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { toRegistrableDomain } from "../products/product-keys";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
-import { PermanentDocumentError, fetchDocument } from "./fetch-document";
+import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
 import { hashDocument, hashFirstReading, parseDocument } from "./parse-document";
 import { retitleFileNameSource } from "./retitle-source";
@@ -31,9 +31,7 @@ export type StoreWebSourceInput = {
   acceptUrl?: (url: string) => boolean;
 };
 
-export async function fetchAndParse(url: string, topic?: SourceTopic) {
-  const document = await fetchDocument(url);
-
+export async function parseFetchedWebDocument(document: FetchedDocument, topic?: SourceTopic) {
   const parsed = await parseDocument({
     bytes: document.bytes,
     charset: document.charset,
@@ -48,6 +46,10 @@ export async function fetchAndParse(url: string, topic?: SourceTopic) {
     parsed,
     url: document.url,
   };
+}
+
+export async function fetchAndParse(url: string, topic?: SourceTopic) {
+  return parseFetchedWebDocument(await fetchDocument(url), topic);
 }
 
 /** Only a source an older reader stored needs the first reading's hash to tell a re-read apart. */
@@ -121,8 +123,11 @@ function saveChangedContent({
   });
 }
 
-export async function storeWebSource(input: StoreWebSourceInput): Promise<WebSource> {
-  const fetched = await fetchAndParse(input.url, input.topic);
+export async function storeWebSource(
+  input: StoreWebSourceInput,
+  prepared?: Awaited<ReturnType<typeof parseFetchedWebDocument>>,
+): Promise<WebSource> {
+  const fetched = prepared ?? (await fetchAndParse(input.url, input.topic));
 
   if (input.acceptUrl && !input.acceptUrl(fetched.url)) {
     throw new PermanentDocumentError(

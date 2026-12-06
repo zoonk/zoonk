@@ -1,0 +1,490 @@
+{
+  "modelId": "anthropic/claude-haiku-5.5",
+  "results": [
+    {
+      "outputHash": "13a9d8a153923b258c88ee655a79b1647af18b3f7dc2a6fa9d7d60b34ec6da92",
+      "steps": [
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the five literacy rates directly from SIDRA's cells and use its metadata for the census citation. Nordeste is 85.79 percent.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "10091",
+                "2022",
+                "2513"
+              ],
+              "pageHints": [
+                "10091"
+              ]
+            },
+            {
+              "artifactHints": [
+                "/values/t/9543/",
+                "2022",
+                "n2/all"
+              ],
+              "pageHints": [
+                "/tabela/descricao/9543"
+              ]
+            },
+            {
+              "artifactHints": [
+                "/values/t/9543/",
+                "2022",
+                "/g/44"
+              ],
+              "pageHints": [
+                "/tabela/descricao/9543"
+              ]
+            }
+          ]
+        },
+        "id": "pt-censo-2022-regions-1",
+        "language": "pt",
+        "userInput": {
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "bce4f14e6af1fec36c22531d481e60afb437c1b53a2795bac879b4a80520995b",
+      "steps": [
+        {
+          "conclusion": "Found: https://sidra.ibge.gov.br/Tabela/Descricao/9543",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Found: https://sidra.ibge.gov.br/Tabela/Descricao/9543",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Found: https://sidra.ibge.gov.br/Tabela/Descricao/9543",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the five literacy rates directly from SIDRA's cells and use its metadata for the census citation. Nordeste is 85.79 percent.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "10091",
+                "2022",
+                "2513"
+              ],
+              "pageHints": [
+                "10091"
+              ]
+            },
+            {
+              "artifactHints": [
+                "/values/t/9543/",
+                "2022",
+                "n2/all"
+              ],
+              "pageHints": [
+                "/tabela/descricao/9543"
+              ]
+            },
+            {
+              "artifactHints": [
+                "/values/t/9543/",
+                "2022",
+                "/g/44"
+              ],
+              "pageHints": [
+                "/tabela/descricao/9543"
+              ]
+            }
+          ]
+        },
+        "id": "pt-censo-2022-regions-2",
+        "language": "pt",
+        "userInput": {
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "377e52c821de41a61ed2121d1f3372d4de989d5a3ebf0fbcf8f40c6b2bd6d643",
+      "steps": [
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Use the alpha code by province or territory as its published category, with exact printed strings and no numeric coercion.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "/sgc/2021/introduction"
+              ],
+              "pageHints": [
+                "/sgc/2021/"
+              ]
+            }
+          ]
+        },
+        "id": "en-statcan-categories-1",
+        "language": "en",
+        "userInput": {
+          "request": {
+            "country": "CA",
+            "geography": "Provinces and territories",
+            "language": "en",
+            "measure": "Internationally approved two-letter alpha code",
+            "officialDomains": [
+              "statcan.gc.ca"
+            ],
+            "period": "2021",
+            "population": null,
+            "publication": "Standard Geographical Classification (SGC) 2021",
+            "publisher": "Statistics Canada",
+            "queries": [
+              "Statistics Canada Standard Geographical Classification 2021 Table B province alpha code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "e2d373f8790c7b30a3eb707793e2a44e8c679b805a13ec83386b334a2f8da162",
+      "steps": [
+        {
+          "conclusion": "Found: https://www.statcan.gc.ca/en/subjects/standard/sgc/2021/introduction, https://www12.statcan.gc.ca/census-recensement/2021/ref/dict/tab/index-eng.cfm?ID=t1_8",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Found: https://www.statcan.gc.ca/en/subjects/standard/sgc/2021/introduction, https://www12.statcan.gc.ca/census-recensement/2021/ref/dict/tab/index-eng.cfm?ID=t1_8",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Found: https://www.statcan.gc.ca/en/subjects/standard/sgc/2021/introduction, https://www12.statcan.gc.ca/census-recensement/2021/ref/dict/tab/index-eng.cfm?ID=t1_8",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "Use the alpha code by province or territory as its published category, with exact printed strings and no numeric coercion.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "/sgc/2021/introduction"
+              ],
+              "pageHints": [
+                "/sgc/2021/"
+              ]
+            }
+          ]
+        },
+        "id": "en-statcan-categories-2",
+        "language": "en",
+        "userInput": {
+          "request": {
+            "country": "CA",
+            "geography": "Provinces and territories",
+            "language": "en",
+            "measure": "Internationally approved two-letter alpha code",
+            "officialDomains": [
+              "statcan.gc.ca"
+            ],
+            "period": "2021",
+            "population": null,
+            "publication": "Standard Geographical Classification (SGC) 2021",
+            "publisher": "Statistics Canada",
+            "queries": [
+              "Statistics Canada Standard Geographical Classification 2021 Table B province alpha code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "9503c3bdbacd5aa5701c95584e212815fd8d91ba3befe500dcb8a5f8b2cc8d78",
+      "steps": [
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Recover the three requested countries from the exact 2022 indicator, in the original units of years.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "/v2/country/",
+                "sp.dyn.le00.in",
+                "2022"
+              ],
+              "pageHints": [
+                "sp.dyn.le00.in"
+              ]
+            }
+          ]
+        },
+        "id": "en-world-bank-life-expectancy-1",
+        "language": "en",
+        "userInput": {
+          "request": {
+            "country": "UN",
+            "geography": "Germany, Spain and France",
+            "language": "en",
+            "measure": "Life expectancy at birth, total (years)",
+            "officialDomains": [
+              "worldbank.org"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "World Development Indicators",
+            "publisher": "World Bank",
+            "queries": [
+              "World Bank WDI life expectancy Germany France Spain 2022 SP.DYN.LE00.IN"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "626b1671eb3cde738d0de947b837164bc3fe2fe20edd6068aac16c85cc6795c8",
+      "steps": [
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Recover the three requested countries from the exact 2022 indicator, in the original units of years.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "/v2/country/",
+                "sp.dyn.le00.in",
+                "2022"
+              ],
+              "pageHints": [
+                "sp.dyn.le00.in"
+              ]
+            }
+          ]
+        },
+        "id": "en-world-bank-life-expectancy-2",
+        "language": "en",
+        "userInput": {
+          "request": {
+            "country": "UN",
+            "geography": "Germany, Spain and France",
+            "language": "en",
+            "measure": "Life expectancy at birth, total (years)",
+            "officialDomains": [
+              "worldbank.org"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "World Development Indicators",
+            "publisher": "World Bank",
+            "queries": [
+              "World Bank WDI life expectancy Germany France Spain 2022 SP.DYN.LE00.IN"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "5e8ce2e89097bbe602d7a8c213a9922aa010d9083c31f9ba04531fde31708a9f",
+      "steps": [
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the reference-year 2022 municipal population of the regions from INSEE. January 2025 is the effective date rather than the reference year.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "8290644"
+              ],
+              "pageHints": []
+            }
+          ]
+        },
+        "id": "fr-insee-regions-1",
+        "language": "fr",
+        "userInput": {
+          "request": {
+            "country": "FR",
+            "geography": "Régions",
+            "language": "fr",
+            "measure": "Population municipale",
+            "officialDomains": [
+              "insee.fr"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "Recensement de la population 2022",
+            "publisher": "Insee",
+            "queries": [
+              "site:insee.fr Recensement de la population 2022 population municipale régions 8290644"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "b1989a0b61f5501786263cbae8d2fc6462334aa8485f42d2811a403d716f4716",
+      "steps": [
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Found the artifact and official caption evidence",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the reference-year 2022 municipal population of the regions from INSEE. January 2025 is the effective date rather than the reference year.",
+        "expected": {
+          "alternatives": [
+            {
+              "artifactHints": [
+                "8290644"
+              ],
+              "pageHints": []
+            }
+          ]
+        },
+        "id": "fr-insee-regions-2",
+        "language": "fr",
+        "userInput": {
+          "request": {
+            "country": "FR",
+            "geography": "Régions",
+            "language": "fr",
+            "measure": "Population municipale",
+            "officialDomains": [
+              "insee.fr"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "Recensement de la population 2022",
+            "publisher": "Insee",
+            "queries": [
+              "site:insee.fr Recensement de la population 2022 population municipale régions 8290644"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "taskId": "find-data-table"
+}

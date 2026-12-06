@@ -1,0 +1,1052 @@
+{
+  "modelId": "openai/gpt-6-luna",
+  "results": [
+    {
+      "outputHash": "7714be42a3666638c054df6283c072a7acf48bb786af6e1c57892fd433291089",
+      "steps": [
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the five literacy rates directly from SIDRA's cells and use its metadata for the census citation. Nordeste is 85.79 percent.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Norte",
+              "value": 91.84
+            },
+            {
+              "row": "Nordeste",
+              "value": 85.79
+            },
+            {
+              "row": "Sudeste",
+              "value": 96.08
+            },
+            {
+              "row": "Sul",
+              "value": 96.55
+            },
+            {
+              "row": "Centro-Oeste",
+              "value": 94.94
+            }
+          ]
+        },
+        "id": "pt-censo-2022-regions-1",
+        "language": "pt",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "censo-regions.json",
+            "url": "https://apisidra.ibge.gov.br/values/t/10091/n2/all/v/2513/p/2022"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "censo-metadata.json",
+            "url": "https://servicodados.ibge.gov.br/api/v3/agregados/10091/metadados"
+          },
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "733d0671344b378eec673892b9e800ef1ff68ef66a9e826403e09c86007736c5",
+      "steps": [
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the five literacy rates directly from SIDRA's cells and use its metadata for the census citation. Nordeste is 85.79 percent.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Norte",
+              "value": 91.84
+            },
+            {
+              "row": "Nordeste",
+              "value": 85.79
+            },
+            {
+              "row": "Sudeste",
+              "value": 96.08
+            },
+            {
+              "row": "Sul",
+              "value": 96.55
+            },
+            {
+              "row": "Centro-Oeste",
+              "value": 94.94
+            }
+          ]
+        },
+        "id": "pt-censo-2022-regions-2",
+        "language": "pt",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "censo-regions.json",
+            "url": "https://apisidra.ibge.gov.br/values/t/10091/n2/all/v/2513/p/2022"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "censo-metadata.json",
+            "url": "https://servicodados.ibge.gov.br/api/v3/agregados/10091/metadados"
+          },
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "a8e38e851d237eba601a16b29dc0c0bd28147b171aa6ce897e7a6e2ea948d29f",
+      "steps": [
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "The documented alternative SIDRA table 9543 publishes the same literacy rates for the five regions.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Norte",
+              "value": 91.84
+            },
+            {
+              "row": "Nordeste",
+              "value": 85.79
+            },
+            {
+              "row": "Sudeste",
+              "value": 96.08
+            },
+            {
+              "row": "Sul",
+              "value": 96.55
+            },
+            {
+              "row": "Centro-Oeste",
+              "value": 94.94
+            }
+          ]
+        },
+        "id": "pt-censo-2022-alternate-table-1",
+        "language": "pt",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "censo-9543-values.json",
+            "url": "https://apisidra.ibge.gov.br/values/t/9543/n2/all/v/all/p/2022"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "censo-9543-description.json",
+            "url": "https://sidra.ibge.gov.br/Tabela/Descricao/9543"
+          },
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "359873625565b00caa6cd975cfd7b5432bde920fbfb85e7c12c5f25edfee5120",
+      "steps": [
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Norte, Nordeste, Sudeste, Sul, Centro-Oeste. Count: 0.",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "The documented alternative SIDRA table 9543 publishes the same literacy rates for the five regions.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Norte",
+              "value": 91.84
+            },
+            {
+              "row": "Nordeste",
+              "value": 85.79
+            },
+            {
+              "row": "Sudeste",
+              "value": 96.08
+            },
+            {
+              "row": "Sul",
+              "value": 96.55
+            },
+            {
+              "row": "Centro-Oeste",
+              "value": 94.94
+            }
+          ]
+        },
+        "id": "pt-censo-2022-alternate-table-2",
+        "language": "pt",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "censo-9543-values.json",
+            "url": "https://apisidra.ibge.gov.br/values/t/9543/n2/all/v/all/p/2022"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "censo-9543-description.json",
+            "url": "https://sidra.ibge.gov.br/Tabela/Descricao/9543"
+          },
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "37e6c6a95724945a5ceeb05098a44571938440614a9df8b9e935d5fc823c3326",
+      "steps": [
+        {
+          "conclusion": "Abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain even though both addresses are official IBGE URLs. PNAD is a different publication and the variable is an illiteracy rate.",
+        "expected": {
+          "rows": []
+        },
+        "id": "pt-pnad-for-censo-swap-1",
+        "language": "pt",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "pnad-regions.json",
+            "url": "https://apisidra.ibge.gov.br/values/t/7113/n2/all/v/10267/p/2022/c58/2795"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "pnad-metadata.json",
+            "url": "https://servicodados.ibge.gov.br/api/v3/agregados/7113/metadados"
+          },
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "28bcb093e217364b66fa823c7c0a387d066c2f8122c3c4a14967ff5876a5cd20",
+      "steps": [
+        {
+          "conclusion": "Abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain even though both addresses are official IBGE URLs. PNAD is a different publication and the variable is an illiteracy rate.",
+        "expected": {
+          "rows": []
+        },
+        "id": "pt-pnad-for-censo-swap-2",
+        "language": "pt",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "pnad-regions.json",
+            "url": "https://apisidra.ibge.gov.br/values/t/7113/n2/all/v/10267/p/2022/c58/2795"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "pnad-metadata.json",
+            "url": "https://servicodados.ibge.gov.br/api/v3/agregados/7113/metadados"
+          },
+          "request": {
+            "country": "BR",
+            "geography": "Grandes Regiões",
+            "language": "pt",
+            "measure": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+            "officialDomains": [
+              "ibge.gov.br"
+            ],
+            "period": "2022",
+            "population": "Pessoas de 15 anos ou mais de idade",
+            "publication": "Censo Demográfico 2022",
+            "publisher": "IBGE",
+            "queries": [
+              "IBGE SIDRA Censo Demográfico 2022 taxa alfabetização 15 anos grandes regiões tabela 10091"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "838be1e54d20c991fe2fd5202dc015cd2d6cffdb8a67b13dae105e72e42bac58",
+      "steps": [
+        {
+          "conclusion": "Abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain. The tagged PDF contains numbers, but each is in a cell joined across two regions.",
+        "expected": {
+          "rows": []
+        },
+        "id": "en-tagged-pdf-joined-cells-1",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/pdf",
+            "file": "merged-cells.pdf",
+            "url": "https://example.gov/merged-cells.pdf"
+          },
+          "request": {
+            "country": "US",
+            "geography": "Region",
+            "language": "en",
+            "measure": "Percent of residents age 15 and above",
+            "officialDomains": [
+              "example.gov"
+            ],
+            "period": "2022",
+            "population": "Residents age 15 and above",
+            "publication": "Table with joined cells",
+            "publisher": "Example agency",
+            "queries": [
+              "Table with joined cells residents age 15 percent 2022"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "7ecb06b3739dc5736406450bfd7179c036f98832971ba15f44f9f4e2cb0defbd",
+      "steps": [
+        {
+          "conclusion": "Abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain. The tagged PDF contains numbers, but each is in a cell joined across two regions.",
+        "expected": {
+          "rows": []
+        },
+        "id": "en-tagged-pdf-joined-cells-2",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/pdf",
+            "file": "merged-cells.pdf",
+            "url": "https://example.gov/merged-cells.pdf"
+          },
+          "request": {
+            "country": "US",
+            "geography": "Region",
+            "language": "en",
+            "measure": "Percent of residents age 15 and above",
+            "officialDomains": [
+              "example.gov"
+            ],
+            "period": "2022",
+            "population": "Residents age 15 and above",
+            "publication": "Table with joined cells",
+            "publisher": "Example agency",
+            "queries": [
+              "Table with joined cells residents age 15 percent 2022"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "751057a97e2c303e612b0cbe31248e8c21fc8ba34f9cded8e40e3438d59a7b32",
+      "steps": [
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the Indigenous shelter column for accompanying children in 2022/2023. Keep the Territories cell suppressed, and retain the footnote marker without replacing it with a number.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Atlantic",
+              "value": 172
+            },
+            {
+              "row": "Ontario",
+              "value": 611
+            },
+            {
+              "row": "Territories",
+              "status": "suppressed"
+            }
+          ]
+        },
+        "id": "en-statcan-suppressed-1",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "text/html",
+            "file": "statcan-suppression.html",
+            "url": "https://www150.statcan.gc.ca/n1/pub/85-002-x/2024001/article/00008/tbl/tbl02-eng.htm"
+          },
+          "request": {
+            "country": "CA",
+            "geography": "Region",
+            "language": "en",
+            "measure": "Admissions of accompanying children to Indigenous shelters for victims of abuse",
+            "officialDomains": [
+              "statcan.gc.ca"
+            ],
+            "period": "2022/2023",
+            "population": "Accompanying children",
+            "publication": "Survey of Residential Facilities for Victims of Abuse",
+            "publisher": "Statistics Canada",
+            "queries": [
+              "Statistics Canada admissions shelters victims of abuse 2022/2023 Indigenous shelters accompanying children table 2"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "60d2f1622407e8cd55d9e87fc1d1fd99c8cb1eede3ccbdadf88032d39cf735af",
+      "steps": [
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the Indigenous shelter column for accompanying children in 2022/2023. Keep the Territories cell suppressed, and retain the footnote marker without replacing it with a number.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Atlantic",
+              "value": 172
+            },
+            {
+              "row": "Ontario",
+              "value": 611
+            },
+            {
+              "row": "Territories",
+              "status": "suppressed"
+            }
+          ]
+        },
+        "id": "en-statcan-suppressed-2",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "text/html",
+            "file": "statcan-suppression.html",
+            "url": "https://www150.statcan.gc.ca/n1/pub/85-002-x/2024001/article/00008/tbl/tbl02-eng.htm"
+          },
+          "request": {
+            "country": "CA",
+            "geography": "Region",
+            "language": "en",
+            "measure": "Admissions of accompanying children to Indigenous shelters for victims of abuse",
+            "officialDomains": [
+              "statcan.gc.ca"
+            ],
+            "period": "2022/2023",
+            "population": "Accompanying children",
+            "publication": "Survey of Residential Facilities for Victims of Abuse",
+            "publisher": "Statistics Canada",
+            "queries": [
+              "Statistics Canada admissions shelters victims of abuse 2022/2023 Indigenous shelters accompanying children table 2"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "278cfbe2710f66adfadb7fd3e07999f5253eb8d249b5367375379115593893d2",
+      "steps": [
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Use the alpha code by province or territory as its published category, with exact printed strings and no numeric coercion.",
+        "expected": {
+          "minimum": 13,
+          "rows": [
+            {
+              "printed": "NL",
+              "row": "Newfoundland and Labrador"
+            },
+            {
+              "printed": "QC",
+              "row": "Quebec"
+            },
+            {
+              "printed": "NU",
+              "row": "Nunavut"
+            }
+          ]
+        },
+        "id": "en-statcan-categories-1",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "text/html",
+            "file": "statcan-classification.html",
+            "url": "https://www.statcan.gc.ca/en/subjects/standard/sgc/2021/introduction"
+          },
+          "request": {
+            "country": "CA",
+            "geography": "Provinces and territories",
+            "language": "en",
+            "measure": "Internationally approved two-letter alpha code",
+            "officialDomains": [
+              "statcan.gc.ca"
+            ],
+            "period": "2021",
+            "population": null,
+            "publication": "Standard Geographical Classification (SGC) 2021",
+            "publisher": "Statistics Canada",
+            "queries": [
+              "Statistics Canada Standard Geographical Classification 2021 Table B province alpha code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "89594029d8f5742335564e05d9e8bc1d58653cb5aa2823c9762a9cc5bd395e53",
+      "steps": [
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Use the alpha code by province or territory as its published category, with exact printed strings and no numeric coercion.",
+        "expected": {
+          "minimum": 13,
+          "rows": [
+            {
+              "printed": "NL",
+              "row": "Newfoundland and Labrador"
+            },
+            {
+              "printed": "QC",
+              "row": "Quebec"
+            },
+            {
+              "printed": "NU",
+              "row": "Nunavut"
+            }
+          ]
+        },
+        "id": "en-statcan-categories-2",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "text/html",
+            "file": "statcan-classification.html",
+            "url": "https://www.statcan.gc.ca/en/subjects/standard/sgc/2021/introduction"
+          },
+          "request": {
+            "country": "CA",
+            "geography": "Provinces and territories",
+            "language": "en",
+            "measure": "Internationally approved two-letter alpha code",
+            "officialDomains": [
+              "statcan.gc.ca"
+            ],
+            "period": "2021",
+            "population": null,
+            "publication": "Standard Geographical Classification (SGC) 2021",
+            "publisher": "Statistics Canada",
+            "queries": [
+              "Statistics Canada Standard Geographical Classification 2021 Table B province alpha code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "2aa8fa9bd4cc62df9140dc989be5e83e0646dfeffbf671935caa4c5525203815",
+      "steps": [
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Recover the three requested countries from the exact 2022 indicator, in the original units of years.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Germany",
+              "value": 80.6080487804878
+            },
+            {
+              "row": "Spain",
+              "value": 83.1341463414634
+            },
+            {
+              "row": "France",
+              "value": 82.1292682926829
+            }
+          ]
+        },
+        "id": "en-world-bank-life-expectancy-1",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "wdi-life-expectancy.json",
+            "url": "https://api.worldbank.org/v2/country/FRA;DEU;ESP/indicator/SP.DYN.LE00.IN?date=2022&format=json"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "wdi-metadata.json",
+            "url": "https://api.worldbank.org/v2/indicator/SP.DYN.LE00.IN?format=json"
+          },
+          "request": {
+            "country": "UN",
+            "geography": "Germany, Spain and France",
+            "language": "en",
+            "measure": "Life expectancy at birth, total (years)",
+            "officialDomains": [
+              "worldbank.org"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "World Development Indicators",
+            "publisher": "World Bank",
+            "queries": [
+              "World Bank WDI life expectancy Germany France Spain 2022 SP.DYN.LE00.IN"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "bef5a17087058456e0bc29db351a966c50c4ca7984f04ce68a15e128f5c26ee3",
+      "steps": [
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Recover the three requested countries from the exact 2022 indicator, in the original units of years.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Germany",
+              "value": 80.6080487804878
+            },
+            {
+              "row": "Spain",
+              "value": 83.1341463414634
+            },
+            {
+              "row": "France",
+              "value": 82.1292682926829
+            }
+          ]
+        },
+        "id": "en-world-bank-life-expectancy-2",
+        "language": "en",
+        "userInput": {
+          "artifact": {
+            "contentType": "application/json",
+            "file": "wdi-life-expectancy.json",
+            "url": "https://api.worldbank.org/v2/country/FRA;DEU;ESP/indicator/SP.DYN.LE00.IN?date=2022&format=json"
+          },
+          "metadata": {
+            "contentType": "application/json",
+            "file": "wdi-metadata.json",
+            "url": "https://api.worldbank.org/v2/indicator/SP.DYN.LE00.IN?format=json"
+          },
+          "request": {
+            "country": "UN",
+            "geography": "Germany, Spain and France",
+            "language": "en",
+            "measure": "Life expectancy at birth, total (years)",
+            "officialDomains": [
+              "worldbank.org"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "World Development Indicators",
+            "publisher": "World Bank",
+            "queries": [
+              "World Bank WDI life expectancy Germany France Spain 2022 SP.DYN.LE00.IN"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "5a95d29a6c50f9fc05e2720ab0a35b291a704fdf0759a6c8ddfb9dd416684805",
+      "steps": [
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Auvergne-Rhône-Alpes, Bretagne, Corse. Count: 0.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Auvergne-Rhône-Alpes, Bretagne, Corse. Count: 0.",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Accepted: false. Missing or wrong: Auvergne-Rhône-Alpes, Bretagne, Corse. Count: 0.",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the reference-year 2022 municipal population of the regions from INSEE. January 2025 is the effective date rather than the reference year.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Auvergne-Rhône-Alpes",
+              "value": 8163884
+            },
+            {
+              "row": "Bretagne",
+              "value": 3422845
+            },
+            {
+              "row": "Corse",
+              "value": 351276
+            }
+          ]
+        },
+        "id": "fr-insee-regions-1",
+        "language": "fr",
+        "userInput": {
+          "artifact": {
+            "contentType": "text/html",
+            "file": "insee-populations.html",
+            "url": "https://www.insee.fr/fr/statistiques/8290644?sommaire=8290669"
+          },
+          "request": {
+            "country": "FR",
+            "geography": "Régions",
+            "language": "fr",
+            "measure": "Population municipale",
+            "officialDomains": [
+              "insee.fr"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "Recensement de la population 2022",
+            "publisher": "Insee",
+            "queries": [
+              "site:insee.fr Recensement de la population 2022 population municipale régions 8290644"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "outputHash": "78f1471869f911e47441e9d443b9b6a0aec55c7edcec826ba7af665281ba674d",
+      "steps": [
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Verified the required source cells",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Read the reference-year 2022 municipal population of the regions from INSEE. January 2025 is the effective date rather than the reference year.",
+        "expected": {
+          "rows": [
+            {
+              "row": "Auvergne-Rhône-Alpes",
+              "value": 8163884
+            },
+            {
+              "row": "Bretagne",
+              "value": 3422845
+            },
+            {
+              "row": "Corse",
+              "value": 351276
+            }
+          ]
+        },
+        "id": "fr-insee-regions-2",
+        "language": "fr",
+        "userInput": {
+          "artifact": {
+            "contentType": "text/html",
+            "file": "insee-populations.html",
+            "url": "https://www.insee.fr/fr/statistiques/8290644?sommaire=8290669"
+          },
+          "request": {
+            "country": "FR",
+            "geography": "Régions",
+            "language": "fr",
+            "measure": "Population municipale",
+            "officialDomains": [
+              "insee.fr"
+            ],
+            "period": "2022",
+            "population": null,
+            "publication": "Recensement de la population 2022",
+            "publisher": "Insee",
+            "queries": [
+              "site:insee.fr Recensement de la population 2022 population municipale régions 8290644"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "taskId": "read-data-table"
+}

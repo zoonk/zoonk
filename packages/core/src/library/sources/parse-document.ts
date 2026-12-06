@@ -18,6 +18,7 @@ import {
 import { decodePage } from "./decode-page";
 import { findPdfImagePages } from "./pdf-image-pages";
 import {
+  DATA_OFFICE_TYPES,
   DOCX_CONTENT_TYPE,
   IMAGE_CONTENT_TYPES,
   PAGE_BREAK,
@@ -25,6 +26,7 @@ import {
   PPTX_CONTENT_TYPE,
   type SourceTopic,
   TEXT_CONTENT_TYPES,
+  isJsonDocumentType,
 } from "./source-contract";
 import { hasWords } from "./source-read-status";
 
@@ -39,6 +41,8 @@ const OFFICE_FILE_TYPES: Readonly<Record<string, SupportedFileType>> = {
   [PPTX_CONTENT_TYPE]: "pptx",
   "text/html": "html",
 };
+
+const DATA_OFFICE_FILE_TYPES: Readonly<Record<string, SupportedFileType>> = DATA_OFFICE_TYPES;
 
 const MODEL_IMAGE_TYPES = new Set<string>(IMAGE_CONTENT_TYPES);
 
@@ -97,6 +101,7 @@ function getPageNumber(node: OfficeParserAST["content"][number], position: numbe
 type Reading = {
   decodesCharset: boolean;
   dropsStruckText: boolean;
+  data?: boolean;
   forUpload?: boolean;
   maxLength: number;
 };
@@ -104,6 +109,7 @@ type Reading = {
 /** Official law sites strike through wording a later law revoked and keep it on the page. */
 function toReading(topic?: SourceTopic | null): Reading {
   return {
+    data: topic === "data",
     decodesCharset: true,
     dropsStruckText: topic === "regulation",
     maxLength: getMaxTextLength(topic),
@@ -272,11 +278,11 @@ async function readDocument({
   reading,
 }: DocumentBytes & { reading: Reading }): Promise<ParsedDocument> {
   const type = normalizeContentType(contentType);
-  const fileType = OFFICE_FILE_TYPES[type];
+  const fileType = OFFICE_FILE_TYPES[type] ?? (reading.data ? DATA_OFFICE_FILE_TYPES[type] : null);
 
-  if (fileType === "html") {
+  if (fileType === "html" || fileType === "csv") {
     const page = reading.decodesCharset
-      ? Buffer.from(decodePage({ bytes, charset, isHtml: true }))
+      ? Buffer.from(decodePage({ bytes, charset, isHtml: fileType === "html" }))
       : bytes;
 
     return parseOfficeDocument({ bytes: page, fileType, reading });
@@ -286,7 +292,10 @@ async function readDocument({
     return parseOfficeDocument({ bytes, fileType, reading });
   }
 
-  if (TEXT_CONTENT_TYPES.some((textType) => textType === type)) {
+  if (
+    TEXT_CONTENT_TYPES.some((textType) => textType === type) ||
+    (reading.data && isJsonDocumentType(type))
+  ) {
     const text = reading.decodesCharset
       ? decodePage({ bytes, charset, isHtml: false })
       : new TextDecoder().decode(bytes);

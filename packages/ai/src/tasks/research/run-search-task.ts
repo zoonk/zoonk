@@ -9,6 +9,7 @@ import {
   buildResearchSearchTools,
   collectSearchedHosts,
   isOnSearchedHost,
+  isOnSearchedSite,
 } from "./research-search-tools";
 
 /**
@@ -79,6 +80,8 @@ export async function runSearchTask<T>({
 
   return {
     isSearched: (url: string) => isOnSearchedHost({ hosts, url }),
+    isSearchedSite: ({ domains, url }: { domains: readonly string[]; url: string }) =>
+      isOnSearchedSite({ domains, hosts, url }),
     output: result.output,
     provenance,
     searchCalls: result.steps.flatMap((step) => step.toolCalls).length,
