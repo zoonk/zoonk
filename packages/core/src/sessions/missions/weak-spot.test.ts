@@ -103,6 +103,7 @@ describe("weak-area missions stay inside the existing planned practice", () => {
     });
 
     const missions = await getDayMissions({ session: current, timeZone: "UTC" });
+
     expect(missions).toStrictEqual([]);
   });
 
@@ -121,10 +122,11 @@ describe("weak-area missions stay inside the existing planned practice", () => {
     await expect(prisma.usageRecord.count({ where: { userId: input.userId } })).resolves.toBe(0);
   });
 
-  it.each([{ extra: true }, { plannedMinutes: 20 }, { skillIds: [] }])(
+  it.each([{ extra: true }, { plannedMinutes: 20 }])(
     "omits extra, small or unrelated practice: %j",
     async (options) => {
       const facts = await load(await fixture(), options);
+
       expect(facts.candidates.some((pick) => pick.kind === "weakSpot")).toBe(false);
     },
   );

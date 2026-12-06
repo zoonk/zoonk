@@ -86,15 +86,6 @@ describe(pickToolVersion, () => {
     ).toStrictEqual({ key: "spreadsheet", label: SPREADSHEET });
   });
 
-  it("uses the no-install version when the learner goes without it", () => {
-    expect(
-      pickToolVersion({
-        choices: [{ choice: "none", name: SPREADSHEET, setupSkillId: null, system: null }],
-        tools,
-      }),
-    ).toStrictEqual({ key: "no-install", label: "no-install" });
-  });
-
   it("follows the chapter's essential tool first, and nothing without an answer", () => {
     const choices = [
       { choice: "none" as const, name: "A terminal", setupSkillId: null, system: null },

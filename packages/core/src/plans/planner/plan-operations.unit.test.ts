@@ -61,6 +61,7 @@ describe(applyPlanOperations, () => {
     ]);
 
     const even = apply([{ kind: "setWeekdayMinutes", minutes: 45, weekdays: [0] }], lighter);
+
     expect("state" in even && even.state.settings.weekdayMinutes).toBeNull();
   });
 
@@ -129,6 +130,7 @@ describe(applyPlanOperations, () => {
 
   it("focuses, skips and restores known areas, but never skips everything", () => {
     const focused = apply([{ areas: ["Math"], kind: "focusAreas" }]);
+
     expect("state" in focused && focused.state.settings.focusAreas).toStrictEqual(["Math"]);
 
     expect(apply([{ areas: ["History"], kind: "focusAreas" }])).toStrictEqual({
@@ -159,6 +161,7 @@ describe(applyPlanOperations, () => {
 
   it("starts known areas past their basics, or from them again", () => {
     const past = apply([{ areas: ["Math"], kind: "setAreaStart", start: "pastBasics" }]);
+
     expect("state" in past && past.state.settings.pastBasicsAreas).toStrictEqual(["Math"]);
 
     const again = apply(
@@ -179,6 +182,7 @@ describe(applyPlanOperations, () => {
     });
 
     const cleared = apply([{ kind: "setTargetDate", targetDate: null }]);
+
     expect("state" in cleared && cleared.state.goal.targetDate).toBeNull();
   });
 

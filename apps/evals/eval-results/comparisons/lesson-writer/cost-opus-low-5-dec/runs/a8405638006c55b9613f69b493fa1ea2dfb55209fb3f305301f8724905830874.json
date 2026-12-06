@@ -1,0 +1,19 @@
+{
+  "caseId": "en-python-range-beginner",
+  "challenger": {
+    "costUsd": 0.055607000000000004,
+    "durationMs": 14207.155291,
+    "hash": "d0b111008492672326a3a6722bc430b50bf4f2b37f2e0e68e73ac21912db5dd0",
+    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
+    "userPromptHash": "6024b313cf493af6d57ecf1185ea481570f9970fa57c99916f34ff392fa25cd8"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.13406700000000002,
+    "durationMs": 48714.04833399999,
+    "hash": "1dc3e55e61b65e49d5bf3ef826a71aa1699c5d77964b563248db474afc4be737",
+    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
+    "userPromptHash": "6024b313cf493af6d57ecf1185ea481570f9970fa57c99916f34ff392fa25cd8"
+  },
+  "run": 2
+}

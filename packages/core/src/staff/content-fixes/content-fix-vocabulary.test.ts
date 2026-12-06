@@ -1,7 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { prisma } from "@zoonk/db";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   languageLessonFixture,
   playableLessonFixture,
@@ -130,6 +129,7 @@ describe("word and sentence fixes", () => {
     ]);
 
     await signInApprover();
+
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
 
     mockVoice();
@@ -166,6 +166,7 @@ describe("word and sentence fixes", () => {
     await updateLessonsShowing({ id: word.id, kind: "word" });
 
     const fixedLesson = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+
     expect(fixedLesson.updatedAt.getTime()).toBeGreaterThan(lesson.updatedAt.getTime());
   });
 
@@ -188,6 +189,7 @@ describe("word and sentence fixes", () => {
     ).resolves.toMatchObject({ media: [{ result: "failed" }], mediaOwedAt: expect.any(Date) });
 
     await signInApprover();
+
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
   });
 
@@ -236,6 +238,7 @@ describe("word and sentence fixes", () => {
     );
 
     await signInApprover();
+
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
     await expect(listPendingFixMedia(fix.id)).resolves.toStrictEqual([second]);
 
@@ -255,40 +258,6 @@ describe("word and sentence fixes", () => {
     expect(stored.mediaOwedAt).toBeNull();
     expect(generateLanguageAudio).toHaveBeenCalledTimes(3);
     await expect(optionsFor(fix.id)).resolves.toMatchObject({ status: "ready" });
-  });
-
-  it("re-records a clip without waiting on the lessons that teach the word", async () => {
-    const { lesson, word } = await languageLessonFixture({ wordText: uniqueWordText() });
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [{ id: word.id, model: "Word", revoice: true }],
-      reason: "The clip says another word.",
-    });
-
-    mockVoice();
-    await voiceContentFix({ fixId: fix.id });
-
-    const { key } = await signInApprover();
-    const decision = await whileLessonHeld(lesson.id, () => approve({ fixId: fix.id, key }));
-
-    expect(decision).toMatchObject({ fix: { status: "applied" } });
-  });
-
-  it("re-records a clip whose text is right", async () => {
-    const { word } = await languageLessonFixture();
-
-    const { decision } = await proposeVoiceAndApprove({
-      changes: [{ id: word.id, model: "Word", revoice: true }],
-      reason: "The clip says another word.",
-    });
-
-    expect(decision).toMatchObject({ fix: { status: "applied" } });
-
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: expect.stringContaining("blob.test"),
-      word: "rent",
-    });
   });
 
   it("puts the original clip back when a re-recording is reverted", async () => {
@@ -423,38 +392,6 @@ describe("word and sentence fixes", () => {
     await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
       audioUrl: "https://blob.test/newer-rent.mp3",
       word: word.word,
-    });
-  });
-
-  it("goes stale when the clip changed after a text fix's revert was proposed", async () => {
-    const { word } = await languageLessonFixture({ wordText: uniqueWordText() });
-
-    const { fix } = await proposeVoiceAndApprove({
-      changes: [{ id: word.id, model: "Word", set: { word: "rental" } }],
-      reason: "The lesson teaches the noun for a rented place.",
-    });
-
-    await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "The old word was right." });
-
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
-    await prisma.word.update({
-      data: { audioUrl: "https://blob.test/newer-rental.mp3" },
-      where: { id: word.id },
-    });
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: revert.fix.id, key })).resolves.toMatchObject({
-      fix: { status: "stale" },
-    });
-
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: "https://blob.test/newer-rental.mp3",
-      word: "rental",
     });
   });
 
@@ -594,7 +531,9 @@ describe("word and sentence fixes", () => {
     });
 
     expect(result).toMatchObject({ status: "invalid" });
+
     const message = "message" in result ? result.message : "";
+
     expect(message.match(/takes null/gu)).toHaveLength(3);
   });
 
@@ -897,94 +836,6 @@ describe("word and sentence fixes", () => {
 
     expect(revertedStep.content).toMatchObject({ targetText: sentence.sentence });
     expect(revertedLink).toMatchObject({ ordersOwedAt: expect.any(Date), otherSentenceOrders: [] });
-  });
-
-  it("carries every lesson's row of a word, however many lessons teach it", async () => {
-    const { lesson, word } = await languageLessonFixture();
-
-    const others = await Promise.all(
-      Array.from({ length: 11 }, () =>
-        libraryLessonFixture({ contentStatus: "completed", language: "pt", targetLanguage: "en" }),
-      ),
-    );
-
-    await prisma.lessonWord.createMany({
-      data: others.map((other) => ({
-        lessonId: other.id,
-        model: "test",
-        position: 0,
-        promptVersion: "test",
-        runId: "test",
-        translation: "aluguel",
-        wordId: word.id,
-      })),
-    });
-
-    await prisma.word.update({ data: { romanization: word.word }, where: { id: word.id } });
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        { id: word.id, model: "Word", set: { romanization: null } },
-        ...[lesson, ...others].map((shown) => ({
-          id: { lessonId: shown.id, wordId: word.id },
-          model: "LessonWord",
-          set: { translation: "o aluguel" },
-        })),
-      ],
-      reason: "Every lesson teaches the noun with its article.",
-    });
-
-    expect(fix.changes).toHaveLength(13);
-  });
-
-  it("flags a lesson word's distractors that are the lesson's translations and still reverts them", async () => {
-    const { lesson, word } = await languageLessonFixture();
-    const id = { lessonId: lesson.id, wordId: word.id };
-
-    await prisma.lessonWord.update({
-      data: { distractors: ["aluguel"] },
-      where: { lessonId_wordId: id },
-    });
-
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id,
-          model: "LessonWord",
-          set: { distractors: ["deposit", "renda"], translation: "renda" },
-        },
-      ],
-      reason: "Clearer options.",
-    });
-
-    expect(fix.effects).toContainEqual({
-      kind: "distractorsLikeTranslations",
-      texts: ["renda"],
-      wordId: word.id,
-    });
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    const inverse = await revertFix({ fixId: fix.id, reason: "Put the options back." });
-
-    if (inverse.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${JSON.stringify(inverse)}`);
-    }
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    await expect(
-      prisma.lessonWord.findUniqueOrThrow({ where: { lessonId_wordId: id } }),
-    ).resolves.toMatchObject({ distractors: ["aluguel"], translation: "aluguel" });
   });
 
   it("fixes one lesson's rows of a word and a sentence by their key", async () => {

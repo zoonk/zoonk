@@ -7,19 +7,14 @@ skills:
   dirs: []
 
 allowBuilds:
-  "@nestjs/core": false
   "@parcel/watcher": false
   "@prisma/engines": true
-  "@sentry/cli": true
   "@swc/core": true
   "@tailwindcss/oxide": true
   cbor-extract: false
   core-js: false
   esbuild: true
-  # Optional native acceleration; the serializer supports its JavaScript fallback.
-  msgpackr-extract: false
   prisma: true
-  protobufjs: false
   sharp: false
   # officeparser's OCR dependency; its postinstall only prints a funding message.
   tesseract.js: false
@@ -29,16 +24,16 @@ catalog:
   "@dnd-kit/core": 6.3.1
   "@dnd-kit/sortable": 10.0.0
   "@dnd-kit/utilities": 3.2.2
-  "@eloqnt/cli": 0.8.0
+  "@eloqnt/cli": 0.9.0
   "@eloqnt/format-android-xml": 0.0.11
   "@eloqnt/format-apple-xcstrings": 0.0.10
   "@mdx-js/loader": 3.1.1
   "@mdx-js/react": 3.1.1
-  "@next/mdx": 16.4.6
-  "@next/playwright": 16.4.6
-  "@next/third-parties": 16.4.6
-  "@playwright/test": 1.65.1
-  "@sentry/nextjs": 11.20.0
+  "@next/mdx": 16.5.0
+  "@next/playwright": 16.5.0
+  "@next/third-parties": 16.5.0
+  "@playwright/test": 1.65.2
+  "@sentry/nextjs": 11.23.0
   "@tailwindcss/cli": 4.3.5
   "@tailwindcss/turbopack": 4.3.5
   "@tailwindcss/vite": 4.3.5
@@ -48,32 +43,31 @@ catalog:
   "@types/react-dom": ^19.3.0
   "@types/react": ^19.3.3
   "@vercel/analytics": 2.0.1
-  # 3.11.3's attachDatabasePool reads Date.now() on every pg checkout, which fails every Cache Components prerender that reads the database (https://github.com/vercel/vercel/issues/17830).
-  "@vercel/functions": 3.11.2
-  "@vitejs/plugin-react": 6.3.0
-  ai: 7.0.187
+  "@vercel/functions": 3.12.1
+  "@vitejs/plugin-react": 6.3.1
+  ai: 7.1.1
   fast-check: 4.11.0
   icu-minify: 4.15.3
-  jose: 6.2.18
+  jose: 6.3.0
   jsdom: 31.0.1
   katex: 0.19.1
-  lucide-react: 1.83.0
-  next-intl: 4.16.2
-  next: 16.4.6
+  lucide-react: 1.88.0
+  next-intl: 4.16.3
+  next: 16.5.0
   nuqs: 2.10.3
-  playwright: 1.65.1
-  posthog-js: 1.455.4
+  playwright: 1.65.2
+  posthog-js: 1.457.11
   raw-loader: 4.0.2
   react-dom: 19.3.1
   react: 19.3.1
-  recharts: 3.11.2
+  recharts: 3.11.3
   server-only: 0.0.1
-  sharp: 0.35.5
+  sharp: 0.35.6
   translation-resilience: 0.5.0
   tsx: 4.23.15
   typescript: 7.1.0-beta
-  undici: 8.14.0
-  vite: 8.4.0
+  undici: 8.14.1
+  vite: 8.4.1
   vitest: 5.1.2
   zod: 4.6.7
 
@@ -89,15 +83,17 @@ overrides:
   katex: "catalog:"
   # Better Auth's passkey plugin asks for SimpleWebAuthn 13, whose certificate library loads before its Reflect polyfill in a Turbopack build ("tsyringe requires a reflect polyfill") and fails every app that imports auth. 14 loads the polyfill itself, is what the approval check already verifies with, and keeps the four functions the plugin calls.
   "@better-auth/passkey>@simplewebauthn/server": 14.1.0
-  # Audit remediation (Neon CLI 9.10 pins 2.0.4): 2.1.6 covers the serveStatic double-decoding, Windows path traversal, WebSocket handshake leak, upgrade ECONNRESET crash and backslash path advisories in 2.0.x and 2.1.0 to 2.1.5.
+  # Audit remediation (Neon CLI 9.15 pins 2.0.4): 2.1.6 covers the serveStatic double-decoding, Windows path traversal, aborted-request memory leak, upgrade ECONNRESET crash and backslash path advisories in 2.0.x and 2.1.0 to 2.1.5.
   "@hono/node-server@>=1.19.10 <2.1.6": ^2.1.6
-  # Audit remediation (Neon CLI 9.10 pins 5.2.0): diff 5.2.2 stops parsePatch and applyPatch from looping on crafted patches.
+  # Audit remediation (Neon CLI 9.15 pins 5.2.0): diff 5.2.2 stops parsePatch and applyPatch from looping on crafted patches.
   diff@>=5.0.0 <5.2.2: ^5.2.2
   # Audit remediation (Prisma 7.10's config loader, @prisma/config, pins 3.20.0): 3.22.1 stops Schema.TemplateLiteral's compiled regex from backtracking on crafted input.
   effect@<=3.22.0: ^3.22.1
-  # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): only minimatch 11.0.1 fixes the globparts DoS; these callers only use minimatch(), which 11 keeps.
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): 11.0.10 fixes the globparts DoS, escape() matching more or less than its input and the proto-key cache bypass; these callers only use minimatch(), which 11 keeps.
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
   # Audit remediation (@tailwindcss/typography pins 6.0.10): 6.1.5 parses flat selectors in linear time.
   postcss-selector-parser@<6.1.5: ^6.1.5
-  # Audit remediation (Workflow's CLI pulls @vercel/cli-auth 0.0.1, and Vercel Blob's OIDC client 3.8 pulls @vercel/cli-config 0.3.1; both pin 4.1.11): 4.6.6 stops oversized constrained collections from exhausting memory.
+  # Audit remediation (Neon CLI 9.15's file tracer, @vercel/nft, reaches @mapbox/node-pre-gyp 2.0.3, which asks for ^7.4): 8.0.2 covers the symlink escapes, PAX header injections and decompression DoS advisories in 7.x. The tracer only calls node-pre-gyp's find(), which never loads tar.
+  tar@<8.0.2: ^8.0.2
+  # Audit remediation (Workflow's CLI pulls @vercel/cli-auth 0.0.1, and Vercel Blob's and Sandbox's OIDC clients (3.8, 4.0) pull @vercel/cli-config 0.3.1; both pin 4.1.11): 4.6.6 stops oversized constrained collections from exhausting memory.
   zod@<4.6.6: ^4.6.6

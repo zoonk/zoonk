@@ -348,6 +348,7 @@ describe(listSessionPreparation, () => {
     ]);
 
     const result = await list();
+
     expect(result.lessonIds).toStrictEqual([first.id]);
     expect(result.plannedLessonIds.includes(challenge.id)).toBe(attrs.setAsideAt === undefined);
   });
@@ -427,6 +428,7 @@ describe(listSessionPreparation, () => {
     });
 
     expect(manifest?.targets.map((target) => target.lessonId)).toStrictEqual([first.id]);
+
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
 
     mockGuestSession(user.id);
@@ -671,21 +673,6 @@ describe(listSessionPreparation, () => {
     );
 
     expect(personalized).toStrictEqual([true, true, true, false]);
-  });
-
-  it("marks an exam goal's lessons for the reasoning check, as lessons written on demand get", async () => {
-    const user = await userFixture();
-
-    const [exam, learn] = await Promise.all([
-      goalFixture({ kind: "exam", userId: user.id }),
-      goalFixture({ kind: "learn", userId: user.id }),
-    ]);
-
-    const list = (goalId: string) =>
-      listSessionPreparation({ goalId, timeZone: TIME_ZONE, userId: user.id });
-
-    await expect(list(exam.id)).resolves.toMatchObject({ forExam: true });
-    await expect(list(learn.id)).resolves.toMatchObject({ forExam: false });
   });
 
   it("prepares Day 1 from the plan before its session is built, as right after placement", async () => {

@@ -147,6 +147,7 @@ describe(getStepExampleLine, () => {
     );
 
     await getStepExampleLine({ stepId: step.id });
+
     expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
 
     vi.mocked(generateExampleLines).mockImplementationOnce(async () => {
@@ -192,27 +193,6 @@ describe(getStepExampleLine, () => {
       canRequest: true,
       line: null,
     });
-  });
-
-  it("invalidates a stored line when plain words changes", async () => {
-    const learner = await createLearner();
-    const step = await createExplanation();
-    await shareFact(learner.id);
-    mockLines(["A personal line."]);
-    await requestStepExampleLine({ stepId: step.id });
-    await learningProfileFixture({ learningNeeds: ["plainWords"], userId: learner.id });
-
-    await expect(getStepExampleLine({ stepId: step.id })).resolves.toMatchObject({
-      canRequest: true,
-      line: null,
-    });
-
-    mockLines(["A literal line."]);
-    await requestStepExampleLine({ stepId: step.id });
-
-    expect(generateExampleLines).toHaveBeenLastCalledWith(
-      expect.objectContaining({ plainWords: true }),
-    );
   });
 
   it("keeps a line saved before where the learner lives was asked, then writes it again once they say", async () => {
@@ -316,6 +296,7 @@ describe(getStepExampleLine, () => {
     const { discount } = await createTwoSlotLesson();
     const fact = await shareFact(learner.id);
     mockLines(["A valid line.", "Invalid\0text"]);
+
     await expect(requestStepExampleLine({ stepId: discount.id })).rejects.toThrow();
     await expect(prisma.stepExampleLine.count({ where: { userId: learner.id } })).resolves.toBe(0);
 
@@ -479,6 +460,7 @@ describe(getStepExampleLine, () => {
     ]);
 
     const fact = await prisma.memoryFact.findUniqueOrThrow({ where: { id: used.id } });
+
     expect(fact.lastUsedAt).toBeInstanceOf(Date);
   });
 

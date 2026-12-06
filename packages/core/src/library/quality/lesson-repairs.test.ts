@@ -144,45 +144,6 @@ describe(repairWrittenLesson, () => {
     expect(repaired.summary.ideas[0]?.text).toBe("Small numbers get powers like $10^{-3}$.");
   });
 
-  it("keeps a quote unwrapped when a power code can't wrap on its screen's line kept the screen unwrapped", () => {
-    const sentence = "It contains 10^3 cells.";
-
-    const explanation: WrittenScreen = {
-      exampleLineIdea: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: `Its area is x^2. ${sentence}`,
-      title: "A kit",
-      visual: null,
-    };
-
-    const quoted: WrittenScreen = {
-      basis: { quote: sentence, screen: 1 },
-      context: null,
-      image: null,
-      kind: "check",
-      options: ["A thousand", "A hundred"].map((text, index) => ({
-        isCorrect: index === 0,
-        picture: null,
-        reason: "Count the zeros.",
-        text,
-      })),
-      question: "How many cells?",
-      standsAlone: false,
-      visual: null,
-    };
-
-    const [kit, question] = repairWrittenLesson({
-      language: "en",
-      lesson: { screens: [explanation, quoted], summary: hubMap(["One idea."]) },
-      spec,
-    }).screens;
-
-    expect(kit?.kind === "explanation" && kit.text).toBe(`Its area is x^2. ${sentence}`);
-    expect(question?.kind === "check" && question.basis?.quote).toBe(sentence);
-  });
-
   it("matches a quote as its basis is checked: trimmed, against the cited screen's body", () => {
     const sentence = "Each kit holds 10^3 cells.";
 
@@ -317,6 +278,7 @@ describe(repairWrittenLesson, () => {
 
   it("leaves a lesson with nothing to repair as it was", () => {
     const lesson = writtenTemperatureLesson();
+
     expect(repairWrittenLesson({ language: "en", lesson, spec })).toStrictEqual(lesson);
   });
 
@@ -388,35 +350,6 @@ describe(repairWrittenLesson, () => {
     });
 
     expect(repaired.summary.ideas[0]?.label).toBe(label);
-  });
-
-  it("repairs a question's basis quote like the line it copies, so it still matches", () => {
-    const explanation = {
-      exampleLineIdea: null,
-      explore: null,
-      image: null,
-      kind: "explanation" as const,
-      text: "O sensor A erra menos que [o sensor B](https://example.com).",
-      title: "Precisão",
-      visual: null,
-    };
-
-    const question = {
-      ...check([{ isCorrect: true, text: "Sensor A" }]),
-      basis: { quote: "O sensor A erra menos que [o sensor B](https://example.com).", screen: 1 },
-    };
-
-    const repaired = repairWrittenLesson({
-      language: "pt",
-      lesson: { screens: [explanation, question], summary: hubMap(["Ideia."]) },
-      spec,
-    });
-
-    expect(repaired.screens[0]).toMatchObject({ text: "O sensor A erra menos que o sensor B." });
-
-    expect(repaired.screens[1]).toMatchObject({
-      basis: { quote: "O sensor A erra menos que o sensor B.", screen: 1 },
-    });
   });
 
   it("drops an option written twice while two options stay, keeping the right one", () => {

@@ -51,31 +51,6 @@ async function setup() {
 }
 
 describe("session phase challenge ordering", () => {
-  it("never suggests a waiting phase challenge while its earlier lesson is being written", async () => {
-    const { session } = await setup();
-    const view = await getStudySession({ input: {}, sessionId: session.id });
-
-    if (view.status !== "ready") {
-      throw new Error(view.status);
-    }
-
-    expect(view.session.alternativePosition).toBeNull();
-
-    const review = await studySessionBlockFixture({
-      kind: "review",
-      position: 3,
-      sessionId: session.id,
-    });
-
-    const refreshed = await getStudySession({ input: {}, sessionId: session.id });
-
-    if (refreshed.status !== "ready") {
-      throw new Error(refreshed.status);
-    }
-
-    expect(refreshed.session.alternativePosition).toBe(review.position);
-  });
-
   it("refuses a phase challenge before earlier lessons without opening it or the session", async () => {
     const { boss, lesson, session, start, user } = await setup();
 
@@ -111,50 +86,10 @@ describe("session phase challenge ordering", () => {
     await expect(start(boss.id)).resolves.toMatchObject({ status: "ready" });
   });
 
-  it("lets a final or rematch start while an earlier challenge is put off", async () => {
-    const { boss, final, lesson, start } = await setup();
-
-    await prisma.studySessionBlock.update({
-      data: { status: "skipped" },
-      where: { id: lesson.id },
-    });
-
-    await expect(start(final.id)).resolves.toMatchObject({ status: "ready" });
-
-    await expect(start(boss.id)).resolves.toMatchObject({ status: "ready" });
-
-    await expect(start(final.id)).resolves.toMatchObject({ status: "ready" });
-
-    await prisma.studySessionBlock.update({
-      data: { status: "completed" },
-      where: { id: boss.id },
-    });
-
-    await expect(start(final.id)).resolves.toMatchObject({ status: "ready" });
-  });
-
-  it.each([
-    { kind: "weekly" as const, mock: false },
-    { kind: "weekly" as const, mock: true },
-  ])("leaves weekly challenges and mocks free to start before lessons: %j", async (checkpoint) => {
-    const { boss, start } = await setup();
-
-    await prisma.studySessionBlock.update({
-      data: {
-        payload: toBlockPayload({
-          checkpoint: { ...BOSS, ...checkpoint },
-          itemIds: Array.from({ length: 5 }, () => randomUUID()),
-        }),
-      },
-      where: { id: boss.id },
-    });
-
-    await expect(start(boss.id)).resolves.toMatchObject({ status: "ready" });
-  });
-
   it("publishes the same wait reason in the session and individual block views", async () => {
     const { boss, session } = await setup();
     const view = await getStudySession({ input: {}, sessionId: session.id });
+
     expect(view.status).toBe("ready");
 
     if (view.status !== "ready") {

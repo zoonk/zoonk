@@ -86,6 +86,7 @@ describe("a career change whose goal needs a portfolio", () => {
     expect(at("resume")).toBeGreaterThan(at("case-study"));
 
     const bosses = plan.items.filter((item) => item.kind === "boss").map((item) => item.phase);
+
     expect(bosses).toStrictEqual([...new Set(bosses)].toSorted((a, b) => a - b));
   });
 

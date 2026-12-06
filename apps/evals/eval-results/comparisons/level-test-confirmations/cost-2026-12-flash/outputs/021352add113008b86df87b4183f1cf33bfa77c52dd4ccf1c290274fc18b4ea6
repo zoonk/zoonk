@@ -1,0 +1,72 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "Ele defende que as universidades deveriam proibir viagens de voluntariado durante as férias de verão.",
+        "Ele afirma que os moradores locais preferem reparar sozinhos as construções em vez de receber ajuda externa.",
+        "Ele valoriza o impacto das fotografias tiradas pelos voluntários para divulgar as necessidades das aldeias de Oaxaca.",
+        "Ele argumenta que intervenções voluntárias de curta duração podem gerar problemas estruturais para a comunidade local.",
+        "Ele sugere que o desejo de enriquecer a própria experiência pessoal muitas vezes se sobrepõe ao benefício real dos moradores."
+      ],
+      "passage": "Cada verano llegan jóvenes con mochilas enormes y cámaras listas para pasar quince días levantando muros en comunidades rurales de Oaxaca. Se van con decenas de fotografías y la íntima certeza de haber transformado el entorno. Sin embargo, cuando las lluvias arrecian en otoño, las grietas en esas construcciones improvisadas revelan lo que ocurre cuando el entusiasmo sustituye al oficio. La solidaridad que solo busca una anécdota edificante antes de volver a la universidad suele dejar más pendientes que soluciones duraderas a quienes se quedan a reparar el daño.",
+      "question": "De acordo com o texto sobre o trabalho voluntário, o que se pode concluir sobre a postura do autor?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        3
+      ],
+      "level": "B2",
+      "options": [
+        "Ela reconhece a erudição teórica e histórica do instrutor sobre o tema abordado.",
+        "Ela considerou a comida servida de péssima qualidade e insuficiente para o valor cobrado.",
+        "Ela esperava que o chef demonstrasse pessoalmente todas as técnicas em vez de usar um assistente.",
+        "Ela se sente desapontada com a falta de oportunidades para cozinhar de forma prática durante a atividade.",
+        "Ela reprovou as explicações históricas por considerá-las longas demais e distantes do objetivo do curso."
+      ],
+      "passage": "El taller de moles en Puebla prometía develar los secretos tradicionales detrás del metate y el comal de barro. El chef a cargo domina sin duda la historia culinaria y compartió anécdotas fascinantes sobre los conventos del siglo diecisiete. No obstante, pagar una tarifa considerable para observar durante tres horas cómo un asistente pica cebollas y muele chiles detrás de una barra de cristal deja un sabor agridulce. Al terminar, uno se retira con un recetario impecable y el estómago lleno, pero con las manos tan limpias como al llegar.",
+      "question": "Em relação à avaliação da oficina de culinária, quais sentimentos e opiniões da autora ficam implícitos?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        1,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "As pistas de pouso foram mal planejadas e provocam atrasos constantes nos voos matutinos.",
+        "O luxo e a tecnologia da infraestrutura não compensam a precariedade do acesso viário ao aeroporto.",
+        "A construção do terminal deveria ter priorizado materiais nacionais em vez de mármore importado.",
+        "O centro da cidade precisa de reformas viárias urgentes para comportar o fluxo de veículos pesados.",
+        "O custo e a complexidade do deslocamento terrestre anulam parte das vantagens econômicas das viagens aéreas."
+      ],
+      "passage": "La nueva terminal aérea presume mármol importado y salas de espera relucientes, pero llegar desde el centro de la ciudad sigue tomando más de dos horas entre el tráfico pesado de la autopista y la falta de transporte masivo directo. De nada sirve presumir tecnología de punta en las pistas si los pasajeros gastan en taxis el doble de lo que costó su boleto de avión y deben salir de madrugada para no perder el vuelo.",
+      "question": "Qual é a ideia central defendida pelo convidado no programa de rádio?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "Ela lamenta ter viajado em uma época chuvosa que a impediu de aproveitar o mar e as piscinas.",
+        "Ela demonstra conformismo com o barulho matinal por compreender a necessidade de reformas nas piscinas.",
+        "Ela critica a localização do hotel por ser distante das opções de comércio e lojas de conveniência.",
+        "Ela expressa forte frustração por não ter recebido os serviços compatíveis com o valor elevado que pagou.",
+        "Ela usa de ironia ao contrapor as promessas do hotel com a realidade barulhenta e de baixa qualidade que encontrou."
+      ],
+      "passage": "Hola, Sofi. Pues ya regresamos de Puerto Vallarta. El hotel prometía tranquilidad absoluta frente al mar, pero omitieron mencionar que estaban remodelando toda el área de albercas justo debajo de nuestro balcón. Olvídate de descansar con el taladro desde las ocho de la mañana. Y el famoso bufet gourmet consistió básicamente en fruta tibia y fila para unos chilaquiles resecos. Pagamos temporada alta para terminar desayunando en la tienda de conveniencia de la esquina.",
+      "question": "Ao relatar as férias para a amiga, qual é o tom e a atitude da pessoa que gravou a mensagem?",
+      "skill": "listening"
+    }
+  ]
+}

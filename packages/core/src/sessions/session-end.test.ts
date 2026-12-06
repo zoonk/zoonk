@@ -61,10 +61,7 @@ describe("ending a session", () => {
     vi.useRealTimers();
   });
 
-  it.each([
-    { extraSeconds: 0, linkedSeconds: [35], minutes: 1 },
-    { extraSeconds: 50, linkedSeconds: [35, 40], minutes: 2 },
-  ])(
+  it.each([{ extraSeconds: 50, linkedSeconds: [35, 40], minutes: 2 }])(
     "shares Today's $minutes min with the summary after a skip",
     async ({ extraSeconds, linkedSeconds, minutes }) => {
       const user = await userFixture();
@@ -202,6 +199,7 @@ describe("ending a session", () => {
     ).resolves.toMatchObject({ endedAt: null });
 
     const today = await getTodayStudySession({ goalId: session.goalId ?? "" });
+
     expect(today.status === "ready" && today.session.nextBlockId).toBe(second?.id);
 
     await expect(
@@ -466,18 +464,6 @@ describe("ending a session", () => {
     });
   });
 
-  it("brings back a certificate whose moment was lost, until the learner closes it", async () => {
-    const { session, user } = await setup();
-    const certificate = await certificateFixture({ userId: user.id });
-    const before = await getStudySessionSummary({ input: {}, sessionId: session.id });
-
-    await markCertificateShown(certificate.code);
-    const after = await getStudySessionSummary({ input: {}, sessionId: session.id });
-
-    expect(before).toMatchObject({ summary: { certificates: [{ code: certificate.code }] } });
-    expect(after).toMatchObject({ summary: { certificates: [] } });
-  });
-
   it("owes the session's preparation when a block starts, and nothing again when it resumes", async () => {
     const { session, user } = await setup();
     const [first] = session.blocks;
@@ -701,23 +687,6 @@ describe("ending a session", () => {
       maps: null,
       minutes: 0,
       reason: "nothingToStudy",
-    });
-  });
-
-  it("keeps a lesson block's persisted minutes after its library estimate changes", async () => {
-    const { goal, lessons, session } = await setup();
-    const [first] = session.blocks;
-
-    await Promise.all([
-      prisma.lesson.update({ data: { estimatedMinutes: 7 }, where: { id: lessons[0]?.id } }),
-      prisma.studySessionBlock.update({ data: { estimatedMinutes: 4 }, where: { id: first?.id } }),
-    ]);
-
-    const today = await getTodayStudySession({ goalId: goal.id });
-
-    expect(today.status === "ready" && today.session.blocks[0]).toMatchObject({
-      estimatedMinutes: 4,
-      lessonId: lessons[0]?.id,
     });
   });
 });

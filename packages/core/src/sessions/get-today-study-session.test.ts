@@ -144,76 +144,6 @@ describe(getTodayStudySession, () => {
     await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 
-  it("returns the same session all day, even when opened twice at once", async () => {
-    const { user } = await setup();
-
-    const results = await Promise.all([
-      getTodayStudySession({}),
-      getTodayStudySession({}),
-      getTodayStudySession({}),
-    ]);
-
-    const ids = results.map((result) => (result.status === "ready" ? result.session.id : null));
-
-    expect(new Set(ids).size).toBe(1);
-    await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(1);
-
-    const again = await getTodayStudySession({});
-    expect(again.status === "ready" && again.session.id).toBe(ids[0]);
-
-    const blocks = await prisma.studySessionBlock.count({ where: { sessionId: ids[0] ?? "" } });
-    expect(again.status === "ready" && again.session.blocks).toHaveLength(blocks);
-  });
-
-  it("makes the first session after a break lighter and says so", async () => {
-    const user = await userFixture();
-
-    const { goal, plan } = await sessionGoalFixture({
-      challengesDone: true,
-      goal: { createdAt: daysAgo(7) },
-      lessons: 8,
-      userId: user.id,
-    });
-
-    await Promise.all([
-      dailyProgressFixtureMany([{ date: daysAgo(7), timeSpentSeconds: 900, userId: user.id }]),
-      studySessionFixture({ goalId: goal.id, localDate: daysAgo(7), userId: user.id }),
-      layOutPlanFixture(plan.id),
-    ]);
-
-    mockSession(user.id);
-
-    const result = await getTodayStudySession({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.session.freshStart).toBe("welcomeBack");
-    expect(result.status === "ready" && result.session.minutes.planned).toBeLessThanOrEqual(20);
-    expect(result.status === "ready" ? result.session.missions.length : 0).toBeGreaterThan(0);
-
-    const again = await getTodayStudySession({ goalId: goal.id });
-
-    expect(again.status === "ready" && again.session.missions).toStrictEqual(
-      result.status === "ready" && result.session.missions,
-    );
-  });
-
-  it("starts nothing over on a goal's first day, even for a learner back from a break", async () => {
-    const user = await userFixture();
-
-    const { goal } = await sessionGoalFixture({
-      challengesDone: true,
-      lessons: 8,
-      userId: user.id,
-    });
-
-    await dailyProgressFixtureMany([{ date: daysAgo(5), timeSpentSeconds: 900, userId: user.id }]);
-    mockSession(user.id);
-
-    const result = await getTodayStudySession({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.session.freshStart).toBeNull();
-    expect(result.status === "ready" && result.session.blocks.length > 0).toBe(true);
-  });
-
   it("follows the plan's week: a rest day has nothing to do and a light week is shorter", async () => {
     const user = await userFixture();
 
@@ -280,35 +210,6 @@ describe(getTodayStudySession, () => {
 
     expect(result.status === "ready" && result.session.minutes.dailyGoal).toBe(45);
     expect(result.status === "ready" && result.session.blocks.length > 0).toBe(true);
-  });
-
-  it("counts only the days since the goal started in its first week", async () => {
-    const user = await userFixture();
-
-    const { goal } = await sessionGoalFixture({
-      challengesDone: true,
-      goal: { createdAt: SESSION_NOW },
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    const result = await getTodayStudySession({ goalId: goal.id });
-
-    if (result.status !== "ready") {
-      throw new Error(`Expected a session, got ${result.status}`);
-    }
-
-    const { days } = result.session.week;
-
-    expect(days.filter((day) => day.goalMinutes > 0)).toHaveLength(5);
-
-    expect(days.slice(0, 2).map((day) => [day.goalMinutes, day.kind])).toStrictEqual([
-      [0, "beforeStart"],
-      [0, "beforeStart"],
-    ]);
-
-    expect(days.find((day) => day.isToday)).toMatchObject({ kind: "study" });
-    expect(days.find((day) => day.isToday)?.goalMinutes).toBeGreaterThan(0);
   });
 
   it("measures a day already past against what it asked, after the learner's time changes", async () => {

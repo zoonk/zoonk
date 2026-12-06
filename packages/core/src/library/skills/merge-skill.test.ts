@@ -200,12 +200,15 @@ describe(mergeSkillForAdmin, () => {
     const merge = () => mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     mockSession(null);
+
     await expect(merge()).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(learner.id);
+
     await expect(merge()).resolves.toStrictEqual({ status: "forbidden" });
 
     await signInStaffWithPasskey();
+
     await expect(merge()).resolves.toMatchObject({ status: "approvalNeeded" });
 
     await expect(

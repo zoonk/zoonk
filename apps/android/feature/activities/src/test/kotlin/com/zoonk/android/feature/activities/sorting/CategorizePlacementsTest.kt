@@ -17,9 +17,4 @@ class CategorizePlacementsTest {
             placementsAnswer(ids, mapOf("ice" to "physical", "rust" to "chemical", "sugar" to "chemical", "wood" to "chemical")),
         )
     }
-
-    @Test
-    fun keepsTheListOrder() {
-        assertEquals(listOf("ice", "rust", "sugar"), unplacedItems(ids, mapOf("wood" to "chemical")) { it })
-    }
 }

@@ -1,0 +1,373 @@
+{
+  "attempt": "first",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "8b13ad2a83412922dfa4fbb47dace7d3d85b92ee22b6d415f6f63c1b43d8bc8b",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both get every calculation right (15%, 25%, -25%, 20%, 11.1%) and both state the change-over-start rule correctly, so neither teaches a wrong fact.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B opens its explanations with a question the learner feels ('But is $5 a big jump?') and its guess comparison ($96, still $4 short) is concrete, while A's example line points at a walk instead of a price.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "B uses plain lines such as 'how many cents changed for every dollar you started with' and 'On a $20 ticket, you feel it', which read more naturally than A's wording.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "B",
+            "reason": "A's ski check puts the intermediate $2,970 and the $30 gap inside the options, so a learner can pick the answer without doing the work; B's landscaping mathCheck makes the learner compute the raise. A's Malik spot-the-error check is a real strength, though.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "B",
+            "reason": "B's application is a named Spokane landscaping job that needs a calculation, and its example line is a rent or grocery bill; A's application is a generic ski shop and its example line is a walk.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The exampleLineIdea for the explanation that compares a change with the starting value is a walk getting longer, not a price the learner pays going up or down, which the spec asks for.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The one bridge from the lesson to the learner's own life points at walking, so the link to prices and money is lost.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The correct option and the 'still $30 short' option already state the $2,970 result and the $30 gap, so the check hands over the work and tests only picking the matching percent.",
+            "criterion": "checks",
+            "learnerCost": "A learner can pass the ski check by matching numbers without seeing why the raise is measured from $2,700.",
+            "location": {
+              "detail": "It falls to $2,700, then reaches $2,970, still $30 short. It takes about 11.1% from the cut pay.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The check after the guess reveal asks for the same 25% the reveal just showed, so it tests recall rather than understanding.",
+            "criterion": "checks",
+            "learnerCost": "The learner can type 25 straight from the screen above without learning anything new.",
+            "location": {
+              "detail": "What percent rise would bring the price back to $100?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final ski check has a null basis, but the sentence 'The same $50 is a bigger percent when you start lower' already decides it.",
+            "criterion": "checks",
+            "learnerCost": "A learner who misses the question gets no pointer back to the rule that answers it.",
+            "location": {
+              "detail": "After ski season, your monthly pay at a ski rental shop drops 10% from $3,000.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The guess-reveal check repeats the reveal's answer, so it tests recall rather than understanding.",
+            "criterion": "checks",
+            "learnerCost": "The learner can type 25 from the reveal above without learning anything new.",
+            "location": {
+              "detail": "What percent rise takes the share from $80 back to $100?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The guessReveal activity has no data field, so its example share price is not labeled as an example.",
+            "criterion": "accuracy",
+            "learnerCost": "A reader may take the made-up share price as a real market figure.",
+            "location": {
+              "detail": "A share of a company, a small piece of it you can buy, falls 20%, from $100 to $80.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The workings label 'Divide by the new start, $80' is confusing, since $80 is the starting value of the rise, not a new start.",
+            "criterion": "clarity",
+            "learnerCost": "The learner may wonder which price is the new one and which is the start.",
+            "location": {
+              "detail": "Divide by the new start, $80",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final landscaping mathCheck has a null basis, but the sentence 'The start got smaller, so the same dollars are a bigger percent' decides the answer.",
+            "criterion": "checks",
+            "learnerCost": "A learner who gets the raise wrong gets no pointer back to the rule that decides it.",
+            "location": {
+              "detail": "You earn ${pay} a month at a landscaping company in Spokane.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B has no major problem, while A's example line breaks the spec's price link and its ski check gives the answer away. B's remaining issues are small."
+        },
+        "pairId": "087037ef-e924-4439-84b4-868d03c36093"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both give the same correct numbers (2 °C, 3 °C, 5 °C, 3 °C) and the same correct wrong-answer reasons, so neither teaches a wrong fact.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A teaches with a frosty-window scene and the step 'going up 3 degrees takes you to zero'; B's two explanations are textbook prose with no example.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "A",
+            "reason": "B's screens 2 and 5 use 'scalar quantity', 'interval scale', 'boundary condition' and 'Decompose Δ into |T₀|', which a 12-year-old can't follow; A says the same idea in plain words.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "A",
+            "reason": "B's mathCheck and typed answer point to sentences that do not exist on its screen 2, so a wrong answer gets no pointer; A's basis quotes match its screens.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "A keeps the beginner register from the hook to the summary; B drops into jargon from screen 2 onward.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "This explanation is written in technical jargon ('scalar quantity', 'interval scale', 'standard atmospheric pressure', 'increment Δ', 'T₀') with no everyday example; the idea is simply that a rise moves up, even below zero.",
+            "criterion": "clarity",
+            "learnerCost": "A 12-year-old would stop reading before the first worked example.",
+            "location": {
+              "detail": "Temperature is a scalar quantity expressed on the Celsius scale, an interval scale whose zero point is defined by the freezing point of water at standard atmospheric pressure.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "This screen is unreadable for a beginner: 'boundary condition', 'closed under addition', 'Decompose Δ into |T₀|' and 'sum the components sequentially' are not explained anywhere.",
+            "criterion": "clarity",
+            "learnerCost": "The learner cannot tell what the screen teaches, so the rule about zero is lost.",
+            "location": {
+              "detail": "The origin of the scale is not a boundary condition, since the operation is closed under addition across the sign change.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The mathCheck basis quotes a sentence ('A rise always moves up the thermometer.') that is not on B's screen 2, which is the jargon explanation; the quote points at nothing.",
+            "criterion": "checks",
+            "learnerCost": "A learner who gets the question wrong gets no sentence pointing at the rule that decides it.",
+            "location": {
+              "detail": "A rise always moves **up** the thermometer.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The typed-answer basis quotes a sentence ('From −3 °C, going up 3 degrees takes you to zero.') that does not appear on B's screen 2.",
+            "criterion": "checks",
+            "learnerCost": "The learner gets no pointer to the sentence that explains why −3 plus 5 is 2.",
+            "location": {
+              "detail": "From −3 °C, going up 3 degrees takes you to zero.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The Chicago check has a null basis, but the sentence 'A rise always moves up the thermometer' on screen 2 already decides it.",
+            "criterion": "checks",
+            "learnerCost": "A learner who misses the question gets no pointer back to the rule that answers it.",
+            "location": {
+              "detail": "It's −6 °C on a winter morning in Chicago, and the forecast says it will warm up 9 degrees.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The Chicago check has a null basis, but the sentence 'A rise always moves up the thermometer' on screen 2 already decides it.",
+            "criterion": "checks",
+            "learnerCost": "A learner who misses the question gets no pointer back to the rule that answers it.",
+            "location": {
+              "detail": "It's −6 °C on a winter morning in Chicago, and the forecast says it will warm up 9 degrees.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "B has major clarity failures on two screens and broken feedback quotes, while A is readable and its feedback points at real sentences."
+        },
+        "pairId": "65e1146b-88ac-4661-81fa-cd7784d61ea6"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so they make the same calculations and the same claims.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so neither reads better.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so neither reads clearer.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so their checks are equally strong and weak.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so they fit the learner and the plan equally.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The exampleLineIdea for the explanation that compares a change with the starting value is a walk getting longer, not a price the learner pays going up or down, which the spec asks for.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The one bridge from the lesson to the learner's own life points at walking, so the link to prices and money is lost.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The correct option and the 'still $30 short' option already state the $2,970 result and the $30 gap, so the check hands over the work and tests only picking the matching percent.",
+            "criterion": "checks",
+            "learnerCost": "A learner can pass the ski check by matching numbers without seeing why the raise is measured from $2,700.",
+            "location": {
+              "detail": "It falls to $2,700, then reaches $2,970, still $30 short. It takes about 11.1% from the cut pay.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The check after the guess reveal asks for the same 25% the reveal just showed, so it tests recall rather than understanding.",
+            "criterion": "checks",
+            "learnerCost": "The learner can type 25 straight from the screen above without learning anything new.",
+            "location": {
+              "detail": "What percent rise would bring the price back to $100?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final ski check has a null basis, but the sentence 'The same $50 is a bigger percent when you start lower' already decides it.",
+            "criterion": "checks",
+            "learnerCost": "A learner who misses the question gets no pointer back to the rule that answers it.",
+            "location": {
+              "detail": "After ski season, your monthly pay at a ski rental shop drops 10% from $3,000.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The walk example line is not a price, as the spec asks.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The one bridge from the lesson to the learner's own life points at walking, so the link to prices and money is lost.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The correct option and the 'still $30 short' option already state the $2,970 result and the $30 gap, so the check hands over the work and tests only picking the matching percent.",
+            "criterion": "checks",
+            "learnerCost": "A learner can pass the ski check by matching numbers without seeing why the raise is measured from $2,700.",
+            "location": {
+              "detail": "It falls to $2,700, then reaches $2,970, still $30 short. It takes about 11.1% from the cut pay.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The check after the guess reveal asks for the same 25% the reveal just showed, so it tests recall rather than understanding.",
+            "criterion": "checks",
+            "learnerCost": "The learner can type 25 straight from the screen above without learning anything new.",
+            "location": {
+              "detail": "What percent rise would bring the price back to $100?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final ski check has a null basis, but the sentence 'The same $50 is a bigger percent when you start lower' already decides it.",
+            "criterion": "checks",
+            "learnerCost": "A learner who misses the question gets no pointer back to the rule that answers it.",
+            "location": {
+              "detail": "After ski season, your monthly pay at a ski rental shop drops 10% from $3,000.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The two outputs are identical, so neither serves its reader better."
+        },
+        "pairId": "c2fc1d2e-1643-420d-88cd-c5134a3dfa72"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

@@ -46,6 +46,7 @@ describe("/v1/unsubscribe/study-reminders", () => {
     await expect(emailOn(user.id)).resolves.toBe(false);
 
     const repeat = await unsubscribe(oneClick(token));
+
     expect(repeat.status).toBe(200);
   });
 

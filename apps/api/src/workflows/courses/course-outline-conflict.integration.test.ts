@@ -109,6 +109,7 @@ describe("course outline plan-input conflicts", () => {
 
       const world = await getWorld();
       const steps = run ? await world.steps.list({ runId: run.runId }) : { data: [] };
+
       expect(steps.data.map((step) => step.attempt)).toStrictEqual(durable ? [2] : []);
 
       const placements = await prisma.courseChapter.findMany({

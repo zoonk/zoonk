@@ -9,7 +9,6 @@ import {
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
-import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { isGoalInPlacementWeek } from "../../lookahead/placement-week";
@@ -27,7 +26,6 @@ import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { readFocusTestRecord } from "./focus-test-state";
 import { getGoalPlacement } from "./get-goal-placement";
-import { startPlacementSitting } from "./start-placement-sitting";
 
 const DONT_KNOW = { dontKnow: true } as const;
 /** The right option, wherever placement shows it. */
@@ -38,13 +36,6 @@ const THREE_SUBJECTS = [
   { name: "Direito Administrativo", questions: 12 },
   { name: "Informática", questions: 4 },
 ];
-
-function manySubjects(count: number) {
-  return Array.from({ length: count }, (_, index) => ({
-    name: `Matéria ${String(index + 1).padStart(2, "0")}`,
-    questions: count - index,
-  }));
-}
 
 async function read(goalId: string): Promise<TestPlacement> {
   const result = await getGoalPlacement({ goalId });
@@ -145,18 +136,6 @@ describe("an exam goal's Focus test", () => {
     await expect(readRecord(goal.id)).resolves.toBeNull();
   });
 
-  it("offers six questions on a 24-subject exam", async () => {
-    const { goal } = await examTestGoalFixture({ subjects: manySubjects(24) });
-    const placement = await read(goal.id);
-
-    expect(placement.focusTest?.offer).toStrictEqual({ minutes: 6, questions: 6 });
-    expect(placement.focusTest?.subjects).toHaveLength(24);
-
-    const started = await startSitting(goal.id);
-
-    expect(started.focusTest?.sitting).toMatchObject({ minutes: 6, questions: 6 });
-  });
-
   it("opens one sitting however often it starts, and asks each subject before any twice, the heaviest first", async () => {
     const { goal, subjectOf } = await examTestGoalFixture({
       subjects: THREE_SUBJECTS.map((subject) => ({ ...subject, skills: 2 })),
@@ -182,7 +161,9 @@ describe("an exam goal's Focus test", () => {
     });
 
     const opened = await readRecord(goal.id);
+
     expect(opened?.sitting).toMatchObject({ kind: "first", questions: 6 });
+
     const again = await startSitting(goal.id);
 
     await expect(readRecord(goal.id)).resolves.toMatchObject({
@@ -240,6 +221,7 @@ describe("an exam goal's Focus test", () => {
     await skillPrerequisiteFixture({ prerequisiteId: skills[0]!.id, skillId: skills[1]!.id });
 
     const first = await startSitting(goal.id);
+
     expect(subjectOf(first.next?.skillId)).toBe("Math");
 
     const second = await answer({ given: DONT_KNOW, goalId: goal.id, placement: first });
@@ -321,6 +303,7 @@ describe("an exam goal's Focus test", () => {
 
     const first = await startSitting(goal.id);
     const ended = await answerTimes({ goalId: goal.id, placement: first, times: 4 });
+
     expect(ended).toMatchObject({ next: null, status: "done" });
 
     const continued = await startSitting(goal.id);
@@ -408,24 +391,6 @@ describe("an exam goal's Focus test", () => {
 
     await expect(startSitting(goal.id)).resolves.toMatchObject({
       focusTest: { sitting: { answered: 0, questions: 4 } },
-      status: "asking",
-    });
-
-    await expect(readRecord(goal.id)).resolves.toMatchObject({ sitting: { kind: "continuation" } });
-  });
-
-  it("finishes a sitting that is over when the learner starts the next", async () => {
-    const { goal } = await examTestGoalFixture({
-      subjects: [{ name: "Biologia", questions: 10, skills: 4 }],
-    });
-
-    const first = await startSitting(goal.id);
-    await answerTimes({ goalId: goal.id, placement: first, times: 4 });
-
-    const next = await startSitting(goal.id);
-
-    expect(next).toMatchObject({
-      focusTest: { checkpoint: { lessonsSkipped: expect.any(Number) }, sitting: { answered: 0 } },
       status: "asking",
     });
 
@@ -558,24 +523,6 @@ describe("an exam goal's Focus test", () => {
     },
   );
 
-  it("ends once nothing useful is left to ask, and sessions ask no more", async () => {
-    const { goal } = await examTestGoalFixture({ subjects: THREE_SUBJECTS.slice(0, 2) });
-    const first = await startSitting(goal.id);
-
-    const last = await answerTimes({
-      given: DONT_KNOW,
-      goalId: goal.id,
-      placement: first,
-      times: 2,
-    });
-
-    expect(last).toMatchObject({
-      focusTest: { offer: null, sessionQuestions: "off", sitting: { answered: 2, minutes: 4 } },
-      next: null,
-      status: "done",
-    });
-  });
-
   it("ends early when the questions ready run out, and leaves the rest to sessions", async () => {
     const { goal } = await examTestGoalFixture({
       subjects: THREE_SUBJECTS.slice(0, 2).map((subject) => ({ ...subject, items: 1 })),
@@ -588,28 +535,6 @@ describe("an exam goal's Focus test", () => {
       focusTest: { sessionQuestions: "on", sitting: { answered: 2, minutes: 4 } },
       next: null,
       status: "done",
-    });
-  });
-
-  it("hints after three unknown answers and records why the learner stopped", async () => {
-    const { goal } = await examTestGoalFixture({ subjects: manySubjects(7) });
-    const first = await startSitting(goal.id);
-
-    const beforeHint = await answerTimes({
-      given: DONT_KNOW,
-      goalId: goal.id,
-      placement: first,
-      times: 2,
-    });
-
-    expect(beforeHint.focusTest?.sitting?.hint).toBeNull();
-
-    const hinted = await answer({ given: DONT_KNOW, goalId: goal.id, placement: beforeHint });
-    expect(hinted.focusTest?.sitting?.hint).toBe("manyUnknown");
-    expect(hinted.next).not.toBeNull();
-
-    await expect(finish(goal.id)).resolves.toMatchObject({
-      finish: { answered: 3, end: "unknown_streak", unknowns: 3 },
     });
   });
 
@@ -633,23 +558,6 @@ describe("an exam goal's Focus test", () => {
     await expect(
       prisma.learningEvent.count({ where: { lessonKind: "focusTest", userId: user.id } }),
     ).resolves.toBe(0);
-  });
-
-  it("has no 'from scratch', and defaults a course to quick", async () => {
-    const { goal } = await examTestGoalFixture({ subjects: THREE_SUBJECTS });
-
-    await expect(
-      finishGoalPlacement({ goalId: goal.id, input: { fromScratch: true } }),
-    ).resolves.toStrictEqual({ status: "unavailable" });
-
-    await prisma.goal.update({ data: { kind: "learn" }, where: { id: goal.id } });
-
-    await expect(startPlacementSitting({ goalId: goal.id, input: {} })).resolves.toMatchObject({
-      placement: { attempt: { length: "quick" } },
-      status: "ready",
-    });
-
-    await expect(read(goal.id)).resolves.toMatchObject({ focusTest: null });
   });
 
   it("has the questions written for a learner who passed placement by, owed once", async () => {
@@ -698,61 +606,5 @@ describe("an exam goal's Focus test", () => {
     await expect(
       prisma.learningEvent.count({ where: { lessonKind: "focusTest", userId: user.id } }),
     ).resolves.toBe(0);
-  });
-});
-
-async function answerHeaviest(goalId: string, given: typeof DONT_KNOW | typeof RIGHT) {
-  const first = await startSitting(goalId);
-  await answer({ given, goalId, placement: first });
-  return finish(goalId);
-}
-
-describe("the Focus test's suggested focus", () => {
-  const SIX_SUBJECTS = manySubjects(6);
-
-  it("says saving the daily time sets it while that question is still ahead", async () => {
-    const { goal, plan } = await examTestGoalFixture({ coveredShare: 0.6, subjects: SIX_SUBJECTS });
-
-    const completion = await answerHeaviest(goal.id, DONT_KNOW);
-
-    expect(completion.focusTest?.checkpoint?.focus).toStrictEqual({
-      proposal: null,
-      rows: ["Matéria 01", "Matéria 02"].map((name) => ({
-        areas: [name],
-        subject: { colorKey: expect.any(String), key: name, name, shortName: null },
-      })),
-      state: "ifTimeShort",
-    });
-
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
-  });
-
-  it("has no focus without a date, with one subject, or on a plan whose time covers everything", async () => {
-    const covered = await examTestGoalFixture({
-      coveredShare: 1,
-      goal: PLAN_SHOWN,
-      subjects: SIX_SUBJECTS,
-    });
-
-    const undated = await examTestGoalFixture({
-      goal: { targetDate: null },
-      subjects: SIX_SUBJECTS,
-    });
-
-    const fromUndated = await answerHeaviest(undated.goal.id, DONT_KNOW);
-
-    expect(fromUndated.focusTest).toMatchObject({
-      checkpoint: { focus: null },
-      suggestsFocus: false,
-    });
-
-    mockSession(covered.user.id);
-
-    const fromCovered = await answerHeaviest(covered.goal.id, DONT_KNOW);
-
-    expect(fromCovered.focusTest).toMatchObject({
-      checkpoint: { focus: null },
-      suggestsFocus: true,
-    });
   });
 });

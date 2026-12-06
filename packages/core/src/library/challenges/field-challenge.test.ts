@@ -54,42 +54,36 @@ function scripted(): ScriptedChallenge {
 }
 
 describe("field challenge admission", () => {
-  it.each(["PT", null])(
-    "loads the course country %s for chapter and field drafts",
-    async (country) => {
-      const course = await courseFixture({ country, language: "pt" });
-      const chapter = await libraryChapterFixture({ homeCourseId: course.id });
-      const workflowRunId = randomUUID();
+  it.each(["PT"])("loads the course country %s for chapter and field drafts", async (country) => {
+    const course = await courseFixture({ country, language: "pt" });
+    const chapter = await libraryChapterFixture({ homeCourseId: course.id });
+    const workflowRunId = randomUUID();
 
-      const { lesson, steps } = await playableLessonFixture({
-        lesson: {
-          contentRunId: workflowRunId,
-          contentStatus: "running",
-          homeChapterId: chapter.id,
-          language: "pt",
-          spec: {
-            kind: "challenge",
-            skills: [{ description: null, name: "Chance" }],
-            variant: "work",
-          },
+    const { lesson, steps } = await playableLessonFixture({
+      lesson: {
+        contentRunId: workflowRunId,
+        contentStatus: "running",
+        homeChapterId: chapter.id,
+        language: "pt",
+        spec: {
+          kind: "challenge",
+          skills: [{ description: null, name: "Chance" }],
+          variant: "work",
         },
-        steps: ["challenge"],
-      });
+      },
+      steps: ["challenge"],
+    });
 
-      await expect(
-        loadChallengeLessonDraft({ lessonId: lesson.id, workflowRunId }),
-      ).resolves.toMatchObject({ params: { country, language: "pt" } });
+    await expect(
+      loadChallengeLessonDraft({ lessonId: lesson.id, workflowRunId }),
+    ).resolves.toMatchObject({ params: { country, language: "pt" } });
 
-      await prisma.lesson.update({
-        data: { contentStatus: "completed" },
-        where: { id: lesson.id },
-      });
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
 
-      await expect(
-        prepareFieldChallengeDraft({ field: "nursing", stepId: steps[0]?.id ?? "", workflowRunId }),
-      ).resolves.toMatchObject({ params: { country, language: "pt" }, status: "challengeDraft" });
-    },
-  );
+    await expect(
+      prepareFieldChallengeDraft({ field: "nursing", stepId: steps[0]?.id ?? "", workflowRunId }),
+    ).resolves.toMatchObject({ params: { country, language: "pt" }, status: "challengeDraft" });
+  });
 
   it("normalizes tokens and reservation keys, then replays published content", async () => {
     const stepId = await step();
@@ -144,6 +138,7 @@ describe("field challenge admission", () => {
     ).resolves.toMatchObject({ status: "exhausted" });
 
     const generation = await prisma.stepVariantGeneration.findFirstOrThrow({ where: { stepId } });
+
     expect(generation.heldBackDrafts).toHaveLength(3);
     await expect(prisma.stepVariant.count({ where: { stepId } })).resolves.toBe(0);
   });

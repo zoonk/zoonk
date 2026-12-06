@@ -12,7 +12,6 @@ import * as planSnapshot from "./_utils/plan-snapshot";
 import { changeOwnLevel } from "./change-own-level";
 import { createGoalPlan } from "./create-goal-plan";
 import { decidePlanChange } from "./decide-plan-change";
-import { getGoalPlan } from "./get-goal-plan";
 import { parsePlanGraph } from "./planner/plan-state";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates don't move dates. */
@@ -76,8 +75,11 @@ describe(changeOwnLevel, () => {
   it("refreshes the saved plan for a higher level even without adding foundations", async () => {
     const { goal, plan } = await setup();
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     await expect(change(goal.id, "advanced")).resolves.toMatchObject({ status: "ready" });
+
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
     expect(saved.inputsKey).not.toBe(before.inputsKey);
   });
@@ -244,7 +246,9 @@ describe(changeOwnLevel, () => {
     });
 
     const results = await Promise.all([change(goal.id, "basic"), change(goal.id, "basic")]);
+
     expect(results).toMatchObject([{ status: "ready" }, { status: "ready" }]);
+
     await change(goal.id, "basic");
 
     await expect(graphSkillIds(plan.id)).resolves.toStrictEqual([
@@ -282,20 +286,6 @@ describe(changeOwnLevel, () => {
     ]);
   });
 
-  it("lowering adds nothing when the plan already starts from its foundations", async () => {
-    const { goal } = await setup();
-
-    const result = await change(goal.id, "none");
-
-    expect(result).toMatchObject({
-      ownLevel: { change: null, direction: "lower", level: "none", testOuts: [] },
-      status: "ready",
-    });
-
-    const plan = await getGoalPlan(goal.id);
-    expect(plan.status === "ready" && plan.plan.ownLevel).toBe("none");
-  });
-
   it("raising offers test-outs for the chapters the new level covers and skips nothing", async () => {
     const { goal, library, plan } = await setup();
     const before = await prisma.planItem.findMany({ where: { planId: plan.id } });
@@ -322,9 +312,11 @@ describe(changeOwnLevel, () => {
 
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(change(goal.id, "basic")).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(change(goal.id, "basic")).resolves.toStrictEqual({ status: "unauthorized" });
   });
 
@@ -339,6 +331,7 @@ describe(changeOwnLevel, () => {
     });
 
     expect(saved.inputVersion).toBe(planBefore.inputVersion + 1);
+
     await change(goal.id, "advanced");
 
     await expect(

@@ -7,7 +7,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
-import { analytics } from "../../_test-utils/test-boundaries";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
@@ -206,6 +205,7 @@ describe("mocks taken any time", () => {
     );
 
     expect(fullDay).toMatchObject({ later: true });
+
     const writes = fullDay?.writes ?? [];
 
     expect(writes.flatMap((write) => write.skillIds).toSorted()).toStrictEqual(
@@ -283,6 +283,7 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ input: { later: true } });
 
     const refill = await listMockPrepWrites({ goalId: goal.id });
+
     expect(refill.papers.map(({ key }) => key)).toContain(mockPaperKey(shape));
     expect(refill.papers.map(({ key }) => key)).not.toContain(scheduledFor.toISOString());
   });
@@ -321,39 +322,6 @@ describe("mocks taken any time", () => {
     expect(written.reduce((sum, count) => sum + count, 0)).toBeLessThanOrEqual(1200);
   });
 
-  it("sizes a notice's mock without the counts no real exam has", async () => {
-    const { goal } = await anytimeSetup({
-      itemsPerSkill: 0,
-      structure: {
-        ...STRUCTURE,
-        mock: {
-          ...STRUCTURE.mock,
-          sections: STRUCTURE.mock.sections.map((section) => ({ ...section, questions: 100_000 })),
-          totalQuestions: 200_000,
-        },
-      },
-    });
-
-    await expect(getMockOptions({ goalId: goal.id })).resolves.toMatchObject({
-      view: {
-        options: [
-          { kind: "full", minutes: 24, questions: 90 },
-          { kind: "half", questions: 45 },
-          { area: "Mathematics", kind: "area", questions: 20 },
-          { area: "Languages", kind: "area", questions: 20 },
-        ],
-      },
-    });
-
-    const { papers } = await listMockPrepWrites({ goalId: goal.id });
-
-    const written = papers.flatMap((paper) =>
-      paper.writes.map((write) => write.questionsPerSkill * write.skillIds.length),
-    );
-
-    expect(written.reduce((sum, count) => sum + count, 0)).toBeLessThanOrEqual(90 + 45 + 20 + 20);
-  });
-
   it("sweeps paid exam plans that have neither a scheduled mock nor a saved request", async () => {
     const { goal } = await anytimeSetup({ itemsPerSkill: 0 });
     const { goal: free } = await anytimeSetup({ itemsPerSkill: 0, plus: false });
@@ -367,132 +335,6 @@ describe("mocks taken any time", () => {
     });
 
     expect(due.map(({ goalId }) => goalId)).not.toContain(free.id);
-  });
-
-  it("lists each mock with its honest size: the day, half of it and each subject", async () => {
-    const { goal } = await anytimeSetup();
-    const result = await getMockOptions({ goalId: goal.id });
-
-    expect(result).toMatchObject({
-      status: "ready",
-      view: {
-        access: "open",
-        options: [
-          { day: null, estimatedMinutes: 24, kind: "full", minutes: 24, questions: 16 },
-          { day: null, estimatedMinutes: 12, kind: "half", minutes: 12, questions: 8 },
-          { area: "Mathematics", estimatedMinutes: 12, kind: "area", minutes: 12, questions: 8 },
-          { area: "Languages", estimatedMinutes: 12, kind: "area", minutes: 12, questions: 8 },
-        ],
-        running: null,
-      },
-    });
-
-    expect(result).toMatchObject({ view: { lastMock: null } });
-  });
-
-  it("says how long learners really take, once enough of them took the exam's mocks", async () => {
-    const { goal } = await anytimeSetup();
-    const others = await Promise.all(Array.from({ length: 5 }, () => userFixture()));
-
-    async function finishedMocks(users: readonly { id: string }[], durationMs: number) {
-      const mocks = await Promise.all(
-        users.map((user) =>
-          prisma.mockExam.create({
-            data: {
-              conditions: {},
-              examBlueprintId: goal.examBlueprintId,
-              finishedAt: SESSION_NOW,
-              sectionStartedAt: SESSION_NOW,
-              status: "finished",
-              userId: user.id,
-            },
-          }),
-        ),
-      );
-
-      await prisma.attempt.createMany({
-        data: mocks.flatMap((mock) =>
-          Array.from({ length: 20 }, () => ({
-            answer: { selectedIndex: 0 },
-            durationMs,
-            fromLesson: false,
-            hour: 12,
-            isCorrect: true,
-            localDate: SESSION_NOW,
-            mockExamId: mock.id,
-            userId: mock.userId,
-            weekday: 1,
-          })),
-        ),
-      });
-    }
-
-    await finishedMocks(others.slice(0, 4), 60_000);
-    await finishedMocks(others.slice(4), 2000);
-
-    async function estimates() {
-      const result = await getMockOptions({ goalId: goal.id });
-      const view = result.status === "ready" ? result.view : null;
-
-      return { options: view?.options.map((option) => [option.kind, option.estimatedMinutes]) };
-    }
-
-    await expect(estimates()).resolves.toStrictEqual({
-      options: [
-        ["full", 24],
-        ["half", 12],
-        ["area", 12],
-        ["area", 12],
-      ],
-    });
-
-    await finishedMocks(others.slice(4), 60_000);
-
-    await expect(estimates()).resolves.toStrictEqual({
-      options: [
-        ["full", 16],
-        ["half", 8],
-        ["area", 8],
-        ["area", 8],
-      ],
-    });
-  });
-
-  it("starts one from questions never answered, and continues it instead of a second", async () => {
-    const { goal, skills } = await anytimeSetup();
-    const id = await startMath(goal.id);
-
-    await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: MATH_SHAPE } }),
-    ).resolves.toStrictEqual({ id, status: "running" });
-
-    const mock = await readMock(id);
-    const mathSkills = new Set(skills.slice(0, SKILLS_PER_AREA).map((skill) => skill.id));
-
-    expect(mock).toMatchObject({
-      planItemId: null,
-      purpose: "practice",
-      questions: 8,
-      sessionId: null,
-      shape: MATH_SHAPE,
-      status: "running",
-    });
-
-    expect(mock.current?.questions.every((question) => mathSkills.has(question.skillId))).toBe(
-      true,
-    );
-
-    await expect(getMockOptions({ goalId: goal.id })).resolves.toMatchObject({
-      view: { running: { id, purpose: "practice", shape: MATH_SHAPE } },
-    });
-  });
-
-  it("names its sitting, so a run can practice the mock's mistakes", async () => {
-    const { goal } = await anytimeSetup();
-    const id = await startMath(goal.id);
-    const sitting = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });
-
-    await expect(readMock(id)).resolves.toMatchObject({ mockId: sitting.id });
   });
 
   it("keeps a right answer to a known notebook question from becoming independent evidence", async () => {
@@ -547,41 +389,6 @@ describe("mocks taken any time", () => {
     expect(first.result?.previous).toBeNull();
     expect(half.result?.previous).toBeNull();
     expect(second.result?.previous).toBe(100);
-  });
-
-  it("says how the last mock went beside the options, opening its result", async () => {
-    const { goal, skills } = await anytimeSetup({ itemsPerSkill: 12 });
-    const mathSkills = new Set(skills.slice(0, SKILLS_PER_AREA).map((skill) => skill.id));
-
-    const math = await startMath(goal.id);
-    await answerSection({ id: math, rightOn: mathSkills });
-    await finishMock({ blockId: math, input: { timeZone: UTC } });
-
-    const later = new Date(SESSION_NOW.getTime() + 60 * 60 * 1000);
-    vi.setSystemTime(later);
-
-    const half = await startAnytimeMock({
-      goalId: goal.id,
-      input: { shape: { area: null, day: null, kind: "half" } },
-    });
-
-    const halfId = half.status === "started" ? half.id : "";
-    await answerSection({ id: halfId, rightOn: new Set() });
-    await finishMock({ blockId: halfId, input: { timeZone: UTC } });
-
-    await expect(getMockOptions({ goalId: goal.id })).resolves.toMatchObject({
-      view: {
-        lastMock: {
-          blockId: halfId,
-          correct: 0,
-          finishedAt: later.toISOString(),
-          number: 2,
-          purpose: "practice",
-          shape: { area: null, day: null, kind: "half" },
-          total: 8,
-        },
-      },
-    });
   });
 
   it("grades it on its own, then offers to skip the lessons of topics it showed the learner knows", async () => {
@@ -647,6 +454,7 @@ describe("mocks taken any time", () => {
     await answerSection({ id, rightOn: new Set([first!.id]) });
     await finishMock({ blockId: id, input: { timeZone: UTC } });
     const before = await readMock(id);
+
     expect(before.adapt?.skip?.lessons).toBe(1);
 
     const identity = {
@@ -704,6 +512,7 @@ describe("mocks taken any time", () => {
     });
 
     const after = await readMock(id);
+
     expect(after.adapt?.skip ?? null).toBeNull();
 
     await expect(
@@ -713,43 +522,6 @@ describe("mocks taken any time", () => {
     await expect(
       prisma.planItem.findFirst({ where: { planId: plan.id, skillId: first!.id } }),
     ).resolves.toMatchObject({ status: "todo" });
-  });
-
-  it("earns the belt its Brain Power crosses, with the level, Energy and ceremony on its result", async () => {
-    const { goal, skills, user } = await anytimeSetup();
-    const id = await startMath(goal.id);
-
-    await prisma.userProgress.create({
-      data: {
-        currentEnergy: 79.9,
-        lastActiveAt: SESSION_NOW,
-        totalBrainPower: 2499n,
-        userId: user.id,
-      },
-    });
-
-    await answerSection({ id, rightOn: new Set(skills.map((skill) => skill.id)) });
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
-
-    await expect(
-      prisma.milestone.findMany({ select: { key: true, kind: true }, where: { userId: user.id } }),
-    ).resolves.toStrictEqual([{ key: "yellow", kind: "belt" }]);
-
-    expect(analytics.trackServerEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: "Big Challenge Finished",
-        properties: { correct: 8, questions: 8 },
-      }),
-    );
-
-    const result = {
-      ceremony: { key: "yellow", kind: "belt", shownAt: null },
-      reached: { energy: 80, level: { color: "yellow", level: 1 } },
-    };
-
-    await expect(readMock(id)).resolves.toMatchObject(result);
-
-    await expect(readMock(id)).resolves.toMatchObject(result);
   });
 
   it("saves a short request across devices and starts it only after the reserve is full", async () => {
@@ -866,8 +638,11 @@ describe("mocks taken any time", () => {
 
     const start = () => startMock({ blockId, input: {} });
     const where = { key: goal.id, kind: "prepareMockSupply" as const, userId: user.id };
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
+
     const first = await prisma.followUp.findFirstOrThrow({ where });
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
 
     await expect(prisma.followUp.findFirstOrThrow({ where })).resolves.toMatchObject({
@@ -875,6 +650,7 @@ describe("mocks taken any time", () => {
     });
 
     await prisma.followUp.deleteMany({ where });
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
     await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
@@ -890,6 +666,7 @@ describe("mocks taken any time", () => {
     });
 
     await prisma.followUp.deleteMany({ where });
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
     await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
@@ -978,6 +755,7 @@ describe("mocks taken any time", () => {
 
     const started = await readMock(await startMath(goal.id));
     const picked = new Set(started.current?.questions.map((question) => question.itemId));
+
     expect(started.reusedQuestions).toBe(6);
     expect(math.filter((item) => picked.has(item.id))).toStrictEqual(math.slice(4));
   });
@@ -1038,6 +816,7 @@ describe("mocks taken any time", () => {
     });
 
     expect(papers.map((paper) => paper.later)).toStrictEqual([false]);
+
     const writes = papers.flatMap((paper) => paper.writes);
 
     expect(

@@ -110,6 +110,7 @@ describe(releaseSetAsideLesson, () => {
     });
 
     const marked = await prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
+
     expect(marked.sourceVersion).toBe(dependent.sourceVersion + 1);
 
     await expect(

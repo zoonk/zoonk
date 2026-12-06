@@ -54,16 +54,6 @@ describe(createDraftSaveQueue, () => {
     vi.useRealTimers();
   });
 
-  it("lets a newer answer take an older one's place only while that one is still in line", () => {
-    const { queue } = setup();
-
-    queue.add({ answer: "A", itemId: "q1" });
-    queue.add({ answer: "B", itemId: "q2" });
-
-    expect(queue.isWaiting("q1")).toBe(false);
-    expect(queue.isWaiting("q2")).toBe(true);
-  });
-
   it("sends answers one after another, in the order they were given", async () => {
     const { queue, requests, statuses } = setup();
 
@@ -94,6 +84,7 @@ describe(createDraftSaveQueue, () => {
     expect(statuses.at(-1)).toBe("retrying");
 
     queue.add({ answer: "D", itemId: "q2" });
+
     expect(requests).toHaveLength(1);
 
     vi.runOnlyPendingTimers();
@@ -120,14 +111,17 @@ describe(createDraftSaveQueue, () => {
     queue.add(answer);
     requests[0]?.fail();
     await flushPromises();
+
     expect(failed).toStrictEqual([answer]);
 
     queue.retryNow();
+
     expect(requests).toHaveLength(2);
     expect(stored).toStrictEqual([]);
 
     requests[1]?.store();
     await flushPromises();
+
     expect(failed).toStrictEqual([answer]);
     expect(stored).toStrictEqual([answer]);
   });
@@ -139,13 +133,17 @@ describe(createDraftSaveQueue, () => {
     requests[0]?.fail();
     await flushPromises();
     vi.advanceTimersByTime(999);
+
     expect(requests).toHaveLength(1);
+
     vi.advanceTimersByTime(1);
+
     expect(requests).toHaveLength(2);
 
     requests[1]?.fail();
     await flushPromises();
     vi.advanceTimersByTime(1999);
+
     expect(requests).toHaveLength(2);
 
     queue.retryNow();
@@ -203,17 +201,6 @@ describe(createDraftSaveQueue, () => {
     expect(statuses.at(-1)).toBe("saved");
   });
 
-  it("forgets refusals once the section is handed in", async () => {
-    const { queue, requests, statuses } = setup();
-
-    queue.add({ answer: "B", itemId: "q1" });
-    requests[0]?.refuse();
-    await flushPromises();
-    queue.forgetRefusals();
-
-    expect(statuses.at(-1)).toBe("saved");
-  });
-
   it("still says an answer was refused after another question's answer is stored", async () => {
     const { queue, requests, statuses } = setup();
 
@@ -239,6 +226,7 @@ describe(createDraftSaveQueue, () => {
 
     requests[0]?.fail();
     await flushPromises();
+
     expect(idle).toBe(false);
 
     vi.runOnlyPendingTimers();

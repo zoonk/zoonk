@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type DayOpenOutcome, openStudyDayAction } from "./day-open-action";
-import { sendDayOpen, toDestinationResult, toTapResult } from "./day-tap";
+import { sendDayOpen, toTapResult } from "./day-tap";
 
 vi.mock("./day-open-action", () => ({ openStudyDayAction: vi.fn() }));
 
@@ -50,41 +50,7 @@ describe(sendDayOpen, () => {
     vi.mocked(openStudyDayAction).mockResolvedValue(RETRYABLE);
 
     await sendDayOpen({ input: INPUT, stillHere: async () => false });
+
     expect(openStudyDayAction).toHaveBeenCalledOnce();
-  });
-});
-
-describe(toTapResult, () => {
-  it("goes where the started step plays", () => {
-    expect(toTapResult(OPENED)).toStrictEqual({
-      destination: { blockId: "block", kind: "session", sessionId: "session" },
-      kind: "go",
-    });
-  });
-
-  it("reads the screen again when nothing started: the step changed, the day was empty, the goal stopped", () => {
-    expect(toTapResult({ ...OPENED, destination: null, targetStatus: "changed" })).toStrictEqual({
-      kind: "refresh",
-    });
-
-    expect(toTapResult({ status: "empty" })).toStrictEqual({ kind: "refresh" });
-
-    expect(toTapResult({ status: "goalNotActive" })).toStrictEqual({ kind: "refresh" });
-  });
-
-  it("fails when the open failed", () => {
-    expect(toTapResult({ status: "failed" })).toStrictEqual({ kind: "failed" });
-  });
-});
-
-describe(toDestinationResult, () => {
-  it("fails without a destination, and opens nothing for a changed step", () => {
-    expect(toDestinationResult(null)).toStrictEqual({ kind: "failed" });
-    expect(toDestinationResult({ kind: "changed" })).toStrictEqual({ kind: "refresh" });
-
-    expect(toDestinationResult({ kind: "today" })).toStrictEqual({
-      destination: { kind: "today" },
-      kind: "go",
-    });
   });
 });

@@ -666,9 +666,10 @@ fun CodeSnippet(
             val lastLineEnd = measurables.lastOrNull()?.maxIntrinsicWidth(constraints.maxHeight) ?: 0
             val width = max(constraints.minWidth, rows.maxOfOrNull { it.width } ?: 0)
             layout(width, rows.sumOf { it.height }, mapOf(CodeLastLineEnd to lastLineEnd)) {
-                rows.fold(0) { y, row ->
+                var y = 0
+                rows.forEach { row ->
                     row.placeRelative(0, y)
-                    y + row.height
+                    y += row.height
                 }
             }
         }

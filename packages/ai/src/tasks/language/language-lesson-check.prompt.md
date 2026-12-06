@@ -21,7 +21,6 @@ Write each issue in English. Quote the exact words at fault as the lesson writes
 The lesson teaches {{TARGET_LANGUAGE}}: judge every target-language form in that variant. The learner reads the app in {{LEARNER_LANGUAGE}}; when that's also the language they learn, nothing is translated: a word's meaning is a short definition.
 
 - `LEVEL`, `UNIT`, `UNIT_CAN_DOS`, `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the situation the lesson prepares for. `KNOWN_WORDS` were taught earlier and may appear without being taught.
-- `EARLIER_REVIEW` and `CHANGED_SCREENS`, only when the lesson was just fixed: what a review found in its previous version, and the screens its writer changed in answer. The writer weighed each finding against both languages, then changed its screen or left it as it was. Report only errors on a changed screen, and a whole-lesson error (screen null) that still holds. When a change makes another screen wrong, such as a summary that still quotes a sentence the change replaced, report it on the changed screen. Where the writer changed a screen to follow a finding, don't raise that finding's question again in either direction: two careful reviewers can differ on it, and the writer already decided. Report only an error the change itself made, such as a misspelled form or a sound neither version had.
 
 Each screen has a `kind` and the `content` the learner sees:
 

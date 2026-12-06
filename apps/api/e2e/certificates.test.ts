@@ -62,6 +62,7 @@ test.describe("Certificates API", () => {
     );
 
     expect(missing.map((item) => item.status())).toStrictEqual([404, 404]);
+
     await anonymous.dispose();
   });
 

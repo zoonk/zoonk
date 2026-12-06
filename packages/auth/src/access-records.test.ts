@@ -35,7 +35,9 @@ describe("access records", () => {
       ]);
 
       await auth.api.signOut({ headers: new Headers({ authorization: `Bearer ${result.token}` }) });
+
       await expect(prisma.session.findUnique({ where: { id: session.id } })).resolves.toBeNull();
+
       await prisma.user.delete({ where: { id: result.user.id } });
 
       await expect(

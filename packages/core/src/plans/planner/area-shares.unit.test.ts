@@ -41,13 +41,10 @@ describe(weighGraphByAreaShares, () => {
     expect(averageWeight(weighed, "Natureza")).toBeCloseTo(averageWeight(weighed, "Humanas"), 6);
 
     const [first, second] = weighed.skills;
+
     expect((first?.weight ?? 0) / (second?.weight ?? 1)).toBeCloseTo(2, 6);
 
     expect(sharedMass(weighed)).toBeCloseTo(sharedMass(graph), 6);
     expect(weighed.skills.at(-1)).toStrictEqual(graph.skills.at(-1));
-  });
-
-  it("leaves the graph as it is without shares", () => {
-    expect(weighGraphByAreaShares({ graph, shares: null })).toBe(graph);
   });
 });

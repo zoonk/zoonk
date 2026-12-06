@@ -11,6 +11,7 @@
   "exports": {
     "./_components/account-ask": "./src/_components/account-ask.tsx",
     "./_components/allowance-context": "./src/_components/allowance-context.tsx",
+    "./_components/answer-feel": "./src/_components/answer-feel.tsx",
     "./_components/answer-option": "./src/_components/answer-option.tsx",
     "./_components/answer-tone": "./src/_components/answer-tone.ts",
     "./_components/belt-badge": "./src/_components/belt-badge.tsx",
@@ -304,7 +305,7 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.127",
+    "@ai-sdk/openai": "4.0.130",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",

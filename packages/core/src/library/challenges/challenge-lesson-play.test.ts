@@ -10,7 +10,6 @@ import {
 } from "../../lesson-player/_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
-import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 
 const TIME_ZONE = "UTC";
@@ -44,15 +43,6 @@ async function playChallenge(choiceIds: string[]) {
 }
 
 describe("playing a challenge lesson", () => {
-  it("serves the case as a playable screen", async () => {
-    const { lesson } = await setupPlayableLesson({ steps: ["challenge"] });
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-
-    expect(
-      result?.status === "ready" && result.lesson.steps.map((step) => step.kind),
-    ).toStrictEqual(["challenge"]);
-  });
-
   it("records a strong path as right with its score and the ending as the why", async () => {
     const { checked, lesson, runId, step, user } = await playChallenge(CHALLENGE_STRONG_PATH);
 

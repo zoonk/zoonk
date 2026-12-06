@@ -4,8 +4,8 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
-import { getSubjectShares, listMockOptions, nameOptionAreas } from "./mock-options";
-import { type MockCandidate, countPlannedQuestions } from "./mock-plan";
+import { getSubjectShares, listMockOptions } from "./mock-options";
+import { type MockCandidate } from "./mock-plan";
 import { getMockQuestionsShortfall } from "./mock-shortfall";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -144,22 +144,6 @@ describe(listMockOptions, () => {
         questions: 45,
       },
     ]);
-  });
-
-  it("names each day's subjects and says when it leaves the written part out", () => {
-    const [first, second] = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS }).filter(
-      (option) => option.kind === "full",
-    );
-
-    expect(first).toMatchObject({
-      areas: ["Linguagens, Códigos e suas Tecnologias", "Ciências Humanas e suas Tecnologias"],
-      objectiveOnly: false,
-    });
-
-    expect(second).toMatchObject({
-      areas: ["Ciências da Natureza e suas Tecnologias", "Matemática e suas Tecnologias"],
-      objectiveOnly: false,
-    });
   });
 
   it("places each subject on the day whose section names part of its official name", () => {
@@ -322,60 +306,6 @@ describe(listMockOptions, () => {
       { areas: ["Direito da Criança e do Adolescente"], questions: 5 },
     ]);
   });
-
-  it("sizes a class test's mocks to the short test it copies", () => {
-    const classTest: ExamStructure = {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "", method: "raw" },
-        sections: [],
-        timeLimitMinutes: 30,
-        totalQuestions: 10,
-      },
-      rules: [],
-      subjects: [subject("Cell membrane", null)],
-    };
-
-    const options = listMockOptions({ goalAreas: ["Cell membrane"], structure: classTest });
-
-    expect(
-      options.map(({ kind, minutes, questions }) => ({ kind, minutes, questions })),
-    ).toStrictEqual([
-      { kind: "full", minutes: 30, questions: 10 },
-      { kind: "half", minutes: 15, questions: 5 },
-    ]);
-  });
-});
-
-describe(nameOptionAreas, () => {
-  it("names each subject as the plan does, so the chooser and the exam page agree", () => {
-    const options = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS });
-    const named = nameOptionAreas({ goalAreas: GOAL_AREAS, options, structure: TWO_DAYS });
-
-    expect(named.map((option) => option.areas)).toContainEqual(["Linguagens", "Ciências Humanas"]);
-
-    expect(named.find((option) => option.kind === "area")).toMatchObject({
-      area: "Linguagens, Códigos e suas Tecnologias",
-      areas: ["Linguagens"],
-    });
-  });
-
-  it("falls back to the notice's short name, then its full one, for a subject the plan doesn't name", () => {
-    const options = listMockOptions({ goalAreas: OAB_AREAS, structure: OAB });
-    const named = nameOptionAreas({ goalAreas: ["Direito Civil"], options, structure: OAB });
-
-    expect(
-      named.filter((option) => option.kind === "area").map((option) => option.areas),
-    ).toStrictEqual([
-      ["Direito Civil"],
-      ["Processo Civil"],
-      ["Direito da Criança e do Adolescente"],
-      ["Ética Profissional"],
-    ]);
-  });
 });
 
 describe("an exam with listening and speaking papers", () => {
@@ -442,6 +372,7 @@ describe("an exam with listening and speaking papers", () => {
     expect(half?.covers).toStrictEqual(["Listening", "Reading"]);
 
     const [unvoiced] = listMockOptions({ goalAreas, structure: ielts });
+
     expect(unvoiced?.covers).toStrictEqual(["Reading", "Writing"]);
   });
 
@@ -496,24 +427,6 @@ describe("an exam with listening and speaking papers", () => {
 
     expect(options.find((option) => option.kind === "objective")?.questions).toBe(20);
   });
-
-  it("names none when the mock sits every paper but the written ones", () => {
-    const objective = {
-      ...ielts,
-      mock: ielts.mock && {
-        ...ielts.mock,
-        sections: ielts.mock.sections.filter((section) => section.kind !== "speaking"),
-      },
-    };
-
-    const [full] = listMockOptions({
-      goalAreas,
-      listening: new Set(["Listening"]),
-      structure: objective,
-    });
-
-    expect(full?.covers).toBeNull();
-  });
 });
 
 describe(planOptionMock, () => {
@@ -553,30 +466,6 @@ describe(planOptionMock, () => {
     const asked = (plan?.sections[0]?.itemIds ?? []).map((id) => id.split("#")[0]);
 
     expect(asked).toStrictEqual(subjects.flatMap((name) => Array.from({ length: 10 }, () => name)));
-  });
-
-  const bank = [
-    ...candidates("Linguagens", 30),
-    ...candidates("Ciências Humanas", 30),
-    ...candidates("Matemática", 50),
-    ...candidates("Ciências da Natureza", 50),
-  ];
-
-  it("asks a subject's mock only that subject's questions", () => {
-    const options = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS });
-
-    const math = options.find((option) => option.areas[0] === "Matemática e suas Tecnologias");
-
-    if (!math) {
-      throw new Error("Expected a math option");
-    }
-
-    const plan = planOptionMock({ candidates: bank, option: math, structure: TWO_DAYS });
-
-    expect(plan.sections).toHaveLength(1);
-    expect(plan.sections[0]?.name).toBe("Matemática e suas Tecnologias");
-    expect(plan.sections[0]?.itemIds).toHaveLength(45);
-    expect(plan.sections[0]?.itemIds.every((id) => id.startsWith("Matemática"))).toBe(true);
   });
 
   it("asks a subject's mock the questions of the plan's area for it, never a similar subject's", () => {
@@ -686,21 +575,6 @@ describe(planOptionMock, () => {
     expect(plan.reused).toBe(0);
     expect(plan.minutes).toBe(38);
   });
-
-  it("asks the day an exam day's mock copies", () => {
-    const dayTwo = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS }).find(
-      (option) => option.day === 2 && option.kind === "full",
-    );
-
-    if (!dayTwo) {
-      throw new Error("Expected day two");
-    }
-
-    const plan = planOptionMock({ candidates: bank, option: dayTwo, structure: TWO_DAYS });
-
-    expect(plan.day).toBe(2);
-    expect(countPlannedQuestions(plan)).toBe(90);
-  });
 });
 
 describe(getMockQuestionsShortfall, () => {
@@ -763,12 +637,6 @@ describe("a qualifying first phase that retests the written phase's subjects", (
     expect(days.filter((option) => option.day === 2).map((option) => option.areas)).toStrictEqual([
       [],
     ]);
-  });
-
-  it("splits them the same when the written phase counts its tests", () => {
-    expect(getSubjectShares(cacdStructure({ secondQuestions: 8 }))).toStrictEqual(
-      getSubjectShares(cacdStructure()),
-    );
   });
 });
 

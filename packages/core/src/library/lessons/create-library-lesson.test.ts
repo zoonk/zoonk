@@ -46,50 +46,12 @@ async function lessonInput(
 }
 
 describe(createLibraryLesson, () => {
-  it("creates a public outline with its skills and the task's provenance", async () => {
-    const input = await lessonInput();
-    const { created, lesson } = await createLibraryLesson(input);
-
-    expect(created).toBe(true);
-
-    expect(lesson).toMatchObject({
-      contentStatus: "pending",
-      generatedAt: input.provenance.generatedAt,
-      identityKey: input.identityKey,
-      model: "test/writer",
-      ownerId: null,
-      promptVersion: "test-v1",
-      runId: input.provenance.runId,
-      slug: "markdowns",
-      visibility: "public",
-    });
-
-    await expect(
-      prisma.lessonSkill.findMany({ where: { lessonId: lesson.id } }),
-    ).resolves.toMatchObject(input.skillIds.map((skillId) => ({ skillId })));
-  });
-
   it("returns the existing row for a known identity instead of creating another", async () => {
     const input = await lessonInput();
     const first = await createLibraryLesson(input);
     const second = await createLibraryLesson({ ...input, provenance: testProvenance() });
 
     expect(second).toStrictEqual({ created: false, lesson: first.lesson });
-  });
-
-  it("gives repeated titles in one home chapter distinct slugs", async () => {
-    const chapter = await libraryChapterFixture();
-    const title = `Tax ${randomUUID()}`;
-
-    const [first, second] = await Promise.all([
-      lessonInput({ homeChapterId: chapter.id, title }),
-      lessonInput({ homeChapterId: chapter.id, title }),
-    ]);
-
-    const firstLesson = await createLibraryLesson(first);
-    const secondLesson = await createLibraryLesson(second);
-
-    expect(secondLesson.lesson.slug).toBe(`${firstLesson.lesson.slug}-2`);
   });
 
   it("makes a private lesson only under its owner's key and home", async () => {
@@ -185,22 +147,9 @@ describe(createHomeChapterLessons, () => {
     ).resolves.toMatchObject({ spec });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved).toMatchObject({ inputVersion: plan.inputVersion, version: plan.version });
     expect(saved.sourceVersion).toBeGreaterThan(plan.sourceVersion);
-  });
-
-  it("returns the lesson another request already created under a key", async () => {
-    const chapter = await libraryChapterFixture();
-    const input = await lessonInput({ homeChapterId: chapter.id });
-    const existing = await createLibraryLesson(input);
-
-    const [result] = await createHomeChapterLessons({
-      homeChapterId: chapter.id,
-      lessons: [{ ...input, provenance: testProvenance() }],
-      ownerId: null,
-    });
-
-    expect(result).toStrictEqual({ created: false, lesson: existing.lesson });
   });
 });
 

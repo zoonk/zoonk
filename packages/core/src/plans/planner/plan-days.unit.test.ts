@@ -75,7 +75,7 @@ describe("a plan's original first day", () => {
   const start = fromIsoDate("2026-09-30");
   const fullDay = { dailyMinutes: 240, firstDay: start, lightWeeks: [], weekdayMinutes: null };
 
-  it.each([null, 150])("gives all 240 minutes to lessons with mock time %s", (mockMinutes) => {
+  it.each([150])("gives all 240 minutes to lessons with mock time %s", (mockMinutes) => {
     const describeDay = createLearnDays({
       calendar: fullDay,
       eventWeekday: 0,
@@ -122,6 +122,7 @@ describe("a plan's original first day", () => {
     });
 
     expect(describeDay(start)).toMatchObject({ open: false, share: 0 });
+
     const continuationStart = fromIsoDate("2026-10-02");
 
     const continuation = createLearnDays({

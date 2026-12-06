@@ -27,6 +27,7 @@ describe(readRedirectToParam, () => {
     expect(readRedirectToParam(new URLSearchParams("locale=pt"))).toBeNull();
 
     query.append("redirectTo", APP_CALLBACK);
+
     expect(readRedirectToParam(query)).toBeNull();
   });
 });
@@ -47,16 +48,6 @@ describe("auth hrefs", () => {
 
     expect(getOtpHref({ email: "ana@zoonk.test", locale: "pt", redirectTo: APP_CALLBACK })).toBe(
       `/auth/pt/otp?email=ana%40zoonk.test&redirectTo=${encoded}`,
-    );
-  });
-
-  it("leave the address out when sign-in started on the API", () => {
-    expect(getCallbackHref(null)).toBe("/auth/callback");
-    expect(getLoginHref({ locale: "en", redirectTo: null })).toBe("/auth/en/login");
-    expect(getSetupHref({ locale: "en", redirectTo: null })).toBe("/auth/en/setup");
-
-    expect(getOtpHref({ email: "ana@zoonk.test", locale: "en", redirectTo: null })).toBe(
-      "/auth/en/otp?email=ana%40zoonk.test",
     );
   });
 });

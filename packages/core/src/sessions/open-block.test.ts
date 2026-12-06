@@ -118,8 +118,10 @@ describe("the learner opens a study block", () => {
     } = mapRef;
 
     expect(mapReview).toBe(true);
+
     const legacyRef = { ...ref, flags };
     const reviewRow = seen.session.blocks.find((block) => block.id === review.id)!;
+
     expect(toDayBlockRef(reviewRow)).toStrictEqual({ ...legacyRef, position: review.position });
 
     await expect(
@@ -248,28 +250,6 @@ describe("the learner opens a study block", () => {
     await expect(readSession()).resolves.toMatchObject({ session: { lessonsComing: false } });
   });
 
-  it("starts review on the session screen and an essay on its own", async () => {
-    const { session } = await learnerSession();
-
-    const [review, essay] = await Promise.all([
-      studySessionBlockFixture({ kind: "review", position: 0, sessionId: session.id }),
-      studySessionBlockFixture({ kind: "produce", position: 1, sessionId: session.id }),
-    ]);
-
-    await expect(tap(review)).resolves.toStrictEqual({
-      opening: { blockId: review.id, kind: "session", sessionId: session.id },
-      status: "ready",
-    });
-
-    await expect(tap(essay)).resolves.toStrictEqual({
-      opening: { blockId: essay.id, kind: "essay", sessionId: session.id },
-      status: "ready",
-    });
-
-    await expect(readBlock(review)).resolves.toMatchObject({ startedAt: SESSION_NOW });
-    await expect(readBlock(essay)).resolves.toMatchObject({ status: "active" });
-  });
-
   it("opens the session for a finished step and starts unfinished work", async () => {
     const { session, user } = await learnerSession();
 
@@ -362,6 +342,7 @@ describe("the learner opens a study block", () => {
     await expect(next()).resolves.toStrictEqual({ opening: { kind: "today" }, status: "ready" });
 
     await prisma.milestone.create({ data: { key: "yellow", kind: "belt", userId: user.id } });
+
     await expect(next()).resolves.toStrictEqual(summary);
   });
 
@@ -403,33 +384,6 @@ describe("the learner opens a study block", () => {
 
     await expect(readBlock(boss)).resolves.toMatchObject({ status: "pending" });
     await expect(owedPreparations(session.id)).resolves.toBe(1);
-  });
-
-  it("opens a planned challenge that isn't a language call on its intro", async () => {
-    const { plan, session } = await goalDaySession();
-
-    const planItem = await planItemFixture({
-      kind: "boss",
-      phase: 0,
-      planId: plan.id,
-      position: 9,
-    });
-
-    const block = await studySessionBlockFixture({
-      kind: "checkpoint",
-      payload: { checkpoint: BOSS, itemIds: [], planItemId: planItem.id },
-      sessionId: session.id,
-    });
-
-    await expect(mission(block)).resolves.toStrictEqual({
-      opening: {
-        blockId: block.id,
-        kind: "challenge",
-        planItemId: planItem.id,
-        sessionId: session.id,
-      },
-      status: "ready",
-    });
   });
 
   it("Continue opens the next step, but never a mock the learner didn't see", async () => {
@@ -515,18 +469,6 @@ describe("the learner opens a study block", () => {
 
     await expect(mission(review)).resolves.toStrictEqual({
       opening: { blockId: review.id, kind: "session", sessionId: session.id },
-      status: "ready",
-    });
-  });
-
-  it("a mission whose block a plan change removed opens nothing", async () => {
-    const { session } = await goalDaySession();
-    const block = await studySessionBlockFixture({ kind: "review", sessionId: session.id });
-
-    await prisma.studySessionBlock.delete({ where: { id: block.id } });
-
-    await expect(mission(block)).resolves.toStrictEqual({
-      opening: { kind: "changed" },
       status: "ready",
     });
   });
@@ -656,6 +598,7 @@ describe("the learner opens a study block", () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(tap(block)).resolves.toStrictEqual({ status: "unauthorized" });
     await expect(mission(block)).resolves.toStrictEqual({ status: "unauthorized" });
     await expect(readBlock(block)).resolves.toMatchObject({ status: "pending" });

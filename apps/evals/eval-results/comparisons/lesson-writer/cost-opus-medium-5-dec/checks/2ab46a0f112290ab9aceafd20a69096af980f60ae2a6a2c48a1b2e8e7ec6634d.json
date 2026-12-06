@@ -1,0 +1,15 @@
+{
+  "blockingProblems": [
+    "Screen 5: Variable newPay is outside its range."
+  ],
+  "caseId": "en-percent-change-beginner",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 10,
+  "problems": [
+    "Screen 5: Variable newPay is outside its range."
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 11
+}

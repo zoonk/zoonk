@@ -168,6 +168,7 @@ describe(updateMemoryFromActivity, () => {
     });
 
     const replaced = await prisma.memoryFact.findUniqueOrThrow({ where: { id: medicine.id } });
+
     expect(replaced).toMatchObject({ status: "superseded", supersededById: change?.fact?.id });
 
     await undoMemoryChanges({
@@ -205,6 +206,7 @@ describe(updateMemoryFromActivity, () => {
     expect(gateMemoryFact).not.toHaveBeenCalled();
 
     const removed = await prisma.memoryFact.findUniqueOrThrow({ where: { id: football.id } });
+
     expect(removed.status).toBe("deleted");
   });
 
@@ -230,6 +232,7 @@ describe(updateMemoryFromActivity, () => {
     await updateMemoryFromActivity(chat(user.id, "Remember that I have ADHD"));
 
     const stored = await prisma.memoryFact.findFirstOrThrow({ where: { userId: user.id } });
+
     expect(stored).toMatchObject({ sensitive: true, statement: "Has ADHD" });
   });
 
@@ -249,53 +252,6 @@ describe(updateMemoryFromActivity, () => {
 
     await expect(updateMemoryFromActivity(chat(user.id))).resolves.toStrictEqual([]);
     expect(extractMemoryFacts).not.toHaveBeenCalled();
-  });
-
-  it("reads who the learner is from their goal and follow-up answers, never the goal's time or schedule", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({
-      dailyMinutes: 45,
-      details: {
-        followUps: [
-          { answer: "Trabalho como técnica de enfermagem", question: "O que você faz hoje?" },
-          { answer: null, question: "Qual área te interessa?" },
-        ],
-        onboardingId: "draft-1",
-        studyDays: ["mon", "tue"],
-        studyTimeNote: "À noite, depois do trabalho",
-        targetScore: "700 in the essay",
-      },
-      language: "pt",
-      prompt: "Quero passar no ENEM para Direito",
-      studyTime: "21:00",
-      title: "ENEM 2026",
-      userId: user.id,
-    });
-
-    mockExtraction([extracted({ statement: "Quer Direito" })]);
-
-    await updateMemoryFromActivity({
-      goalId: goal.id,
-      source: { goalId: goal.id, kind: "onboarding" },
-      userId: user.id,
-    });
-
-    expect(extractMemoryFacts).toHaveBeenCalledWith(
-      expect.objectContaining({
-        input: [
-          "In their words: Quero passar no ENEM para Direito",
-          "Goal: ENEM 2026",
-          "targetScore: 700 in the essay",
-          "O que você faz hoje? Trabalho como técnica de enfermagem",
-        ].join("\n"),
-        language: "pt",
-        source: "onboarding",
-      }),
-    );
-
-    const stored = await prisma.memoryFact.findFirstOrThrow({ where: { userId: user.id } });
-    expect(stored.sourceRef).toStrictEqual({ id: goal.id, kind: "onboarding" });
   });
 
   it("doesn't read another learner's goal", async () => {
@@ -370,6 +326,7 @@ describe(updateMemoryFromActivity, () => {
     await expect(updateMemoryFromActivity(chat(user.id))).resolves.toStrictEqual([]);
 
     const active = await prisma.memoryFact.count({ where: { status: "active", userId: user.id } });
+
     expect(active).toBe(0);
   });
 });

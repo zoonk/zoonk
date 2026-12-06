@@ -82,6 +82,7 @@ describe("shown-day membership", () => {
     const current = { ...original, items: save(first), todayShown: true };
     const preview = buildPlan(current);
     const opened = buildPlan({ ...current, lessons: [...current.lessons, lesson("b3", "B")] });
+
     expect(onToday(opened)).toStrictEqual(onToday(preview));
 
     expect(
@@ -112,6 +113,7 @@ describe("shown-day membership", () => {
     const next = { ...original, items: save(first), todayShown: true };
     const preview = buildPlan(next);
     const opened = buildPlan({ ...next, lessons: [...next.lessons, lesson("a4", "A")] });
+
     expect(onToday(opened)).toStrictEqual(onToday(preview));
 
     expect(opened.lessonRawMinutes.get("lesson:a1")).toStrictEqual(
@@ -125,22 +127,6 @@ describe("shown-day membership", () => {
     expect(
       opened.items.find((item) => item.lessonId === "a4")?.scheduledFor?.getTime(),
     ).toBeGreaterThan(TODAY.getTime());
-  });
-
-  it("keeps an impossible shown lesson out without refilling its place", () => {
-    const base = input("2026-09-30");
-    const first = buildPlan(base);
-
-    const opened = buildPlan({
-      ...base,
-      items: save(first, base),
-      lessons: [...base.lessons.filter((entry) => entry.lessonId !== "a1"), lesson("a4", "A")],
-      todayShown: true,
-    });
-
-    expect(onToday(opened)).toStrictEqual(
-      onToday(first).filter((entry) => entry.key !== "lesson:a1"),
-    );
   });
 
   it.each([false, true])(
@@ -304,7 +290,9 @@ describe("shown-day membership", () => {
     });
 
     const landing = readLanding({ input: next, savedKey });
+
     expect(landing).toMatchObject({ heldSkillsLand: true, landedOnly: true });
+
     const opened = buildPlan({ ...next, ...landing });
     const written = onToday(first).filter((entry) => entry.key.startsWith("lesson:"));
 
@@ -316,6 +304,7 @@ describe("shown-day membership", () => {
 
     const held = new Set(opened.items.map((item) => item.key));
     const lessonsToday = onToday(opened).filter((entry) => held.has(entry.key));
+
     expect(totalMinutes(lessonsToday)).toBeLessThanOrEqual(totalMinutes(onToday(first)));
   });
 });

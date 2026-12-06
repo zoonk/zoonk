@@ -1,110 +1,110 @@
 {
-  "version": 2,
   "skills": {
     "ai-sdk": {
+      "commit": "768cd3ac4d4940cfe989a32d48dd3701d2ab835e",
+      "computedHash": "b335eedb778b7e58ac3387a2b2d852a0ae3f723352fbc25169da7eeea7ab06ed",
+      "skillPath": "skills/ai-sdk/SKILL.md",
       "source": "vercel/ai",
-      "sourceType": "github",
-      "skillPath": "skills/use-ai-sdk/SKILL.md",
-      "computedHash": "59cd2dc82c5458f2819992fc3d27204ed16edfc9170870c6f8f04c44bac17772",
-      "commit": "c739d3714041c1f3e49b6609b0b4ca39bf58e92f"
+      "sourceType": "github"
     },
     "copy-editing": {
-      "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "faf2d2cb156cdebe9b7ad16df2d25e42494e6069b33f237f5cdd24b04853636b",
       "skillPath": "skills/copy-editing/SKILL.md",
-      "computedHash": "64e5fc2173c24989b08027a278e0470d1ecdfc46b2b8072d335244641cad2839",
-      "commit": "15b38b5388dfdd17f4ab424e986ccd32c24d5b22"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "copywriting": {
-      "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "6b86be15d7e8397c27d339fbcbf72718854f96f096ca617889e45b5b8174c393",
       "skillPath": "skills/copywriting/SKILL.md",
-      "computedHash": "106343c469af7a997d5eef6d79819aad7ac371e670fdf2124c0fbb04b8b41b23",
-      "commit": "15b38b5388dfdd17f4ab424e986ccd32c24d5b22"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "skillPath": "skills/frontend-design/SKILL.md",
+      "commit": "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
-      "commit": "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f"
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "jetpack-compose-performance": {
-      "source": "android/skills",
-      "sourceType": "github",
+      "commit": "34c494c3338b336e14c8b7af7f64da7c119a7884",
+      "computedHash": "22e1854b3bd77e3619c1ccc72137bc13b338b474839e8e81409707933411b61a",
       "skillPath": "jetpack-compose/jetpack-compose-performance/SKILL.md",
-      "computedHash": "a66ab42a03f6b559bfd1c8325e242ff65d276c173a7ef8e889837c311d179d49",
-      "commit": "88664edd340aef678a1517617e76e46d67d35527"
+      "source": "android/skills",
+      "sourceType": "github"
     },
     "marketing-psychology": {
-      "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "9542dca644cf683b8d171b962054679a51b2e740bfad0692c2edcfd85d129c9c",
       "skillPath": "skills/marketing-psychology/SKILL.md",
-      "computedHash": "91ca552e0b03ab8ddd50e7ada7aa176de71e5f8721f8d8c5bbc21138cf6a24c6",
-      "commit": "30f9b9a729bbbe3da562fc1108c31f3a35afcca1"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "next-bundle-optimizer": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
-      "skillPath": "skills/next-bundle-optimizer/SKILL.md",
+      "commit": "7812b0316419a63c0d22cbed2f0c3d499ad376e5",
       "computedHash": "2a2d38e9ba5476f6eef7a86cc1531801b454fdcd5ee8b96745973e01b5d25397",
-      "commit": "7812b0316419a63c0d22cbed2f0c3d499ad376e5"
+      "skillPath": "skills/next-bundle-optimizer/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-cache-components-optimizer": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "commit": "51b0760161feed544c10b83d4b4400088b159745",
+      "computedHash": "fb37bb1709345039ee9e172ad97df5e80d49c6066f57ba00fb80e660fac3a85f",
       "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
-      "computedHash": "d2541d5c2cfdbd5bcffc375b47ba6021c970bd7caea3bf4ef9100d6d3cd3b169",
-      "commit": "7c16cc9f55aabd9a2462d26604a5a4f2ff5231cf"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-dev-loop": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "commit": "51b0760161feed544c10b83d4b4400088b159745",
+      "computedHash": "b017504d5638aed70c9f9be8d2d5719de929144217beccef6a436a1a4df6f604",
       "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": "8ea92d8106d3968b7e0bf433fab5a1faf52b3011e5df8b45d05d36019c7b55ec",
-      "commit": "56fca738f9b695f8f3f74116922ec29c286ab2fc"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-partial-prefetching-optimizer": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "commit": "51b0760161feed544c10b83d4b4400088b159745",
+      "computedHash": "c4d4d98b669a36694762293387d9a14a4242daa025453a21d766311e5eda759e",
       "skillPath": "skills/next-partial-prefetching-optimizer/SKILL.md",
-      "computedHash": "f29f9a5585f7a87ffcfcce242bdccb198c77dc216117cc491d134237fe6714cd",
-      "commit": "7c16cc9f55aabd9a2462d26604a5a4f2ff5231cf"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "seo-audit": {
-      "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "537ccf84d4a257cb1b6a9a3643fe56738632989768e1823ffe206ad1c64cd68a",
       "skillPath": "skills/seo-audit/SKILL.md",
-      "computedHash": "558ade4816b3d5ed50fc53330a497a2adc073768b8d3e55996e54d2aafc8de05",
-      "commit": "435cde424b1d3eb0251ee9efaf0c47e12a9ab4c2"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "vercel-composition-patterns": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/composition-patterns/SKILL.md",
+      "commit": "a5343bd997c4cc4d8bf2ca61021bdc74b4d6c9d5",
       "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
-      "commit": "a5343bd997c4cc4d8bf2ca61021bdc74b4d6c9d5"
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-optimize": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/vercel-optimize/SKILL.md",
+      "commit": "190df9e7d4497c159c50dfa1c0a2c54d9772d197",
       "computedHash": "f69b2d70e9928eb4ae0b0acdaabb2ba2f42ba694aa33df52b4ee41e8fb9ced60",
-      "commit": "190df9e7d4497c159c50dfa1c0a2c54d9772d197"
+      "skillPath": "skills/vercel-optimize/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/react-best-practices/SKILL.md",
+      "commit": "dc8367e6f91c022d83361f03c3313fa05e848ee5",
       "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
-      "commit": "dc8367e6f91c022d83361f03c3313fa05e848ee5"
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "workflow": {
-      "source": "vercel/workflow",
-      "sourceType": "github",
+      "commit": "5382eb33794c83aafd5fb1131aa88558b7167cf1",
+      "computedHash": "ef8f46123c30905732c0970825525a8b85d25956c300aa1c59441bd5f531c6e1",
       "skillPath": "skills/workflow/SKILL.md",
-      "computedHash": "62dec5dbf47a90297f5b83e74e9bb6db85bb828d9c2914888ec94da170172839",
-      "commit": "492b0c25dae7df773d9e211349c806b20fd62c66"
+      "source": "vercel/workflow",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

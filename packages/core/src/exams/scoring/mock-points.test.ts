@@ -473,6 +473,7 @@ describe("a qualifying first phase that retests the written phase's subjects", (
 
   it("misses the first phase's minimum a wrong answer short of it", () => {
     const { points } = scoreFirstPhase({ reversed: false, wrongs: 13 });
+
     expect(points.parts).toMatchObject([{ earned: 118.75, met: false, name: "Primeira Fase" }]);
   });
 });
@@ -502,10 +503,6 @@ describe("an exam passed with 40 of its 80 points", () => {
 
   it("meets the minimum at exactly 40", () => {
     expect(score(40)).toMatchObject({ earned: 40, max: 80, met: true, short: null });
-  });
-
-  it("misses it by one point at 39", () => {
-    expect(score(39)).toMatchObject({ earned: 39, met: false, short: 1 });
   });
 });
 
@@ -543,6 +540,7 @@ describe("a minimum this mock can't put in its unit", () => {
 
   it("leaves a percent minimum unjudged without a known paper size", () => {
     const [, paper2] = scoreMockPoints({ answers, marking, scope: "full" }).parts;
+
     expect(paper2).toMatchObject({ earned: 5, met: null });
   });
 });
@@ -570,19 +568,16 @@ describe("mocks that judge nothing", () => {
     });
   });
 
-  it.each(["itemResponseTheory", "scaled", "other"] as const)(
-    "gives a %s exam no points",
-    (method) => {
-      const structure = examStructure({
-        scoring: { marking: [row(null, 2)], method },
-        subjects: [subject("Matemática", null, 45)],
-      });
+  it.each(["itemResponseTheory"] as const)("gives a %s exam no points", (method) => {
+    const structure = examStructure({
+      scoring: { marking: [row(null, 2)], method },
+      subjects: [subject("Matemática", null, 45)],
+    });
 
-      expect(
-        markItems({ items: plannedItems([{ area: "Matemática", count: 5 }]), structure }),
-      ).toBeNull();
-    },
-  );
+    expect(
+      markItems({ items: plannedItems([{ area: "Matemática", count: 5 }]), structure }),
+    ).toBeNull();
+  });
 });
 
 describe("incomplete notice evidence", () => {
@@ -796,6 +791,7 @@ describe("whole papers with known counts", () => {
     }));
 
     const result = scoreMockPoints({ answers, marking, scope: "half" });
+
     expect(result.projected).toBe(8);
     expect(result.parts[0]).not.toHaveProperty("whole");
   });

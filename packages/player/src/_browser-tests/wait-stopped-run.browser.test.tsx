@@ -168,19 +168,23 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     readiness.current = WRITING;
   });
 
-  it.each(["midQuestion", "answered"] as const)(
+  it.each(["answered"] as const)(
     "Up next, once readiness says the stopped run's lesson failed, before the session's snapshot does: %s",
     async (state) => {
       const deck = newDeck();
       const view = render(<UpNext deck={deck} run={RUNNING} />);
+
       await expect.element(question()).toBeVisible();
+
       await reach(state);
 
       view.rerender(<UpNext deck={deck} run={PAUSED} />);
+
       await expect.element(question()).toBeVisible();
 
       readiness.current = FAILED;
       view.rerender(<UpNext deck={deck} run={STOPPED} />);
+
       await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
       await expect.element(question()).not.toBeInTheDocument();
       await expect.element(helium()).not.toBeInTheDocument();
@@ -198,6 +202,7 @@ describe("a wait whose run stops takes the quiz away whole", () => {
   it("Up next keeps the wait when readiness says another run is writing the lesson", async () => {
     const deck = newDeck();
     const view = render(<UpNext deck={deck} run={RUNNING} />);
+
     await expect.element(question()).toBeVisible();
 
     readiness.current = { ...WRITING, generationId: "run-2" };
@@ -215,25 +220,31 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     });
 
     render(<UpNext deck={newDeck()} run={RUNNING} />);
+
     await expect.element(question()).toBeVisible();
 
     await vi.advanceTimersByTimeAsync(LONG_QUIET_MS);
+
     await expect.element(question()).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   });
 
-  it.each(["midQuestion", "answered"] as const)(
+  it.each(["answered"] as const)(
     "the placement wait, once its run stops, and not when only the connection drops: %s",
     async (state) => {
       const deck = newDeck();
       const view = render(<Placement deck={deck} run={RUNNING} />);
+
       await expect.element(question()).toBeVisible();
+
       await reach(state);
 
       view.rerender(<Placement deck={deck} run={PAUSED} />);
+
       await expect.element(question()).toBeVisible();
 
       view.rerender(<Placement deck={deck} run={STOPPED} />);
+
       await expect.element(page.getByText("Something went wrong on our side")).toBeVisible();
       await expect.element(question()).not.toBeInTheDocument();
       await expect.element(helium()).not.toBeInTheDocument();

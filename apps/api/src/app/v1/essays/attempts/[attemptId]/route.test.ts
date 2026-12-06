@@ -79,14 +79,17 @@ describe("GET /v1/essays/attempts/{attemptId}", () => {
     });
 
     mockSession(null);
+
     await expect(requestAttempt(attempt.id)).resolves.toMatchObject({ status: 401 });
 
     mockSession(intruder.id);
+
     await expect(requestAttempt(attempt.id)).resolves.toMatchObject({ status: 404 });
 
     await prisma.item.delete({ where: { id: item.id } });
 
     mockSession(owner.id);
+
     await expect(requestAttempt("bad-id")).resolves.toMatchObject({ status: 400 });
 
     const response = await requestAttempt(attempt.id);

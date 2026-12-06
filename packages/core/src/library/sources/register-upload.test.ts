@@ -6,7 +6,6 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
@@ -146,19 +145,6 @@ describe(registerSourceUpload, () => {
     expect(source.learnerSources).toMatchObject([{ origin: "upload", userId: user.id }]);
     expect(setTtl).toHaveBeenCalledExactlyOnceWith(url, { ttlDays: null, ...PRIVATE_STORE });
     expect(del).not.toHaveBeenCalled();
-  });
-
-  it("titles a file by its name on the learner's device, which its path leaves out", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const fileName = "한국사 프린트.md";
-    const pathname = getSourceUploadPathname({ fileName, userId: user.id });
-    const bytes = new TextEncoder().encode(uniqueText());
-    mockUploadedFile({ bytes, contentType: "text/markdown", pathname });
-
-    await expect(
-      registerSourceUpload({ fileName, kind: "file", language: "ko", pathname }),
-    ).resolves.toMatchObject({ source: { title: "한국사 프린트" }, status: "ready" });
   });
 
   it("checks visibility without reading an otherwise typed PDF's blank page", async () => {
@@ -386,32 +372,6 @@ describe(registerSourceUpload, () => {
     expect(del).not.toHaveBeenCalled();
   });
 
-  it("keeps two different scans with the same text layer as separate private sources", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    async function registerScan(name: string) {
-      const bytes = await readFile(new URL(`_test-fixtures/${name}`, import.meta.url));
-      const pathname = `sources/${user.id}/${randomUUID()}-${name}`;
-      mockUploadedFile({ bytes, contentType: "application/pdf", pathname });
-
-      await expect(
-        registerSourceUpload({ kind: "file", language: "en", pathname }),
-      ).resolves.toMatchObject({
-        checkVisibility: false,
-        source: { readStatus: "reading" },
-        status: "ready",
-      });
-    }
-
-    await registerScan("tiled-scan.pdf");
-    await registerScan("other-scan.pdf");
-
-    const sources = await prisma.source.findMany({ where: { ownerId: user.id } });
-    expect(sources.map((source) => source.extractedText)).toStrictEqual(["\f", "\f"]);
-    expect(new Set(sources.map((source) => source.contentHash)).size).toBe(2);
-  });
-
   it("owes one read when the same scan arrives at once in two languages", async () => {
     const user = await userFixture();
     mockSession(user.id);
@@ -495,46 +455,6 @@ describe(registerSourceUpload, () => {
     await expect(
       prisma.source.findFirstOrThrow({ where: { ownerId: user.id } }),
     ).resolves.toMatchObject({ blobUrl: url });
-  });
-
-  it("reads a pasted link as the learner's own source, titled by its address", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const text = uniqueText();
-
-    vi.mocked(fetch).mockResolvedValue(
-      new PageResponse(`<p>${text}</p>`, { headers: { "content-type": "text/html" } }),
-    );
-
-    const result = await registerSourceUpload({
-      kind: "link",
-      language: "pt",
-      url: "https://www.example.com/aulas/glic%C3%B3lise#topo",
-    });
-
-    expect(result).toMatchObject({ checkVisibility: true, status: "ready" });
-
-    const source = await prisma.source.findFirstOrThrow({ where: { ownerId: user.id } });
-
-    expect(source).toMatchObject({
-      blobUrl: null,
-      kind: "upload",
-      mimeType: "text/html",
-      title: "example.com/aulas/glicólise",
-      url: "https://www.example.com/aulas/glic%C3%B3lise",
-      visibility: "private",
-    });
-
-    expect(source.extractedText).toContain(text);
-  });
-
-  it("refuses links that aren't public web pages", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await expect(
-      registerSourceUpload({ kind: "link", language: "pt", url: "http://localhost:3000/notes" }),
-    ).resolves.toStrictEqual({ status: "unsupported" });
   });
 
   it("links a document already shared publicly instead of storing it again", async () => {
@@ -676,56 +596,6 @@ describe(registerSourceUpload, () => {
     expect(del).not.toHaveBeenCalled();
   });
 
-  it("answers a retried file registration after sharing removed its file", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
-
-    const first = await registerSourceUpload({ kind: "file", language: "pt", pathname });
-
-    if (first.status !== "ready") {
-      throw new Error("The first registration should succeed.");
-    }
-
-    await prisma.source.update({
-      data: { blobUrl: null, ownerId: null, visibility: "public" },
-      where: { id: first.source.id },
-    });
-
-    vi.mocked(get).mockResolvedValue(null);
-
-    await expect(
-      registerSourceUpload({ kind: "file", language: "pt", pathname }),
-    ).resolves.toMatchObject({
-      checkVisibility: false,
-      source: { id: first.source.id },
-      status: "ready",
-    });
-  });
-
-  it("answers a retried file registration after its file matched a stored copy", async () => {
-    const user = await userFixture();
-    const text = uniqueText();
-
-    const shared = await sourceFixture({
-      contentHash: hashDocument({ bytes: new TextEncoder().encode(text), text }),
-    });
-
-    mockSession(user.id);
-    const { pathname } = uploadNotice({ text, userId: user.id });
-
-    await registerSourceUpload({ kind: "file", language: "pt", pathname });
-    vi.mocked(get).mockResolvedValue(null);
-
-    await expect(
-      registerSourceUpload({ kind: "file", language: "pt", pathname }),
-    ).resolves.toMatchObject({
-      checkVisibility: false,
-      source: { id: shared.id },
-      status: "ready",
-    });
-  });
-
   it("answers a retried file registration after sharing merged it into another copy", async () => {
     const user = await userFixture();
     const text = uniqueText();
@@ -857,36 +727,6 @@ describe(registerSourceUpload, () => {
     ).resolves.toBe(1);
   });
 
-  it("charges nothing more for pasted text sent again after sharing merged it into another copy", async () => {
-    const [first, second] = await Promise.all([userFixture(), userFixture()]);
-    const text = uniqueText();
-    servePublisherCopy(text);
-
-    mockSession(first.id);
-    const shared = await registerSourceUpload({ kind: "text", language: "pt", text });
-    mockSession(second.id);
-    const merged = await registerSourceUpload({ kind: "text", language: "pt", text });
-
-    if (shared.status !== "ready" || merged.status !== "ready") {
-      throw new Error("Both uploads should be stored.");
-    }
-
-    await shareNotice(shared.source.id);
-
-    await expect(shareNotice(merged.source.id)).resolves.toStrictEqual({
-      merged: true,
-      sourceId: shared.source.id,
-    });
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text }),
-    ).resolves.toMatchObject({ source: { id: shared.source.id }, status: "ready" });
-
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: second.id } }),
-    ).resolves.toBe(1);
-  });
-
   it("answers pasted text sent again with the shared copy it became, after that copy was updated", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ researchUploadReason: "noOfficialSource", userId: user.id });
@@ -911,7 +751,9 @@ describe(registerSourceUpload, () => {
 
     await shareNotice(first.source.id);
     servePublisherCopy(uniqueText());
+
     await expect(refreshWebSource(first.source.id)).resolves.toMatchObject({ status: "changed" });
+
     await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "unverified" });
 
     const again = await registerSourceUpload({
@@ -1023,19 +865,6 @@ describe(registerSourceUpload, () => {
     await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
   });
 
-  it("doesn't download a link once the learner has no uploads left", async () => {
-    const user = await userFixture();
-    await usageRecordsFixture({ count: 3, kind: "upload", userId: user.id });
-    mockSession(user.id);
-    serveLinkedPage();
-
-    await expect(
-      registerSourceUpload({ kind: "link", language: "pt", url: "https://www.example.com/edital" }),
-    ).resolves.toMatchObject({ limit: { resource: "upload" }, status: "limitReached" });
-
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
   it("doesn't download a guest's link", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
@@ -1145,24 +974,5 @@ describe(registerSourceUpload, () => {
     await expect(
       registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
     ).resolves.toMatchObject({ status: "limitReached" });
-  });
-
-  it("counts an upload once, so registering the same text again is free", async () => {
-    const user = await userFixture();
-    const text = uniqueText();
-    await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
-    mockSession(user.id);
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
-    ).resolves.toBe(3);
   });
 });

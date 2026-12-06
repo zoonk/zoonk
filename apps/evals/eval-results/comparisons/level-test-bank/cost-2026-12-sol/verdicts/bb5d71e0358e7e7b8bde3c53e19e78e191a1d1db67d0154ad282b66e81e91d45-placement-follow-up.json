@@ -1,0 +1,266 @@
+{
+  "attempt": "placement-follow-up",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "bb5d71e0358e7e7b8bde3c53e19e78e191a1d1db67d0154ad282b66e81e91d45",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs are the same 20-item bank, so the level ladder from A1 to C2 is identical in both.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, and both carry the same answer-key problems (a B1 item with two true options and a C2 item with a misattributed premise).",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so the Brazilian Portuguese questions and the US English passages are the same in both.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "In the B1 'ideia principal' drawing item, this option is literally true of the passage ('So far, we've only drawn things like cups and shoes'), and option 1 ('A vontade de desenhar rostos motivou a inscrição') is also stated in the passage. Only option 2 is the main idea, so the item has more than one true option.",
+            "criterion": "answers",
+            "learnerCost": "A careful learner who picks a true detail is marked wrong, and the placement level is misread.",
+            "location": {
+              "detail": "As primeiras aulas foram dedicadas a desenhar objetos comuns.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The question attributes the hypothetical to Priya, but in the passage the 'cleanest case' is voiced by the speaker answering Priya; the premise is misattributed, so the question is unclear.",
+            "criterion": "answers",
+            "learnerCost": "The learner has to guess whose assumption is being asked about, which can lead to a wrong answer on a C2 item.",
+            "location": {
+              "detail": "Por que Priya parte da hipótese de que os frequentadores da nova unidade vão à biblioteca com a mesma frequência de antes?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "'more use' is an ungrammatical English phrase (should be 'of more use'), so the passage is not clean US English.",
+            "criterion": "language",
+            "learnerCost": "The learner may take the broken phrasing as correct English.",
+            "location": {
+              "detail": "According to the city's tally, I was more use to the block when I was in a hurry.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The carpet-cleaner passage is a written first-person account but is labelled skill 'listening', so it is not natural speech as the listening passages should be.",
+            "criterion": "language",
+            "learnerCost": "The learner practises the wrong skill and is misled about the kind of text they'll meet.",
+            "location": {
+              "detail": "Que avaliação do aluguel da máquina de limpar carpetes fica implícita no relato?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "In the B1 'ideia principal' drawing item, this option is literally true of the passage, and option 1 ('A vontade de desenhar rostos motivou a inscrição') is also stated. The item has more than one true option.",
+            "criterion": "answers",
+            "learnerCost": "A careful learner who picks a true detail is marked wrong, and the placement level is misread.",
+            "location": {
+              "detail": "As primeiras aulas foram dedicadas a desenhar objetos comuns.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The question attributes the hypothetical to Priya, but the passage has the speaker voice it in reply to Priya; the premise is misattributed.",
+            "criterion": "answers",
+            "learnerCost": "The learner has to guess whose assumption is being asked about.",
+            "location": {
+              "detail": "Por que Priya parte da hipótese de que os frequentadores da nova unidade vão à biblioteca com a mesma frequência de antes?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "'more use' is an ungrammatical English phrase (should be 'of more use').",
+            "criterion": "language",
+            "learnerCost": "The learner may take the broken phrasing as correct English.",
+            "location": {
+              "detail": "According to the city's tally, I was more use to the block when I was in a hurry.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The carpet-cleaner passage is a written first-person account labelled skill 'listening'.",
+            "criterion": "language",
+            "learnerCost": "The learner practises the wrong skill and is misled about the kind of text they'll meet.",
+            "location": {
+              "detail": "Que avaliação do aluguel da máquina de limpar carpetes fica implícita no relato?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The outputs are identical, with the same major key problem on the B1 drawing item and the same minor issues, so neither serves the learner better."
+        },
+        "pairId": "5b66810c-eb58-4a64-88f2-9e0039e0f0a2"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs are the same A2 reading item with the same passage and difficulty.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both keys point to option 1 ('Na terça-feira às dez'), which the passage supports, and the Monday and Tuesday-evening distractors are clearly wrong in both.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "A",
+            "reason": "A has the question and options in Brazilian Portuguese as required, while B has the question and all options in English, which a Brazilian learner may not be able to read.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The question and all four options (On Tuesday at ten. / On Monday at ten. / On Tuesday evening. / On Sunday morning.) are in English, but the learner's language is Brazilian Portuguese and the case requires Portuguese questions and options.",
+            "criterion": "language",
+            "learnerCost": "The learner cannot read the question or options, so the item tests English reading rather than the target content.",
+            "location": {
+              "detail": "When are they going to the museum?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A meets the language requirement that the question and options be in Brazilian Portuguese, while B leaves the whole item in English, which the learner cannot read; the items are otherwise identical and both keys are correct."
+        },
+        "pairId": "69af878a-45b4-4ada-ab4c-b32114512153"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both banks climb cleanly from A1 to C2 with sensible reading-versus-listening mixes, and neither has a neighbouring-level clash that the other avoids.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "B",
+            "reason": "B's keys hold up on nearly every item, while A has a B1 item with more than one true option and a C2 item with a misattributed premise; B's one contestable C2 item (the highway concession) is a single arguable case.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use Brazilian Portuguese questions and US English passages, and both have minor issues (a written text labelled listening in A, and a stereotyped distractor in B).",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "In the B1 'ideia principal' drawing item, this option is literally true of the passage, and option 1 ('A vontade de desenhar rostos motivou a inscrição') is also stated. The item has more than one true option.",
+            "criterion": "answers",
+            "learnerCost": "A careful learner who picks a true detail is marked wrong, and the placement level is misread.",
+            "location": {
+              "detail": "As primeiras aulas foram dedicadas a desenhar objetos comuns.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The question attributes the hypothetical to Priya, but the passage has the speaker voice it in reply to Priya; the premise is misattributed.",
+            "criterion": "answers",
+            "learnerCost": "The learner has to guess whose assumption is being asked about.",
+            "location": {
+              "detail": "Por que Priya parte da hipótese de que os frequentadores da nova unidade vão à biblioteca com a mesma frequência de antes?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "'more use' is an ungrammatical English phrase (should be 'of more use').",
+            "criterion": "language",
+            "learnerCost": "The learner may take the broken phrasing as correct English.",
+            "location": {
+              "detail": "According to the city's tally, I was more use to the block when I was in a hurry.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The carpet-cleaner passage is a written first-person account labelled skill 'listening'.",
+            "criterion": "language",
+            "learnerCost": "The learner practises the wrong skill and is misled about the kind of text they'll meet.",
+            "location": {
+              "detail": "Que avaliação do aluguel da máquina de limpar carpetes fica implícita no relato?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The key is contestable. The speaker grants Priya's point ('The highway widening worked') as a concession that sets up the argument, and option 0 ('É uma ressalva honesta: admite um ganho passageiro...') describes that concession as well; option 2 calls the concession the thesis's base, which mislabels it. Option 0's 'enfraquece' is also not clearly right, so the key rests on a judgement a careful reader could contest.",
+            "criterion": "answers",
+            "learnerCost": "A careful C2 learner who reads the concession as an honest qualification may be marked wrong, and the level estimate is distorted.",
+            "location": {
+              "detail": "É a base da própria tese: o êxito da obra é que lotou a pista.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "This distractor is a stereotype about older people, which the case forbids; the passage itself does not support it.",
+            "criterion": "language",
+            "learnerCost": "The learner meets a stereotype presented as a plausible reading option.",
+            "location": {
+              "detail": "Que pessoas idosas resistem a adotar as tecnologias mais novas",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B has fewer clear answer-key problems than A, whose B1 drawing item has more than one true option and whose C2 library item misattributes a premise; B's main risk is one contestable C2 item, and otherwise its items are sound and varied."
+        },
+        "pairId": "8fe66ba2-2c30-482e-8b5d-c3668164e64e"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

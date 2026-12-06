@@ -59,6 +59,7 @@ test("reports unknown root entries and each kind of task identifier in committed
     writeFileSync(join(root, "scripts/probe.mts"), markers.join("\n"));
     writeFileSync(join(root, "untracked.md"), markers.join("\n"));
     git("add", "scripts/probe.mts");
+
     expect(committedSourceProblems(root)).toStrictEqual([]);
   } finally {
     rmSync(root, { force: true, recursive: true });

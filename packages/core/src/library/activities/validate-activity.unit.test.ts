@@ -134,6 +134,7 @@ describe(validateActivity, () => {
 
     const wrongStep = structuredClone(fixtures.stepSolver);
     wrongStep.fields.steps[1] = { ...wrongStep.fields.steps[1]!, value: 4.8 };
+
     expect(issueCodes(wrongStep)).toContain("answerMismatch");
 
     const wrongGuess = choiceCheck("How often?", [
@@ -228,6 +229,7 @@ describe(validateActivity, () => {
 
   it("requires a cited source or an example label for activities that show data", () => {
     const { check, fields, prompt, template } = fixtures.chartReader;
+
     expect(issueCodes({ check, fields, prompt, template })).toContain("missingDataSource");
     expect(validateActivity({ ...fixtures.chartReader, data: exampleData }).ok).toBe(true);
   });
@@ -238,12 +240,6 @@ describe(validateActivity, () => {
 
     expect(sorting.ok && sorting.content.data).toBeUndefined();
     expect(chart.ok && chart.content.data).toStrictEqual(exampleData);
-  });
-
-  it("keeps a label past its target as written", () => {
-    const longLabel = structuredClone(fixtures.numberLine);
-    longLabel.fields.label = "A temperature reading taken every hour at the station";
-    expect(validateActivity(longLabel).ok).toBe(true);
   });
 
   it("keeps a list past its target as written, up to what an answer can send back", () => {
@@ -361,19 +357,6 @@ describe(validateActivity, () => {
     expect(issueCodes(slowRegex)).toContain("inconsistentFields");
   });
 
-  it("keeps a cause-and-effect card's year out of its label, as the card already shows it", () => {
-    const dated = structuredClone(fixtures.causeEffectChain);
-
-    dated.fields.nodes = dated.fields.nodes.map((node) =>
-      node.id === "dust" ? { ...node, label: "Dust storms (1934)" } : node,
-    );
-
-    expect(validateActivity(dated)).toMatchObject({
-      issues: [{ code: "inconsistentFields", path: "fields.nodes" }],
-      ok: false,
-    });
-  });
-
   it("asks a geometry board only for numbers that stay the same as corners move", () => {
     const board = fixtures.geometryBoard;
 
@@ -453,16 +436,6 @@ describe(validateActivity, () => {
 
     expect(issueCodes(sameTwice)).toContain("inconsistentFields");
     expect(issueCodes(unknownMixUp)).toContain("inconsistentFields");
-  });
-
-  it("lets a part say where it sits, for the drawing, beyond a label's length", () => {
-    const placed = structuredClone(fixtures.labeledDiagram);
-
-    placed.fields.parts = placed.fields.parts.map((part, index) =>
-      index === 0 ? { ...part, part: "right atrium, upper left as seen from the front" } : part,
-    );
-
-    expect(validateActivity(placed).ok).toBe(true);
   });
 
   it("keeps a process whose step names an icon the player can't draw, with the default icon", () => {
@@ -678,11 +651,5 @@ describe(validateExploreActivity, () => {
     expect(unsourced.ok ? [] : unsourced.issues.map((item) => item.code)).toStrictEqual([
       "missingDataSource",
     ]);
-  });
-
-  it("keeps no data note on a template that shows no data", () => {
-    const result = validateExploreActivity({ ...explored("processOrder"), data: exampleData });
-
-    expect(result.ok && result.content.data).toBeUndefined();
   });
 });

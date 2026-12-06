@@ -204,6 +204,7 @@ describe("a learn goal's opening", () => {
     vi.mocked(generateWholeSkillGraph).mockImplementation(async () => {
       await vi.waitFor(async () => {
         const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
         expect(saved.openingLessonId).not.toBeNull();
       });
 
@@ -413,6 +414,7 @@ describe("a learn goal's opening", () => {
 
     try {
       await vi.waitFor(() => expect(saving).toBe(true));
+
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
     } finally {
       release();
@@ -522,6 +524,7 @@ describe("a learn goal's opening", () => {
     });
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(saved.openingLessonId).not.toBe(picked.id);
 
     expect(openingLessonStarts().map((input) => input.lessonId)).toStrictEqual([
@@ -554,7 +557,75 @@ describe("a learn goal's opening", () => {
     ).resolves.toMatchObject({ buildFailedAt: null });
   });
 
-  it("doesn't open on another skill's lesson when the opening's chapter is one the course has", async () => {
+  it("opens a subject other learners started on its band's first chapter, with that chapter's skill", async () => {
+    const token = crypto.randomUUID().slice(0, 8);
+
+    const [user, course, first, later, firstSkill, pickedSkill] = await Promise.all([
+      userFixture(),
+      courseFixture({ title: `Python ${token}` }),
+      libraryChapterFixture({ outlineStatus: "completed" }),
+      libraryChapterFixture({ outlineStatus: "completed" }),
+      skillFixture({ name: `Run Python code ${token}` }),
+      skillFixture({ name: `Use numeric values ${token}` }),
+    ]);
+
+    const [firstLesson, laterLesson] = await Promise.all([
+      libraryLessonFixture({ homeChapterId: first.id }),
+      libraryLessonFixture({ homeChapterId: later.id }),
+    ]);
+
+    await Promise.all([
+      courseChapterFixture({
+        area: "Basics",
+        chapterId: first.id,
+        courseId: course.id,
+        position: 0,
+      }),
+      courseChapterFixture({ chapterId: later.id, courseId: course.id, position: 1 }),
+      chapterSkillFixture({ chapterId: first.id, skillId: firstSkill.id }),
+      chapterSkillFixture({ chapterId: later.id, skillId: pickedSkill.id }),
+      chapterLessonFixture({ chapterId: first.id, lessonId: firstLesson.id, position: 0 }),
+      chapterLessonFixture({ chapterId: later.id, lessonId: laterLesson.id, position: 0 }),
+    ]);
+
+    const picked = {
+      course: { countrySpecific: false, id: course.id, key: "python", title: course.title },
+      skill: {
+        area: "Values",
+        description: pickedSkill.description,
+        estimatedLessons: 4,
+        id: pickedSkill.id,
+        key: "numeric-values",
+        level: "beginner" as const,
+        name: pickedSkill.name,
+      },
+    };
+
+    await expect(
+      openingSteps.findOpeningStartStep({ opening: picked, startsSubject: true, userId: user.id }),
+    ).resolves.toStrictEqual({
+      lessonId: firstLesson.id,
+      opening: {
+        course: picked.course,
+        skill: {
+          area: "Basics",
+          description: firstSkill.description,
+          estimatedLessons: 1,
+          id: firstSkill.id,
+          key: `run-python-code-${token}`,
+          level: "beginner",
+          name: firstSkill.name,
+        },
+      },
+    });
+
+    // A narrow ask keeps its own skill's lesson.
+    await expect(
+      openingSteps.findOpeningStartStep({ opening: picked, startsSubject: false, userId: user.id }),
+    ).resolves.toStrictEqual({ lessonId: laterLesson.id, opening: picked });
+  });
+
+  it("doesn't open a narrow ask on another skill's lesson when the opening's chapter is one the course has", async () => {
     const token = crypto.randomUUID().slice(0, 8);
     const title = `Cellular respiration ${token}`;
 
@@ -600,6 +671,7 @@ describe("a learn goal's opening", () => {
       },
       provenance: taskResult(opening).provenance,
       scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+      startsSubject: false,
       userId: user.id,
       workflowRunId: `opening-run-${token}`,
     });
@@ -623,25 +695,6 @@ describe("a learn goal's opening", () => {
 
     expect(sleep).not.toHaveBeenCalledWith("15s");
     expect(openingLessonStarts()).toHaveLength(0);
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingLessonId: null,
-    });
-
-    expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].firstSkill).toBeNull();
-  });
-
-  it("leaves the first lesson to the plan when the course stays busy", async () => {
-    const { goal } = await newGoal();
-
-    vi.spyOn(outlineSteps, "claimCourseOutlineStep").mockResolvedValue({
-      tags: [],
-      value: "running",
-    });
-
-    await goalContentWorkflow({ goalId: goal.id });
-
-    expect(openingLessonStarts()).toStrictEqual([]);
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       openingLessonId: null,

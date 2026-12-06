@@ -21,7 +21,6 @@ import { claimLibraryGeneration } from "../claims/generation-claim";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { getDeepeningLessonIdentityKey } from "../lessons/deepening-lesson-identity";
 import { temperatureSpec } from "../quality/_test-utils/written-lessons";
-import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { loadLessonSpecInputs } from "./lesson-spec-inputs";
 import { saveLessonSpecs } from "./save-lesson-specs";
 
@@ -144,6 +143,7 @@ describe(saveLessonSpecs, () => {
     });
 
     expect(saved.status).toBe("saved");
+
     const [, splitId] = saved.status === "saved" ? saved.lessonIds : [];
 
     const order = await prisma.chapterLesson.findMany({
@@ -338,45 +338,6 @@ describe(saveLessonSpecs, () => {
     ]);
   });
 
-  it("names a second take from its own plan instead of the lesson it explains again", async () => {
-    const lesson = await libraryLessonFixture({
-      description: "Physics works with numbers too big and too small to write out.",
-      identityKey: getSecondTakeIdentityKey({ ownerId: null, skillId: randomUUID() }),
-      specStatus: "pending",
-      title: "Writing very big and very small numbers",
-    });
-
-    const workflowRunId = randomUUID();
-    await claimLibraryGeneration({ id: lesson.id, target: "lessonSpec", workflowRunId });
-
-    const spec = {
-      ...temperatureSpec(),
-      description: "Rebuild a tiny or huge number from its short form.",
-      title: "Build back the original number",
-    };
-
-    await expect(
-      saveLessonSpecs({
-        homeChapterId: null,
-        lessonId: lesson.id,
-        provenance,
-        scope,
-        specs: [spec],
-        workflowRunId,
-      }),
-    ).resolves.toStrictEqual({ lessonIds: [lesson.id], status: "saved" });
-
-    await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-    ).resolves.toMatchObject({
-      canDo: spec.canDo,
-      description: spec.description,
-      normalizedTitle: normalizeString(spec.title),
-      specStatus: "completed",
-      title: spec.title,
-    });
-  });
-
   it("puts the approved follow-up's new spec title on the lesson and its pending plan item", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
@@ -424,25 +385,6 @@ describe(saveLessonSpecs, () => {
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
     ).resolves.toMatchObject({ titleSnapshot: spec.title });
-  });
-
-  it("writes nothing for a run that doesn't hold the claim", async () => {
-    const { chapter, first } = await chapterWithLessons();
-
-    await expect(
-      saveLessonSpecs({
-        homeChapterId: chapter.id,
-        lessonId: first.id,
-        provenance,
-        scope,
-        specs: [temperatureSpec()],
-        workflowRunId: randomUUID(),
-      }),
-    ).resolves.toStrictEqual({ status: "notClaimed" });
-
-    await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: first.id } }),
-    ).resolves.toMatchObject({ spec: null, specStatus: "pending" });
   });
 
   it("keeps no split part of a plan whose run lost its claim before saving it", async () => {

@@ -60,9 +60,11 @@ describe("example lines written from memory", () => {
     await writeLine(learner.id);
 
     await updateMemoryFact({ factId: fact.id, input: { category: "background" } });
+
     await expect(countLines(learner.id)).resolves.toBe(1);
 
     await updateMemoryFact({ factId: fact.id, input: { statement: "Works at a bakery" } });
+
     await expect(countLines(learner.id)).resolves.toBe(0);
   });
 
@@ -96,6 +98,7 @@ describe("example lines written from memory", () => {
     await writeLine(learner.id, "When you rent in Toronto, 25% off the first month saves 500.");
 
     await undoMemoryChanges({ changes: [{ factId: added.id, previousFactId: null }] });
+
     await expect(countLines(learner.id)).resolves.toBe(0);
   });
 
@@ -104,9 +107,11 @@ describe("example lines written from memory", () => {
     await writeLine(learner.id);
 
     await updateMemorySettings({ enabled: true });
+
     await expect(countLines(learner.id)).resolves.toBe(1);
 
     await updateMemorySettings({ enabled: false });
+
     await expect(countLines(learner.id)).resolves.toBe(0);
   });
 });

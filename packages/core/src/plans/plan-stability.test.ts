@@ -175,6 +175,7 @@ describe("a plan nobody changed", () => {
     await openToday(goal.id);
 
     await expect(readPlanDates(plan.id)).resolves.toStrictEqual(studied);
+
     await assertRetainedSummary({ day: "2020-09-29", planId: plan.id, userId: user.id });
 
     await studyThrough({ isoDate: "2020-10-04", planId: plan.id });
@@ -295,6 +296,7 @@ describe("the Library outlining a plan's lessons", () => {
     const after = await prisma.planItem.findMany({ where: { planId: plan.id } });
 
     const lawLessons = after.filter((item) => item.skillId === law && item.lessonId !== null);
+
     expect(lawLessons.length).toBeGreaterThan(0);
 
     expect(

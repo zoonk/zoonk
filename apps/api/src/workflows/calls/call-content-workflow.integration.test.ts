@@ -114,7 +114,9 @@ describe(callContentWorkflow, () => {
     );
 
     await expect(startCallWriting(writing)).resolves.toBe(first);
+
     release.resolve(null);
+
     await expect(getRun(first).returnValue).resolves.toStrictEqual({ status: "written" });
 
     expect(generateConversationScenario).toHaveBeenCalledOnce();
@@ -148,6 +150,7 @@ describe(callContentWorkflow, () => {
     for (const attempt of [1, 2]) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- The second run must find the first one's card.
       const run = await start(callContentWorkflow, [writing]);
+
       // oxlint-disable-next-line eslint/no-await-in-loop -- Each run ends before the next starts.
       await expect(run.returnValue, `run ${attempt}`).resolves.toStrictEqual({ status: "written" });
     }

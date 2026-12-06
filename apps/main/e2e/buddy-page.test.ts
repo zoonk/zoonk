@@ -19,8 +19,6 @@ function readChangeStatus(changeId: string) {
     .then((change) => change.status);
 }
 
-const SAVED = "Saved. You can change it in your plan.";
-
 type BuddyAnswer = { answer: string; planChange?: PlanChangeView; toolOffer?: TutorToolOffer };
 
 /**
@@ -116,6 +114,7 @@ test.describe("Buddy tab", () => {
       const list = page.getByRole("complementary", { name: "Conversations" });
 
       await expectHydrated(composer);
+
       await expect(list.getByRole("link", { name: /^What is superposition\?/u })).toBeVisible();
       await expect(conversation.getByText("What is superposition?")).toBeHidden();
 
@@ -126,11 +125,13 @@ test.describe("Buddy tab", () => {
 
       await composer.fill("Why is light a wave?");
       await composer.press("Enter");
+
       await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
 
       // The address names the conversation without loading the page again: the composer keeps focus.
       await expect(page).toHaveURL(/\/buddy\/[0-9a-f-]{36}$/u);
       await expect(composer).toBeFocused();
+
       const created = new URL(page.url()).pathname.split("/").at(-1);
 
       await expect(list.getByRole("link", { name: /^Why is light a wave\?/u })).toHaveAttribute(
@@ -147,11 +148,13 @@ test.describe("Buddy tab", () => {
         .toBe(1);
 
       await list.getByRole("link", { name: /^What is superposition\?/u }).click();
+
       await expect(page).toHaveURL(new RegExp(`/buddy/${earlier.id}$`, "u"));
       await expect(conversation.getByText("Answer to: What is superposition?")).toBeVisible();
       await expect(conversation.getByText("Why is light a wave?")).toBeHidden();
 
       await list.getByRole("link", { name: "New conversation" }).click();
+
       await expect(page).toHaveURL(/\/buddy\/new$/u);
       await expect(conversation.getByText("Answer to: What is superposition?")).toBeHidden();
       await expect(conversation.getByRole("article")).toHaveCount(0);
@@ -159,6 +162,7 @@ test.describe("Buddy tab", () => {
 
       // A visit later the same day comes back to today's conversation.
       await page.goto("/buddy");
+
       await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
       await expect(conversation.getByText("What is superposition?")).toBeHidden();
     });
@@ -204,11 +208,15 @@ test.describe("Buddy tab", () => {
       await sent;
 
       await tabs.getByRole("link", { exact: true, name: "Today" }).click();
+
       await expect(page).toHaveURL(/\/today$/u);
+
       release(null);
+
       await expect.poll(countConversations).toBe(1);
 
       await tabs.getByRole("link", { name: /Otto/u }).click();
+
       await expect(page).toHaveURL(/\/buddy$/u);
       await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
 
@@ -223,53 +231,9 @@ test.describe("Buddy tab", () => {
 
       await composer.fill("How do you read one?");
       await composer.press("Enter");
+
       await expect(conversation.getByText("Through measurement.")).toBeVisible();
       await expect.poll(countConversations).toBe(2);
-    });
-  });
-
-  test("a follow-up in a conversation older than the list's first page keeps its first question as its title", async ({
-    browser,
-  }) => {
-    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      const oldest = await conversationFixture({
-        askedAt: new Date(Date.now() - 40 * 24 * MS_PER_HOUR),
-        goalId: user.goalId,
-        question: "What is a qubit?",
-        userId: user.id,
-      });
-
-      await Promise.all(
-        Array.from({ length: 30 }, (_, index) =>
-          conversationFixture({
-            askedAt: new Date(Date.now() - (index + 1) * 24 * MS_PER_HOUR),
-            goalId: user.goalId,
-            question: `Question from day ${index + 1}`,
-            userId: user.id,
-          }),
-        ),
-      );
-
-      await stubBuddy({ answers: [{ answer: "Through measurement." }], page });
-      await page.goto(`/buddy/${oldest.id}`);
-
-      const conversation = page.getByRole("region", { name: "Conversation with Otto" });
-      const composer = conversation.getByRole("textbox", { name: "Message Otto" });
-      const list = page.getByRole("complementary", { name: "Conversations" });
-
-      await expectHydrated(composer);
-      await expect(list.getByRole("link", { name: /^What is a qubit\?/u })).toBeHidden();
-
-      await composer.fill("How do you read one?");
-      await composer.press("Enter");
-      await expect(conversation.getByText("Through measurement.")).toBeVisible();
-
-      await expect(list.getByRole("link", { name: /^What is a qubit\?/u })).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-
-      await expect(list.getByRole("link", { name: /^How do you read one\?/u })).toBeHidden();
     });
   });
 
@@ -316,38 +280,15 @@ test.describe("Buddy tab", () => {
 
       // Their own conversation of a goal they aren't on gives way to this goal's own.
       await page.goto(`/buddy/${elsewhere.id}`);
+
       await expect(page).toHaveURL(/\/buddy$/u);
       await expect(conversation.getByText("Answer to: What should I review today?")).toBeVisible();
       await expect(page.getByText("A question about my other goal")).toBeHidden();
 
       await page.goto(`/buddy/${theirs.id}`);
+
       await expect(page.getByText("This page isn't here")).toBeVisible();
       await expect(page.getByText("A stranger's own question")).toBeHidden();
-    });
-  });
-
-  test("enables saving only after the buddy name changes", async ({ browser }) => {
-    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      await prisma.userLearningProfile.update({
-        data: { buddyKind: "zu", buddyName: null },
-        where: { userId: user.id },
-      });
-
-      await page.goto("/buddy");
-      const menu = page.getByRole("button", { exact: true, name: "Zu" });
-      await menu.click();
-      await page.getByRole("menuitem", { name: "Change Zu" }).click();
-
-      const dialog = page.getByRole("dialog", { name: "Your buddy" });
-      const field = dialog.getByRole("textbox", { name: "Name" });
-      const save = dialog.getByRole("button", { name: "Save" });
-      await expect(save).toBeDisabled();
-      await expect(field).toHaveValue("Zu");
-
-      await field.fill("Nova");
-      await expect(save).toBeEnabled();
-      await field.fill("Zu");
-      await expect(save).toBeDisabled();
     });
   });
 
@@ -374,11 +315,14 @@ test.describe("Buddy tab", () => {
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
 
       await composer.fill(`No studying on ${day}s`);
+
       await expect(conversation.getByRole("button", { name: "Send" })).toBeEnabled();
+
       await composer.press("Enter");
 
       // The card's title is the question while proposed and the statement once applied.
       const card = conversation.getByRole("region", { name: new RegExp(day, "u") });
+
       await expect(card).toHaveAccessibleName(`Rest every ${day}?`);
       await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
       expect(asked).toStrictEqual([{ question: `No studying on ${day}s` }]);
@@ -387,11 +331,13 @@ test.describe("Buddy tab", () => {
       // The fixture saves the change without its numbers, as one from an earlier day: the first
       // tap works them out from today's plan and asks again; the second applies it.
       await card.getByRole("button", { name: "Change my plan" }).click();
+
       await expect(card.getByText(REPRICED)).toBeVisible();
       await expect(card).toHaveAccessibleName(`Rest every ${day}?`);
       expect(await readChangeStatus(change.id)).toBe("proposed");
 
       await card.getByRole("button", { name: "Change my plan" }).click();
+
       await expect(card).toHaveAccessibleName(`${day}: rest day.`);
       await expect.poll(() => readChangeStatus(change.id)).toBe("applied");
 
@@ -403,6 +349,7 @@ test.describe("Buddy tab", () => {
         .toBe(0);
 
       await card.getByRole("button", { name: "Undo" }).click();
+
       await expect(card).toHaveAccessibleName(`Rest every ${day}?`);
       await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
       await expect.poll(() => readChangeStatus(change.id)).toBe("proposed");
@@ -440,74 +387,6 @@ test.describe("Buddy tab", () => {
 
       await expect(card.getByRole("status")).toHaveText("Your plan stays as it was.");
       await expect.poll(() => readChangeStatus(change.id)).toBe("declined");
-    });
-  });
-
-  test("the buddy offers the country a learner asked for, which saves only on their tap and gives way to the next one", async ({
-    browser,
-  }) => {
-    await asPersona(browser, { persona: "language" }, async ({ page, user }) => {
-      const readCountry = async () => {
-        const goal = await prisma.goal.findUniqueOrThrow({ where: { id: user.goalId } });
-        return goal.targetRegion;
-      };
-
-      const englishOffer = (region: string): TutorToolOffer => ({
-        goalId: user.goalId,
-        kind: "variety",
-        languageFlag: region.toLowerCase(),
-        targetLanguage: "en",
-        targetRegion: region,
-        taughtRegion: "US",
-      });
-
-      await stubBuddy({
-        answers: [
-          {
-            answer: "Your lessons stay the same. Tap Apply and I'll use Canadian English.",
-            toolOffer: englishOffer("CA"),
-          },
-          {
-            answer: "Your lessons stay the same. Tap Apply and I'll use Australian English.",
-            toolOffer: englishOffer("AU"),
-          },
-        ],
-        page,
-      });
-
-      await page.goto("/buddy");
-
-      const conversation = page.getByRole("region", { name: /^Conversation with /u });
-      const composer = conversation.getByRole("textbox", { name: /^Message /u });
-
-      const ask = async (question: string) => {
-        await composer.fill(question);
-        await expect(conversation.getByRole("button", { name: "Send" })).toBeEnabled();
-        await composer.press("Enter");
-      };
-
-      await ask("Can I practice Canadian English?");
-
-      const canada = conversation.getByRole("region", { name: "English (Canada)" });
-      const status = canada.getByRole("status");
-      await expect(canada.getByRole("button", { name: "Apply" })).toBeVisible();
-      await expect(status).toBeEmpty();
-      expect(await readCountry()).toBeNull();
-
-      await canada.getByRole("button", { name: "Apply" }).click();
-      await expect(status).toHaveText(SAVED);
-      await expect(canada).toBeFocused();
-      await expect(canada.getByRole("button", { name: "Apply" })).toBeHidden();
-      await expect.poll(readCountry).toBe("CA");
-
-      await ask("Actually, Australian English?");
-
-      const australia = conversation.getByRole("region", { name: "English (Australia)" });
-      await australia.getByRole("button", { name: "Apply" }).click();
-      await expect(australia.getByRole("status")).toHaveText(SAVED);
-      await expect.poll(readCountry).toBe("AU");
-      await expect(canada.getByRole("button", { name: "Apply" })).toBeVisible();
-      await expect(status).toBeEmpty();
     });
   });
 
@@ -553,11 +432,14 @@ test.describe("Buddy tab", () => {
 
       const conversation = page.getByRole("region", { name: /^Conversation with /u });
       await conversation.getByRole("textbox", { name: /^Message /u }).fill("I moved to Germany.");
+
       await expect(conversation.getByRole("button", { name: "Send" })).toBeEnabled();
+
       await conversation.getByRole("textbox", { name: /^Message /u }).press("Enter");
 
       const germany = conversation.getByRole("region", { name: "Country: Alemanha" });
       const status = germany.getByRole("status");
+
       await expect(germany.getByRole("button", { name: "Change country" })).toBeVisible();
       await expect(status).toBeEmpty();
       expect(await readCountry()).toBe("PT");

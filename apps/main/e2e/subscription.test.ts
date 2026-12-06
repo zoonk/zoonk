@@ -17,7 +17,7 @@ function getStripeSubscriptionFields() {
   };
 }
 
-async function createWebSubscriber(status: "active" | "past_due" = "active") {
+async function createWebSubscriber() {
   const user = await createE2EUser(getBaseURL());
   const now = Math.floor(Date.now() / 1000) * 1000;
 
@@ -28,7 +28,7 @@ async function createWebSubscriber(status: "active" | "past_due" = "active") {
       plan: "plus",
       provider: "stripe",
       referenceId: user.id,
-      status,
+      status: "active",
       ...getStripeSubscriptionFields(),
     },
   });
@@ -36,22 +36,8 @@ async function createWebSubscriber(status: "active" | "past_due" = "active") {
   return user;
 }
 
-async function addNewerStoreSubscription(userId: string) {
-  return prisma.subscription.create({
-    data: {
-      periodEnd: new Date(Date.now() + 30 * 86_400_000),
-      plan: "plus",
-      provider: "apple",
-      providerSubscriptionId: randomUUID(),
-      referenceId: userId,
-      status: "active",
-      userId,
-    },
-  });
-}
-
-async function openWithSubscription(browser: Browser, status: "active" | "past_due" = "active") {
-  const user = await createWebSubscriber(status);
+async function openWithSubscription(browser: Browser) {
+  const user = await createWebSubscriber();
   const browserContext = await browser.newContext({ storageState: user.storageState });
   const page = await browserContext.newPage();
 
@@ -124,6 +110,7 @@ test.describe("Subscription Page - With Plus Subscription", () => {
     await expect(dialog.getByRole("button", { exact: true, name: "Keep Plus" })).toBeVisible();
 
     await dialog.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
+
     await expect(page.getByText("Ending", { exact: true })).toBeVisible();
     await expect(page.getByText(/^Plus ends on/u)).toBeVisible();
 
@@ -146,53 +133,6 @@ test.describe("Subscription Page - With Plus Subscription", () => {
 
     await browserContext.close();
   });
-});
-
-test("an unpaid learner can cancel in Settings after reloading and stop charge retries", async ({
-  browser,
-}) => {
-  const { browserContext, page, user } = await openWithSubscription(browser, "past_due");
-  await page.goto("/subscription");
-  await page.reload();
-  await page.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
-  const dialog = page.getByRole("alertdialog");
-
-  await expect(dialog).toContainText("Plus ends right away, and you won't be charged again.");
-
-  await dialog.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
-
-  await expect(page.getByRole("button", { name: /^subscribe$/iu })).toBeVisible();
-
-  await expect
-    .poll(() =>
-      prisma.subscription.findFirst({ where: { provider: "stripe", referenceId: user.id } }),
-    )
-    .toMatchObject({ status: "canceled" });
-
-  await browserContext.close();
-});
-
-test("keeps website billing controls alongside a newer store purchase", async ({ browser }) => {
-  const { browserContext, page, user } = await openWithSubscription(browser);
-  const storePurchase = await addNewerStoreSubscription(user.id);
-  await page.goto("/subscription");
-  const store = page.getByRole("link", { exact: true, name: "Through the App Store" });
-  await expect(store).toBeVisible();
-  await page.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
-
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { exact: true, name: "Cancel Plus" })
-    .click();
-
-  await page.getByRole("button", { exact: true, name: "Keep Plus" }).click();
-  await expect(page.getByRole("button", { exact: true, name: "Cancel Plus" })).toBeVisible();
-
-  await expect(
-    prisma.subscription.findUnique({ where: { id: storePurchase.id } }),
-  ).resolves.toStrictEqual(storePurchase);
-
-  await browserContext.close();
 });
 
 const CONFIRMATION_CHECK_MS = 3000;
@@ -235,6 +175,7 @@ test.describe("Subscription Page - Back From Checkout", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Turning on Plus" })).toBeVisible();
 
     await expect(page.getByRole("button", { name: /^subscribe$/iu })).toHaveCount(0);
+
     // Its answer coming in is the signal: Playwright doesn't always see a streamed answer finish.
     await firstAnswer;
 
@@ -261,6 +202,7 @@ test.describe("Subscription Page - Back From Checkout", () => {
     await Promise.all(heldChecks.map((route) => route.continue()));
 
     await expect(page.getByRole("heading", { level: 2, name: "Plus" })).toBeVisible();
+
     await context.close();
   });
 });

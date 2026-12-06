@@ -73,6 +73,14 @@ function post(path: string, body: Record<string, unknown>, shape?: OutputShape):
   return { name: "request", request: { body, method: "POST", path }, shape };
 }
 
+function goalRepair(path: string): CommandSpec {
+  return {
+    arguments: 1,
+    build: ([goalId], { apply }) => post(path, { apply: apply === true, goalId }),
+    options: ["apply"],
+  };
+}
+
 const COMMANDS = new Map<string, CommandSpec>([
   [
     "login",
@@ -102,15 +110,8 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff repair-goal-breadth",
     { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
-  [
-    "staff repair-language-bands",
-    {
-      arguments: 1,
-      build: ([goalId], { apply }) =>
-        post("/staff/language-bands-repair", { apply: apply === true, goalId }),
-      options: ["apply"],
-    },
-  ],
+  ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
+  ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
   [
     "staff audit-clips",
     { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },

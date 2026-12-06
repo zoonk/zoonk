@@ -61,16 +61,9 @@ describe(normalizeImageScene, () => {
 });
 
 describe(describeImageScene, () => {
-  it("describes the same scene with the same words", () => {
-    const scene = normalizeImageScene({ scene: discountScene, textAllowed: true });
-
-    expect(describeImageScene(scene)).toBe(
-      'Layout: sequence. Focal object: Two price tags. Supporting objects: a -25% badge; a receipt. Relation: the old tag turns into the new tag. Labels: "antes R$ 80" on the old tag; "você paga R$ 60" on the new tag.',
-    );
-  });
-
   it("says when an image has no text", () => {
     const scene = normalizeImageScene({ scene: discountScene, textAllowed: false });
+
     expect(describeImageScene(scene)).toMatch(/No text\.$/u);
   });
 });

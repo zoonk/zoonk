@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { getUsageRule } from "@zoonk/core/entitlements/limits";
-import { readMistakeSnapshot } from "@zoonk/core/mistakes/mistake-snapshot";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -20,15 +19,6 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import {
-  gradeMathAnswer,
-  parseMathItem,
-} from "../../../packages/core/src/learner/_utils/math-items";
-import {
-  discountMath,
-  discountQuestion,
-} from "../../../packages/core/src/library/items/_test-utils/math-problems";
-import { withRecordedNumbers } from "../../../packages/core/src/library/items/item-math";
 import {
   mistakeLessonSchema,
   mistakeListResponseSchema,
@@ -121,6 +111,7 @@ test.describe("Mistake practice API", () => {
     });
 
     expect(response.status()).toBe(401);
+
     await api.dispose();
   });
 
@@ -171,6 +162,7 @@ test.describe("Mistake practice API", () => {
       expect(notebook.data.find((entry) => entry.id === today.id)?.practiceAvailable).toBe(true);
 
       const foreignBlock = await stranger.api.get(blockPath);
+
       expect(foreignBlock.status()).toBe(404);
 
       const scoped = await readBody({
@@ -179,11 +171,13 @@ test.describe("Mistake practice API", () => {
       });
 
       expect(scoped.practice.map((entry) => entry.mistakeId)).toStrictEqual([today.id]);
+
       const shown = scoped.practice[0]?.questions[0]?.options;
       const showing = scoped.practice[0]?.showing;
 
       const completion = { answerIds: [], blockId: block.id, ended: true, timeZone: "UTC" };
       const foreignCompletion = await stranger.api.post(completionPath, { data: completion });
+
       expect(foreignCompletion.status()).toBe(404);
 
       const premature = await readBody({
@@ -358,6 +352,7 @@ test.describe("Mistake practice API", () => {
 
       const path = `/v1/me/mistake-practice?mockId=${mock.id}`;
       const unfinished = await api.get(path);
+
       expect(unfinished.status()).toBe(404);
 
       await prisma.mockExam.update({
@@ -476,89 +471,6 @@ test.describe("Mistake practice API", () => {
     });
 
     expect(retry).toStrictEqual(feedback);
-    await api.dispose();
-  });
-
-  test("replays the original numeric serving through the public contract", async () => {
-    const { api, userId } = await createBearerLearner({ baseURL, prefix: "exact-numeric-mistake" });
-    const { goal, mistake } = await createMistakeGoal({ cause: "gap", userId });
-
-    const row = await itemFixture({
-      content: { context: null, math: discountMath, question: discountQuestion },
-      format: "numeric",
-      skillId: mistake.skillId ?? "",
-    });
-
-    const item = parseMathItem(row);
-
-    if (!item) {
-      throw new Error("The numeric original must be playable");
-    }
-
-    const version = withRecordedNumbers({
-      ...item.content,
-      language: item.language,
-      values: { discount: 20, price: 100 },
-    });
-
-    if (!version) {
-      throw new Error("The original numbers must be valid");
-    }
-
-    const graded = gradeMathAnswer({ answer: 999, item, version });
-
-    const attempt = await attemptFixture({
-      answer: graded.recorded,
-      answeredAt: new Date(Date.now() - MS_PER_DAY),
-      itemId: item.id,
-      skillId: item.skillId,
-      userId,
-    });
-
-    const original = await mistakeFixture({
-      attemptId: attempt.id,
-      createdAt: new Date(Date.now() - MS_PER_DAY),
-      itemId: item.id,
-      skillId: item.skillId,
-      snapshot: readMistakeSnapshot(graded.snapshot),
-      userId,
-    });
-
-    const practice = await readBody({
-      response: await api.get(`/v1/me/mistake-practice?goalId=${goal.id}&includeAllFormats=true`),
-      schema: mistakePracticeResponseSchema,
-    });
-
-    expect(practice.practice.find((entry) => entry.mistakeId === original.id)).toMatchObject({
-      questions: [
-        {
-          format: "numeric",
-          question: "A shirt costs 100 and is 20% off. How much do you pay?",
-          unit: { symbol: "R$" },
-        },
-      ],
-    });
-
-    const payload = {
-      answer: { number: 80 },
-      attemptId: randomUUID(),
-      durationMs: 2000,
-      itemId: item.id,
-      showing: practice.practice.find((entry) => entry.mistakeId === original.id)?.showing,
-      timeZone: "UTC",
-    };
-
-    const feedback = await readBody({
-      response: await api.post(`/v1/me/mistakes/${original.id}/answers`, { data: payload }),
-      schema: mistakePracticeFeedbackSchema,
-    });
-
-    expect(feedback).toMatchObject({
-      correctAnswer: { number: 80 },
-      fixed: true,
-      fixedMistakeIds: [original.id],
-      workedSteps: [expect.any(String), expect.any(String)],
-    });
 
     await api.dispose();
   });

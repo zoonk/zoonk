@@ -4,8 +4,14 @@ import { sleep } from "workflow";
 import { toContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { type GoalRunContext } from "./goal-run-context";
+import {
+  decideGoalScopeStep,
+  keepMaterialPrivate,
+  loadGoalCurriculumStep,
+} from "./steps/goal-curriculum-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import {
+  canShowWarmUpStep,
   checkWarmUpStep,
   claimWarmUpStep,
   failWarmUpStep,
@@ -66,14 +72,17 @@ export async function prepareWarmUp({
 
 async function getDeck({
   context,
+  current,
   goalId,
   scope,
 }: {
   context: GoalRunContext;
+  current?: boolean;
   goalId: string;
   scope: CurriculumScope;
 }): Promise<string | null> {
-  const claim = await claimWarmUpStep({ goalId, scope, workflowRunId: context.workflowRunId });
+  const { workflowRunId } = context;
+  const claim = await claimWarmUpStep({ current, goalId, scope, workflowRunId });
 
   if (claim.status === "none") {
     return null;
@@ -89,10 +98,38 @@ async function getDeck({
 
   const followed = await repeatUntil({
     done: ({ status }) => status !== "writing",
-    run: () => readWarmUpStatusStep({ goalId, id: claim.id }),
+    run: () => readWarmUpStatusStep(claim.id),
     times: 30,
     wait: () => sleep("2s"),
   });
 
   return followed.status === "ready" ? claim.id : null;
+}
+
+/**
+ * A goal whose plan is built gets the deck for its current exam or subject, on a run no wait
+ * follows, replacing one an older run linked for another scope. A goal whose learner already
+ * finished a lesson gets none, since no wait would show it.
+ */
+export async function prepareGoalWarmUp({
+  goalId,
+  workflowRunId,
+}: {
+  goalId: string;
+  workflowRunId: string;
+}): Promise<void> {
+  if (!(await canShowWarmUpStep(goalId))) {
+    return;
+  }
+
+  const inputs = await loadGoalCurriculumStep(goalId);
+
+  if (!inputs?.hasPlanGraph) {
+    return;
+  }
+
+  const context = { analytics: { distinctId: inputs.goal.userId, goalId }, workflowRunId };
+  const scope = await decideGoalScopeStep({ ...context, inputs });
+
+  await getDeck({ context, current: true, goalId, scope: keepMaterialPrivate({ inputs, scope }) });
 }

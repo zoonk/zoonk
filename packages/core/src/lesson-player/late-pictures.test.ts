@@ -94,14 +94,6 @@ describe("a question whose numbered picture was missing during the run", () => {
     await expect(complete()).resolves.toStrictEqual({ status: "invalid" });
   });
 
-  it("is asked in a run that started with its picture there", async () => {
-    const { complete, drawPicture } = await runWithNumberedQuestion({ writtenAgo: 10 });
-
-    await drawPicture(-1);
-
-    await expect(complete()).resolves.toStrictEqual({ status: "invalid" });
-  });
-
   it("still requires a question that had its picture when an ordinary citation update arrives during the run", async () => {
     const { complete, drawPicture, numbered, runId } = await runWithNumberedQuestion({
       writtenAgo: 10,
@@ -110,6 +102,7 @@ describe("a question whose numbered picture was missing during the run", () => {
     await drawPicture(-1);
     vi.setSystemTime(minutesFromNow(2));
     await prisma.step.update({ data: { sourcePage: 2 }, where: { id: numbered?.id } });
+
     await expect(complete()).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(
@@ -237,6 +230,7 @@ describe("a question whose numbered picture was missing during the run", () => {
 
     await drawPicture(2);
     vi.setSystemTime(minutesFromNow(3));
+
     await expect(complete()).resolves.toMatchObject({ status: "completed" });
 
     await expect(

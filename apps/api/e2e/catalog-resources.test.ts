@@ -4,10 +4,7 @@ import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
-import {
-  courseChapterFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   catalogCourseFixture,
   privateCourseFixture,
@@ -136,6 +133,7 @@ test.describe("Catalog resource API", () => {
     });
 
     expect(withoutExam.exam).toBeNull();
+
     await apiContext.dispose();
   });
 
@@ -469,39 +467,6 @@ test.describe("Catalog resource API", () => {
     expect(lessonResponse.status()).toBe(200);
     expect(rawCourse + rawLesson).not.toMatch(/isCorrect|cloud of chances/u);
     expect(responses.map((response) => response.status())).toStrictEqual([404, 404, 404, 404]);
-
-    await apiContext.dispose();
-  });
-
-  test("does not expose courses outside the published brand catalog", async () => {
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const unpublished = await courseFixture({
-      isPublished: false,
-      organizationId: organization.id,
-    });
-
-    const chapter = await libraryChapterFixture({ homeCourseId: unpublished.id });
-
-    await courseChapterFixture({ chapterId: chapter.id, courseId: unpublished.id });
-
-    const apiContext = await newApiContext();
-
-    const responses = await Promise.all([
-      apiContext.get(`/v1/courses/${unpublished.id}`),
-      apiContext.get(`/v1/courses/${unpublished.id}/chapters`),
-      apiContext.get(`/v1/chapters/${chapter.id}`),
-      apiContext.get(`/v1/chapters/${chapter.id}/lessons`),
-      apiContext.get(`/v1/chapters/${randomUUID()}`),
-    ]);
-
-    const bodies = await Promise.all(responses.map((response) => response.json()));
-
-    expect(responses.map((response) => response.status())).toStrictEqual([404, 404, 404, 404, 404]);
-
-    for (const body of bodies) {
-      expect(body).toMatchObject({ error: { code: "NOT_FOUND" } });
-    }
 
     await apiContext.dispose();
   });

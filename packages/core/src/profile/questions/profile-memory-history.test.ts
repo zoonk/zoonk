@@ -57,6 +57,7 @@ describe("profile answers close stale memory history", () => {
     });
 
     expect(result.status).toBe("conflict");
+
     const view = await getProfileQuestions({ locale: "en" });
 
     expect(view?.questions.find((question) => question.id === "watch")?.saved.picks).toStrictEqual([
@@ -93,6 +94,7 @@ describe("profile answers close stale memory history", () => {
     });
 
     expect(result.status).toBe("undone");
+
     const old = await prisma.memoryFact.findUniqueOrThrow({ where: { id: original.id } });
 
     expect(old).toMatchObject({
@@ -106,6 +108,7 @@ describe("profile answers close stale memory history", () => {
     });
 
     expect(oldTutorUndo.status).toBe("conflict");
+
     const view = await getProfileQuestions({ locale: "en" });
 
     expect(view?.questions.find((question) => question.id === "watch")?.saved.picks).toStrictEqual([

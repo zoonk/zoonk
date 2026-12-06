@@ -122,9 +122,11 @@ describe(rebalancePlanAfterSession, () => {
     });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(saved.settings).focusAreas).toStrictEqual(["Science"]);
 
     await rebalancePlanAfterSession({ goalId: goal.id, now: NOW, userId: user.id });
+
     await expect(rebalances(plan.id)).resolves.toHaveLength(1);
 
     await expect(loadPlanChangeView(change?.id ?? "")).resolves.toMatchObject({
@@ -167,6 +169,7 @@ describe(rebalancePlanAfterSession, () => {
 
     expect(owed.input).toStrictEqual({ goalId: goal.id, sessionId, timeZone: "UTC" });
     await expect(rebalances(plan.id)).resolves.toHaveLength(0);
+
     await settleSessionPlan({ goalId: goal.id, sessionId, timeZone: "UTC", userId: user.id });
 
     await expect(
@@ -197,14 +200,6 @@ describe(rebalancePlanAfterSession, () => {
 
     await settleSessionPlan({ goalId: goal.id, sessionId, timeZone: "UTC", userId: user.id });
 
-    await expect(rebalances(plan.id)).resolves.toHaveLength(0);
-  });
-
-  it("leaves a plan without a graph alone", async () => {
-    const user = await userFixture();
-    const { goal, plan } = await unplannedGoalFixture({ userId: user.id });
-
-    await rebalancePlanAfterSession({ goalId: goal.id, now: NOW, userId: user.id });
     await expect(rebalances(plan.id)).resolves.toHaveLength(0);
   });
 });

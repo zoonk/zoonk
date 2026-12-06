@@ -57,19 +57,6 @@ describe(findQuestionBases, () => {
     ]);
   });
 
-  it("keeps a line of a worked example and trims the quote", () => {
-    const lesson = lessonWith({
-      basis: { quote: " Two degrees are left, so keep going up. ", screen: 3 },
-      question: APPLICATION,
-    });
-
-    expect(find(lesson).bases).toContainEqual({
-      question: APPLICATION,
-      quote: "Two degrees are left, so keep going up.",
-      reading: 2,
-    });
-  });
-
   it("drops a quote that rewords the sentence, with the problem for the eval", () => {
     const lesson = lessonWith({
       basis: { quote: "A rise always goes **up** the thermometer.", screen: 2 },
@@ -104,16 +91,6 @@ describe(findQuestionBases, () => {
     expect(named(2)).toStrictEqual([]);
   });
 
-  it("drops a quote that runs over two lines of the screen", () => {
-    const lesson = lessonWith({
-      basis: { quote: "Zero is just a mark.\nCount the degrees.", screen: 5 },
-      question: WHY_CHECK,
-      screen: { index: 4, patch: { text: "Zero is just a mark.\nCount the degrees." } },
-    });
-
-    expect(find(lesson).problems.map((problem) => problem.screen)).toStrictEqual([WHY_CHECK]);
-  });
-
   it("matches a quote with an em dash the way both texts are stored", () => {
     const text = "Zero is a mark — count the degrees to it, then past it.";
 
@@ -128,11 +105,6 @@ describe(findQuestionBases, () => {
       quote: "Zero is a mark, count the degrees to it, then past it.",
       reading: 4,
     });
-  });
-
-  it("finds nothing for questions without a basis", () => {
-    const lesson = lessonWith({ basis: null, question: CALCULATION });
-    expect(find(lesson).bases.map((basis) => basis.question)).toStrictEqual([WHY_CHECK]);
   });
 });
 

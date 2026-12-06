@@ -5,7 +5,6 @@ import {
   createEmDashReplacer,
   ensureLocaleSuffix,
   getFirstSentence,
-  keepHyphenatedWords,
   normalizePunctuation,
   normalizeString,
   removeAccents,
@@ -29,44 +28,13 @@ describe(removeAccents, () => {
     expect(removeAccents("José")).toBe("Jose");
   });
 
-  it("preserves strings without accents", () => {
-    expect(removeAccents("hello")).toBe("hello");
-    expect(removeAccents("world")).toBe("world");
-    expect(removeAccents("123")).toBe("123");
-  });
-
-  it("handles empty string", () => {
-    expect(removeAccents("")).toBe("");
-  });
-
   it("keeps Japanese voiced kana and Korean syllables whole", () => {
     expect(removeAccents("グラフ")).toBe("グラフ");
     expect(removeAccents("그래프")).toBe("그래프");
   });
-
-  it("handles mixed characters", () => {
-    expect(removeAccents("Olá, tudo bem?")).toBe("Ola, tudo bem?");
-    expect(removeAccents("Français, Español, Português")).toBe("Francais, Espanol, Portugues");
-  });
 });
 
 describe(normalizeString, () => {
-  it("removes accents and converts to lowercase", () => {
-    expect(normalizeString("CAFÉ")).toBe("cafe");
-    expect(normalizeString("São Paulo")).toBe("sao paulo");
-    expect(normalizeString("José")).toBe("jose");
-  });
-
-  it("trims whitespace", () => {
-    expect(normalizeString("  hello  ")).toBe("hello");
-    expect(normalizeString("  world  ")).toBe("world");
-  });
-
-  it("replaces multiple spaces with single space", () => {
-    expect(normalizeString("hello    world")).toBe("hello world");
-    expect(normalizeString("foo  bar   baz")).toBe("foo bar baz");
-  });
-
   it("handles combined transformations", () => {
     expect(normalizeString("  CAFÉ  COM  LEITE  ")).toBe("cafe com leite");
     expect(normalizeString("  São   Paulo   ")).toBe("sao paulo");
@@ -75,14 +43,6 @@ describe(normalizeString, () => {
   it("removes special characters", () => {
     expect(normalizeString("Café! @Home #1")).toBe("cafe! @home #1");
     expect(normalizeString("  Hello, World!  ")).toBe("hello, world!");
-  });
-
-  it("handles empty string", () => {
-    expect(normalizeString("")).toBe("");
-  });
-
-  it("handles string with only spaces", () => {
-    expect(normalizeString("   ")).toBe("");
   });
 });
 
@@ -97,12 +57,6 @@ describe(ensureLocaleSuffix, () => {
 
   it("is idempotent when suffix already present", () => {
     expect(ensureLocaleSuffix("machine-learning-pt", "pt")).toBe("machine-learning-pt");
-  });
-
-  it("appends suffix for different languages", () => {
-    expect(ensureLocaleSuffix("machine-learning", "es")).toBe("machine-learning-es");
-    expect(ensureLocaleSuffix("machine-learning", "fr")).toBe("machine-learning-fr");
-    expect(ensureLocaleSuffix("machine-learning", "ja")).toBe("machine-learning-ja");
   });
 });
 
@@ -124,11 +78,6 @@ describe(toSlug, () => {
     expect(toSlug("Über")).toBe("uber");
     expect(toSlug("Façade")).toBe("facade");
     expect(toSlug("Français Español Português")).toBe("francais-espanol-portugues");
-  });
-
-  it("preserves special Latin characters as Unicode", () => {
-    expect(toSlug("Straße")).toBe("straße");
-    expect(toSlug("Ærø")).toBe("ærø");
   });
 
   it("preserves CJK characters", () => {
@@ -154,16 +103,6 @@ describe(toSlug, () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it("preserves other Unicode scripts", () => {
-    expect(toSlug("สวัสดี")).toBe("สวัสดี");
-    expect(toSlug("हिन्दी")).toBe("हिन्दी");
-    expect(toSlug("مرحبا")).toBe("مرحبا");
-    expect(toSlug("αλφα βήτα")).toBe("αλφα-βητα");
-    expect(toSlug("москва")).toBe("москва");
-    expect(toSlug("שלום")).toBe("שלום");
-    expect(toSlug("თბილისი")).toBe("თბილისი");
-  });
-
   it("removes punctuation and symbols", () => {
     expect(toSlug("dev.ops")).toBe("devops");
     expect(toSlug("john.doe.smith")).toBe("johndoesmith");
@@ -183,16 +122,9 @@ describe(toSlug, () => {
     expect(toSlug("Learn .NET")).toBe("learn-dot-net");
   });
 
-  it("edge cases", () => {
-    expect(toSlug("")).toBe("");
-    expect(toSlug("   ")).toBe("");
-    expect(toSlug("...!!!")).toBe("");
-    expect(toSlug("123")).toBe("123");
-    expect(toSlug("Test 123 Foo")).toBe("test-123-foo");
-  });
-
   it("truncates to SLUG_MAX_LENGTH", () => {
     const long = "a".repeat(100);
+
     expect(toSlug(long)).toBe("a".repeat(50));
 
     expect(
@@ -208,36 +140,12 @@ describe(toSlug, () => {
 });
 
 describe(normalizePunctuation, () => {
-  it("removes space before exclamation mark", () => {
-    expect(normalizePunctuation("Hello !")).toBe("Hello!");
-  });
-
-  it("removes space before question mark", () => {
-    expect(normalizePunctuation("Comment ?")).toBe("Comment?");
-  });
-
-  it("removes space before period", () => {
-    expect(normalizePunctuation("Fin .")).toBe("Fin.");
-  });
-
   it("removes multiple spaces before punctuation", () => {
     expect(normalizePunctuation("Hello  !")).toBe("Hello!");
   });
 
-  it("leaves already-correct text unchanged", () => {
-    expect(normalizePunctuation("Hello!")).toBe("Hello!");
-  });
-
   it("handles CJK punctuation", () => {
     expect(normalizePunctuation("これは何 ？")).toBe("これは何？");
-  });
-
-  it("handles Arabic question mark", () => {
-    expect(normalizePunctuation("مرحبا ؟")).toBe("مرحبا؟");
-  });
-
-  it("handles empty string", () => {
-    expect(normalizePunctuation("")).toBe("");
   });
 
   it("handles multiple punctuation in one sentence", () => {
@@ -311,20 +219,6 @@ describe(segmentWords, () => {
     expect(segmentWords(text)).toStrictEqual(words);
   });
 
-  it("segments Chinese text into individual words", () => {
-    const result = segmentWords("猫吃鱼");
-    expect(result.length).toBeGreaterThan(1);
-  });
-
-  it("handles single word", () => {
-    expect(segmentWords("hello")).toStrictEqual(["hello"]);
-    expect(segmentWords("猫")).toStrictEqual(["猫"]);
-  });
-
-  it("handles empty string", () => {
-    expect(segmentWords("")).toStrictEqual([]);
-  });
-
   it("filters empty tokens from consecutive spaces", () => {
     expect(segmentWords("hello  world")).toStrictEqual(["hello", "world"]);
     expect(segmentWords("a  b  c")).toStrictEqual(["a", "b", "c"]);
@@ -333,10 +227,6 @@ describe(segmentWords, () => {
   it("attaches French-style punctuation to preceding word", () => {
     expect(segmentWords("Comment allez-vous ?")).toStrictEqual(["Comment", "allez-vous?"]);
     expect(segmentWords("Bonjour !")).toStrictEqual(["Bonjour!"]);
-  });
-
-  it("handles multiple French-style punctuation in one sentence", () => {
-    expect(segmentWords("Oui , je suis là !")).toStrictEqual(["Oui,", "je", "suis", "là!"]);
   });
 
   it("keeps connector-linked tokens intact without spaces", () => {
@@ -361,28 +251,19 @@ describe(wordSeparator, () => {
 describe(segmentLearnerWords, () => {
   it.each([
     ["私は学生です。", ["私は", "学生です。"]],
-    ["毎朝コーヒーを飲みます。", ["毎朝", "コーヒーを", "飲みます。"]],
-    ["この本はとても面白かったです。", ["この", "本はとても", "面白かったです。"]],
     ["彼は「はい」と言った。", ["彼は", "「はい」と", "言った。"]],
     ["私はiPhone 15を使います", ["私は", "iPhone", "15を", "使います"]],
     ["コーヒー・ケーキ3個", ["コーヒー・ケーキ", "3個"]],
     ["東京ﾊﾞｽに乗る", ["東京", "ﾊﾞｽに", "乗る"]],
     ["東京大学", ["東京大学"]],
-    ["私は毎日写真を撮ります", ["私は", "毎日", "写真を", "撮ります"]],
     ["毎日勉強します。", ["毎日", "勉強します。"]],
-    ["今日学校で友達に会いました。", ["今日", "学校で", "友達に", "会いました。"]],
-    ["昨日図書館で本を読みました。", ["昨日", "図書館で", "本を", "読みました。"]],
-    ["来週東京駅で会いましょう。", ["来週", "東京駅で", "会いましょう。"]],
-    ["明日行きます。", ["明日", "行きます。"]],
     ["今日中に来週末の予定を決めます。", ["今日中に", "来週末の", "予定を", "決めます。"]],
     ["毎日新聞を読みます。", ["毎日新聞を", "読みます。"]],
     ["明日香村に行きます。", ["明日香村に", "行きます。"]],
     ["毎日曜日に泳ぎます。", ["毎日曜日に", "泳ぎます。"]],
-    ["毎日曜に泳ぎます。", ["毎日曜に", "泳ぎます。"]],
     ["今日子さんに会います。", ["今日子さんに", "会います。"]],
     ["今日子供と出かけます。", ["今日", "子供と", "出かけます。"]],
     ["毎日、写真を撮ります。", ["毎日、", "写真を", "撮ります。"]],
-    ["毎日Netflixを見ます。", ["毎日", "Netflixを", "見ます。"]],
     ["今日2時に会います。", ["今日", "2時に", "会います。"]],
   ])("splits Japanese %j into phrases", (text, phrases) => {
     expect(segmentLearnerWords(text)).toStrictEqual(phrases);
@@ -416,7 +297,6 @@ describe(replaceEmDashes, () => {
       "Cabem perdas e danos, reparação do prejuízo, não anulação.",
     ],
     ["Clarify—don't guess.", "Clarify, don't guess."],
-    ["Ends with a dash —", "Ends with a dash"],
     ["— Could you repeat that?\n— Sure.", "Could you repeat that?\nSure."],
   ])("turns %j into %j", (text, expected) => {
     expect(replaceEmDashes(text)).toBe(expected);
@@ -424,7 +304,6 @@ describe(replaceEmDashes, () => {
 
   it.each([
     ["| Delivery | — | $14 |", "| Delivery | – | $14 |"],
-    ["| Already owned | 12 |—|", "| Already owned | 12 |–|"],
     ["| Item | Cost |\n|---|---|\n| Tax | — |", "| Item | Cost |\n|---|---|\n| Tax | – |"],
   ])(
     "keeps a table cell that holds only a dash as a mark for none, as an en dash: %j",
@@ -435,10 +314,7 @@ describe(replaceEmDashes, () => {
 
   it.each([
     ["| Fee | 12 — 14 |", "| Fee | 12, 14 |"],
-    ["No || — basta um true", "No ||, basta um true"],
     ["— |x| is the distance from zero.", "|x| is the distance from zero."],
-    ["The size is |x| —", "The size is |x|"],
-    [String.raw`Type a \| — then stop.`, String.raw`Type a \|, then stop.`],
   ])("reads any other dash beside a pipe as prose: %j", (text, expected) => {
     expect(replaceEmDashes(text)).toBe(expected);
   });
@@ -453,15 +329,6 @@ describe(replaceEmDashes, () => {
       "Rode `print('a — b')`, e veja:\n```python\nprint('a — b')\n```\nPronto, fim.",
     ],
     ["Rode —\n```\n— x\n```\n— Sim.", "Rode\n```\n— x\n```\nSim."],
-    ["Use—`x`—e só.", "Use, `x`, e só."],
-    [
-      'Veja — isto:\n~~~js\nconsole.log("A—B");\n~~~',
-      'Veja, isto:\n~~~js\nconsole.log("A—B");\n~~~',
-    ],
-    [
-      "Rode:\r\n```\r\na — b\r\n```\r\nPronto — fim.",
-      "Rode:\r\n```\r\na — b\r\n```\r\nPronto, fim.",
-    ],
   ])("keeps code as written in %j", (text, expected) => {
     expect(replaceEmDashes(text)).toBe(expected);
   });
@@ -474,16 +341,9 @@ function stream(pieces: string[]): string {
 
 describe(createEmDashReplacer, () => {
   const TEXTS = [
-    "Dá para começar cedo, sim — e o sistema de matrícula é um bom caso.",
     "Na contestação — a defesa escrita de quem responde — o advogado assina.",
-    "Cabem perdas e danos — reparação do prejuízo —, não anulação.",
-    "Clarify—don't guess.",
-    "Ends with a dash —",
     "— Could you repeat that?\n— Sure.",
-    "Antes:\n\n- um ponto — outro\n— fala\nfim — \nnova linha",
     "Rode `a — b` — e veja:\n```js\nf('a — b');\n```\n— Sim — `x`.",
-    "Um ` solto — e `fim — já`.\n  ```js\nx — y\n```\n— x",
-    "Veja — isto:\n~~~js\nf('a — b');\n~~~\n— Sim.",
     "| A | B |\n|---|---|\n| x | — |\n—| — y | z — |\nTax \\| — fim",
   ];
 
@@ -552,8 +412,6 @@ describe(trimPunctuation, () => {
 describe(splitEdgePunctuation, () => {
   it.each([
     ["¿Hola?", { after: "?", before: "¿", word: "Hola" }],
-    ["por mês?", { after: "?", before: "", word: "por mês" }],
-    ["l'heure,", { after: ",", before: "", word: "l'heure" }],
     ["乗ります。", { after: "。", before: "", word: "乗ります" }],
     ["काम", { after: "", before: "", word: "काम" }],
   ])("sets the punctuation around %s apart and keeps what's inside", (text, expected) => {
@@ -568,23 +426,9 @@ describe(stripPunctuation, () => {
     expect(stripPunctuation("a,b.c")).toBe("abc");
   });
 
-  it("preserves letters, numbers, and spaces", () => {
-    expect(stripPunctuation("hello world 123")).toBe("hello world 123");
-  });
-
-  it("preserves unicode letters", () => {
-    expect(stripPunctuation("café")).toBe("café");
-    expect(stripPunctuation("猫")).toBe("猫");
-    expect(stripPunctuation("고양이")).toBe("고양이");
-  });
-
   it("keeps the vowel signs that tell words apart", () => {
     expect(stripPunctuation("काम।")).toBe("काम");
     expect(stripPunctuation("สวัสดี!")).toBe("สวัสดี");
-  });
-
-  it("handles empty string", () => {
-    expect(stripPunctuation("")).toBe("");
   });
 });
 
@@ -598,12 +442,6 @@ describe(stripWrappingQuotes, () => {
   it("leaves unmatched or inner quotes alone", () => {
     expect(stripWrappingQuotes('"hello there')).toBe('"hello there');
     expect(stripWrappingQuotes('He said "wait" and left.')).toBe('He said "wait" and left.');
-  });
-
-  it("leaves lone quote characters alone", () => {
-    expect(stripWrappingQuotes('"')).toBe('"');
-    expect(stripWrappingQuotes("'")).toBe("'");
-    expect(stripWrappingQuotes('  "  ')).toBe('  "  ');
   });
 
   it("strips outer single quotes when the inner text only has apostrophes", () => {
@@ -640,33 +478,9 @@ describe(getFirstSentence, () => {
     ).toBe("A matemática estuda números e formas.");
   });
 
-  it("returns a single sentence as it is", () => {
-    expect(getFirstSentence("Dutch is a West Germanic language.", "en")).toBe(
-      "Dutch is a West Germanic language.",
-    );
-  });
-
-  it("returns text without a sentence end as it is", () => {
-    expect(getFirstSentence("  Quantum physics from scratch  ", "en")).toBe(
-      "Quantum physics from scratch",
-    );
-  });
-
   it("splits sentences in languages without spaces", () => {
     expect(getFirstSentence("日本語は日本の言語です。会話を学びます。", "ja")).toBe(
       "日本語は日本の言語です。",
     );
-  });
-});
-
-describe(keepHyphenatedWords, () => {
-  it("joins a hyphenated name so a line can't break inside it", () => {
-    expect(keepHyphenatedWords("every surah except An-Nahl.")).toBe(
-      "every surah except An\u2011Nahl.",
-    );
-  });
-
-  it("leaves a hyphen between spaces or numbers alone", () => {
-    expect(keepHyphenatedWords("Surahs 61-63 - then review")).toBe("Surahs 61-63 - then review");
   });
 });

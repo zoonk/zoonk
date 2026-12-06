@@ -111,6 +111,7 @@ describe("undoing a test-out shared across goals", () => {
     "gives the %s other goal its own undo and retains its assumed skills until then",
     async (status) => {
       const fixture = await setup(status);
+
       expect(fixture.otherAfter.items.some((item) => item.status === "testedOut")).toBe(true);
 
       await expect(fixture.undoSource()).resolves.toMatchObject({

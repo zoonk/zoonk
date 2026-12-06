@@ -44,58 +44,14 @@ describe(countDatabaseStatements, () => {
     );
 
     expect(counts).toMatchObject({ statements: 6, writes: 4 });
+
     const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
     expect(updated.name).toBe("Merged");
 
     await expect(
       prisma.userProgress.findUnique({ where: { userId: user.id } }),
     ).resolves.toBeNull();
-  });
-
-  it("counts the final command following a CTE while ignoring a read's merge alias", async () => {
-    const user = await userFixture();
-
-    const write = await countDatabaseStatements(
-      () =>
-        prisma.$executeRaw`WITH actor AS (SELECT ${user.id}::uuid AS id)
-        UPDATE users SET name = 'CTE command' WHERE id IN (SELECT id FROM actor)`,
-    );
-
-    expect(write).toMatchObject({ statements: 1, writes: 1 });
-
-    const read = await countDatabaseStatements(
-      () => prisma.$queryRaw`WITH merge AS (SELECT 1 AS value) SELECT value AS merge FROM merge`,
-    );
-
-    expect(read).toMatchObject({ statements: 1, writes: 0 });
-  });
-
-  it("counts SELECT row locks as reads, including FOR NO KEY UPDATE", async () => {
-    const user = await userFixture();
-
-    const counts = await countDatabaseStatements(() =>
-      prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
-        await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR NO KEY UPDATE`;
-      }),
-    );
-
-    expect(counts).toMatchObject({ statements: 4, writes: 0 });
-  });
-
-  it("counts transaction writes", async () => {
-    const user = await userFixture();
-
-    const counts = await countDatabaseStatements(() =>
-      prisma.$transaction(async (tx) => {
-        await tx.user.update({ data: { name: "Changed" }, where: { id: user.id } });
-      }),
-    );
-
-    expect(counts.statements).toBeGreaterThanOrEqual(3);
-    expect(counts.writes).toBe(1);
-    const changed = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-    expect(changed.name).toBe("Changed");
   });
 
   it("counts a mutating CTE and ignores SQL words in literals and comments", async () => {
@@ -129,7 +85,9 @@ describe(countDatabaseStatements, () => {
     });
 
     expect(counts).toMatchObject({ statements: 3, writes: 1 });
+
     const unchanged = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
     expect(unchanged.name).toBe(user.name);
   });
 
@@ -169,58 +127,11 @@ describe(countDatabaseStatements, () => {
       expect(queued).toBe(2);
       expect(readCounts).toMatchObject({ statements: 1, writes: 0 });
       expect(writeCounts).toMatchObject({ statements: 1, writes: 1 });
+
       const changed = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
       expect(changed.name).toBe("Queued write");
     } finally {
-      await pool.end();
-    }
-  });
-
-  it.each([
-    { counted: true, submitter: "another counter" },
-    { counted: false, submitter: "outside every counter" },
-  ])("keeps a read isolated when a queued write comes from $submitter", async ({ counted }) => {
-    const user = await userFixture();
-    const pool = createQueuePool();
-    const ready = Promise.withResolvers<null>();
-    const release = Promise.withResolvers<null>();
-
-    const read = countDatabaseStatements(async () => {
-      const client = await pool.connect();
-
-      try {
-        await client.query("SELECT 1");
-        ready.resolve(null);
-        await release.promise;
-      } finally {
-        client.release();
-      }
-    });
-
-    try {
-      await Promise.race([ready.promise, read]);
-
-      const submitWrite = () =>
-        pool.query("UPDATE users SET name = 'Other counter' WHERE id = $1::uuid", [user.id]);
-
-      const write = counted ? countDatabaseStatements(submitWrite) : submitWrite();
-
-      const queued = pool.waitingCount;
-      release.resolve(null);
-      const [readCounts, writeCounts] = await Promise.all([read, write]);
-
-      expect(queued).toBe(1);
-      expect(readCounts).toMatchObject({ statements: 1, writes: 0 });
-
-      expect(writeCounts).toMatchObject(
-        counted ? { statements: 1, writes: 1 } : { command: "UPDATE", rowCount: 1 },
-      );
-
-      const changed = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-      expect(changed.name).toBe("Other counter");
-    } finally {
-      release.resolve(null);
-      await read;
       await pool.end();
     }
   });

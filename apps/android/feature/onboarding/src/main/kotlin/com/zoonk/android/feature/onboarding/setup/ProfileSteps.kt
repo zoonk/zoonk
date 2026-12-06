@@ -47,7 +47,7 @@ internal fun ColumnScope.ProfileStep(
     val memory = view.profile.memoryEnabled
     val valid = answer.valid(id, memory)
     val holdsAnswer = draft.declined || !draft.empty(id, memory)
-    val save = { vm.answer(answer.onboardingInput(id, memory), profileAnswer = answer) }
+    val save: () -> Unit = { vm.answer(answer.onboardingInput(id, memory), profileAnswer = answer) }
     val wait = LocalSetupWait.current
     var startingLesson by rememberSaveable(id) { mutableStateOf(false) }
     LaunchedEffect(vm.isSaving) { if (!vm.isSaving) startingLesson = false }

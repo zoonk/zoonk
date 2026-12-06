@@ -171,8 +171,10 @@ describe("writing with an empty prompt bank", () => {
 
       await expect(write()).rejects.toThrow("Writer temporarily unavailable");
       await expect(prisma.item.findUnique({ where: { id: itemId } })).resolves.toBeNull();
+
       await write();
       await write();
+
       expect(writer).toHaveBeenCalledTimes(2);
 
       await expect(prisma.item.findUnique({ where: { id: itemId } })).resolves.toMatchObject({

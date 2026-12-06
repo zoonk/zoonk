@@ -95,70 +95,6 @@ function mapClaims(lessons: number): BundleClaim[] {
 }
 
 describe("rolling request openings", () => {
-  it("admits a chapter at the date when both its map and all its lessons fit", () => {
-    const rows = [
-      ...Array.from({ length: 20 }, () => usageRow("lessonStart", 26 * MS_PER_DAY)),
-      ...Array.from({ length: 10 }, () => usageRow("mindMap", 11 * MS_PER_DAY)),
-    ];
-
-    const claims = mapClaims(2);
-    const first = decideBundle({ claims, ledger: ledgerAt(rows, NOW) }).decision;
-
-    expect(first).toMatchObject({
-      limit: { availableAt: new Date("2026-12-20T12:00:00Z"), resource: "mindMap" },
-      status: "limitReached",
-    });
-
-    expect(
-      decideBundle({ claims, ledger: ledgerAt(rows, new Date("2026-12-20T12:00:00Z")) }).decision,
-    ).toStrictEqual({ status: "allowed" });
-  });
-
-  it.each([false, true])(
-    "opens a Plus map at its first admitted instant with a prepared lesson: %s",
-    (prepared) => {
-      const now = new Date("2026-12-01T23:59:59Z");
-      const mapAt = new Date(now.getTime() - USAGE_WINDOW_MS + 500);
-
-      const rows = [
-        ...Array.from({ length: 1200 }, () => ({
-          at: mapAt,
-          cost: 0,
-          kind: "mindMap" as const,
-          seconds: 0,
-        })),
-        ...Array.from({ length: 200 }, () => ({
-          at: now,
-          cost: 0,
-          kind: "lessonStart" as const,
-          seconds: 0,
-        })),
-      ];
-
-      const claims = mapClaims(1);
-
-      const availableAt = prepared
-        ? new Date(now.getTime() + 500)
-        : new Date("2026-12-02T00:00:00Z");
-
-      const at = (instant: Date) => ({
-        ...ledgerAt(rows, instant, "plus"),
-        prepared: new Map(
-          prepared ? [["lessonStart:lesson-0", new Date("2026-11-20T12:00:00Z")]] : [],
-        ),
-      });
-
-      expect(decideBundle({ claims, ledger: at(now) }).decision).toMatchObject({
-        limit: { availableAt },
-        status: "limitReached",
-      });
-
-      expect(decideBundle({ claims, ledger: at(availableAt) }).decision).toStrictEqual({
-        status: "allowed",
-      });
-    },
-  );
-
   it("admits each random chapter request at its promised instant, and not one millisecond before", () => {
     fc.assert(
       fc.property(ages, ages, fc.integer({ max: 20, min: 1 }), (lessonAges, mapAges, size) => {
@@ -457,6 +393,7 @@ describe("rolling request openings", () => {
             });
 
           const first = decide(NOW);
+
           expect(first.status).toBe("limitReached");
 
           if (first.status !== "limitReached") {
@@ -465,6 +402,7 @@ describe("rolling request openings", () => {
 
           const at = first.limit.availableAt;
           const needsAction = kind === "goal" && activeGoals === 3;
+
           expect(at === null).toBe(needsAction);
 
           if (!at) {

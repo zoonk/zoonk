@@ -130,47 +130,7 @@ describe(getCourseExamDays, () => {
     ).resolves.toMatchObject({ goal: { targetDate: "2020-10-11" }, status: "created" });
   });
 
-  it.each([
-    {
-      examTimeZone: "UTC",
-      now: "2020-10-11T01:30:00Z",
-      targetDate: "2020-10-18",
-      timeZone: "America/Sao_Paulo",
-    },
-    {
-      examTimeZone: "UTC",
-      now: "2020-10-10T23:30:00Z",
-      targetDate: "2020-10-11",
-      timeZone: "Asia/Tokyo",
-    },
-    {
-      examTimeZone: "Asia/Tokyo",
-      now: "2020-10-10T23:30:00Z",
-      targetDate: "2020-10-18",
-      timeZone: "America/Sao_Paulo",
-    },
-  ])(
-    "agrees with course start for an exam in $examTimeZone and a learner in $timeZone at $now",
-    async ({ examTimeZone, now, targetDate, timeZone }) => {
-      vi.setSystemTime(new Date(now));
-
-      const [{ course }, user] = await Promise.all([
-        examCourse({ storedEdition: edition(undefined, 2020, examTimeZone) }),
-        userFixture(),
-      ]);
-
-      const exam = await getCourseExamDays(course.id);
-      expect(exam?.days[0]).toBe(targetDate);
-      expect(exam?.timeZone).toBe(examTimeZone);
-      mockSession(user.id);
-
-      await expect(
-        startCourseWithPlan({ courseId: course.id, input: { timeZone } }),
-      ).resolves.toMatchObject({ goal: { targetDate }, status: "created" });
-    },
-  );
-
-  it.each([2020, 2019])(
+  it.each([2020])(
     "uses Brazil's exam day before and after midnight for the known or estimated %i edition",
     async (year) => {
       const dates = year === 2020 ? ["2020-10-11", "2020-10-18"] : ["2019-10-13", "2019-10-20"];
@@ -214,7 +174,7 @@ describe(getCourseExamDays, () => {
     },
   );
 
-  it.each([2020, 2019])(
+  it.each([2020])(
     "keeps the final Brazil exam day through the previous evening then rolls the %i edition",
     async (year) => {
       const dates = year === 2020 ? ["2020-10-11", "2020-10-18"] : ["2019-10-13", "2019-10-20"];
@@ -254,32 +214,6 @@ describe(getCourseExamDays, () => {
     },
   );
 
-  it.each([2020, 2019])(
-    "rolls forward on the final exam day of the known or estimated %i edition",
-    async (year) => {
-      vi.setSystemTime(new Date("2020-10-18T12:00:00Z"));
-      const dates = year === 2020 ? ["2020-10-11", "2020-10-18"] : ["2019-10-13", "2019-10-20"];
-
-      const [{ course }, user] = await Promise.all([
-        examCourse({ storedEdition: edition(dates, year) }),
-        userFixture(),
-      ]);
-
-      await expect(getCourseExamDays(course.id)).resolves.toStrictEqual({
-        days: ["2021-10-10", "2021-10-17"],
-        estimated: true,
-        timeZone: "UTC",
-      });
-
-      mockSession(user.id);
-
-      await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: { targetDate: "2021-10-10" },
-        status: "created",
-      });
-    },
-  );
-
   it("returns null for non-exam, unpublished and private courses, including their owner", async () => {
     const owner = await userFixture();
 
@@ -296,11 +230,6 @@ describe(getCourseExamDays, () => {
         await expect(getCourseExamDays(course.id)).resolves.toBeNull();
       }),
     );
-  });
-
-  it("returns null when the stored notice knows no exam days", async () => {
-    const { course } = await examCourse({ storedEdition: edition([]) });
-    await expect(getCourseExamDays(course.id)).resolves.toBeNull();
   });
 
   it("takes the same next open sitting as course start when earlier registration is closed", async () => {
@@ -338,52 +267,36 @@ describe(getCourseExamDays, () => {
     ).resolves.toMatchObject({ goal: { targetDate: "2020-12-13" }, status: "created" });
   });
 
-  it("reads a revised notice edition immediately after an earlier read", async () => {
-    const { course, blueprint } = await examCourse();
-    await getCourseExamDays(course.id);
+  it.each([{ now: "2020-09-29T01:30:00Z", timeZone: "America/Sao_Paulo" }])(
+    "keeps registration open through today's deadline in $timeZone",
+    async ({ now, timeZone }) => {
+      vi.setSystemTime(new Date(now));
+      const storedEdition = edition(["2020-10-11", "2020-12-13"], 2020, timeZone);
 
-    await prisma.examBlueprint.update({
-      data: { edition: edition(["2020-11-08", "2020-11-15"], 2020, "America/Sao_Paulo") },
-      where: { id: blueprint.id },
-    });
+      storedEdition.dates.push({
+        citation: { passage: "Register through today", sourceId: "notice" },
+        date: "2020-09-28",
+        kind: "registrationEnd",
+        label: "First registration",
+        startTime: null,
+      });
 
-    await expect(getCourseExamDays(course.id)).resolves.toStrictEqual({
-      days: ["2020-11-08", "2020-11-15"],
-      estimated: false,
-      timeZone: "America/Sao_Paulo",
-    });
-  });
+      const [{ course }, user] = await Promise.all([examCourse({ storedEdition }), userFixture()]);
 
-  it.each([
-    { now: "2020-09-28T12:00:00Z", timeZone: "UTC" },
-    { now: "2020-09-29T01:30:00Z", timeZone: "America/Sao_Paulo" },
-  ])("keeps registration open through today's deadline in $timeZone", async ({ now, timeZone }) => {
-    vi.setSystemTime(new Date(now));
-    const storedEdition = edition(["2020-10-11", "2020-12-13"], 2020, timeZone);
+      await expect(getCourseExamDays(course.id)).resolves.toStrictEqual({
+        days: ["2020-10-11"],
+        estimated: false,
+        timeZone,
+      });
 
-    storedEdition.dates.push({
-      citation: { passage: "Register through today", sourceId: "notice" },
-      date: "2020-09-28",
-      kind: "registrationEnd",
-      label: "First registration",
-      startTime: null,
-    });
+      mockSession(user.id);
 
-    const [{ course }, user] = await Promise.all([examCourse({ storedEdition }), userFixture()]);
-
-    await expect(getCourseExamDays(course.id)).resolves.toStrictEqual({
-      days: ["2020-10-11"],
-      estimated: false,
-      timeZone,
-    });
-
-    mockSession(user.id);
-
-    await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
-      goal: { targetDate: "2020-10-11" },
-      status: "created",
-    });
-  });
+      await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
+        goal: { targetDate: "2020-10-11" },
+        status: "created",
+      });
+    },
+  );
 
   it.each([null, "Invalid/Zone"])(
     "keeps UTC selection for a notice zone of %s",

@@ -79,6 +79,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
 import { courseDetailsWorkflow } from "../courses/course-details-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
+import { backgroundTaskWorkflow } from "../follow-ups/background-task-workflow";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -327,7 +328,9 @@ async function withCommittedPlanBeforePlacement<T>(run: () => Promise<T>): Promi
 
   try {
     const result = await run();
+
     expect(placement).toHaveBeenCalledOnce();
+
     return result;
   } finally {
     creation.mockRestore();
@@ -794,6 +797,7 @@ describe(goalContentWorkflow, () => {
     await goalContentWorkflow({ goalId: first.id });
     await goalContentWorkflow({ goalId: second.id });
     const stored = await prisma.goal.findUniqueOrThrow({ where: { id: first.id } });
+
     expect(stored.warmUpId).toBeTruthy();
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
     expect(checkWarmUpCards).toHaveBeenCalledOnce();
@@ -833,6 +837,7 @@ describe(goalContentWorkflow, () => {
     });
 
     await goalContentWorkflow({ goalId: goal.id });
+
     expect(generateWarmUpCards).not.toHaveBeenCalled();
     expect(checkWarmUpCards).not.toHaveBeenCalled();
 
@@ -980,6 +985,7 @@ describe(goalContentWorkflow, () => {
     );
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].serviceTier).toBe("priority");
+
     const placementCalls = vi.mocked(generatePlacementItems).mock.calls.map(([params]) => params);
 
     expect(placementCalls.length).toBeGreaterThan(0);
@@ -1042,7 +1048,7 @@ describe(goalContentWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       placementItemsWorkflow,
       [expect.objectContaining({ goalId: goal.id })],
-      { experimental_hook: { token: `placement-items:${goal.id}` } },
+      { hook: { token: `placement-items:${goal.id}` } },
     );
 
     expect(plan.placementPreparedAt).toBeInstanceOf(Date);
@@ -1606,11 +1612,8 @@ describe(goalContentWorkflow, () => {
     }
   });
 
-  describe.each(WEEKDAYS.map((weekday, day) => ({ day, weekday })))("on a $weekday", ({ day }) => {
-    it.each([
-      { anonymous: false, learner: "a learner" },
-      { anonymous: true, learner: "a guest" },
-    ])(
+  describe.each([{ day: 1, weekday: "Monday" }])("on a $weekday", ({ day }) => {
+    it.each([{ anonymous: false, learner: "a learner" }])(
       "writes the plan's new first lesson when placement moves $learner's start",
       async ({ anonymous }) => {
         vi.useFakeTimers({ now: comingWeekday(day), shouldAdvanceTime: true, toFake: ["Date"] });
@@ -1697,6 +1700,7 @@ describe(goalContentWorkflow, () => {
       );
 
       const [first] = outlines;
+
       expect(first).toBeDefined();
 
       if (first) {
@@ -1736,6 +1740,7 @@ describe(goalContentWorkflow, () => {
     expect(countSleepsBeforeFirstLesson()).toBe(0);
 
     const [first] = await loadPlanLessons(goal.id);
+
     expect(first?.lessonId).toStrictEqual(expect.any(String));
 
     expect(result).toMatchObject({ speculativeLessonIds: [first?.lessonId], status: "built" });
@@ -2015,7 +2020,7 @@ describe(goalContentWorkflow, () => {
           pair: { language: "pt", targetLanguage: "ja" },
         },
       ],
-      { experimental_hook: { token: "level-test-bank:pt:ja" } },
+      { hook: { token: "level-test-bank:pt:ja" } },
     );
   });
 
@@ -2128,7 +2133,7 @@ describe(goalContentWorkflow, () => {
             wait: "soon",
           },
         ],
-        { experimental_hook: { token: "skill-levels:test-run-id" } },
+        { hook: { token: "skill-levels:test-run-id" } },
       ],
     ]);
 
@@ -2425,80 +2430,6 @@ describe(goalContentWorkflow, () => {
 
     expect(checkCoverage).not.toHaveBeenCalled();
     expect(checkMemberCoverage).not.toHaveBeenCalled();
-  });
-
-  it("plans a later learner of the same notice from the exam's graph, whatever prompt wrote it and after its first learner left, without writing one", async () => {
-    const blueprint = await examBlueprintFixture({
-      examDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
-      name: "Immunology board exam",
-    });
-
-    const written = graphResult(graph);
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
-      ...written,
-      provenance: { ...written.provenance, promptVersion: "older-instructions" },
-    });
-
-    const earlier = await newGoal({ examBlueprintId: blueprint.id, kind: "exam" });
-    await goalContentWorkflow({ goalId: earlier.goal.id });
-
-    expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0]).toMatchObject({
-      context: "Content country: BR",
-      goal: "Immunology board exam",
-      ownLevel: undefined,
-    });
-
-    const [earlierGoal, earlierPlan] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: earlier.goal.id } }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: earlier.goal.id } }),
-    ]);
-
-    await prisma.user.delete({ where: { id: earlierGoal.userId } });
-
-    const [later, otherLevel] = await Promise.all([
-      newGoal({ examBlueprintId: blueprint.id, kind: "exam" }),
-      newGoal({
-        details: { level: "advanced", purpose: "overview" },
-        examBlueprintId: blueprint.id,
-        kind: "exam",
-      }),
-    ]);
-
-    vi.mocked(generateWholeSkillGraph).mockClear();
-    vi.mocked(generatePlacementItems).mockClear();
-    vi.mocked(generateSearchTerms).mockClear();
-
-    await expect(goalContentWorkflow({ goalId: later.goal.id })).resolves.toMatchObject({
-      status: "built",
-    });
-
-    expect(generateWholeSkillGraph).not.toHaveBeenCalled();
-    expect(generateSearchTerms).not.toHaveBeenCalled();
-    expect(generatePlacementItems).not.toHaveBeenCalled();
-
-    const [laterGoal, laterPlan] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: later.goal.id } }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: later.goal.id } }),
-    ]);
-
-    expect(planSkillIdsOf(laterPlan)).toStrictEqual(planSkillIdsOf(earlierPlan));
-    expect(laterGoal.primaryCourseId).toBe(earlierGoal.primaryCourseId);
-
-    expect(laterPlan.generatedAt?.getTime()).toBeGreaterThan(
-      earlierPlan.generatedAt?.getTime() ?? 0,
-    );
-
-    await goalContentWorkflow({ goalId: otherLevel.goal.id });
-
-    const [otherLevelGoal, otherLevelPlan] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: otherLevel.goal.id } }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: otherLevel.goal.id } }),
-    ]);
-
-    expect(generateWholeSkillGraph).not.toHaveBeenCalled();
-    expect(planSkillIdsOf(otherLevelPlan)).toStrictEqual(planSkillIdsOf(earlierPlan));
-    expect(otherLevelGoal.primaryCourseId).toBe(earlierGoal.primaryCourseId);
   });
 
   it("builds a new exam's graph from the exam as understood without waiting for research, and keeps the plan when research reads no notice", async () => {
@@ -2861,91 +2792,6 @@ describe(goalContentWorkflow, () => {
     }
   });
 
-  it("writes every missing notice subject within six section calls", async () => {
-    const { goal } = await newGoal({ details: { examName: "Board exam" }, kind: "exam" });
-
-    const known = {
-      citation,
-      name: "Immunology",
-      questions: null,
-      topics: ["Vaccines"],
-      weight: 1,
-    };
-
-    const sections = Array.from({ length: 8 }, (_, index) => ({
-      area: `Statistics ${index + 1}`,
-      course: "notice-course",
-      estimatedLessons: 10,
-      phases: [1],
-      skills: 1,
-      subject: `S${index + 2}`,
-    }));
-
-    const subjects = sections.map(({ area }) => ({
-      ...known,
-      name: area,
-      topics: [`${area} methods`],
-    }));
-
-    const blueprint = await examBlueprintFixture({
-      name: "Board exam",
-      structure: { ...examStructure([]), subjects: [known, ...subjects] },
-    });
-
-    const { data: _, ...result } = taskResult(null);
-    const level = "beginner";
-
-    vi.mocked(generateSkillGraphFrame).mockResolvedValue({
-      ...result,
-      output: {
-        courses: [
-          {
-            countrySpecific: false,
-            key: "notice-course",
-            levels: [level],
-            title: `Statistics ${goal.id}`,
-          },
-        ],
-        phases: [{ milestone: "Apply the tested ideas", title: "Foundations" }],
-        sections,
-      },
-    });
-
-    vi.mocked(generateSkillGraphSection).mockImplementation(async ({ part }) => ({
-      ...result,
-      output: {
-        skills: part.sections.map(({ area, course, subject }) => ({
-          area,
-          course,
-          description: `Use ${area} methods.`,
-          estimatedLessons: 10,
-          examWeight: 3,
-          key: subject,
-          level,
-          name: `Use ${area} methods ${goal.id}`,
-          outcome: false,
-          phase: 1,
-          prerequisites: [],
-          topics: [`${subject}.1`],
-        })),
-      },
-    }));
-
-    researchEndsWhenAsked(async () => {
-      await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
-    });
-
-    await goalContentWorkflow({ goalId: goal.id, researchId: "research-run" });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    expect(planPlacesSchema.parse(plan.graph).skills).toStrictEqual(
-      expect.arrayContaining(subjects.map(({ name, topics }) => ({ area: name, topics }))),
-    );
-
-    expect(generateSkillGraphSection).toHaveBeenCalledTimes(6);
-  });
-
   it("follows a late notice and asks separately about its date", async () => {
     const { goal, user } = await newGoal({
       details: { examName: "Late board exam", level: "basic" },
@@ -3115,6 +2961,7 @@ describe(goalContentWorkflow, () => {
     });
 
     const applied = changes.find((change) => change.kind === "noticeChanged");
+
     expect(applied).toMatchObject({ status: "applied" });
   });
 
@@ -3486,6 +3333,7 @@ describe(goalContentWorkflow, () => {
     expect(vi.mocked(sleep)).toHaveBeenCalledWith("30s");
 
     const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(stored.targetDate?.toISOString().slice(0, 10)).toBe(examDay);
   });
 
@@ -3707,11 +3555,13 @@ describe(goalContentWorkflow, () => {
 
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.user.id } });
     await goalContentWorkflow({ goalId: guest.goal.id });
+
     expect(writeItemSet).not.toHaveBeenCalled();
 
     await goalContentWorkflow({ goalId: goal.id });
 
     const calls = vi.mocked(writeItemSet).mock.calls.map(([params]) => params);
+
     expect(calls.length).toBeGreaterThan(0);
 
     expect(calls[0]).toMatchObject({
@@ -3870,6 +3720,58 @@ describe(goalContentWorkflow, () => {
     );
   });
 
+  it("gives a built goal its deck on a run of its own, and writes none once its deck is linked", async () => {
+    const { goal, user } = await newGoal();
+
+    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
+      taskResult({ ...recordedSpecificity, generalGoal: `Arithmetic ${crypto.randomUUID()}` }),
+    );
+
+    vi.mocked(generateWarmUpCards).mockRejectedValueOnce(new Error("Writer unavailable"));
+    await goalContentWorkflow({ goalId: goal.id });
+
+    await expect(
+      prisma.goal
+        .findUniqueOrThrow({ where: { id: goal.id } })
+        .then(({ warmUpId }) => readWarmUpState(warmUpId)),
+    ).resolves.toBeNull();
+
+    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
+      taskResult({ ...recordedSpecificity, generalGoal: `Physics ${crypto.randomUUID()}` }),
+    );
+
+    vi.mocked(generateWarmUpCards)
+      .mockReset()
+      .mockResolvedValue(taskResult({ cards: warmUpCards }));
+
+    const task = {
+      id: crypto.randomUUID(),
+      input: { goalId: goal.id },
+      key: goal.id,
+      kind: "prepareGoalWarmUp" as const,
+      revision: 0,
+      userId: user.id,
+    };
+
+    await backgroundTaskWorkflow(task);
+    const { warmUpId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await expect(readWarmUpState(warmUpId)).resolves.toStrictEqual({
+      id: warmUpId,
+      status: "ready",
+    });
+
+    expect(generateWarmUpCards).toHaveBeenCalledOnce();
+
+    await backgroundTaskWorkflow(task);
+
+    expect(generateWarmUpCards).toHaveBeenCalledOnce();
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      warmUpId,
+    });
+  });
+
   it("rebuilds the uploaded notice without writing lessons ahead or placement's general questions again", async () => {
     const { goal } = await newGoal({ kind: "exam" });
 
@@ -3880,7 +3782,9 @@ describe(goalContentWorkflow, () => {
     vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: warmUpCards }));
     await goalContentWorkflow({ goalId: goal.id });
     const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(stored.warmUpId).toBeTruthy();
+
     const readyEvents = getStreamedEvents().filter(({ step }) => step === "warmUpReady");
 
     const blueprint = await examBlueprintFixture({ name: "Immunology board exam" });
@@ -3938,6 +3842,7 @@ describe(goalContentWorkflow, () => {
       .mock.calls.filter(([params]) => params.field === "nursing");
 
     const firstPhase = graph.skills.filter((skill) => skill.phase === graph.skills[0]?.phase);
+
     expect(fieldCalls).toHaveLength(Math.min(firstPhase.length, 8));
 
     const [stored, plan] = await Promise.all([

@@ -31,6 +31,7 @@ describe("declined placement writes", () => {
   it("marks the choice and plan inputs once, keeping a repeated choice unchanged", async () => {
     const fixture = await setup();
     const before = await versions(fixture);
+
     await expect(decline(fixture.goal.id)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
@@ -38,8 +39,11 @@ describe("declined placement writes", () => {
     ).resolves.toMatchObject({ details: { placementDeclined: true, subject: "Physics" } });
 
     const changed = { inputVersion: before.inputVersion + 1 };
+
     await expect(versions(fixture)).resolves.toStrictEqual(changed);
+
     await decline(fixture.goal.id);
+
     await expect(versions(fixture)).resolves.toStrictEqual(changed);
   });
 
@@ -48,6 +52,7 @@ describe("declined placement writes", () => {
     const stranger = await userFixture();
     const before = await versions(fixture);
     mockSession(stranger.id);
+
     await expect(decline(fixture.goal.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(versions(fixture)).resolves.toStrictEqual(before);
   });

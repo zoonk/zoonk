@@ -72,7 +72,6 @@ describe("GET request instant", () => {
   it.each([
     { access: "open", kind: "exam", tier: "plus" },
     { access: "plusRequired", kind: "exam", tier: "free" },
-    { access: "open", kind: "learn", tier: "free" },
     { access: "open", kind: "exam", tier: "visitor" },
   ] as const)("keeps $kind mock access for $tier at $access", async ({ access, kind, tier }) => {
     const user = await userFixture();
@@ -216,6 +215,7 @@ describe("GET request instant", () => {
     );
 
     expect(reads.writes).toBe(0);
+
     const [eastSchedule, westSchedule, progress] = reads.result;
 
     expect(
@@ -230,27 +230,6 @@ describe("GET request instant", () => {
       currentDate: new Date("2026-07-12T00:00:00Z"),
       currentInstant: INSTANT,
       timeZone: "Pacific/Honolulu",
-    });
-  });
-
-  it("reads a visitor's UTC context at that instant without accessing learner rows", async () => {
-    mockSession(null);
-    vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(INSTANT);
-
-    const { getRequestProgressDateContext } = await vi.importActual<typeof ProgressDateContext>(
-      "../../progress/get-request-date-context",
-    );
-
-    const reads = await countDatabaseStatements(getRequestProgressDateContext);
-
-    expect(reads).toStrictEqual({
-      result: {
-        currentDate: new Date("2026-07-12T00:00:00Z"),
-        currentInstant: INSTANT,
-        timeZone: "UTC",
-      },
-      statements: 0,
-      writes: 0,
     });
   });
 

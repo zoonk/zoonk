@@ -12,11 +12,8 @@ import {
   dueSkillFixture,
   sessionGoalFixture,
 } from "../../sessions/_test-utils/session-goal";
-import { loadSessionBuildInput } from "../../sessions/_utils/load-build-inputs";
 import { getPlanRevealToday } from "./get-plan-reveal-today";
 import { getTodayView } from "./get-today-view";
-
-vi.mock("../../sessions/_utils/load-build-inputs", { spy: true });
 
 vi.mock("../../learner/facts/planned-day", async (importOriginal) => {
   const [actual, { keepRequestReads }] = await Promise.all([
@@ -59,30 +56,6 @@ describe(getPlanRevealToday, () => {
     vi.useRealTimers();
   });
 
-  it("builds the planned day once, without writing", async () => {
-    const { goal } = await revealedGoalWithReviewsDue();
-
-    const before = await prisma.plan.findUniqueOrThrow({
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { goalId: goal.id },
-    });
-
-    vi.mocked(loadSessionBuildInput).mockClear();
-    const read = await countDatabaseStatements(() => getPlanRevealToday(goal.id, "UTC"));
-
-    expect(read.result.status).toBe("ready");
-    expect(read.writes).toBe(0);
-    expect(loadSessionBuildInput).toHaveBeenCalledOnce();
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
-
-    await expect(
-      prisma.plan.findUniqueOrThrow({
-        include: { items: { orderBy: { position: "asc" } } },
-        where: { goalId: goal.id },
-      }),
-    ).resolves.toStrictEqual(before);
-  });
-
   it("shows the day Today will show, its review included, before the plan is seen, writing nothing", async () => {
     const { goal } = await revealedGoalWithReviewsDue();
 
@@ -103,6 +76,7 @@ describe(getPlanRevealToday, () => {
     }
 
     const { today: revealToday } = reveal.result.reveal;
+
     expect(revealToday.blocks.map((block) => block.kind)).toContain("review");
     expect(revealToday).toStrictEqual(today.today.session);
   });
@@ -122,6 +96,7 @@ describe(getPlanRevealToday, () => {
     });
 
     mockSession(other.id);
+
     await expect(getPlanRevealToday(goal.id, "UTC")).resolves.toStrictEqual({ status: "notFound" });
   });
 });

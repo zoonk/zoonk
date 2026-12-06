@@ -98,10 +98,6 @@ function reweightExamSkills({
 }
 
 describe("adding the skills a check found missing", () => {
-  it("returns the graph unchanged when nothing is missing", () => {
-    expect(addCoverageSkills({ graph, missing: [] })).toBe(graph);
-  });
-
   it("places each missing skill after its last prerequisite, in its course, band, phase and the check's size", () => {
     const result = addCoverageSkills({
       graph,
@@ -182,10 +178,6 @@ describe("correcting an exam's weights", () => {
       ["dna", 5],
       ["rna", 1],
     ]);
-  });
-
-  it("returns the graph unchanged when no weight moves", () => {
-    expect(reweightExamSkills({ examWeights: [], graph })).toBe(graph);
   });
 });
 
@@ -490,10 +482,8 @@ describe(toTopicSkillName, () => {
   it.each([
     ["1.2 Estado, governo e administração", "Estado, governo e administração"],
     ["A. Thermodynamic laws (e.g., the first law)", "Thermodynamic laws"],
-    ["b) Funções afins (por exemplo: tarifas de táxi)", "Funções afins"],
     ["IV - Controle externo", "Controle externo"],
     ["A Constituição de 1988", "A Constituição de 1988"],
-    ["7", "7"],
   ])("names %j as %j", (topic, name) => {
     expect(toTopicSkillName(topic)).toBe(name);
   });

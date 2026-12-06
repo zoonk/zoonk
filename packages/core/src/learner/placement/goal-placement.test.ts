@@ -314,9 +314,11 @@ describe(finishGoalPlacement, () => {
     const taps = bank.flat();
     const tapAnswers = new Map(taps.map(({ answer, item }) => [item.id, answer]));
     const first = await askPlacement(goal.id);
+
     expect(first?.next?.skillId).toBe(skills[0]?.id);
 
     const afterMiss = await answerNext({ answer: DONT_KNOW, goalId: goal.id, placement: first });
+
     expect(afterMiss).toMatchObject({ status: "asking" });
 
     const asked = new Set([first?.next?.skillId]);

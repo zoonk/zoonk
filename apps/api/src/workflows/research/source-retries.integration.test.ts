@@ -71,6 +71,7 @@ describe("source download durability", () => {
     );
 
     const run = await start(researchWorkflow, [{ goalId: goal.id }]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "needsUpload" });
     expect(generateSearchTerms).toHaveBeenCalledOnce();
     expect(fetch).toHaveBeenCalledOnce();

@@ -41,10 +41,12 @@ describe("plans laid out per read", () => {
     mockSession(user.userId);
 
     const plan = await countBuilds(() => getGoalPlan(user.goalId));
+
     expect(plan.result.status).toBe("ready");
     expect.soft(plan.builds, "Plan").toBeLessThanOrEqual(3);
 
     const own = await countBuilds(() => getPlanTimeAdvice({ goalId: user.goalId, input: {} }));
+
     expect(own.result.status).toBe("ready");
     expect(own.builds, "time advice plans her week").toBeGreaterThan(0);
     expect.soft(own.builds, "time advice at her own time").toBeLessThanOrEqual(2);

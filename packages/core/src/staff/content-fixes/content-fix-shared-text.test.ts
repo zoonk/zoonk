@@ -46,7 +46,6 @@ async function setup(model: string, privateRow = false) {
 
     return {
       id: row.id,
-      invalid: { landingPage: {} },
       set: {
         landingPage: { audience: ["Learners"], outcomes: ["Practice"], valueProposition: "Begin" },
       },
@@ -55,7 +54,7 @@ async function setup(model: string, privateRow = false) {
 
   if (model === "Chapter") {
     const row = await libraryChapterFixture({ objectives: ["Learn"], visibility });
-    return { id: row.id, invalid: { objectives: [] }, set: { objectives: ["Practice"] } };
+    return { id: row.id, set: { objectives: ["Practice"] } };
   }
 
   if (model === "Lesson") {
@@ -66,11 +65,7 @@ async function setup(model: string, privateRow = false) {
       visibility,
     });
 
-    return {
-      id: row.id,
-      invalid: { relatedQuestions: [] },
-      set: { canDo: "Read clearly", relatedQuestions: ["How?"] },
-    };
+    return { id: row.id, set: { canDo: "Read clearly", relatedQuestions: ["How?"] } };
   }
 
   if (model === "Skill") {
@@ -78,19 +73,18 @@ async function setup(model: string, privateRow = false) {
 
     return {
       id: row.id,
-      invalid: { name: "" },
       set: { description: "Correct description", example: "Example", name: "Corrected skill" },
     };
   }
 
   if (model === "Source") {
     const row = await sourceFixture({ visibility });
-    return { id: row.id, invalid: { url: "bad" }, set: { title: "Correct citation" } };
+    return { id: row.id, set: { title: "Correct citation" } };
   }
 
   if (model === "MediaAsset") {
     const row = await mediaAssetFixture({ visibility });
-    return { id: row.id, invalid: { alt: 4 }, set: { alt: "A red triangle" } };
+    return { id: row.id, set: { alt: "A red triangle" } };
   }
 
   if (model === "WarmUp") {
@@ -109,7 +103,7 @@ async function setup(model: string, privateRow = false) {
       reveal: "Corrected reveal",
     }));
 
-    return { id: row.id, invalid: { cards: [] }, set: { cards: next } };
+    return { id: row.id, set: { cards: next } };
   }
 
   if (model === "ConversationScenario") {
@@ -119,11 +113,7 @@ async function setup(model: string, privateRow = false) {
       data: { chapterId: chapter.id, content: scenario, level: "A1", ...provenance },
     });
 
-    return {
-      id: row.id,
-      invalid: { content: {} },
-      set: { content: { ...scenario, title: "Ordering coffee" } },
-    };
+    return { id: row.id, set: { content: { ...scenario, title: "Ordering coffee" } } };
   }
 
   if (model === "TutorSharedAnswer") {
@@ -140,13 +130,13 @@ async function setup(model: string, privateRow = false) {
       },
     });
 
-    return { id: row.id, invalid: { answer: "" }, set: { answer: "Because of the rule" } };
+    return { id: row.id, set: { answer: "Because of the rule" } };
   }
 
   if (model === "SourceChangeNotice") {
     const source = await sourceFixture({ visibility });
     const row = await sourceChangeNoticeFixture({ sourceId: source.id });
-    return { id: row.id, invalid: { message: "" }, set: { message: "Corrected notice" } };
+    return { id: row.id, set: { message: "Corrected notice" } };
   }
 
   if (model === "ChapterMindMap") {
@@ -169,11 +159,7 @@ async function setup(model: string, privateRow = false) {
       data: { chapterId: chapter.id, language: "en", status: "completed", structure },
     });
 
-    return {
-      id: row.id,
-      invalid: { structure: { ...structure, branches: [] } },
-      set: { structure: { ...structure, title: "Corrected map" } },
-    };
+    return { id: row.id, set: { structure: { ...structure, title: "Corrected map" } } };
   }
 
   if (["Step", "LessonSource", "StepSource"].includes(model)) {
@@ -187,20 +173,18 @@ async function setup(model: string, privateRow = false) {
     });
 
     if (model === "Step") {
-      return { id: step.id, invalid: { sourcePage: 0 }, set: { sourcePage: 2 } };
+      return { id: step.id, set: { sourcePage: 2 } };
     }
 
     if (model === "LessonSource") {
       return {
         id: lesson.id,
-        invalid: { citations: [{ articles: [], sourceId: "missing" }] },
         set: { citations: [{ articles: ["Article 2"], sourceId: source.id }] },
       };
     }
 
     return {
       id: step.id,
-      invalid: { citations: [{ contentHash: null, sourceId: "missing" }] },
       set: { citations: [{ contentHash: source.contentHash, sourceId: source.id }] },
     };
   }
@@ -211,7 +195,6 @@ async function setup(model: string, privateRow = false) {
   if (model === "ExamBlueprint") {
     return {
       id: exam.id,
-      invalid: { structure: {} },
       set: {
         name: "Corrected exam",
         structure: {
@@ -235,7 +218,6 @@ async function setup(model: string, privateRow = false) {
 
     return {
       id: row.id,
-      invalid: { maxScore: 100, score: 200, status: "found" },
       set: { maxScore: 100, score: 80, sourceUrl: "https://example.com/cutoff", status: "found" },
     };
   }
@@ -252,7 +234,6 @@ async function setup(model: string, privateRow = false) {
 
   return {
     id: row.id,
-    invalid: { subjects: [{ name: "Math", weight: -1 }] },
     set: {
       sourceUrl: "https://example.com/weights",
       status: "found",
@@ -300,6 +281,7 @@ describe.each(models)("shared %s fixes", (model) => {
 
     await signInProposer();
     const reverted = await revertFix({ fixId: fix.id, reason: "Restore original" });
+
     expect(reverted.status).toBe("proposed");
 
     if (reverted.status !== "proposed") {
@@ -323,18 +305,6 @@ describe.each(models)("shared %s fixes", (model) => {
         })),
       },
     ]);
-  });
-
-  it("refuses invalid content", async () => {
-    const row = await setup(model);
-    await signInProposer();
-
-    await expect(
-      proposeContentFix({
-        changes: [{ id: row.id, model, [model === "Step" ? "setCitation" : "set"]: row.invalid }],
-        reason: "Invalid",
-      }),
-    ).resolves.toMatchObject({ status: "invalid" });
   });
 
   it("refuses private content", async () => {

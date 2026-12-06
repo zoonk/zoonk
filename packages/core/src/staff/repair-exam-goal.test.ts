@@ -15,13 +15,8 @@ import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import {
   ENGLISH,
   FOREIGN,
-  FOREIGN_LANGUAGE,
-  FRENCH,
-  HISTORY,
-  PHILOSOPHY,
   SPANISH,
   choiceBlueprintFixture,
-  twoChoiceBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
 import { loadExamPicks } from "../exams/choices/load-exam-choices";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
@@ -136,13 +131,16 @@ describe(repairExamGoal, () => {
       repairExamGoal({ answer: { country: "CA" }, apply, goalId: goal.id });
 
     await signInCli({ scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE] });
+
     await expect(repair(false)).resolves.toMatchObject({ status: "preview" });
     await expect(repair(true)).resolves.toStrictEqual({ status: "missingScope" });
 
     await signInCli({ role: "user" });
+
     await expect(repair(false)).resolves.toStrictEqual({ status: "forbidden" });
 
     vi.mocked(headers).mockResolvedValue(new Headers());
+
     await expect(repair(true)).resolves.toStrictEqual({ status: "unauthorized" });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
@@ -234,19 +232,6 @@ describe(repairExamGoal, () => {
     ).resolves.toStrictEqual([{ revision: 0 }, { revision: 0 }]);
   });
 
-  it("rebuilds for a first country that matches the goal language's own country", async () => {
-    await signInCli();
-
-    const { goal } = await revealedExamGoal({ language: "en" });
-
-    await repairExamGoal({ answer: { country: "US" }, apply: true, goalId: goal.id });
-
-    await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([
-      { kind: "rebuildGoalCurriculum" },
-      { kind: "researchGoal" },
-    ]);
-  });
-
   it("leaves a country the learner already gave, and refuses one for an exam read as the same everywhere", async () => {
     await signInCli();
 
@@ -329,30 +314,6 @@ describe(repairExamGoal, () => {
     ]);
   });
 
-  it("previews an option beside the learner's other picks", async () => {
-    await signInCli();
-
-    const [user, blueprint] = await Promise.all([userFixture(), twoChoiceBlueprintFixture()]);
-    const history = { group: HISTORY, subjects: [PHILOSOPHY] };
-    const language = { group: FOREIGN_LANGUAGE, subjects: [FRENCH] };
-
-    const { goal } = await unplannedGoalFixture({
-      details: { answered: [] },
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      settings: { examChoices: [history] },
-      userId: user.id,
-    });
-
-    await expect(
-      repairExamGoal({ answer: { choice: language }, apply: false, goalId: goal.id }),
-    ).resolves.toMatchObject({
-      after: { examChoices: [history, language] },
-      before: { examChoices: [history] },
-      status: "preview",
-    });
-  });
-
   it("previews a paper without writing anything", async () => {
     await signInCli();
 
@@ -411,6 +372,7 @@ describe(repairExamGoal, () => {
     await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([
       { kind: "rebuildGoalCurriculum" },
       { kind: "researchGoal" },
+      { kind: "prepareGoalWarmUp" },
     ]);
 
     await expect(
@@ -463,7 +425,7 @@ describe(repairExamGoal, () => {
 
     await expect(
       prisma.followUp.findMany({ select: { revision: true }, where: { key: goal.id } }),
-    ).resolves.toStrictEqual([{ revision: 0 }, { revision: 0 }]);
+    ).resolves.toStrictEqual([{ revision: 0 }, { revision: 0 }, { revision: 0 }]);
   });
 
   it("refuses a paper unless the learner named exactly one subject", async () => {

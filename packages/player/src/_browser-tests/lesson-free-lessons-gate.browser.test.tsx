@@ -46,6 +46,7 @@ describe("the free lessons gate", () => {
     expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
     expect(page.getByText(/of 25 left/u).query()).toBeNull();
     expect(document.querySelector('[data-face="sleepy"]')).toBeNull();
+
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 
     await expect.poll(() => startLesson.mock.calls).toHaveLength(2);

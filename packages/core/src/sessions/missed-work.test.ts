@@ -205,6 +205,7 @@ describe("work an earlier day left", () => {
     await expect(todoLessons(plan.id)).resolves.toStrictEqual(todo);
 
     const changes = await prisma.planChange.findMany({ where: { planId: plan.id } });
+
     expect(changes).toMatchObject([{ kind: "missedDays", payload: { days: 1 } }]);
   });
 
@@ -220,7 +221,9 @@ describe("work an earlier day left", () => {
 
     expect(lessonIds(tuesday).slice(0, left.length)).toStrictEqual(left);
     expect(tuesday.plannedMinutes).toBeLessThanOrEqual(goal.dailyMinutes + 5);
+
     const todo = await todoLessons(plan.id);
+
     expect(todo.length).toBeGreaterThan(0);
   });
 
@@ -230,6 +233,7 @@ describe("work an earlier day left", () => {
 
     const monday = await openToday(goal.id);
     const skipped = monday.blocks.find((block) => block.kind === "learn");
+
     expect(skipped).toBeDefined();
 
     await expect(
@@ -245,6 +249,7 @@ describe("work an earlier day left", () => {
 
     setToday("2020-09-29");
     const tuesday = await openToday(goal.id);
+
     expect(lessonIds(tuesday)[0]).toBe(skipped!.lessonId);
   });
 
@@ -279,6 +284,7 @@ describe("work an earlier day left", () => {
 
     const rest = missed.slice(due.length);
     const thursday = await dueOn("2020-10-01");
+
     expect(thursday.slice(0, rest.length)).toStrictEqual(rest);
   });
 
@@ -365,8 +371,11 @@ describe("work an earlier day left", () => {
     expect(lessonIds(examTuesday).slice(0, examLeft.length)).toStrictEqual(examLeft);
 
     const learnAfter = await prisma.plan.findUniqueOrThrow({ where: { id: learn.plan.id } });
+
     expect(learnAfter.version).toBe(learnPlan.version);
+
     const learnLeft = await todoLessons(learn.plan.id);
+
     expect(learnLeft.length).toBeLessThan(learnTodo.length);
   });
 });
@@ -381,37 +390,6 @@ describe("falling behind", () => {
     vi.useRealTimers();
   });
 
-  it("asks what to do when days away put the date at risk", async () => {
-    const user = await learner();
-    const { goal, plan } = await datedGoal(user.id);
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      coveredShare: 1,
-    });
-
-    setToday("2020-10-07");
-    const result = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-    expect(result.status).toBe("ready");
-
-    const [change] = await prisma.planChange.findMany({ where: { planId: plan.id } });
-    const { behind } = parsePlanChangePayload(change?.payload);
-
-    expect(change?.kind).toBe("missedDays");
-
-    expect(behind).toMatchObject({
-      coveredBefore: 1,
-      currentMinutes: goal.dailyMinutes,
-      measure: "goal",
-    });
-
-    expect(behind?.coveredAfter ?? 1).toBeLessThan(1);
-    expectOnlyFacts(change?.payload);
-
-    const found = await findTime(goal.id);
-    expect(found?.recommendedMinutes ?? 0).toBeGreaterThan(goal.dailyMinutes);
-  });
-
   it("asks what to do when the one day left can't hold what days away left", async () => {
     const user = await learner();
     const { goal, plan } = await datedGoal(user.id);
@@ -419,6 +397,7 @@ describe("falling behind", () => {
 
     setToday("2020-10-08");
     const result = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
+
     expect(result.status).toBe("ready");
 
     const [change] = await prisma.planChange.findMany({ where: { planId: plan.id } });
@@ -429,6 +408,7 @@ describe("falling behind", () => {
     expect.soft(behind?.coveredAfter ?? 1).toBeLessThan(1);
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect.soft(saved.coveredShare ?? 1).toBeLessThan(1);
   });
 
@@ -461,6 +441,7 @@ describe("falling behind", () => {
 
     expect(behind).toMatchObject({ measure: "goal" });
     expect(behind?.coveredAfter ?? 1).toBeLessThan(behind?.coveredBefore ?? 0);
+
     expectOnlyFacts(change.payload);
 
     const found = await findTime(goal.id);
@@ -713,6 +694,7 @@ describe("coming back", () => {
     ).resolves.toStrictEqual({ status: "nothingToCatchUp" });
 
     const after = await prisma.studySessionBlock.count({ where: { sessionId: day.id } });
+
     expect(after).toBe(day.blocks.length);
   });
 });

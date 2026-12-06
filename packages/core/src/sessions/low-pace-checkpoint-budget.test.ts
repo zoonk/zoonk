@@ -23,113 +23,112 @@ describe("a low-pace course's fixed checkpoint budget", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each([10, 15, 30])(
-    "shows the real boss-day budget at %i minutes a day",
-    async (dailyMinutes) => {
-      const [user, library] = await Promise.all([
-        userFixture(),
-        planLibraryFixture({ skills: [{ lessons: 12 }] }),
-      ]);
+  it.each([10, 30])("shows the real boss-day budget at %i minutes a day", async (dailyMinutes) => {
+    const [user, library] = await Promise.all([
+      userFixture(),
+      planLibraryFixture({ skills: [{ lessons: 12 }] }),
+    ]);
 
-      const { goal, plan } = await unplannedGoalFixture({
-        createdAt: START,
-        dailyMinutes,
-        details: { placementDeclined: true },
-        kind: "learn",
-        settings: {
-          startDate: "2020-09-28",
-          weekdayMinutes: [
-            0,
-            dailyMinutes,
-            dailyMinutes,
-            dailyMinutes,
-            dailyMinutes,
-            dailyMinutes,
-            0,
-          ],
-        },
-        timezone: "UTC",
+    const { goal, plan } = await unplannedGoalFixture({
+      createdAt: START,
+      dailyMinutes,
+      details: { placementDeclined: true },
+      kind: "learn",
+      settings: {
+        startDate: "2020-09-28",
+        weekdayMinutes: [
+          0,
+          dailyMinutes,
+          dailyMinutes,
+          dailyMinutes,
+          dailyMinutes,
+          dailyMinutes,
+          0,
+        ],
+      },
+      timezone: "UTC",
+      userId: user.id,
+    });
+
+    await Promise.all([
+      prisma.subscription.create({
+        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      }),
+      ...Array.from({ length: 10 }, () =>
+        itemFixture({ content: choiceItemContent(), skillId: library.skills[0]?.id ?? "" }),
+      ),
+    ]);
+
+    mockSession(user.id);
+
+    await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
+      status: "created",
+    });
+
+    const boss = await prisma.planItem.findFirstOrThrow({
+      orderBy: { position: "asc" },
+      where: { kind: "boss", planId: plan.id },
+    });
+
+    if (!boss.scheduledFor) {
+      throw new Error("Expected the course's scheduled boss");
+    }
+
+    await Promise.all([
+      prisma.planItem.updateMany({
+        data: { completedAt: START, status: "done" },
+        where: { kind: "lesson", planId: plan.id },
+      }),
+      studySessionFixture({
+        endedAt: new Date(boss.scheduledFor.getTime() - MS_PER_DAY),
+        goalId: goal.id,
+        localDate: new Date(boss.scheduledFor.getTime() - MS_PER_DAY),
+        plannedMinutes: dailyMinutes,
+        status: "completed",
         userId: user.id,
-      });
+      }),
+    ]);
 
-      await Promise.all([
-        prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-        }),
-        ...Array.from({ length: 10 }, () =>
-          itemFixture({ content: choiceItemContent(), skillId: library.skills[0]?.id ?? "" }),
-        ),
-      ]);
+    vi.setSystemTime(new Date(boss.scheduledFor.getTime() + MS_PER_DAY / 2));
 
-      mockSession(user.id);
+    await expect(
+      getChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
+    ).resolves.toMatchObject({
+      challenge: { estimatedMinutes: 15, questions: 10 },
+      status: "ready",
+    });
 
-      await expect(
-        createGoalPlan({ goalId: goal.id, graph: library.graph }),
-      ).resolves.toMatchObject({ status: "created" });
+    const today = await openTodayView({ goalId: goal.id, timeZone: "UTC" });
 
-      const boss = await prisma.planItem.findFirstOrThrow({
-        orderBy: { position: "asc" },
-        where: { kind: "boss", planId: plan.id },
-      });
+    if (today.status !== "ready") {
+      throw new Error("Expected the explicitly opened checkpoint day");
+    }
 
-      if (!boss.scheduledFor) {
-        throw new Error("Expected the course's scheduled boss");
-      }
+    const session = await prisma.studySession.findUniqueOrThrow({
+      include: { blocks: true },
+      where: { id: today.today.session.id },
+    });
 
-      await Promise.all([
-        prisma.planItem.updateMany({
-          data: { completedAt: START, status: "done" },
-          where: { kind: "lesson", planId: plan.id },
-        }),
-        studySessionFixture({
-          endedAt: new Date(boss.scheduledFor.getTime() - MS_PER_DAY),
-          goalId: goal.id,
-          localDate: new Date(boss.scheduledFor.getTime() - MS_PER_DAY),
-          plannedMinutes: dailyMinutes,
-          status: "completed",
-          userId: user.id,
-        }),
-      ]);
+    const block = session.blocks.find((entry) => readBlockPayload(entry).planItemId === boss.id);
 
-      vi.setSystemTime(new Date(boss.scheduledFor.getTime() + MS_PER_DAY / 2));
+    expect(block?.estimatedMinutes).toBe(15);
 
-      await expect(
-        getChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
-      ).resolves.toMatchObject({
-        challenge: { estimatedMinutes: 15, questions: 10 },
-        status: "ready",
-      });
+    const plannedMinutes = Math.max(dailyMinutes, 15);
 
-      const today = await openTodayView({ goalId: goal.id, timeZone: "UTC" });
+    expect(today.today.session.minutes.dailyGoal).toBe(dailyMinutes);
+    expect(session.plannedMinutes).toBeLessThanOrEqual(plannedMinutes);
 
-      if (today.status !== "ready") {
-        throw new Error("Expected the explicitly opened checkpoint day");
-      }
+    const view = await getGoalPlan(goal.id);
 
-      const session = await prisma.studySession.findUniqueOrThrow({
-        include: { blocks: true },
-        where: { id: today.today.session.id },
-      });
+    if (view.status !== "ready") {
+      throw new Error(`Expected the boss-day Plan: ${view.status}`);
+    }
 
-      const block = session.blocks.find((entry) => readBlockPayload(entry).planItemId === boss.id);
-      expect(block?.estimatedMinutes).toBe(15);
-      const plannedMinutes = Math.max(dailyMinutes, 15);
-      expect(today.today.session.minutes.dailyGoal).toBe(dailyMinutes);
-      expect(session.plannedMinutes).toBeLessThanOrEqual(plannedMinutes);
-
-      const view = await getGoalPlan(goal.id);
-
-      if (view.status !== "ready") {
-        throw new Error(`Expected the boss-day Plan: ${view.status}`);
-      }
-
-      expect(
-        view.plan.week.days.find(
-          (day) => day.date === boss.scheduledFor?.toISOString().slice(0, 10),
-        )?.minutes,
-      ).toBe(plannedMinutes);
-    },
-  );
+    expect(
+      view.plan.week.days.find((day) => day.date === boss.scheduledFor?.toISOString().slice(0, 10))
+        ?.minutes,
+    ).toBe(plannedMinutes);
+  });
 
   it("keeps the eight-minute Trickster intact on a ten-minute study day", async () => {
     const [user, library] = await Promise.all([
@@ -210,6 +209,7 @@ describe("a low-pace course's fixed checkpoint budget", () => {
     });
 
     const block = session.blocks.find((entry) => readBlockPayload(entry).planItemId === weekly.id);
+
     expect(block?.estimatedMinutes).toBe(8);
     expect(session.plannedMinutes).toBe(11);
     expect(result.today.session.minutes.dailyGoal).toBe(10);

@@ -110,6 +110,7 @@ describe("a skill that joins an exam's written part", () => {
     const { goal, languageId, moved, plan, user } = await setup();
 
     const before = await lessonsOf({ planId: plan.id, skillId: languageId });
+
     expect(before.length).toBeGreaterThan(0);
     expect(before.every((item) => item.status === "testedOut")).toBe(true);
 

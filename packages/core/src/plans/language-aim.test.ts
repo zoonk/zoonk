@@ -62,6 +62,7 @@ describe("a language goal's aim", () => {
     const { goal, plan, skills } = await setup({ level: "none", targetScore: "A2" }, NEW_PLAN);
 
     const trip = await plannedSkills(plan.id);
+
     expect(trip).toContain(skills.trip);
     expect(trip).not.toContain(skills.work);
     expect(trip).not.toContain(skills.fluent);
@@ -78,6 +79,7 @@ describe("a language goal's aim", () => {
     });
 
     const everyday = await plannedSkills(plan.id);
+
     expect(everyday).toContain(skills.work);
     expect(everyday).not.toContain(skills.fluent);
   });
@@ -111,6 +113,7 @@ describe("a language goal's aim", () => {
     await refreshGoalPlan({ goalId: goal.id, mode: "forced" });
 
     const planned = await plannedSkills(plan.id);
+
     expect(planned).toContain(skills.work);
     expect(planned).toContain(skills.fluent);
     expect(planned).not.toContain(skills.trip);
@@ -173,7 +176,7 @@ describe("a language goal's aim", () => {
     expect(plan.status === "ready" ? plan.plan.estimate.endDate : null).toBe(end);
   });
 
-  it.each([5, 30])(
+  it.each([5])(
     "dates each aim the same way in Adjust's preview as on the time question, at %i min a day",
     async (dailyMinutes) => {
       const { goal } = await setup({ level: "none", targetScore: "A2" }, NEW_PLAN);

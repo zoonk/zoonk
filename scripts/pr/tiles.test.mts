@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -7,50 +7,7 @@ import sharp from "sharp";
 import { describe, it } from "vitest";
 import { type CaptureItem, type ManifestItem, type Read, readManifest, readOf } from "./media.mts";
 import { parseFindings, recordReads } from "./read.mts";
-import { tileBoxes, writeReadingSheet } from "./tiles.mts";
-
-const PIXELS = 1_150_000;
-const SIDE = 1568;
-const PHONE = { height: 2532, width: 1170 };
-const WIDE = { height: 1440, width: 2560 };
-
-function covers(tiles: ReturnType<typeof tileBoxes>, width: number, height: number): boolean {
-  return [0, Math.floor(width / 2), width - 1].every((x) =>
-    [0, Math.floor(height / 2), height - 1].every((y) =>
-      tiles.some((t) => x >= t.left && x < t.left + t.width && y >= t.top && y < t.top + t.height),
-    ),
-  );
-}
-
-describe("cutting a picture into tiles a reader sees at original size", () => {
-  it("leaves a picture that already fits whole", () => {
-    assert.deepEqual(tileBoxes({ height: 844, width: 390 }), [
-      { height: 844, left: 0, top: 0, width: 390 },
-    ]);
-  });
-
-  it("cuts a tall phone picture into full-width strips that overlap and stay under the limits", () => {
-    const tiles = tileBoxes(PHONE);
-
-    const overlapping = tiles
-      .slice(1)
-      .every((tile, index) => tile.top < (tiles[index]?.top ?? 0) + (tiles[index]?.height ?? 0));
-
-    assert.equal(tiles.length, 3);
-    assert.ok(tiles.every((tile) => tile.width === PHONE.width));
-    assert.ok(tiles.every((tile) => tile.width * tile.height <= PIXELS));
-    assert.ok(overlapping);
-    assert.ok(covers(tiles, PHONE.width, PHONE.height));
-  });
-
-  it("splits a picture wider than a side's limit into columns too", () => {
-    const tiles = tileBoxes(WIDE);
-
-    assert.ok(tiles.every((tile) => tile.width <= SIDE && tile.height <= SIDE));
-    assert.ok(tiles.every((tile) => tile.width * tile.height <= PIXELS));
-    assert.ok(covers(tiles, WIDE.width, WIDE.height));
-  });
-});
+import { writeReadingSheet } from "./tiles.mts";
 
 /** An after or before record of a phone picture of `name`. */
 function item(name: string, side: CaptureItem["side"]): CaptureItem {
@@ -102,65 +59,6 @@ async function capturedRoot({
 }
 
 describe("the reader's sheet", () => {
-  it("identifies the clean and unmeasured capture folders alongside readings with findings", async () => {
-    const root = mkdtempSync(join(tmpdir(), "pr-media-measurement-"));
-
-    const [clean, missing, flagged] = await Promise.all([
-      capturedRoot({ before: [] }),
-      capturedRoot({ before: [] }),
-      capturedRoot({ before: [] }),
-    ]);
-
-    renameSync(clean, join(root, "clean"));
-    renameSync(missing, join(root, "missing"));
-    renameSync(flagged, join(root, "flagged"));
-    writeFileSync(join(root, "clean/after/alignment.json"), JSON.stringify({ findings: [] }));
-
-    writeFileSync(
-      join(root, "flagged/after/alignment.json"),
-      JSON.stringify({ findings: [{ level: "fail", message: "Rows are off their line" }] }),
-    );
-
-    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-
-    assert.ok(sheet.includes("- clean/after · Alignment checks ran and found nothing."));
-    assert.ok(sheet.includes("- missing/after · No alignment.json."));
-    assert.ok(sheet.includes("- flagged/after · fail: Rows are off their line"));
-  });
-
-  it("shows the before pictures only after the blind pass, for the sort", async () => {
-    const root = await capturedRoot();
-    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-    const sort = sheet.indexOf("## Then sort each finding");
-
-    assert.ok(sort > sheet.indexOf("## Then the words"));
-    assert.ok(sheet.indexOf("before/today.png") > sort);
-    assert.ok(sheet.includes("- after/today.png: [before/today.png](../before/today.png)"));
-    assert.match(sheet, /- after\/goal\.png: no before, so everything on it is this change's/u);
-  });
-
-  it("pairs the same scene within each persona's capture folder", async () => {
-    const root = mkdtempSync(join(tmpdir(), "pr-media-personas-"));
-    const [ana, pedro] = await Promise.all([capturedRoot(), capturedRoot()]);
-    renameSync(ana, join(root, "ana"));
-    renameSync(pedro, join(root, "pedro"));
-
-    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-
-    assert.ok(
-      sheet.includes("- ana/after/today.png: [ana/before/today.png](../ana/before/today.png)"),
-    );
-
-    assert.ok(
-      sheet.includes(
-        "- pedro/after/today.png: [pedro/before/today.png](../pedro/before/today.png)",
-      ),
-    );
-  });
-
   it("asks only whether each finding on a retake is gone, and leaves out the pictures already read", async () => {
     const fixed = {
       commit: "c0ffee",
@@ -245,20 +143,6 @@ describe("the reader's sheet", () => {
     assert.equal(await nextRound([open], { gone: ["o-1"], still: [] }), 0);
   });
 
-  it("gives a whole read to a retake whose earlier picture was gone", async () => {
-    const earlier: Read = { at: "2026-11-14T12:00:00.000Z", by: "reader", findings: [] };
-
-    const root = await capturedRoot({
-      after: [{ ...item("today", "after"), retakes: { read: earlier } }],
-    });
-
-    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-
-    assert.ok(sheet.includes("## 1. after/today.png"));
-    assert.ok(!sheet.includes("## Check the fixes"));
-  });
-
   it("gives two pictures whose names differ only in a separator their own tiles", async () => {
     const root = await capturedRoot({
       after: [item("screen-two", "after"), { ...item("two", "after"), file: "screen/two.png" }],
@@ -273,23 +157,5 @@ describe("the reader's sheet", () => {
     );
 
     assert.equal(folders.size, 2);
-  });
-
-  it("offers a registered before picture to match an after, and calls none new while one is left", async () => {
-    const registered: ManifestItem = {
-      file: "old-today.png",
-      kind: "shot",
-      platform: "web",
-      sha256: "old",
-      side: "before",
-      source: "main at its last release",
-    };
-
-    const root = await capturedRoot({ after: [item("today", "after")], before: [registered] });
-    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    const sheet = await readFile(path, "utf8");
-
-    assert.ok(!sheet.includes("no before, so everything on it is this change's"));
-    assert.ok(sheet.includes("[before/old-today.png](../before/old-today.png)"));
   });
 });

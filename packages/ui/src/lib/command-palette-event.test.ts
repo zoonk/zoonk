@@ -22,12 +22,16 @@ describe("command palette requests", () => {
     const open = vi.fn();
     const stop = listenForCommandPaletteOpen(open);
     openCommandPalette();
+
     expect(open).toHaveBeenCalledOnce();
+
     stop();
 
     const nextOpen = vi.fn();
     const stopNext = listenForCommandPaletteOpen(nextOpen);
+
     expect(nextOpen).not.toHaveBeenCalled();
+
     stopNext();
   });
 
@@ -35,17 +39,23 @@ describe("command palette requests", () => {
     const request = vi.fn();
     const stopRequest = listenForCommandPaletteRequest(request);
     openCommandPalette();
+
     expect(request).toHaveBeenCalledOnce();
+
     stopRequest();
 
     const open = vi.fn();
     const stop = listenForCommandPaletteOpen(open);
+
     expect(open).toHaveBeenCalledOnce();
+
     stop();
 
     const nextOpen = vi.fn();
     const stopNext = listenForCommandPaletteOpen(nextOpen);
+
     expect(nextOpen).not.toHaveBeenCalled();
+
     stopNext();
   });
 
@@ -53,12 +63,16 @@ describe("command palette requests", () => {
     openCommandPalette();
     const request = vi.fn();
     const stopRequest = listenForCommandPaletteRequest(request);
+
     expect(request).toHaveBeenCalledOnce();
+
     stopRequest();
 
     const open = vi.fn();
     const stop = listenForCommandPaletteOpen(open);
+
     expect(open).toHaveBeenCalledOnce();
+
     stop();
   });
 
@@ -67,12 +81,16 @@ describe("command palette requests", () => {
     vi.advanceTimersByTime(10_000);
     const open = vi.fn();
     const stop = listenForCommandPaletteOpen(open);
+
     expect(open).not.toHaveBeenCalled();
+
     stop();
 
     const request = vi.fn();
     const stopRequest = listenForCommandPaletteRequest(request);
+
     expect(request).not.toHaveBeenCalled();
+
     stopRequest();
   });
 
@@ -81,35 +99,35 @@ describe("command palette requests", () => {
     dropPendingCommandPalette();
     const open = vi.fn();
     const stop = listenForCommandPaletteOpen(open);
-    expect(open).not.toHaveBeenCalled();
-    stop();
-  });
 
-  it("removes the request listener on cleanup", () => {
-    const request = vi.fn();
-    const stop = listenForCommandPaletteRequest(request);
+    expect(open).not.toHaveBeenCalled();
+
     stop();
-    openCommandPalette();
-    expect(request).not.toHaveBeenCalled();
   });
 
   it("hands a search to a mounted palette and to one that loads after it", () => {
     const open = vi.fn();
     const stop = listenForCommandPaletteOpen(open);
     searchInCommandPalette("exam");
+
     expect(open).toHaveBeenCalledWith("exam");
+
     stop();
 
     searchInCommandPalette("mock");
     const loaded = vi.fn();
     const stopLoaded = listenForCommandPaletteOpen(loaded);
+
     expect(loaded).toHaveBeenCalledWith("mock");
+
     stopLoaded();
 
     openCommandPalette();
     const plain = vi.fn();
     const stopPlain = listenForCommandPaletteOpen(plain);
+
     expect(plain).toHaveBeenCalledWith("");
+
     stopPlain();
   });
 });

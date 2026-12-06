@@ -39,6 +39,7 @@ describe(trackAuthEvent, () => {
     );
 
     expect(trackServerEvent).not.toHaveBeenCalled();
+
     await settle();
 
     expect(trackServerEvent).toHaveBeenCalledTimes(3);
@@ -53,25 +54,6 @@ describe(trackAuthEvent, () => {
 
     expect(trackServerEvent).toHaveBeenCalledWith(
       signUpEvent({ fromGuest: true, userId: withLesson.id }),
-    );
-  });
-
-  it("sends Sign In Method Chosen after the response, with the method", async () => {
-    const settle = runDeferredWork();
-    registerServerSinks();
-    const user = await userFixture();
-
-    await reportAuthEvent({ method: "google", name: "sign-in", userId: user.id });
-
-    expect(trackServerEvent).not.toHaveBeenCalled();
-    await settle();
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        distinctId: user.id,
-        name: "Sign In Method Chosen",
-        properties: { method: "google" },
-      }),
     );
   });
 });

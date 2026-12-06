@@ -146,6 +146,7 @@ describe(getMockOptions, () => {
 
     try {
       const response = await getMockOptions({ goalId: goal.id });
+
       expect(response.status).toBe("ready");
 
       expect(response.status === "ready" && response.view.lastMock).toMatchObject({
@@ -162,6 +163,7 @@ describe(getMockOptions, () => {
     ).resolves.toBe(2);
 
     const fresh = await getMockOptions({ goalId: goal.id });
+
     expect(fresh.status).toBe("ready");
 
     expect(fresh.status === "ready" && fresh.view.lastMock).toMatchObject({

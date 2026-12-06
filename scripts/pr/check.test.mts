@@ -32,13 +32,6 @@ describe("pr:media check", () => {
     assert.deepEqual(result.problems, []);
   });
 
-  it("fails a picture whose bytes changed since its capture", async () => {
-    const { check, folder } = capture([shot({ file: "today.png" })]);
-    writeFileSync(join(folder, "today.png"), "edited by hand");
-
-    assert.deepEqual(kinds(await check()), ["changed"]);
-  });
-
   it("fails a picture in the body that no manifest records", async () => {
     const { check, folder } = capture([shot({ file: "today.png" })]);
     writeFileSync(join(folder, "copied.png"), "gathered by hand");

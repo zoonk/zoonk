@@ -1,0 +1,72 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        1,
+        2
+      ],
+      "level": "B1",
+      "options": [
+        "Working through the songs in the book made practice feel less like a chore.",
+        "Practicing a little each day helped the writer move between chords without stopping.",
+        "Choosing songs the writer already enjoyed singing made practice feel less like a duty.",
+        "Setting aside a whole Sunday afternoon was what helped the writer switch chords smoothly.",
+        "Having trouble switching chords led the writer to spend more time practicing in one sitting."
+      ],
+      "passage": "Quando comecei a aprender violão, eu separava a tarde de domingo para praticar, mas quase sempre largava tudo depois de meia hora. Passei a tocar um pouquinho por dia e finalmente consegui trocar de um acorde para outro sem parar. Também deixei de lado as músicas do livro e escolhi umas que eu já gostava de cantar. Aí praticar deixou de parecer obrigação.",
+      "question": "What does the writer want readers to take away from this post about learning guitar?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "The climb is more comfortable before the day gets hotter.",
+        "Walking early lets visitors buy souvenirs at the start of the outing.",
+        "The early walk follows the order in which most visitors see the sights.",
+        "Starting on the hills gives visitors a chance to see the churches before lunch.",
+        "With fewer people around, visitors can stop to look at buildings without getting in anyone’s way."
+      ],
+      "passage": "Em Olinda, vale a pena começar o passeio pelas ladeiras logo cedo. Muita gente deixa essa parte para depois do almoço, quando já visitou as igrejas. De manhã, porém, o calor ainda não pesa na subida. Além disso, com menos gente nas ruas, você pode parar para olhar as fachadas sem atrapalhar a passagem. Guarde a feira de artesanato para a volta, se quiser comprar lembranças.",
+      "question": "Why does the guide recommend walking Olinda’s hills early in the day?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        3
+      ],
+      "level": "B1",
+      "options": [
+        "The players used short passes once they got the ball back.",
+        "The players went straight for the goal as soon as they won the ball.",
+        "The players managed to turn their improved play into a goal after halftime.",
+        "The players stayed closer to their positions, which helped them win the ball back.",
+        "The players chased the ball together instead of staying in their usual positions."
+      ],
+      "passage": "Pessoal, a gente não fez gol depois do intervalo, mas jogou bem melhor. Antes, todo mundo corria atrás da bola e deixava espaço no meio. Na volta, cada um ficou mais perto da sua posição, então ficou mais fácil recuperar a bola. E, quando recuperava, o time trocava passes curtos em vez de tentar chegar ao gol de uma vez.",
+      "question": "Why does the coach say the team played better after halftime?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        0,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "Use a problem you solved at work to show what you can do.",
+        "Memorize your answers ahead of time so you can use them in the interview.",
+        "If asked about an unfamiliar task, describe a past success instead of addressing that task.",
+        "Tell the interviewer you’re organized rather than going into a specific example.",
+        "If you haven’t done a task before, say so and describe how you’d learn it."
+      ],
+      "passage": "Ana, sobre a entrevista de amanhã: eu acho que vale mais contar como você resolveu um problema no trabalho do que ficar dizendo que é organizada. E, se perguntarem de uma tarefa que você nunca fez, pra mim é melhor admitir isso e explicar como aprenderia. Eu já decorei respostas pra entrevista e acabei falando sem nem ouvir direito a pergunta.",
+      "question": "What does Ana’s friend think makes for a good answer in a job interview?",
+      "skill": "listening"
+    }
+  ]
+}

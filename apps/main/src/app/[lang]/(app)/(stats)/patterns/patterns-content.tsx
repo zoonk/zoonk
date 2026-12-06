@@ -51,17 +51,14 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
   }
 
   return (
-    <p className="flex items-center gap-3" data-slot="patterns-finding">
-      <CrownIcon aria-hidden="true" className="text-success size-8 shrink-0" />
-      <span className="text-readout text-5xl">
-        {t.rich({
-          description:
-            "The weekday the learner answers best on, big, then a small label, such as “Friday best day”.",
-          message: "<big>{day}</big><small> best day</small>",
-          values: { big: renderDay, day: dayName, small: renderUnit },
-        })}
-      </span>
-    </p>
+    <div
+      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1"
+      data-slot="patterns-finding"
+    >
+      <CrownIcon aria-hidden="true" className="text-success size-8" />
+      <p className="text-readout text-5xl first-letter:uppercase">{dayName}</p>
+      <p className="text-muted-foreground col-start-2 text-sm font-medium">{t("Best day")}</p>
+    </div>
   );
 }
 

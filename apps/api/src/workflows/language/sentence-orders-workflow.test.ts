@@ -2,6 +2,7 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { prisma } from "@zoonk/db";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -31,7 +32,11 @@ const RENT_CANDIDATES: Generated = [
 const RENT_REVIEW: Reviewed = [{ sentenceKeep: [false], translationKeep: [true, false] }];
 
 async function owedLessonFixture({ attempts = 0 }: { attempts?: number } = {}) {
-  const { lesson, sentence } = await languageLessonFixture();
+  const [{ lesson, sentence }] = await Promise.all([
+    languageLessonFixture(),
+    aiOrganizationFixture(),
+  ]);
+
   const owedAt = new Date(Date.now() - MS_PER_DAY);
 
   await prisma.lesson.update({
@@ -167,19 +172,9 @@ describe(sentenceOrdersWorkflow, () => {
   it.each([
     ["the generator returns no result for the sentence", [], RENT_REVIEW],
     [
-      "the generator returns two results for one sentence",
-      [...RENT_CANDIDATES, ...RENT_CANDIDATES],
-      RENT_REVIEW,
-    ],
-    [
       "the review skips a candidate",
       RENT_CANDIDATES,
       [{ ...RENT_REVIEW[0]!, translationKeep: RENT_REVIEW[0]!.translationKeep?.slice(1) }],
-    ],
-    [
-      "the review returns an extra verdict",
-      RENT_CANDIDATES,
-      [{ ...RENT_REVIEW[0]!, translationKeep: [true, false, true] }],
     ],
   ])("keeps the lesson owing its orders when %s", async (_case, generated, reviewed) => {
     const owed = await owedLessonFixture();

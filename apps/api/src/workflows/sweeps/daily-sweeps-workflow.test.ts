@@ -119,7 +119,7 @@ describe(dailySweepsWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       examNoticePlansWorkflow,
       [{ examBlueprintId: blueprint.id }],
-      { experimental_hook: { token: `exam-notice-plans:${blueprint.id}` } },
+      { hook: { token: `exam-notice-plans:${blueprint.id}` } },
     );
   });
 
@@ -203,7 +203,7 @@ describe(dailySweepsWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       freshnessWorkflow,
       [{ examBlueprintId: exam.id, kind: "exam" }],
-      { experimental_hook: { token: `freshness:exam:${exam.id}` } },
+      { hook: { token: `freshness:exam:${exam.id}` } },
     );
 
     expect(result.freshnessChecks).toBeGreaterThanOrEqual(1);
@@ -229,7 +229,7 @@ describe(dailySweepsWorkflow, () => {
     assert(result.status === "swept");
 
     expect(start).toHaveBeenCalledWith(followUpsWorkflow, [{ userId: waiting.id }], {
-      experimental_hook: { token: `follow-ups:${waiting.id}` },
+      hook: { token: `follow-ups:${waiting.id}` },
     });
 
     expect(start).not.toHaveBeenCalledWith(
@@ -268,7 +268,7 @@ describe(dailySweepsWorkflow, () => {
     await dailySweepsWorkflow(scheduledRun());
 
     expect(start).toHaveBeenCalledWith(courseReleaseWorkflow, [{ courseId: course.id }], {
-      experimental_hook: { token: `course-release:${course.id}` },
+      hook: { token: `course-release:${course.id}` },
     });
   });
 
@@ -315,7 +315,7 @@ describe(dailySweepsWorkflow, () => {
     expect(runs.find(([, args]) => JSON.stringify(args).includes(owed.language))).toStrictEqual([
       levelTestBankCheckWorkflow,
       [{ pair: { language: owed.language, targetLanguage: "es" } }],
-      { experimental_hook: { token: `level-test-bank-check:${owed.language}:es` } },
+      { hook: { token: `level-test-bank-check:${owed.language}:es` } },
     ]);
   });
 
@@ -368,7 +368,7 @@ describe(dailySweepsWorkflow, () => {
     expect(items).toContainEqual({ id: tile.id, kind: "word" });
     expect(items).toContainEqual({ id: sentence.id, kind: "sentence" });
     expect(result.silentAudio).toBe(items.length);
-    expect(options).toStrictEqual({ experimental_hook: { token: SILENT_AUDIO_TOKEN } });
+    expect(options).toStrictEqual({ hook: { token: SILENT_AUDIO_TOKEN } });
   });
 
   it("starts a separate token-owned run for each lesson still owing word orders", async () => {
@@ -411,11 +411,10 @@ describe(dailySweepsWorkflow, () => {
 
     for (const [, args, options] of runs) {
       const [{ lessonId }] = args as [{ lessonId: string }];
+
       expect(args).toStrictEqual([{ lessonId, wait: "later" }]);
 
-      expect(options).toStrictEqual({
-        experimental_hook: { token: `sentence-orders:${lessonId}` },
-      });
+      expect(options).toStrictEqual({ hook: { token: `sentence-orders:${lessonId}` } });
     }
   });
 
@@ -513,6 +512,7 @@ describe(dailySweepsWorkflow, () => {
     assert(result.status === "swept");
 
     const runs = getStartMock().mock.calls.filter(([workflow]) => workflow === skillLevelsWorkflow);
+
     expect(runs).toHaveLength(1);
 
     const [, args, options] = runs[0] ?? [];
@@ -525,7 +525,7 @@ describe(dailySweepsWorkflow, () => {
     }
 
     expect(wait).toBe("later");
-    expect(options).toStrictEqual({ experimental_hook: { token: "skill-levels:sweep" } });
+    expect(options).toStrictEqual({ hook: { token: "skill-levels:sweep" } });
     expect(result.skillLevels).toBe(skillIds.length);
   });
 
@@ -558,7 +558,7 @@ describe(dailySweepsWorkflow, () => {
     expect(planIds).not.toContain(exam.id);
 
     expect(getStartMock()).toHaveBeenCalledWith(memberCheckWorkflow, [{ planId: owed.id }], {
-      experimental_hook: { token: getMemberCheckToken(owed.id) },
+      hook: { token: getMemberCheckToken(owed.id) },
     });
   });
 
@@ -642,7 +642,7 @@ describe(dailySweepsWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       freshnessWorkflow,
       [{ examBlueprintId: exam.id, kind: "exam" }],
-      { experimental_hook: { token: `freshness:exam:${exam.id}` } },
+      { hook: { token: `freshness:exam:${exam.id}` } },
     );
 
     expect(result.freshnessChecks).toBe(0);

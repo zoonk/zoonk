@@ -173,6 +173,7 @@ describe(getPlanInputsKey, () => {
 
   it("reads the same inputs the same way, however their sets and maps are ordered", () => {
     const reordered = { ...input, knownSkillIds: new Set(["ratios", "fractions"]) };
+
     expect(getPlanInputsKey({ input: reordered, items: [] })).toBe(key);
   });
 

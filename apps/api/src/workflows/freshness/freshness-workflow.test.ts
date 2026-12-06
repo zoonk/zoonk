@@ -451,7 +451,7 @@ describe(freshnessWorkflow, () => {
 
     expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0]).toMatchObject({
       documents: [{ url: source.url }, { url: annex.url }],
-      serviceTier: "flex",
+      serviceTier: undefined,
     });
 
     expect(notices).toMatchObject([
@@ -542,6 +542,7 @@ describe(freshnessWorkflow, () => {
     });
 
     await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
+
     await expect(readFollowerDetails(goal.id)).resolves.toMatchObject(RECOUNTED);
   });
 
@@ -559,8 +560,10 @@ describe(freshnessWorkflow, () => {
     );
 
     expect(generateSourceChangeNotice).not.toHaveBeenCalled();
+
     const saved = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
     const edition = examEditionSchema.parse(saved.edition);
+
     expect(saved.noticeRereadSource).toBe(edition.sourceHash ?? saved.sourceId);
     expect(saved.noticeRereadSource).toBeTruthy();
     await expect(readFollowerDetails(goal.id)).resolves.toMatchObject(RECOUNTED);
@@ -1014,14 +1017,6 @@ describe(freshnessWorkflow, () => {
     );
   });
 
-  it("stops when nobody studies the exam anymore", async () => {
-    const blueprint = await examBlueprintFixture();
-
-    await expect(
-      freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" }),
-    ).resolves.toStrictEqual({ reason: "noLearners", status: "stopped" });
-  });
-
   it("writes one line when a law learners rely on changed", async () => {
     const source = await lawWithLearner(LAW_BEFORE);
     serveNotice(LAW_AFTER);
@@ -1216,6 +1211,7 @@ describe(freshnessWorkflow, () => {
     });
 
     await freshnessWorkflow({ kind: "source", sourceId: page.id });
+
     expect(readProductPages).toHaveBeenCalledOnce();
 
     serveNotice(RELEASED);

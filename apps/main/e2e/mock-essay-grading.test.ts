@@ -117,6 +117,7 @@ test.describe("Mock essays need a learner's grading request", () => {
       });
 
       await page.clock.fastForward(60_000);
+
       await expect(page.getByRole("heading", { name: "Time's up" })).toBeVisible();
 
       await expect
@@ -160,9 +161,12 @@ test.describe("Mock essays need a learner's grading request", () => {
       const answer = page.getByRole("textbox");
 
       await expectHydrated(answer);
+
       await expect(answer).toHaveValue(ESSAY_TEXT);
+
       await answer.fill(OFFLINE_EDIT);
       await page.reload();
+
       await expect(answer).toHaveValue(OFFLINE_EDIT);
 
       await expect(prisma.mockExamAnswer.findFirstOrThrow({ where })).resolves.toMatchObject({
@@ -198,6 +202,7 @@ test.describe("Mock essays need a learner's grading request", () => {
 
       await page.getByRole("button", { exact: true, name: "Hand in" }).first().click();
       await page.getByRole("alertdialog").getByRole("button", { name: "Hand in" }).click();
+
       await expect(page.getByText("An answer wasn't saved.")).toBeVisible();
 
       await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
@@ -277,6 +282,7 @@ test.describe("Mock essays need a learner's grading request", () => {
       await expect(prisma.attempt.count({ where: { mockExamId: mock.id } })).resolves.toBe(0);
       expect(gradingRequests).toHaveLength(0);
       expect(sectionRequests).toHaveLength(0);
+
       await page.getByRole("button", { name: "See result" }).click();
 
       await expect(page.getByRole("heading", { level: 1, name: /^Mock exam 1/u })).toBeVisible();
@@ -286,14 +292,17 @@ test.describe("Mock essays need a learner's grading request", () => {
         .toMatchObject({ status: "finished" });
 
       await continueToStep(page, "Controle externo");
+
       await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
       expect(gradingRequests).toHaveLength(1);
       expect(sectionRequests).toHaveLength(1);
       await expect(prisma.attempt.count({ where: { mockExamId: mock.id } })).resolves.toBe(1);
 
       await page.getByRole("button", { name: "Grade it" }).click();
+
       await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
       await expect.poll(() => gradingRequests.length).toBe(2);
+
       await page.context().close();
     });
   }

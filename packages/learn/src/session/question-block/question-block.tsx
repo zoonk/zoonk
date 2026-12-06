@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
 import { type TaskSegment } from "../../_components/task-header";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
@@ -77,6 +78,16 @@ function FinishedBlock({
   );
 }
 
+/** A placement question and a blank answer give no verdict, so their check is quiet. */
+function useBlockFeel({ phase, placement }: { phase: QuestionBlockPhase; placement: boolean }) {
+  const check = phase.kind === "feedback" ? phase : null;
+
+  return useQuestionRunFeel({
+    check,
+    isCorrect: !check || check.feedback.blank || placement ? null : check.feedback.isCorrect,
+  });
+}
+
 type VoteTarget = { contentId: string; contentKind: "item" } | null;
 
 function BlockMenu({ target }: { target: VoteTarget }) {
@@ -115,6 +126,7 @@ export function QuestionBlock({
   usePreloadMath(detail);
   const { phase } = run.state;
   const { question } = run;
+  const feel = useBlockFeel({ phase, placement: Boolean(question?.placement) });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index, question);
   const aside = useBlockAside({ question, tutor });
@@ -136,32 +148,46 @@ export function QuestionBlock({
   const askButton = tutor?.button;
 
   const block = (
-    <SessionFrame aside={aside}>
-      <QuestionBlockHeader
-        close={<QuestionBlockClose href={exitHref} />}
-        index={run.state.index}
-        menu={
-          <BlockMenu
-            target={
-              blockDrill.stage === "idea" || !question
-                ? null
-                : { contentId: question.itemId, contentKind: "item" }
-            }
-          />
-        }
-        segments={getQuestionSegments({ detail, state: run.state })}
-        title={blockTitle(detail.block)}
-        total={run.total}
-      />
+    <AnswerFeelContext value={feel}>
+      <SessionFrame aside={aside}>
+        <QuestionBlockHeader
+          close={<QuestionBlockClose href={exitHref} />}
+          index={run.state.index}
+          menu={
+            <BlockMenu
+              target={
+                blockDrill.stage === "idea" || !question
+                  ? null
+                  : { contentId: question.itemId, contentKind: "item" }
+              }
+            />
+          }
+          segments={getQuestionSegments({ detail, state: run.state })}
+          title={blockTitle(detail.block)}
+          total={run.total}
+        />
 
-      <BlockBody phase={phase}>
-        <FinishReadyBody phase={phase} />
-        {isNetScoredQuestion({ detail, question }) && (
-          <SwipeScore detail={detail} answers={run.state.answers} />
-        )}
+        <BlockBody phase={phase}>
+          <FinishReadyBody phase={phase} />
+          {isNetScoredQuestion({ detail, question }) && (
+            <SwipeScore detail={detail} answers={run.state.answers} />
+          )}
 
-        {question && (
-          <BlockQuestion
+          {question && (
+            <BlockQuestion
+              blockDrill={blockDrill}
+              detail={detail}
+              draft={draft}
+              lessonHref={lessonHref}
+              question={question}
+              run={run}
+            />
+          )}
+        </BlockBody>
+
+        {phase.kind !== "finishing" && (
+          <BlockBar
+            ask={askButton}
             blockDrill={blockDrill}
             detail={detail}
             draft={draft}
@@ -170,20 +196,8 @@ export function QuestionBlock({
             run={run}
           />
         )}
-      </BlockBody>
-
-      {phase.kind !== "finishing" && (
-        <BlockBar
-          ask={askButton}
-          blockDrill={blockDrill}
-          detail={detail}
-          draft={draft}
-          lessonHref={lessonHref}
-          question={question}
-          run={run}
-        />
-      )}
-    </SessionFrame>
+      </SessionFrame>
+    </AnswerFeelContext>
   );
 
   if (!tutor) {

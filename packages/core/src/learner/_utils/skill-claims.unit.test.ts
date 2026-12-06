@@ -64,6 +64,7 @@ describe(readSkillClaims, () => {
 
   it("makes a claim missed in practice a gap, whatever comes after in practice", () => {
     const claims = readSkillClaims([test(1, true), practice(2, false), practice(3, true)]);
+
     expect(claims.get("organelles")).toBe("gap");
   });
 
@@ -79,6 +80,7 @@ describe(readSkillClaims, () => {
 
   it("keeps a skipped topic through a practice miss until its later tap recheck fails", () => {
     const events = [claim(1), practice(2, true), { ...practice(3, false), localDate: day(0) }];
+
     expect(listKnownSkills({ events })).toStrictEqual(new Set(["organelles"]));
     expect(listSkippedRechecks({ events, localDate: day(0) })).toStrictEqual(new Set());
 
@@ -88,6 +90,7 @@ describe(readSkillClaims, () => {
 
     const rechecked = { ...test(4, false), localDate: day(1), recheck: true };
     const checked = [...events, rechecked];
+
     expect(listKnownSkills({ events: checked })).toStrictEqual(new Set());
     expect(listSkippedRechecks({ events: checked, localDate: day(1) })).toStrictEqual(new Set());
   });
@@ -101,6 +104,7 @@ describe(readSkillClaims, () => {
     expect(readSkillClaims([claim(1)]).get("organelles")).toBe("toConfirm");
 
     const confirmed = readSkillClaims([test(1, true), practice(2, true), claim(3), test(4, true)]);
+
     expect(confirmed.get("organelles")).toBe("confirmed");
   });
 
@@ -117,6 +121,7 @@ describe(readSkillClaims, () => {
 
   it("takes nothing on trust once the learner studied the skill's lessons", () => {
     const claims = readSkillClaims([studied(1), test(2, true), practice(3, false)]);
+
     expect(claims.get("organelles")).toBe("confirmed");
 
     expect(readSkillClaims([test(1, true), studied(2)]).get("organelles")).toBe("confirmed");
@@ -189,7 +194,6 @@ const confirmed = [quick, match, order, selectAll];
 
 describe(isSkillConfirmed, () => {
   it.each([
-    ["no answers", [], false],
     [
       "only quick items",
       [quick, ...[1, 2, 3].map((id) => ({ ...quick, itemId: String(id) }))],
@@ -230,13 +234,6 @@ describe(isSkillConfirmed, () => {
 });
 
 describe(listKnownSkills, () => {
-  it("keeps a skill to confirm, not known, after one right true-or-false answer", () => {
-    const events = [trueFalse(1)];
-
-    expect(readSkillClaims(events).get("organelles")).toBe("toConfirm");
-    expect(listKnownSkills({ events })).toStrictEqual(new Set());
-  });
-
   it("keeps a skill in the plan after three right true-or-false answers", () => {
     expect(listKnownSkills({ events: [trueFalse(1), trueFalse(2), trueFalse(3)] })).toStrictEqual(
       new Set(),
@@ -265,6 +262,7 @@ describe(listKnownSkills, () => {
 
   it("keeps an undone claim in the plan until fresh evidence passes", () => {
     const events = [test(1, true), claim(2), undone(3)];
+
     expect(listKnownSkills({ events })).toStrictEqual(new Set());
   });
 

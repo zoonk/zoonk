@@ -100,10 +100,12 @@ describe("atomic plan-skill reviews on lesson completion", () => {
     });
 
     const interruptedMemories = await readMemories(setup);
+
     await expect(finish(setup)).resolves.toMatchObject({ status: "completed" });
     await expect(finish(setup)).resolves.toMatchObject({ status: "completed" });
 
     const memories = await readMemories(setup);
+
     expect(memories.map((memory) => memory.reps)).toStrictEqual([1, 1]);
     expect(calls.count).toBe(2);
     expect(interrupted.endedAt).toBeNull();
@@ -123,8 +125,11 @@ describe("atomic plan-skill reviews on lesson completion", () => {
   it("reviews both skills once when two completions race on the same run", async () => {
     const setup = await owedReviewsFixture();
     const outcomes = await Promise.all([finish(setup), finish(setup)]);
+
     expect(outcomes.map((outcome) => outcome.status)).toStrictEqual(["completed", "completed"]);
+
     const memories = await readMemories(setup);
+
     expect(memories.map((memory) => memory.reps)).toStrictEqual([1, 1]);
   });
 });

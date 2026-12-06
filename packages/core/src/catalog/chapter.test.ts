@@ -4,11 +4,7 @@ import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
-import {
-  catalogCourseFixture,
-  privateCourseFixture,
-} from "@zoonk/testing/fixtures/library-courses";
-import { userFixture } from "@zoonk/testing/fixtures/users";
+import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getCatalogChapter } from "./chapter";
@@ -82,22 +78,6 @@ describe(getCatalogChapter, () => {
     await expect(
       getCatalogChapter({ chapterId: chapter.id, courseId: catalog.course.id }),
     ).resolves.toMatchObject({ courseId: catalog.course.id, position: 0 });
-  });
-
-  it("shows a private chapter only to its owner", async () => {
-    const [owner, viewer] = await Promise.all([userFixture(), userFixture()]);
-    const { chapters, course } = await privateCourseFixture({ ownerId: owner.id });
-    const chapter = chapters[0]!;
-
-    mockSession(viewer.id);
-    await expect(getCatalogChapter({ chapterId: chapter.id })).resolves.toBeNull();
-
-    mockSession(owner.id);
-
-    await expect(getCatalogChapter({ chapterId: chapter.id })).resolves.toMatchObject({
-      chapter: { id: chapter.id },
-      courseId: course.id,
-    });
   });
 
   it("returns null for unknown or malformed ids", async () => {

@@ -260,6 +260,7 @@ describe(writeAlphabetLesson, () => {
     });
 
     expect(lesson.contentStatus).toBe("failed");
+
     mockContent(HANGUL);
 
     await expect(writeAndPublish({ learnerLanguage, targetLanguage: "ja" })).resolves.toBe(

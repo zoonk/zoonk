@@ -45,7 +45,7 @@ export const contentFixProposalSchema = z
     reason: reasonSchema.meta({ description: "Why the content is wrong, in the proposer's words" }),
   })
   .refine((proposal) => (proposal.changes === undefined) !== (proposal.fixes === undefined), {
-    message: "Send changes for one fix or fixes for a batch, not both.",
+    error: "Send changes for one fix or fixes for a batch, not both.",
   })
   .meta({ id: "ContentFixProposal" });
 

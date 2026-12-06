@@ -54,28 +54,33 @@ test.describe("Study days", () => {
       await expect(sunday).toHaveAttribute("aria-pressed", "true");
 
       await sunday.click();
+
       await expect.poll(() => held.length).toBe(1);
       await expect(sunday).toHaveAttribute("aria-pressed", "false");
       await expect(monday).toBeDisabled();
 
       held[0]?.();
+
       await expect(failed).toBeVisible();
       await expect(sunday).toHaveAttribute("aria-pressed", "true");
       await expect(monday).toBeEnabled();
       await expect(failed).toHaveCount(0, { timeout: 10_000 });
 
       await time.selectOption("45");
+
       await expect.poll(() => held.length).toBe(2);
       await expect(time).toHaveValue("45");
       await expect(sunday).toHaveAttribute("aria-pressed", "true");
 
       held[1]?.();
+
       await expect(failed).toBeVisible();
       await expect(time).toHaveValue("15");
       expect(await loadSundayMinutes(user.goalId)).toBe(sundayBefore);
 
       failing = false;
       await sunday.click();
+
       await expect(sunday).toHaveAttribute("aria-pressed", "false");
 
       await expect

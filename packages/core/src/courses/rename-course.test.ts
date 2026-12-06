@@ -37,12 +37,15 @@ describe(renameCourseForAdmin, () => {
     const input = { courseId: course.id, slug: "new-address", title: "New title" };
 
     mockSession(null);
+
     await expect(renameCourseForAdmin(input)).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(learner.id);
+
     await expect(renameCourseForAdmin(input)).resolves.toStrictEqual({ status: "forbidden" });
 
     await signInStaffWithPasskey();
+
     await expect(renameCourseForAdmin(input)).resolves.toMatchObject({ status: "approvalNeeded" });
 
     await expect(

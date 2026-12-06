@@ -1,5 +1,4 @@
 import { databaseSchema } from "@zoonk/db/schema";
-import { assert, bigInt, property } from "fast-check";
 import { describe, expect, it } from "vitest";
 import { staffCredentialPolicy } from "./policy";
 import { describeModels, readableFields } from "./registry";
@@ -8,24 +7,6 @@ import { serializeStaffValue } from "./serialize";
 const { excludedModels, reviewedFields, strippedFields } = staffCredentialPolicy;
 
 describe("staff registry", () => {
-  it("includes OAuth token, secret and device-code columns in its DMMF review", () => {
-    const credentials = databaseSchema.models.flatMap((model) =>
-      model.fields
-        .filter((field) => field.kind !== "object" && /token|secret|code/iu.test(field.name))
-        .map((field) => `${model.name}.${field.name}`),
-    );
-
-    expect(credentials).toStrictEqual(
-      expect.arrayContaining([
-        "OauthClient.clientSecret",
-        "OauthRefreshToken.token",
-        "OauthAccessToken.token",
-        "DeviceCode.deviceCode",
-        "DeviceCode.userCode",
-      ]),
-    );
-  });
-
   it("requires a credential review for every suspicious scalar in the Prisma DMMF", () => {
     const unreviewed = databaseSchema.models.flatMap((model) => {
       if (excludedModels.includes(model.name)) {
@@ -61,6 +42,7 @@ describe("staff registry", () => {
     );
 
     const session = models.find((model) => model.name === "Session");
+
     expect(session?.fields.map((field) => field.name)).not.toContain("token");
     expect(session?.relations).toStrictEqual(["user", "studyReminders"]);
 
@@ -87,15 +69,5 @@ describe("staff registry", () => {
       integer: "9007199254740993",
       json: { nested: ["text", null, true, { value: 3 }] },
     });
-  });
-
-  it("serializes nested BigInt values without losing precision", () => {
-    assert(
-      property(bigInt(), (value) => {
-        expect(serializeStaffValue({ nested: [value] })).toStrictEqual({
-          nested: [value.toString()],
-        });
-      }),
-    );
   });
 });

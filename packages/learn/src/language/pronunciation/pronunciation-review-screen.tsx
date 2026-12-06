@@ -10,6 +10,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { RotateCcwIcon, SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useQuestionRunFeel } from "../../_components/answer-feel";
 import { MomentReadouts } from "../../_components/moment-readouts";
 import { AnswersSaveError } from "../../_components/save-error";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../../_components/task-header";
@@ -142,6 +143,13 @@ function useWordTake({
   return { cue, note, on };
 }
 
+/** A graded take sounds right or wrong once, as a lesson's spoken answer does. */
+function useGradeSound(step: ReturnType<typeof usePronunciationRound>["step"]) {
+  const graded = step.kind === "word" && step.word.kind === "graded" ? step.word.grade : null;
+  useQuestionRunFeel({ check: graded, isCorrect: graded?.isCorrect ?? null });
+  return graded;
+}
+
 export function PronunciationReviewScreen({
   actions,
   buddy,
@@ -160,6 +168,7 @@ export function PronunciationReviewScreen({
   const total = round.segments.length;
   const ready = step.kind === "word" && step.word.kind === "ready" ? step.word : null;
   const take = useWordTake({ mic, pending: round.isPending, ready });
+  const graded = useGradeSound(step);
 
   const listen = useSentenceListen({
     language: reviews.language,
@@ -187,7 +196,13 @@ export function PronunciationReviewScreen({
       : [];
 
     return (
-      <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+      <ResultStory
+        buddy={buddy}
+        earned={earned}
+        exitHref={exitHref}
+        openingSound={result !== null}
+        wayOn={wayOn}
+      >
         {(page) => (
           <TaskFrame
             exitHref={exitHref}
@@ -206,7 +221,6 @@ export function PronunciationReviewScreen({
     );
   }
 
-  const graded = step.word.kind === "graded" ? step.word.grade : null;
   const isLast = round.index + 1 === total;
 
   const position = t("Sentence {current, number} of {total, number}", {

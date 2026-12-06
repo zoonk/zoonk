@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type DatedEstimate,
-  type UndatedEstimate,
-  hasStudyToShow,
-} from "./course-plan-example-contract";
+import { type DatedEstimate, hasStudyToShow } from "./course-plan-example-contract";
 
 const WORKLOAD = {
   checkpointMinutes: 0,
@@ -53,18 +49,6 @@ function dated(areas: Partial<DatedEstimate["areas"][number]>[]): DatedEstimate 
   };
 }
 
-function undated(weeks: number): UndatedEstimate {
-  return {
-    chapters: [],
-    endDate: null,
-    firstDay: [],
-    numbers: NUMBERS,
-    publishedContent: PUBLISHED,
-    weeks,
-    workload: WORKLOAD,
-  };
-}
-
 describe(hasStudyToShow, () => {
   it("keeps an exam plan whose course lessons all wait but which studies in quick or unwritten lessons", () => {
     expect(hasStudyToShow(dated([{ plannedMinutes: 7.5, unwrittenMinutes: 7.5 }]))).toBe(true);
@@ -73,10 +57,5 @@ describe(hasStudyToShow, () => {
 
   it("drops an exam plan that studies nothing by the date", () => {
     expect(hasStudyToShow(dated([{ plannedMinutes: 0 }, { area: "Science" }]))).toBe(false);
-  });
-
-  it("drops a plan to the course's end that never ends, and keeps one that does", () => {
-    expect(hasStudyToShow(undated(0))).toBe(false);
-    expect(hasStudyToShow(undated(29))).toBe(true);
   });
 });

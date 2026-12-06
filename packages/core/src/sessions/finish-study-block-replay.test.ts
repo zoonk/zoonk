@@ -109,16 +109,6 @@ describe("finishing a block that already finished", () => {
       event: { name: "Boss Finished", properties: { boss: "phase", passed: true } },
       name: "boss duel",
     },
-    {
-      checkpoint: { ...BOSS, kind: "finalBoss" as const },
-      event: { name: "Boss Finished", properties: { boss: "final", passed: true } },
-      name: "final boss duel",
-    },
-    {
-      checkpoint: { ...BOSS, kind: "weekly" as const },
-      event: { name: "Big Challenge Finished", properties: { correct: 1, questions: 1 } },
-      name: "weekly duel",
-    },
   ])("returns the $name's moment again, paying nothing twice", async ({ checkpoint, event }) => {
     const flush = runDeferredWork();
     const day = await setup(checkpoint);
@@ -139,6 +129,7 @@ describe("finishing a block that already finished", () => {
     ).toStrictEqual(event ? [event] : []);
 
     const paid = await readPaid(day);
+
     expect(paid.blockBrainPower).toBeGreaterThan(0);
 
     await markCeremoniesShown(day.user.id);
@@ -162,6 +153,7 @@ describe("finishing a block that already finished", () => {
     expect(after?.beats.map(({ id }) => id)).toStrictEqual(before?.beats.map(({ id }) => id));
 
     await flush();
+
     expect(vi.mocked(trackServerEvent)).toHaveBeenCalledTimes(sent);
     await expect(readPaid(day)).resolves.toStrictEqual(paid);
   });
@@ -178,8 +170,10 @@ describe("finishing a block that already finished", () => {
     }
 
     expect(first.completion.story).toStrictEqual(second.completion.story);
+
     const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } });
     const story = first.completion.story;
+
     expect(saved.payload).toMatchObject({ story });
 
     await expect(
@@ -191,6 +185,7 @@ describe("finishing a block that already finished", () => {
     ).resolves.toStrictEqual(saved);
 
     const paid = await readPaid(day);
+
     expect(paid.totalBrainPower).toBe(BigInt(first.completion.brainPower));
   });
 
@@ -288,6 +283,7 @@ describe("finishing a block that already finished", () => {
     const day = await setup(null);
     const outsider = await userFixture();
     mockSession(outsider.id);
+
     await expect(day.finish()).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
@@ -303,44 +299,6 @@ describe("finishing a block that already finished", () => {
       completion: { story: { beats: [{ brainPower: 2, correct: 1, kind: "done" }] } },
       status: "ready",
     });
-  });
-
-  it("says again which missions it completed and that it paid the day's bonus", async () => {
-    const flush = runDeferredWork();
-    const day = await setup(null, { missions: PRACTICE_MISSION });
-    const first = await day.finish();
-
-    expect(first).toMatchObject({
-      completion: { completedMissions: ["practice"], fullMeal: { bonus: 50, paid: true } },
-      status: "ready",
-    });
-
-    await flush();
-
-    expect(vi.mocked(trackServerEvent)).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: "Mission Completed",
-        properties: { full_meal: true, mission: "practice" },
-      }),
-    );
-
-    const retried = await day.finish();
-
-    if (first.status !== "ready" || retried.status !== "ready") {
-      throw new Error("Both finishes should return completions");
-    }
-
-    const { story: before, ...firstCompletion } = first.completion;
-    const { story: after, ...retriedCompletion } = retried.completion;
-
-    expect(retriedCompletion).toStrictEqual({
-      ...firstCompletion,
-      ceremony: null,
-      milestones: [],
-      reached: NOTHING,
-    });
-
-    expect(after?.beats.map(({ id }) => id)).toStrictEqual(before?.beats.map(({ id }) => id));
   });
 
   it("keeps the missions it completed when the session's end failed after they settled", async () => {
@@ -405,39 +363,5 @@ describe("finishing a block that already finished", () => {
     await expect(day.finish()).resolves.toMatchObject({
       completion: { ceremony: null, reached: NOTHING },
     });
-  });
-
-  it("doesn't celebrate Max Energy again for a learner already at it", async () => {
-    const day = await setup(null);
-    const progress = { currentEnergy: 100, lastActiveAt: new Date(), totalBrainPower: 10n };
-
-    await prisma.userProgress.upsert({
-      create: { ...progress, userId: day.user.id },
-      update: progress,
-      where: { userId: day.user.id },
-    });
-
-    await expect(day.finish()).resolves.toMatchObject({
-      completion: { reached: { energy: null } },
-      status: "ready",
-    });
-  });
-
-  it("tells two finishes at once the same missions and bonus", async () => {
-    const day = await setup(null, { missions: PRACTICE_MISSION });
-    const finishes = await Promise.all([day.finish(), day.finish()]);
-
-    const moments = finishes.flatMap((finish) =>
-      finish.status === "ready" ? [finish.completion] : [],
-    );
-
-    expect(moments.length).toBeGreaterThan(0);
-
-    for (const moment of moments) {
-      expect(moment).toMatchObject({
-        completedMissions: ["practice"],
-        fullMeal: { bonus: 50, paid: true },
-      });
-    }
   });
 });

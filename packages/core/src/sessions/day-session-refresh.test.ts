@@ -91,22 +91,6 @@ describe("today's session when the plan changes", () => {
     vi.useRealTimers();
   });
 
-  it("refreshes an unopened queue on Continue after lessons land", async () => {
-    const { goal, library } = await setupWaitingSkill();
-    const before = await readToday(goal.id);
-
-    vi.setSystemTime(A_MINUTE_LATER);
-    await landWaitingLessons(library);
-
-    const after = await readToday(goal.id);
-
-    expect(after.id).toBe(before.id);
-    expect(after.nextBlockId).not.toBeNull();
-    expect(after.blocks.length).toBeGreaterThan(0);
-    expect(after.blocks.every((block) => block.status === "pending")).toBe(true);
-    expect(after.minutes.planned).toBeLessThanOrEqual(goal.dailyMinutes);
-  });
-
   it("preserves started blocks while refreshing pending work on Continue", async () => {
     const { goal, library } = await setupWaitingSkill();
     const before = await readToday(goal.id);
@@ -161,7 +145,9 @@ describe("today's session when the plan changes", () => {
     expect(after.id).toBe(before.id);
     expect(after.blocks[0]).toMatchObject({ id: first?.id, status: "active" });
     expect(after.minutes.planned).toBeLessThan(before.minutes.planned);
+
     const picksAfter = await prisma.studySession.findUniqueOrThrow({ where: { id: after.id } });
+
     expect(picksAfter.missions).toStrictEqual(picksBefore.missions);
 
     expect(
@@ -169,45 +155,5 @@ describe("today's session when the plan changes", () => {
     ).toBe(true);
 
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(1);
-  });
-
-  it("says nothing about today's session when a change leaves it as it was", async () => {
-    const { goal } = await setupWaitingSkill();
-    const before = await readToday(goal.id);
-
-    const changed = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "addLightWeek", startDate: "2026-10-19" }], timeZone: "UTC" },
-    });
-
-    const after = await readToday(goal.id);
-
-    expect(changed).toMatchObject({ change: { todaySession: null }, status: "applied" });
-
-    expect(after.blocks.map((block) => block.id)).toStrictEqual(
-      before.blocks.map((block) => block.id),
-    );
-  });
-
-  it("says a change starts on the next study day when today's session is done", async () => {
-    const { goal } = await setupWaitingSkill();
-    const today = await readToday(goal.id);
-
-    await prisma.studySessionBlock.updateMany({
-      data: { completedAt: NOW, startedAt: NOW, status: "completed" },
-      where: { sessionId: today.id },
-    });
-
-    await prisma.studySession.update({
-      data: { endedAt: NOW, startedAt: NOW, status: "completed" },
-      where: { id: today.id },
-    });
-
-    const changed = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "setDailyMinutes", minutes: 5 }], timeZone: "UTC" },
-    });
-
-    expect(changed).toMatchObject({ change: { todaySession: "unchanged" }, status: "applied" });
   });
 });

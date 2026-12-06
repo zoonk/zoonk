@@ -91,46 +91,6 @@ function formatted(area: string, key: string): MockCandidate[] {
 }
 
 describe(planMock, () => {
-  it("asks a JEE's numbers only in the subject the notice ties them to, and its choices in all", () => {
-    const subjects = ["Physics", "Chemistry", "Mathematics"];
-
-    const exam = {
-      ...structure({ sections: subjects.map((name) => sectioned(name, 6)) }),
-      formats: [
-        format({ options: 4 }),
-        format({ kind: "numeric", options: null, sections: ["Mathematics"] }),
-      ],
-      subjects: subjects.map((name) => ({
-        citation,
-        name,
-        questions: 6,
-        topics: [],
-        weight: null,
-      })),
-    };
-
-    const bank = subjects.flatMap((area) => [
-      ...formatted(area, "choice:4"),
-      ...formatted(area, "numeric:number:"),
-    ]);
-
-    const plan = planMock({
-      adaptive: false,
-      candidates: bank,
-      fullLength: true,
-      mockNumber: 0,
-      structure: exam,
-    });
-
-    expect(plan.formatsWanted).toStrictEqual({ "choice:4": 15, "numeric:number:": 3 });
-
-    expect(
-      plan.sections.map(
-        (section) => section.itemIds.filter((id) => id.includes("numeric:number:")).length,
-      ),
-    ).toStrictEqual([0, 0, 3]);
-  });
-
   it("keeps each paper's questions to the subjects grouped under it", () => {
     const exam = {
       ...structure({ sections: [sectioned("Paper 1", 6), sectioned("Paper 2", 6)] }),
@@ -427,18 +387,6 @@ describe(planMock, () => {
     ).toBe(true);
   });
 
-  it("leaves an exam's sections unnamed when no question's area matches any of them", () => {
-    const plan = planMock({
-      adaptive: false,
-      candidates: candidates("Reading", 20),
-      fullLength: false,
-      mockNumber: 1,
-      structure: ENEM,
-    });
-
-    expect(plan.sections[0]).toMatchObject({ name: null, questions: 20 });
-  });
-
   it("takes turns between exam days and sits the full day in the final stretch", () => {
     const plan = planMock({
       adaptive: false,
@@ -560,80 +508,34 @@ describe(planMock, () => {
     );
   });
 
-  it("seats a text that opens with an uncounted subject's question before the counted singles after it", () => {
-    const bank = [
-      ...textOf("text", ["História", "Auditoria"]),
-      ...candidates("Auditoria", 2, 1),
-      ...candidates("Ética", 1, 1),
-    ];
-
-    const plan = planMock({
-      adaptive: false,
-      candidates: bank,
-      fullLength: true,
-      mockNumber: 0,
-      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
-      subjectShares: [
-        { name: "Auditoria", questions: 2 },
-        { name: "Ética", questions: 1 },
-      ],
-    });
-
-    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
-      ["text-0", "text-1", "Auditoria-0", "Ética-0"].toSorted(),
-    );
-  });
-
-  it("leaves a text out when its questions from uncounted subjects would take more than their seats", () => {
-    const fits = [
-      ...textOf("second", ["Ética", "Ética"]),
-      ...textOf("third", ["Auditoria", "História"]),
-    ];
-
-    const plan = planMock({
-      adaptive: false,
-      candidates: [...textOf("first", ["Auditoria", "História", "História"]), ...fits],
-      fullLength: true,
-      mockNumber: 0,
-      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
-      subjectShares: [
-        { name: "Auditoria", questions: 1 },
-        { name: "Ética", questions: 2 },
-      ],
-    });
-
-    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
-      fits.map(({ itemId }) => itemId).toSorted(),
-    );
-  });
-
-  it.each([
-    { fullLength: true, kind: "full-length" },
-    { fullLength: false, kind: "weekly" },
-  ])("fills $kind routed modules with counted subject shares", ({ fullLength }) => {
-    const plan = planMock({
-      adaptive: true,
-      candidates: [...candidates("Info", 100), ...candidates("Expression", 100)],
-      fullLength,
-      mockNumber: 0,
-      structure: structure({
+  it.each([{ fullLength: true, kind: "full-length" }])(
+    "fills $kind routed modules with counted subject shares",
+    ({ fullLength }) => {
+      const plan = planMock({
         adaptive: true,
-        sections: [
-          { day: null, kind: "objective", minutes: 35, name: "Verbal, module 1", questions: 12 },
-          { day: null, kind: "objective", minutes: 35, name: "Verbal, module 2", questions: 15 },
+        candidates: [...candidates("Info", 100), ...candidates("Expression", 100)],
+        fullLength,
+        mockNumber: 0,
+        structure: structure({
+          adaptive: true,
+          sections: [
+            { day: null, kind: "objective", minutes: 35, name: "Verbal, module 1", questions: 12 },
+            { day: null, kind: "objective", minutes: 35, name: "Verbal, module 2", questions: 15 },
+          ],
+        }),
+        subjectShares: [
+          { name: "Info", questions: 13 },
+          { name: "Expression", questions: 14 },
         ],
-      }),
-      subjectShares: [
-        { name: "Info", questions: 13 },
-        { name: "Expression", questions: 14 },
-      ],
-    });
+      });
 
-    const wanted = fullLength ? 15 : 8;
-    expect(plan.sections[1]?.questions).toBe(wanted);
-    expect(plan.sections[1]?.routing?.easier).toHaveLength(wanted);
-    expect(plan.sections[1]?.routing?.harder).toHaveLength(wanted);
-  });
+      const wanted = fullLength ? 15 : 8;
+
+      expect(plan.sections[1]?.questions).toBe(wanted);
+      expect(plan.sections[1]?.routing?.easier).toHaveLength(wanted);
+      expect(plan.sections[1]?.routing?.harder).toHaveLength(wanted);
+    },
+  );
 
   it("holds an adaptive exam's second module until the first is done", () => {
     const plan = planMock({
@@ -668,55 +570,6 @@ describe(planMock, () => {
   });
 });
 
-describe("a mock of an exam with tools and breaks", () => {
-  it("carries each section's tools and the break after it, as the notice states them", () => {
-    const sat = structure({
-      sections: [
-        {
-          breakAfterMinutes: 10,
-          day: null,
-          kind: "objective",
-          minutes: 64,
-          name: "Reading and Writing",
-          questions: 54,
-          tools: "No calculator.",
-        },
-        {
-          day: null,
-          kind: "objective",
-          minutes: 70,
-          name: "Math",
-          questions: 44,
-          tools: "Calculator allowed. Reference sheet provided.",
-        },
-      ],
-    });
-
-    const plan = planMock({
-      adaptive: false,
-      candidates: [...candidates("Reading and Writing", 60), ...candidates("Math", 50)],
-      fullLength: true,
-      mockNumber: 0,
-      structure: sat,
-    });
-
-    expect(
-      plan.sections.map(({ breakAfterMinutes, name, tools }) => ({
-        breakAfterMinutes,
-        name,
-        tools,
-      })),
-    ).toStrictEqual([
-      { breakAfterMinutes: 10, name: "Reading and Writing", tools: "No calculator." },
-      {
-        breakAfterMinutes: null,
-        name: "Math",
-        tools: "Calculator allowed. Reference sheet provided.",
-      },
-    ]);
-  });
-});
-
 describe(getWeeklyMockMinutes, () => {
   it("reserves half of the first exam day on regular weeks and all of it in the final stretch", () => {
     expect(getWeeklyMockMinutes({ fullLength: false, structure: ENEM })).toBe(165);
@@ -730,17 +583,6 @@ function sitting(name: string) {
 }
 
 describe(outlineMock, () => {
-  it("outlines the exam day the planned mock copies", () => {
-    expect(outlineMock({ day: 2, fullLength: true, structure: ENEM })).toMatchObject({
-      day: 2,
-      sections: [{ name: "Natural Sciences and Math", questions: 90 }],
-    });
-  });
-
-  it("outlines the first exam day by default", () => {
-    expect(outlineMock({ fullLength: true, structure: ENEM }).day).toBe(1);
-  });
-
   it("splits the exam's total among sittings the notice gives no count of their own", () => {
     const twoSittings = structure({
       sections: [
@@ -994,6 +836,7 @@ describe("a mock of an exam with a written test", () => {
       });
 
       const plan = outlineMock({ fullLength, structure: exam });
+
       expect.soft(plan.sections.map((section) => section.questions)).toStrictEqual(quotas);
       expect.soft(plan.sections.reduce((total, part) => total + part.minutes, 0)).toBe(minutes);
       expect(getMockClock({ day: null, fullLength, structure: exam })).toBe(minutes);

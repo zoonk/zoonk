@@ -164,9 +164,11 @@ test.describe("The tutor", () => {
     const api = await mockQuestionApi({ lessonId: scenario.lessonId, page });
 
     await page.goto(scenario.url);
+
     await expect(page.getByText(scenario.question)).toBeVisible();
 
     await expect.poll(() => api.getRequests).toBe(1);
+
     const aside = page.getByRole("complementary", { name: "Help with this screen" });
     const textbox = aside.getByRole("textbox", { name: "Ask Zu about this screen" });
 
@@ -175,6 +177,7 @@ test.describe("The tutor", () => {
     await textbox.press("Enter");
 
     const conversation = page.getByRole("region", { name: "Questions to Zu" });
+
     await expect(conversation.getByText(ANSWER_TEXT)).toBeVisible();
     expect(api.answerRequests).toBe(1);
 
@@ -187,11 +190,13 @@ test.describe("The tutor", () => {
     await page.getByRole("radio", { name: scenario.correctOption }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect(page.getByText(scenario.secondStepTitle)).toBeVisible();
 
     const followUp = "How does that connect to free fall?";
     await aside.getByRole("textbox", { name: "Ask Zu about this screen" }).fill(followUp);
     await aside.getByRole("button", { name: "Send" }).click();
+
     await expect(conversation.getByText(followUp)).toBeVisible();
     await expect(conversation.getByText(firstQuestion)).not.toBeVisible();
     await expect.poll(() => api.inputs.length).toBe(2);

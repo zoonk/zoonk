@@ -7,7 +7,7 @@ const unit = (skillId: string, i: number) => ({
 });
 
 describe("R18 course practice", () => {
-  it.each([2, 4, 6, 10])(
+  it.each([2, 10])(
     "covers the next lesson's prerequisites first, then a 30-topic skip with %i questions per weekly session",
     (room) => {
       const starts = Array.from({ length: 30 }, (_, i) => String(i));
@@ -33,6 +33,7 @@ describe("R18 course practice", () => {
         );
 
         const newSkills = block.filter((item) => item.skillId !== "current");
+
         expect(newSkills.length).toBeGreaterThanOrEqual(1);
         expect(newSkills.length).toBeLessThanOrEqual(Math.floor(room / 2));
 

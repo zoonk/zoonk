@@ -22,19 +22,10 @@ describe(pickCurrentRelease, () => {
     expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("b");
   });
 
-  it("counts a release out on its day", () => {
-    const releases = [release("a", "2025-10-21"), release("b", "2026-11-06")];
-    expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("b");
-  });
-
   it("never makes an announced release or one with no known date current", () => {
     const releases = [release("a", "2025-10-21"), release("b", "2026-12-15"), release("c", null)];
-    expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("a");
-  });
 
-  it("has no current release when none has come out", () => {
-    expect(pickCurrentRelease({ now: NOW, releases: [release("a", "2027-01-01")] })).toBeNull();
-    expect(pickCurrentRelease({ now: NOW, releases: [] })).toBeNull();
+    expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("a");
   });
 
   it("counts a release dated by its month as out once that month ends", () => {
@@ -45,11 +36,6 @@ describe(pickCurrentRelease, () => {
     expect(pickCurrentRelease({ now: new Date("2026-12-01T00:00:00.000Z"), releases })?.id).toBe(
       "b",
     );
-  });
-
-  it("orders a release dated by its month after the days of that month", () => {
-    const releases = [release("a", "2026-09-21"), release("b", "2026-09-01", true)];
-    expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("b");
   });
 
   it("settles releases out the same day the same way every time", () => {

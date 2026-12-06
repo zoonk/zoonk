@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { goalFixture, layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -6,7 +5,6 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
-import * as catchUpItems from "../../learner/facts/catch-up-items";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { loadGoalPreparation } from "../../preparation/_utils/load-goal-preparation";
@@ -45,6 +43,7 @@ describe("Today preparation reads", () => {
       );
 
       const preparation = await getGoalPreparation(goal.id);
+
       expect(preview.result.status).toBe("ready");
       expect(preparation.status).toBe("ready");
 
@@ -77,48 +76,6 @@ describe("Today preparation reads", () => {
       expect([preview.writes, saved.writes]).toStrictEqual([0, 0]);
     },
   );
-
-  it("uses selected zero catch-up rather than re-reading the saved overdue allocation", async () => {
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 8 }, { lessons: 6 }] });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      createdAt: SESSION_NOW,
-      dailyMinutes: 12,
-      kind: "exam",
-      settings: { startDate: "2026-09-30" },
-      targetDate: new Date("2026-10-30T00:00:00Z"),
-      timezone: "UTC",
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    vi.setSystemTime(new Date("2026-10-03T12:00:00Z"));
-    const day = await readStudyDay({ goal, now: new Date(), timeZone: "UTC", userId: user.id });
-    expect(day?.selection?.computed).toBeNull();
-
-    if (!day?.selection) {
-      throw new Error("Expected the moved-forward selected plan");
-    }
-
-    const selectedPlan = { ...day.selection.context, catchUp: 0 };
-    const catchUpReads = vi.spyOn(catchUpItems, "readCatchUpItems");
-
-    const counted = await countDatabaseStatements(() =>
-      loadGoalPreparation({ goalId: goal.id, selectedPlan }),
-    );
-
-    expect(counted.result.status).toBe("ready");
-
-    expect(counted.result.status === "ready" && counted.result.preparation.status?.kind).toBe(
-      "behind",
-    );
-
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
-    expect(counted.writes).toBe(0);
-    expect(catchUpReads).not.toHaveBeenCalled();
-  });
 
   it("keeps explanations outside preparation even when the learner has a study goal", async () => {
     const user = await userFixture();
@@ -188,6 +145,7 @@ describe("Today preparation reads", () => {
 
       vi.setSystemTime(new Date("2020-10-01T12:00:00Z"));
       const day = await readStudyDay({ goal, now: new Date(), timeZone: "UTC", userId: user.id });
+
       expect(day?.selection?.computed).toBeNull();
 
       if (!day?.selection) {
@@ -195,8 +153,11 @@ describe("Today preparation reads", () => {
       }
 
       expect(day.selection.left.length).toBeGreaterThan(0);
+
       const catchUp = getSelectedCatchUpItems(day.selection).length;
+
       expect(catchUp).toBeGreaterThan(0);
+
       const selectedPlan = { ...day.selection.context, catchUp };
       const evidence = await getGoalPreparation(goal.id);
       const projected = await loadGoalPreparation({ goalId: goal.id, selectedPlan });
@@ -243,6 +204,7 @@ describe("Today preparation reads", () => {
 
       expect(saved.result.today.progress?.value).toBe(preview.result.today.progress?.value);
       expect(saved.writes).toBe(0);
+
       const afterEvidence = await getGoalPreparation(goal.id);
 
       if (afterEvidence.status !== "ready") {

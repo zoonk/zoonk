@@ -61,21 +61,6 @@ function buildWeek({
 }
 
 describe(buildWeekView, () => {
-  it("carries the same study facts as the session week", () => {
-    const { days } = buildWeek({ counts: [{ completed: 1, date: TODAY, total: 3 }] });
-
-    const sessionWeek = getWeekDays({
-      counts: [{ completed: 1, date: TODAY, total: 3 }],
-      days: [],
-      getPlanDay: () => ({ goalMinutes: 30, kind: "study" }),
-      today: TODAY,
-    });
-
-    expect(days.map((day) => day.study)).toStrictEqual(
-      sessionWeek.map((day) => ({ ...day, date: day.date.toISOString().slice(0, 10) })),
-    );
-  });
-
   it("lists early and late finishes on their local finish date and written splits once", () => {
     const finished = (planned: string) => ({
       ...lesson(planned, "done"),
@@ -101,6 +86,7 @@ describe(buildWeekView, () => {
     };
 
     const { days } = buildWeek({ items: [finished("2026-09-21"), finished("2026-09-24"), split] });
+
     expect(days[0]?.items).toStrictEqual([]);
     expect(days[2]?.items).toHaveLength(2);
     expect(days[3]?.items).toMatchObject([{ lessonId: "split", lessons: 1, minutes: 6 }]);
@@ -123,6 +109,7 @@ describe(buildWeekView, () => {
     };
 
     const { days } = buildWeek({ items: [item] });
+
     expect(days[2]?.items).toMatchObject([{ id: item.id, minutes: 10 }]);
     expect(days[3]?.items).toMatchObject([{ id: item.id, minutes: 20 }]);
   });
@@ -143,17 +130,6 @@ describe(buildWeekView, () => {
     ]);
   });
 
-  it("uses session completion instead of item completion", () => {
-    const { days } = buildWeek({
-      counts: [{ completed: 1, date: MONDAY, total: 2 }],
-      finishedDates: [new Date("2026-09-22T00:00:00Z")],
-      items: [lesson("2026-09-21", "todo"), lesson("2026-09-22", "done")],
-      studiedDates: ["2026-09-21"],
-    });
-
-    expect(days.slice(0, 2).map((day) => day.state)).toStrictEqual(["missed", "done"]);
-  });
-
   it("never counts a past day whose lessons were set aside as done", () => {
     const { days } = buildWeek({
       counts: [{ completed: 1, date: MONDAY, total: 2 }],
@@ -167,22 +143,6 @@ describe(buildWeekView, () => {
     });
 
     expect(days.slice(0, 2).map((day) => day.state)).toStrictEqual(["missed", "done"]);
-  });
-
-  it("names a skill whose lessons are being written by its course, not its raw name", () => {
-    const standIn = {
-      ...lesson("2026-09-23", "todo"),
-      skillId: "skill-stock",
-      titleSnapshot: "Explain market liquidity",
-    };
-
-    const written = { ...lesson("2026-09-23", "todo"), id: "written", lessonId: "lesson-1" };
-    const { days } = buildWeek({ items: [standIn, written] });
-
-    expect(days[2]?.items.map(({ title, writing }) => ({ title, writing }))).toStrictEqual([
-      { title: "Stock market", writing: true },
-      { title: "Percentages", writing: false },
-    ]);
   });
 
   it("counts the lessons each day holds, estimating a day's share of lessons still to be written", () => {

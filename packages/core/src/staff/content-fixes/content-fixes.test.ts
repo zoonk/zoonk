@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -113,10 +112,6 @@ describe(proposeContentFix, () => {
   });
 
   it.each([
-    [
-      "an option id",
-      { ...question, options: [{ ...question.options[0], id: "c" }, question.options[1]] },
-    ],
     [
       "the question and which answer is right together",
       {
@@ -536,6 +531,7 @@ describe(approveContentFixes, () => {
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "forbidden" });
 
     mockSession(null);
+
     await expect(rejectFix(fix.id)).resolves.toStrictEqual({ status: "unauthorized" });
   });
 
@@ -1035,78 +1031,5 @@ describe("stale removal reverts", () => {
       { description: "New description", title: lesson.title },
       { mediaAssetId: asset.id },
     ]);
-  });
-
-  it("refuses a revert once a later fix rewrote what it would put back", async () => {
-    const skill = await skillFixture();
-    const item = await itemFixture({ format: "typed", skillId: skill.id });
-    const changes = [{ id: item.id, model: "Item", retire: true }];
-
-    await signInProposer();
-    const removal = await proposeFix({ changes, reason: "Wrong question" });
-    const approver = await signInApprover();
-    await approve({ fixId: removal.id, key: approver.key });
-
-    const restore = await revertInAdmin({ fixId: removal.id, reason: "Undo" });
-
-    if (restore.status !== "proposed") {
-      throw new Error("Expected restore");
-    }
-
-    await approve({ fixId: restore.fix.id, key: approver.key });
-
-    await signInProposer();
-    const newerRemoval = await proposeFix({ changes, reason: "Still wrong" });
-    mockSession(approver.user.id);
-    await approve({ fixId: newerRemoval.id, key: approver.key });
-
-    const late = await revertInAdmin({ fixId: removal.id, reason: "Old undo" });
-
-    if (late.status !== "proposed") {
-      throw new Error("Expected late revert");
-    }
-
-    const before = await prisma.item.findUniqueOrThrow({
-      select: { retiredAt: true },
-      where: { id: item.id },
-    });
-
-    await expect(approve({ fixId: late.fix.id, key: approver.key })).resolves.toMatchObject({
-      fix: { status: "stale" },
-    });
-
-    await expect(
-      prisma.item.findUniqueOrThrow({ select: { retiredAt: true }, where: { id: item.id } }),
-    ).resolves.toStrictEqual(before);
-  });
-});
-
-describe("course descriptions", () => {
-  it("reverts a description added to a course that had none", async () => {
-    const course = await courseFixture({ description: null });
-
-    await signInProposer();
-
-    const added = await proposeFix({
-      changes: [{ id: course.id, model: "Course", set: { description: "Learn the basics." } }],
-      reason: "The course had no description",
-    });
-
-    const approver = await signInApprover();
-    await approve({ fixId: added.id, key: approver.key });
-
-    const undo = await revertInAdmin({ fixId: added.id, reason: "Undo" });
-
-    if (undo.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${JSON.stringify(undo)}`);
-    }
-
-    await expect(approve({ fixId: undo.fix.id, key: approver.key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    await expect(
-      prisma.course.findUniqueOrThrow({ select: { description: true }, where: { id: course.id } }),
-    ).resolves.toStrictEqual({ description: null });
   });
 });

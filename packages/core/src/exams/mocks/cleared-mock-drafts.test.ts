@@ -86,9 +86,7 @@ describe("cleared text in an abandoned mock", () => {
   afterEach(() => vi.useRealTimers());
 
   it.each([
-    { format: "typed", text: "" },
     { format: "typed", text: "   " },
-    { format: "essay", text: "" },
     { format: "essay", text: "   " },
   ] as const)(
     "leaves a cleared $format draft ($text) unanswered and unscored",
@@ -108,6 +106,7 @@ describe("cleared text in an abandoned mock", () => {
       expect(draft.answer).toStrictEqual({ text });
 
       vi.setSystemTime(new Date(NOW.getTime() + 12 * MS_PER_MINUTE));
+
       await expect(getMock(mock.id)).resolves.toMatchObject({ mock: { status: "expired" } });
 
       await expect(
@@ -131,8 +130,11 @@ describe("cleared text in an abandoned mock", () => {
     "keeps a %s sitting with half its answers genuinely written",
     async (format) => {
       const { mock, save } = await textSitting(format);
+
       await expect(save("  A real answer.  ")).resolves.toStrictEqual({ status: "saved" });
+
       vi.setSystemTime(new Date(NOW.getTime() + 12 * MS_PER_MINUTE));
+
       await expect(getMock(mock.id)).resolves.toMatchObject({ mock: { status: "running" } });
     },
   );

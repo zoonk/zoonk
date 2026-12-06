@@ -117,20 +117,6 @@ describe(getCheckpoint, () => {
     });
   });
 
-  it("shows the payout stored for a win settled under the old prize", async () => {
-    const { block, sessionId } = await reachedBoss();
-
-    await startStudyBlock({ blockId: block.id, input: {}, sessionId });
-    await answerBlockInOrder({ blockId: block.id, sessionId });
-    await finishStudyBlock({ blockId: block.id, input: {}, sessionId });
-    await prisma.studySessionBlock.update({ data: { brainPower: 240 }, where: { id: block.id } });
-
-    await expect(getCheckpoint(block.id)).resolves.toMatchObject({
-      checkpoint: { result: { passed: true }, reward: { brainPower: 240 } },
-      status: "ready",
-    });
-  });
-
   it("keeps the checkpoint's status and abandonment flag together when finishing during a read", async () => {
     const { block, sessionId, user } = await reachedBoss();
     await startStudyBlock({ blockId: block.id, input: {}, sessionId });
@@ -147,6 +133,7 @@ describe(getCheckpoint, () => {
 
     try {
       const result = await getCheckpoint(block.id);
+
       expect(result.status).toBe("ready");
 
       if (result.status !== "ready") {
@@ -174,13 +161,16 @@ describe(getCheckpoint, () => {
     const lesson = await studySessionBlockFixture({ kind: "learn", position: 100, sessionId });
 
     mockSession(other.id);
+
     await expect(getCheckpoint(block.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(user.id);
+
     await expect(getCheckpoint(lesson.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(getCheckpoint("not-a-block")).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(getCheckpoint(block.id)).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

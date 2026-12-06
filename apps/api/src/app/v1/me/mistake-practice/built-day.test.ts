@@ -87,6 +87,7 @@ describe("mistake practice from a built study day", () => {
     );
 
     expect(opened.status).toBe(201);
+
     const day = openedStudyDayResponseSchema.parse(await opened.json());
     const [block] = day.session.blocks;
 
@@ -112,7 +113,9 @@ describe("mistake practice from a built study day", () => {
     const ids = mistakes.map(({ id }) => id);
 
     await expect(row()).resolves.toMatchObject({ payload: { mistakeIds: ids } });
+
     const practice = await get();
+
     expect(practice.status).toBe(200);
 
     expect(
@@ -125,6 +128,7 @@ describe("mistake practice from a built study day", () => {
 
     const afterRetirement = await get();
     const { practice: left } = mistakePracticeResponseSchema.parse(await afterRetirement.json());
+
     expect(left.map(({ mistakeId }) => mistakeId)).toStrictEqual([first.id, last.id]);
 
     const answer = async (mistake: typeof first, answerIds: string[]) => {
@@ -145,7 +149,9 @@ describe("mistake practice from a built study day", () => {
       );
 
       expect(reply.status).toBe(200);
+
       const feedback = mistakePracticeFeedbackSchema.parse(await reply.json());
+
       expect(feedback.fixed).toBe(true);
 
       if (!feedback.answerId) {
@@ -156,9 +162,12 @@ describe("mistake practice from a built study day", () => {
     };
 
     const firstAnswer = await answer(first, []);
+
     await expect(row()).resolves.toMatchObject({ completedAt: null, status: "active" });
+
     const lastAnswer = await answer(last, [firstAnswer]);
     const completed = await row();
+
     expect(completed).toMatchObject({ completedAt: expect.any(Date), status: "completed" });
 
     vi.setSystemTime(new Date(NOW.getTime() + 1000));

@@ -98,10 +98,14 @@ describe("getWorkflowAuthHeaders", () => {
     const { getWorkflowAuthHeaders: getHeaders, readBrowserSession } = await loadHelpers();
 
     await expect(getHeaders()).resolves.toStrictEqual({ Authorization: "Bearer ended" });
+
     await readBrowserSession();
     await readBrowserSession();
+
     await expect(getHeaders()).resolves.toStrictEqual({ Authorization: "Bearer ended" });
+
     await readBrowserSession();
+
     await expect(getHeaders()).resolves.toStrictEqual({ Authorization: "Bearer guest" });
 
     expect(auth.getSession).toHaveBeenCalledTimes(4);

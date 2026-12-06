@@ -113,6 +113,7 @@ describe("a fixed lesson version", () => {
     vi.mocked(checkLessonQuality).mockResolvedValue(taskResult({ issues: [] }));
 
     const run = await start(lessonCheckWorkflow, [{ lessonId: lesson.id, plan }]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "republished" });
 
     const steps = await prisma.step.findMany({

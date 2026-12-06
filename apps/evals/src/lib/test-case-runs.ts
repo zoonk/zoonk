@@ -1,7 +1,5 @@
 import { type TestCase } from "./types";
 
-type TestCaseRunProgress = { completedRuns: number; totalRuns: number };
-
 export function getBaseTestCaseId(testCaseRunId: string): string {
   return testCaseRunId.replace(/-\d+$/u, "");
 }
@@ -28,23 +26,4 @@ export function getTestCaseRunIds({
       getTestCaseRunId({ runNumber: runIndex + 1, testCaseId: testCase.id }),
     ),
   );
-}
-
-export function getTestCaseRunProgress({
-  completedRunIds,
-  runsPerTestCase,
-  testCases,
-}: {
-  completedRunIds: string[];
-  runsPerTestCase: number;
-  testCases: Pick<TestCase, "id">[];
-}): TestCaseRunProgress {
-  const completedRunIdSet = new Set(completedRunIds);
-  const expectedRunIdSet = new Set(getTestCaseRunIds({ runsPerTestCase, testCases }));
-
-  const completedRuns = [...expectedRunIdSet].filter((runId) =>
-    completedRunIdSet.has(runId),
-  ).length;
-
-  return { completedRuns, totalRuns: expectedRunIdSet.size };
 }

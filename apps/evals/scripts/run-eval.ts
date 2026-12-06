@@ -6,6 +6,7 @@ import {
   getTestCaseLanguage,
   summarizeByLanguage,
 } from "@/lib/case-languages";
+import { plural } from "@/lib/comparisons/words";
 import { getCallsCost } from "@/lib/cost";
 import { getTaskResults, removeModelResultRuns, runEval } from "@/lib/eval-runner";
 import {
@@ -14,7 +15,6 @@ import {
   aggregateEvalResults,
   formatFailureCounts,
   formatKeyFlaws,
-  getCaseHref,
 } from "@/lib/eval-summary";
 import {
   formatDollars,
@@ -31,7 +31,8 @@ import {
   getModelDisplayName,
 } from "@/lib/models";
 import { generateOutputs } from "@/lib/output-generator";
-import { removeModelOutputRuns } from "@/lib/output-loader";
+import { getAllOutputsForTask, removeModelOutputRuns } from "@/lib/output-loader";
+import { calculateScore, hasValidScore } from "@/lib/score-calculation";
 import {
   getMeteredCalls,
   isPricedFromOutputs,
@@ -40,14 +41,21 @@ import {
   recordCalls,
 } from "@/lib/spend-meter";
 import { type TaskStats, getSpent, getStatsFromResults } from "@/lib/stats";
+import { countScoredModels } from "@/lib/task-results";
 import { getTestCaseRunIds } from "@/lib/test-case-runs";
-import { type RegisteredTask, type TaskEvalResults, type TestCase } from "@/lib/types";
-import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
+import {
+  type EvalResult,
+  type RegisteredTask,
+  type TaskEvalResults,
+  type TestCase,
+} from "@/lib/types";
+import { RUNS_PER_TEST_CASE, TASK_GROUPS, getTaskById } from "@/tasks";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 
 type ReportRow = {
+  results: EvalResult[];
   summary: EvalSummary;
   languages: LanguageSummary[];
   meetsBudget: boolean | null;
@@ -82,9 +90,13 @@ function parseCliArgs() {
   const modelIds = values.model ?? [];
   const unknownModel = modelIds.find((modelId) => !getModelById(modelId));
 
-  if (tasks.length === 0 || modelIds.length === 0 || unknownModel) {
+  if (
+    (tasks.length === 0 && !values.saved) ||
+    (modelIds.length === 0 && !values.saved) ||
+    unknownModel
+  ) {
     fail(
-      `Pass at least one --task and one known --model.${unknownModel ? ` Unknown: ${unknownModel}` : ""}`,
+      `Pass at least one --task and one known --model, or --saved to read what's saved.${unknownModel ? ` Unknown: ${unknownModel}` : ""}`,
     );
   }
 
@@ -246,6 +258,7 @@ function reportModel({
       latency: { p50: stats.latencyP50, p95: stats.latencyP95 },
     }),
     modelId,
+    results: evalResults.results,
     sampled,
     spent: run?.spent ?? getSpent(stats),
     stats,
@@ -291,9 +304,7 @@ function formatRow({
     formatPerLabel(row.stats) || "—",
     ...formatLanguageResults(row.languages).map((result) => result.text),
     formatDollars(row.spent),
-    row.summary.caseIds.attempted
-      .map((caseId) => `[${caseId}](${getCaseHref({ caseId, modelId: row.modelId, taskId })})`)
-      .join(", ") || "—",
+    `eval-results/results/${taskId}/${row.modelId.replaceAll("/", "-")}.json`,
   ].join(" | ");
 }
 
@@ -316,7 +327,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
     "Per label (correct/total)",
     ...REQUIRED_LANGUAGES.map((language) => language.toUpperCase()),
     "Spent",
-    "Case links",
+    "Per-case judge notes",
   ];
 
   return [
@@ -432,7 +443,19 @@ async function runEvals({
   const reports = await tasks.reduce<Promise<{ rows: ReportRow[]; task: RegisteredTask }[]>>(
     async (previous, task) => [
       ...(await previous),
-      { rows: await runTask({ filters, fresh, limit, modelIds, prices, runs, saved, task }), task },
+      {
+        rows: await runTask({
+          filters,
+          fresh,
+          limit,
+          modelIds: modelIds.length > 0 ? modelIds : await savedModelIds(task.id),
+          prices,
+          runs,
+          saved,
+          task,
+        }),
+        task,
+      },
     ],
     Promise.resolve([]),
   );
@@ -443,16 +466,70 @@ async function runEvals({
 
   const output = [
     ...reports.map((report) => formatReport(report)),
+    ...(saved && caseIds.length > 0 ? reports.map((report) => formatCaseNotes(report.rows)) : []),
     `\nPrices from the gateway list saved at ${prices.fetchedAt}. ${saved ? "Saved runs cost" : "Total spent"}: ${formatDollars(totalSpent)}.`,
   ].join("\n");
 
   process.stdout.write(`${output}\n`);
 }
 
+/** Models with saved outputs for a task, so `--saved` works without naming them. */
+async function savedModelIds(taskId: string): Promise<string[]> {
+  const outputs = await getAllOutputsForTask(taskId);
+  const saved = [...outputs.keys()].toSorted();
+  const unpriced = saved.filter((modelId) => !getModelById(modelId));
+
+  if (unpriced.length > 0) {
+    process.stdout.write(
+      `${taskId}: left out saved outputs from models no longer in src/lib/models.ts, which can't be priced: ${unpriced.join(", ")}\n`,
+    );
+  }
+
+  return saved.filter((modelId) => getModelById(modelId));
+}
+
+function caseNote(result: EvalResult): string {
+  const score = hasValidScore(result) ? calculateScore(result).toFixed(2) : "needs a look";
+  const notes = result.steps.map((step) => `${step.kind}: ${step.conclusion}`);
+  return [`- ${result.testCase.id} · ${score}`, ...notes.map((note) => `  - ${note}`)].join("\n");
+}
+
+/** With `--saved --case`, each sampled case's score and the judge's notes, per model. */
+function formatCaseNotes(rows: ReportRow[]): string {
+  return rows
+    .map((row) =>
+      [`\n#### ${row.modelId}`, ...row.results.map((result) => caseNote(result))].join("\n"),
+    )
+    .join("\n");
+}
+
+/** `--saved` with no task: every task with how many models have saved scores, by group. */
+async function listSavedTasks() {
+  const groups = await Promise.all(
+    TASK_GROUPS.map(async (group) => {
+      const counts = await Promise.all(
+        group.tasks.map(async (task) => [task.id, await countScoredModels(task.id)] as const),
+      );
+
+      return [
+        `\n${group.name}`,
+        ...counts.map(([taskId, count]) => `  ${taskId}: ${plural(count, "model")} scored`),
+      ].join("\n");
+    }),
+  );
+
+  process.stdout.write(`${groups.join("\n")}\n`);
+}
+
 async function main() {
   globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
   meterModelCalls();
   const args = parseCliArgs();
+
+  if (args.tasks.length === 0) {
+    await listSavedTasks();
+    return;
+  }
 
   try {
     await runEvals(args);

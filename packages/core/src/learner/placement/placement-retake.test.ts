@@ -79,6 +79,7 @@ describe(finishGoalPlacement, () => {
 
     const retake = await takeTest();
     const held = { lessonsSkipped: 1 };
+
     expect(retake.result).toMatchObject({ completion: { ...held, result: held }, status: "ready" });
     await expect(retake.finish()).resolves.toStrictEqual(retake.result);
 

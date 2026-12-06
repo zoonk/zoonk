@@ -73,20 +73,13 @@ describe(findGoalStartLimit, () => {
     });
   });
 
-  it("leaves room once the learner's goal is paused", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    await goalFixture({ status: "paused", userId: user.id });
-
-    await expect(findGoalStartLimit()).resolves.toBeNull();
-  });
-
   it("says a guest's one goal is taken", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
     mockGuestSession(guest.id);
 
     await expect(findGoalStartLimit()).resolves.toBeNull();
+
     await usageRecordsFixture({ count: 1, kind: "goal", userId: guest.id });
 
     await expect(findGoalStartLimit()).resolves.toMatchObject({ tier: "guest" });

@@ -173,6 +173,7 @@ describe(startMockSpeaking, () => {
     });
 
     const after = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+
     expect(after.conditions).toStrictEqual(before.conditions);
     expect(generateExamSpeakingCard).not.toHaveBeenCalled();
   });
@@ -210,6 +211,7 @@ describe(startMockSpeaking, () => {
     await writeTestCall({ kind: "speakingPaper", mockId, userId: goal.userId });
 
     const early = await getMock(mockId);
+
     expect(early.status === "ready" && early.mock.speaking).toBeNull();
 
     await expect(startMockSpeaking({ blockId: mockId })).resolves.toStrictEqual({

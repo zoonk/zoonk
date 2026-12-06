@@ -1,0 +1,225 @@
+{
+  "questions": [
+    {
+      "answerIndex": 2,
+      "level": "A1",
+      "options": [
+        "R$ 6,00",
+        "R$ 11,00",
+        "R$ 5,00",
+        "R$ 19,00"
+      ],
+      "passage": "Padaria Central: Café com leite por R$ 6,00. Pão de queijo por R$ 5,00. Aberto hoje até 19h.",
+      "question": "How much is the cheese bread?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "In the kitchen",
+        "In the bedroom",
+        "In the hallway",
+        "In the garage"
+      ],
+      "passage": "Oi, Lucas. Deixei o casaco no quarto e a chave na cozinha. Até mais tarde, Camila.",
+      "question": "Where did Camila leave the key?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A1",
+      "options": [
+        "Platform 9",
+        "Platform 2",
+        "Platform 4",
+        "Platform 6"
+      ],
+      "passage": "Atenção passageiros: o ônibus para o aeroporto sai da plataforma quatro às nove horas.",
+      "question": "From which platform does the bus depart?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A1",
+      "options": [
+        "At the supermarket",
+        "At the bakery",
+        "At the pharmacy",
+        "At the bookstore"
+      ],
+      "passage": "Oi, Lucas! Eu estou no supermercado agora. Vamos nos encontrar na padaria às cinco horas?",
+      "question": "Where does the speaker want to meet?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A2",
+      "options": [
+        "Visiting the local market",
+        "Resting at the guesthouse",
+        "Relaxing on the city beach",
+        "Dining in the historic center"
+      ],
+      "passage": "Oi, Camila! Antes de irmos para a praia hoje, passamos no mercado municipal. Ontem à noite, logo depois do desembarque em Salvador, fomos descansar na pousada. Mais tarde, vamos jantar no centro histórico.",
+      "question": "According to the message, which activity did Lucas do first on this trip?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A2",
+      "options": [
+        "A private furnished room and electricity fees",
+        "A shared furnished room and internet access",
+        "A private furnished room and internet access",
+        "A shared furnished room and electricity fees"
+      ],
+      "passage": "Procuro colega para dividir apartamento na Asa Norte, em Brasília. O quarto individual custa R$ 900,00 e já tem mobília completa. A conta de luz é dividida entre nós, mas a taxa de internet já está incluída no valor.",
+      "question": "According to the announcement, what does the R$ 900,00 payment include?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A2",
+      "options": [
+        "In the main room at 8:00 p.m.",
+        "On the outdoor patio at 9:30 p.m.",
+        "In the main room at 9:30 p.m.",
+        "On the outdoor patio at 8:00 p.m."
+      ],
+      "passage": "Oi, Juliana! Eu reservei a mesa no restaurante para o aniversário da Beatriz. No sábado às 20h não tinha vaga no salão principal, então marquei na varanda externa para as 21h30.",
+      "question": "Where and at what time was the table reserved?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A2",
+      "options": [
+        "Walk together through the park",
+        "Have breakfast at the bakery",
+        "Eat lunch after the walk",
+        "Rest at the friend's house"
+      ],
+      "passage": "Oi, Gabriel! No domingo nós vamos fazer aquele passeio. Mas antes de caminhar no parque, nós vamos tomar café na padaria às 9h. Depois da caminhada, vamos almoçar e descansar na minha casa.",
+      "question": "What is the first activity planned for Sunday?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B1",
+      "options": [
+        "To avoid heavy traffic delays during the evening commute",
+        "To find a cheaper route closer to the main avenue",
+        "To spend more time talking with his new coworkers",
+        "To reach the office before the team arrives in the morning"
+      ],
+      "passage": "Oi, Lucas. Comecei meu trabalho novo no escritório ontem e gostei bastante da equipe. No entanto, decidi que vou continuar indo de metrô em vez de comprar um carro agora. O trânsito na avenida principal fica completamente parado no fim da tarde, o que me faria perder muito tempo todos os dias. Além disso, a estação fica bem perto da empresa. Por enquanto, prefiro economizar e viajar com tranquilidade.",
+      "question": "Why does the writer prefer taking the subway instead of getting a car?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B1",
+      "options": [
+        "The weekend practical session has been canceled due to rain",
+        "The photography class will meet at a different location",
+        "The school needs volunteers to repair the municipal garden",
+        "Students must purchase new equipment for upcoming group work"
+      ],
+      "passage": "Aviso aos alunos do curso de fotografia: a nossa aula prática de sábado não acontecerá no parque municipal como tínhamos combinado. Embora a previsão do tempo seja boa, a administração fechou os portões para uma reforma urgente no jardim. Portanto, nos encontraremos no pátio interno da escola no mesmo horário. Tragam suas câmeras com a bateria totalmente carregada para os exercícios em grupo.",
+      "question": "What is the main point of the notice?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B1",
+      "options": [
+        "They missed the departure of their original bus at the station.",
+        "They were delayed by an unscheduled rest stop during the trip.",
+        "They had to wait for a replacement bus after an engine failure.",
+        "They had to wait until midnight to check in to the hotel."
+      ],
+      "passage": "Oi, Marcos! Olha, nosso ônibus para Belo Horizonte teve um problema no motor perto de Três Corações. Por causa disso, a gente precisou esperar outro veículo na rodoviária por quase três horas. Felizmente a nova condução já chegou e acabamos de embarcar, porém vamos chegar no hotel bem depois da meia-noite. Te aviso quando estiver perto!",
+      "question": "Why will the speaker arrive at the hotel late?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B1",
+      "options": [
+        "To invite a friend to join a new weekend running group.",
+        "To announce a new meeting location for the running club.",
+        "To inform club members that the practice time has changed.",
+        "To explain how to take the subway to the park entrance."
+      ],
+      "passage": "Oi, Camila! Eu queria te falar sobre o nosso clube de corrida aos sábados. A gente mudou o ponto de encontro para a entrada do Parque do Ibirapuera, porque fica mais perto da estação de metrô. Embora o horário das sete da manhã continue o mesmo, essa mudança vai facilitar muito a chegada de todo mundo. Espero você lá!",
+      "question": "What is the main point of the speaker's message?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "He regrets his rash departure because his firm continues to struggle financially.",
+        "He feels entirely relieved now that all administrative obstacles have been resolved.",
+        "He wishes he had listened to the sensible advice offered by former colleagues.",
+        "He accepts the ongoing stress because his prior security felt too stifling."
+      ],
+      "passage": "Olha, quando pedi exoneração daquele cargo estável no tribunal, choveram conselhos dizendo que era loucura trocar o certo pelo duvidoso. E não nego: nos primeiros meses, a falta do holerite pingando todo dia cinco me tirou o sono mais vezes do que gostaria de admitir. A liberdade cobra caro, e os perrengues burocráticos continuam existindo. Mas hoje, vendo o escritório andar com as próprias pernas e sabendo exatamente por que acordo cedo, percebo que a calmaria de antes me custava um preço que eu já não estava disposto a pagar.",
+      "question": "What is the speaker's stance on having resigned from his public sector position?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C2",
+      "options": [
+        "By contrasting the narrator's lyrical voice with the actual squalor observed in the city.",
+        "By arguing that the novel's fastidious documentation is undermined by factual inaccuracies.",
+        "By reframing the book's unrelenting austerity as an emotional barrier rather than proof of authenticity.",
+        "By demonstrating that the book gradually abandons its clinical detachment to express overt pity."
+      ],
+      "passage": "Ao dissecar as margens paulistanas em seu mais recente romance, o autor não cede à tentação do lirismo fácil, mérito que a crítica apressada logo converteu em atestado de crueza documental. Há, decerto, uma meticulosidade quase cirúrgica na captura das falas de esquina, no inventário dos escombros urbanos e na secura sintática que recusa qualquer adorno sentimental. No entanto, é justamente nessa insistência em drenar todo vestígio de afeto que a engrenagem denuncia seu artifício. Longe de alcançar uma comunhão visceral com o desamparo retratado, o texto erige, tijolo por tijolo descritivo, uma couraça profilática entre o narrador e a matéria vertiginosa que pretende revelar. O acúmulo desmesurado de asperezas, portanto, não opera aqui como espelho da urgência, mas como um requintado expediente de resguardo: quanto mais o livro jura submergir na lama, mais elegantemente flutua sobre ela.",
+      "question": "How does the reviewer construct the core critique of the novel's style?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "Significance depends on hierarchical selectivity rather than comprehensive preservation.",
+        "Technological archiving inevitably damages the biological mechanisms of human cognition.",
+        "Mundane daily routines lack genuine value when contrasted with major milestones.",
+        "Authentic personal identity demands a complete detachment from past painful experiences."
+      ],
+      "passage": "Costumamos prantear as lacunas da memória como falhas de uma máquina defeituosa, correndo a supri-las com o arquivo irrestrito das gravações digitais. Imaginamos que reter a integridade de cada almoço dominical ou de cada conversa fiada na calçada salvaria nossa identidade do esquecimento. No entanto, ao abolir a erosão temporal, privamos a lembrança de seu trabalho mais nobre. A memória não é um depósito inerte de fósseis, mas uma artesã impiedosa que só esculpe um sentido porque descarta toneladas de cascalho cotidiano. Quem grava tudo nada compreende; apenas acumula um inventário indiferente, onde o nascimento de um filho e a lista de compras ocupam idêntico relevo luminoso. O esquecimento, longe de ser ruína, é o cinzel que outorga forma ao que fomos. Transformar a vida em museu exaustivo equivale a condenar a própria alma à cegueira.",
+      "question": "What underlying assumption informs the author's view of memory?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C2",
+      "options": [
+        "Prolonged nighttime quiet reveals an irreversible economic stagnation throughout the central metropolitan districts.",
+        "Overworked delivery couriers bear the principal responsibility for perpetuating a relentless urban pace.",
+        "Genuine civic tranquility must proceed from conscious intent rather than compulsory physical exhaustion.",
+        "Romantic literary celebrations of urban solitude serve primarily to conceal severe infrastructural decay."
+      ],
+      "passage": "Madrugada adentro em São Paulo, e o silêncio que sobra nas esquinas não passa de um intervalo técnico. Engana-se quem enxerga nessa calmaria aparente uma reconciliação da metrópole consigo mesma; o que se testemunha é apenas a suspensão provisória da engrenagem. Quando os semáforos piscam em amarelo intermitente e os últimos entregadores dobram a avenida, a cidade não descansa por serenidade, mas por puro esgotamento mecânico. Celebrar esse vazio noturno como uma reconquista poética do espaço urbano equivale a confundir a fadiga dos materiais com a virtude da moderação. Daqui a pouco, a engrenagem retoma o curso sem qualquer remorso.",
+      "question": "What unstated assumption underlies the speaker's assessment of nighttime quiet in the city?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C2",
+      "options": [
+        "By claiming that utilitarian industrial buildings lack the aesthetic merit needed for landmark status.",
+        "By asserting that weekend exhibitions waste municipal funding that should support current neighborhood residents.",
+        "By contrasting the physical deterioration of the warehouse with the board's inefficient bureaucratic timeline.",
+        "By illustrating how formal heritage status strips the site of its subversive historical reality."
+      ],
+      "passage": "Concordo com o colega que tombar aquele galpão fabril no Brás resguarda a memória operária, mas temo que estejamos tomando o invólucro pelo processo. Ao petrificar tijolos e chaminés sob a chancela patrimonial, a comissão não está exatamente salvaguardando a história do trabalho; está, com requintes de solenidade, decretando a sua museificação inofensiva. Quando desvinculamos o espaço físico das tensões sociais que o moldaram, o edifício deixa de ser testemunho para virar fetiche arquitetônico. Em vez de incomodar, ele passa a confortar o visitante dominical com uma narrativa desdentada de pioneirismo. Portanto, aplaudir a preservação sem questionar essa esterilização simbólica é celebrar o esquecimento disfarçado de veneração.",
+      "question": "How does the speaker structure the argument against the commission's decision?",
+      "skill": "listening"
+    }
+  ]
+}

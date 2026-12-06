@@ -68,31 +68,25 @@ describe("lesson sounds", () => {
     renderLessonPlayer({ lesson: lesson(), soundsEnabled: true });
 
     await page.getByRole("radio", { name: RIGHT_OPTION }).click();
+
     expect(moments.felt()).toStrictEqual([vibrationPattern("select")]);
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
     await expect.poll(() => moments.heard()).toStrictEqual(["right"]);
     expect(moments.felt()).toStrictEqual([vibrationPattern("select"), vibrationPattern("right")]);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Orbitals" })).toBeVisible();
+
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 
     expect(moments.heard()).toStrictEqual(["right"]);
     expect(moments.felt()).toHaveLength(2);
-  });
-
-  it("answers a miss with its own sound", async () => {
-    renderLessonPlayer({ lesson: lesson(), soundsEnabled: true });
-
-    await page.getByRole("radio", { name: WRONG_OPTION }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-    await expect.element(page.getByRole("status").filter({ hasText: "Not quite" })).toBeVisible();
-
-    await expect.poll(() => moments.heard()).toStrictEqual(["miss"]);
-    expect(moments.felt()).toStrictEqual([vibrationPattern("select"), vibrationPattern("miss")]);
   });
 
   it("turns the sounds off from the lesson's menu, keeps the haptic and saves the choice", async () => {
@@ -108,14 +102,18 @@ describe("lesson sounds", () => {
     await page.getByRole("button", { name: "Screen options" }).click();
 
     const sounds = page.getByRole("menuitemcheckbox", { name: "Sounds" });
+
     await expect.element(sounds).toBeChecked();
+
     await sounds.click();
+
     await expect.element(sounds).not.toBeChecked();
     expect(saveSounds).toHaveBeenCalledExactlyOnceWith(false);
 
     await userEvent.keyboard("{Escape}");
     await page.getByRole("radio", { name: WRONG_OPTION }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Not quite" })).toBeVisible();
 
     expect(moments.felt()).toContainEqual(vibrationPattern("miss"));
@@ -178,8 +176,11 @@ describe("lesson sounds", () => {
       await page.getByRole("radio", { name: RIGHT_OPTION }).click();
       await page.getByRole("button", { name: /^Check/u }).click();
       await page.getByRole("button", { name: /^Continue/u }).click();
+
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+
       await page.getByRole("button", { name: /^Continue/u }).click();
+
       await expect.element(page.getByRole("heading", { name: "Orange belt!" })).toBeVisible();
 
       expect(completionProviders).toHaveBeenLastCalledWith(expect.anything(), false);

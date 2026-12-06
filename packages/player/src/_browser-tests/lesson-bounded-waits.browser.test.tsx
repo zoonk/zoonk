@@ -55,12 +55,16 @@ describe("bounded waits", () => {
 
     const check = page.getByRole("button", { name: /^Check/u });
     await check.click();
+
     await expect.element(check).toHaveAttribute("aria-busy", "true");
     await expect.element(check).toBeDisabled();
 
     await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.slowMs + 1000);
+
     await expect.poll(barNote).toBe("Still checking. This is taking longer than usual.");
+
     await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.timeoutMs.typed);
+
     await expect.poll(barNote).toBe("We couldn't check your answer this time. Try again.");
 
     await page.getByRole("button", { name: /^Check/u }).click();
@@ -70,6 +74,7 @@ describe("bounded waits", () => {
       .toBeVisible();
 
     const [first, again] = checkStep.mock.calls.map(([input]) => input.attemptId);
+
     expect(again).toBe(first);
   });
 });

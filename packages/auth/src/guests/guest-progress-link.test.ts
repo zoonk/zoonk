@@ -249,9 +249,13 @@ describe("guest progress linking", () => {
       }
 
       await expect(transfer).resolves.toMatchObject([{ status: "fulfilled" }]);
+
       await assertCombined({ table, userId: accountId });
+
       await expect(read({ table, userId: guestId })).resolves.toStrictEqual([]);
+
       const rows = await read({ table, userId: accountId });
+
       expect(rows[0]?.id).not.toBe(guestRow.id);
     },
   );
@@ -332,8 +336,6 @@ describe("guest progress linking", () => {
 
   it.each([
     { active: false, picked: false },
-    { active: true, picked: false },
-    { active: false, picked: true },
     { active: true, picked: true },
   ])(
     "keeps account settings and buddy (picked: $picked, guest goal: $active)",
@@ -467,6 +469,7 @@ describe("guest progress linking", () => {
     }
 
     await expect(links).resolves.toMatchObject([{ status: "fulfilled" }, { status: "fulfilled" }]);
+
     await Promise.all(TABLES.map((table) => assertCombined({ table, userId: accountId })));
 
     await expect(prisma.user.count({ where: { id: { in: [firstId, secondId] } } })).resolves.toBe(

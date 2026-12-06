@@ -1,0 +1,74 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        0,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "Nobody was checking how he held his hands.",
+        "He could no longer practice late at night.",
+        "The school's monthly fee was easy to afford.",
+        "He did not enjoy choosing the songs himself.",
+        "He kept making the same mistakes without noticing."
+      ],
+      "passage": "Comecei a aprender violão há seis meses, sozinho, com vídeos da internet. No início eu gostava, pois escolhia as músicas e estudava de madrugada. No entanto, ninguém corrigia a posição das minhas mãos e eu repetia os mesmos erros sem perceber. Por isso, no mês passado me matriculei numa escola do bairro. A mensalidade pesa no bolso, mas agora eu avanço de verdade.",
+      "question": "Why did the writer of the post sign up at a neighborhood school?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "The afternoon is the best time to walk around.",
+        "The beaches are not as pretty as people expect.",
+        "The old churches are the only thing worth seeing.",
+        "The city is worth visiting for more than its coast.",
+        "Visitors should plan a full day in the old part of town."
+      ],
+      "passage": "Muita gente chega a Salvador pensando somente nas praias. Elas são lindas, sem dúvida, porém a cidade oferece bem mais do que areia e mar. Reserve pelo menos um dia inteiro para caminhar pelo centro histórico, entrar nas igrejas antigas e provar a comida de rua. Vá de manhã cedo, pois à tarde o calor é forte e as ladeiras cansam.",
+      "question": "What is the travel guide's main message about Salvador?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        4,
+        5
+      ],
+      "level": "B1",
+      "options": [
+        "He was bothered by how the team finished.",
+        "He feels the team created too few chances.",
+        "He was upset by the first half of the game.",
+        "He sees the harder practice as a punishment.",
+        "He liked how brave the players were early on.",
+        "He is pleased overall, even though the team lost."
+      ],
+      "passage": "Pessoal, a gente perdeu por dois a um, mas eu saio daqui satisfeito. No primeiro tempo vocês jogaram com coragem e criaram várias chances. O que me incomodou foi o final: o time parou de correr e deixou o adversário à vontade. Então, na terça, o treino vai ser mais puxado. Não é castigo, viu? É para a gente aguentar o jogo inteiro.",
+      "question": "What does the coach think about the match?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        0,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "It is hard to find a place to leave a car there.",
+        "The subway gets her there in twenty minutes.",
+        "She can practice her answers during the ride.",
+        "The subway ride gives her time to relax first.",
+        "The roads in that area get jammed in the morning."
+      ],
+      "passage": "Oi, Camila! Sobre a entrevista de amanhã: eu sei que você pensou em ir de carro, mas vai de metrô. Naquela região o trânsito para de manhã e quase não tem onde estacionar. Tenta chegar uns vinte minutos antes, assim você respira um pouco e entra tranquila. E não precisa decorar respostas, tá? Fica artificial. Conta o que você fez no último emprego e pronto.",
+      "question": "Why does Camila's friend tell her to take the subway to the interview?",
+      "skill": "listening"
+    }
+  ]
+}

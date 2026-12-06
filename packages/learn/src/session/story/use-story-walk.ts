@@ -1,7 +1,7 @@
 "use client";
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
-import { playSound } from "@zoonk/ui/lib/sounds";
+import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { type StoryBeat, getBeatSound } from "./story-beats";
 import { type StoryHost, useStoryHost } from "./story-host";
@@ -120,6 +120,13 @@ export function useStoryWalk({
 }) {
   const host = useStoryHost();
   const total = lead + beats.length + (hasEnd ? 1 : 0);
+
+  // Each screen's sound is ready before Continue opens it: one that loads late is dropped.
+  useEffect(() => {
+    if (live) {
+      preloadSounds(beats.map((beat) => getBeatSound(beat)));
+    }
+  }, [beats, live]);
 
   const report = (index: number) => {
     track({

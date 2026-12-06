@@ -35,6 +35,7 @@ describe(createDatabasePool, () => {
 
       try {
         expect(pool.waitingCount).toBe(1);
+
         const outcome = await Promise.race([acquisition, deadline]);
 
         expect(outcome).toMatchObject({
@@ -42,8 +43,10 @@ describe(createDatabasePool, () => {
         });
 
         expect(pool.waitingCount).toBe(0);
+
         held.pop()?.release();
         const result = await pool.query<{ ok: number }>("SELECT 1::int AS ok");
+
         expect(result.rows).toStrictEqual([{ ok: 1 }]);
         expect(pool.waitingCount).toBe(0);
       } finally {

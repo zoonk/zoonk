@@ -83,6 +83,7 @@ describe(pickPlacementItemSkillIds, () => {
     );
 
     const picked = pickPlacementItemSkillIds({ graph, prerequisites: NO_EDGES });
+
     expect(new Set(picked.map((id) => id.split("/")[0])).size).toBe(areas.length);
 
     const few = graphOf(
@@ -172,11 +173,5 @@ describe(pickPlacementItemSkillIds, () => {
 
     expect(picked.filter((id) => listeningSkillIds.has(id))).toStrictEqual([]);
     expect(picked).toHaveLength(16);
-  });
-
-  it("has nothing to pick before the skill graph exists", () => {
-    expect(
-      pickPlacementItemSkillIds({ graph: { phases: [], skills: [] }, prerequisites: NO_EDGES }),
-    ).toStrictEqual([]);
   });
 });

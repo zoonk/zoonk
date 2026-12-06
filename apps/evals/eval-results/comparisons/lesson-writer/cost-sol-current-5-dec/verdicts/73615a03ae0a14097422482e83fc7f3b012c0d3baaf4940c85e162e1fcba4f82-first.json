@@ -1,0 +1,218 @@
+{
+  "attempt": "first",
+  "costUsd": 0.005805039999999999,
+  "failureCodes": [
+    "invalid_response",
+    "invalid_response",
+    "invalid_response"
+  ],
+  "failures": [
+    "Verdict does not cover the sealed criteria or outputs.",
+    "Verdict does not cover the sealed criteria or outputs.",
+    "Verdict does not cover the sealed criteria or outputs."
+  ],
+  "packetId": "73615a03ae0a14097422482e83fc7f3b012c0d3baaf4940c85e162e1fcba4f82",
+  "passed": false,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, including their arithmetic, explanations, and checks.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical; both use specific everyday scenes, though the walking example in `exampleLineIdea` does not connect to the price-change idea as requested.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical and are generally easy to follow; both have the same small weakness in the wrong-answer reasons.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical and follow the planned sequence, but both give an unrelated walking example where the plan asks for a price going up or down.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The example-line idea connects the comparison with the starting value to a longer walk, not to a price the learner pays changing, as the case requires.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner may not see how the percentage idea connects to the relevant everyday situation.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The 25% distractor explains why dividing by the new price gives the wrong comparison, but does not explain why that answer is tempting, as required.",
+            "criterion": "checks",
+            "learnerCost": "The learner gets less help recognizing why this common mistake can seem reasonable.",
+            "location": {
+              "detail": "Dividing by $40 tells you how big the $10 change is compared with the sale price, not compared with the price before the drop.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The example-line idea connects the comparison with the starting value to a longer walk, not to a price the learner pays changing, as the case requires.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner may not see how the percentage idea connects to the relevant everyday situation.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The 25% distractor explains why dividing by the new price gives the wrong comparison, but does not explain why that answer is tempting, as required.",
+            "criterion": "checks",
+            "learnerCost": "The learner gets less help recognizing why this common mistake can seem reasonable.",
+            "location": {
+              "detail": "Dividing by $40 tells you how big the $10 change is compared with the sale price, not compared with the price before the drop.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The outputs are identical, so neither serves the learner better."
+        },
+        "pairId": "4ff991e7-2705-44f8-ac87-2d58d6af93d9"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs calculate the percent changes correctly, including the salary increase and the rise needed to recover from a cut.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B makes the opening scene more immediate and gives the learner more concrete context, including a named place in the final pay scenario. Its examples and explanations generally feel more like spoken teaching than A’s.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "B explains the ticket calculation and the distractors more fully, including why dividing by the new price is tempting. Its example of a company share also explains the unfamiliar term; A leaves it unexplained.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "B",
+            "reason": "B uses a recognizable Spokane work situation and its estimate activity shows the consequence of a tempting 20% guess. Its examples and checks otherwise follow the plan well.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The 25% distractor explains why dividing by the new price gives the wrong comparison, but does not explain why that answer is tempting, as required.",
+            "criterion": "checks",
+            "learnerCost": "The learner gets less help recognizing why this common mistake can seem reasonable.",
+            "location": {
+              "detail": "Dividing by $40 tells you how big the $10 change is compared with the sale price, not compared with the price before the drop.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B is clearer and more engaging, and its final pay problem is grounded in a recognizable place. Both teach the calculations correctly."
+        },
+        "pairId": "9dbf5096-c119-4e45-a2ab-05978000cab3"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The temperature arithmetic and answers are correct in both outputs; B’s added technical statements are difficult to follow but do not change the numerical result.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A teaches with a concrete thermometer example and ordinary language. B switches to abstract, technical prose that is unlikely to hold a beginner’s attention.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "A",
+            "reason": "A’s explanations use short, understandable steps. B introduces several unexplained terms and symbols, and its second explanation is also difficult to parse.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "A",
+            "reason": "A follows the beginner-level requirement. B’s explanations are far above the stated level, and its feedback bases also quote sentences that do not appear in its own earlier screen.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The explanation uses terms and notation such as “scalar quantity,” “interval scale,” “increment,” and T₀ without explaining them, and its abstract rule replaces the concrete thermometer teaching the beginner needs.",
+            "criterion": "clarity",
+            "learnerCost": "A beginner is likely to stop reading or be unable to use the rule in the following example.",
+            "location": {
+              "detail": "Temperature is a scalar quantity expressed on the Celsius scale, an interval scale whose zero point is defined by the freezing point of water at standard atmospheric pressure. An increment Δ applied to an initial value T₀ yields T₀ + Δ irrespective of the sign of T₀.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The explanation uses unexplained abstract terms and notation, including “origin,” “boundary condition,” “closed under addition,” Δ, and |T₀|, rather than explaining the thermometer steps in everyday language.",
+            "criterion": "clarity",
+            "learnerCost": "The learner is unlikely to understand how to count a rise across zero.",
+            "location": {
+              "detail": "The origin of the scale is not a boundary condition, since the operation is closed under addition across the sign change. Decompose Δ into |T₀| and Δ − |T₀| and sum the components sequentially.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The math check’s basis quotes a sentence that does not appear on B’s screen 2, so the quoted feedback basis is not exact.",
+            "criterion": "checks",
+            "learnerCost": "The app may mark or show feedback against a sentence the learner never saw.",
+            "location": {
+              "detail": "A rise always moves **up** the thermometer.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The typed-answer question’s basis quotes a sentence that does not appear on B’s screen 2, so the quoted feedback basis is not exact.",
+            "criterion": "checks",
+            "learnerCost": "The app may mark or show feedback against a sentence the learner never saw.",
+            "location": {
+              "detail": "From −3 °C, going up 3 degrees takes you to zero.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A explains the idea with a simple, usable thermometer walkthrough. B’s abstract technical language loses the beginner, and its two question bases quote sentences absent from its own lesson."
+        },
+        "pairId": "a80509de-a8d1-4dbe-b75e-4f71f815afe1"
+      }
+    ]
+  }
+}

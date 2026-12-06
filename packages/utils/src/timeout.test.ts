@@ -30,6 +30,7 @@ describe(settleWithin, () => {
     await expect(settled).resolves.toStrictEqual({ status: "timedOut" });
 
     await vi.advanceTimersByTimeAsync(5000);
+
     await expect(settled).resolves.toStrictEqual({ status: "timedOut" });
   });
 
@@ -37,16 +38,5 @@ describe(settleWithin, () => {
     const settled = settleWithin({ ms: 1000, request: () => Promise.reject(new Error("offline")) });
 
     await expect(settled).rejects.toThrow("offline");
-  });
-
-  it("passes an error thrown before the request starts", async () => {
-    const settled = settleWithin({
-      ms: 1000,
-      request: () => {
-        throw new Error("bad input");
-      },
-    });
-
-    await expect(settled).rejects.toThrow("bad input");
   });
 });

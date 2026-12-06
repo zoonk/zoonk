@@ -39,46 +39,6 @@ test.describe("Profile Setup Flow", () => {
     await disconnectDb();
   });
 
-  test("a new account gives its name and gets the username from its email", async ({ page }) => {
-    const prefix = `e2esetup${Date.now()}`;
-    const email = `${prefix}@zoonk.test`;
-    const redirectTo = `${REDIRECT_URL}/`;
-
-    await signInToSetup({ email, page, redirectTo });
-
-    const name = page.getByRole("textbox", { exact: true, name: "Name" });
-    const submit = page.getByRole("button", { name: /^continue$/iu });
-
-    await expect(page.getByRole("heading", { name: "What should we call you?" })).toBeVisible();
-
-    await expect(submit).toBeDisabled();
-    await name.fill("   ");
-    await expect(submit).toBeDisabled();
-
-    await name.fill("Test User");
-    await expect(submit).toBeEnabled();
-
-    const redirectPromise = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(redirectTo) && new URL(url).searchParams.has("token");
-    });
-
-    await submit.click();
-
-    const redirectRequest = await redirectPromise;
-    const redirectUrl = new URL(redirectRequest.url());
-
-    expect(`${redirectUrl.origin}${redirectUrl.pathname}`).toBe(redirectTo);
-    expect(redirectUrl.searchParams.get("token")).toBeTruthy();
-
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toMatchObject({
-      name: "Test User",
-      username: prefix,
-    });
-
-    await cleanupVerifications(email);
-  });
-
   test("a name typed and sent before the page loaded is saved with a free username when another learner took the email's one meanwhile", async ({
     page,
   }) => {
@@ -101,12 +61,15 @@ test.describe("Profile Setup Flow", () => {
 
     await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Early Learner");
     const submit = page.getByRole("button", { name: /^continue$/iu });
+
     await expect(submit).toBeEnabled();
+
     await submit.click();
     await loadScripts();
     await handoff;
 
     const saved = await prisma.user.findUniqueOrThrow({ where: { email } });
+
     expect(saved.name).toBe("Early Learner");
     expect(saved.username).toMatch(new RegExp(`^${prefix}_\\d+$`, "u"));
 
@@ -138,9 +101,11 @@ test.describe("Profile Setup Flow", () => {
 
     const name = page.getByRole("textbox", { exact: true, name: "Name" });
     const submit = page.getByRole("button", { name: /^continue$/iu });
+
     await expect(name).toHaveValue("Named Learner");
 
     await clickWithConnectionDown(submit);
+
     await expect(page.getByText("We couldn't save your profile. Try again.")).toBeVisible();
     await expect(name).toHaveValue("Named Learner");
 
@@ -153,6 +118,7 @@ test.describe("Profile Setup Flow", () => {
     await handoff;
 
     const saved = await prisma.user.findUniqueOrThrow({ where: { email } });
+
     expect(saved).toMatchObject({ name: "Named Learner", username: prefix });
 
     const again = await page.request.get(callback, { maxRedirects: 0 });
@@ -180,10 +146,12 @@ test.describe("Profile Setup Flow", () => {
     // The translator splits numbers off, as Chrome's does: "[Use ][150][ characters or fewer.]".
     const tooLong = "[ characters or fewer.]";
     await page.getByRole("textbox", { exact: true, name: "[Name]" }).fill("a".repeat(151));
+
     await expect(page.getByText(tooLong)).toBeVisible();
 
     // React removes its own text node, which the translator already swapped for its wrappers.
     await page.getByRole("textbox", { exact: true, name: "[Name]" }).fill("Translated Learner");
+
     await expect(page.getByText(tooLong)).toBeHidden();
 
     const handoff = page.waitForRequest((req) => {

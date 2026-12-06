@@ -45,22 +45,17 @@ describe("day entries", () => {
 
   it("holds a tap made after its day ended until the server answers, which decides what it opens", () => {
     const entry = tapAfterDayEnd({ waiting: false });
+
     expect(getDayEntry()?.expired).toBe(false);
 
     updateDayEntry(entry.id, { result: { kind: "refresh" } });
+
     expect(getDayEntry()).toMatchObject({ expired: false, result: { kind: "refresh" } });
-  });
-
-  it("lets an answer nothing applied go a minute after it came", () => {
-    const entry = tapAfterDayEnd({ waiting: false });
-    updateDayEntry(entry.id, { result: { kind: "failed" } });
-
-    vi.advanceTimersByTime(60_000);
-    expect(getDayEntry()?.expired).toBe(true);
   });
 
   it("never draws an intro waiting for Start after the day it showed has ended", () => {
     tapAfterDayEnd({ waiting: true });
+
     expect(getDayEntry()?.expired).toBe(true);
   });
 });

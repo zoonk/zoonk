@@ -67,6 +67,7 @@ describe("Deployment database selection", () => {
     });
 
     await import("./database.mts");
+
     expect(cli.commands).toHaveLength(2);
 
     expect(cli.commands.map((args) => args[2])).toStrictEqual([`br-${target}`, `br-${target}`]);
@@ -95,6 +96,7 @@ describe("Deployment database selection", () => {
     );
 
     await import("./database.mts");
+
     expect(cli.commands).toHaveLength(1);
     expect(cli.commands[0]).not.toContain("--database-name");
     expect(cli.commands[0]).not.toContain("--role-name");
@@ -118,6 +120,7 @@ describe("Deployment database selection", () => {
     });
 
     await import("./database.mts");
+
     expect(cli.commands.map((args) => args[2])).toStrictEqual(["br-live", "br-live"]);
   });
 

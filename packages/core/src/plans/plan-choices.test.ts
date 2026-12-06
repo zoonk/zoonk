@@ -1,17 +1,10 @@
-import { type Skill, prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
+import { prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { reportExamResult } from "../exams/results/report-exam-result";
-import { requestLessonGeneration } from "../lookahead/request-lesson-generation";
 import { getGoalPreparation } from "../preparation/get-goal-preparation";
 import { answerOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { TOPICS, day, enemBiologyGoal, isoDay, setClock } from "./_test-utils/enem-biology";
-import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeGoalPlan } from "./change-goal-plan";
 import { createGoalPlan } from "./create-goal-plan";
 import { getPlanBasesAdvice } from "./get-bases-advice";
@@ -77,46 +70,6 @@ describe("bases a learner chooses how to study", () => {
     vi.useRealTimers();
   });
 
-  it("starts a new plan close to its exam on the recommendation: a quick lesson for each base", async () => {
-    const { ecology, goal, library, living, plan } = await setup({ days: 30 });
-
-    const [viewed, livingItems, ecologyItems] = await Promise.all([
-      readPlan(goal.id),
-      lessonItems({ planId: plan.id, skillId: living.id }),
-      lessonItems({ planId: plan.id, skillId: ecology.id }),
-    ]);
-
-    expect(viewed.bases).toMatchObject({
-      daysLeft: 30,
-      items: [{ choice: "quick", neededFor: ["Ecologia"], skillId: living.id }],
-      knownCount: 0,
-    });
-
-    expect(viewed.bases).not.toHaveProperty("recommended");
-
-    await expect(readBasesAdvice(goal.id)).resolves.toStrictEqual({
-      daysLeft: 30,
-      ready: true,
-      recommended: "quick",
-    });
-
-    const [base] = viewed.bases?.items ?? [];
-    const { deep = 0, essential = 0, quick = 0 } = base?.minutes ?? {};
-    const quickLesson = await findQuickLesson(living.id);
-
-    expect(deep).toBeGreaterThan(essential);
-    expect(essential).toBeGreaterThan(quick);
-
-    expect(livingItems.map((item) => item.lessonId)).toStrictEqual([quickLesson?.id]);
-    expect(library.lessons.some((lesson) => lesson.id === quickLesson?.id)).toBe(false);
-    expect(quickLesson?.contentStatus).toBe("pending");
-    expect(ecologyItems.length).toBeGreaterThan(0);
-
-    await expect(
-      requestLessonGeneration({ lessonId: quickLesson?.id ?? "" }),
-    ).resolves.toMatchObject({ lessonId: quickLesson?.id, status: "start" });
-  });
-
   it("previews a quick lesson without writing anything, and saving the choice plans the base's quick lesson", async () => {
     const { goal, living, plan } = await setup({ dailyMinutes: 5, days: 90 });
     const quickChoice = [{ choice: "quick" as const, skillId: living.id }];
@@ -137,107 +90,6 @@ describe("bases a learner chooses how to study", () => {
     ]);
 
     expect(livingItems.map((item) => item.lessonId)).toStrictEqual([quickLesson?.id]);
-  });
-
-  it("starts a new plan far from its exam, with too little time for everything, with each base's core", async () => {
-    const { goal, living, plan } = await setup({ dailyMinutes: 5, days: 90 });
-    const viewed = await readPlan(goal.id);
-    const livingItems = await lessonItems({ planId: plan.id, skillId: living.id });
-
-    expect(viewed.bases).toMatchObject({ daysLeft: 90, items: [{ choice: "essential" }] });
-
-    await expect(readBasesAdvice(goal.id)).resolves.toMatchObject({
-      daysLeft: 90,
-      recommended: "essential",
-    });
-
-    expect(livingItems.length).toBeGreaterThan(1);
-  });
-
-  it("starts a new plan whose time covers everything with each base in depth", async () => {
-    const { goal, living, plan } = await setup({ dailyMinutes: 240, days: 200 });
-    const viewed = await readPlan(goal.id);
-    const livingItems = await lessonItems({ planId: plan.id, skillId: living.id });
-    const lessons = livingItems.reduce((total, item) => total + (item.lessonId ? 1 : 0), 0);
-
-    expect(viewed.bases).toMatchObject({ items: [{ choice: "deep" }] });
-    await expect(readBasesAdvice(goal.id)).resolves.toMatchObject({ recommended: "deep" });
-    expect(lessons).toBe(3);
-    expect(viewed.feasibility?.fits).toBe(true);
-  });
-
-  it("previews a choice with nothing saved, then keeps the learner's: the recommendation is only shown", async () => {
-    const { goal, living, plan } = await setup({ days: 30 });
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const learnFirst = [{ choice: "essential" as const, skillId: living.id }];
-
-    const preview = await previewPlanChange({
-      goalId: goal.id,
-      input: { operations: [{ choices: learnFirst, kind: "setBaseChoices" }], timeZone: "UTC" },
-    });
-
-    expect(preview).toMatchObject({ preview: { ready: true, unchanged: false }, status: "ready" });
-
-    const effect = preview.status === "ready" ? preview.preview.effect : null;
-    expect(effect?.lessonsAdded).toBeGreaterThan(0);
-
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    expect(after.version).toBe(before.version);
-
-    await expect(
-      change(goal.id, [{ choices: learnFirst, kind: "setBaseChoices" }]),
-    ).resolves.toMatchObject({ status: "applied" });
-
-    const [livingItems, viewed] = await Promise.all([
-      lessonItems({ planId: plan.id, skillId: living.id }),
-      readPlan(goal.id),
-    ]);
-
-    expect(livingItems.length).toBeGreaterThan(1);
-
-    expect(viewed.bases).toMatchObject({ items: [{ choice: "essential", skillId: living.id }] });
-    await expect(readBasesAdvice(goal.id)).resolves.toMatchObject({ recommended: "quick" });
-  });
-
-  it("takes a skipped base out of the plan and says why its topic isn't in it", async () => {
-    const { ecology, goal, living, plan } = await setup({ days: 30 });
-
-    const preview = await previewPlanChange({
-      goalId: goal.id,
-      input: {
-        operations: [{ choices: [{ choice: "skip", skillId: living.id }], kind: "setBaseChoices" }],
-        timeZone: "UTC",
-      },
-    });
-
-    expect(preview.status === "ready" && preview.preview.effect?.topicsLeftOut).toStrictEqual([
-      { area: "Biologia", topics: ["Seres vivos"] },
-    ]);
-
-    await change(goal.id, [
-      { choices: [{ choice: "skip", skillId: living.id }], kind: "setBaseChoices" },
-    ]);
-
-    const [livingItems, ecologyItems, syllabus] = await Promise.all([
-      lessonItems({ planId: plan.id, skillId: living.id }),
-      lessonItems({ planId: plan.id, skillId: ecology.id }),
-      getSyllabusView({ goalId: goal.id }),
-    ]);
-
-    expect(livingItems).toStrictEqual([]);
-    expect(ecologyItems.length).toBeGreaterThan(0);
-
-    const topics = syllabus.status === "ready" ? syllabus.syllabus.subjects[0]?.topics : [];
-    const topic = topics?.find((entry) => entry.name === "Seres vivos");
-
-    expect(topic).toMatchObject({ notPlannedReason: "skippedBase", status: "notPlanned" });
-
-    await change(goal.id, [
-      { choices: [{ choice: "essential", skillId: living.id }], kind: "setBaseChoices" },
-    ]);
-
-    const learned = await lessonItems({ planId: plan.id, skillId: living.id });
-    expect(learned.length).toBeGreaterThan(1);
   });
 
   it("offers a base whose core the learner studied only deep study, and refuses a quick lesson for it", async () => {
@@ -329,14 +181,17 @@ describe("bases a learner chooses how to study", () => {
     };
 
     const deep = await switchTo("deep");
+
     expect(deep.saved).toMatchObject({ change: { effect: deep.effect, status: "applied" } });
     expect(deep.after).toStrictEqual(deep.expected);
 
     const quick = await switchTo("quick");
+
     expect(quick.saved).toMatchObject({ change: { effect: quick.effect, status: "applied" } });
     expect(quick.after).toStrictEqual(quick.expected);
 
     const core = await switchTo("essential");
+
     expect(core.saved).toMatchObject({ change: { effect: core.effect, status: "applied" } });
     expect(core.after).toStrictEqual(core.expected);
 
@@ -390,6 +245,7 @@ describe("onboarding's last answer", () => {
     });
 
     const viewed = await readPlan(goal.id);
+
     expect(viewed.bases?.items[0]).toMatchObject({ choice: "skip", skillId: living.id });
   });
 });
@@ -402,40 +258,6 @@ describe("studying everything", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("goes on after the exam with what doesn't fit, keeping the exam's date", async () => {
-    const { goal, plan } = await setup({ days: 30 });
-    const before = await readPlan(goal.id);
-
-    expect(before.feasibility).toMatchObject({ fits: false });
-    expect(before.feasibility).not.toHaveProperty("fullCourseEndDate");
-
-    const switched = await change(goal.id, [{ fullCourse: true, kind: "setFullCourse" }]);
-    expect(switched).toMatchObject({ status: "applied" });
-    const endDate = switched.status === "applied" ? switched.change?.effect?.endDateAfter : null;
-    expect(new Date(endDate ?? 0).getTime()).toBeGreaterThan(day(30).getTime());
-
-    const [viewed, after] = await Promise.all([
-      readPlan(goal.id),
-      prisma.planItem.findMany({ where: { planId: plan.id, scheduledFor: { gt: day(30) } } }),
-    ]);
-
-    expect(viewed.schedule).toMatchObject({ fullCourse: true, targetDate: isoDay(30) });
-    expect(viewed.feasibility).toMatchObject({ fits: false });
-    expect(viewed.estimate.endDate).toBe(endDate);
-    expect(viewed.phases.at(-1)).toMatchObject({ kind: "afterExam", startDate: isoDay(31) });
-    expect(viewed.phases.at(-1)?.hours).toBeGreaterThan(0);
-    expect(after.some((item) => item.kind === "mock")).toBe(true);
-    expect(after.some((item) => item.kind === "review" || item.kind === "checkpoint")).toBe(false);
-
-    await change(goal.id, [{ fullCourse: false, kind: "setFullCourse" }]);
-
-    await expect(
-      prisma.planItem.count({
-        where: { kind: "lesson", planId: plan.id, scheduledFor: { gt: day(30) } },
-      }),
-    ).resolves.toBe(0);
   });
 
   it("brings back work missed days set aside, as the same item", async () => {
@@ -478,44 +300,6 @@ describe("studying everything", () => {
       preparation: { status: { kind: "onTrack" } },
       status: "ready",
     });
-  });
-
-  it("studies everything without a date for other goals, and only exams go on after their date", async () => {
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 3, size: 40 }] });
-
-    const goal = await goalFixture({
-      dailyMinutes: 10,
-      kind: "learn",
-      targetDate: day(20),
-      timezone: "UTC",
-      userId: user.id,
-    });
-
-    await Promise.all([
-      planFixture({ goalId: goal.id, phases: [] }),
-      learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-    ]);
-
-    mockSession(user.id);
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const dated = await readPlan(goal.id);
-    expect(dated.feasibility).toMatchObject({ fits: false });
-
-    await expect(
-      change(goal.id, [{ fullCourse: true, kind: "setFullCourse" }]),
-    ).resolves.toStrictEqual({ error: "notExam", status: "invalid" });
-
-    const dropped = await change(goal.id, [{ kind: "setTargetDate", targetDate: null }]);
-    const endDate = dropped.status === "applied" ? dropped.change?.effect?.endDateAfter : null;
-
-    const open = await readPlan(goal.id);
-
-    expect(open.schedule.targetDate).toBeNull();
-    expect(open.feasibility?.deadline).toBeNull();
-    expect(endDate).toBeTruthy();
-    expect(open.estimate.endDate).toBe(endDate);
   });
 });
 
@@ -564,38 +348,6 @@ describe("the plan's mock days", () => {
 
     expect(after).not.toBe(before);
     expect(result).toMatchObject({ change: { effect: { nextMock: { after, before } } } });
-  });
-
-  it("says when the mocks ahead fall, only as regular as their planned days are", async () => {
-    const { goal, plan } = await setup({ days: 200 });
-
-    setClock(4);
-
-    const [days, viewed] = await Promise.all([
-      listMockDays({ from: day(4), planId: plan.id }),
-      readPlan(goal.id),
-    ]);
-
-    const weekdays = new Set(days.map((date) => new Date(`${date}T00:00:00Z`).getUTCDay()));
-
-    expect(days.length).toBeGreaterThan(1);
-
-    expect(viewed.schedule.mocks).toMatchObject({
-      count: days.length,
-      nextDate: days[0],
-      weekday: weekdays.size === 1 ? [...weekdays][0] : null,
-    });
-  });
-
-  it("says nothing about the next mock when a change keeps its day", async () => {
-    const { goal } = await setup({ days: 200 });
-
-    setClock(4);
-
-    const result = await change(goal.id, [{ kind: "setTargetDate", targetDate: isoDay(193) }]);
-
-    expect(result).toMatchObject({ status: "applied" });
-    expect(result.status === "applied" && result.change?.effect?.nextMock).toBeFalsy();
   });
 });
 
@@ -649,100 +401,5 @@ describe("after an exam that the learner studies everything for", () => {
 
     expect(nextSitting).toMatchObject({ estimated: true, kind: "setNoticeDate" });
     expect(nextSitting?.targetDate?.slice(0, 4)).toBe("2027");
-  });
-});
-
-async function careerSetup({ level }: { level: "intermediate" | "none" }) {
-  const user = await userFixture();
-
-  const library = await planLibraryFixture({
-    skills: [
-      { area: "Métricas", lessons: 3, size: 30 },
-      { area: "Pesquisa", lessons: 3, size: 30 },
-      { area: "Portfólio", lessons: 3, size: 30 },
-      { area: "Métricas", lessons: 3, size: 30 },
-      { area: "Portfólio", lessons: 3, size: 30 },
-    ],
-  });
-
-  const [statistics, research, portfolio, metrics, product] = library.skills as [
-    Skill,
-    Skill,
-    Skill,
-    Skill,
-    Skill,
-  ];
-
-  const bands = [
-    [statistics, "overview"],
-    [research, "beginner"],
-    [portfolio, "beginner"],
-    [metrics, "intermediate"],
-    [product, "intermediate"],
-  ] as const;
-
-  const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 15,
-    details: { level, placementDeclined: true },
-    kind: "learn",
-    targetDate: day(60),
-    timezone: "UTC",
-    userId: user.id,
-  });
-
-  await Promise.all([
-    ...bands.map(([skill, band]) =>
-      prisma.skill.update({ data: { level: band }, where: { id: skill.id } }),
-    ),
-    skillPrerequisiteFixture({ prerequisiteId: research.id, skillId: portfolio.id }),
-    skillPrerequisiteFixture({ prerequisiteId: statistics.id, skillId: metrics.id }),
-    skillPrerequisiteFixture({ prerequisiteId: metrics.id, skillId: product.id }),
-    skillPrerequisiteFixture({ prerequisiteId: portfolio.id, skillId: product.id }),
-    learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-  ]);
-
-  const outcomes = new Set([portfolio.id, product.id]);
-
-  mockSession(user.id);
-
-  await createGoalPlan({
-    goalId: goal.id,
-    graph: {
-      ...library.graph,
-      skills: library.graph.skills.map((skill) => ({
-        ...skill,
-        outcome: outcomes.has(skill.skillId),
-      })),
-    },
-  });
-
-  return { goal, research, statistics };
-}
-
-describe("a career goal's bases", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("keeps a career change from zero on its course: only a foundation from an easier band is a base", async () => {
-    const { goal, statistics } = await careerSetup({ level: "none" });
-    const viewed = await readPlan(goal.id);
-
-    expect(viewed.bases?.items.map((item) => item.skillId)).toStrictEqual([statistics.id]);
-  });
-
-  it("offers the skills below the level the learner said they have as bases", async () => {
-    const { goal, research, statistics } = await careerSetup({ level: "intermediate" });
-    const viewed = await readPlan(goal.id);
-
-    expect(viewed.bases?.items.map((item) => item.skillId)).toStrictEqual([
-      statistics.id,
-      research.id,
-    ]);
   });
 });

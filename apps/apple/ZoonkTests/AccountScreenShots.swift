@@ -6,8 +6,7 @@ import XCTest
 /// Review pictures of the statistics, exam and account screens with made-up data, written only on
 /// demand: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test
 /// ONLY_TESTING=ZoonkTests/AccountScreenShots`. With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the
-/// light Patterns page is also measured into the folder's `measured/`, as `pr:media adopt` takes
-/// a render.
+/// Statistics overview, Activity and Patterns are measured too, for `pr:media adopt`.
 @MainActor
 final class AccountScreenShots: XCTestCase {
   func testWritesStatistics() async throws {
@@ -21,7 +20,7 @@ final class AccountScreenShots: XCTestCase {
         try await write(
           StatisticsScreen(section: section), progress: progress, scheme: scheme,
           to: folder.appending(path: "\(name).\(scheme == .dark ? "dark" : "light").png"),
-          measuredAs: section == .patterns && scheme == .light ? "stats-patterns" : nil)
+          measured: scheme == .light && [nil, .activity, .patterns].contains(section))
       }
 
       try await write(
@@ -46,7 +45,7 @@ final class AccountScreenShots: XCTestCase {
 
   private func write(
     _ screen: some View, progress: ShotsProgress, scheme: ColorScheme,
-    size: DynamicTypeSize = .large, to file: URL, measuredAs shot: String? = nil
+    size: DynamicTypeSize = .large, to file: URL, measured: Bool = false
   ) async throws {
     let dependencies = AppDependencies.hosted()
     let store = ProgressStore(api: progress, cache: dependencies.cache)
@@ -68,25 +67,13 @@ final class AccountScreenShots: XCTestCase {
     }
     try XCTUnwrap(image.pngData()).write(to: file)
 
-    if let shot, LayoutCapture.isOn {
-      try measure(shot, in: file.deletingLastPathComponent())
+    if measured {
+      try writeMeasuredRender(
+        file.deletingPathExtension().deletingPathExtension().lastPathComponent,
+        in: file.deletingLastPathComponent())
     }
 
     window.isHidden = true
-  }
-
-  private func measure(_ shot: String, in folder: URL) throws {
-    let measured = folder.appending(path: "measured")
-    try FileManager.default.createDirectory(at: measured, withIntermediateDirectories: true)
-    var capture = LayoutCaptureWriter.capture(
-      scenario: shot, screen: shot, picture: measured.appending(path: "\(shot)-phone-light.png"))
-    XCTAssertNil(capture["error"], "\(shot): \(capture["error"] ?? "")")
-
-    var picture = try XCTUnwrap(capture["picture"] as? [String: Any])
-    picture["build"] = capture["build"]
-    capture["picture"] = picture
-    try JSONSerialization.data(withJSONObject: capture, options: [.sortedKeys, .prettyPrinted])
-      .write(to: measured.appending(path: "\(shot)-phone-light.json"))
   }
 }
 
@@ -163,7 +150,8 @@ private struct ShotsProgress: ProgressAPIClient {
       WeekdayScorePattern(
         performance: ScorePerformance(
           correctAnswers: 10 + index, incorrectAnswers: 6, score: 55 + Double((index * 13) % 30),
-          totalAnswers: 16 + index), weekday: weekday)
+          totalAnswers: weekday == .friday ? 0 : weekday == .saturday ? 3 : 16 + index),
+        weekday: weekday)
     }
     let dayparts = ProgressDaypart.allCases.enumerated().map { index, daypart in
       DaypartScorePattern(

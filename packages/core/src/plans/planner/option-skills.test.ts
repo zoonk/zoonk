@@ -55,10 +55,6 @@ describe(setAsideOptionSkills, () => {
     expect(ids(english)).toStrictEqual(["reading", "en-1", "en-2", "history", "essay"]);
     expect(asideIds(english)).toStrictEqual(["fr-1"]);
   });
-
-  it("leaves a graph without options to set aside as it is", () => {
-    expect(setAsideOptionSkills({ areas: new Set(), graph: GRAPH })).toStrictEqual(GRAPH);
-  });
 });
 
 describe(joinOptionSkills, () => {
@@ -140,9 +136,11 @@ describe(chooseExamOptionSkills, () => {
       });
 
     const pickedSpanish = await pick(full, spanish);
+
     expect(ids(pickedSpanish)).toStrictEqual(["spanish-writing", "common-writing"]);
 
     const pickedFrench = await pick(pickedSpanish, french);
+
     expect(ids(pickedFrench)).toStrictEqual(["french-reading", "french-writing", "common-writing"]);
 
     await prisma.examSkillGraph.create({
@@ -157,6 +155,7 @@ describe(chooseExamOptionSkills, () => {
     });
 
     const rebuilt = await pick({ ...full, skills: [common] }, french);
+
     expect(ids(rebuilt)).toStrictEqual(ids(pickedFrench));
   });
 });

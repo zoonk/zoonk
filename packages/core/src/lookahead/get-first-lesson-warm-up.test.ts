@@ -33,9 +33,11 @@ describe(getFirstLessonWarmUp, () => {
     });
 
     mockSession(stranger.id);
+
     await expect(getFirstLessonWarmUp({ lessonId: lesson.id })).resolves.toBeNull();
 
     mockSession(null);
+
     await expect(getFirstLessonWarmUp({ lessonId: lesson.id })).resolves.toBeNull();
 
     await learningEventFixture({
@@ -46,6 +48,7 @@ describe(getFirstLessonWarmUp, () => {
     });
 
     mockSession(user.id);
+
     await expect(getFirstLessonWarmUp({ lessonId: lesson.id })).resolves.toBeNull();
   });
 });

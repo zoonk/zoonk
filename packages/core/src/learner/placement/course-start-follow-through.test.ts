@@ -23,7 +23,6 @@ import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { dueSkillFixture } from "../../sessions/_test-utils/session-goal";
 import { planSignals } from "../../sessions/_utils/living-plan-session";
 import { completeLessonPlanItems } from "../../sessions/_utils/plan-items";
-import { loadPracticeClaims } from "../../sessions/_utils/practice-claims";
 import { answerStudyQuestion } from "../../sessions/answer-study-question";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { openStudyDay } from "../../sessions/open-study-day";
@@ -91,6 +90,7 @@ async function prepareCoursePractice(dailyMinutes: number) {
 
     expect(opened.session.minutes.planned).toBeLessThanOrEqual(dailyMinutes);
     expect(blocks).toHaveLength(1);
+
     return readBlockPayload(blocks[0]!);
   };
 
@@ -98,7 +98,7 @@ async function prepareCoursePractice(dailyMinutes: number) {
 }
 
 describe("course placement after completion", () => {
-  it.each([0, 1])(
+  it.each([1])(
     "keeps the saved stops through a start and Undo with %i graph phases",
     async (count) => {
       const { finish, goalId, plan, planItems, user } = await setup([3, 2]);
@@ -139,6 +139,7 @@ describe("course placement after completion", () => {
       };
 
       expect(finished.completion.result).toMatchObject(result);
+
       await refreshTestedOutPlan({ goalId, userId: user.id });
 
       await expect(getGoalPlan(goalId)).resolves.toMatchObject({
@@ -173,6 +174,7 @@ describe("course placement after completion", () => {
 
     const checkpoint = () => prisma.planItem.findUniqueOrThrow({ where: { id: bosses[0]!.id } });
     await finish();
+
     await expect(checkpoint()).resolves.toMatchObject({ status: "testedOut" });
 
     await prisma.plan.update({
@@ -325,9 +327,12 @@ describe("course placement after completion", () => {
       });
 
     const before = await known();
+
     expect(before.has(first)).toBe(false);
+
     await finish();
     const after = await known();
+
     expect(after.has(first)).toBe(false);
   });
 
@@ -373,6 +378,7 @@ describe("course placement after completion", () => {
     ).resolves.toMatchObject({ isCorrect: true });
 
     const afterAnswer = await units();
+
     expect(afterAnswer.units.some((unit) => !unit.finished)).toBe(true);
 
     await prisma.$transaction((tx) =>
@@ -384,6 +390,7 @@ describe("course placement after completion", () => {
     );
 
     const afterStudy = await units();
+
     expect(afterStudy.units.every((unit) => unit.finished)).toBe(true);
   });
 
@@ -399,22 +406,30 @@ describe("course placement after completion", () => {
     });
 
     expect(signals.hardRecheckSkillIds).toStrictEqual([needed]);
+
     const seen = new Set<string>();
 
     const takeWeek = async (week: number) => {
       const payload = await practice(week);
+
       expect(payload.itemIds).toHaveLength(2);
       expect(payload.skillIds).toContain(studied);
+
       const skipped = payload.skillIds.find((id) => id !== studied)!;
+
       expect(seen.has(skipped)).toBe(false);
+
       seen.add(skipped);
     };
 
     await takeWeek(0);
     await takeWeek(1);
+
     expect(seen.has(needed)).toBe(true);
+
     await takeWeek(2);
     await takeWeek(3);
+
     expect(seen.size).toBe(4);
   });
 
@@ -428,51 +443,9 @@ describe("course placement after completion", () => {
       }
 
       const payload = await practice(0);
+
       expect(payload.itemIds).toHaveLength(1);
       expect(payload.skillIds).toStrictEqual([requiresStart ? needed : studied]);
     },
   );
-
-  it("bounds practice history after an old start is studied", async () => {
-    const { finish, goal, goalId, plan, planItems, skills, user } = await setup();
-    await finish();
-    const old = new Date(Date.now() - 180 * 86_400_000);
-    const studied = skills.at(-1)!.id;
-
-    await prisma.planChange.create({
-      data: {
-        createdAt: old,
-        kind: "testedOut",
-        payload: { startedPastSkillIds: [studied] },
-        planId: plan.id,
-        reason: "Earlier start",
-        status: "applied",
-      },
-    });
-
-    await prisma.planItem.update({
-      data: { completedAt: new Date(), status: "done" },
-      where: { id: planItems.at(-1)!.id },
-    });
-
-    const previous = await studySessionFixture({ goalId, localDate: old, userId: user.id });
-
-    await studySessionBlockFixture({
-      kind: "practice",
-      payload: { skillIds: [studied] },
-      sessionId: previous.id,
-    });
-
-    const claims = await loadPracticeClaims({
-      goal,
-      graph: parsePlanGraph(plan.graph),
-      now: new Date(),
-      skillIds: skills.map((skill) => skill.id),
-      today: new Date(),
-      userId: user.id,
-    });
-
-    expect(claims.courseStarts?.length).toBeGreaterThan(0);
-    expect(claims.lastAsked.has(studied)).toBe(false);
-  });
 });

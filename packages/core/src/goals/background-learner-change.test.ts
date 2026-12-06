@@ -72,6 +72,7 @@ describe("background goal plan marks", () => {
       await Promise.all([recordGoalBuildFailure(input), recordGoalBuildFailure(input)]);
 
       const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
       expect(Boolean(saved.buildFailedAt)).toBe(!revealed);
 
       await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({ ...before });
@@ -109,6 +110,7 @@ describe("background goal plan marks", () => {
     });
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect([first.id, second.id]).toContain(saved.primaryCourseId);
   });
 
@@ -223,6 +225,7 @@ describe("background goal plan marks", () => {
     const before = await stamp(user.id, plan.id);
 
     const landing = { goalId: goal.id, now: new Date(now.getTime() + 120_000) };
+
     await expect(claimNoticeLanding(landing)).resolves.toBe(true);
     await expect(claimNoticeLanding(landing)).resolves.toBe(true);
 

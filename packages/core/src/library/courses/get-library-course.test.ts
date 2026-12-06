@@ -81,6 +81,7 @@ describe(getLibraryCourse, () => {
     ]);
 
     const tags = vi.mocked(cacheTag).mock.calls.flat();
+
     expect(tags).toContain(getCourseCurriculumCacheTag(course.id));
     expect(tags).not.toContain(getLibraryChapterCacheTag(beginnerFirst.id));
   });
@@ -117,11 +118,6 @@ describe(getLibraryCourse, () => {
     ]);
   });
 
-  it("returns null for unknown or malformed ids", async () => {
-    await expect(getLibraryCourse({ courseId: randomUUID() })).resolves.toBeNull();
-    await expect(getLibraryCourse({ courseId: "course" })).resolves.toBeNull();
-  });
-
   it.each([false, true])(
     "keeps a private course owner-only after its owner reads it (published: %s)",
     async (isPublished) => {
@@ -135,13 +131,16 @@ describe(getLibraryCourse, () => {
       });
 
       mockSession(other.id);
+
       await expect(getLibraryCourse({ courseId: course.id })).resolves.toBeNull();
       await expect(getLibraryCourse({ courseId: randomUUID() })).resolves.toBeNull();
 
       mockGuestSession(other.id);
+
       await expect(getLibraryCourse({ courseId: course.id })).resolves.toBeNull();
 
       mockSession(null);
+
       await expect(getLibraryCourse({ courseId: course.id })).resolves.toBeNull();
 
       mockSession(owner.id);

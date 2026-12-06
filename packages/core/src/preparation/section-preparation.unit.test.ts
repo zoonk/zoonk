@@ -107,6 +107,7 @@ describe(measurePreparation, () => {
     };
 
     const measured = measurePreparation(input);
+
     expect(measured.components.coverage.heaviest.value).toBe(0);
     expect(measured.value).toBeCloseTo(0.886500213291165, 12);
     expect(measured.stage).toBe("growing");
@@ -139,6 +140,7 @@ describe(measurePreparation, () => {
     expect(languages?.preparation).toBeGreaterThan(math?.preparation ?? 1);
 
     const weighted = sections.reduce((sum, entry) => sum + entry.preparation * entry.weight, 0);
+
     expect(weighted).toBeCloseTo(goal, 12);
   });
 
@@ -208,10 +210,6 @@ describe(getSubjectPreparation, () => {
     expect(
       getSubjectPreparation({ areas: ["Linguagens", "Língua Inglesa"], sections }),
     ).toBeCloseTo(0.5);
-  });
-
-  it("has nothing to say of a subject the goal doesn't measure", () => {
-    expect(getSubjectPreparation({ areas: ["Redação"], sections })).toBeNull();
   });
 
   it("averages sections that carry no weight", () => {

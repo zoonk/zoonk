@@ -174,6 +174,7 @@ describe("restore keys through the API", () => {
     expect(restored.status).toBe(200);
 
     const body: unknown = await restored.json();
+
     expect(body).toStrictEqual({ isGuest: true, token: expect.any(String) });
 
     const session = await prisma.session.findUnique({
@@ -249,11 +250,9 @@ describe("restore keys through the API", () => {
 
     const refusals = await Promise.all([
       register({ key: unproven, token: guest.token }),
-      register({
-        headers: await playIntegrityProof(makeRestoreKey().id),
-        key: otherKey,
-        token: guest.token,
-      }),
+      playIntegrityProof(makeRestoreKey().id).then((headers) =>
+        register({ headers, key: otherKey, token: guest.token }),
+      ),
     ]);
 
     expect(refusals.map((refusal) => refusal.status)).toStrictEqual([403, 403]);

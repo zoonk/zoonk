@@ -100,10 +100,13 @@ const nextConfig: NextConfig = {
     ...(isE2E && !process.env.MAIN_APP_URL ? { MAIN_APP_URL: E2E_MAIN_APP_URL } : {}),
   },
   experimental: {
+    // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
+    agentUpgrade: false,
     authInterrupts: true,
     // Apps open the auth pages in a new document, so a navigation between them has no instant bar to meet.
     instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
+    requestInsights: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
@@ -166,6 +169,7 @@ const withNextIntl = createNextIntlPlugin({
 
 export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
   org: "zoonk",
   project: "zoonk-api",
   silent: true,

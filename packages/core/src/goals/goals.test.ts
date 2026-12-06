@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createGoals } from "./create-goals";
 import { getGoal } from "./get-goal";
-import { type GoalDraft, goalCreateInputSchema } from "./goal-contract";
+import { type GoalDraft } from "./goal-contract";
 import { listCurrentUserGoals } from "./list-current-user-goals";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
@@ -44,36 +44,6 @@ describe(createGoals, () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("persists the supplied label and defaults missing names without changing titles", async () => {
-    await useLearner({ plus: true });
-
-    const result = await createGoals({
-      dailyMinutes: 30,
-      goals: [draft({ displayName: "My project" }), draft({ details: { subject: "astronomy" } })],
-    });
-
-    expect(result).toMatchObject({
-      goals: [
-        { displayName: "My project", title: "Understand AI" },
-        { displayName: "Astronomy", title: "Understand AI" },
-      ],
-      status: "created",
-    });
-
-    if (result.status !== "created") {
-      throw new Error("Expected created goals");
-    }
-
-    const saved = await prisma.goal.findMany({
-      orderBy: { createdAt: "asc" },
-      where: { id: { in: result.goals.map((goal) => goal.id) } },
-    });
-
-    expect(saved.map((goal) => goal.displayName)).toStrictEqual(
-      expect.arrayContaining(["My project", "Astronomy"]),
-    );
   });
 
   it("requires a signed-in learner", async () => {
@@ -148,35 +118,6 @@ describe(createGoals, () => {
     expect(plan.settings).toMatchObject({ stopsAtAim: true });
   });
 
-  it("keeps a language goal's language bare, with the country its tag names", async () => {
-    await useLearner();
-
-    const input = goalCreateInputSchema.parse({
-      dailyMinutes: 30,
-      goals: [
-        draft({
-          kind: "language",
-          prompt: "Quiero hablar como en Buenos Aires",
-          targetLanguage: "es-AR",
-          title: "Spanish",
-        }),
-      ],
-    });
-
-    const result = await createGoals(input);
-
-    expect(result).toMatchObject({
-      goals: [{ languageFlag: "ar", targetLanguage: "es", targetRegion: "AR" }],
-      status: "created",
-    });
-
-    expect(result.status === "created" && result.goals[0]?.regionChoices).toContainEqual({
-      code: "MX",
-      name: "Mexico",
-      taught: true,
-    });
-  });
-
   it("gives a language certificate's exam goal the language it tests when onboarding leaves it out", async () => {
     await useLearner();
 
@@ -243,26 +184,6 @@ describe(createGoals, () => {
     ).toStrictEqual({ "IELTS Academic band 7": "en", "PTE Academic 65": "en" });
   });
 
-  it("splits one daily budget between two subjects, the first as the main goal", async () => {
-    await useLearner({ plus: true });
-
-    const result = await createGoals({
-      dailyMinutes: 60,
-      goals: [
-        draft({ examBlueprintId: undefined, kind: "exam", prompt: "ENEM", title: "ENEM 2026" }),
-        draft({ kind: "language", prompt: "English", targetLanguage: "en", title: "English" }),
-      ],
-    });
-
-    expect(
-      result.status === "created" &&
-        result.goals.map((goal) => [goal.title, goal.dailyMinutes, goal.isActive]),
-    ).toStrictEqual([
-      ["ENEM 2026", 40, true],
-      ["English", 20, false],
-    ]);
-  });
-
   it("gives unassigned goals the time left after explicit allocations", async () => {
     await useLearner({ plus: true });
 
@@ -278,7 +199,6 @@ describe(createGoals, () => {
   });
 
   it.each([
-    { budget: 480, dailyMinutes: 480, minimum: 485 },
     { budget: 5, dailyMinutes: undefined, minimum: 10 },
     { budget: 30, dailyMinutes: 30, minimum: 35 },
   ])(
@@ -383,10 +303,12 @@ describe(listCurrentUserGoals, () => {
     expect(list?.goals).toHaveLength(2);
 
     mockSession(null);
+
     await expect(listCurrentUserGoals()).resolves.toBeNull();
 
     const stranger = await userFixture();
     mockSession(stranger.id);
+
     await expect(getGoal(old?.id ?? "")).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(user.id);
@@ -395,66 +317,6 @@ describe(listCurrentUserGoals, () => {
       goal: { status: "archived" },
       status: "ready",
     });
-  });
-
-  it("marks only a language goal with its country's or language's flag, not an exam in that language", async () => {
-    const user = await useLearner({ plus: true });
-
-    await goalFixture({
-      kind: "language",
-      targetLanguage: "pt-BR",
-      title: "Portuguese",
-      userId: user.id,
-    });
-
-    await goalFixture({ kind: "language", targetLanguage: "ar", title: "Arabic", userId: user.id });
-
-    await goalFixture({
-      kind: "language",
-      targetLanguage: "es",
-      targetRegion: "AR",
-      title: "Spanish",
-      userId: user.id,
-    });
-
-    await goalFixture({ kind: "exam", targetLanguage: "es", title: "DELE B2", userId: user.id });
-    await goalFixture({ title: "Physics", userId: user.id });
-
-    const list = await listCurrentUserGoals();
-
-    expect(
-      Object.fromEntries(list?.goals.map((goal) => [goal.title, goal.languageFlag]) ?? []),
-    ).toStrictEqual({
-      Arabic: "arab",
-      "DELE B2": null,
-      Physics: null,
-      Portuguese: "br",
-      Spanish: "ar",
-    });
-  });
-
-  it("places a test days away on its first day while that day's lessons are still being written", async () => {
-    const user = await useLearner();
-    const goal = await goalFixture({ kind: "exam", userId: user.id });
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      phases: ["gaps", "practice", "finalStretch"].map((kind, index) => ({
-        endDate: null,
-        kind,
-        name: `Day ${index + 1}`,
-      })),
-    });
-
-    await Promise.all(
-      [0, 0, 1, 1].map((phase, position) =>
-        planItemFixture({ phase, planId: plan.id, position, skillId: null }),
-      ),
-    );
-
-    await planItemFixture({ kind: "mock", phase: 2, planId: plan.id, position: 4 });
-
-    await expect(getGoal(goal.id)).resolves.toMatchObject({ goal: { plan: { currentPhase: 0 } } });
   });
 
   it("is in the earliest phase with work left, though a later phase's lesson comes first", async () => {

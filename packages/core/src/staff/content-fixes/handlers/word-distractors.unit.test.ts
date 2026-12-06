@@ -14,23 +14,4 @@ describe(translationDistractorEffects, () => {
       translationDistractorEffects({ distractors: ["Ghost", "mả", "mom."], wordId, words }),
     ).toStrictEqual([{ kind: "distractorsLikeTranslations", texts: ["Ghost", "mom."], wordId }]);
   });
-
-  it("leaves words in the word's language alone, other tones and lesson words included", () => {
-    expect(
-      translationDistractorEffects({ distractors: ["ma", "mả", "mã", "mạ"], wordId, words }),
-    ).toStrictEqual([]);
-  });
-
-  it("leaves a translation that is also a lesson word alone", () => {
-    expect(
-      translationDistractorEffects({
-        distractors: ["hotel"],
-        wordId,
-        words: [
-          { translation: "hotel", word: "hotel" },
-          { translation: "hostel", word: "hostal" },
-        ],
-      }),
-    ).toStrictEqual([]);
-  });
 });

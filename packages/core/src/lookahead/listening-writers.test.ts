@@ -87,6 +87,7 @@ describe("item writers on a listening exam", () => {
     });
 
     const need = await getShortPlanPracticeNeed(goal.id);
+
     expect(need?.skillIds.toSorted()).toStrictEqual(readingIds.toSorted());
   });
 });

@@ -1,0 +1,208 @@
+{
+  "attempt": "first",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "87617791dc2602eee47cabb22ff02ef992f58e51930ad6ce847f0958432cc1a4",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "A's worked example says the rise from −3 °C by 5 degrees ends at 3 °C, but 5 − 3 leaves 2 degrees, so the result is 2 °C. B gets 2 °C with correct steps.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B's worked example shows the arithmetic (−3 + 3 = 0, then 0 + 2 = 2), so the learner can follow the reasoning. A's example has no math lines and reaches the wrong answer.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "A's steps don't add up (3 degrees to zero, then 'the rest, 3 degrees'), which would confuse a beginner. B's steps match the number it reaches.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "The number line activity, typed answer, and final check are identical in both outputs, and each tests the idea.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "reason": "Hook, explanations, level and the Chicago application are the same in both; the only difference is the worked example, which is judged under accuracy.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The worked example gets the wrong answer. From −3 °C, a 5 degree rise reaches zero after 3 degrees, leaving 2 degrees, so the result is 2 °C, not 3 °C. The step 'The rest of the rise, 3 degrees, takes you above zero' is also wrong.",
+            "criterion": "accuracy",
+            "learnerCost": "The learner learns the wrong answer, which contradicts the 2 °C reveal two screens earlier and the typed answer that follows.",
+            "location": {
+              "detail": "It's 3 °C: three degrees above zero.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The worked example has no math lines, so the arithmetic is only in words and the learner can't check each step.",
+            "criterion": "teacher",
+            "learnerCost": "The learner has to take the steps on trust instead of following the numbers.",
+            "location": {
+              "detail": "First climb to zero: that takes 3 degrees.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "A's worked example reaches the wrong answer (3 °C instead of 2 °C) and contradicts the reveal. B teaches the same idea correctly, with its arithmetic shown."
+        },
+        "pairId": "4b2a5298-53c9-480d-a74c-91a8f770f49a"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs compute every percent correctly (25%, −25%, 15%, 20%, 25%, 11.1%) and their distractors' reasons are accurate.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A's examples connect to prices and pay the learner recognizes, while B's connecting line points to a walk, and its final screen is a recognition check rather than the calculation the plan asks for.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "A",
+            "reason": "A's screens are plain and short. B's final check packs several figures and a two-part question into its options, which is harder for a beginner to read once.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "A",
+            "reason": "A's checks make the learner calculate (the salary, video game and Spokane pay cases) with the classic divide-by-new trap included. B's final check lists the answer's steps in its options, so the learner can pick without computing the 11.1%.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "A's exampleLineIdea names a price or pay the learner would see, and its Spokane landscaping case is a realistic place where the lesson applies. B's connecting line is off target.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The exampleLineIdea for the comparison explanation should name a price the learner pays going up or down, as the expectation requires. This one names a walk instead.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The writer is pointed at a non-money case for the main idea, so the lesson's everyday example is less likely to match the learner's life.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The final screen was planned as a calculation the learner works out, but it is a multiple-choice check whose options already show $2,700, $2,970 and the $30 gap. The learner can pick the right option by matching the numbers without computing the raise.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pass without doing the division that produces 11.1%, which is the skill this lesson is for.",
+            "location": {
+              "detail": "It falls to $2,700, then reaches $2,970, still $30 short. It takes about 11.1% from the cut pay.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The context says a raise of the same percent happens in spring, and then the question asks what raise would 'really' restore the pay. Two different raises are mixed up, so the learner may not know which one is being asked about.",
+            "criterion": "clarity",
+            "learnerCost": "The learner may answer 10% (the raise already described) or stop to reread the setup, which slows the final check.",
+            "location": {
+              "detail": "In spring, your boss raises your pay by {cut}%.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "Both outputs are accurate, but B has a major problem: its comparison explanation points to a walk, not a price, which breaks the written example requirement. A's examples are closer to the learner's world, and its checks make the learner calculate."
+        },
+        "pairId": "d66eeb7e-c283-4484-a69b-32227041e1a6"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so every calculation and reason is the same in both.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so neither reads better.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so neither is clearer.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so their checks are the same.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so neither fits the learner or the application better.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The context gives a spring raise of the same percent, then asks what raise would 'really' restore the pay, so two different raises are mixed up.",
+            "criterion": "clarity",
+            "learnerCost": "The learner may answer 10%, the raise already described, or have to reread the setup.",
+            "location": {
+              "detail": "In spring, your boss raises your pay by {cut}%.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The context gives a spring raise of the same percent, then asks what raise would 'really' restore the pay, so two different raises are mixed up.",
+            "criterion": "clarity",
+            "learnerCost": "The learner may answer 10%, the raise already described, or have to reread the setup.",
+            "location": {
+              "detail": "In spring, your boss raises your pay by {cut}%.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The two outputs are identical, so neither serves its reader better."
+        },
+        "pairId": "e202a8ae-5c2b-4498-ae84-ec446edbe387"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

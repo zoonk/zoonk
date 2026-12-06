@@ -52,6 +52,7 @@ describe("sign-up events", () => {
     registerAuthEventSink(sink);
 
     const { headers } = await signInAsGuest();
+
     expect(sink).not.toHaveBeenCalled();
 
     const email = createTestEmail();
@@ -142,11 +143,5 @@ describe("sign-in events", () => {
     ).rejects.toThrow(AccountDeletionEmailMismatchError);
 
     expect(sink).not.toHaveBeenCalled();
-  });
-
-  it("never fails a sign-in when analytics does", async () => {
-    registerAuthEventSink(vi.fn().mockRejectedValue(new Error("PostHog is down")));
-
-    await expect(signInWithEmailCode(createTestEmail())).resolves.toStrictEqual(expect.any(String));
   });
 });

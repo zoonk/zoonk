@@ -73,6 +73,7 @@ describe(weighByPoints, () => {
     expect(weighed?.map((mock) => mock.correct / mock.total)).toStrictEqual([0.7, 0.5]);
 
     const range = estimateScoreRange(weighed ?? []);
+
     expect(range && (range.low + range.high) / 2).toBeCloseTo(60, 0);
   });
 

@@ -148,6 +148,7 @@ test.describe("Mock listening API", () => {
     });
 
     expect(response.status()).toBe(401);
+
     await api.dispose();
   });
 

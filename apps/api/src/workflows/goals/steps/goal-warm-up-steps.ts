@@ -1,6 +1,7 @@
 import { trackOnboardingProgress } from "@zoonk/core/analytics/track-onboarding-progress";
 import { checkWarmUp } from "@zoonk/core/library/warm-ups/check-warm-up";
 import {
+  canShowFirstLessonWarmUp,
   claimWarmUp,
   failWarmUp,
   readWarmUpStatus,
@@ -45,10 +46,16 @@ export async function saveWarmUpStep(input: Parameters<typeof saveWarmUp>[0]) {
   return saveWarmUp(input);
 }
 
-export async function readWarmUpStatusStep(input: Parameters<typeof readWarmUpStatus>[0]) {
+export async function canShowWarmUpStep(goalId: string) {
   "use step";
 
-  return readWarmUpStatus(input);
+  return canShowFirstLessonWarmUp(goalId);
+}
+
+export async function readWarmUpStatusStep(id: string) {
+  "use step";
+
+  return readWarmUpStatus(id);
 }
 
 export async function failWarmUpStep(input: Parameters<typeof failWarmUp>[0]) {

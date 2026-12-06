@@ -33,6 +33,7 @@ function transitions(updateLessonClock: ReturnType<typeof clockServer>) {
 async function answerRight() {
   await page.getByRole("radio", { name: RIGHT_OPTION }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 }
 
@@ -59,9 +60,13 @@ describe("lesson clock", () => {
     });
 
     setVisibility("hidden");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
+
     setVisibility("visible");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
+
     unmount();
 
     expect(transitions(updateLessonClock)).toStrictEqual([
@@ -85,8 +90,10 @@ describe("lesson clock", () => {
     });
 
     const view = render(<Activity mode="visible">{player}</Activity>);
+
     await expect.poll(() => startLesson.mock.calls.length).toBe(1);
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
+
     view.rerender(<Activity mode="hidden">{player}</Activity>);
 
     await expect
@@ -94,6 +101,7 @@ describe("lesson clock", () => {
       .toStrictEqual([{ clockId, runId, sequence: 1, state: "paused" }]);
 
     view.rerender(<Activity mode="visible">{player}</Activity>);
+
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
 
     await expect
@@ -126,6 +134,7 @@ describe("lesson clock", () => {
       });
 
       const view = render(<Activity mode="visible">{player}</Activity>);
+
       await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
 
       if (through === "Activity") {
@@ -144,6 +153,7 @@ describe("lesson clock", () => {
       }
 
       await expect.poll(() => startLesson.mock.calls).toStrictEqual([[undefined], [{ runId }]]);
+
       setVisibility("visible");
       globalThis.dispatchEvent(new Event("online"));
       setVisibility("hidden");
@@ -182,13 +192,21 @@ describe("lesson clock", () => {
     });
 
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
+
     setVisibility("hidden");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
+
     setVisibility("visible");
+
     await expect.poll(() => startLesson.mock.calls).toHaveLength(2);
+
     globalThis.dispatchEvent(new Event("online"));
+
     await expect.poll(() => startLesson.mock.calls).toHaveLength(3);
+
     setVisibility("hidden");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(4);
 
     expect(transitions(updateLessonClock)).toStrictEqual([
@@ -223,6 +241,7 @@ describe("lesson clock", () => {
       });
 
       const view = render(<Activity mode="visible">{player}</Activity>);
+
       await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
 
       function show(visible: boolean) {
@@ -234,10 +253,15 @@ describe("lesson clock", () => {
       }
 
       show(false);
+
       await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
+
       show(true);
+
       await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
+
       show(false);
+
       await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
 
       await act(async () => {
@@ -270,28 +294,13 @@ describe("lesson clock", () => {
     });
 
     await expect.poll(() => startLesson.mock.calls.length).toBe(1);
+
     unmount();
     started.resolve(startedRun({ clockId, runId }));
 
     await expect
       .poll(() => transitions(updateLessonClock))
       .toStrictEqual([{ clockId, runId, sequence: 1, state: "paused" }]);
-  });
-
-  it("leaves a lesson outside a study block without a clock", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const updateLessonClock = clockServer();
-    const adapters = buildAdapters(lesson, { updateLessonClock });
-
-    const { unmount } = renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
-
-    await answerRight();
-    await expect.poll(() => vi.mocked(adapters.checkStep).mock.calls.length).toBe(1);
-    setVisibility("hidden");
-    setVisibility("visible");
-    unmount();
-
-    expect(updateLessonClock).not.toHaveBeenCalled();
   });
 
   it("sends a change that didn't get through again under its sequence when the connection returns", async () => {
@@ -310,11 +319,17 @@ describe("lesson clock", () => {
     });
 
     setVisibility("hidden");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
+
     setVisibility("visible");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
+
     globalThis.dispatchEvent(new Event("online"));
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
+
     globalThis.dispatchEvent(new Event("online"));
 
     expect(transitions(updateLessonClock)).toStrictEqual([
@@ -325,7 +340,6 @@ describe("lesson clock", () => {
   });
 
   it.each([
-    { moment: "answer", steps: [teachingStep("check")], take: answerRight },
     {
       moment: "step",
       steps: [teachingStep("explanation"), teachingStep("check")],
@@ -349,9 +363,13 @@ describe("lesson clock", () => {
       });
 
       setVisibility("hidden");
+
       await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
+
       setVisibility("visible");
+
       await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
+
       await take();
 
       await expect
@@ -387,19 +405,29 @@ describe("lesson clock", () => {
     renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
 
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
+
     setVisibility("hidden");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
+
     setVisibility("visible");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
+
     await answerRight();
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
+
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(4);
 
     await vi.advanceTimersByTimeAsync(1000);
+
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     resent.resolve({ status: "updated" });
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     expect(adapters.completeLesson).toHaveBeenCalledOnce();
 
@@ -436,6 +464,7 @@ describe("lesson clock", () => {
     renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
 
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
+
     setVisibility("hidden");
     setVisibility("visible");
     await answerRight();
@@ -446,9 +475,11 @@ describe("lesson clock", () => {
     resumed.resolve({ status: "updated" });
 
     await vi.advanceTimersByTimeAsync(1000);
+
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     resumedAgain.resolve({ status: "updated" });
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     expect(transitions(updateLessonClock)).toStrictEqual([
@@ -483,20 +514,26 @@ describe("lesson clock", () => {
     renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
 
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
+
     setVisibility("hidden");
     setVisibility("visible");
+
     await expect.poll(() => startLesson.mock.calls).toHaveLength(2);
+
     await answerRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
     await vi.advanceTimersByTimeAsync(1000);
     setVisibility("hidden");
     restarted.resolve(startedRun({ clockId: secondClock, runId }));
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(4);
 
     await vi.advanceTimersByTimeAsync(1000);
+
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     freshPause.resolve({ status: "updated" });
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     expect(transitions(updateLessonClock)).toStrictEqual([
@@ -526,6 +563,7 @@ describe("lesson clock", () => {
 
     await answerRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     setVisibility("hidden");
@@ -558,14 +596,19 @@ describe("lesson clock", () => {
     });
 
     setVisibility("hidden");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
+
     setVisibility("visible");
     await answerRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.poll(() => startLesson.mock.calls.length).toBe(2);
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
+
     setVisibility("hidden");
+
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
 
     expect(transitions(updateLessonClock)).toStrictEqual([

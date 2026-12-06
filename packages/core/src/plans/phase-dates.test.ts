@@ -250,9 +250,12 @@ describe("phase dates through system refreshes", () => {
     );
 
     await refreshGoalPlan({ goalId: goal.id });
+
     await expect(readPhaseEnds(plan.id)).resolves.toStrictEqual(before);
+
     await refreshGoalPlan({ goalId: goal.id, mode: "forced", onConflict: "yield" });
     const after = await readPhaseEnds(plan.id);
+
     expect(Date.parse(after[0]!)).toBeLessThan(Date.parse(before[0]!));
   });
 
@@ -289,14 +292,18 @@ describe("phase dates through system refreshes", () => {
     ).resolves.toMatchObject({ status: "saved" });
 
     const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(current.dailyMinutes).toBeGreaterThan(12);
+
     const after = await readPhaseEnds(plan.id);
+
     expect(Date.parse(after[0]!)).toBeLessThan(Date.parse(before[0]!));
   });
 
   it("moves the existing phase dates when onboarding saves more daily time", async () => {
     const { goal, plan } = await setup({ targetDate: FAR });
     const before = await readPhaseEnds(plan.id);
+
     expect(before[0]).not.toBeNull();
 
     await expect(
@@ -307,6 +314,7 @@ describe("phase dates through system refreshes", () => {
     ).resolves.toMatchObject({ status: "saved" });
 
     const after = await readPhaseEnds(plan.id);
+
     expect(Date.parse(after[0]!)).toBeLessThan(Date.parse(before[0]!));
 
     await expect(
@@ -335,6 +343,7 @@ describe("phase dates through system refreshes", () => {
       await outline({ outline: { count: 10, minutes: 8 }, skill: 1 });
       await refreshGoalPlan({ goalId: goal.id });
       const after = await readPhaseEnds(plan.id);
+
       expect(after[0] && ends[0] && after[0] > ends[0]).toBe(true);
       expect(after.slice(1)).toStrictEqual(ends.slice(1));
       await expect(readProposals(plan.id)).resolves.toHaveLength(0);
@@ -395,6 +404,7 @@ describe("phase dates through system refreshes", () => {
     await outline({ outline: { count: 10, minutes: 8 }, skill: 1 });
     await refreshGoalPlan({ goalId: goal.id });
     const ends = await readPhaseEnds(plan.id);
+
     expect(ends[0]).toBe("2020-10-13");
 
     const changed = await changeGoalPlan({
@@ -562,6 +572,7 @@ describe("phase dates through system refreshes", () => {
     expect(moved && ends[0] && moved < ends[0]).toBe(true);
 
     await refreshGoalPlan({ goalId: goal.id });
+
     await expect(readProposals(plan.id)).resolves.toHaveLength(1);
 
     await decidePlanChange({
@@ -579,7 +590,9 @@ describe("phase dates through system refreshes", () => {
   it("moves an unsafe phase end after a rest day and records it, quietly on Today", async () => {
     const { goal, plan } = await setup({ targetDate: FAR });
     const ends = await readPhaseEnds(plan.id);
+
     expect(ends[0]).toBe("2020-10-06");
+
     const restDay = new Date(`${ends[0]}T00:00:00Z`).getUTCDay();
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const settings = saved.settings as Record<string, unknown>;
@@ -612,9 +625,11 @@ describe("phase dates through system refreshes", () => {
     ];
 
     const payload = parsePlanChangePayload(applied.payload);
+
     expect(payload.source).toBe("system");
     expect(payload.effect).toMatchObject({ lessonsAdded: 0, lessonsRemoved: 0 });
     expect(payload.effect?.phaseEnds).toStrictEqual(phaseEnds);
+
     await expectChallengeDate({ date: "2020-10-08", planId: plan.id });
 
     await expect(getTodayView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
@@ -743,6 +758,7 @@ describe("phase dates through system refreshes", () => {
 
     await outline({ outline: { count: 10, minutes: 1 }, skill: 1 });
     await refreshGoalPlan({ goalId: goal.id });
+
     await expect(readPhaseEnds(plan.id)).resolves.toStrictEqual(ends);
 
     vi.setSystemTime(new Date("2020-09-29T12:00:00Z"));
@@ -824,14 +840,19 @@ describe("phase dates through system refreshes", () => {
     const ends = await readPhaseEnds(plan.id);
     await outline({ outline: { count: 14, minutes: 10 }, skill: 1 });
     await refreshGoalPlan({ goalId: goal.id });
+
     await expect(readProposals(plan.id)).resolves.toHaveLength(0);
+
     vi.setSystemTime(new Date("2020-09-29T12:00:00Z"));
     await refreshGoalPlan({ goalId: goal.id });
     const [end] = await readPhaseEnds(plan.id);
+
     expect(end && ends[0] && end > ends[0]).toBe(true);
+
     await outline({ outline: { count: 6, minutes: 8 }, skill: 2 });
     await refreshGoalPlan({ goalId: goal.id });
     const after = await readPhaseEnds(plan.id);
+
     expect(after[0] && end && after[0] > end).toBe(true);
     expect(after[1]).toBe(ends[1]);
     await expect(readProposals(plan.id)).resolves.toHaveLength(0);

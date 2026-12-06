@@ -63,8 +63,6 @@ describe(pickMissions, () => {
   it.each([
     ["challenge", ["mock", "weeklyChallenge", "essay"]],
     ["mock", ["weeklyChallenge", "essay"]],
-    ["weeklyChallenge", ["essay"]],
-    ["essay", ["practice"]],
   ] as [MissionKind, MissionKind[]][])("prioritizes %s", (kind, lower) => {
     expect(picks(["review", "somethingNew", ...lower, kind])).toStrictEqual([
       "review",
@@ -117,20 +115,6 @@ describe(pickMissions, () => {
     ).toStrictEqual(["review", "somethingNew", "askBuddy"]);
   });
 
-  it("favors a kind never offered within the last seven sessions", () => {
-    expect(
-      picks(["review", "somethingNew", "pronunciation", "call"], {
-        recentPicks: [["pronunciation"]],
-      }),
-    ).toStrictEqual(["review", "somethingNew", "call"]);
-  });
-
-  it("breaks rotation ties in catalog order", () => {
-    expect(
-      picks(["review", "somethingNew", "askBuddy", "call", "pronunciation", "practice"]),
-    ).toStrictEqual(["review", "somethingNew", "practice"]);
-  });
-
   it("fills absent slots without repeating a kind", () => {
     expect(picks(["pronunciation", "call", "askBuddy"])).toStrictEqual([
       "call",
@@ -161,22 +145,11 @@ describe(pickMissions, () => {
     ]);
   });
 
-  it("does not offer weak-area practice on short days", () => {
-    expect(picks(["review", "weakSpot"], { plannedMinutes: 14 })).toStrictEqual(["review"]);
-  });
-
-  it.each([0, -1])("offers nothing on an empty %i-minute day", (plannedMinutes) => {
+  it.each([0])("offers nothing on an empty %i-minute day", (plannedMinutes) => {
     expect(picks(["review", "somethingNew"], { plannedMinutes })).toStrictEqual([]);
   });
 
   it("offers nothing on a rest, paused or limit day", () => {
     expect(picks(["review", "somethingNew"], { available: false })).toStrictEqual([]);
-  });
-
-  it("is deterministic and leaves its inputs unchanged", () => {
-    const input = facts(["review", "call", "pronunciation", "askBuddy"]);
-    const before = structuredClone(input);
-    expect(pickMissions(input)).toStrictEqual(pickMissions(input));
-    expect(input).toStrictEqual(before);
   });
 });

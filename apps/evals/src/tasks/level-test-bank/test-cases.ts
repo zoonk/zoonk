@@ -1,8 +1,10 @@
 import { type TestCase } from "@/lib/types";
 import { type GenerateLevelTestBankParams } from "@zoonk/ai/tasks/language/level-test-bank";
 
+export type LevelTestBankEvalInput = GenerateLevelTestBankParams & { productionCheck?: true };
+
 type LevelTestBankInput = Omit<
-  GenerateLevelTestBankParams,
+  LevelTestBankEvalInput,
   "analytics" | "model" | "reasoning" | "useFallback"
 >;
 
@@ -11,6 +13,16 @@ const PT_EN_EXPECTATIONS = `A bank of US English passages for Brazilian learners
 const EN_PT_EXPECTATIONS = `A bank of Brazilian Portuguese passages (Brazilian words and forms, "você", not European Portuguese) for US English speakers: questions and options in US English. Levels A1 to C2 clearly increase in difficulty.`;
 
 export const TEST_CASES: TestCase<unknown, LevelTestBankInput>[] = [
+  {
+    expectations: PT_EN_EXPECTATIONS,
+    id: "pt-en-production-check",
+    userInput: { learnerLanguage: "pt", productionCheck: true, targetLanguage: "en" },
+  },
+  {
+    expectations: EN_PT_EXPECTATIONS,
+    id: "en-pt-production-check",
+    userInput: { learnerLanguage: "en", productionCheck: true, targetLanguage: "pt" },
+  },
   {
     expectations: PT_EN_EXPECTATIONS,
     id: "pt-en",

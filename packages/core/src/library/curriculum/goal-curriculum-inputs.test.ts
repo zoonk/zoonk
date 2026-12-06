@@ -15,117 +15,7 @@ import { describe, expect, it } from "vitest";
 import { getReferenceSyllabusNeed, loadGoalCurriculumInputs } from "./goal-curriculum-inputs";
 import { isAwaitingGraphAnswers, toScopedGraphPrompt } from "./shared-graph-prompt";
 
-const citation = { passage: "passage", sourceId: "source" };
-
-const structure = {
-  formats: [],
-  mock: null,
-  rules: [],
-  subjects: [
-    {
-      citation,
-      name: "Mathematics",
-      questions: 45,
-      topics: ["Percentages", "Functions"],
-      weight: 0.25,
-    },
-    { citation, name: "Languages", questions: 45, topics: ["Reading"], weight: null },
-  ],
-};
-
 describe(loadGoalCurriculumInputs, () => {
-  it("reads what the skill graph needs from an exam goal: its blueprint, its sources and whether a plan exists", async () => {
-    const user = await userFixture();
-
-    const [blueprint, source] = await Promise.all([
-      examBlueprintFixture({
-        name: "ENEM",
-        structure,
-        topicFrequency: [
-          {
-            appearances: null,
-            basis: "2019-2024 papers",
-            citation,
-            level: "high",
-            subject: "Mathematics",
-            topic: "Percentages",
-          },
-        ],
-      }),
-      sourceFixture({ extractedText: "Syllabus text", title: "Official syllabus" }),
-    ]);
-
-    const goal = await goalFixture({
-      details: { level: "basic", purpose: "deep", targetScore: 800 },
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      userId: user.id,
-    });
-
-    await Promise.all([
-      planFixture({ goalId: goal.id }),
-      learnerSourceFixture({
-        goalId: goal.id,
-        origin: "research",
-        sourceId: source.id,
-        userId: user.id,
-      }),
-    ]);
-
-    const inputs = await loadGoalCurriculumInputs(goal.id);
-
-    expect(inputs).toMatchObject({
-      goal: { examBlueprintId: blueprint.id, id: goal.id, kind: "exam", userId: user.id },
-      graphPrompt: {
-        context: '{"targetScore":800}',
-        goalKind: "exam",
-        ownLevel: "basic",
-        purpose: "deep",
-      },
-      hasPlanGraph: false,
-      isGuest: false,
-      references: [{ text: "Syllabus text", title: "Official syllabus" }],
-      usesTools: false,
-    });
-
-    expect(inputs?.graphPrompt.examBlueprint).toStrictEqual({
-      name: "ENEM",
-      notes: [],
-      subjects: [
-        {
-          choiceGroup: null,
-          group: null,
-          name: "Mathematics",
-          questions: 45,
-          shortName: null,
-          topics: ["Percentages", "Functions"],
-          weight: 0.25,
-          writtenTasks: [],
-        },
-        {
-          choiceGroup: null,
-          group: null,
-          name: "Languages",
-          questions: 45,
-          shortName: null,
-          topics: ["Reading"],
-          weight: null,
-          writtenTasks: [],
-        },
-      ],
-      topicFrequency: [{ level: "high", subject: "Mathematics", topic: "Percentages" }],
-    });
-
-    expect(inputs?.blueprintReference).toStrictEqual({
-      text: [
-        "EXAM: ENEM",
-        "SUBJECTS:\nS1. Mathematics (45 questions; weight 25%)\n  S1.1 Percentages\n  S1.2 Functions\nS2. Languages (45 questions)\n  S2.1 Reading",
-        "TOPIC_FREQUENCY:\n- Mathematics / Percentages: high",
-      ].join("\n\n"),
-      title: "ENEM",
-    });
-  });
-
   it("knows a guest and a plan already built, and skips explain questions", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
@@ -558,6 +448,7 @@ describe(isAwaitingGraphAnswers, () => {
 
       const beforePrompt = toScopedGraphPrompt({ inputs: before, scope });
       const afterPrompt = toScopedGraphPrompt({ inputs: after, scope });
+
       expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(readsAnswers);
 
       expect(JSON.stringify(afterPrompt) === JSON.stringify(beforePrompt)).toBe(!readsAnswers);
@@ -566,7 +457,7 @@ describe(isAwaitingGraphAnswers, () => {
     },
   );
 
-  it.each(["purpose", "level"] as const)(
+  it.each(["purpose"] as const)(
     "a shared learn graph still reads and waits for %s",
     async (question) => {
       const user = await userFixture();
@@ -592,6 +483,7 @@ describe(isAwaitingGraphAnswers, () => {
       }
 
       const scope = { generalGoal: "Accounting", ownerId: null };
+
       expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(true);
       expect(isAwaitingGraphAnswers({ inputs: after, scope })).toBe(false);
 

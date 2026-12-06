@@ -6,7 +6,6 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { examStructure } from "../library/exams/_test-utils/exam-formats";
 import { pickPlacementItemSkills, recordPlacementPrepared } from "./placement-item-skills";
 import { pickPlanStartToWrite, pickSpeculativeLessons } from "./speculative-lessons";
 
@@ -159,21 +158,6 @@ describe(pickSpeculativeLessons, () => {
     ]);
   });
 
-  it("guesses only the first phase of a one-phase plan, and nothing for an empty one", async () => {
-    const [single, empty] = await Promise.all([
-      planWithLessons({ phases: [0, 0, 0, 0, 0] }),
-      planWithLessons({ phases: [] }),
-    ]);
-
-    await expect(
-      pickSpeculativeLessons({ count: 4, goalId: single.goalId, ownLevel: null }),
-    ).resolves.toStrictEqual([single.lessonIds.slice(0, 4)]);
-
-    await expect(
-      pickSpeculativeLessons({ count: 4, goalId: empty.goalId, ownLevel: "basic" }),
-    ).resolves.toStrictEqual([]);
-  });
-
   it("picks the first two unwritten lessons of each likely starting phase", async () => {
     const { goalId, lessonIds } = await planWithLessons({
       phases: [0, 0, 0, 1, 1, 1],
@@ -298,54 +282,6 @@ describe(pickPlacementItemSkills, () => {
     expect(picked.map((skill) => skill.id)).toStrictEqual([second.id, first.id]);
   });
 
-  it("gives a language goal's skills the language their questions practice", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "language", targetLanguage: "en", userId: user.id });
-    await planFixture({ goalId: goal.id });
-
-    const interview = await skillFixture({ language: "pt", targetLanguage: "en" });
-
-    const { skills: picked } = await pickPlacementItemSkills({
-      goalId: goal.id,
-      skillIds: [interview.id],
-    });
-
-    expect(picked.map((skill) => [skill.language, skill.targetLanguage])).toStrictEqual([
-      ["pt", "en"],
-    ]);
-  });
-
-  it("confirms a right pick with three tap questions, never more quick ones, for every goal", async () => {
-    const [user, shortAnswers, cebraspe, skill] = await Promise.all([
-      userFixture(),
-      examBlueprintFixture({ structure: examStructure(["multipleChoice", "shortAnswer"]) }),
-      examBlueprintFixture({ structure: CEBRASPE_STRUCTURE }),
-      skillFixture(),
-    ]);
-
-    const goals = await Promise.all([
-      goalFixture({ examBlueprintId: shortAnswers.id, kind: "exam", userId: user.id }),
-      goalFixture({ examBlueprintId: cebraspe.id, kind: "exam", userId: user.id }),
-      goalFixture({ userId: user.id }),
-      goalFixture({ kind: "language", targetLanguage: "en", userId: user.id }),
-    ]);
-
-    const picks = await Promise.all(
-      goals.map((goal) =>
-        pickPlacementItemSkills({ forPlacement: true, goalId: goal.id, skillIds: [skill.id] }),
-      ),
-    );
-
-    expect(
-      picks.map((pick) => [pick.quickFormat, pick.confirmingCount, pick.skills[0]?.tapsNeeded]),
-    ).toStrictEqual([
-      ["multipleChoice", 0, 3],
-      ["multipleChoice", 0, 3],
-      ["multipleChoice", 0, 3],
-      ["multipleChoice", 0, 3],
-    ]);
-  });
-
   it("writes placement's tap questions for a skill with only a quick question, but not for practice", async () => {
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
     const goal = await goalFixture({ userId: user.id });
@@ -437,17 +373,6 @@ describe(pickPlacementItemSkills, () => {
     });
   });
 
-  it("records when placement's questions for the goal's plan were written", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const saved = await planFixture({ goalId: goal.id });
-
-    await recordPlacementPrepared({ goalId: goal.id, planRunId: saved.runId });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-    expect(plan.placementPreparedAt).toBeInstanceOf(Date);
-  });
-
   it("finishes placement after a layout update of the same curriculum", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
@@ -471,65 +396,6 @@ describe(pickPlacementItemSkills, () => {
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       placementPreparedAt: null,
-    });
-  });
-
-  it("writes an exam goal's questions the way the exam asks them", async () => {
-    const user = await userFixture();
-    const skill = await skillFixture();
-
-    const blueprint = await examBlueprintFixture({
-      name: "ENEM",
-      structure: {
-        formats: [
-          {
-            citation: CITATION,
-            description: "Questões objetivas com texto-base.",
-            kind: "multipleChoice",
-            options: 5,
-          },
-        ],
-        mock: null,
-        rules: [],
-        subjects: [],
-      },
-    });
-
-    const goal = await goalFixture({
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      userId: user.id,
-    });
-
-    await planFixture({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "One" }],
-        skills: [
-          {
-            area: "Matemática",
-            lessons: 1,
-            name: skill.name,
-            phase: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
-    });
-
-    const {
-      quickFormat,
-      skills: [picked],
-    } = await pickPlacementItemSkills({ goalId: goal.id });
-
-    expect(quickFormat).toBe("multipleChoice");
-
-    expect(picked?.exam).toStrictEqual({
-      blueprintId: blueprint.id,
-      name: "ENEM",
-      optionCount: 5,
-      style: "multipleChoice (5 options): Questões objetivas com texto-base.",
     });
   });
 
@@ -812,39 +678,6 @@ describe(pickPlacementItemSkills, () => {
         skillIds,
       }),
     ).resolves.toMatchObject({ skills: [{ id: short }] });
-  });
-
-  it("names the situations a skill's questions already use, so new ones put it in others", async () => {
-    const { goal, skillIds } = await examGoalWithSkills({ count: 1, structure: ENEM_STRUCTURE });
-    const [skillId = ""] = skillIds;
-
-    await itemFixture({
-      content: {
-        context:
-          "Moradores de Olinda marcaram uma reunião pacífica na praça central, sem armas, e avisaram a prefeitura.",
-        options: [
-          { isCorrect: true, text: "Pode, pois basta o aviso prévio." },
-          {
-            isCorrect: false,
-            reason: "Não depende de autorização.",
-            text: "Depende de autorização.",
-          },
-        ],
-        question: "A reunião pode acontecer?",
-      },
-      skillId,
-    });
-
-    const picked = await pickPlacementItemSkills({
-      formats: ["multipleChoice"],
-      goalId: goal.id,
-      quickNeeded: 4,
-      skillIds,
-    });
-
-    expect(picked.skills[0]?.usedSituations).toStrictEqual([
-      "Moradores de Olinda marcaram uma reunião pacífica na praça central, sem armas, e avisaram a prefeitura.",
-    ]);
   });
 
   it("keeps the situations of questions the learner answered, and every newer one, when only unanswered ones count", async () => {

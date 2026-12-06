@@ -1,6 +1,8 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
+import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
+import { prepareGoalWarmUp } from "../goals/goal-warm-up";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
   askToCancelSecondStorePlusStep,
@@ -114,6 +116,11 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return endWebPlusBesideStoreStep(userId);
     case "askToCancelSecondStorePlus":
       return askToCancelSecondStorePlusStep({ ...task.input, userId });
+    case "prepareGoalWarmUp":
+      return prepareGoalWarmUp({
+        ...task.input,
+        workflowRunId: getWorkflowMetadata().workflowRunId,
+      });
     default:
       return task satisfies never;
   }

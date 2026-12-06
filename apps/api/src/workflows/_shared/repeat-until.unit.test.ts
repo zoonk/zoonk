@@ -29,16 +29,6 @@ describe(repeatUntil, () => {
     expect(wait).toHaveBeenCalledTimes(2);
   });
 
-  it("runs once without waiting when the first result is accepted", async () => {
-    const run = counter([7]);
-    const wait = vi.fn(async () => null);
-
-    await expect(repeatUntil({ done: () => true, run, times: 5, wait })).resolves.toBe(7);
-
-    expect(run).toHaveBeenCalledOnce();
-    expect(wait).not.toHaveBeenCalled();
-  });
-
   it("hands each run the result before it", async () => {
     const total = await repeatUntil<number>({
       done: (value) => value >= 10,

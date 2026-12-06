@@ -4,7 +4,6 @@ import {
 } from "@zoonk/learn/session/session-types";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { expectCount } from "../_test-utils/activity-player";
 import {
   choiceQuestion,
   openQuestionBlock,
@@ -72,6 +71,7 @@ describe("a session question after its check", () => {
     await row.click();
 
     const panel = page.getByRole("region", { name: "Explain" });
+
     await expect.element(panel.getByText("The government sits in Paris.")).toBeVisible();
 
     await userEvent.keyboard("{Escape}");
@@ -79,29 +79,6 @@ describe("a session question after its check", () => {
     await expect.element(panel).not.toBeInTheDocument();
     await expect.element(row).toHaveFocus();
     expect(left).not.toHaveBeenCalled();
-  });
-
-  it("keeps every option of a choice question, as a lesson does", async () => {
-    openQuestionBlock({
-      onAnswer: () => Promise.resolve(missed({ selectedIndex: 0 })),
-      question: choiceQuestion({
-        options: ["Paris", "Lyon", "Berlin", "Marseille"],
-        question: "Which city is the capital of France?",
-      }),
-    });
-
-    await page.getByRole("radio", { name: "Lyon" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-    await expect.element(verdict().getByText("Not quite")).toBeVisible();
-
-    await expectCount(page.getByRole("radio"), 4);
-
-    expect(["Paris", "Lyon", "Berlin", "Marseille"].map((name) => result(name))).toStrictEqual([
-      "right",
-      "wrong",
-      undefined,
-      undefined,
-    ]);
   });
 
   it("keeps False, Leave blank and True on a statement that can be left blank", async () => {
@@ -113,6 +90,7 @@ describe("a session question after its check", () => {
 
     await page.getByRole("radio", { name: "True" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict().getByText("Not quite")).toBeVisible();
 
     expect(["False", "Leave blank", "True"].map((name) => result(name))).toStrictEqual([

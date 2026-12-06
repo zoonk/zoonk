@@ -102,7 +102,9 @@ describe("flagged content turns", () => {
 
     const rewrite = await start(flaggedContentWorkflow, [{ flagIds }]);
     const turn = await Promise.race([waitForSleep(rewrite), rewroteToo.promise]);
+
     expect(generateStatuteDrills).toHaveBeenCalledOnce();
+
     assert(turn);
     written.resolve(null);
 

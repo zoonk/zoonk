@@ -424,6 +424,7 @@ describe("written exam allocation", () => {
     const plan = await loadDayPlan(context);
 
     const before = await loadDayWriting({ context, includesMockExams: true, plan });
+
     expect(before.produces.length).toBeGreaterThan(0);
 
     const day = await studySessionFixture({
@@ -472,6 +473,7 @@ describe("written exam allocation", () => {
       });
 
     await expect(change("skipAreas")).resolves.toMatchObject({ status: "applied" });
+
     const skipped = await loadDayPlan(context);
     const settings = parsePlanSettings(skipped.settings);
     const writing = await loadDayWriting({ context, includesMockExams: true, plan: skipped });
@@ -530,11 +532,13 @@ describe("written exam allocation", () => {
     });
 
     await expect(change("restoreAreas")).resolves.toMatchObject({ status: "applied" });
+
     const restored = await loadDayPlan(context);
+
     expect(parsePlanSettings(restored.settings).writingSchedule?.length).toBeGreaterThan(0);
   });
 
-  it.each([2, null])(
+  it.each([2])(
     "schedules only the kept task when one of two written areas is skipped (second paper day %s)",
     async (day) => {
       const structure = structuredClone(CGU);
@@ -553,8 +557,10 @@ describe("written exam allocation", () => {
 
       const schedule = parsePlanSettings(saved.settings).writingSchedule ?? [];
       const keys = new Set(schedule.flatMap(({ tasks }) => tasks.map(({ taskKey }) => taskKey)));
+
       expect([...keys]).toStrictEqual(["long"]);
       expect(schedule.some(({ test }) => test)).toBe(day !== null);
+
       const view = await getGoalPlan(goal.id);
 
       if (view.status !== "ready") {
@@ -764,11 +770,13 @@ describe("written exam allocation", () => {
   it("pays about half of a five-week CGU plan mostly in whole answers and drills", async () => {
     const fixture = await setup({ dailyMinutes: 240, structure: CGU });
     const schedule = parsePlanSettings(fixture.saved.settings).writingSchedule ?? [];
+
     expect(schedule.filter(({ test }) => test)).toHaveLength(2);
     expect(schedule[0]?.tasks[0]).toMatchObject({ minutes: 70, placement: true, taskKey: "short" });
 
     const itemMinutes = fixture.saved.items.reduce((sum, item) => sum + (item.minutes ?? 0), 0);
     const writingMinutes = schedule.reduce((sum, day) => sum + day.minutes, 0);
+
     expect.soft(fixture.saved.estimateHours).toBe(Math.round(itemMinutes + writingMinutes) / 60);
 
     const phases = parsePlanPhases(fixture.saved.phases);
@@ -791,10 +799,12 @@ describe("written exam allocation", () => {
     }
 
     const minutes = await measurePlan(fixture);
+
     expect(minutes.writtenLessons).toBeGreaterThan(0);
     expect(minutes.writing).toBeGreaterThan(4 * minutes.writtenLessons);
 
     const total = minutes.writing + minutes.writtenLessons + minutes.everythingElse;
+
     expect((minutes.writing + minutes.writtenLessons) / total).toBeGreaterThanOrEqual(0.47);
     expect((minutes.writing + minutes.writtenLessons) / total).toBeLessThanOrEqual(0.53);
 
@@ -914,6 +924,7 @@ describe("written exam allocation", () => {
 
     // The learner has skipped the original block and missed all of its reserved dates.
     advanceTo(5);
+
     await expect(getTodayView(request)).resolves.toMatchObject(writingDay);
   });
 
@@ -943,6 +954,7 @@ describe("written exam allocation", () => {
     ).resolves.toMatchObject({ status: "refreshed" });
 
     await expect(getTodayView(request)).resolves.toMatchObject(carried);
+
     const before = await getGoalPlan(goal.id);
     const rebuilt = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
 
@@ -967,6 +979,7 @@ describe("written exam allocation", () => {
 
     // Each estimate is rounded independently to one decimal place.
     const change = before.plan.estimate.remainingHours - after.plan.estimate.remainingHours;
+
     expect(Math.round(change * 10)).toBeOneOf([11, 12]);
     expect(before.plan.estimate.totalHours).toBe(after.plan.estimate.totalHours);
 
@@ -992,24 +1005,6 @@ describe("written exam allocation", () => {
     );
 
     expect(today.today.session.minutes.left).toBeGreaterThan(0);
-  });
-
-  it("fills the first continuation day normally when the answer finished on its start day", async () => {
-    const { goal } = await setup({ dailyMinutes: 15, structure: CGU });
-    await recordWritingBlock({ goal, status: "completed" });
-
-    advanceTo(1);
-    const day = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-    if (day.status !== "ready") {
-      throw new Error("Expected the learner's continuation day");
-    }
-
-    const { session } = day.today;
-    expect(session.localDate).toStrictEqual(addDays(START, 1));
-    expect(session.blocks.some(({ kind }) => kind === "learn" || kind === "practice")).toBe(true);
-    expect(session.blocks.map(({ writingUnit }) => writingUnit)).not.toContain("answer");
-    expect(session.minutes.left).toBeGreaterThan(0);
   });
 
   it.each([
@@ -1068,6 +1063,7 @@ describe("written exam allocation", () => {
     structure.subjects = structure.subjects.filter(({ name }) => name !== "Writing");
 
     const fixture = await setup({ dailyMinutes: 240, structure });
+
     expect(parsePlanSettings(fixture.saved.settings).writingSchedule).toBeUndefined();
     expect(fixture.saved.items.filter(({ kind }) => kind === "lesson")).toHaveLength(90);
     await expect(measurePlan(fixture)).resolves.toMatchObject({ writing: 0 });

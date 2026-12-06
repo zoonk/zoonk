@@ -81,6 +81,7 @@ describe(deployBlog, () => {
 
   it("starts no preview for a closed PR", async () => {
     const submissions = intercept({ prState: "closed", readyState: "READY" });
+
     await expect(deployBlog("preview")).rejects.toThrow("closed");
     expect(submissions).toHaveLength(0);
   });
@@ -95,6 +96,7 @@ describe(deployBlog, () => {
 
   it("fails when Vercel can't build it", async () => {
     intercept({ readyState: "ERROR" });
+
     await expect(deployBlog("production")).rejects.toThrow("Vercel blog deployment failed: ERROR");
   });
 });

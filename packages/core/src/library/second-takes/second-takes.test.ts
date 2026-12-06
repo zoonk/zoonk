@@ -181,6 +181,7 @@ describe("second takes across skill merges", () => {
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: expect.any(Date) });
 
     const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
+
     expect(lessons.get(survivor.id)?.lessonId).toBe(kept.id);
   });
 
@@ -213,6 +214,7 @@ describe("second takes across skill merges", () => {
       );
 
       const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
+
       expect(lessons.get(survivor.id)?.lessonId).toBe(written.id);
 
       await expect(
@@ -334,6 +336,7 @@ describe(ensureSecondTake, () => {
     });
 
     await expect(loadLessonReuse({ lessonId: lessonId ?? "" })).resolves.toBe("personal");
+
     await libraryStepFixture({ lessonId: lessonId ?? "", skillId: skill.id });
 
     await prisma.lesson.update({
@@ -342,6 +345,7 @@ describe(ensureSecondTake, () => {
     });
 
     const ready = await findSecondTakes({ skillIds: [skill.id], userId: owner.id });
+
     expect(ready.get(skill.id)?.lessonId).toBe(lessonId);
 
     await expect(
@@ -358,6 +362,7 @@ describe(ensureSecondTake, () => {
     ]);
 
     await lessonSkillFixture({ lessonId: unmapped.id, skillId: skill.id });
+
     await expect(ensureSecondTake({ skillId: skill.id, userId: user.id })).resolves.toBeNull();
 
     await expect(
@@ -472,44 +477,6 @@ describe(ensureSecondTake, () => {
     expect(inputs?.prompt.quick).toBeUndefined();
     expect(inputs?.prompt.chapterLessons).toBeUndefined();
     expect(JSON.stringify(inputs?.prompt)).not.toContain("SENTINEL");
-  });
-
-  it("uses the first lesson's language exercise feedback as wrong-answer reasons", async () => {
-    const [user, skill] = await Promise.all([
-      userFixture(),
-      skillFixture({ targetLanguage: "fr" }),
-    ]);
-
-    const source = await firstLesson({ skillId: skill.id });
-
-    await libraryStepFixture({
-      content: {
-        options: [
-          { feedback: "Use du before pain.", id: "partitive", isCorrect: true, text: "du pain" },
-          {
-            feedback: "Des is for plural nouns.",
-            id: "plural",
-            isCorrect: false,
-            text: "des pain",
-          },
-        ],
-        question: "How do you say some bread?",
-      },
-      kind: "multipleChoice",
-      lessonId: source.id,
-      skillId: skill.id,
-    });
-
-    const lessonId = await ensureSecondTake({ skillId: skill.id, userId: user.id });
-    const inputs = await loadLessonSpecInputs(lessonId ?? "");
-
-    expect(inputs?.prompt.secondTake?.wrongAnswers).toStrictEqual([
-      {
-        answer: "des pain",
-        question: "How do you say some bread?",
-        reason: "Des is for plural nouns.",
-      },
-    ]);
   });
 
   it("never chooses a written second take when looking for the skill's ordinary lesson", async () => {

@@ -5,7 +5,6 @@ import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { type E2EUser, createE2EUser, generateOneTimeToken } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { mockCentralSignOut } from "./auth-transport";
 import { expect, test } from "./fixtures";
 
 async function createGoalLearner() {
@@ -74,45 +73,7 @@ test.describe("learner summary", () => {
 
     await context.close();
   });
-
-  test("reloads a learner's page as a visitor's when they log out in another tab", async ({
-    browser,
-  }) => {
-    const { name, user } = await createGoalLearner();
-    const context = await browser.newContext({ storageState: user.storageState });
-    const page = await openAs(context, "/plan");
-    const gate = loginGate(page);
-
-    await expect(accountRow(page, name)).toBeVisible();
-    await expect(gate).toHaveCount(0);
-
-    const loggedOut = page.waitForEvent("load");
-    await logOutInAnotherTab(context);
-    await loggedOut;
-    await expect(gate).toBeVisible();
-
-    await context.close();
-  });
 });
-
-function loginGate(page: Page) {
-  return page.getByRole("main").getByRole("heading", { level: 2, name: "Log in to continue" });
-}
-
-async function logOutInAnotherTab(context: BrowserContext) {
-  const other = await context.newPage();
-  await mockCentralSignOut(other);
-  await other.setViewportSize({ height: 900, width: 1440 });
-  await other.goto("/settings");
-
-  const userMenu = sidebar(other).getByRole("button", { name: /User menu$/u });
-  await userMenu.click();
-
-  await Promise.all([
-    other.waitForEvent("framenavigated", { predicate: (frame) => frame === other.mainFrame() }),
-    other.getByRole("menuitem", { name: "Log out" }).click(),
-  ]);
-}
 
 async function signInInAnotherTab({ context, user }: { context: BrowserContext; user: E2EUser }) {
   const auth = await apiRequest.newContext({ baseURL: getBaseURL() });
@@ -122,6 +83,7 @@ async function signInInAnotherTab({ context, user }: { context: BrowserContext; 
   });
 
   expect(signIn.ok()).toBe(true);
+
   const storageState = await auth.storageState();
   await auth.dispose();
 

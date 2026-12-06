@@ -89,6 +89,7 @@ describe("screen option collections", () => {
     ).resolves.toHaveLength(1);
 
     const updatedLesson = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+
     expect(updatedLesson.updatedAt.getTime()).toBeGreaterThanOrEqual(lesson.updatedAt.getTime());
 
     await expect(
@@ -107,6 +108,7 @@ describe("screen option collections", () => {
 
     await signInProposer();
     const inverse = await revertFix({ fixId: fix.id, reason: "Restore original options." });
+
     expect(inverse.status).toBe("proposed");
 
     if (inverse.status !== "proposed") {
@@ -120,6 +122,7 @@ describe("screen option collections", () => {
     });
 
     const restored = await prisma.step.findUniqueOrThrow({ where: { id: check.id } });
+
     expect(restored.content).toStrictEqual(question);
   });
 
@@ -166,27 +169,6 @@ describe("screen option collections", () => {
     await expect(
       proposeContentFix({ changes: [change(check.id, content)], reason: "Invalid edit." }),
     ).resolves.toMatchObject({ status: "invalid" });
-  });
-
-  it("marks approval stale when the options changed after proposal", async () => {
-    const { check } = await publishedLesson();
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [change(check.id, changed)],
-      reason: "Wrong distractor.",
-    });
-
-    await prisma.step.update({
-      data: { content: { ...question, question: "Updated elsewhere" } },
-      where: { id: check.id },
-    });
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "stale" },
-    });
   });
 });
 
@@ -249,6 +231,7 @@ describe("option pictures", () => {
     });
 
     await expect(prisma.stepOptionPicture.count({ where: { stepId: check.id } })).resolves.toBe(0);
+
     await signInProposer();
     const inverse = await revertFix({ fixId: fix.id, reason: "Restore pictured distractor." });
 

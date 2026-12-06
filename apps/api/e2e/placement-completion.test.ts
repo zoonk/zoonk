@@ -87,6 +87,7 @@ test("a finished placement returns an Undo ID accepted by Plan", async () => {
       });
 
       expect(placed.isCorrect).toBe(true);
+
       await answerNext(placed.placement.next);
     };
 

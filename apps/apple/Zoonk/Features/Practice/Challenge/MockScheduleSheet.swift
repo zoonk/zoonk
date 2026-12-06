@@ -23,11 +23,13 @@ struct MockScheduleLink: View {
           // The rows' mark column, left empty.
           Color.clear.frame(width: 0, height: 0)
         }
+        .paddedAsDividedRow()
       } else {
         words
       }
     }
     .buttonStyle(.borderless)
+    .padsItselfAsDividedRow(isRow)
   }
 
   private var words: Text {

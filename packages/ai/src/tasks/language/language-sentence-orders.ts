@@ -15,10 +15,16 @@ import basePrompt from "./language-sentence-orders.prompt.md";
  * expected right orders at $16.94 per 1k lessons, 48 s p95. Gemini 4 Carbon kept 68 at $22.85,
  * 45 s p95; Gemini 4 Neon and Ergo 1.0 kept 69 at $47.70 and $42.50. Terra's broader candidates
  * let the review keep a wrong Portuguese order in 2 of 24 runs; the others' kept none. Over 12
- * lessons (8 Nov) Terra found every right order any other generator found.
+ * lessons (8 Nov) Terra found every right order any other generator found. At low reasoning (5 Dec
+ * 2026, 8 lessons x 6 runs through the same review) Terra's narrower candidates let the review
+ * keep 1 wrong order against 8 at its default, and kept 127 of 147 right orders against 135 on the
+ * 47 runs both finished, at $7.89 against $16.57 per 1k lessons and a 14 s p95 against 48 s. A
+ * wrong order a learner is told is right counts three times a right one refused, so low runs.
+ * Carbon stays at high, its default, where it was measured.
  */
 const defaultModel = "openai/gpt-6.1-terra";
-const fallbackModels = ["google/gemini-4-carbon"] as const;
+const defaultReasoning: Reasoning = "low";
+const fallbackModels = [{ model: "google/gemini-4-carbon", reasoning: "high" }] as const;
 
 const orders = z.array(z.string());
 
@@ -79,7 +85,14 @@ function buildUserPrompt({
 
 /** Candidate other word orders for a lesson's sentences and their translations. */
 export async function generateLanguageSentenceOrders(params: LanguageSentenceOrdersParams) {
-  const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
+  const {
+    analytics,
+    model = defaultModel,
+    reasoning = defaultReasoning,
+    serviceTier,
+    useFallback = true,
+  } = params;
+
   const sameLanguage = isSameLanguage(params);
 
   const systemPrompt = fillPromptLanguages({
@@ -91,7 +104,14 @@ export async function generateLanguageSentenceOrders(params: LanguageSentenceOrd
   });
 
   const userPrompt = buildUserPrompt({ params, sameLanguage });
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    reasoning,
+    serviceTier,
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

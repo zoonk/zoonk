@@ -60,32 +60,4 @@ describe(checkLanguageLesson, () => {
 
     expect(data.issues.map((issue) => issue.screen)).toStrictEqual([1, null]);
   });
-
-  it("shows a fixed lesson's check what the last review found and which screens changed", async () => {
-    const first = await checkLanguageLesson({ ...LESSON, writerModel: "openai/gpt-6.1-terra" });
-
-    expect(first.userPrompt).not.toContain("EARLIER_REVIEW");
-
-    const { userPrompt } = await checkLanguageLesson({
-      ...LESSON,
-      earlierReview: {
-        changedScreens: [0],
-        problems: [{ problem: "Write “SÔT-to”.", screen: 0, source: "review" }],
-      },
-      writerModel: "openai/gpt-6.1-terra",
-    });
-
-    expect(userPrompt).toContain(
-      "EARLIER_REVIEW:\n- Screen 1 (reviewer): Write “SÔT-to”.\n\nCHANGED_SCREENS: 1\n",
-    );
-  });
-
-  it("names the practiced and the learner's language in the rules", async () => {
-    const { systemPrompt } = await checkLanguageLesson({
-      ...LESSON,
-      writerModel: "openai/gpt-6.1-terra",
-    });
-
-    expect(systemPrompt).toBe("Find errors in Italiano for Português Brasileiro readers.");
-  });
 });

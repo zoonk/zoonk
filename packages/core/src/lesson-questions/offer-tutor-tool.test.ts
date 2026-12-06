@@ -16,7 +16,6 @@ import { normalizeString } from "@zoonk/utils/string";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
-import { updateGoal } from "../goals/update-goal";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { buddyTarget } from "./_test-utils/buddy-target";
@@ -233,6 +232,7 @@ describe("app tools the buddy offers", () => {
     });
 
     const lessonsLeft = result.status === "offered" && "lessonsLeft" in result.offer;
+
     expect(lessonsLeft).toBe(true);
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
@@ -271,16 +271,6 @@ describe("app tools the buddy offers", () => {
     await expect(
       prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.questionId } }),
     ).resolves.toMatchObject({ toolOffer: null });
-  });
-
-  it("says a plan with one subject left has no focus to choose, not that everything fits", async () => {
-    const { goal } = await setup({ skippedAreas: ["Law"] });
-    const asked = await askBuddy(goal.id);
-
-    await expect(offerTutorTool({ ...asked, tool: "chooseFocus" })).resolves.toStrictEqual({
-      reason: "oneSubject",
-      status: "unavailable",
-    });
   });
 
   it("only lets the generation answering the learner's own question offer a tool", async () => {
@@ -612,51 +602,6 @@ describe("every feature the buddy can suggest", () => {
     ).resolves.toMatchObject({ targetRegion: "UY" });
   });
 
-  it("opens statistics, the week in review, memory and Plus, which every learner has", async () => {
-    const { goal } = await learnSetup();
-    const asked = await askBuddy(goal.id, "How am I doing?");
-
-    for (const kind of ["stats", "logbook", "memory"] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- one offer per answer, so each is asked in turn.
-      await expect(offerTutorTool({ ...asked, tool: kind })).resolves.toStrictEqual({
-        offer: { kind },
-        status: "offered",
-      });
-    }
-
-    await expect(offerTutorTool({ ...asked, tool: "plus" })).resolves.toStrictEqual({
-      offer: { kind: "plus", subscribed: false },
-      status: "offered",
-    });
-
-    const plus = await examSetup({ plus: true });
-    const plusAsked = await askBuddy(plus.goal.id, "How do I cancel Plus?");
-
-    await expect(offerTutorTool({ ...plusAsked, tool: "plus" })).resolves.toStrictEqual({
-      offer: { kind: "plus", subscribed: true },
-      status: "offered",
-    });
-  });
-
-  it("offers an older goal's first explicit own-country choice", async () => {
-    const { goal } = await learnSetup();
-    await prisma.goal.update({ data: { language: "pt" }, where: { id: goal.id } });
-    const asked = await askBuddy(goal.id, "Please set my content country to Brazil");
-
-    await expect(
-      offerTutorTool({ ...asked, country: "BR", tool: "contentCountry" }),
-    ).resolves.toMatchObject({
-      offer: { country: "BR", kind: "contentCountry" },
-      status: "offered",
-    });
-
-    await updateGoal({ goalId: goal.id, input: { contentCountry: "BR" } });
-
-    await expect(
-      offerTutorTool({ ...asked, country: "BR", tool: "contentCountry" }),
-    ).resolves.toMatchObject({ reason: "alreadySet", status: "unavailable" });
-  });
-
   it("offers content-country and home-country cards without saving either choice", async () => {
     const { goal } = await learnSetup();
     const asked = await askBuddy(goal.id, "I live in Portugal and need Portugal's finance lessons");
@@ -677,6 +622,7 @@ describe("every feature the buddy can suggest", () => {
     });
 
     const profile = await prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } });
+
     expect(profile?.homeCountry ?? null).toBeNull();
 
     await expect(

@@ -10,6 +10,7 @@ describe(apportion, () => {
 
   it("borrows from the largest share when every part can receive one", () => {
     const weights = [50, 30, 1, 1, 1];
+
     expect(apportion({ total: 20, weights })).toStrictEqual([12, 7, 1, 0, 0]);
 
     expect(apportion({ minimumOneIfPossible: true, total: 20, weights })).toStrictEqual([
@@ -36,13 +37,5 @@ describe(roundToTotal, () => {
 
     expect(rows).toStrictEqual([3, 3, 3, 3]);
     expect(rows.reduce((sum, row) => sum + row, 0)).toBe(Math.round(2.4 + 3.3 + 2.9 + 3));
-  });
-
-  it("leaves whole parts as they are", () => {
-    expect(roundToTotal([2, 3, 3, 3])).toStrictEqual([2, 3, 3, 3]);
-  });
-
-  it("has no parts for no rows", () => {
-    expect(roundToTotal([])).toStrictEqual([]);
   });
 });

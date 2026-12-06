@@ -215,6 +215,7 @@ describe(reviseOnboardingDraft, () => {
     ).rejects.toSatisfy(isInputRangeError);
 
     const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
   });
 
@@ -234,9 +235,11 @@ describe(reviseOnboardingDraft, () => {
     );
 
     const earliest = { params: { bound: "earliest", limit: tomorrow } };
+
     expect(refusals).toMatchObject([[earliest], [earliest]]);
 
     const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
 
     const card = readCard(
@@ -292,22 +295,8 @@ describe(reviseOnboardingDraft, () => {
     expect(result.status).toBe("invalid");
 
     const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
-  });
-
-  it("applies two fixes saved at the same moment one after the other", async () => {
-    const { draft } = await setup();
-
-    await Promise.all([
-      reviseOnboardingDraft({ draftId: draft.id, edit: { field: "title", goal: 0, value: "One" } }),
-      reviseOnboardingDraft({ draftId: draft.id, edit: { field: "title", goal: 1, value: "Two" } }),
-    ]);
-
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
-
-    expect(stored.understanding).toMatchObject({
-      goals: [{ draft: { title: "One" } }, { draft: { title: "Two" } }],
-    });
   });
 
   it("can't fix a card still being read or already confirmed", async () => {

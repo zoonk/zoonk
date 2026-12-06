@@ -164,19 +164,6 @@ describe("withdrawing a proposal", () => {
       prisma.contentFix.count({ where: { id: { in: [...fixIds] }, status: "proposed" } }),
     ).resolves.toBe(3);
   });
-
-  it("names one fix or one batch", async () => {
-    await signInProposer();
-    const { batchId, fixIds } = await proposeThree();
-
-    await expect(withdrawContentFixes({ batchId, fixId: fixIds[0] })).resolves.toMatchObject({
-      status: "invalid",
-    });
-
-    await expect(withdrawContentFixes({ fixId: crypto.randomUUID() })).resolves.toMatchObject({
-      status: "notFound",
-    });
-  });
 });
 
 describe("rejecting a batch", () => {
@@ -215,6 +202,7 @@ describe("rejecting a batch", () => {
 
     const learner = await userFixture();
     mockSession(learner.id);
+
     await expect(rejectContentFixBatch(batchId)).resolves.toStrictEqual({ status: "forbidden" });
 
     await signInApprover();

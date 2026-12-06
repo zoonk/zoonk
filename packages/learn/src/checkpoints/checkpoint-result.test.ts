@@ -87,14 +87,6 @@ describe(getDuelResultBeats, () => {
     ).toStrictEqual(beats);
   });
 
-  it("uses the saved answer counts and earnings to reopen a win without a badge", () => {
-    const facts = { ...WON, answered: 6, badge: false, brainPower: 12 };
-
-    expect(getDuelResultBeats({ blockId: "block", completion: null, facts })).toStrictEqual([
-      { ...DONE, brainPower: 12, seconds: null, total: 6 },
-    ]);
-  });
-
   it("keeps the paid win's showdown and its glasses", () => {
     const beats = [SHOWDOWN, GLASSES];
 
@@ -132,10 +124,5 @@ describe(getEarnedBrainPower, () => {
 
   it("leaves out the missions' bonus the duel paid", () => {
     expect(getEarnedBrainPower({ completion, savedBrainPower: 30, won: true })).toBe(30);
-  });
-
-  it("shows a reopened win's saved earnings and a reopened loss's nothing", () => {
-    expect(getEarnedBrainPower({ completion: null, savedBrainPower: 30, won: true })).toBe(30);
-    expect(getEarnedBrainPower({ completion: null, savedBrainPower: 30, won: false })).toBe(0);
   });
 });

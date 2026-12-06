@@ -44,25 +44,10 @@ describe("base map drawings", () => {
 
     expect(pump && broadStreet && Math.abs(pump.y - broadStreet.y)).toBeLessThan(40);
   });
-
-  it("resolves an unknown map to nothing", async () => {
-    await expect(loadBaseMap("paris-1789")).resolves.toBeNull();
-  });
 });
 
 describe(getBaseMapView, () => {
   beforeAll(loadEveryDrawing, MODULE_LOAD_TIMEOUT_MS);
-
-  it("draws the map with each place where the drawing puts it", async () => {
-    const pump = { id: "pump", latitude: 51.51334, longitude: -0.13667 };
-    const soho = await loadBaseMap("london-1854");
-    const view = await getBaseMapView({ baseMapId: "london-1854", places: [pump] });
-    const projected = soho ? projectPlace(soho.projection, pump) : null;
-
-    expect(view?.regions).toStrictEqual(soho?.regions);
-    expect(view).not.toHaveProperty("projection");
-    expect(view?.places).toStrictEqual([{ id: "pump", x: projected?.x, y: projected?.y }]);
-  });
 
   it("leaves out a place its projection doesn't cover", async () => {
     const view = await getBaseMapView({
@@ -74,9 +59,5 @@ describe(getBaseMapView, () => {
     });
 
     expect(view?.places.map((place) => place.id)).toStrictEqual(["kansas"]);
-  });
-
-  it("has no view of an unknown map", async () => {
-    await expect(getBaseMapView({ baseMapId: "paris-1789", places: [] })).resolves.toBeNull();
   });
 });

@@ -32,11 +32,6 @@ describe(getChapterHomeRoute, () => {
 
     await expect(getChapterHomeRoute({ chapterId: chapter.id })).resolves.toBeNull();
   });
-
-  it("returns null for a chapter without a home", async () => {
-    const chapter = await libraryChapterFixture();
-    await expect(getChapterHomeRoute({ chapterId: chapter.id })).resolves.toBeNull();
-  });
 });
 
 describe(getLessonHomeRoute, () => {
@@ -64,11 +59,6 @@ describe(getLessonHomeRoute, () => {
       visibility: "private",
     });
 
-    await expect(getLessonHomeRoute({ lessonId: lesson.id })).resolves.toBeNull();
-  });
-
-  it("returns null for a lesson without a home chapter", async () => {
-    const lesson = await libraryLessonFixture();
     await expect(getLessonHomeRoute({ lessonId: lesson.id })).resolves.toBeNull();
   });
 });

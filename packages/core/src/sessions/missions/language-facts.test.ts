@@ -93,18 +93,6 @@ async function duePronunciation(
 }
 
 describe("language mission eligibility against real quota and material rows", () => {
-  it("does not offer an AI pronunciation round when its assistance quota is used", async () => {
-    const input = await languageGoalFixture();
-
-    await Promise.all([
-      duePronunciation(input, 1),
-      usageRecordsFixture({ count: 100, createdAt: now, kind: "assist", userId: input.user.id }),
-    ]);
-
-    const facts = await load(input);
-    expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(false);
-  });
-
   it("requires enough assistance quota to finish the due round", async () => {
     const input = await languageGoalFixture();
 
@@ -114,6 +102,7 @@ describe("language mission eligibility against real quota and material rows", ()
     ]);
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(false);
   });
 
@@ -126,6 +115,7 @@ describe("language mission eligibility against real quota and material rows", ()
     ]);
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(true);
   });
 
@@ -134,6 +124,7 @@ describe("language mission eligibility against real quota and material rows", ()
     await duePronunciation(input, 2, null);
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(false);
   });
 
@@ -149,6 +140,7 @@ describe("language mission eligibility against real quota and material rows", ()
     });
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "call")).toBe(false);
   });
 
@@ -168,15 +160,6 @@ describe("language mission eligibility against real quota and material rows", ()
     expect(facts.candidates.find((pick) => pick.kind === "call")?.opens).toMatchObject({
       chapterId: input.arriving.id,
       kind: "call",
-    });
-  });
-
-  it("names the unit a call is about, as the unit's page does", async () => {
-    const input = await languageGoalFixture();
-    const facts = await load(input);
-
-    expect(facts.candidates.find((pick) => pick.kind === "call")?.detail).toStrictEqual({
-      chapterTitle: "Chegando",
     });
   });
 

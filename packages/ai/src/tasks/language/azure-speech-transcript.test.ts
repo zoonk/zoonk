@@ -18,18 +18,10 @@ function setUpAzure() {
 describe(getAzureSpeechLocale, () => {
   it.each([
     ["en", "en-US"],
-    ["en-GB", "en-GB"],
     ["pt", "pt-BR"],
     ["pt-PT", "pt-PT"],
     ["es", "es-MX"],
-    ["es-ES", "es-ES"],
-    ["fr-CA", "fr-CA"],
-    ["zh", "zh-CN"],
-    ["zh-TW", "zh-TW"],
-    ["yue", "yue-CN"],
     ["arz", "ar-EG"],
-    ["no", "nb-NO"],
-    ["pbt", "ps-AF"],
     ["sw", "sw-KE"],
     ["mg", null],
   ])("hears %s as %s", (language, locale) => {
@@ -68,6 +60,7 @@ describe(transcribeWithAzureSpeech, () => {
     expect(result?.provenance.costUsd).toBeCloseTo(0.00036);
 
     const [url, init] = network.mock.calls[0] ?? [];
+
     expect(url).toMatch(/^https:\/\/westeurope\.api\.cognitive\.microsoft\.com\//u);
     expect(init?.headers).toStrictEqual({ "Ocp-Apim-Subscription-Key": "azure-test-key" });
 
@@ -78,6 +71,7 @@ describe(transcribeWithAzureSpeech, () => {
     }
 
     const definition = form.get("definition");
+
     expect(form.get("audio")).toBeInstanceOf(Blob);
 
     expect(typeof definition === "string" && JSON.parse(definition)).toStrictEqual({

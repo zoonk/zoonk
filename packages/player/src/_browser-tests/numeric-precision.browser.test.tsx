@@ -42,10 +42,13 @@ describe("numeric answer precision", () => {
 
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })], { language: "pt" }) });
     await pressOnSlider("Your answer on the number line", "ArrowRight", 4);
+
     await expect.element(valueInput()).toHaveValue("0,1254");
+
     await checkActivity();
     await expectVerdict("Not quite");
     const feedback = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(valueInput()).toHaveValue("0,1254");
     await expect.element(feedback.getByText("0,13", { exact: true })).toBeVisible();
   });

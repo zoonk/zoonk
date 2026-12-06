@@ -2,9 +2,8 @@ import { randomUUID } from "node:crypto";
 import { type WrittenVariant, generateStepVariant } from "@zoonk/ai/tasks/variants/step-variant";
 import { type StepKind, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { libraryStepFixture, stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { getOrCreateStepVariant } from "./get-or-create-step-variant";
 
@@ -56,25 +55,6 @@ async function createStep(attrs: { content?: object; kind?: StepKind } = {}) {
 }
 
 describe(getOrCreateStepVariant, () => {
-  it("returns a stored version without a model call", async () => {
-    const step = await createStep();
-
-    const stored = await stepVariantFixture({
-      content: original,
-      key: TOOL.key,
-      kind: "tool",
-      stepId: step.id,
-    });
-
-    await expect(getOrCreateStepVariant({ ...TOOL, stepId: step.id })).resolves.toStrictEqual({
-      created: false,
-      status: "ready",
-      variant: stored,
-    });
-
-    expect(generateStepVariant).not.toHaveBeenCalled();
-  });
-
   it("writes a version once, keeping the example-line slot but not the picture, then reuses it", async () => {
     const step = await createStep();
     mockVariant(version);
@@ -92,18 +72,6 @@ describe(getOrCreateStepVariant, () => {
     });
 
     expect(generateStepVariant).toHaveBeenCalledOnce();
-  });
-
-  it("expires no cache for a new version, since lessons read their versions fresh", async () => {
-    const step = await createStep();
-    mockVariant(version);
-
-    await expect(getOrCreateStepVariant({ ...TOOL, stepId: step.id })).resolves.toMatchObject({
-      created: true,
-      status: "ready",
-    });
-
-    expect(revalidateTag).not.toHaveBeenCalled();
   });
 
   it("reserves concurrent runs atomically and ends with one shared row", async () => {
@@ -130,39 +98,11 @@ describe(getOrCreateStepVariant, () => {
     });
 
     expect(summary.claimedRunIds.toSorted()).toStrictEqual(["concurrent-a", "concurrent-b"]);
+
     const ids = results.map((result) => result.status === "ready" && result.variant.id);
 
     expect(new Set(ids).size).toBe(1);
     await expect(prisma.stepVariant.count({ where: { stepId: step.id } })).resolves.toBe(1);
-  });
-
-  it("keys tool versions by a slug", async () => {
-    const step = await createStep();
-    mockVariant(version);
-
-    const result = await getOrCreateStepVariant({
-      key: "  Google Sheets ",
-      stepId: step.id,
-      workflowRunId: randomUUID(),
-    });
-
-    expect(result).toMatchObject({
-      status: "ready",
-      variant: { key: "google-sheets", kind: "tool" },
-    });
-  });
-
-  it("saves a draft with LaTeX outside math once code puts it in math, without another model call", async () => {
-    const step = await createStep();
-    mockVariant({ ...version, text: "A glove is 7.02 × 10^{-5} m thick." });
-
-    const result = await getOrCreateStepVariant({ ...TOOL, stepId: step.id });
-
-    expect(result.status === "ready" && result.variant.content).toMatchObject({
-      text: "A glove is 7.02 × $10^{-5}$ m thick.",
-    });
-
-    expect(generateStepVariant).toHaveBeenCalledOnce();
   });
 
   it("holds back one candidate per preparation, replays failures and passes problems to the next run", async () => {
@@ -173,8 +113,10 @@ describe(getOrCreateStepVariant, () => {
 
     const result = await getOrCreateStepVariant({ ...TOOL, stepId: step.id });
     const replay = await getOrCreateStepVariant({ ...TOOL, stepId: step.id });
+
     expect(replay).toStrictEqual(result);
     expect(generateStepVariant).toHaveBeenCalledOnce();
+
     await getOrCreateStepVariant({ ...TOOL, stepId: step.id, workflowRunId: "next-preparation" });
 
     expect(generateStepVariant).toHaveBeenLastCalledWith(

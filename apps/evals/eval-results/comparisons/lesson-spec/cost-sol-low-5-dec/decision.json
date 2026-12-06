@@ -1,0 +1,263 @@
+{
+  "cases": [
+    {
+      "caseId": "en-tax-deadlines-sourced",
+      "language": "en",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "pt-regra-de-tres-intermediate",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    }
+  ],
+  "outcome": "insufficient evidence",
+  "preferences": [],
+  "readers": [
+    {
+      "failedPackets": 0,
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "openai",
+      "model": "openai/gpt-6-luna",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "owner",
+      "model": "owner",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    }
+  ],
+  "reason": "Some runs are missing a matched output.",
+  "rows": [
+    {
+      "attempted": 2,
+      "casesByLanguage": {
+        "en": 1,
+        "pt": 1
+      },
+      "costPer1000": 45.405300000000004,
+      "date": "2026-12-05T12:27:41.365Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 45.405300000000004,
+          "p50": 48.736524165999995,
+          "p95": 60.3854375,
+          "successful": 2
+        },
+        "pt": {
+          "costPer1000": null,
+          "p50": null,
+          "p95": null,
+          "successful": 0
+        }
+      },
+      "losses": 0,
+      "missingMatches": 2,
+      "p50": 48.736524165999995,
+      "p95": 60.3854375,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "oneIdea",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "screenPlan",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "activitiesAndVisuals",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "levelAndScope",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "check": true,
+          "criterion": "answer keys",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "oneIdea",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "screenPlan",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "activitiesAndVisuals",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "levelAndScope",
+          "language": "pt",
+          "weight": 1
+        }
+      ],
+      "side": "incumbent",
+      "status": "eligible",
+      "succeeded": 2,
+      "ties": 0,
+      "unresolved": 2,
+      "weightedMajorsByLanguage": {
+        "en": 0,
+        "pt": 0
+      },
+      "wins": 0
+    },
+    {
+      "attempted": 4,
+      "casesByLanguage": {
+        "en": 1,
+        "pt": 1
+      },
+      "costPer1000": 34.4703,
+      "date": "2026-12-05T12:27:41.365Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 34.4703,
+          "p50": 23.827753750000003,
+          "p95": 24.911356208,
+          "successful": 2
+        },
+        "pt": {
+          "costPer1000": null,
+          "p50": null,
+          "p95": null,
+          "successful": 0
+        }
+      },
+      "losses": 0,
+      "missingMatches": 2,
+      "p50": 23.827753750000003,
+      "p95": 24.911356208,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "oneIdea",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "screenPlan",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "activitiesAndVisuals",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "levelAndScope",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-tax-deadlines-sourced",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "check": true,
+          "criterion": "answer keys",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "oneIdea",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "screenPlan",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "activitiesAndVisuals",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "levelAndScope",
+          "language": "pt",
+          "weight": 1
+        }
+      ],
+      "side": "challenger",
+      "status": "eligible",
+      "succeeded": 4,
+      "ties": 0,
+      "unresolved": 2,
+      "weightedMajorsByLanguage": {
+        "en": 3,
+        "pt": 0
+      },
+      "wins": 0
+    }
+  ]
+}

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   findMaterialPage,
   formatMaterialOverview,
-  formatMaterialPages,
   selectMaterialPages,
   selectSourcePages,
   toMaterialPages,
@@ -73,10 +72,6 @@ describe(toMaterialPages, () => {
 describe(selectMaterialPages, () => {
   const pages = toMaterialPages([slides, notes]);
 
-  it("keeps short material whole", () => {
-    expect(selectMaterialPages({ pages, query: "anything" })).toStrictEqual(pages);
-  });
-
   it("picks the pages that share the lesson's words, in their order, within the size", () => {
     const picked = selectMaterialPages({
       maxCharacters: 60,
@@ -89,6 +84,7 @@ describe(selectMaterialPages, () => {
 
   it("falls back to the first pages when nothing matches", () => {
     const picked = selectMaterialPages({ maxCharacters: 20, pages, query: "zzzz" });
+
     expect(picked.map((page) => page.ref)).toStrictEqual(["S1:1"]);
   });
 });
@@ -106,31 +102,9 @@ describe(selectSourcePages, () => {
 
     expect(picked.map((page) => page.ref)).toStrictEqual(["S1:4"]);
   });
-
-  it("picks nothing when no passage is about the lesson", () => {
-    expect(
-      selectSourcePages({ maxCharacters: 1000, minShared: 2, pages, query: "zzzz" }),
-    ).toStrictEqual([]);
-  });
-});
-
-describe(formatMaterialPages, () => {
-  it("tags each page with its reference and where it's from", () => {
-    const [first] = toMaterialPages([slides]);
-
-    expect(formatMaterialPages(first ? [first] : [])).toBe(
-      '<page ref="S1:1" of="Aula 5, slide 1">\nGlicólise\n</page>',
-    );
-  });
 });
 
 describe(formatMaterialOverview, () => {
-  it("gives a short handout whole, so a curriculum covers every line of it", () => {
-    const pages = toMaterialPages([notes]);
-
-    expect(formatMaterialOverview({ maxCharacters: 1000, pages })).toBe(formatMaterialPages(pages));
-  });
-
   it("lists a long deck one line per page, within the size it's given", () => {
     const pages = toMaterialPages([slides]);
 

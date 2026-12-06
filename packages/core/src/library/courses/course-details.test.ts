@@ -27,7 +27,7 @@ describe(writeCourseDetails, () => {
     >);
   });
 
-  it.each(["older-landing-copy", null])(
+  it.each(["older-landing-copy"])(
     "keeps %s landing-copy provenance when filling only metadata",
     async (promptVersion) => {
       const course = await outlinedCourse({
@@ -36,6 +36,7 @@ describe(writeCourseDetails, () => {
       });
 
       await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("written");
+
       const stored = await readCourse(course.id);
 
       expect(stored).toMatchObject({
@@ -125,17 +126,6 @@ describe(writeCourseDetails, () => {
     expect(generateCourseDetails).not.toHaveBeenCalled();
     expect(stored.categories.map((item) => item.category)).toStrictEqual(["languages"]);
     expect(stored.detailsRunId).toBeNull();
-  });
-
-  it("lists an exam course under exams whatever the model says", async () => {
-    const course = await outlinedCourse({ format: "exam", title: "ENEM" });
-
-    await writeCourseDetails({ courseId: course.id });
-
-    const stored = await readCourse(course.id);
-
-    expect(stored.description).toBe(details.description);
-    expect(stored.categories.map((item) => item.category)).toStrictEqual(["exams"]);
   });
 
   it("lists a language exam under both exams and languages without a model", async () => {

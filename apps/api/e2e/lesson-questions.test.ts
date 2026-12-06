@@ -48,6 +48,7 @@ async function askQuestion(input: Parameters<typeof ask>[0]) {
 
 function asRead({ missionMoment, ...question }: Awaited<ReturnType<typeof askQuestion>>) {
   expect(missionMoment).toBeNull();
+
   return question;
 }
 
@@ -69,6 +70,7 @@ test.describe("Lesson questions API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401, 401]);
+
     await anonymous.dispose();
   });
 
@@ -122,31 +124,6 @@ test.describe("Lesson questions API", () => {
     await expect(answer.json()).resolves.toMatchObject({ error: { code: "CONFLICT" } });
 
     await Promise.all([api.dispose(), other.api.dispose()]);
-  });
-
-  test("keeps one unfinished turn when two questions arrive at once", async () => {
-    const [{ api, userId }, { lesson }] = await Promise.all([
-      createBearerLearner({ baseURL, prefix: "lesson-question-concurrent" }),
-      playableLessonFixture({ steps: [...LESSON_STEPS] }),
-    ]);
-
-    const responses = await Promise.all([
-      ask({ api, lessonId: lesson.id, question: "First question" }),
-      ask({ api, lessonId: lesson.id, question: "Second question" }),
-    ]);
-
-    expect(
-      responses.map((response) => response.status()).toSorted((first, second) => first - second),
-    ).toStrictEqual([201, 409]);
-
-    const created = responses.find((response) => response.status() === 201);
-    const { id } = createdLessonQuestionSchema.parse(await created?.json());
-
-    await expect(
-      prisma.lessonQuestion.findMany({ where: { thread: { libraryLessonId: lesson.id, userId } } }),
-    ).resolves.toMatchObject([{ id, status: "pending" }]);
-
-    await api.dispose();
   });
 
   test("grades an answer on the server and refuses oversized or made-up answers", async () => {

@@ -12,11 +12,10 @@
     <string name="stats_not_yet">Not yet</string>
     <string name="stats_part_failed">We couldn\'t load this part.</string>
 
+    <string name="stats_days_studied">Days studied</string>
     <string name="stats_best_day">Best day</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Same</string>
-    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s best day</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s every day</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
@@ -62,8 +61,8 @@
     <string name="stats_less">Less</string>
     <string name="stats_more">More</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">%1$s day with study in the past 12 months</item>
-        <item quantity="other">%1$s days with study in the past 12 months</item>
+        <item quantity="one">%1$s day with study in the past %2$d months</item>
+        <item quantity="other">%1$s days with study in the past %2$d months</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">No study</string>
@@ -142,10 +141,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Energy by day</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Past month</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">Past 3 months</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Past year</string>
 </resources>

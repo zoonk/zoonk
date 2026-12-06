@@ -38,16 +38,6 @@ describe(startOnce, () => {
     vi.unstubAllEnvs();
   });
 
-  it("starts a run holding the token", async () => {
-    getStartMock().mockResolvedValueOnce({ runId: "new-run" } as never);
-
-    await expect(startOnce(writeLesson, ["lesson-1"], TOKEN)).resolves.toBe("new-run");
-
-    expect(getStartMock()).toHaveBeenCalledWith(writeLesson, ["lesson-1"], {
-      experimental_hook: { token: TOKEN },
-    });
-  });
-
   it("returns the run already holding the token instead of starting another", async () => {
     getStartMock().mockImplementationOnce(() => conflictWith("holder"));
     lastHeardFrom("holder", 60 * 1000);

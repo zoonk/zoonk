@@ -68,7 +68,9 @@ async function changeBeforeBasis({
 
   try {
     const result = await read();
+
     expect(write).toHaveBeenCalledOnce();
+
     return result;
   } finally {
     basisRead.goalId = undefined;
@@ -102,7 +104,9 @@ describe("Open binds the goal snapshot to the later plan basis", () => {
 
     await withPlanRetry(async () => {
       const context = await loadPlanAtToken(goal.id);
+
       expect(context).not.toBeNull();
+
       attempts.push(context!.goal.dailyMinutes);
       const computed = await computePlan({ context: context!, mode: "automatic" });
 
@@ -130,8 +134,11 @@ describe("Open binds the goal snapshot to the later plan basis", () => {
       await prisma.goal.update({ data: { dailyMinutes: 30 }, where: { id: day.goal.id } });
       const before = await readLapsedDayState(day.user.id);
       const opening = await changeBeforeBasis({ goalId: day.goal.id, userId: day.user.id });
+
       expect(opening).toMatchObject({ status: "opened" });
+
       const after = await readLapsedDayState(day.user.id);
+
       expect(after.sessions).toHaveLength(1);
 
       expect(

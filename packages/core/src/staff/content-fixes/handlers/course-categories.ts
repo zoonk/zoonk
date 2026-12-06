@@ -6,7 +6,7 @@ import { collectionHandler } from "./collection-handler";
 const categoriesSchema = z
   .array(z.enum(COURSE_CATEGORIES))
   .refine((categories) => new Set(categories).size === categories.length, {
-    message: "Each category appears once.",
+    error: "Each category appears once.",
   })
   .transform((categories) => categories.toSorted());
 

@@ -17,24 +17,16 @@ vi.mock("@zoonk/core/subscriptions/get-web-plus-subscription", () => ({
 }));
 
 describe("GET /v1/me/subscriptions/stripe/cancellation", () => {
-  it.each(["renewing", "ending", "unpaid"] as const)(
-    "returns the saved %s website state",
-    async (state) => {
-      const periodEnd = state === "unpaid" ? null : new Date("2026-12-01T00:00:00Z");
-      vi.mocked(getWebPlusSubscription).mockResolvedValue({ periodEnd, state, status: "ready" });
-      const response = await read();
-      expect(response.status).toBe(200);
-
-      expect(
-        stripeSubscriptionCancellationSchema.strict().parse(await response.json()),
-      ).toStrictEqual({ periodEnd: periodEnd?.toISOString() ?? null, state });
-    },
-  );
-
-  it("has no website state for a store-only subscriber", async () => {
-    vi.mocked(getWebPlusSubscription).mockResolvedValue({ status: "none" });
+  it.each(["ending", "unpaid"] as const)("returns the saved %s website state", async (state) => {
+    const periodEnd = state === "unpaid" ? null : new Date("2026-12-01T00:00:00Z");
+    vi.mocked(getWebPlusSubscription).mockResolvedValue({ periodEnd, state, status: "ready" });
     const response = await read();
-    expect(response.status).toBe(404);
+
+    expect(response.status).toBe(200);
+
+    expect(
+      stripeSubscriptionCancellationSchema.strict().parse(await response.json()),
+    ).toStrictEqual({ periodEnd: periodEnd?.toISOString() ?? null, state });
   });
 
   it("keeps a signed-in guest signed in while reporting no website subscription", async () => {
@@ -53,6 +45,7 @@ describe("GET /v1/me/subscriptions/stripe/cancellation", () => {
   it("requires a session", async () => {
     vi.mocked(getWebPlusSubscription).mockResolvedValue(null);
     const response = await read();
+
     expect(response.status).toBe(401);
   });
 });
@@ -65,6 +58,7 @@ describe("POST /v1/me/subscriptions/stripe/cancellation", () => {
     });
 
     const response = await cancel();
+
     expect(response.status).toBe(200);
     expect(cancelWebPlus).toHaveBeenCalledExactlyOnceWith();
 

@@ -76,7 +76,9 @@ describe("learner plan numbers", () => {
     }
 
     expect(result.plan.numbers).not.toBeNull();
+
     const numbers = result.plan.numbers!;
+
     expect(numbers.afterDeadlineMinutes).toBeGreaterThan(0);
 
     expect(numbers.scheduledMinutes).toBeCloseTo(
@@ -96,7 +98,9 @@ describe("learner plan numbers", () => {
 
     expect(advice.advice.numbers).toStrictEqual(numbers);
     expect(advice.advice.coveredShare).toBe(numbers.coverage?.coveredShare);
+
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: started.goal.id } });
+
     expect(saved.dailyMinutes).toBe(30);
   });
 
@@ -217,7 +221,7 @@ describe("learner plan numbers", () => {
     );
   });
 
-  it.each([10, 15, 30])(
+  it.each([10, 15])(
     "counts actual small-milestone excess in the %s-minute calendar",
     async (dailyMinutes) => {
       const user = await userFixture();

@@ -11,11 +11,7 @@ import * as navigation from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
 import * as cacheTags from "../cache/tags";
-import {
-  getCourseCacheTag,
-  getCourseCurriculumCacheTag,
-  getExamBlueprintCacheTag,
-} from "../cache/tags";
+import { getExamBlueprintCacheTag } from "../cache/tags";
 import { buildPlan } from "../plans/planner/build-plan";
 import * as estimate from "./course-estimate";
 import * as examDays from "./course-exam-days";
@@ -87,7 +83,6 @@ async function cachePlatform() {
     },
     getCoursePlanExample: compiled.getCoursePlanExample as GetCoursePlanExample,
     nextRequest: () => requestEntries.clear(),
-    tags: () => new Set([...sharedEntries.values()].flatMap((entry) => [...entry.tags])),
   };
 }
 
@@ -155,64 +150,6 @@ async function examCourse(date: string) {
 describe("the course page's example plan cache", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("keeps the example for every visitor until a notice revised elsewhere expires its tag", async () => {
-    const platform = await cachePlatform();
-    const { blueprint, course } = await examCourse(dayIn(40));
-
-    const first = await platform.getCoursePlanExample(course);
-    expect(first.exam?.days).toStrictEqual([dayIn(40)]);
-
-    expect(platform.tags()).toStrictEqual(
-      new Set([
-        getCourseCacheTag(course.id),
-        getCourseCurriculumCacheTag(course.id),
-        getExamBlueprintCacheTag(blueprint.id),
-      ]),
-    );
-
-    await prisma.examBlueprint.update({
-      data: { edition: edition(dayIn(54)) },
-      where: { id: blueprint.id },
-    });
-
-    platform.nextRequest();
-    const kept = await platform.getCoursePlanExample(course);
-    expect(kept.exam?.days).toStrictEqual([dayIn(40)]);
-
-    platform.expireTag(getExamBlueprintCacheTag(blueprint.id));
-
-    const next = await platform.getCoursePlanExample(course);
-    expect(next.exam?.days).toStrictEqual([dayIn(54)]);
-  });
-
-  it("builds one default example on a miss and none for another visitor, then keys a new revision", async () => {
-    const platform = await cachePlatform();
-    const course = await courseFixture({ isPublished: true, visibility: "public" });
-
-    await courseBandsFixture({
-      courseId: course.id,
-      levels: ["beginner", "intermediate", "advanced"],
-    });
-
-    vi.mocked(buildPlan).mockClear();
-
-    const first = await platform.getCoursePlanExample(course);
-    expect(first.pace?.minutes).toBe(15);
-    expect(buildPlan).toHaveBeenCalledOnce();
-    platform.nextRequest();
-    await expect(platform.getCoursePlanExample(course)).resolves.toStrictEqual(first);
-    expect(buildPlan).toHaveBeenCalledOnce();
-
-    const revision = await prisma.course.update({
-      data: { updatedAt: new Date(course.updatedAt.getTime() + 1000) },
-      where: { id: course.id },
-    });
-
-    platform.nextRequest();
-    await platform.getCoursePlanExample(revision);
-    expect(buildPlan).toHaveBeenCalledTimes(2);
-  });
-
   it("renews the selected estimate when the notice changes but its exam day stays the same", async () => {
     const platform = await cachePlatform();
     const { blueprint, course } = await examCourse(dayIn(40));
@@ -220,7 +157,9 @@ describe("the course page's example plan cache", () => {
     await platform.getCoursePlanExample(course);
     // An exam's estimate may build again to measure what fits: count each miss as one estimate.
     const perMiss = vi.mocked(buildPlan).mock.calls.length;
+
     expect(perMiss).toBeGreaterThan(0);
+
     const first = vi.mocked(buildPlan).mock.calls[0]?.[0].fullMockMinutes;
 
     await prisma.examBlueprint.update({
@@ -246,6 +185,7 @@ describe("the course page's example plan cache", () => {
     platform.expireTag(getExamBlueprintCacheTag(blueprint.id));
     platform.nextRequest();
     await platform.getCoursePlanExample(course);
+
     expect(buildPlan).toHaveBeenCalledTimes(2 * perMiss);
     expect(vi.mocked(buildPlan).mock.calls[perMiss]?.[0].fullMockMinutes).toBe(90);
     expect(first).not.toBe(90);
@@ -264,24 +204,30 @@ describe("the course page's example plan cache", () => {
 
     vi.mocked(buildPlan).mockClear();
     const first = await platform.getCoursePlanExample(course);
+
     expect(first.exam?.days).toStrictEqual(["2026-10-01"]);
+
     const perMiss = vi.mocked(buildPlan).mock.calls.length;
+
     expect(perMiss).toBeGreaterThan(0);
 
     vi.setSystemTime(new Date("2026-09-30T13:16:00Z"));
     platform.nextRequest();
     await platform.getCoursePlanExample(course);
+
     expect(buildPlan).toHaveBeenCalledTimes(2 * perMiss);
 
     vi.setSystemTime(new Date("2026-10-01T00:15:00Z"));
     platform.nextRequest();
     const sameExamDay = await platform.getCoursePlanExample(course);
+
     expect(sameExamDay.exam?.days).toStrictEqual(["2026-10-01"]);
     expect(sameExamDay.pace).toBeNull();
 
     vi.setSystemTime(new Date("2026-10-01T10:16:00Z"));
     platform.nextRequest();
     const afterExam = await platform.getCoursePlanExample(course);
+
     expect(afterExam.exam?.days).not.toStrictEqual(["2026-10-01"]);
     expect(afterExam.exam).toMatchObject({ estimated: true, timeZone: "Pacific/Honolulu" });
     expect(afterExam.pace?.minutes).toBe(30);

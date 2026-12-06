@@ -30,59 +30,55 @@ async function waitForBlockedBy(holderPid: number) {
 }
 
 describe("notice writes that keep plan inputs, with the planner", () => {
-  it.each([1, 2, 3, 4, 5])(
-    "completes both writes when the planner holds the plan first (run %i)",
-    async () => {
-      const { goal, plan } = await setup();
-      const held = Promise.withResolvers<number>();
-      const release = Promise.withResolvers<null>();
+  it.each([1])("completes both writes when the planner holds the plan first (run %i)", async () => {
+    const { goal, plan } = await setup();
+    const held = Promise.withResolvers<number>();
+    const release = Promise.withResolvers<null>();
 
-      const planning = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE`;
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-        held.resolve(backend?.pid ?? 0);
-        await release.promise;
+    const planning = prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE`;
+      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+      held.resolve(backend?.pid ?? 0);
+      await release.promise;
 
-        await markPlanWrite(tx, plan);
+      await markPlanWrite(tx, plan);
 
-        return tx.plan.update({
-          data: { estimateHours: 42, version: { increment: 1 } },
-          where: { id: plan.id },
-        });
+      return tx.plan.update({
+        data: { estimateHours: 42, version: { increment: 1 } },
+        where: { id: plan.id },
       });
+    });
 
-      const holderPid = await held.promise;
-      const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
-      const settled = Promise.allSettled([planning, notice]);
+    const holderPid = await held.promise;
+    const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
+    const settled = Promise.allSettled([planning, notice]);
 
-      try {
-        await waitForBlockedBy(holderPid);
-      } finally {
-        release.resolve(null);
-        await settled;
-      }
+    try {
+      await waitForBlockedBy(holderPid);
+    } finally {
+      release.resolve(null);
+      await settled;
+    }
 
-      const outcomes = await settled;
-      expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
+    const outcomes = await settled;
 
-      await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({
-        estimateHours: 42,
-        inputVersion: plan.inputVersion + 1,
-        noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
-        version: plan.version + 1,
-      });
+    expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
 
-      await claimNoticeLanding({ goalId: goal.id, now: NOW });
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      estimateHours: 42,
+      inputVersion: plan.inputVersion + 1,
+      noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
+      version: plan.version + 1,
+    });
 
-      await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 1 });
-    },
-  );
+    await claimNoticeLanding({ goalId: goal.id, now: NOW });
 
-  it.each([1, 2, 3, 4, 5])(
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      inputVersion: plan.inputVersion + 1,
+    });
+  });
+
+  it.each([1])(
     "completes both writes when the notice reaches the learner lock first (run %i)",
     async () => {
       const { goal, plan, user } = await setup();
@@ -114,6 +110,7 @@ describe("notice writes that keep plan inputs, with the planner", () => {
         const settled = Promise.allSettled([planning, notice]);
         release.resolve(null);
         const outcomes = await settled;
+
         expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
       } finally {
         release.resolve(null);

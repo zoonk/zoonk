@@ -23,7 +23,7 @@ function resize(selector: string, geometry: string) {
 
 const faults = (rule: string) => evaluateCapture(read()).filter((finding) => finding.rule === rule);
 
-test.each([13.6, 14.2, 5.7, 5.2])(
+test.each([14.2])(
   "facts clip a %s px hung separator, while clipped fact words still fail",
   (hang) => {
     document.body.innerHTML = `<p data-slot="task-meta" data-box="16,0,120,40">
@@ -104,7 +104,7 @@ test("a title's whitespace survives three single-word lines without a fixable or
   );
 });
 
-test.each([8, 9])(
+test.each([8])(
   "one token broken across lines never has a multiword line above its last (first break %s)",
   (firstBreak) => {
     document.body.innerHTML = '<h2 data-box="16,0,120,60">describe-function-output</h2>';

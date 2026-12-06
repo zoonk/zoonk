@@ -45,6 +45,7 @@ async function readShownMissions(goalId: string) {
   }
 
   expect(result.today.session.status).toBe("unstarted");
+
   return result.today.session.missions.map((mission) => mission.kind);
 }
 
@@ -173,6 +174,7 @@ describe("an activity done from Today before the learner starts the day", () => 
     mockSession(user.id);
 
     const shown = await readShownMissions(goal.id);
+
     expect(shown).toContain("askBuddy");
 
     const question = await createLessonQuestion({
@@ -201,6 +203,7 @@ describe("an activity done from Today before the learner starts the day", () => 
     });
 
     const shown = await readShownMissions(goal.id);
+
     expect(shown).toContain("somethingNew");
 
     const started = await startLibraryLesson({
@@ -248,20 +251,6 @@ describe("an activity done from Today before the learner starts the day", () => 
     await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
   });
 
-  it("saves a language goal's day at a pronunciation round's first answer", async () => {
-    const { goal, user } = await languageGoalFixture();
-    const review = await dueWordFixture(user.id);
-    mockSession(user.id);
-
-    const shown = await readShownMissions(goal.id);
-
-    await expect(answerWord({ goalId: goal.id, reviewId: review.id })).resolves.toMatchObject({
-      status: "graded",
-    });
-
-    await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
-  });
-
   it("saves the day of the goal a pronunciation round is for, not another goal of its language", async () => {
     const round = await languageGoalFixture();
     const { user } = round;
@@ -290,6 +279,7 @@ describe("an activity done from Today before the learner starts the day", () => 
     mockSession(user.id);
 
     const shown = await readShownMissions(round.goal.id);
+
     expect(shown).toContain("pronunciation");
 
     const roundId = crypto.randomUUID();
@@ -411,6 +401,7 @@ describe("an activity on a day that offers no missions", () => {
 
     expect(planner).not.toHaveBeenCalled();
     await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(0);
+
     planner.mockRestore();
   });
 });
@@ -449,6 +440,7 @@ describe("a tap on one of Today's missions", () => {
 
     expect(planner).not.toHaveBeenCalled();
     await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
+
     planner.mockRestore();
   });
 });

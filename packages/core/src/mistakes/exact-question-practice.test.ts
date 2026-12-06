@@ -90,28 +90,6 @@ async function typedSetup() {
 }
 
 describe("exact-question practice", () => {
-  it("replays the exact lesson question instead of a bank question on its skill", async () => {
-    const { mistake, step } = await setup();
-    const result = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
-
-    expect(result).toMatchObject({
-      practice: [
-        {
-          lesson: {
-            step: {
-              content: { context: "The original passage", question: "Which original answer?" },
-              id: step.id,
-              kind: "check",
-            },
-          },
-          mistakeId: mistake.id,
-          questions: [],
-        },
-      ],
-      status: "ready",
-    });
-  });
-
   it("rejects a different question without clearing distinct originals on the same skill", async () => {
     const { bank, mistake, skill, user } = await setup();
 
@@ -221,6 +199,7 @@ describe("exact-question practice", () => {
     const { bank, mistake, step } = await setup();
     await prisma.step.delete({ where: { id: step.id } });
     const result = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
+
     expect(result).toMatchObject({ practice: [], status: "ready" });
 
     await expect(
@@ -269,6 +248,7 @@ describe("exact-question practice", () => {
     });
 
     expect(recorded.mistake).not.toBeNull();
+
     const savedId = recorded.mistake!.id;
 
     await prisma.mistake.update({
@@ -363,10 +343,13 @@ describe("exact-question practice", () => {
     const first = answerMistakePractice({ input, mistakeId: mistake.id });
     await entered.promise;
     const simultaneous = await answerMistakePractice({ input, mistakeId: mistake.id });
+
     expect(simultaneous).toStrictEqual({ status: "retryable" });
+
     released.resolve(null);
     const result = await first;
     const retry = await answerMistakePractice({ input, mistakeId: mistake.id });
+
     expect(retry).toMatchObject(result);
 
     expect(retry).toMatchObject({

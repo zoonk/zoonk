@@ -105,6 +105,7 @@ describe("a plan whose date came with lessons left", () => {
     await refreshGoalPlan({ goalId: goal.id });
 
     const left = await readLeftLessons(plan.id);
+
     expect(left.every((item) => item.status === "skipped")).toBe(true);
 
     const view = await readPlan();
@@ -208,6 +209,7 @@ describe("a plan whose date came with lessons left", () => {
 
   it("keeps an exam's date, which is the exam's: its plan goes on after it", async () => {
     const { goal, plan, plannedLessons } = await pastDateGoal("exam", 6);
+
     expect(plannedLessons).toBeGreaterThan(1);
 
     await refreshGoalPlan({ goalId: goal.id });
@@ -221,6 +223,7 @@ describe("a plan whose date came with lessons left", () => {
     const operations: PlanChangeInput["operations"] = [{ fullCourse: true, kind: "setFullCourse" }];
 
     const previewed = await preview(goal.id, operations);
+
     expect(previewed?.effect?.lessonsAdded).toBeGreaterThanOrEqual(lessons);
 
     await expect(findPlanTimeToCover({ goalId: goal.id, input: {} })).resolves.toMatchObject({

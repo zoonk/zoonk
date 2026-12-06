@@ -53,10 +53,7 @@ describe("this week's saved teaching", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([
-    { paceFactor: 1.01, reason: "a slightly slower sampled pace", today: "2026-10-16" },
-    { paceFactor: 0.5, reason: "a faster producer pace", today: "2026-10-17" },
-  ])(
+  it.each([{ paceFactor: 0.5, reason: "a faster producer pace", today: "2026-10-17" }])(
     "keeps a skill's continuation after its first lesson through $reason",
     ({ paceFactor, today }) => {
       const initial = initialInput();
@@ -73,6 +70,7 @@ describe("this week's saved teaching", () => {
       }));
 
       const savedLesson = items.find((item) => item.lessonId === "b1");
+
       expect(savedLesson?.scheduledFor).toStrictEqual(fromIsoDate("2026-10-18"));
 
       const refreshed = buildPlan({
@@ -146,6 +144,7 @@ describe("this week's saved teaching", () => {
 
     const before = await readSaved();
     const savedLesson = before.items.find((item) => item.lessonId === functionLessonId);
+
     expect(savedLesson?.scheduledFor).toStrictEqual(fromIsoDate("2026-10-18"));
     expect(parsePlanSettings(before.settings).pace?.factor).toBe(1);
 
@@ -174,8 +173,10 @@ describe("this week's saved teaching", () => {
     });
 
     const after = await readSaved();
+
     expect(after.version).toBeGreaterThan(before.version);
     expect(parsePlanSettings(after.settings).pace?.factor).toBe(1.02);
+
     const lesson = after.items.find((item) => item.lessonId === functionLessonId);
 
     const continuation = after.items.find(

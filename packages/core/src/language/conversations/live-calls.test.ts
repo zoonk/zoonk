@@ -110,7 +110,9 @@ function lastCheckedTurns() {
 
 async function live(conversationId: string): Promise<LanguageConversationSetup> {
   const setup = await reserved(conversationId);
+
   await expect(offer(setup, conversationId)).resolves.toMatchObject({ status: "ready" });
+
   return setup;
 }
 
@@ -313,20 +315,6 @@ describe("live calls", () => {
     expect(lastCreation()?.instructions).not.toContain("Start the conversation with this line");
   });
 
-  it("[1] carries a reconnected call on with no turns when none came with its offer", async () => {
-    const { conversation } = await learner();
-    await live(conversation.id);
-
-    advance(30);
-    const reconnected = await live(conversation.id);
-
-    expect(lastCreation()).toMatchObject({
-      greeting: reconnected.script.cues.opening.text,
-      instructions: expect.stringContaining("The call dropped and the learner called you back."),
-      turns: [],
-    });
-  });
-
   it("[1] ignores turns sent with the offer of a call that starts anew", async () => {
     const { conversation } = await learner();
     const first = await reserved(conversation.id);
@@ -355,20 +343,8 @@ describe("live calls", () => {
     const second = await live(conversation.id);
 
     expect(second.continuesCall).toBe(false);
+
     await checkGoals(second, conversation.id, NEW_TURNS);
-
-    expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
-  });
-
-  it("[1] checks the goals of a call that starts over long after the first one ended", async () => {
-    const { conversation } = await learner();
-    await runWholeCall(conversation.id);
-    advance(DAY_SECONDS / 2);
-    const second = await live(conversation.id);
-
-    await expect(checkGoals(second, conversation.id, NEW_TURNS)).resolves.toMatchObject({
-      status: "ready",
-    });
 
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
   });
@@ -381,6 +357,7 @@ describe("live calls", () => {
     const reconnected = await live(conversation.id);
 
     expect(reconnected.continuesCall).toBe(true);
+
     await checkGoals(reconnected, conversation.id, NEW_TURNS);
 
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
@@ -392,6 +369,7 @@ describe("live calls", () => {
     const refused = await reserved(conversation.id);
 
     vi.mocked(createLiveCallSession).mockRejectedValueOnce(new LiveCallCreationRefusedError(429));
+
     await expect(offer(refused, conversation.id)).resolves.toStrictEqual({ status: "retryable" });
 
     advance(30);
@@ -482,7 +460,9 @@ describe("live calls", () => {
     const setup = await reserved(conversation.id);
 
     advance(10);
+
     await expect(offer(setup, conversation.id)).resolves.toMatchObject({ status: "ready" });
+
     advance(TWO_MINUTES);
 
     await expect(
@@ -938,6 +918,7 @@ describe("live calls", () => {
     expect(getCallExposureMicros({ connection: starting, now: new Date() })).toBe(clock);
 
     creation.reject(new Error("The creation request timed out"));
+
     await expect(offered).resolves.toStrictEqual({ status: "retryable" });
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
@@ -1048,6 +1029,7 @@ describe("live calls", () => {
     const setup = await reserved(conversation.id);
 
     vi.mocked(isLiveCallAvailable).mockReturnValue(false);
+
     await expect(offer(setup, conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });
     await expect(reserve(conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });
 

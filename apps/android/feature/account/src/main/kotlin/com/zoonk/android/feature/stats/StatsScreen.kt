@@ -152,7 +152,7 @@ private fun StatsPageArea(
     page: StatsPage,
     context: StatsContext,
 ) {
-    val shown = shownBy(page, context.stats, context.wide)
+    val shown = shownBy(page, context.stats)
     val state by shown.first().collectShown()
     val isRefreshing by remember(shown) { combine(shown.map { it.isRefreshing }) { reads -> reads.any { it } } }
         .collectAsStateWithLifecycle(false)
@@ -190,14 +190,12 @@ private fun StatsPageArea(
     }
 }
 
-/** The overview's score trend shows only on wide windows. */
 private fun shownBy(
     page: StatsPage,
     stats: StatsStore,
-    wide: Boolean,
 ): List<Resource<*>> =
     when (page) {
-        StatsPage.Overview -> listOfNotNull(stats.progress, stats.activity, stats.score.takeIf { wide }, stats.patterns)
+        StatsPage.Overview -> listOf(stats.progress, stats.activity, stats.patterns)
         StatsPage.Level -> listOf(stats.progress)
         StatsPage.Energy -> listOf(stats.energy)
         StatsPage.Activity -> listOf(stats.activity)

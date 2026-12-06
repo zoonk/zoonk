@@ -1,10 +1,49 @@
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmFromMarkdown } from "mdast-util-gfm";
+import { gfm } from "micromark-extension-gfm";
 import { type PrFacts, readPrFacts } from "./pr-facts.mts";
+// oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
+import type { Nodes } from "mdast";
 
 export type PrProgress = { failed: string[]; problems: string[]; running: string[] };
 
 const SHOWN_NAMES = 8;
 const NAME_LENGTH = 80;
 const REVIEWER_START_SECONDS = 300;
+
+function text(node: Nodes): string {
+  if ("value" in node) {
+    return node.value;
+  }
+
+  return "children" in node ? node.children.map((child) => text(child)).join("") : "";
+}
+
+/**
+ * Whether a PR body opens with a filled `## Outcome` section: its first heading is "Outcome" and
+ * something follows it before the next heading (zoonk-address-issue, "Check it on the case").
+ */
+export function opensWithOutcome(body: string): boolean {
+  const nodes = fromMarkdown(body, {
+    extensions: [gfm()],
+    mdastExtensions: [gfmFromMarkdown()],
+  }).children;
+
+  const first = nodes.findIndex((node) => node.type === "heading");
+  const heading = nodes[first];
+
+  if (heading?.type !== "heading" || text(heading).trim().toLowerCase() !== "outcome") {
+    return false;
+  }
+
+  const next = nodes.findIndex(
+    (node, index) => index > first && node.type === "heading" && node.depth <= heading.depth,
+  );
+
+  const section = nodes.slice(first + 1, next === -1 ? undefined : next);
+
+  return section.some((node) => node.type !== "html" && text(node).trim() !== "");
+}
 
 export function prProgress(facts: PrFacts): PrProgress {
   const reported = new Set(facts.checks.map((check) => check.name));
@@ -19,10 +58,8 @@ export function prProgress(facts: PrFacts): PrProgress {
       ? ["CI (nothing has reported on this commit yet)"]
       : []),
     ...facts.reviewersWorking.map((reviewer) => `${reviewer} review`),
-    ...(!facts.isDraft && facts.secondsSinceReviewsCouldStart < REVIEWER_START_SECONDS
-      ? facts.reviewersNotStarted.map(
-          (reviewer) => `${reviewer} review (not started on this commit yet)`,
-        )
+    ...(!facts.isDraft && facts.secondsSinceReviewRequested < REVIEWER_START_SECONDS
+      ? facts.reviewersNotStarted.map((reviewer) => `${reviewer} review (not started yet)`)
       : []),
     ...runningChecks.map((check) => check.name),
     ...facts.runningWorkflows
@@ -39,6 +76,11 @@ export function prProgress(facts: PrFacts): PrProgress {
     ...(facts.isDraft ? ["it is still a draft"] : []),
     ...(facts.conflicts
       ? ["it conflicts with its base branch, so GitHub runs no CI on it: merge the base branch in"]
+      : []),
+    ...(facts.closesIssues && !opensWithOutcome(facts.body)
+      ? [
+          'it closes an issue, but its body doesn\'t open with an "## Outcome" section: the issue\'s case, what that learner gets once it\'s fixed and what this branch produced on that case (zoonk-address-issue, "Check it on the case")',
+        ]
       : []),
     ...(facts.unresolvedThreads > 0
       ? [`${facts.unresolvedThreads} review thread(s) are unresolved`]

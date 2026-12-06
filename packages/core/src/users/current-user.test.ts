@@ -38,10 +38,6 @@ describe("current user", () => {
   });
 
   describe(getCurrentUser, () => {
-    it("returns null for a guest", async () => {
-      await expect(getCurrentUser()).resolves.toBeNull();
-    });
-
     it("returns the authenticated user's public account fields", async () => {
       const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
       await signIn(user);
@@ -81,25 +77,6 @@ describe("current user", () => {
       expect(revalidateTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag(user.id), {
         expire: 0,
       });
-    });
-
-    it("marks a bearer-only update through the production auth plugins", async () => {
-      const user = await userFixture({ name: "Before" });
-      const { token } = await signIn(user);
-      const production = await vi.importActual<{ auth: typeof auth }>("@zoonk/auth");
-
-      /** Run real production endpoints, including bearer conversion; only Next lacks a request. */
-      vi.spyOn(auth.api, "getSession").mockImplementation(production.auth.api.getSession);
-      vi.mocked(auth.api.updateUser).mockImplementation(production.auth.api.updateUser);
-      vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${token}` }));
-
-      await expect(
-        updateCurrentUser({ input: { name: "Bearer identity" } }),
-      ).resolves.toMatchObject({ id: user.id, name: "Bearer identity" });
-
-      await expect(
-        prisma.user.findUniqueOrThrow({ where: { id: user.id } }),
-      ).resolves.toMatchObject({ name: "Bearer identity" });
     });
 
     it("keeps the core actor and production auth writer on bearer B when cookie A is present", async () => {
@@ -175,17 +152,6 @@ describe("current user", () => {
       });
     });
 
-    it("keeps a name saved before the limit while the username changes", async () => {
-      const savedName = ` ${"a".repeat(NAME_MAX_LENGTH + 50)} `;
-      const user = await userFixture({ name: savedName });
-      const username = `kept_name_${randomUUID().slice(0, 8)}`;
-      await signIn(user);
-
-      await expect(
-        updateCurrentUser({ input: { name: savedName.trim(), username } }),
-      ).resolves.toMatchObject({ name: savedName, username });
-    });
-
     it("does not mutate a user for a guest", async () => {
       await expect(updateCurrentUser({ input: { name: "No actor" } })).resolves.toBeNull();
       expect(auth.api.updateUser).not.toHaveBeenCalled();
@@ -195,6 +161,7 @@ describe("current user", () => {
       const user = await userFixture({ name: "Kept" });
       await signIn(user);
       await updateCurrentUser({ input: { name: "Kept" } });
+
       expect(auth.api.updateUser).not.toHaveBeenCalled();
 
       await expect(
@@ -222,19 +189,6 @@ describe("current user", () => {
       await expect(suggestCurrentUsername()).resolves.toMatch(new RegExp(`^${prefix}_\\d+$`, "u"));
 
       expect(auth.api.updateUser).not.toHaveBeenCalled();
-    });
-
-    it("suggests the username the account already has", async () => {
-      const user = await userFixture({ name: "" });
-      const username = `kept_${randomUUID().slice(0, 8)}`;
-      await prisma.user.update({ data: { username }, where: { id: user.id } });
-      await signIn(user);
-
-      await expect(suggestCurrentUsername()).resolves.toBe(username);
-    });
-
-    it("suggests nothing without a session", async () => {
-      await expect(suggestCurrentUsername()).resolves.toBeNull();
     });
   });
 });

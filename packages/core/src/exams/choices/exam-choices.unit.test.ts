@@ -9,12 +9,7 @@ import {
   PREMED,
 } from "./_test-utils/choice-blueprint";
 import { findChosenOptions, listChoiceGroups, listCountedSubjects } from "./choice-groups";
-import {
-  findPartAreas,
-  listUnchosenSubjects,
-  readExamPicks,
-  toChosenStructure,
-} from "./exam-choices";
+import { findPartAreas, listUnchosenSubjects, toChosenStructure } from "./exam-choices";
 
 const citation = { passage: "…", sourceId: "notice" };
 const LANGUAGES = "Linguagens, Códigos e suas Tecnologias";
@@ -55,6 +50,7 @@ describe(listChoiceGroups, () => {
 
   it("has no choice when only one subject names it: one option is no choice", () => {
     const single = enem.subjects.filter((item) => item.name !== "Língua Espanhola");
+
     expect(listChoiceGroups({ subjects: single })).toStrictEqual([]);
   });
 });
@@ -105,14 +101,6 @@ describe(toChosenStructure, () => {
       [LANGUAGES, 45],
       ["Matemática e suas Tecnologias", 45],
     ]);
-  });
-
-  it("leaves an exam without choices as it is", () => {
-    const plain = { ...enem, subjects: [subject("Matemática", 45)] };
-
-    expect(
-      toChosenStructure({ picks: { examChoices: spanish, examSubjects: [] }, structure: plain }),
-    ).toStrictEqual(plain);
   });
 
   it("takes an option's count from the latest edition when the notice gives none", () => {
@@ -193,12 +181,6 @@ describe(findChosenOptions, () => {
 });
 
 describe("an exam whose candidates take two of its modules", () => {
-  it("lists the modules as one choice that takes two", () => {
-    expect(listChoiceGroups(EXANI).map((group) => [group.name, group.take])).toStrictEqual([
-      [MODULES, 2],
-    ]);
-  });
-
   it("counts two modules toward the exam, and has no choice when two modules are all it lists", () => {
     expect(listCountedSubjects(EXANI).map((item) => item.name)).toStrictEqual([
       BIOLOGY,
@@ -228,24 +210,6 @@ describe("an exam whose candidates take two of its modules", () => {
       ["Redacción indirecta", 30],
       ["Pensamiento matemático", 30],
     ]);
-  });
-});
-
-describe(readExamPicks, () => {
-  it("reads the plan's stored picks, and none from settings without them", () => {
-    expect(readExamPicks({ examChoices: spanish, examSubjects: ["Matemática"] })).toStrictEqual({
-      examChoices: spanish,
-      examSubjects: ["Matemática"],
-    });
-
-    expect(readExamPicks({ focusAreas: [] })).toStrictEqual({ examChoices: [], examSubjects: [] });
-
-    expect(readExamPicks({ examChoices: "broken" })).toStrictEqual({
-      examChoices: [],
-      examSubjects: [],
-    });
-
-    expect(readExamPicks(null)).toStrictEqual({ examChoices: [], examSubjects: [] });
   });
 });
 

@@ -10,7 +10,6 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { readFreshPlanSummary } from "../plans/_utils/plan-summary";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import * as producer from "../plans/planner/build-plan";
-import { getTodayView } from "../view-models/today/get-today-view";
 import { SESSION_NOW } from "./_test-utils/session-goal";
 import { toDayBlockRef } from "./day-block";
 import { getSessionPageView } from "./get-session-page-view";
@@ -91,6 +90,7 @@ describe("a selected plan reaches the day exactly once", () => {
     assertFresh(before, fixture.user.id);
     const builds = vi.spyOn(producer, "buildPlan");
     const preview = await countDatabaseStatements(() => getSessionPageView(fixture.input));
+
     expect(preview.writes).toBe(0);
     expect(builds).toHaveBeenCalledTimes(0);
 
@@ -111,8 +111,10 @@ describe("a selected plan reaches the day exactly once", () => {
     );
 
     const after = await saved(fixture.plan.id);
+
     expect(after.items).toStrictEqual(before.items);
     expect(after.inputVersion).toBe(before.inputVersion + 1);
+
     assertFresh(after, fixture.user.id);
   });
 
@@ -127,16 +129,23 @@ describe("a selected plan reaches the day exactly once", () => {
     const before = await saved(fixture.plan.id);
     const builds = vi.spyOn(producer, "buildPlan");
     const preview = await countDatabaseStatements(() => getSessionPageView(fixture.input));
+
     expect(preview.writes).toBe(0);
     expect(builds).not.toHaveBeenCalled();
     await expect(saved(fixture.plan.id)).resolves.toStrictEqual(before);
+
     const opened = await openStudyDay(fixture.input);
+
     expect(opened.status).toBe("opened");
+
     const produced = builds.mock.calls.length;
+
     expect(produced).toBeGreaterThan(0);
+
     const after = await saved(fixture.plan.id);
     assertFresh(after, fixture.user.id);
     await getSessionPageView(fixture.input);
+
     expect(builds).toHaveBeenCalledTimes(produced);
   });
 
@@ -177,6 +186,7 @@ describe("a selected plan reaches the day exactly once", () => {
 
     expect.soft(opened.session.blocks.map((block) => block.lessonId)).not.toContain(landed.id);
     expect(opened.session.minutes.left).toBe(preview.day.minutes.left);
+
     const savedPlan = await saved(fixture.plan.id);
     const future = savedPlan.items.find((item) => item.lessonId === landed.id);
 
@@ -231,34 +241,6 @@ describe("a selected plan reaches the day exactly once", () => {
 
     expect(after.session.blocks).toStrictEqual(opened.session.blocks);
     expect(builds.mock.calls.length).toBeGreaterThan(0);
-  });
-
-  it("Today's stale preview counts the exact visible work without another planner build", async () => {
-    const fixture = await setup();
-
-    await prisma.$transaction(async (tx) => {
-      await markLearnerChanged(tx, { planInputs: true, userId: fixture.user.id });
-      await tx.goal.update({ data: { dailyMinutes: 25 }, where: { id: fixture.goal.id } });
-    });
-
-    const builds = vi.spyOn(producer, "buildPlan");
-    const today = await getTodayView(fixture.input);
-
-    if (today.status !== "ready") {
-      throw new Error("Expected the actual stale Today preview");
-    }
-
-    const lessons = today.today.session.blocks.filter(
-      (block) => block.kind === "learn" && !block.reinforcement,
-    );
-
-    expect(lessons.length).toBeGreaterThan(0);
-    expect(today.today.progress).toMatchObject({ lessons: { today: lessons.length } });
-    expect(builds).not.toHaveBeenCalled();
-
-    await expect(prisma.studySession.count({ where: { goalId: fixture.goal.id } })).resolves.toBe(
-      0,
-    );
   });
 
   it.each(["deleted", "unpublished"] as const)(

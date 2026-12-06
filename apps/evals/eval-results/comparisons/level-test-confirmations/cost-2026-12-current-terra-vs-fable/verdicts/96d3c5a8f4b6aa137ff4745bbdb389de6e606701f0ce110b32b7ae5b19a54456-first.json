@@ -1,0 +1,145 @@
+{
+  "attempt": "first",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "96d3c5a8f4b6aa137ff4745bbdb389de6e606701f0ce110b32b7ae5b19a54456",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both use the same A1 message and options, each item checks one stated fact in very common words, so level fit is identical.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "A",
+            "reason": "Output A's key (1 and 3) matches the message; Output B adds option 2, but the message says the bus leaves at ten, so B's key is wrong.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Same English message and Portuguese question in both outputs; no difference in language quality.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Option (2) 'O ônibus sai às nove' is false: the message says the bus leaves at ten. The correct key is 1 and 3; option 3 ('O café fica ao lado da loja') is true and is omitted.",
+            "criterion": "answers",
+            "learnerCost": "The learner is taught that the bus leaves at nine, is marked wrong for correctly choosing the cafe option, and is rewarded for a false statement.",
+            "location": {
+              "detail": "Key: 1 and 2.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A's answer key is correct and B's key includes a false statement and misses a true one, which would mislead an A1 learner."
+        },
+        "pairId": "085cc656-3d66-4945-9fcd-ec17336817d6"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both sets are B2-style implied questions (argument, attitude, purpose, suggestion) with comparable distractor difficulty.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "B",
+            "reason": "B's keys all hold on careful reading; A's mole-class item includes an option the passage partly supports (aching arms), making its key contestable.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use Mexican-flavoured Spanish passages and Brazilian Portuguese questions and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The passage says 'nos dolieron los brazos', so a reader can take the physical effort as a discomfort. The key {0,1} assumes the reviewer's opinion excludes it; the option is arguably supported, so the key is contestable.",
+            "criterion": "answers",
+            "learnerCost": "A careful learner who notices the aching arms could pick this option and be marked wrong.",
+            "location": {
+              "detail": "O esforço físico exigido pela professora foi um incômodo.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "Both sets are sound and close in quality, but A's mole-class item has a contestable distractor, while B's keys hold cleanly; the margin is narrow."
+        },
+        "pairId": "17137714-e9fa-44d3-8568-a3ab6b5df9a5"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so level fit is the same.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, with the same keys and passages.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical in language and variant.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The passage says 'nos dolieron los brazos', so a reader can take the physical effort as a discomfort. The key {0,1} assumes the reviewer's opinion excludes it; the option is arguably supported, so the key is contestable.",
+            "criterion": "answers",
+            "learnerCost": "A careful learner who notices the aching arms could pick this option and be marked wrong.",
+            "location": {
+              "detail": "O esforço físico exigido pela professora foi um incômodo.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The passage says 'nos dolieron los brazos', so a reader can take the physical effort as a discomfort. The key {0,1} assumes the reviewer's opinion excludes it; the option is arguably supported, so the key is contestable.",
+            "criterion": "answers",
+            "learnerCost": "A careful learner who notices the aching arms could pick this option and be marked wrong.",
+            "location": {
+              "detail": "O esforço físico exigido pela professora foi um incômodo.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The outputs are identical, so neither serves its reader better."
+        },
+        "pairId": "e6981441-1c16-4b64-971f-fa59b458943f"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

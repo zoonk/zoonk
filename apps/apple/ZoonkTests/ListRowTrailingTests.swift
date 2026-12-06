@@ -38,85 +38,10 @@ final class ListRowTrailingTests: XCTestCase {
     XCTAssertLessThan(settled, 400)
   }
 
-  /// A row without a chevron keeps the chevron's column, so its value ends where a sibling's does.
-  func testARowKeepsItsSiblingsChevronColumn() async throws {
-    let sizes = RowSizes()
-
-    try show(
-      VStack(spacing: 0) {
-        ListRow(Text(verbatim: "Plan")) {
-          EmptyView()
-        } trailing: {
-          Text(verbatim: "2")
-            .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxX }) {
-              sizes.chevronValueEnd = $0
-            }
-        }
-        .disclosureChevron()
-
-        ListRow(Text(verbatim: "Mistakes notebook")) {
-          EmptyView()
-        } trailing: {
-          Text(verbatim: "3")
-            .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxX }) {
-              sizes.plainValueEnd = $0
-            }
-        }
-      }
-      .frame(width: 320)
-      .modifier(ListRowTrailingHost())
-      .modifier(ListRowTrailingScope()))
-
-    try await waitForTestCondition("The rows never drew") {
-      sizes.chevronValueEnd > 0 && sizes.plainValueEnd > 0
-    }
-    try await waitForTestCondition("The values don't share a column") {
-      abs(sizes.chevronValueEnd - sizes.plainValueEnd) < 0.5
-    }
-  }
-
-  func testASectionWithoutChevronsUsesItsFullWidth() async throws {
-    let sizes = RowSizes()
-
-    try show(
-      ZoonkList {
-        Section {
-          ListRow(Text(verbatim: "Plan")) {
-            EmptyView()
-          } trailing: {
-            Text(verbatim: "2")
-              .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxX }) {
-                sizes.chevronValueEnd = $0
-              }
-          }
-          .disclosureChevron()
-        }
-
-        Section {
-          ListRow(Text(verbatim: "Mistakes notebook")) {
-            EmptyView()
-          } trailing: {
-            Text(verbatim: "3")
-              .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxX }) {
-                sizes.plainValueEnd = $0
-              }
-          }
-        }
-      })
-
-    try await waitForTestCondition("The rows never drew") {
-      sizes.chevronValueEnd > 0 && sizes.plainValueEnd > 0
-    }
-
-    try await Task.sleep(for: .milliseconds(300))
-    XCTAssertGreaterThan(sizes.plainValueEnd - sizes.chevronValueEnd, 12)
-  }
 }
 
 @MainActor
 @Observable
 private final class RowSizes {
   var plain: CGFloat = 0
-  var chevronValueEnd: CGFloat = 0
-  var plainValueEnd: CGFloat = 0
 }

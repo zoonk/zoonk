@@ -106,6 +106,7 @@ describe(approveFreshnessCommand, () => {
     });
 
     mockSession(learner.id);
+
     await expect(approveFreshnessCommand(checkNow)).resolves.toStrictEqual({ status: "forbidden" });
 
     const { key } = await signInStaffWithPasskey();
@@ -124,6 +125,7 @@ describe(approveFreshnessCommand, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await prisma.examBlueprint.delete({ where: { id: blueprint.id } });
+
     await expect(approved(checkNow)).resolves.toStrictEqual({ status: "notFound" });
   });
 

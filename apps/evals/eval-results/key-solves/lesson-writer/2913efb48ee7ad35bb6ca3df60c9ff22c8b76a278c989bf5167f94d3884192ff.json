@@ -1,0 +1,11 @@
+{
+  "costUsd": 0.052407999999999996,
+  "keyFlaws": [
+    {
+      "itemLocator": "screens[9]",
+      "keyedAnswer": "Às 9h",
+      "kind": "factualError",
+      "workedAnswer": "The key is correct: 3 × (300/120) × (2/3) = 5 hours, so the bread is ready at 9:00. The 4:48 distractor comes from reversing only the bread ratio: 3 × (120/300) × (2/3) = 0.8 hours. Reversing both ratios, as its feedback claims, gives 1.8 hours and a finish time of 5:48."
+    }
+  ]
+}

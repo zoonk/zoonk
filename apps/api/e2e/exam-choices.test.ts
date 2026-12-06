@@ -61,6 +61,7 @@ test.describe("Exam choices API", () => {
     });
 
     expect(response.status()).toBe(401);
+
     await apiContext.dispose();
   });
 
@@ -110,6 +111,7 @@ test.describe("Exam choices API", () => {
     });
 
     expect(after.examChoices[0]?.subjects).toStrictEqual([SPANISH]);
+
     await apiContext.dispose();
   });
 

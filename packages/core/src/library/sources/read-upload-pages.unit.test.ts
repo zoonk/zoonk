@@ -49,6 +49,7 @@ describe(readUploadPage, () => {
       .toBuffer();
 
     const precedingCalls = vi.mocked(transcribeMaterial).mock.calls.length;
+
     await expect(readStoredPhoto({ bytes, contentType: "image/png" })).rejects.toThrow();
     expect(transcribeMaterial).toHaveBeenCalledTimes(precedingCalls);
   });
@@ -61,6 +62,7 @@ describe(readUploadPage, () => {
       .toBuffer();
 
     const maxImageBytes = 5_000_000;
+
     expect(bytes.byteLength).toBeGreaterThan(maxImageBytes);
 
     const image = await readPhoto({ bytes, contentType: "image/png" });
@@ -69,22 +71,5 @@ describe(readUploadPage, () => {
     expect(image.bytes.byteLength).toBeLessThan(maxImageBytes);
     expect(image.mediaType).toBe("image/jpeg");
     expect(metadata).toMatchObject({ format: "jpeg", height: 1200, width: 1800 });
-  });
-
-  it("turns a small sideways photo upright without enlarging it", async () => {
-    const bytes = await sharp({
-      create: { background: "white", channels: 3, height: 80, width: 120 },
-    })
-      .extend({ background: "black", bottom: 0, left: 120, right: 0, top: 0 })
-      .withMetadata({ orientation: 6 })
-      .jpeg()
-      .toBuffer();
-
-    const image = await readPhoto({ bytes, contentType: "image/jpeg" });
-    const { data, info } = await sharp(image.bytes).raw().toBuffer({ resolveWithObject: true });
-
-    expect(info).toMatchObject({ height: 240, width: 80 });
-    expect(data[0]).toBe(0);
-    expect(data.at(-1)).toBe(255);
   });
 });

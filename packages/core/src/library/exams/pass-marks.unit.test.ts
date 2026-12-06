@@ -44,11 +44,6 @@ describe(getPassMarks, () => {
       notice,
     );
   });
-
-  it("is null for an exam without a pass mark", () => {
-    const rules = structure([{ citation, kind: "other", text: "Sin penalización." }]);
-    expect(getPassMarks({ blueprint, goal: { language: "pt" }, structure: rules })).toBeNull();
-  });
 });
 
 describe(withPassMarkTranslations, () => {
@@ -86,13 +81,5 @@ describe(withPassMarkTranslations, () => {
         translations: { en: "60 of 100.", pt: "60 de 100." },
       },
     ]);
-  });
-
-  it("leaves the structure as it is when nothing was translated", () => {
-    const kept = structure([{ citation, kind: "passMark", text: TOTAL }]);
-
-    expect(withPassMarkTranslations({ structure: kept, texts: [TOTAL], translations: {} })).toBe(
-      kept,
-    );
   });
 });

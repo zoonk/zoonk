@@ -30,6 +30,7 @@ describe("complete displayed exam weights", () => {
     }
 
     const weights = result.syllabus.subjects.filter((subject) => subject.source === "notice");
+
     expect(weights).toHaveLength(5);
 
     expect(weights.find((subject) => subject.name === "Essay")?.displayWeight).toStrictEqual({
@@ -100,6 +101,7 @@ describe("complete displayed exam weights", () => {
     }
 
     const percentages = result.syllabus.subjects.map((subject) => subject.displayWeight?.percent);
+
     expect(percentages).toStrictEqual([34, 33, 33, 0]);
     expect(result.syllabus.subjects.map((subject) => subject.share)).toStrictEqual(shares);
   });

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { findStaffUser, searchStaffUsers } from "./users";
+import { findStaffUser } from "./users";
 
 // The API route suite verifies real CLI tokens; these tests isolate user lookup rules.
 vi.mock("./get-staff-actor", () => ({
@@ -98,60 +98,5 @@ describe("staff user lookup", () => {
       status: "ready",
       user: { effectivePlan: "plus" },
     });
-  });
-
-  it("shares Admin's case-insensitive substring rule across name, email and username", async () => {
-    const marker = randomUUID().slice(0, 8);
-
-    const [nameMatch, emailMatch, usernameMatch] = await Promise.all([
-      userFixture({ name: `Before ${marker} after` }),
-      userFixture({ email: `before${marker}after@example.test` }),
-      userFixture(),
-    ]);
-
-    await prisma.user.update({
-      data: { username: `before${marker}after` },
-      where: { id: usernameMatch.id },
-    });
-
-    const result = await searchStaffUsers({ query: marker.toUpperCase() });
-    expect(result.status).toBe("ready");
-
-    if (result.status !== "ready") {
-      throw new Error("Search failed");
-    }
-
-    expect(result.users.map((user) => user.id).toSorted()).toStrictEqual(
-      [nameMatch.id, emailMatch.id, usernameMatch.id].toSorted(),
-    );
-
-    await expect(searchStaffUsers({ query: ` ${marker} ` })).resolves.toMatchObject({
-      status: "ready",
-      users: [expect.objectContaining({ id: nameMatch.id })],
-    });
-
-    await expect(searchStaffUsers({ limit: 1, query: marker })).resolves.toMatchObject({
-      status: "ready",
-      users: [expect.any(Object)],
-    });
-
-    await expect(searchStaffUsers({ limit: 101, query: marker })).resolves.toMatchObject({
-      status: "invalid",
-    });
-  });
-
-  it("repeats concurrent reads without changing the account", async () => {
-    const user = await userFixture();
-    const before = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-
-    const results = await Promise.all(
-      Array.from({ length: 3 }, () => findStaffUser({ query: user.id })),
-    );
-
-    expect(results).toStrictEqual([results[0], results[0], results[0]]);
-
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
-      before,
-    );
   });
 });

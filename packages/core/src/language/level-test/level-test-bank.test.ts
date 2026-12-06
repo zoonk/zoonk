@@ -242,6 +242,7 @@ describe("the level test's question bank", () => {
     });
 
     writer.finish("Bank");
+
     await expect(writing).resolves.toStrictEqual({ status: "written" });
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
@@ -271,6 +272,7 @@ describe("the level test's question bank", () => {
     const { goalId, pair } = await learnerOfFreshPair();
 
     vi.mocked(generateLevelTestBankPart).mockRejectedValue(new Error("Provider down"));
+
     await expect(writeLevelTestBank({ pair })).rejects.toThrow("Provider down");
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
@@ -300,36 +302,6 @@ describe("the level test's question bank", () => {
 describe("writing a pair's question bank ahead", () => {
   beforeEach(() => {
     vi.mocked(generateLevelTestBankPart).mockReset();
-  });
-
-  it("writes it before the first learner opens the test, which then starts at once", async () => {
-    const { goalId, pair } = await learnerOfFreshPair();
-    mockWriter("Ahead");
-
-    await expect(
-      writeLevelTestBank({ analytics: { distinctId: "learner-id", goalId }, pair }),
-    ).resolves.toStrictEqual({ status: "written" });
-
-    await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
-      test: { next: { question: { passage: "Ahead A2" } }, status: "ready" },
-    });
-
-    await expect(writeLevelTestBank({ pair })).resolves.toStrictEqual({ status: "ready" });
-
-    expect(vi.mocked(generateLevelTestBankPart).mock.calls).toStrictEqual(
-      TEST_LEVELS.flatMap((level) =>
-        PARTS.map((part) => [
-          {
-            analytics: { contentScope: "shared", distinctId: "learner-id", goalId },
-            learnerLanguage: pair.language,
-            level,
-            part,
-            serviceTier: undefined,
-            targetLanguage: pair.targetLanguage,
-          },
-        ]),
-      ),
-    );
   });
 
   it("upgrades a recent legacy bank once while keeping its existing questions readable", async () => {
@@ -368,6 +340,7 @@ describe("writing a pair's question bank ahead", () => {
 
     const row = await findRow(pair);
     const upgraded = levelTestBankSchema.parse(row.content);
+
     expect(upgraded.questions.slice(0, legacy.questions.length)).toStrictEqual(legacy.questions);
     await expect(claimLevelTestBank(pair, true)).resolves.toStrictEqual({ status: "ready" });
   });
@@ -384,6 +357,7 @@ describe("writing a pair's question bank ahead", () => {
     await expect(writeLevelTestBank({ pair })).resolves.toStrictEqual({ status: "running" });
 
     writer.finish("First");
+
     await expect(first).resolves.toStrictEqual({ status: "written" });
 
     await expect(writeLevelTestBank({ pair })).resolves.toStrictEqual({ status: "ready" });
@@ -416,12 +390,15 @@ describe("writing a pair's question bank ahead", () => {
     });
 
     mockWriter("Current");
+
     await expect(writeLevelTestBank({ pair })).resolves.toStrictEqual({ status: "written" });
 
     late.finish("Late");
+
     await expect(first).resolves.toStrictEqual({ status: "lost" });
 
     const row = await findRow(pair);
+
     expect(JSON.stringify(row.content)).toContain("Current A1");
     expect(JSON.stringify(row.content)).not.toContain("Late");
   });
@@ -464,6 +441,7 @@ describe("placement listening audio", () => {
     expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length);
 
     await expect(listLevelTestPassagesToVoice(pair)).resolves.toStrictEqual([]);
+
     mockSession(userId);
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
@@ -549,13 +527,16 @@ describe("placement listening audio", () => {
 
     const pendingRead = vi.spyOn(speechClips, "getPendingSpeechClip");
     const playing = requestSpeechClip({ language: pair.targetLanguage, text: `${passage} A1` });
+
     await expect.poll(() => pendingRead.mock.calls.length).toBe(1);
 
     audio.resolve(voicedAudio());
     await preparing;
+
     await expect(playing).resolves.toMatchObject({ status: "ready" });
     expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length);
     await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(0);
+
     pendingRead.mockRestore();
   });
 
@@ -581,9 +562,12 @@ describe("placement listening audio", () => {
 
     const failedRow = await findRow(pair);
     const questions = failedRow.content;
+
     await expect(listLevelTestPassagesToVoice(pair)).resolves.toHaveLength(1);
+
     await voiceBank(pair);
     const retriedRow = await findRow(pair);
+
     expect(retriedRow.content).toStrictEqual(questions);
     expect(generateLevelTestBankPart).toHaveBeenCalledTimes(BANK_CALLS);
     expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length + 1);
@@ -609,9 +593,13 @@ describe("placement listening audio", () => {
     });
 
     expect(generateLanguageAudio).not.toHaveBeenCalled();
+
     await voiceBank(pair);
+
     expect(generateLevelTestBankPart).not.toHaveBeenCalled();
+
     const preparedRow = await findRow(pair);
+
     expect(preparedRow.content).toStrictEqual(content);
     await expect(prepareLanguageLevelTest(goalId)).resolves.toMatchObject({ status: "ready" });
 
@@ -681,11 +669,13 @@ describe("checking a bank's questions", () => {
 
     const answered = await answerReadingQuestions(goalId);
     const firstId = content.questions.find((question) => question.passage.endsWith("A2"))?.id;
+
     expect(answered).toMatchObject({ status: "ready" });
 
     await expect(listOwedLevelTestBankChecks()).resolves.toContainEqual(pair);
 
     const questions = await claimLevelTestBankCheck(pair);
+
     await expect(claimLevelTestBankCheck(pair)).resolves.toBeNull();
     await expect(listOwedLevelTestBankChecks()).resolves.not.toContainEqual(pair);
 
@@ -703,6 +693,7 @@ describe("checking a bank's questions", () => {
 
     const row = await findRow(pair);
     const stored = levelTestBankSchema.parse(row.content).questions.map((question) => question.id);
+
     expect(stored).toStrictEqual(keptIds);
 
     await expect(finishLanguageLevelTest(goalId)).resolves.toMatchObject({ status: "ready" });

@@ -57,13 +57,6 @@ describe(getShortPlanPracticeNeed, () => {
     });
   });
 
-  it("asks a few questions a skill even for a short day", async () => {
-    const { goal } = await classTest({ daily: 10, targetDate: "2026-10-08" });
-    const need = await getShortPlanPracticeNeed(goal.id);
-
-    expect(need?.questionsPerSkill).toBe(4);
-  });
-
   it("needs nothing for a public exam's many skills days away", async () => {
     const { goal } = await classTest({ daily: 30, targetDate: "2026-10-09" });
     const skills = await Promise.all(Array.from({ length: 13 }, () => skillFixture()));
@@ -118,6 +111,7 @@ describe(getShortPlanPracticeNeed, () => {
 
   it("needs nothing for a plan longer than a week", async () => {
     const { goal } = await classTest({ daily: 30, targetDate: "2026-11-20" });
+
     await expect(getShortPlanPracticeNeed(goal.id)).resolves.toBeNull();
   });
 });

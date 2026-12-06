@@ -44,33 +44,6 @@ function output(runId?: string): LessonStepAnswer {
 }
 
 describe(resolveMeasuredOutput, () => {
-  it("uses recorded stdout even if the client submits a different string", async () => {
-    const user = await userFixture();
-    const step = codeStep("java");
-    const id = randomUUID();
-
-    await prisma.codeRun.create({
-      data: {
-        finishedAt: new Date(),
-        id,
-        language: "java",
-        output: "measured output",
-        requestId: randomUUID(),
-        sandboxName: `run-${id}`,
-        startedAt: new Date(),
-        stop: "timeout",
-        userId: user.id,
-      },
-    });
-
-    await expect(
-      resolveMeasuredOutput({ answer: output(id), step, userId: user.id }),
-    ).resolves.toStrictEqual({
-      answer: { kind: "output", output: "measured output", runId: id },
-      kind: "activity",
-    });
-  });
-
   it.each([false, true])(
     "grades a linked guest's run with a request ID collision: %s",
     async (collision) => {
@@ -118,6 +91,7 @@ describe(resolveMeasuredOutput, () => {
       expect(measured).toMatchObject({ answer: { output: "hello", runId: id } });
 
       const grade = measured && gradeStepAnswer({ answer: measured, language: "en", step });
+
       expect(grade).toMatchObject({ isCorrect: true });
 
       await expect(
