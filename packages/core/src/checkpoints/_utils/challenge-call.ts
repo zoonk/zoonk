@@ -6,7 +6,7 @@ import { getSpeakingLevel } from "../../language/conversations/_utils/conversati
 import {
   findUnitScenario,
   getScenarioRegion,
-} from "../../language/conversations/_utils/conversation-scenario";
+} from "../../language/conversations/_utils/unit-scenario";
 import {
   type ConversationScenario,
   conversationScenarioSchema,

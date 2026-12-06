@@ -9,7 +9,7 @@ import { loadDoneUnitIds } from "../../units/can-do-events";
 import { type LanguageUnit, findCurrentUnit, loadLanguageUnits } from "../../units/language-units";
 import { getCheckpointMinutes } from "../conversation-rules";
 import { getSpeakingLevel } from "./conversation-goal";
-import { findUnitScenario, getScenarioRegion } from "./conversation-scenario";
+import { findUnitScenario, getScenarioRegion } from "./unit-scenario";
 
 async function findLearnerUnit({ goal, units }: { goal: Goal; units: LanguageUnit[] }) {
   const doneIds = await loadDoneUnitIds({ units, userId: goal.userId });

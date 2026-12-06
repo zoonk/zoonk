@@ -5,7 +5,7 @@ import { type WeeklyEventMove } from "../planner/plan-effect";
 import { type ExistingPlanItem, type PlannedItem } from "../planner/plan-items";
 import { type MovedEvent } from "../planner/plan-state";
 import { type ComputedPlan } from "./replan";
-import { readUnitCallFact } from "./selected-item-contract";
+import { readUnitCallFact } from "./unit-call-fact";
 
 function getWeeklyEventDays(
   items: readonly Pick<ExistingPlanItem, "facts" | "kind" | "scheduledFor" | "status">[],

@@ -1,14 +1,14 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
-import { getScenarioRegion } from "../../language/conversations/_utils/conversation-scenario";
 import { isConversationGoal } from "../../language/conversations/_utils/planned-unit-calls";
+import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type PlanUnitCallView } from "../plan-view-contract";
 import { type PlanReadItem } from "./plan-read-projection";
-import { readUnitCallFact } from "./selected-item-contract";
+import { readUnitCallFact } from "./unit-call-fact";
 
 export async function readPlanUnitCalls({
   goal,

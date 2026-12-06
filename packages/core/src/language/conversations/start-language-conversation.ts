@@ -17,13 +17,10 @@ import {
   startCheckpointCall,
 } from "./_utils/checkpoint-call";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
-import {
-  findUnitScenario,
-  getScenarioRegion,
-  toScenarioUnit,
-} from "./_utils/conversation-scenario";
+import { toScenarioUnit } from "./_utils/conversation-scenario";
 import { createConversation } from "./_utils/create-conversation";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./_utils/speaking-mock";
+import { findUnitScenario, getScenarioRegion } from "./_utils/unit-scenario";
 import { type PreparingCall } from "./call-writing-contract";
 import { type LanguageCheckpointCall } from "./checkpoint-call-contract";
 import { type LanguageConversationStartInput } from "./conversation-contract";

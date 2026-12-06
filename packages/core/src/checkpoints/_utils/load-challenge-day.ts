@@ -1,7 +1,8 @@
 import { readChallengeResults } from "../../learner/facts/challenge-results";
 import "server-only";
 import { readTodayPlanSession } from "../../learner/facts/today-plan-session";
-import { getWeeklyActivity, readUnitCallFact } from "../../plans/_utils/selected-item-contract";
+import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { previewTodayBlocks } from "../../sessions/_utils/read-study-day";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";

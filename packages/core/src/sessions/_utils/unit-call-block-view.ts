@@ -3,7 +3,7 @@ import { type Goal, type StudySessionBlock } from "@zoonk/db";
 import {
   findUnitScenario,
   getScenarioRegion,
-} from "../../language/conversations/_utils/conversation-scenario";
+} from "../../language/conversations/_utils/unit-scenario";
 import { readBlockPayload } from "../block-payload";
 
 export async function withUnitCallScenario(block: StudySessionBlock, goal: Goal | null) {

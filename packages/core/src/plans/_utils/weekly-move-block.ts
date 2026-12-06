@@ -16,7 +16,7 @@ import {
   toPlanChangePayload,
 } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
-import { readUnitCallFact } from "./selected-item-contract";
+import { readUnitCallFact } from "./unit-call-fact";
 
 export function moveWeeklyBlock({
   context,

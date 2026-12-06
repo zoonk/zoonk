@@ -3,16 +3,9 @@ import { z } from "zod";
 import { WEEKLY_ACTIVITIES } from "../../sessions/brain-power";
 import { type PlannedItem } from "../planner/plan-items";
 import { type SelectedItemFacts } from "../planner/selected-item-facts";
+import { unitCallFactSchema } from "./unit-call-fact";
 
 const minutesSchema = z.number().nonnegative();
-
-const unitCallFactSchema = z.object({ minutes: z.int().positive() });
-
-const unitCallFactsSchema = z.object({ unitCall: unitCallFactSchema });
-
-export function readUnitCallFact(facts: unknown) {
-  return unitCallFactsSchema.safeParse(facts).data?.unitCall;
-}
 
 export const selectedItemFactsSchema = z
   .object({

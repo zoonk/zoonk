@@ -1,7 +1,8 @@
 import { getBossQuestionSkills } from "../../checkpoints/checkpoint-minutes";
 import { getBossSkillIds } from "../../checkpoints/checkpoint-rules";
 import { type WeeklyActivity } from "../../sessions/brain-power";
-import { readSelectedItemFacts, readUnitCallFact } from "../_utils/selected-item-contract";
+import { readSelectedItemFacts } from "../_utils/selected-item-contract";
+import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { toBossPlan } from "./boss-plan";
 import { type BossSizes } from "./boss-sizes";
 import { type BuildPlanInput, type BuiltPlan } from "./build-plan";

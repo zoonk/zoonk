@@ -1,6 +1,6 @@
 import { type PlanItem, type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
 import { type WeeklyActivity } from "../../sessions/brain-power";
-import { readUnitCallFact } from "../_utils/selected-item-contract";
+import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { toIsoDate } from "./plan-calendar";
 import { getBossKey, getLessonKey, getSkillKey } from "./plan-units";
 import { type ScheduledEvent, type ScheduledUnit } from "./schedule-units";

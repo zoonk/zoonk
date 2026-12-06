@@ -2,7 +2,7 @@ import { type PlanItem, prisma } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
-import { readUnitCallFact } from "../../plans/_utils/selected-item-contract";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { changeGoalPlan } from "../../plans/change-goal-plan";
 import {
   addDays,

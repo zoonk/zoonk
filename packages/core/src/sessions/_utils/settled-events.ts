@@ -1,6 +1,6 @@
 import { type PlanItem } from "@zoonk/db";
 import { isWeeklyChallengeItem } from "../../checkpoints/_utils/load-weekly-challenge";
-import { readUnitCallFact } from "../../plans/_utils/selected-item-contract";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { type PlanSettings } from "../../plans/planner/plan-state";
 

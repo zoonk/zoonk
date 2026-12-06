@@ -1,10 +1,7 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { USAGE_WINDOW_MS } from "../../entitlements/limits";
-import {
-  getWeeklyActivity,
-  readSelectedItemFacts,
-  readUnitCallFact,
-} from "../_utils/selected-item-contract";
+import { getWeeklyActivity, readSelectedItemFacts } from "../_utils/selected-item-contract";
+import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { type BuildPlanInput } from "./build-plan";
 import { type BuiltPlan } from "./built-plan";
 import { LEARN_KINDS } from "./plan-item-rules";

@@ -1,4 +1,5 @@
-import { getWeeklyActivity, readUnitCallFact } from "../../plans/_utils/selected-item-contract";
+import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { loadExamPrepAccess } from "../../sessions/_utils/load-exam-access";
 import "server-only";
 import { type OwnedChallenge, findChallengeBlock, getTodayBlock } from "./owned-challenge";

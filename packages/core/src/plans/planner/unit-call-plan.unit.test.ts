@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readUnitCallFact } from "../_utils/selected-item-contract";
+import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { buildPlan } from "./build-plan";
 import { addDays, fromIsoDate } from "./plan-calendar";
 import { type PlannedItem } from "./plan-items";
