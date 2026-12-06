@@ -112,23 +112,23 @@ async function answersMatchScope({
   return true;
 }
 
-/** A run whose every answer was disputed still finishes, with nothing counted. */
+/** A run whose every answer counted as nothing, disputed or dropped, still finishes empty. */
 function getPracticeId({
   answers,
   block,
-  disputedIds,
+  uncountedIds,
 }: {
   answers: readonly { id: string }[] | null;
   block: Awaited<ReturnType<typeof findPracticeBlock>>;
-  disputedIds: readonly string[];
+  uncountedIds: readonly string[];
 }): string | undefined {
-  return block?.block.id ?? answers?.[0]?.id ?? disputedIds[0];
+  return block?.block.id ?? answers?.[0]?.id ?? uncountedIds[0];
 }
 
 async function loadCompletionScope(
   input: MistakePracticeFinishInput,
   userId: string,
-  disputedIds: readonly string[],
+  uncountedIds: readonly string[],
 ) {
   const { blockId, mockId } = input;
 
@@ -152,7 +152,7 @@ async function loadCompletionScope(
     return { status: "notFound" as const };
   }
 
-  const practiceId = getPracticeId({ answers, block, disputedIds });
+  const practiceId = getPracticeId({ answers, block, uncountedIds });
 
   if (!answers || !practiceId) {
     return { status: "invalid" as const };
@@ -250,7 +250,7 @@ export async function settleMistakePractice({
   const scope = await loadCompletionScope(
     { ...input, answerIds: held.answerIds },
     userId,
-    held.disputedIds,
+    held.uncountedIds,
   );
 
   if (scope.status !== "ready") {

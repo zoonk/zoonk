@@ -260,6 +260,22 @@ describe(disputeSpokenTake, () => {
     ).resolves.toMatchObject({ result: { brainPower: 0, correct: 0, total: 0 }, status: "ready" });
   });
 
+  it("finishes a notebook run, each time it's sent, when another device fixed its held take's mistake first", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+    const question = { mistakeId: mistake.id, stepId: step.id };
+    const held = await sayInReplay({ ...question, heard: MISSED });
+    const elsewhere = await sayInReplay({ ...question, heard: SENTENCE });
+
+    expect(elsewhere.practice?.fixed).toBe(true);
+
+    const finish = () =>
+      finishMistakePractice({ answerIds: [held.attemptId], ended: true, timeZone: TIME_ZONE });
+
+    await expect(finish()).resolves.toMatchObject({ result: { total: 0 }, status: "ready" });
+    await expect(finish()).resolves.toMatchObject({ result: { total: 0 }, status: "ready" });
+  });
+
   it("counts a held replay take when the run's next count names it", async () => {
     const user = await userFixture();
     const { mistake, step } = await spokenMistake(user.id);
