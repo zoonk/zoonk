@@ -248,21 +248,19 @@ struct ZoomableRemoteImage: View {
   var body: some View {
     Group {
       if let image {
-        ZoomableImage(image: image)
-          .accessibilityElement()
-          .accessibilityLabel(
-            Text(
-              "Mind map of \(title)", tableName: "MindMaps",
-              comment: "Spoken label of a map's picture")
-          )
-          .accessibilityAddTraits(.isImage)
-          .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-              ShareLink(
-                item: Image(uiImage: image),
-                preview: SharePreview(title, image: Image(uiImage: image)))
-            }
+        ZoomableImage(
+          image: image, showsControls: true,
+          imageLabel: Text(
+            "Mind map of \(title)", tableName: "MindMaps",
+            comment: "Spoken label of a map's picture")
+        )
+        .toolbar {
+          ToolbarItem(placement: .primaryAction) {
+            ShareLink(
+              item: Image(uiImage: image),
+              preview: SharePreview(title, image: Image(uiImage: image)))
           }
+        }
       } else if failed {
         StateMessage {
           Label {

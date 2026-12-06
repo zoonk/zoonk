@@ -5,8 +5,15 @@ extension View {
   /// out about even, instead of leaving a word or two alone on the last. `atLeast` is its widest
   /// word's width: a `Text` breaks a word in two to keep its line count, so the lines never narrow
   /// past it.
-  func balancedLines(atLeast minimumWidth: CGFloat = 0) -> some View {
-    BalancedLines(minimumWidth: minimumWidth) { self }
+  func balancedLines(atLeast minimumWidth: CGFloat = 0, maximumLines: Int? = nil) -> some View {
+    BalancedLines(minimumWidth: minimumWidth) {
+      if let maximumLines {
+        self.hidden().accessibilityHidden(true)
+        self.lineLimit(maximumLines)
+      } else {
+        self
+      }
+    }
   }
 }
 
@@ -16,13 +23,13 @@ private struct BalancedLines: Layout {
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let text = subviews.first else { return .zero }
-    return text.sizeThatFits(balanced(proposal, text))
+    return subviews.last?.sizeThatFits(balanced(proposal, text)) ?? .zero
   }
 
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    subviews.first?.place(
+    subviews.last?.place(
       at: bounds.origin,
       proposal: balanced(ProposedViewSize(width: bounds.width, height: nil), subviews[0]))
   }
