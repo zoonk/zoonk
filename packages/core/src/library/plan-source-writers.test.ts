@@ -283,6 +283,13 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["examBlueprint.create", "examBlueprint.update"],
     },
   ],
+  "library/exams/words/rename-exam-names.ts": [
+    {
+      verdict: "covered",
+      why: "its caller, the staff word fix, locks the exam and marks its plans",
+      writes: ["examSkillGraph.update"],
+    },
+  ],
   "library/explanations/save-explanation.ts": [
     {
       fields: ["contentStatus", "relatedQuestions", "summary"],
