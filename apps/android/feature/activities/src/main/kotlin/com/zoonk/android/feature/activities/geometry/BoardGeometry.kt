@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.geometry
 import androidx.compose.ui.input.key.Key
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.isMultiple
+import com.zoonk.android.feature.activities.jsRound
 import com.zoonk.android.feature.activities.snapToStep
 import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
 import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFieldsPointsInner.Track
@@ -12,6 +13,7 @@ import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
+import kotlin.math.pow
 import kotlin.math.roundToLong
 import kotlin.math.sign
 
@@ -54,6 +56,23 @@ internal object BoardGeometry {
             val turn = atan2(cross(incoming, outgoing), dot(incoming, outgoing)) * HALF_TURN / PI
             HALF_TURN - winding * turn
         }
+    }
+
+    /** Rounds [values] so the rounded parts still add up to their rounded total. */
+    fun roundParts(
+        values: List<Double>,
+        digits: Int,
+    ): List<Double> {
+        val scale = 10.0.pow(digits)
+        val scaled = values.map { it * scale }
+        val floors = scaled.map { floor(it) }
+        val missing = jsRound(scaled.sum()) - floors.sum()
+        val bumped =
+            scaled.indices
+                .sortedByDescending { scaled[it] - floors[it] }
+                .take(maxOf(missing, 0.0).toInt())
+                .toSet()
+        return floors.mapIndexed { index, floor -> (floor + if (index in bumped) 1 else 0) / scale }
     }
 
     /** The square drawn outward on each side, from that side's first corner. */

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.activities.geometry
 
 import com.zoonk.android.ui.components.cleanFloat
-import com.zoonk.android.ui.format.roundParts
 import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -35,12 +34,12 @@ internal fun readBoard(
         }
 
         Measure.ANGLE_SUM -> {
-            val parts = roundParts(BoardGeometry.interiorAngles(points), digits = 0)
+            val parts = BoardGeometry.roundParts(BoardGeometry.interiorAngles(points), digits = 0)
             BoardReading(parts, indexes, cleanFloat(parts.sum()), totalIndex = null)
         }
 
         Measure.PERIMETER -> {
-            val parts = roundParts(BoardGeometry.sideLengths(points), digits = 1)
+            val parts = BoardGeometry.roundParts(BoardGeometry.sideLengths(points), digits = 1)
             BoardReading(parts, indexes, cleanFloat(parts.sum()), totalIndex = null)
         }
 
@@ -48,7 +47,7 @@ internal fun readBoard(
             BoardReading(
                 emptyList(),
                 emptyList(),
-                roundParts(listOf(BoardGeometry.polygonArea(points)), digits = 2).first(),
+                BoardGeometry.roundParts(listOf(BoardGeometry.polygonArea(points)), digits = 2).first(),
                 null,
             )
         }
@@ -58,8 +57,8 @@ internal fun readBoard(
             val hypotenuse = lengths.indexOf(lengths.max())
             val squares = lengths.map { it * it }
             val legs = indexes.filter { it != hypotenuse }
-            val parts = roundParts(legs.map { squares[it] }, digits = 2)
-            BoardReading(parts, legs, roundParts(listOf(squares[hypotenuse]), digits = 2).first(), hypotenuse)
+            val parts = BoardGeometry.roundParts(legs.map { squares[it] }, digits = 2)
+            BoardReading(parts, legs, BoardGeometry.roundParts(listOf(squares[hypotenuse]), digits = 2).first(), hypotenuse)
         }
     }
 }

@@ -137,6 +137,23 @@ enum GeometryBoardModel {
     }
   }
 
+  /// Rounds parts so they still add up to their rounded total (largest remainder).
+  static func roundParts(_ values: [Double], digits: Int) -> [Double] {
+    let scale = pow(10, Double(digits))
+    let scaled = values.map { $0 * scale }
+    let floors = scaled.map { $0.rounded(.down) }
+    let total = ChartsMath.jsRound(scaled.reduce(0, +))
+    let missing = Int(total - floors.reduce(0, +))
+    let bumped = Set(
+      scaled.indices.sorted { first, second in
+        let (a, b) = (scaled[first] - floors[first], scaled[second] - floors[second])
+        return a != b ? a > b : first < second
+      }
+      .prefix(max(missing, 0)))
+
+    return floors.indices.map { (floors[$0] + (bumped.contains($0) ? 1 : 0)) / scale }
+  }
+
   static func read(_ points: [Point], measure: GeometryBoardFields.Measure) -> Reading {
     let indexes = Array(points.indices)
     let sum = { (values: [Double]) in ChartsMath.clean(values.reduce(0, +)) }

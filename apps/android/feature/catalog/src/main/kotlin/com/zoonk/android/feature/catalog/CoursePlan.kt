@@ -28,7 +28,7 @@ import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.roundParts
+import com.zoonk.android.ui.format.roundToTotal
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimate
@@ -137,14 +137,14 @@ private fun FirstDay(
     chapterTitles: Map<String, String>,
 ) {
     val locale = currentLocale()
-    val rowMinutes = roundParts(estimate.firstDay.map { it.dayMinutes }, digits = 0)
+    val rowMinutes = roundToTotal(estimate.firstDay.map { it.dayMinutes })
     val steps =
         estimate.firstDay.mapIndexed { index, lesson ->
             DayStep(
                 id = lesson.lessonId.toString(),
                 title = lesson.title,
                 detail = lesson.chapterId?.let { chapterTitles[it.toString()] },
-                minutes = rowMinutes[index],
+                minutes = rowMinutes[index].toDouble(),
                 state = DayStepState.Ahead,
             )
         }
