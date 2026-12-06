@@ -194,6 +194,7 @@ private fun PhaseItem(
                 // The left-out row under it says what this phase's line would.
                 phaseMeta(page, phase.copy(leftOut = emptyList()), open),
                 paused = page.isPaused,
+                module = !page.isExam,
                 onClick = { links.chapter(chapterId) },
                 highlighted = isNext,
                 nextChapter = own.takeIf { isNext },
@@ -215,6 +216,7 @@ private fun PhaseItem(
             phase,
             phaseMeta(page, phase, open),
             paused = page.isPaused,
+            module = !page.isExam,
             alignChevron = alignChevron,
             rail = rail,
             edge = edge,
@@ -232,6 +234,7 @@ private fun PhaseItem(
             phase,
             phaseMeta(page, phase, open),
             paused = page.isPaused,
+            module = !page.isExam,
             onClick = { expanded = !expanded },
             expanded = expanded,
             leftOutTopics = leftOutLine(phase),
@@ -265,6 +268,7 @@ internal fun PhaseRow(
     edge: RailEdge? = null,
     monthly: Boolean = false,
     mocks: Int = 0,
+    module: Boolean = true,
 ) {
     // A paused plan's phases end when the learner resumes, so no date says otherwise, as main's `usePhaseEnd`.
     val date = if (paused) null else phaseEnd(plan, phase, plan.today, monthly)
@@ -275,6 +279,11 @@ internal fun PhaseRow(
         } else {
             phaseStateWords(phase.state)
         }
+    // Main's `PhaseLeftOut`: the skipped mark says a phase the learner knows or took out; only time is said in words.
+    val reason = if (phase.state == PlanPhase.State.LEFT_OUT) planOutsideReason(phase.notPlannedReason, module) else null
+    val shownReason = reason?.takeIf { phase.notPlannedReason == "time" }
+    val spoken = listOfNotNull(name + state, reason?.takeIf { shownReason == null }).joinToString(", ")
+    val line = line ?: shownReason?.let(::sameWords)
     val color = if (phase.state == PlanPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
 
     ListRow(
@@ -283,7 +292,7 @@ internal fun PhaseRow(
         headline = {
             Text(
                 text = name,
-                modifier = Modifier.semantics { contentDescription = name + state },
+                modifier = Modifier.semantics { contentDescription = spoken },
                 color = color,
             )
         },
@@ -407,9 +416,8 @@ private fun phaseMeta(
     phase: PlanPhase,
     open: Boolean,
 ): PlanDateWords? {
-    if (phase.state == PlanPhase.State.LEFT_OUT) {
-        return sameWords(planOutsideReason(phase.notPlannedReason, module = !page.isExam))
-    }
+    // [PhaseRow] says why a phase is left out.
+    if (phase.state == PlanPhase.State.LEFT_OUT) return null
     if (phase.state == PlanPhase.State.UNFINISHED) {
         val leftOut = (phase.lessonsTotal - phase.lessonsDone).toInt()
         return sameWords(
