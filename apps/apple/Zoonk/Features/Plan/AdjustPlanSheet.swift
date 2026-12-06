@@ -60,12 +60,16 @@ struct AdjustPlanSheet: View {
           daysSection
             .id(Section.days)
 
-          PlanDateSection(
-            editor: editor, goal: goal, plan: plan, asksStudyEverything: section == .everything
-          )
-          .id(Section.date)
+          PlanDateSection(editor: editor, goal: goal, plan: plan)
+            .id(Section.date)
 
           weekendSection
+
+          // Main's: studying everything comes after the date and the weekend's time.
+          if goal.kind != .exam, plan.schedule.targetDate != nil {
+            PlanRemoveDateSection(editor: editor, plan: plan, asks: section == .everything)
+              .id(Section.everything)
+          }
 
           if goal.kind == .exam, plan.feasibility?.deadline != nil {
             PlanFullCourseSection(editor: editor, plan: plan, asks: section == .everything)
@@ -82,10 +86,7 @@ struct AdjustPlanSheet: View {
           PlanEditorLatestSection.announcement(of: editor.latest, plan: plan, dateKind: dateKind)
         )
         .onAppear {
-          if section == .everything {
-            // An exam studies everything after it from its time; any other goal drops its date.
-            proxy.scrollTo(goal.kind == .exam ? Section.everything : Section.date, anchor: .top)
-          } else if section != .top {
+          if section != .top {
             proxy.scrollTo(section, anchor: .top)
           }
         }

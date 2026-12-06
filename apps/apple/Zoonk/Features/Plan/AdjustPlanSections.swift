@@ -16,16 +16,7 @@ struct AdjustPlanSections: View {
       .id(AdjustPlanSheet.Section.focus)
 
     if let bases = plan.bases, !bases.items.isEmpty {
-      Section {
-        NavigationLink {
-          PlanBasesView(editor: editor, goal: goal, plan: plan, bases: bases)
-        } label: {
-          Text(planBasesSummary(bases))
-        }
-      } header: {
-        SectionTitle(
-          Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"))
-      }
+      PlanBasesSection(editor: editor, goal: goal, plan: plan, bases: bases)
     }
 
     PlanAudienceSection(goal: goal)
@@ -41,6 +32,45 @@ struct AdjustPlanSections: View {
 
     if !plan.tools.isEmpty {
       PlanToolsSection(editor: editor, goal: goal, tools: plan.tools)
+    }
+  }
+}
+
+/// Main's `PlanBases`: what the prerequisites take now, and Change to open their choices.
+private struct PlanBasesSection: View {
+  @State private var isChanging = false
+
+  let editor: PlanEditor
+  let goal: LearnerGoal
+  let plan: GoalPlan
+  let bases: GoalPlan.Bases
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(planBasesSummary(bases))
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+
+        Button {
+          isChanging = true
+        } label: {
+          Text(
+            "Change", tableName: "Plan", comment: "Opens the plan's prerequisites to change them")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+    } header: {
+      SectionTitle(
+        Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"))
+    }
+    .sheet(isPresented: $isChanging) {
+      NavigationStack {
+        PlanBasesView(editor: editor, goal: goal, plan: plan, bases: bases)
+          .sheetClose { isChanging = false }
+      }
+      .zoonkSheet()
     }
   }
 }
