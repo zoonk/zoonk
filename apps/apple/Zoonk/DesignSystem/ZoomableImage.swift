@@ -20,24 +20,20 @@ struct ZoomableImage: View {
     VStack(spacing: 0) {
       if let imageLabel {
         ZoomableImageCanvas(image: image, zoom: zoom)
+          .ignoresSafeArea(edges: .bottom)
           .accessibilityElement()
           .accessibilityLabel(imageLabel)
           .accessibilityAddTraits(.isImage)
       } else {
         ZoomableImageCanvas(image: image, zoom: zoom)
+          .ignoresSafeArea(edges: .bottom)
       }
       if showsControls {
         ZoomControls(
           scale: zoom.scale, canFit: zoom.scale > 1, maxScale: zoom.maximumScale,
           onZoomOut: { zoom.set(zoom.scale / 1.6) },
           onFit: { zoom.set(1) },
-          onZoomIn: { zoom.set(zoom.scale * 1.6) },
-          zoomOutLabel: Text(
-            "Zoom out", tableName: "Player", comment: "Zooms out of a lesson's map"),
-          fitLabel: Text(
-            "Fit to screen", tableName: "Player",
-            comment: "Shows a lesson's whole map again after zooming"),
-          zoomInLabel: Text("Zoom in", tableName: "Player", comment: "Zooms into a lesson's map")
+          onZoomIn: { zoom.set(zoom.scale * 1.6) }
         )
         .padding(.vertical, 8)
       }

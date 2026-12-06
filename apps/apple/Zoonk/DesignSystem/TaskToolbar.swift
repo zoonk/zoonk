@@ -2,7 +2,8 @@ import SwiftUI
 
 extension View {
   /// A task's title in its bar, on the screen's middle whatever the bar holds beside it, as the
-  /// system's own title is, with `maximumLines` choosing how much room a long title takes. Like the system's, a title that doesn't fit on one line on the middle moves off
+  /// system's own title is, with `maximumLines` choosing how much room a long title takes. Like the
+  /// system's, a title that doesn't fit on one line on the middle moves off
   /// it, up to the whole room between the bar's buttons, so it wraps or shortens only when that
   /// room is too narrow too. The system still has it as the screen's title (VoiceOver, the window,
   /// Back's menu), and a vertical bar (iPhone Duo) has no room for it. A screen that shows the same
@@ -98,7 +99,7 @@ private struct TaskTitleToolbar: ViewModifier {
     if maximumLines > 1 {
       text.balancedLines(maximumLines: maximumLines)
         .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.large)
     } else {
       text.lineLimit(1)
     }
@@ -115,11 +116,14 @@ private struct TaskTitleToolbar: ViewModifier {
       .navigationTitle(title ?? name)
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
-        if let title, !isToolbarVertical {
+        if let title, maximumLines == 1 || !isToolbarVertical {
           ToolbarItem(placement: maximumLines > 1 ? .principal : .title) {
             styled(title)
               .padding(.leading, inset.leading)
               .padding(.trailing, inset.trailing)
+              // The bar sizes a title to its ideal width when it first lays it out, and then puts a
+              // short one on the screen's middle or after the close. Asking for every width gets it
+              // the whole room between the buttons on every layout, which the inset then evens out.
               .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
               .onGeometryChange(for: ClosedRange<CGFloat>.self) { proxy in
                 let frame = proxy.frame(in: .global)

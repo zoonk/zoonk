@@ -3,7 +3,8 @@ import SwiftUI
 /// A thematic map in a lesson or a question, main's `MapVisualView`. Each listed region takes its
 /// class's color and the legend reads lowest first. A region tap shows its value; a legend tap
 /// leaves that class alone in color, with its regions spoken inline and listed when enlarged.
-/// In a question a tall map sits beside its legend so the options stay in view. Without its drawing the legend lists every class's regions.
+/// In a question a tall map sits beside its legend so the options stay in view. Without its drawing
+/// the legend lists every class's regions.
 struct LessonMapFigure: View {
   let map: LessonMapVisual
   var isQuestion = false
@@ -79,8 +80,8 @@ struct LessonMapFigure: View {
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .padding(.vertical, -8)
-    .padding(.trailing, -8)
+    .padding(.vertical, -12)
+    .padding(.trailing, -12)
   }
 
   private func drawing(_ geometry: BaseMapGeometry, crop: CGRect, model: LessonMapModel)
@@ -343,7 +344,7 @@ struct LessonMapLegend: View {
       }
       .padding(.horizontal, 6)
       .padding(.vertical, 4)
-      .frame(minHeight: 36)
+      .frame(minHeight: 44)
       .background {
         if isChosen {
           RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
@@ -351,7 +352,6 @@ struct LessonMapLegend: View {
             .strokeBorder(Color(.foreground).opacity(0.3))
         }
       }
-      .frame(minHeight: 44)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
@@ -464,7 +464,7 @@ private struct LessonMapClassList: View {
 
 /// The map full screen: pinch, pan and the zoom buttons, with the legend and the readout pinned
 /// under it and the same taps.
-private struct LessonMapEnlarged: View {
+struct LessonMapEnlarged: View {
   let model: LessonMapModel
   let geometry: BaseMapGeometry
   @Binding var selection: LessonMapSelection?
@@ -480,72 +480,69 @@ private struct LessonMapEnlarged: View {
 
   var body: some View {
     let crop = model.crop(in: geometry)
+    let shownZoom = min(max(zoom * pinch, 1), Self.maxZoom)
 
     NavigationStack {
-      VStack(spacing: 0) {
-        GeometryReader { proxy in
-          let size = proxy.size
-          let shownZoom = min(max(zoom * pinch, 1), Self.maxZoom)
-          let shownOffset = Self.bounded(
-            CGSize(width: offset.width + drag.width, height: offset.height + drag.height),
-            crop: crop, in: size, zoom: shownZoom)
-          let transform = { (canvas: CGSize) in
-            Self.transform(crop: crop, in: canvas, zoom: shownZoom, offset: shownOffset)
-          }
+      GeometryReader { available in
+        VStack(spacing: 0) {
+          GeometryReader { proxy in
+            let size = proxy.size
+            let shownOffset = Self.bounded(
+              CGSize(width: offset.width + drag.width, height: offset.height + drag.height),
+              crop: crop, in: size, zoom: shownZoom)
+            let transform = { (canvas: CGSize) in
+              Self.transform(crop: crop, in: canvas, zoom: shownZoom, offset: shownOffset)
+            }
 
-          LessonMapShapes(
-            model: model, geometry: geometry, transform: transform, selection: selection,
-            borderWidth: 1.25
+            LessonMapShapes(
+              model: model, geometry: geometry, transform: transform, selection: selection,
+              borderWidth: 1.25
+            )
+            .contentShape(.rect)
+            .gesture(
+              MagnifyGesture()
+                .updating($pinch) { value, state, _ in state = value.magnification }
+                .onEnded { value in setZoom(zoom * value.magnification) }
+                .simultaneously(
+                  with: DragGesture(minimumDistance: 4)
+                    .updating($drag) { value, state, _ in state = value.translation }
+                    .onEnded { value in
+                      offset = Self.bounded(
+                        CGSize(
+                          width: offset.width + value.translation.width,
+                          height: offset.height + value.translation.height),
+                        crop: crop, in: size, zoom: zoom)
+                    })
+            )
+            .onTapGesture { point in
+              let id = BaseMapHit.region(
+                at: point, in: geometry, transform: transform(size), among: model.listed)
+              selection = LessonMapModel.toggled(selection, to: id.map(LessonMapSelection.region))
+            }
+          }
+          .clipped()
+
+          ZoomControls(
+            scale: shownZoom, canFit: shownZoom > 1 || offset != .zero, maxScale: Self.maxZoom,
+            onZoomOut: { setZoom(zoom / Self.step) },
+            onFit: {
+              zoom = 1
+              offset = .zero
+            },
+            onZoomIn: { setZoom(zoom * Self.step) }
           )
-          .contentShape(.rect)
-          .gesture(
-            MagnifyGesture()
-              .updating($pinch) { value, state, _ in state = value.magnification }
-              .onEnded { value in setZoom(zoom * value.magnification) }
-              .simultaneously(
-                with: DragGesture(minimumDistance: 4)
-                  .updating($drag) { value, state, _ in state = value.translation }
-                  .onEnded { value in
-                    offset = Self.bounded(
-                      CGSize(
-                        width: offset.width + value.translation.width,
-                        height: offset.height + value.translation.height),
-                      crop: crop, in: size, zoom: zoom)
-                  })
-          )
-          .onTapGesture { point in
-            let id = BaseMapHit.region(
-              at: point, in: geometry, transform: transform(size), among: model.listed)
-            selection = LessonMapModel.toggled(selection, to: id.map(LessonMapSelection.region))
+          .padding(.vertical, 8)
+
+          Divider()
+
+          HeightCap(cap: available.size.height * 0.45) {
+            ViewThatFits(in: .vertical) {
+              details
+              ScrollView { details }
+                .scrollBounceBehavior(.basedOnSize)
+            }
           }
         }
-        .clipped()
-
-        ZoomControls(
-          scale: zoom, canFit: zoom > 1 || offset != .zero, maxScale: Self.maxZoom,
-          onZoomOut: { setZoom(zoom / Self.step) },
-          onFit: {
-            zoom = 1
-            offset = .zero
-          },
-          onZoomIn: { setZoom(zoom * Self.step) },
-          zoomOutLabel: Text(
-            "Zoom out", tableName: "Player", comment: "Zooms out of a lesson's map"),
-          fitLabel: Text(
-            "Fit to screen", tableName: "Player",
-            comment: "Shows a lesson's whole map again after zooming"),
-          zoomInLabel: Text("Zoom in", tableName: "Player", comment: "Zooms into a lesson's map")
-        )
-        .padding(.vertical, 8)
-
-        Divider()
-
-        VStack(alignment: .leading, spacing: 12) {
-          LessonMapLegend(model: model, selection: $selection, isColumn: false)
-          LessonMapDetail(model: model, selection: selection)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
       }
       .background(Color.card)
       .taskTitle(Text(model.map.title), maximumLines: 2)
@@ -562,6 +559,15 @@ private struct LessonMapEnlarged: View {
         .keyboardShortcut(.cancelAction)
       }
     }
+  }
+
+  private var details: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      LessonMapLegend(model: model, selection: $selection, isColumn: false)
+      LessonMapDetail(model: model, selection: selection)
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
   }
 
   private func setZoom(_ value: Double) {

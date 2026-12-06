@@ -7,20 +7,18 @@ struct ZoomControls: View {
   let onZoomOut: () -> Void
   let onFit: () -> Void
   let onZoomIn: () -> Void
-  let zoomOutLabel: Text
-  let fitLabel: Text
-  let zoomInLabel: Text
 
   var body: some View {
     HStack(spacing: 8) {
       Button(action: onZoomOut) {
         Label {
-          zoomOutLabel
+          Text("Zoom out", tableName: "ZoomControls")
         } icon: {
           Image(systemName: "minus")
         }
       }
-      .buttonStyle(.ghost.icon)
+      .buttonStyle(.outline.icon)
+      .labelStyle(.iconOnly)
       .disabled(scale <= 1)
 
       Button(action: onFit) {
@@ -28,22 +26,23 @@ struct ZoomControls: View {
           Text(scale, format: .percent.precision(.fractionLength(0)))
             .monospacedDigit()
         } icon: {
-          Image(systemName: "arrow.up.left.and.arrow.down.right")
+          Image(systemName: "viewfinder")
         }
       }
       .buttonStyle(.outline)
-      .accessibilityLabel(fitLabel)
+      .accessibilityLabel(Text("Fit to screen", tableName: "ZoomControls"))
       .accessibilityValue(Text(scale, format: .percent.precision(.fractionLength(0))))
       .disabled(!canFit)
 
       Button(action: onZoomIn) {
         Label {
-          zoomInLabel
+          Text("Zoom in", tableName: "ZoomControls")
         } icon: {
           Image(systemName: "plus")
         }
       }
-      .buttonStyle(.ghost.icon)
+      .buttonStyle(.outline.icon)
+      .labelStyle(.iconOnly)
       .disabled(scale >= maxScale)
     }
     .controlSize(.large)

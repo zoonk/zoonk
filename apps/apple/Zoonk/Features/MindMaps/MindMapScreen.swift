@@ -49,7 +49,6 @@ struct MindMapScreen: View {
       Group {
         if let url, !showsOutline {
           ZoomableRemoteImage(url: url, title: value.title)
-            .ignoresSafeArea(edges: .bottom)
         } else if let outline = value.outline {
           ScrollView {
             MindMapOutlineView(outline: outline)
