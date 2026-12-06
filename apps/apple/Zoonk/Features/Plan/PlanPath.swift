@@ -861,44 +861,31 @@ struct PlanStudyPlaceRows: View {
     if tabBarPlacement?.listsStudyPlaces != true, let places = learner.summary.value?.places {
       if places.savedLessons {
         PageLink(route: .savedLessons) {
-          PlanPlaceLabel(
-            title: Text("Saved lessons", tableName: "Plan"),
-            systemImage: AppTab.savedLessons.systemImage)
+          ListRow(Text("Saved lessons", tableName: "Plan")) {
+            Image(systemName: AppTab.savedLessons.systemImage)
+          }
         }
       }
 
       if places.completedLessons {
         PageLink(route: .completedLessons) {
-          PlanPlaceLabel(
-            title: Text(
+          ListRow(
+            Text(
               "Completed lessons", tableName: "Plan",
-              comment: "Opens the page of the lessons the learner finished"),
-            systemImage: "clock.arrow.circlepath")
+              comment: "Opens the page of the lessons the learner finished")
+          ) {
+            Image(systemName: "clock.arrow.circlepath")
+          }
         }
       }
 
       if places.mindMaps {
         PageLink(route: .mindMaps()) {
-          PlanPlaceLabel(
-            title: Text("Mind maps", tableName: "Plan", comment: "Opens the goal's mind maps"),
-            systemImage: LearnKind.mindMap.systemImage)
+          ListRow(Text("Mind maps", tableName: "Plan", comment: "Opens the goal's mind maps")) {
+            Image(systemName: LearnKind.mindMap.systemImage)
+          }
         }
       }
-    }
-  }
-}
-
-/// A place the Plan leads to: its mark, then its name.
-struct PlanPlaceLabel: View {
-  let title: Text
-  let systemImage: String
-
-  var body: some View {
-    Label {
-      title.layoutPart(.label, text: title)
-    } icon: {
-      Image(systemName: systemImage)
-        .layoutPart(.mark)
     }
   }
 }
