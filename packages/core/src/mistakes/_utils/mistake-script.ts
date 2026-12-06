@@ -1,6 +1,5 @@
 import { type Goal } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { type LearnerText } from "../../language/reading-script/_utils/in-reader-script";
 import { getGoalContentLanguage } from "../../language/reading-script/_utils/learner-script";
 
 /** Formats whose answer is what the learner typed or said, not text the screen showed them. */
@@ -12,11 +11,21 @@ const OWN_WORDS_FORMATS: ReadonlySet<unknown> = new Set([
   "typedAnswer",
 ]);
 
-/** A mistake's `answer` the learner typed or said, and a recording's transcript. */
-export const mistakeLearnerText: LearnerText = (key, holder) =>
-  key === "transcript" ||
-  (key === "text" && OWN_WORDS_FORMATS.has(holder.kind)) ||
-  (key === "answer" && OWN_WORDS_FORMATS.has(holder.format));
+/**
+ * A mistake's `answer` the learner typed or said, a recording's transcript, and a correction's
+ * quote of the learner's words.
+ */
+export function mistakeLearnerText(
+  key: string,
+  holder: Readonly<Record<string, unknown>>,
+): boolean {
+  return (
+    key === "transcript" ||
+    (key === "wrong" && typeof holder.right === "string") ||
+    (key === "text" && OWN_WORDS_FORMATS.has(holder.kind)) ||
+    (key === "answer" && OWN_WORDS_FORMATS.has(holder.format))
+  );
+}
 
 /** The language a mistake's lesson teaches, else the language of the goal its notebook is for. */
 export function getMistakeLanguage({
