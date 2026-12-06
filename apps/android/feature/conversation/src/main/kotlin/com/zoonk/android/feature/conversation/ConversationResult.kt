@@ -5,12 +5,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -93,14 +94,14 @@ internal fun ConversationResult(
     val toImprove = stringResource(R.string.conversation_to_improve)
     val steps =
         buildList {
-            add(ResultStep(null) { StarsStep(conversation, result, onSubscribe) })
+            add(ResultStep(null, centered = true) { StarsStep(conversation, result, onSubscribe) })
             if (met.isNotEmpty() || feedback?.wentWell.orEmpty().isNotEmpty()) {
                 add(ResultStep(wentWell) { WentWellStep(feedback, language, met.map { it.label }) })
             }
             if (missed.isNotEmpty() || feedback?.improve != null || feedback?.pronunciation.orEmpty().isNotEmpty()) {
                 add(ResultStep(toImprove) { ImproveStep(feedback, language, missed.map { it.label }, speech) })
             }
-            if (result.brainPower > 0) add(ResultStep(null) { EarnedStep(result.brainPower) })
+            if (result.brainPower > 0) add(ResultStep(null, centered = true) { EarnedStep(result.brainPower) })
         }
 
     ResultSteps(steps, page, onClose, wayOn = stringResource(R.string.steps_continue), onWayOn = onContinue, ask = ask)
@@ -161,6 +162,7 @@ private fun StarsStep(
 }
 
 /** A star for finishing, one for getting every goal across and one without Help, so its label says which ones it has. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Stars(
     conversation: LanguageConversation,
@@ -186,14 +188,15 @@ private fun Stars(
             stringResource(R.string.conversation_star_no_help) to (stars - 1 - (if (allMet) 1 else 0) > 0),
         )
 
-    Row(
+    // A label keeps its width and the stars wrap to another row at large text, so no word breaks mid-way.
+    FlowRow(
         Modifier.semantics { contentDescription = listLabel },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         earned.forEach { (label, has) ->
             Column(
-                Modifier.width(STAR_WIDTH).semantics(mergeDescendants = true) {
+                Modifier.widthIn(min = STAR_WIDTH).semantics(mergeDescendants = true) {
                     contentDescription = "$label, ${if (has) earnedLabel else notEarnedLabel}"
                 },
                 horizontalAlignment = Alignment.CenterHorizontally,
