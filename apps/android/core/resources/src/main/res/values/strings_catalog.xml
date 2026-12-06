@@ -61,8 +61,6 @@
     <string name="catalog_guess_note">Your answer starts the %1$s-minute lesson.</string>
 
     <string name="catalog_example_plan">How long it takes</string>
-    <!-- Over a sample day of two or three lessons on a lesson's page. -->
-    <string name="catalog_lesson_example_plan">Example plan</string>
     <plurals name="catalog_plan_weeks">
         <item quantity="one">~%1$s week</item>
         <item quantity="other">~%1$s weeks</item>
@@ -80,7 +78,6 @@
         <item quantity="one">+ %1$d more lesson</item>
         <item quantity="other">+ %1$d more lessons</item>
     </plurals>
-    <string name="catalog_plan_caption">An example. Your plan follows your answers, so it can start later and end sooner.</string>
 
     <string name="catalog_audience">Who it\'s for</string>
     <string name="catalog_outcomes">What you\'ll be able to do</string>
@@ -139,7 +136,7 @@
     </plurals>
     <string name="catalog_chapter_heading">Chapter %1$s: %2$s</string>
     <string name="catalog_go_to_chapter">Go to the chapter</string>
-    <string name="catalog_lesson_part_of">This lesson is part of the %1$s course.</string>
+    <string name="catalog_keep_going_with">Keep going with %1$s</string>
     <string name="catalog_continue_lesson">Continue the lesson</string>
     <string name="catalog_lesson_started">You\'ve started this lesson. It picks up where you left off.</string>
     <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->

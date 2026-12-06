@@ -30,14 +30,14 @@
   "catalog_exam_on_today": "fe24866aca1372b2eb3b08a527d4a5dfba1a01a7812f4b7e8b15847ee2932431",
   "catalog_example_plan": "c6c5764843f27a77e1b6ee7cbe5462bc7f7a7bec3a68b0405938e27f49e47386",
   "catalog_expand": "af1fa2c715a6bd10d9f63e9f12aa12b18a77c9cef51e819f722f0b8c86996358",
+  "catalog_for_professionals": "9eddbd568b9e98f2d2b066df1aacfbaa34487a13ab048ac56d2decc89d2f43d1",
   "catalog_go_to_chapter": "e9f4dbe9cbe98615196392b2859eaee01c5f76618913aa2ff8a0aa119ad6378b",
   "catalog_goal_example": "1e04b73b5675cd54c962e36b3aebaa12855f9a374ef626f9ea283dbef183aabe",
   "catalog_guess_chip": "5cc405ec6ab43314d23e2a6e24b7704ccf2907c964c6bb45fb494732f0485663",
   "catalog_guess_note": "2e9b71899d2b6e8c220cdc11f86ca9471169620cab660d5f11f8adc93fe8553e",
   "catalog_ideas": "e758ae988b93c0ec40288cef0288ce6d512bb9cb239350cbf7e4ad5d3897c2fb",
-  "catalog_lesson_example_plan": "600ce983bffbfc93f6c9dd28853dcab9ffd8d4ab9d31850e7e258c4914c9a612",
+  "catalog_keep_going_with": "a940f0fad49fece783c1feea32317357a80c1b5643f4a1e56520579138c49a8e",
   "catalog_lesson_minutes": "fbaaf5df373a11b88eacfefd2636c7d1202093ee46298ef9fa3e1d06e5906a04",
-  "catalog_lesson_part_of": "1dd4819aa7d74eb25ef9f55190a9a15969ead544852aefb77d9bfda57dad0ccb",
   "catalog_lesson_started": "f77e757632d74defa9571abef786168ca1fe9c0fe08bd60b843f8608008791c3",
   "catalog_lessons": "66629b3387784851d660d45fcead4757f6df0d8d283be27ee72c35f590f33a06",
   "catalog_level_advanced": "e1d1e05bf778c9d9c73bb3ccd7347dcf41ecbf7b00d386d33c81cf5228993d01",
@@ -51,10 +51,10 @@
   "catalog_outcomes": "88049953b795e25861e9b673adfa24f88d395816d62dbe05d1b2b22dfd03789b",
   "catalog_outline": "64aeb4ff81b23d7e9c0d781d73873c9e25e72536f22bcc61baa8a8e69cc64b6d",
   "catalog_outline_unwritten": "6fbfd539a387d3673ca364543d27ea92306c2557bd0bca9f9a46aa832820f5d2",
-  "catalog_plan_caption": "887fca61e1d53b0f94395226a3a7a456411df08a19b8ed873a052bd2b51e7d35",
   "catalog_plan_lessons": "13db56a2a8bcc1ac336504890a23935cb07d2695a2aefed09eb97954a414b396",
-  "catalog_plan_line": "3bd00235a2c7aa8e7569b9fdc5eedbe41b7210c9f004b412f847a9423fa47b99",
-  "catalog_plan_line_chapter": "afc1320c0bca6a64d44b065926237a642982b2915d4698af49e9f3566547321e",
+  "catalog_plan_line": "785a3189f9a22f7708a37d27f5105e67bb7a179cd5acd2d6764f25677f34f722",
+  "catalog_plan_line_chapter": "7c96b570bf0d3ae7d7c29ab171ba53c5e3eb3429350a55eef8a8b5e3978e8202",
+  "catalog_plan_line_exam": "702a7278f9c04aafcce8deb3d6101b27b5449f32319891a4dad79192e9a58cf7",
   "catalog_plan_more_lessons": "c420485668796028c16e5dfe106709afd739f29db621054990be6368ab08113a",
   "catalog_plan_today": "82e923bcfc6457a8987e6e5f185dcf9062f80e280c6ae280f5cef13e9de2ecac",
   "catalog_plan_weeks": "5825440bd51baffbb82ad812f7085ad56634bf74bee31a977f17e108a2cf790a",
@@ -136,8 +136,9 @@
         <item quantity="one">Sınav %1$s civarında · yaklaşık %2$d gün kaldı</item>
         <item quantity="other">Sınav %1$s civarında · yaklaşık %2$d gün kaldı</item>
     </plurals>
-    <string name="catalog_plan_line">Zoonk ile planın senin seviyenden başlar ve programına uyum sağlar.</string>
-    <string name="catalog_plan_line_chapter">Zoonk ile planın bu üniteden başlar ve programına uyum sağlar.</string>
+    <string name="catalog_plan_line">Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor.</string>
+    <string name="catalog_plan_line_chapter">Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve bu üniteden başlıyor.</string>
+    <string name="catalog_plan_line_exam">Sınavına kadar her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor.</string>
     <string name="catalog_build_plan">Planımı oluştur</string>
     <string name="catalog_continue_plan">Planına devam et</string>
     <string name="catalog_try_lesson">Bir ders dene</string>
@@ -149,8 +150,6 @@
     <string name="catalog_quick_question">Kısa bir soru</string>
     <string name="catalog_guess_note">Cevabın %1$s dakikalık dersi başlatır.</string>
     <string name="catalog_example_plan">Ne kadar sürer</string>
-    <!-- Over a sample day of two or three lessons on a lesson's page. -->
-    <string name="catalog_lesson_example_plan">Örnek plan</string>
     <plurals name="catalog_plan_weeks">
         <item quantity="one">~%1$s hafta</item>
         <item quantity="other">~%1$s hafta</item>
@@ -168,7 +167,6 @@
         <item quantity="one">+ %1$d ders daha</item>
         <item quantity="other">+ %1$d ders daha</item>
     </plurals>
-    <string name="catalog_plan_caption">Bu bir örnek. Planın cevaplarına göre şekillenir, bu yüzden daha ileriden başlayıp daha erken bitebilir.</string>
     <string name="catalog_audience">Kimler için</string>
     <string name="catalog_outcomes">Yapabileceklerin</string>
     <!-- Heading over the list of a course's chapters and lessons. Not the learner's study plan. -->
@@ -222,7 +220,9 @@
     </plurals>
     <string name="catalog_chapter_heading">Ünite %1$s: %2$s</string>
     <string name="catalog_go_to_chapter">Üniteye git</string>
-    <string name="catalog_lesson_part_of">Bu ders %1$s kursunun bir parçası.</string>
+    <string name="catalog_keep_going_with">%1$s ile devam et</string>
     <string name="catalog_continue_lesson">Derse devam et</string>
     <string name="catalog_lesson_started">Bu derse başladın. Kaldığın yerden devam edebilirsin.</string>
+    <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
+    <string name="catalog_for_professionals">Profesyoneller için</string>
 </resources>

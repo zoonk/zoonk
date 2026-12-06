@@ -31,14 +31,9 @@
     <string name="country_change_body">New country: %1$s. We\'ll make a new plan for it. Finished lessons stay done.</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">Change country</string>
-    <!-- Title of the notice while a goal's plan is made again for its new country -->
     <string name="country_rebuild_title">Getting your new plan ready</string>
-    <!-- Under the notice while a goal's plan is made again for its new country -->
     <string name="country_rebuild_body">Keep studying this one until then.</string>
-    <!-- Replaces the notice that a new plan was being prepared, once it's ready -->
     <string name="country_rebuild_ready">Your new plan is ready.</string>
-    <!-- Title of the notice when making a goal's new plan failed -->
     <string name="country_rebuild_failed_title">Your new plan couldn\'t be made</string>
-    <!-- Under the notice that a goal's new plan couldn't be made -->
     <string name="country_rebuild_failed_body">Your plan is as it was.</string>
 </resources>

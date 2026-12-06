@@ -9376,9 +9376,9 @@ msgstr "Interrompi e usa le mie risposte"
 
 #. Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.
 #: src/onboarding/plan-receipt.tsx
-msgctxt "tN60ly"
-msgid "You work in this field"
-msgstr ""
+msgctxt "wLgOSY"
+msgid "Lessons for someone in the field"
+msgstr "Lezioni per chi lavora nel settore"
 
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
@@ -9606,7 +9606,7 @@ msgstr "Niente, sono all’inizio"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "5PIxsI"
 msgid "Start at the beginning of the topic"
-msgstr ""
+msgstr "Parti dall’inizio dell’argomento"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "uzFoxW"
@@ -10356,13 +10356,13 @@ msgstr "Il Briccone ci sarà {day}."
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "ftO1OT"
 msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr ""
+msgstr "Le prossime lezioni useranno i termini e i casi del settore. Le lezioni completate restano tali."
 
 #. What switching to lessons for someone new to the goal's field does
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "b43RKp"
 msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr ""
+msgstr "Le prossime lezioni spiegheranno i termini del settore man mano che compaiono. Le lezioni completate restano tali."
 
 #: src/plan-diff/use-change-rows.ts
 #: src/plan/plan-fit-suggestion.tsx
@@ -10483,55 +10483,55 @@ msgstr "Su cosa ti eserciti"
 #: src/plan/plan-audience.tsx
 msgctxt "kzwN1S"
 msgid "I'm new to this field"
-msgstr ""
+msgstr "Non ho esperienza in questo settore"
 
 #. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
 #: src/plan/plan-audience.tsx
 msgctxt "_Kx9qa"
 msgid "I work in this field"
-msgstr ""
+msgstr "Lavoro in questo settore"
 
 #. Confirms a new background for the goal
 #: src/plan/plan-audience.tsx
 msgctxt "ZjJ58j"
 msgid "Change background"
-msgstr ""
+msgstr "Cambia esperienza"
 
 #. Title of the question before a goal's lessons are written for another reader
 #: src/plan/plan-audience.tsx
 msgctxt "xGYlIf"
 msgid "Change your background?"
-msgstr ""
+msgstr "Vuoi cambiare la tua esperienza?"
 
 #. Under the question before switching to lessons for someone in the field
 #: src/plan/plan-audience.tsx
 msgctxt "6bzO1o"
 msgid "We'll write your next lessons for someone who works in this field. Finished lessons stay done."
-msgstr ""
+msgstr "Prepareremo le prossime lezioni per chi lavora in questo settore. Le lezioni completate restano tali."
 
 #. Under the question before switching to lessons for a newcomer
 #: src/plan/plan-audience.tsx
 msgctxt "yKMfpb"
 msgid "We'll write your next lessons for someone new to this field. Finished lessons stay done."
-msgstr ""
+msgstr "Prepareremo le prossime lezioni per chi è alle prime armi in questo settore. Le lezioni completate restano tali."
 
 #. Title of a choice between working in the field of the goal's subject or being new to it
 #: src/plan/plan-audience.tsx
 msgctxt "7h1IcI"
 msgid "Your background"
-msgstr ""
+msgstr "La tua esperienza"
 
 #. Under the choice of working in the goal's field
 #: src/plan/plan-audience.tsx
 msgctxt "Yl1z7m"
 msgid "Lessons use the field's terms and cases"
-msgstr ""
+msgstr "Le lezioni usano i termini e i casi del settore"
 
 #. Under the choice of being new to the goal's field
 #: src/plan/plan-audience.tsx
 msgctxt "NW6zwH"
 msgid "Lessons explain the field's terms as they come up"
-msgstr ""
+msgstr "Le lezioni spiegano i termini del settore man mano che compaiono"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -11095,25 +11095,25 @@ msgstr "Vuoi spostare la data dell’esame intorno al {date}?"
 #: src/plan/use-change-sentence.ts
 msgctxt "d3Sogn"
 msgid "From what you told us about your work."
-msgstr ""
+msgstr "In base a quello che ci hai raccontato del tuo lavoro."
 
 #. Why the app offers lessons for someone who works in the goal's field
 #: src/plan/use-change-sentence.ts
 msgctxt "9HIOql"
 msgid "You asked to go deeper on a few screens."
-msgstr ""
+msgstr "Hai chiesto di approfondire alcuni argomenti."
 
 #. Why the app offers lessons for someone new to the goal's field
 #: src/plan/use-change-sentence.ts
 msgctxt "tG13ay"
 msgid "Your first lessons were hard."
-msgstr ""
+msgstr "Le prime lezioni erano difficili."
 
 #. The learner switched whom their lessons are written for; new ones are being written
 #: src/plan/use-change-sentence.ts
 msgctxt "nEdJ1B"
 msgid "Done. Keep studying these lessons until the new ones are ready."
-msgstr ""
+msgstr "Fatto. Continua a studiare queste lezioni finché le nuove non saranno pronte."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
@@ -11293,13 +11293,13 @@ msgstr "Studiare fino al livello {level}?"
 #: src/plan/use-operation-question.ts
 msgctxt "eBJ8OK"
 msgid "Lessons for someone in the field?"
-msgstr ""
+msgstr "Lezioni per chi lavora nel settore?"
 
 #. Asks to write the lessons for someone new to the goal's field
 #: src/plan/use-operation-question.ts
 msgctxt "lw2vQr"
 msgid "Lessons for someone new to the field?"
-msgstr ""
+msgstr "Lezioni per chi è alle prime armi nel settore?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
@@ -11468,13 +11468,13 @@ msgstr "Più spiegazioni d’ora in poi."
 #: src/plan/use-operation-statement.ts
 msgctxt "aPYqUp"
 msgid "Lessons for someone in the field from now on."
-msgstr ""
+msgstr "Lezioni per chi lavora nel settore, d’ora in poi."
 
 #. Says the lessons are written for someone new to the goal's field
 #: src/plan/use-operation-statement.ts
 msgctxt "QthVsv"
 msgid "Lessons for someone new to the field from now on."
-msgstr ""
+msgstr "Lezioni per chi è alle prime armi nel settore, d’ora in poi."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"

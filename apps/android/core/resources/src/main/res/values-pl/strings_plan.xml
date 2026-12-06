@@ -19,6 +19,8 @@
   "plan_archive_title": "24c1c78648124319e5dc10ed0f82ce542b99265d6869f2641677c95e41bda5ee",
   "plan_ask_add_topics": "ccd8fb9152d9ccee19eca16969f00a85d8ade3979c0c5d2a6e0eeec0e3d8fd13",
   "plan_ask_aim": "d37954f4573c493b09d3526168ceca8fae70161cf98e1ea7b38c561165801cf6",
+  "plan_ask_audience_general": "031d76816aeba864d556cca9a9bd2ff962ba0ccc73a726e7becdf0aeb6dba52c",
+  "plan_ask_audience_practitioner": "36594405dd1e0b0a7aea1eadadace2073e9cc1f538bcc27f948318e9b9b5ee2d",
   "plan_ask_change": "22b48367d67a88073f2eaa43e6df2121ab1edee606beafbfbb765fdf0a12fb15",
   "plan_ask_daily_time": "a6ece6165f3087a6b5c0cf42d78478b0ce6a8bc7d303358e22a1a6dce2a73955",
   "plan_ask_date": "c0d446c83fb805707278dc4b24a43d5a953e2936eb6c58e045c0bb7c68d16676",
@@ -55,6 +57,18 @@
   "plan_ask_skip_areas": "1ad2e9c4b377bc70b67dd20ccbbef1b61b94156197ee0a6bfc21ebf1ec1d1bd3",
   "plan_ask_skip_basics": "1b73c6a92c408d6a22443310b5ce9cc3106c9329dec0efb4d1fa6e1aea30b45c",
   "plan_ask_usual_difficulty": "9e271249210ef0b156dbe14851da7179c0e6ba56bf19fcd8e5b742d80cdace0f",
+  "plan_audience_change_confirm": "578dd08d48f021545acce862fa90dc6eee8f36f8759585f255c03eea427babc9",
+  "plan_audience_change_general": "48d087cd40026bb568031903b24accc26b42fc8a446f092c8e63c5d6b1418b7e",
+  "plan_audience_change_practitioner": "3e1fd031e548bc29250e8dbd3b94f5350944c3893e6e2407ac25ea9d18b9995f",
+  "plan_audience_change_title": "1cf165562a9ebdaad74a4d079f6d072accdeee7a2e7386ddc65a3f31b369a5c1",
+  "plan_audience_general": "d687c98b963a2f57c0b303cafdc21ad81f45ce6c09bf40a70af8a7e931b56d07",
+  "plan_audience_general_detail": "e4bd1ea96a14c67176749b2ee694f64ccc4e1ad904e75752cf6d6e2ca21ef267",
+  "plan_audience_practitioner": "7262a8aa30eec8c40a71b2d9627437bb52873ef04dce17c38064242d749b3205",
+  "plan_audience_practitioner_detail": "8f5282917f883d2ea1b4fd0e33e440b5b35b5e9e5f34c67f9c5c632adb39dd00",
+  "plan_audience_title": "a2a7a3b92aa9a5af8e61c83aee73c8b6d0c43fe6ef591bdea39784f6466ca1be",
+  "plan_audience_why_background": "3a0bd070196b74b57f7149c4f3ba19ea404ebcff1977c5f5a22e06c2289441c4",
+  "plan_audience_why_go_deeper": "66e4e9211da954c5b7e11ffa1c9bb6cbf8288923603e4b3fc806a17d398840a7",
+  "plan_audience_why_hard_lessons": "0d300c97546adf3eb82123b7085ff73fb75d18b1c463f26572f97fc043793db6",
   "plan_base_deep": "c8988458519f7cb0808f74838dabbdd57d06905fe174f738feb701c19a41a7f4",
   "plan_base_essential": "3e29f95c76279cec73e87dfdb80ba5283247998d8e761d8902fa41a3962c56e6",
   "plan_base_names_time": "d3e33b9266971e64b1376df27debe6add907e7ab6e2ed80e78869bdf6f84240b",
@@ -88,6 +102,9 @@
   "plan_change_area_left_out": "34dc9474a07e0873f1b8fdbba8709c1617c16e5652f8e98bf699961194bcb24f",
   "plan_change_areas_from_basics": "df7de38510ebde70abfebc96012af60459793a5cc050402e00c3547bed22247b",
   "plan_change_areas_left_out_many": "8167341d739776e571c6c4b20ce41895a9fba2b7ac1a7fd384d6a949dfdcd97c",
+  "plan_change_audience_applied": "18b80d45fdf10205e78a0d77577cd258c32838d966db721ecd349b789d7cd899",
+  "plan_change_audience_general": "a825d41b79aa3eceb3d31f189e006c621dd21ca2699b16306612c527feb0c387",
+  "plan_change_audience_practitioner": "87c53904609d61fd591a286d28e4a708465259419ae20dc06f6b73f2c882e7dc",
   "plan_change_bases": "fbde912936677a8d1b66a817e84326e5dccb059761f53468f435e6fa8e017711",
   "plan_change_bases_deep": "45aee41cc53cd6fc5ab5219e8170534db3b6477afabdfb37ddc7387d7c80c7a9",
   "plan_change_bases_essential": "85bd22f098f9d5baf6340c1d3d548ad41737b516d18ee2ddff6941c9deb77b49",
@@ -191,6 +208,8 @@
   "plan_done_of_total": "6eddcb7da5f6ce20c8153a33389c3abfbfac5c5d424019b7040d8ca4769bf70b",
   "plan_done_suffix": "bcade6a466fb3ae47acbe6c355d04c6f608585e50f1c484ec0cf690bbcaabee7",
   "plan_editor_close": "6b050e15d4396b70c1162681cc713ad543639bd20c5920b584f7d5f4901185bb",
+  "plan_effect_audience_general": "c6d019ec4995298c35f1f4a1600c55e48f8599ee31b3544943ffc4ff0d47abed",
+  "plan_effect_audience_practitioner": "508e969b5440b8b3886df7db8e2ded036542e4d8cc67fd882efc91656df0eabd",
   "plan_effect_fewer": "8678b349c3a64fa56a4bc6de6766301a73beb8a9a7458be69cc05c8f4730e924",
   "plan_effect_fewer_before_end_date": "3dd29438e1b23c6d8045ba8dfeceb56a46d7ab8fe6ef554ebbb32d51ee3b49ab",
   "plan_effect_fewer_before_exam": "b586a42708de56fc1b4268db31a85213cc4caec09422dd42541cf7f291034981",
@@ -1392,6 +1411,16 @@
     <string name="plan_effect_row_starts_with">Na początek: %1$s</string>
     <string name="plan_effect_row_new_lessons_start">Początek nowych lekcji</string>
     <string name="plan_change_aim">Uczysz się teraz do poziomu %1$s.</string>
+    <!-- Says the lessons are written for someone who works in the goal's field -->
+    <string name="plan_change_audience_practitioner">Od teraz lekcje dla osoby pracującej w tej dziedzinie.</string>
+    <!-- Says the lessons are written for someone new to the goal's field -->
+    <string name="plan_change_audience_general">Od teraz lekcje dla osoby, która dopiero poznaje tę dziedzinę.</string>
+    <!-- The learner switched whom their lessons are written for; new ones are being written -->
+    <string name="plan_change_audience_applied">Gotowe. Ucz się dalej z tymi lekcjami, aż przygotujemy nowe.</string>
+    <!-- What switching to lessons for someone who works in the goal's field does -->
+    <string name="plan_effect_audience_practitioner">W kolejnych lekcjach pojawią się terminy i przykłady z tej dziedziny. Ukończone lekcje pozostaną ukończone.</string>
+    <!-- What switching to lessons for someone new to the goal's field does -->
+    <string name="plan_effect_audience_general">W kolejnych lekcjach będziemy wyjaśniać terminy z tej dziedziny, gdy się pojawią. Ukończone lekcje pozostaną ukończone.</string>
     <string name="plan_change_topics_added">Dodano do twojego planu: %1$s.</string>
     <!-- %1$s is one subject. -->
     <string name="plan_change_area_left_out">%1$s nie mieści się w twoim planie.</string>
@@ -1436,6 +1465,34 @@
     <string name="plan_ask_restore_activities">Przywrócić do lekcji: %1$s?</string>
     <string name="plan_ask_prerequisites">Zmienić zakres podstaw?</string>
     <string name="plan_ask_aim">Uczyć się do poziomu: %1$s?</string>
+    <!-- Title of a choice between working in the field of the goal's subject or being new to it -->
+    <string name="plan_audience_title">Twoje doświadczenie</string>
+    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
+    <string name="plan_audience_practitioner">Pracuję w tej dziedzinie</string>
+    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
+    <string name="plan_audience_general">Dopiero poznaję tę dziedzinę</string>
+    <!-- Under the choice of working in the goal's field -->
+    <string name="plan_audience_practitioner_detail">Lekcje wykorzystują terminy i przykłady z tej dziedziny</string>
+    <!-- Under the choice of being new to the goal's field -->
+    <string name="plan_audience_general_detail">Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają</string>
+    <!-- Title of the question before a goal's lessons are written for another reader -->
+    <string name="plan_audience_change_title">Zmienić swoje doświadczenie?</string>
+    <!-- Under the question before switching to lessons for someone in the field -->
+    <string name="plan_audience_change_practitioner">Przygotujemy kolejne lekcje dla osoby pracującej w tej dziedzinie. Ukończone lekcje pozostaną ukończone.</string>
+    <!-- Under the question before switching to lessons for a newcomer -->
+    <string name="plan_audience_change_general">Przygotujemy kolejne lekcje dla osoby, która dopiero poznaje tę dziedzinę. Ukończone lekcje pozostaną ukończone.</string>
+    <!-- Confirms a new background for the goal -->
+    <string name="plan_audience_change_confirm">Zmień swoje doświadczenie</string>
+    <!-- Asks to write the lessons for someone who works in the goal's field -->
+    <string name="plan_ask_audience_practitioner">Lekcje dla osoby pracującej w tej dziedzinie?</string>
+    <!-- Asks to write the lessons for someone new to the goal's field -->
+    <string name="plan_ask_audience_general">Lekcje dla osoby, która dopiero poznaje tę dziedzinę?</string>
+    <!-- Why the app offers lessons for someone in or new to the goal's field -->
+    <string name="plan_audience_why_background">Na podstawie informacji o twojej pracy.</string>
+    <!-- Why the app offers lessons for someone who works in the goal's field -->
+    <string name="plan_audience_why_go_deeper">Na kilku ekranach prosisz o więcej szczegółów.</string>
+    <!-- Why the app offers lessons for someone new to the goal's field -->
+    <string name="plan_audience_why_hard_lessons">Pierwsze lekcje sprawiały trudność.</string>
     <string name="plan_ask_fit_lessons">Dodać lekcje, na które masz czas?</string>
     <string name="plan_ask_remove_extras">Usunąć naukę strategii egzaminacyjnych z planu?</string>
     <string name="plan_ask_change">Zmienić plan?</string>

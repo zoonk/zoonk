@@ -9376,9 +9376,9 @@ msgstr "ここで終えて回答を使う"
 
 #. Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.
 #: src/onboarding/plan-receipt.tsx
-msgctxt "tN60ly"
-msgid "You work in this field"
-msgstr ""
+msgctxt "wLgOSY"
+msgid "Lessons for someone in the field"
+msgstr "その分野で働く人向けのレッスン"
 
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
@@ -9606,7 +9606,7 @@ msgstr "初めてで、まだ何も知らない"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "5PIxsI"
 msgid "Start at the beginning of the topic"
-msgstr ""
+msgstr "トピックの最初から始める"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "uzFoxW"
@@ -10356,13 +10356,13 @@ msgstr "トリックスターは{day}にあります。"
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "ftO1OT"
 msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr ""
+msgstr "これからのレッスンでは、分野の用語や事例を使います。完了したレッスンはそのまま完了です。"
 
 #. What switching to lessons for someone new to the goal's field does
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "b43RKp"
 msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr ""
+msgstr "これからのレッスンでは、分野の用語をその都度説明します。完了したレッスンはそのまま完了です。"
 
 #: src/plan-diff/use-change-rows.ts
 #: src/plan/plan-fit-suggestion.tsx
@@ -10483,55 +10483,55 @@ msgstr "練習内容"
 #: src/plan/plan-audience.tsx
 msgctxt "kzwN1S"
 msgid "I'm new to this field"
-msgstr ""
+msgstr "この分野は初めて"
 
 #. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
 #: src/plan/plan-audience.tsx
 msgctxt "_Kx9qa"
 msgid "I work in this field"
-msgstr ""
+msgstr "この分野で働いている"
 
 #. Confirms a new background for the goal
 #: src/plan/plan-audience.tsx
 msgctxt "ZjJ58j"
 msgid "Change background"
-msgstr ""
+msgstr "経験を変更する"
 
 #. Title of the question before a goal's lessons are written for another reader
 #: src/plan/plan-audience.tsx
 msgctxt "xGYlIf"
 msgid "Change your background?"
-msgstr ""
+msgstr "経験を変更しますか？"
 
 #. Under the question before switching to lessons for someone in the field
 #: src/plan/plan-audience.tsx
 msgctxt "6bzO1o"
 msgid "We'll write your next lessons for someone who works in this field. Finished lessons stay done."
-msgstr ""
+msgstr "これからのレッスンは、この分野で働く人向けに作成します。完了したレッスンはそのまま完了です。"
 
 #. Under the question before switching to lessons for a newcomer
 #: src/plan/plan-audience.tsx
 msgctxt "yKMfpb"
 msgid "We'll write your next lessons for someone new to this field. Finished lessons stay done."
-msgstr ""
+msgstr "これからのレッスンは、この分野が初めての人向けに作成します。完了したレッスンはそのまま完了です。"
 
 #. Title of a choice between working in the field of the goal's subject or being new to it
 #: src/plan/plan-audience.tsx
 msgctxt "7h1IcI"
 msgid "Your background"
-msgstr ""
+msgstr "経験"
 
 #. Under the choice of working in the goal's field
 #: src/plan/plan-audience.tsx
 msgctxt "Yl1z7m"
 msgid "Lessons use the field's terms and cases"
-msgstr ""
+msgstr "レッスンでは分野の用語や事例を使います"
 
 #. Under the choice of being new to the goal's field
 #: src/plan/plan-audience.tsx
 msgctxt "NW6zwH"
 msgid "Lessons explain the field's terms as they come up"
-msgstr ""
+msgstr "レッスンでは分野の用語をその都度説明します"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -11095,25 +11095,25 @@ msgstr "試験日を{date}ごろに変更しますか？"
 #: src/plan/use-change-sentence.ts
 msgctxt "d3Sogn"
 msgid "From what you told us about your work."
-msgstr ""
+msgstr "仕事について教えてもらった内容をもとにしています。"
 
 #. Why the app offers lessons for someone who works in the goal's field
 #: src/plan/use-change-sentence.ts
 msgctxt "9HIOql"
 msgid "You asked to go deeper on a few screens."
-msgstr ""
+msgstr "いくつかの画面で、もっと詳しく学びたいと伝えてくれました。"
 
 #. Why the app offers lessons for someone new to the goal's field
 #: src/plan/use-change-sentence.ts
 msgctxt "tG13ay"
 msgid "Your first lessons were hard."
-msgstr ""
+msgstr "最初のレッスンは難しかったようです。"
 
 #. The learner switched whom their lessons are written for; new ones are being written
 #: src/plan/use-change-sentence.ts
 msgctxt "nEdJ1B"
 msgid "Done. Keep studying these lessons until the new ones are ready."
-msgstr ""
+msgstr "完了しました。新しいレッスンができるまで、今あるレッスンを続けて学習できます。"
 
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
@@ -11293,13 +11293,13 @@ msgstr "{level}まで学びますか？"
 #: src/plan/use-operation-question.ts
 msgctxt "eBJ8OK"
 msgid "Lessons for someone in the field?"
-msgstr ""
+msgstr "この分野で働く人向けのレッスン？"
 
 #. Asks to write the lessons for someone new to the goal's field
 #: src/plan/use-operation-question.ts
 msgctxt "lw2vQr"
 msgid "Lessons for someone new to the field?"
-msgstr ""
+msgstr "この分野が初めての人向けのレッスン？"
 
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
@@ -11468,13 +11468,13 @@ msgstr "これからは解説を増やします。"
 #: src/plan/use-operation-statement.ts
 msgctxt "aPYqUp"
 msgid "Lessons for someone in the field from now on."
-msgstr ""
+msgstr "これからは、この分野で働く人向けのレッスン。"
 
 #. Says the lessons are written for someone new to the goal's field
 #: src/plan/use-operation-statement.ts
 msgctxt "QthVsv"
 msgid "Lessons for someone new to the field from now on."
-msgstr ""
+msgstr "これからは、この分野が初めての人向けのレッスン。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"

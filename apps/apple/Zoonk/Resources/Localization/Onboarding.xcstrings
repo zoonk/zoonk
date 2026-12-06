@@ -1213,12 +1213,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Pozostał %lld plik do przesłania"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1229,6 +1223,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Pozostało %lld plików do przesłania"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pozostał %lld plik do przesłania"
                 }
               },
               "other" : {
@@ -9297,6 +9297,65 @@
         }
       }
     },
+    "Lessons for someone in the field" : {
+      "comment" : "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektionen für Fachkräfte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecciones para alguien que trabaja en este campo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leçons pour les professionnels du domaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni per chi lavora nel settore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その分野で働く人向けのレッスン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 분야 종사자를 위한 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje dla osób z branży"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas para quem trabalha na área"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alanında çalışanlara yönelik dersler"
+          }
+        }
+      }
+    },
     "Level test" : {
       "localizations" : {
         "de" : {
@@ -16151,7 +16210,62 @@
       }
     },
     "Start at the beginning of the topic" : {
-      "comment" : "Level choice detail"
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Anfang des Themas starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar desde el principio del tema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer au début du sujet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti dall’inizio dell’argomento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トピックの最初から始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제의 처음부터 시작하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij od początku tematu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar pelo início do tópico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konuya en başından başla"
+          }
+        }
+      }
     },
     "Start free, no account needed." : {
       "comment" : "Under a course's Build my plan for a visitor\nUnder onboarding's steps for a visitor or a guest",
@@ -26871,9 +26985,6 @@
           }
         }
       }
-    },
-    "You work in this field" : {
-      "comment" : "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor."
     }
   },
   "version" : "1.0"

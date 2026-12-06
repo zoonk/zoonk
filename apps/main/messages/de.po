@@ -572,7 +572,7 @@ msgstr "{chapter}: Kurs {course}"
 #: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
 msgctxt "MgRkLo"
 msgid "For professionals"
-msgstr ""
+msgstr "Für Fachkräfte"
 
 #. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/content-country-line.tsx

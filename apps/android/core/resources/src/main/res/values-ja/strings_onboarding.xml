@@ -123,7 +123,7 @@
   "onboarding_level_intermediate_description": "b6141b567839722e83f01556e140aecf6e1a8481f032f2e01c171f289f57b6d2",
   "onboarding_level_label": "c251d0cacbb1a31d981c3dac3fb5d15e0e5b7511114e2728d04a815d7f6aa190",
   "onboarding_level_none": "dc422ae7e89dadddb747eea7f7ec61a9c5e13b4c237a73245ce11b4e9f864e10",
-  "onboarding_level_none_description": "6933541f56b32a3269892053947d7c00512e622ec159a9c5169fdaa1b2f267a9",
+  "onboarding_level_none_description": "6075b6626860ccefe9bb671f03a68c489eef2274346fbb876ae675c6eaaf21ad",
   "onboarding_level_test": "06e974ea8a992a03b152d300bc050b0451395d9df69efeebf16cb7040789dd36",
   "onboarding_level_test_description": "881f05221ace60657681ba9180cccebbadeb932189dc20dd0374cc22a0cf51c5",
   "onboarding_level_title": "18f8afa27f7b1ed56da77f92b0d9612ec712807f34217858c39b53880b89cb45",
@@ -257,6 +257,7 @@
   "onboarding_row_language": "8656dd5075ac84350060a275c8b43cc46bf626f283207d2c4e237315f3454959",
   "onboarding_row_last_cutoff": "236c9ce71d2e14a9a01b17ed2a6a994517387d5f1a5d89d4f51936fe76e4b644",
   "onboarding_row_level": "4e9dfe12385a8026960d647f89fcc275d9d0bf334aeef0a06a3df7296de3890c",
+  "onboarding_row_level_field": "3ae74e1459d5025de0271eb723309733fb389bbfff31ac2b0fa05361c0ebe272",
   "onboarding_row_material": "48661f6d7db2428168981919916489e70e02fa581b88de513d645f7ae5b7e97d",
   "onboarding_row_material_all_missing_note": "cecdadab54b15a49a7f728d4b86790119d95290e57bf3081120704dcd1c99106",
   "onboarding_row_material_all_unread_note": "f2b8f9a9dd6c8db8bee94689e8c57dc01b43fb064b84fd1357f91689488c9556",
@@ -408,6 +409,8 @@
     <string name="onboarding_row_goal">目標</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">知っていること</string>
+    <!-- Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor. -->
+    <string name="onboarding_row_level_field">その分野で働く人向けのレッスン</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">入力内容より</string>
     <string name="onboarding_row_language">言語</string>
@@ -629,7 +632,7 @@
     <string name="onboarding_course_failed">このコースを開始できませんでした。</string>
     <string name="onboarding_course_start_free">アカウントなしで無料で始められます。</string>
     <string name="onboarding_level_none">初めてで、まだ何も知らない</string>
-    <string name="onboarding_level_none_description">身近な例を使って、一から学びます</string>
+    <string name="onboarding_level_none_description">トピックの最初から始める</string>
     <string name="onboarding_level_basic">基礎は知っている</string>
     <string name="onboarding_level_basic_description">少し知っています</string>
     <string name="onboarding_level_intermediate">以前に学んだことがある</string>
