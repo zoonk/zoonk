@@ -54,8 +54,9 @@ const LIST_PARTS = {
   label: "[data-slot=list-row-title]",
   lead: "[data-slot=list-row-lead]",
   mark: "[data-slot=list-row-leading], [data-slot=list-row-icon]",
-  // A line under the label: a description, or a progress bar, which has no words.
-  note: "[data-slot=list-row-description], [data-slot=coverage-bar]",
+  // A line under the label: a description, a progress bar, which has no words, or what a choice
+  // holds under its row, such as a failed pick's retry.
+  note: "[data-slot=list-row-description], [data-slot=coverage-bar], [data-slot=choice-attached]",
   value: "[data-slot=list-row-trailing]",
 } satisfies WebPiece["parts"];
 

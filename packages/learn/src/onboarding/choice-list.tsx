@@ -208,6 +208,7 @@ export function ChoiceList<Value extends string>({
               <div
                 className={cn(CHOICE_ATTACHED_CLASS, numberKeys && "pointer-fine:ps-8")}
                 data-highlighted={choice.value === value || undefined}
+                data-slot="choice-attached"
               >
                 {choice.attached}
               </div>
