@@ -11,7 +11,6 @@ const MAX_ATTEMPTS = 8;
 const SKILLS_PER_CALL = 40;
 const STALE_CLAIM_MS = 10 * 60 * 1000;
 
-/** Places every skill at its band's upper level as one people talk through, except the ones the model skips. */
 function mockLevels({ skipped = [] }: { skipped?: string[] } = {}) {
   vi.mocked(classifySkillLevels).mockImplementation(async ({ skills }: SkillLevelsParams) => {
     const answered = skills.filter((skill) => !skipped.includes(skill.id));

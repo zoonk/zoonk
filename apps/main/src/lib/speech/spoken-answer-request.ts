@@ -59,7 +59,6 @@ export async function requestSpokenGrade({
     answerIds: string[];
     practiceDurationMs: number;
   };
-  /** A practice or review block whose say-it this recording answers, with `studySessionId`. */
   sayItBlockId?: string;
 }): Promise<SpokenAnswerOutcome> {
   const form = new FormData();

@@ -9,12 +9,6 @@ export type SkillTagsBackfill =
   | { owed: number; status: "preview" }
   | { owed: number; skillIds: string[]; status: "apply" };
 
-/**
- * The Library language skills plans or shared language graphs use that still owe a level or a main
- * mode, for a release pass by a staff login. A preview counts them with a read login; `apply`, with
- * the repair scope, returns them for the API to start the tagging workflow, which claims each skill
- * before its call, so a pass overlapping a sweep never pays twice for one tag.
- */
 export async function prepareSkillTagsBackfill({
   apply,
 }: {

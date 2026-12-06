@@ -1,3 +1,4 @@
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { targetCutoffSchema } from "../../exams/cutoffs/target-cutoff-contract";
@@ -5,7 +6,6 @@ import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
-import { LANGUAGE_FOCUSES } from "../../language/aims/language-focus";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
 import {
   type GoalUnderstandingView,

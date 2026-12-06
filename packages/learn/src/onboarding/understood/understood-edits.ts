@@ -1,6 +1,6 @@
-import { isLanguageFocus } from "@zoonk/core/language/aims/language-focus";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { isLanguageFocus } from "@zoonk/utils/language-focus";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
 
 type GoalDraft = UnderstoodGoalView["draft"];

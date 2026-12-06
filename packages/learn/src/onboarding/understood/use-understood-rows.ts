@@ -7,11 +7,11 @@ import {
   type LanguageAimView,
   isLanguageReason,
 } from "@zoonk/core/language/aims/language-aims";
-import { type LanguageFocus } from "@zoonk/core/language/aims/language-focus";
 import {
   type OnboardingExamDate,
   type UnderstoodGoalView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
@@ -50,7 +50,6 @@ export type UnderstoodRow = {
   choiceDates?: string[];
   /** For a `contentCountry` row, the country and the ones its picker suggests first. */
   contentCountry?: { code: string; language: string; suggested: readonly SuggestedCountry[] };
-  /** For a `focus` row, the goal's focus and whether its calls need a subscription. */
   focus?: { callsRequirePlus: boolean; value: LanguageFocus };
   /** For a `country` row, the language and the countries it can change to. */
   country?: { choices: readonly RegionChoice[]; language: string };
@@ -183,10 +182,6 @@ function useTargetRow() {
   };
 }
 
-/**
- * Shown for both values, so a reading that missed what the learner asked for can be corrected
- * before the plan is built. Absent for a goal that can't have a focus.
- */
 function useFocusRow() {
   const words = useLanguageFocusWords();
 

@@ -1,11 +1,11 @@
 import { type Goal, prisma } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { updateGoal } from "../../goals/update-goal";
-import { type LanguageFocus } from "../../language/aims/language-focus";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { createOnboardingGoals } from "./create-onboarding-goals";
 import { reviseOnboardingDraft } from "./revise-onboarding-draft";

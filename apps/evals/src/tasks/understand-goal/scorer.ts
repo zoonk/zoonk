@@ -1,6 +1,7 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 const FULL = 10;
 const MIN_SCORE = 1;
@@ -27,8 +28,7 @@ type ExpectedGoal = {
   examTarget?: "admission" | "position" | "score" | null;
   examYear?: number;
   hasTargetDate?: boolean;
-  /** Language goals only: whether the words ask to speak or talk with people. */
-  languageFocus?: "balanced" | "conversation";
+  languageFocus?: LanguageFocus;
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;

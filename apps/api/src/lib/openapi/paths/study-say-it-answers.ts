@@ -3,13 +3,13 @@ import { sayItListeningInputSchema } from "@zoonk/core/sessions/say-it-contract"
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { studyBlockPathParamsSchema } from "../schemas/paths";
 import {
-  conflictResponse,
   jsonResponse,
   notFoundResponse,
   unauthorizedResponse,
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
+import { studyAnswerConflictResponse } from "../schemas/study-answer-responses";
 import { AUTHENTICATED_SECURITY } from "../security";
 
 const readErrors = {
@@ -31,10 +31,7 @@ export function studySayItAnswerOperations(tags: string[]) {
       responses: {
         "200": jsonResponse(lessonStepCheckResultSchema, "The verdict"),
         ...readErrors,
-        "409": {
-          ...conflictResponse,
-          description: `Already answered or block not started. Error codes: ${studySessionErrorCodes.alreadyAnswered}, ${studySessionErrorCodes.blockNotActive}.`,
-        },
+        "409": studyAnswerConflictResponse,
         "422": {
           ...unprocessableEntityResponse,
           description: `The answer isn't one to the say-it's listening screen. Error code: ${studySessionErrorCodes.invalidItem}.`,

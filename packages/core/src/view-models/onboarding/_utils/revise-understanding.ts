@@ -1,11 +1,12 @@
 import "server-only";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
 import { isGoalRegion } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
 import { isLanguageAim } from "../../../language/aims/language-aims";
-import { type LanguageFocus, canHaveLanguageFocus } from "../../../language/aims/language-focus";
+import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type OnboardingDraftEdit } from "../onboarding-draft-edit-contract";
 import { getUnderstoodAim } from "./understanding-view";
@@ -113,7 +114,6 @@ function reviseGoal({
   }
 }
 
-/** A reason edited into a certificate takes the focus away; one edited out of it brings it back. */
 function getCardFocus(goal: UnderstoodGoalView): { languageFocus?: LanguageFocus } {
   const { details = {}, kind } = goal.draft;
 
@@ -122,7 +122,6 @@ function getCardFocus(goal: UnderstoodGoalView): { languageFocus?: LanguageFocus
     : {};
 }
 
-/** Only a card that offers a focus takes one. */
 function reviseAnyGoal({
   edit,
   goal,

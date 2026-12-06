@@ -210,7 +210,6 @@ export function SettingChoiceList<Value extends string>({
 }: {
   choices: Choice<Value>[];
   label: string;
-  /** Off where the choices share the screen with other controls. */
   numberKeys?: boolean;
   onPick: (value: Value) => void;
   pending: boolean;

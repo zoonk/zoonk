@@ -2,10 +2,6 @@ import { type BuildPlanInput } from "./build-plan";
 import { type QueueUnit } from "./plan-units";
 import { OPEN_TOPICS, type TalkFirst } from "./topic-rotation";
 
-/**
- * A conversation-focused plan's talk-first order. A plan following a course lets a spoken situation
- * pass only the topics it would run beside anyway, so the course's chapters keep their order.
- */
 export function getTalkFirst({
   carried,
   input,

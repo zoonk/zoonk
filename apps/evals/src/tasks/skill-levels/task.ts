@@ -58,11 +58,6 @@ function checkLabels({
   };
 }
 
-/**
- * Scores the labeled skills' levels and modes together, each label one point; a skill the model
- * left untagged counts as wrong. The conclusion reports levels and modes apart, so level accuracy
- * reads as it did before modes were asked.
- */
 const scoreSkillLevels: TaskScorer<SkillLevelsExpected> = ({ output, testCase }) => {
   const tags = parseTags(output);
   const expected = testCase.expected;

@@ -1,17 +1,10 @@
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import {
-  type LanguageFocus,
-  canHaveLanguageFocus,
-  isLanguageFocus,
-} from "../language/aims/language-focus";
+import { type LanguageFocus, isLanguageFocus } from "@zoonk/utils/language-focus";
+import { canHaveLanguageFocus } from "../language/aims/language-focus";
 import { readStoredUnderstanding } from "./_utils/goal-content-country";
 import { type GoalDraft } from "./goal-contract";
 
-/**
- * The focus the onboarding card the learner confirmed holds for this goal: read from their words,
- * or the one they picked on the card. Balanced without a card.
- */
 export async function readCardLanguageFocus({
   draft,
   tx,

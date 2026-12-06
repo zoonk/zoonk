@@ -35,7 +35,6 @@ export type SayItActions = {
   record: (
     input: Recording & { attemptId: string; stepId: string },
   ) => Promise<SpokenAnswerOutcome>;
-  /** The say-it was answered elsewhere, or its block isn't open: read the block again. */
   refresh: () => void;
 };
 
@@ -101,10 +100,6 @@ function getListeningReason({
   return cantTalk ? "cantTalk" : "noMicrophone";
 }
 
-/**
- * Whether this device can answer a say-it today: out loud, or on its listening version. A learner
- * who can do neither gets the questions it replaces, as a lesson leaves that screen out.
- */
 export function useCanSayIt(): boolean {
   const [cantTalk] = useTodayChoice(CANT_TALK_TODAY);
   const [cantListen] = useTodayChoice(CANT_LISTEN_TODAY);
@@ -113,11 +108,6 @@ export function useCanSayIt(): boolean {
   return !cantListen || (canRecord && !cantTalk);
 }
 
-/**
- * A practice or review block's sentence to say out loud, on the lesson's own speaking screen. It
- * becomes the screen's listening version when the learner can't talk today, has no microphone, or
- * a spoken answer's check is refused for its help limit.
- */
 export function SayItStep({
   actions,
   onDone,

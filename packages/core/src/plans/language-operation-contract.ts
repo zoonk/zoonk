@@ -1,6 +1,6 @@
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
 import { LANGUAGE_AIMS } from "../language/aims/language-aims";
-import { LANGUAGE_FOCUSES } from "../language/aims/language-focus";
 
 export const setAimOperationSchema = z
   .object({ aim: z.enum(LANGUAGE_AIMS), kind: z.literal("setAim") })

@@ -17,7 +17,6 @@ function getAimDetails({ details, state }: { details: JsonObject; state: PlanSta
   return aim === undefined ? null : withLanguageAim({ aim, details });
 }
 
-/** The focus lives in the goal's details, where onboarding wrote it. */
 function getFocusDetails({ details, state }: { details: JsonObject; state: PlanState }) {
   const focus = state.goal.languageFocus;
 

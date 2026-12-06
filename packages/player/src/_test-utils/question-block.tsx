@@ -123,7 +123,6 @@ export function openQuestionBlock({
   return { answer };
 }
 
-/** A practice block whose say-it replaces its last question, played as the web app plays it. */
 export function openSayItBlock({
   actions,
   onAnswer,

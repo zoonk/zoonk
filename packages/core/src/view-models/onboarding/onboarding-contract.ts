@@ -1,4 +1,5 @@
 import { type ProfileQuestion } from "@zoonk/db/enums";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -21,7 +22,6 @@ import {
   type LanguageAimView,
   type OnboardingLanguageAim,
 } from "../../language/aims/language-aims";
-import { type LanguageFocus } from "../../language/aims/language-focus";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
 import { type GoalWarmUp } from "../../library/warm-ups/warm-up-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";

@@ -41,7 +41,6 @@ export function useQuestionBlock({
 }: {
   actions: QuestionBlockActions;
   detail: StudyBlockDetail;
-  /** The say-it's place among the questions, when this run plays it. */
   sayIt?: SayItSlot | null;
 }) {
   const total = countSlots(detail, sayIt);
@@ -131,7 +130,6 @@ export function useQuestionBlock({
       }
     },
     retryFinish: () => dispatch({ type: "finish" }),
-    /** Ends the say-it's slot with its answer and goes on. */
     saidIt: ({ isCorrect }: { isCorrect: boolean }) => {
       shownAt.current = performance.now();
       dispatch({ isCorrect, type: "saidIt" });

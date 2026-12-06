@@ -4,7 +4,6 @@ import { type PlanState } from "./plan-state";
 
 type LanguageOperationResult = { error: "notLanguage" } | { state: PlanState };
 
-/** A focus only for a goal that can have one: a certificate's exam decides what its plan practices. */
 export function applyLanguageOperation({
   goalKind,
   operation,

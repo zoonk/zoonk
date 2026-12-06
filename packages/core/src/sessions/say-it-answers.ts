@@ -3,16 +3,12 @@ import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { claimUsage } from "../entitlements/claim-usage";
 import {
-  loadLanguageStepEvidence,
+  loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
 import { schedulePronunciationReviews } from "../language/pronunciation/schedule-pronunciation-reviews";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
-import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
-import {
-  SPOKEN_EVIDENCE_SCORE,
-  gradeSpokenRecording,
-} from "../library/language/_utils/grade-spoken-recording";
+import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import {
   type SpokenAudio,
   isValidSpokenAudio,
@@ -21,12 +17,11 @@ import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
   type SpokenAnswerGrade,
+  recordingGradeSchema,
 } from "../library/language/spoken-answer-contract";
-import { recordingGradeSchema } from "../mistakes/_utils/spoken-practice-grade";
 import { recordSessionAttempt } from "./_utils/record-session-attempt";
 import { type FoundSayIt, findSayIt, toSayItAnswer, trackSayIt } from "./_utils/say-it-answer";
 
-/** The grade a recording got, read back for a repeated or a second take on an answered say-it. */
 async function readSavedGrade(attempt: Attempt): Promise<SpokenAnswerGrade | null> {
   const saved = await prisma.modelGrade.findUnique({ where: { id: attempt.id } });
 
@@ -63,10 +58,9 @@ async function recordSpokenSayIt({
   const { lesson, userId } = found;
   const { content } = lesson.step;
 
-  const evidence = await loadLanguageStepEvidence({
-    isCorrect: grade.score >= SPOKEN_EVIDENCE_SCORE,
+  const evidence = await loadSpokenAnswerEvidence({
     lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
-    step: { kind: "spokenAnswer", wordId: null },
+    score: grade.score,
     userId,
   });
 
@@ -175,40 +169,26 @@ export async function gradeSayIt({
     return usage;
   }
 
-  const graded = await runAnswerGrade({
+  const graded = await gradeCachedRecording({
     attemptId,
-    cacheWithoutModelClaim: true,
-    grade: () =>
-      gradeSpokenRecording({
-        audio,
-        cacheExplanation: false,
-        micStartupMs: fields.micStartupMs,
-        step: {
-          id: lesson.step.id,
-          learnerLanguage: lesson.language,
-          romanization: lesson.step.content.romanization,
-          storedContent: lesson.step.content,
-          targetLanguage: lesson.step.content.language,
-          targetText: lesson.step.content.targetText,
-        },
-        userId,
-      }),
-    questionId: lesson.step.id,
+    audio,
+    cacheExplanation: false,
+    micStartupMs: fields.micStartupMs,
+    step: {
+      id: lesson.step.id,
+      learnerLanguage: lesson.language,
+      romanization: lesson.step.content.romanization,
+      storedContent: lesson.step.content,
+      targetLanguage: lesson.step.content.language,
+      targetText: lesson.step.content.targetText,
+    },
     userId,
   });
 
-  if (graded.status === "retryable") {
-    return { retryAfterSeconds: 1, status: "slowDown" };
+  if (graded.status !== "graded") {
+    return graded;
   }
 
-  if (graded.result.status === "missedStart") {
-    return { status: "missedStart" };
-  }
-
-  if (graded.result.status === "noSpeech" || graded.result.grade === null) {
-    return { status: "noSpeech" };
-  }
-
-  const grade = recordingGradeSchema.parse(graded.result.grade);
+  const { grade } = graded;
   return recordSpokenSayIt({ attemptId, fields, found, grade });
 }
