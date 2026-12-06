@@ -98,7 +98,6 @@ export type SessionBuildInput = {
   remedial?: RemedialWork;
   /** A selected review is identified before Open assigns its persisted row ID. */
   reviewPlanItemKey?: string | null;
-  /** A conversation-focused language goal's sentences to say in place of some practice or review. */
   sayIt?: SayItWork;
   /** Reviews weak studied topics when nothing is due and no other work remains. */
   weakestReview?: boolean;

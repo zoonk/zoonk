@@ -22,7 +22,6 @@ export type FoundSayIt = {
   userId: string;
 };
 
-/** The learner's own practice or review block whose say-it is this speaking screen. */
 export async function findSayIt({
   blockId,
   sessionId,

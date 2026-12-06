@@ -42,6 +42,30 @@ function isField(row: UnderstoodRow, field: Field | null): boolean {
   return field !== null && row.editable?.key === field;
 }
 
+function useGoalRows({
+  callsRequirePlus,
+  countryAsked,
+  goal,
+  timeZone,
+}: {
+  callsRequirePlus: boolean;
+  countryAsked?: boolean;
+  goal: UnderstoodGoalView;
+  timeZone: string;
+}) {
+  return useUnderstoodRows(timeZone)({
+    contentCountry: goal.contentCountry,
+    countryAsked,
+    cutoff: goal.cutoff,
+    draft: goal.draft,
+    examDates: goal.examDates,
+    focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
+    languageAim: goal.languageAim,
+    regionChoices: goal.regionChoices,
+    suggested: goal.suggested,
+  });
+}
+
 function GoalCard({
   callsRequirePlus,
   edited,
@@ -63,23 +87,10 @@ function GoalCard({
   startSaving: React.TransitionStartFunction;
   timeZone: string;
 }) {
-  const rowsFor = useUnderstoodRows(timeZone);
   const countryAsked = useFirstValue(Boolean(goal.draft.targetRegion));
 
-  const rows = [
-    ...rowsFor({
-      contentCountry: goal.contentCountry,
-      countryAsked,
-      cutoff: goal.cutoff,
-      draft: goal.draft,
-      examDates: goal.examDates,
-      focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
-      languageAim: goal.languageAim,
-      regionChoices: goal.regionChoices,
-      suggested: goal.suggested,
-    }),
-    ...extraRows,
-  ];
+  const goalRows = useGoalRows({ callsRequirePlus, countryAsked, goal, timeZone });
+  const rows = [...goalRows, ...extraRows];
 
   return (
     <ul className="flex flex-col [&>li+li]:border-t">
@@ -109,18 +120,7 @@ function LockedGoalCard({
   goal: UnderstoodGoalView;
   timeZone: string;
 }) {
-  const rowsFor = useUnderstoodRows(timeZone);
-
-  const rows = rowsFor({
-    contentCountry: goal.contentCountry,
-    cutoff: goal.cutoff,
-    draft: goal.draft,
-    examDates: goal.examDates,
-    focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
-    languageAim: goal.languageAim,
-    regionChoices: goal.regionChoices,
-    suggested: goal.suggested,
-  });
+  const rows = useGoalRows({ callsRequirePlus, goal, timeZone });
 
   return (
     <ul className="flex flex-col [&>li+li]:border-t">

@@ -235,7 +235,7 @@ function useSettingStatement() {
     if (operation.kind === "setLanguageFocus") {
       return operation.focus === "conversation"
         ? t("Your plan now practices conversation most.")
-        : t("Your plan now practices every skill evenly.");
+        : t("Your plan now practices reading, listening, writing and speaking evenly.");
     }
 
     if (operation.kind === "setWrittenCadence") {

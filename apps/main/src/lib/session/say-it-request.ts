@@ -4,7 +4,6 @@ import { type SayItListenOutcome } from "@zoonk/learn/session/session-types";
 import { type SayItActions } from "@zoonk/player/lesson/say-it-step";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
-/** A block's say-it, answered out loud through the API or on its listening screen through Main. */
 export function getSayItRequests({
   blockId,
   refresh,

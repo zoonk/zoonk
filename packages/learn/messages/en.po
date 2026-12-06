@@ -11247,8 +11247,8 @@ msgstr "Practice conversation most?"
 #. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
 #: src/plan/use-operation-question.ts
 msgctxt "PSLDPu"
-msgid "Practice every skill evenly?"
-msgstr "Practice every skill evenly?"
+msgid "Practice reading, listening, writing and speaking evenly?"
+msgstr "Practice reading, listening, writing and speaking evenly?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
@@ -11425,8 +11425,8 @@ msgstr "Your plan now practices conversation most."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "K39euK"
-msgid "Your plan now practices every skill evenly."
-msgstr "Your plan now practices every skill evenly."
+msgid "Your plan now practices reading, listening, writing and speaking evenly."
+msgstr "Your plan now practices reading, listening, writing and speaking evenly."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"

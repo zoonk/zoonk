@@ -1,9 +1,10 @@
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { detectLanguageExam } from "../../../exams/language-exam";
 import { readCardLanguageFocus } from "../../../goals/goal-language-focus";
 import { getReasonAim } from "../../../language/aims/language-aims";
-import { type LanguageFocus, getReasonLanguageFocus } from "../../../language/aims/language-focus";
+import { getReasonLanguageFocus } from "../../../language/aims/language-focus";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 
 type ReasonInput = Extract<OnboardingAnswerInput, { question: "reason" }>;
@@ -30,7 +31,6 @@ export function getReasonDetails({
   };
 }
 
-/** The card's focus for a language goal whose plan the learner hasn't seen; undefined otherwise. */
 export async function loadReasonCardFocus({
   goal,
   input,

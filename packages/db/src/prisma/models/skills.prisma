@@ -18,7 +18,6 @@ enum CefrLevel {
   C2
 }
 
-/// What a learner mostly does to handle a language situation.
 enum SkillMainMode {
   spokenInteraction @map("spoken_interaction")
   listening
@@ -41,13 +40,8 @@ model Skill {
   level          CourseLevel?
   /// A language skill's level within its band (`level`); null until tagged.
   cefrLevel      CefrLevel?          @map("cefr_level")
-  /// A language skill's main mode; null until tagged with its level.
   mainMode       SkillMainMode?      @map("main_mode")
-  /// Tries at tagging `cefrLevel` and `mainMode`, a step's retries included; a skill at the cap
-  /// isn't tried again.
   cefrAttempts   Int                 @default(0) @map("cefr_attempts") @db.SmallInt
-  /// The run tagging `cefrLevel` and `mainMode` and when it claimed the skill, so two runs never pay
-  /// for one tag.
   cefrRunId      String?             @map("cefr_run_id")
   cefrClaimedAt  DateTime?           @map("cefr_claimed_at")
   /// Null until the item writer was asked for typed-number questions, false when it found none.

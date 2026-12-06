@@ -1,13 +1,12 @@
 "use client";
 
-import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/core/language/aims/language-focus";
 import { Button } from "@zoonk/ui/components/button";
+import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ChoicePicker, useChoicePick } from "../_components/choice-picker";
+import { ChoicePicker } from "../_components/choice-picker";
 import { SettingChoiceList } from "../onboarding/choice-list";
 
-/** What a language plan gives the most time to, in the words every screen that sets it uses. */
 export function useLanguageFocusWords() {
   const t = useExtracted();
 
@@ -25,10 +24,6 @@ export function useLanguageFocusWords() {
   };
 
   return {
-    /**
-     * What leaning toward conversation brings this learner: calls come with a subscription, so a
-     * learner without one hears only what they get and that calls need one.
-     */
     conversationLine: ({ callsRequirePlus }: { callsRequirePlus: boolean }): string =>
       callsRequirePlus
         ? t({
@@ -51,7 +46,6 @@ export function useLanguageFocusWords() {
   };
 }
 
-/** `details` says under a choice what it comes to, such as when the plan would end with it. */
 export function LanguageFocusChoices({
   callsRequirePlus,
   details,
@@ -92,26 +86,6 @@ export function LanguageFocusChoices({
   );
 }
 
-function PickedFocusChoices({
-  callsRequirePlus,
-  value,
-}: {
-  callsRequirePlus: boolean;
-  value: LanguageFocus;
-}) {
-  const { pending, pick } = useChoicePick();
-
-  return (
-    <LanguageFocusChoices
-      callsRequirePlus={callsRequirePlus}
-      onPick={pick}
-      pending={pending}
-      value={value}
-    />
-  );
-}
-
-/** A row's own edit: its chevron opens the two choices, and a pick saves at once. */
 export function LanguageFocusPicker({
   callsRequirePlus,
   label,
@@ -119,7 +93,6 @@ export function LanguageFocusPicker({
   value,
 }: {
   callsRequirePlus: boolean;
-  /** The row's name, for the button's label. */
   label: string;
   /** False when it couldn't be saved, which keeps the choices open. */
   onPick: (focus: LanguageFocus) => Promise<boolean>;
@@ -130,7 +103,14 @@ export function LanguageFocusPicker({
 
   return (
     <ChoicePicker
-      choices={<PickedFocusChoices callsRequirePlus={callsRequirePlus} value={value} />}
+      renderChoices={({ pending, pick }) => (
+        <LanguageFocusChoices
+          callsRequirePlus={callsRequirePlus}
+          onPick={pick}
+          pending={pending}
+          value={value}
+        />
+      )}
       current={value}
       onPick={onPick}
       title={words.title}

@@ -170,7 +170,7 @@ function useLessonsQuestion() {
         : t({
             description:
               "Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.",
-            message: "Practice every skill evenly?",
+            message: "Practice reading, listening, writing and speaking evenly?",
           });
     }
 

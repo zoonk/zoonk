@@ -58,7 +58,6 @@ export type SkillLevelsParams = {
 
 export type SkillLevel = { id: string; level: CefrLevel };
 
-/** What a learner mostly does to handle a skill's situation. */
 export type SkillMainMode = (typeof ANSWER_MODES)[keyof typeof ANSWER_MODES];
 
 export type SkillMode = { id: string; mode: SkillMainMode };
@@ -79,7 +78,6 @@ function formatSkills(skills: readonly SkillLevelsSkill[]): string {
     .join("\n");
 }
 
-/** The one value the model gave a skill; none when it skipped the skill or answered both ways. */
 function findOnlyAnswer<Value>(
   answers: readonly Answer[],
   index: number,
@@ -122,10 +120,6 @@ function toSkillModes({
   });
 }
 
-/**
- * Places each skill at one of its band's two levels, so no answer falls outside the band, and names
- * what the learner mostly does in its situation.
- */
 export async function classifySkillLevels(params: SkillLevelsParams) {
   const {
     analytics,

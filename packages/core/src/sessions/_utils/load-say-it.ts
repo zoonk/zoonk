@@ -9,20 +9,14 @@ import { type PlanSettings } from "../../plans/planner/plan-state";
 import { type SayItLesson, readBlockPayload, readSayItLesson } from "../block-payload";
 import { type SayItCandidate, type SayItWork } from "./say-it-blocks";
 
-/** Enough to survive the day's dedupe and the review's skill match without loading every screen. */
 const MAX_CANDIDATES = 6;
 
-/** The learner's latest answers on lesson speaking screens; older ones say nothing more. */
 const SAID_LOOKBACK = 500;
 
 type Said = { answeredAt: Date; isCorrect: boolean; sentenceId: string | null; skillId: string };
 
 type RankedSaid = Said & { source: SayItCandidate["source"]; stepId: string };
 
-/**
- * What the learner's study day already holds, across goals: a say-it in a block this rebuild keeps.
- * A goal's own pending blocks are rebuilt, so only extra ones (kept) count among them.
- */
 async function loadHeldSayIts({
   goalId,
   localDate,
@@ -79,7 +73,6 @@ async function loadSaid({ skillIds, userId }: { skillIds: readonly string[]; use
   return said;
 }
 
-/** Missed first, then due, each least recently said first; neither missed nor due isn't asked. */
 function rankSaid({
   dueSkillIds,
   said,
@@ -115,11 +108,6 @@ function isSayable(lesson: { step: { kind: string } }): lesson is SayItLesson {
   return "listening" in lesson.step && lesson.step.listening !== null;
 }
 
-/**
- * A conversation-focused language goal's sentences to say out loud today, from lesson speaking
- * screens the learner already met. Undefined when the goal gets none: balanced, speaking skipped,
- * or the day already holds both of its say-its.
- */
 export async function loadSayItWork({
   goal,
   localDate,
@@ -134,7 +122,6 @@ export async function loadSayItWork({
   now: Date;
   settings: Pick<PlanSettings, "skippedActivities">;
   skillIds: readonly string[];
-  /** The end of today's review horizon: a skill due by then is due today. */
   until: Date;
   userId: string;
 }): Promise<SayItWork | undefined> {

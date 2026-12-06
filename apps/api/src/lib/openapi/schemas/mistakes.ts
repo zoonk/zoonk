@@ -29,7 +29,6 @@ const lessonReferenceSchema = z.object({ id: uuidSchema(), title: z.string() });
 
 export const mistakeLessonSchema = lessonReferenceSchema.meta({ id: "MistakeLesson" });
 
-/** A lesson screen played again on its own, outside its lesson. */
 export const lessonReplaySchema = z.object({
   language: z.string(),
   lessonId: uuidSchema(),

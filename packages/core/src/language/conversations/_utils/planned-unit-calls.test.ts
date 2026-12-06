@@ -15,6 +15,7 @@ import { isBalancedLanguageDue } from "../../../plans/_utils/balanced-language-d
 import { proposeBalancedLanguageFocus } from "../../../plans/propose-balanced-language-focus";
 import { buildCheckpointBlock } from "../../../sessions/_utils/planned-checkpoint-block";
 import { readBlockPayload } from "../../../sessions/block-payload";
+import { getStudySession } from "../../../sessions/get-study-session";
 import { setStudyBlockSkipped } from "../../../sessions/set-study-block-skipped";
 import { openLanguageCheckpointCall } from "../start-language-conversation";
 import { findLanguageCheckpointBlock } from "./checkpoint-block";
@@ -116,6 +117,22 @@ describe(loadPlannedUnitCalls, () => {
     ).resolves.toMatchObject({ status: "ready", unit: { chapterId: arriving.id } });
 
     mockSession(user.id);
+
+    await expect(
+      getStudySession({ input: { timeZone: "UTC" }, sessionId: session.id }),
+    ).resolves.toMatchObject({
+      session: {
+        blocks: [
+          {
+            checkpoint: {
+              call: true,
+              unitCall: { chapterId: arriving.id, characterName: RENTING_SCENARIO.character.name },
+            },
+          },
+        ],
+      },
+      status: "ready",
+    });
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toMatchObject({
       intro: { character: RENTING_SCENARIO.character, kind: "practice", minutes: 1 },

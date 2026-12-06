@@ -3,7 +3,6 @@ import { type GoalKind } from "@zoonk/db";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { type PlanView } from "../plan-view-contract";
 
-/** What a plan's paid parts need: an exam's mocks, a language plan's calls. */
 export async function getPlanAccess({
   goalKind,
   phaseChallengesRequired,

@@ -40,7 +40,6 @@ export function useChoiceEnds<Choice extends string>(
   return { ask, ends: state.ends };
 }
 
-/** When each aim would be reached. */
 export function useAimEnds(read: (aim: LanguageAim) => Promise<FinishForecast | null>) {
   return useChoiceEnds(read);
 }

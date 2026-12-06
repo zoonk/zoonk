@@ -209,7 +209,7 @@ describe(gradeSpokenAnswer, () => {
 
     // Fail after transcription and before the progress transaction.
     using failure = vi
-      .spyOn(languageEvidence, "loadLanguageStepEvidence")
+      .spyOn(languageEvidence, "loadSpokenAnswerEvidence")
       .mockRejectedValueOnce(new Error("unavailable"));
 
     await expect(send()).rejects.toThrow("unavailable");

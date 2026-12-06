@@ -1,5 +1,6 @@
 import "server-only";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { findMeantExamDay, getKeptMonthStart } from "../../../exams/kept-month";
@@ -8,7 +9,7 @@ import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalRegionChoices } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
 import { toLanguageAimView } from "../../../language/aims/language-aims";
-import { type LanguageFocus, canHaveLanguageFocus } from "../../../language/aims/language-focus";
+import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { DEFAULT_DAILY_MINUTES } from "../../../plans/daily-minutes";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
@@ -108,7 +109,6 @@ function understoodCountry({
   }
 }
 
-/** A language goal's card offers a focus, balanced when the words gave none; a certificate's has none. */
 function getCardLanguageFocus({
   details,
   goal,

@@ -1,9 +1,7 @@
 import "server-only";
-import { type GoalKind } from "@zoonk/db";
 import { getKnownSubjects } from "../../learner/placement/placement-contract";
 import { chooseBases } from "../planner/base-choices";
 import { type BossMinutes } from "../planner/boss-minutes";
-import { type BuildPlanInput } from "../planner/build-plan";
 import { readCourseWeights } from "../planner/course-weights";
 import { type ExamDomains, sizeExamDomains } from "../planner/exam-domain-size";
 import { weighGraphForExam } from "../planner/exam-weights";
@@ -23,7 +21,7 @@ import { listFinishedDays } from "./finished-days";
 import { keepPastBasicsBands } from "./level-bands";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
 import { getGoalUpdate } from "./plan-unchanged";
-import { loadPlannerInputs } from "./planner-inputs";
+import { loadPlannerInputs, toPlannerGoal } from "./planner-inputs";
 import { loadQuickBaseLessons } from "./quick-bases";
 import { type ComputePlanRequest } from "./replan";
 
@@ -202,26 +200,6 @@ export async function loadReplanFacts({
     todayShown,
     topicLevels,
     writtenSkillIds,
-  };
-}
-
-/** Only a conversation focus reaches the planner, so a balanced plan keeps the inputs key it had. */
-function toPlannerGoal({
-  kind,
-  state,
-  targetDate,
-}: {
-  kind: GoalKind;
-  state: PlanState;
-  targetDate: Date | null;
-}): BuildPlanInput["goal"] {
-  const { dailyMinutes, languageFocus } = state.goal;
-
-  return {
-    dailyMinutes,
-    kind,
-    ...(languageFocus === "conversation" && { languageFocus }),
-    targetDate,
   };
 }
 

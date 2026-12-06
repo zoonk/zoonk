@@ -22,7 +22,6 @@ export type StudyQuestion = StudyBlockDetail["questions"][number];
 
 export type StudySayIt = NonNullable<StudyBlockDetail["sayIt"]>;
 
-/** Plays a block's say-it in place of the questions it replaces; `onDone` goes on once it's answered. */
 export type SayItRenderer = (props: {
   onDone: (answer: { isCorrect: boolean }) => void;
   sayIt: StudySayIt;

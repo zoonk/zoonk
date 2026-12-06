@@ -25,11 +25,9 @@ export type QuestionBlockState = {
   hyperdrive: number;
   index: number;
   phase: QuestionBlockPhase;
-  /** The say-it's answer, once given in this run. */
   saidIt: { isCorrect: boolean } | null;
 };
 
-/** Where the block's say-it plays among its questions, and whether it was already answered. */
 export type SayItSlot = { answered: boolean; index: number };
 
 type QuestionBlockAction =
@@ -43,7 +41,6 @@ type QuestionBlockAction =
   | { moment: StudyMomentView; type: "finished" }
   | { isCorrect: boolean; type: "saidIt" };
 
-/** The question at a run's position: the say-it's slot holds none, and the questions after it move one on. */
 export function getQuestionAt<TQuestion>({
   index,
   questions,

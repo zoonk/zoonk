@@ -19,7 +19,10 @@ import { SheetHeader } from "../_components/sheet-header";
 import { DoneMark, SkippedMark } from "../_components/status-mark";
 import { SubscribeMainLink } from "../_components/subscribe-gate";
 import { useFormatDuration } from "../_utils/time-format";
-import { useChallengeCallGateTitle } from "../language/conversation/challenge-call-gate";
+import {
+  ChallengeCallGateLine,
+  useChallengeCallGateTitle,
+} from "../language/conversation/challenge-call-gate";
 import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { LearnLink } from "../learn-link";
 import { type JourneyPathLinks } from "./journey-links";
@@ -99,9 +102,7 @@ function UnitCallContent({ call }: { call: PlanUnitCallView }) {
   );
 }
 
-/** A locked call opens what it needs: a subscription, and that the plan goes on without it. */
 function LockedUnitCallRow({ call, rail }: { call: PlanUnitCallView; rail: RailState | null }) {
-  const t = useExtracted();
   const title = useChallengeCallGateTitle();
 
   return (
@@ -129,7 +130,7 @@ function LockedUnitCallRow({ call, rail }: { call: PlanUnitCallView; rail: RailS
           <DrawerTitle>{title}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="text-muted-foreground pt-2 text-sm">
-          {t("Your plan goes on without it.")}
+          <ChallengeCallGateLine />
         </DrawerContent>
         <DrawerFooter>
           <SubscribeMainLink />
@@ -139,10 +140,6 @@ function LockedUnitCallRow({ call, rail }: { call: PlanUnitCallView; rail: RailS
   );
 }
 
-/**
- * A unit's call, right after its unit: it opens its setup only while a day holds it, a locked one
- * says what it needs, and otherwise it only says it's there.
- */
 export function UnitCallRow({
   call,
   links,

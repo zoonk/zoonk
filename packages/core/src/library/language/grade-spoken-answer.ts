@@ -5,7 +5,7 @@ import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { claimUsage } from "../../entitlements/claim-usage";
 import {
-  loadLanguageStepEvidence,
+  loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
 } from "../../language/levels/record-language-evidence";
 import { schedulePronunciationReviews } from "../../language/pronunciation/schedule-pronunciation-reviews";
@@ -25,7 +25,7 @@ import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-wi
 import { gradeSayIt } from "../../sessions/say-it-answers";
 import { getSession } from "../../users/get-session";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
-import { SPOKEN_EVIDENCE_SCORE, gradeSpokenRecording } from "./_utils/grade-spoken-recording";
+import { gradeSpokenRecording } from "./_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
 import {
   type GradeSpokenAnswerResult,
@@ -217,10 +217,9 @@ async function recordSpokenGrade({
   const question = `${step.content.prompt}\n${step.targetText}`;
 
   const [evidence, run] = await Promise.all([
-    loadLanguageStepEvidence({
-      isCorrect: grade.score >= SPOKEN_EVIDENCE_SCORE,
+    loadSpokenAnswerEvidence({
       lesson: { level: step.level, targetLanguage: step.targetLanguage },
-      step: { kind: "spokenAnswer", wordId: null },
+      score: grade.score,
       userId,
     }),
     findOpenLessonRun({ lessonId: step.lessonId, userId }),

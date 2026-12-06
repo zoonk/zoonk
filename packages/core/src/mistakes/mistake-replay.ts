@@ -62,7 +62,6 @@ type LoadedReplay = MistakeReplay & { tutorAvailable: boolean };
 
 type PlayableStepRows = Awaited<ReturnType<typeof findPlayableStepRows>>;
 
-/** Each answerable screen of these rows as a lesson replay, by step id; a step's variants each add one. */
 export async function loadLessonReplays(
   rows: PlayableStepRows,
 ): Promise<Map<string, MistakeLessonReplay[]>> {

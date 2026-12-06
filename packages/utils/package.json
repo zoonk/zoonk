@@ -44,6 +44,7 @@
     "./inline-markup": "./src/inline-markup.ts",
     "./interleave": "./src/interleave.ts",
     "./json": "./src/json.ts",
+    "./language-focus": "./src/language-focus.ts",
     "./language-flags": "./src/language-flags.ts",
     "./language-regions": "./src/language-regions.ts",
     "./languages": "./src/languages.ts",

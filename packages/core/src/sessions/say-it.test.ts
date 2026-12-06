@@ -11,6 +11,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { gradingTranscriptions } from "../_test-utils/transcriptions";
@@ -41,7 +42,6 @@ function heard(text: string) {
   };
 }
 
-/** A lesson speaking screen on the skill, backed by a sentence so it has a listening version. */
 async function spokenScreen({ sentenceText, skillId }: { sentenceText: string; skillId: string }) {
   const { sentence, steps } = await languageLessonFixture({ sentenceText });
   const step = steps.find((candidate) => candidate.kind === "spokenAnswer");
@@ -54,7 +54,7 @@ async function spokenScreen({ sentenceText, skillId }: { sentenceText: string; s
   return { sentence, stepId: step.id };
 }
 
-async function learner({ focus = "conversation" }: { focus?: "balanced" | "conversation" } = {}) {
+async function learner({ focus = "conversation" }: { focus?: LanguageFocus } = {}) {
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
 
   const goal = await goalFixture({
@@ -87,7 +87,6 @@ function loadWork({
   });
 }
 
-/** A started practice block holding a say-it, placed as the day's build places it. */
 async function practiceWithSayIt() {
   const { goal, skill, user } = await learner();
   const screen = await spokenScreen({ sentenceText: "How much is the rent?", skillId: skill.id });

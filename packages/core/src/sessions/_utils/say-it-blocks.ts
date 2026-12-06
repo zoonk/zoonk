@@ -13,16 +13,12 @@ import { type PlannedBlock, type PracticeItem } from "../session-builder";
 
 export type SayItCandidate = Omit<BlockSayIt, "lesson" | "replacesItemIds"> & {
   lesson: SayItLesson;
-  /** Open mistakes on this screen: a day that already practices one of them says it there. */
   mistakeIds: readonly string[];
 };
 
-/** Most important first: missed sentences, then sentences on skills due today, least recently said first. */
 export type SayItWork = {
   candidates: readonly SayItCandidate[];
-  /** Whether the study day still has room for a say-it in practice. */
   practice: boolean;
-  /** Whether the study day still has room for a say-it in review. */
   review: boolean;
 };
 
@@ -60,12 +56,10 @@ function isCapsuleReview({ kind, payload }: PlannedBlock): boolean {
   return kind === "review" && !isMapReview(payload) && payload.capsules.length > 0;
 }
 
-/** Leaves at least one other question, so the block still does ordinary work too. */
 function hasOtherQuestions(payload: BlockPayload, replaced: readonly string[]): boolean {
   return getBlockItemIds(payload).length > replaced.length;
 }
 
-/** A whole capsule on the sentence's skill, so its review credit goes to the same skill. */
 function placeInReview(block: PlannedBlock, candidates: readonly SayItCandidate[]) {
   for (const candidate of candidates) {
     const capsule = block.payload.capsules.find(
@@ -82,7 +76,6 @@ function placeInReview(block: PlannedBlock, candidates: readonly SayItCandidate[
   return null;
 }
 
-/** The fewest last questions that take as long as saying it; a recording's questions are asked whole. */
 function placeInPractice({
   block,
   candidates,

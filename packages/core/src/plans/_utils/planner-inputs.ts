@@ -1,10 +1,10 @@
 import "server-only";
-import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { type CourseLevel, type Goal, type GoalKind, prisma } from "@zoonk/db";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import { isWeeklyCall } from "../../checkpoints/_utils/weekly-call";
 import { getUsageRule } from "../../entitlements/limits";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
-import { type LanguageFocus } from "../../language/aims/language-focus";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import {
   CHECKPOINT_CALL_BLOCK_MINUTES,
@@ -18,8 +18,14 @@ import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
+import { type BuildPlanInput } from "../planner/build-plan";
 import { WEEKLY_CHECKPOINT_MINUTES } from "../planner/plan-days";
-import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../planner/plan-state";
+import {
+  type DifficultyBias,
+  type PlanGraph,
+  type PlanSettings,
+  type PlanState,
+} from "../planner/plan-state";
 import { type MockMiss, type SkillReadiness } from "../planner/skill-order";
 import { getLevelFloor } from "./level-bands";
 import { loadPlanMockMisses } from "./mock-misses";
@@ -52,7 +58,6 @@ export async function resolveMergedSkills(graph: PlanGraph): Promise<PlanGraph> 
 
 type SkillBands = { bands: Map<string, CourseLevel>; spokenSkillIds?: Set<string> };
 
-/** Each skill's band, and under a conversation focus the ones learners mostly talk through. */
 async function loadSkillBands({
   languageFocus,
   skillIds,
@@ -275,5 +280,24 @@ export async function loadPlannerInputs({
     writtenSkillIds,
     ...examFacts,
     ...(writing && { writing }),
+  };
+}
+
+export function toPlannerGoal({
+  kind,
+  state,
+  targetDate,
+}: {
+  kind: GoalKind;
+  state: PlanState;
+  targetDate: Date | null;
+}): BuildPlanInput["goal"] {
+  const { dailyMinutes, languageFocus } = state.goal;
+
+  return {
+    dailyMinutes,
+    kind,
+    ...(languageFocus === "conversation" && { languageFocus }),
+    targetDate,
   };
 }

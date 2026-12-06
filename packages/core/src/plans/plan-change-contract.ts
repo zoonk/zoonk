@@ -13,7 +13,6 @@ export const NOTICE_SOURCE = "notice";
 
 export const PHASE_DATES_SOURCE = "phaseDates";
 
-/** The proposal to stop leaning toward speaking, after most of a plan's unit calls were skipped. */
 export const BALANCED_LANGUAGE_SOURCE = "unitCallSkips";
 
 /** The database's statuses, listed here so clients can parse a change. */

@@ -5,7 +5,6 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 
 export type UnderstandingDraft = {
-  /** Without a subscription a language plan's calls are locked, so its focus says so. */
   callsRequirePlus: boolean;
   goals: UnderstoodGoalView[];
   lockedGoals: UnderstoodGoalView[];
@@ -28,7 +27,6 @@ export function toUnderstandingDraft({
   const allowed = activeGoalsLeft ?? goals.length;
 
   return {
-    // Only a subscription has no cap on goals.
     callsRequirePlus: activeGoalsLeft !== null,
     goals: goals.slice(0, allowed),
     lockedGoals: goals.slice(allowed),

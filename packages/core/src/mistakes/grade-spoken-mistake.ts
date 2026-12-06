@@ -2,18 +2,14 @@ import "server-only";
 import { type Mistake, prisma } from "@zoonk/db";
 import { claimUsage } from "../entitlements/claim-usage";
 import {
-  loadLanguageStepEvidence,
+  loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
 import { schedulePronunciationReviews } from "../language/pronunciation/schedule-pronunciation-reviews";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
-import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../lesson-player/_utils/check-results";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
-import {
-  SPOKEN_EVIDENCE_SCORE,
-  gradeSpokenRecording,
-} from "../library/language/_utils/grade-spoken-recording";
+import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import {
   type SpokenAudio,
   isValidSpokenAudio,
@@ -28,11 +24,7 @@ import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
 import { recordPracticeAnswer } from "./_utils/record-practice-answer";
-import {
-  type RecordingInput,
-  recordingGradeSchema,
-  replaySpokenPractice,
-} from "./_utils/spoken-practice-grade";
+import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { applyDrillRules } from "./drill-answer";
 import { getDrillKind } from "./mistake-drills";
@@ -165,42 +157,27 @@ async function gradeOpenRecording({
     return usage;
   }
 
-  const graded = await runAnswerGrade({
+  const graded = await gradeCachedRecording({
     attemptId,
-    cacheWithoutModelClaim: true,
-    grade: () =>
-      gradeSpokenRecording({
-        audio,
-        cacheExplanation: false,
-        micStartupMs: fields.micStartupMs,
-        step: {
-          id: step.id,
-          learnerLanguage: lesson.language,
-          romanization: step.content.romanization,
-          storedContent: step.content,
-          targetLanguage: step.content.language,
-          targetText: step.content.targetText,
-        },
-        userId,
-      }),
-    questionId: step.id,
+    audio,
+    cacheExplanation: false,
+    micStartupMs: fields.micStartupMs,
+    step: {
+      id: step.id,
+      learnerLanguage: lesson.language,
+      romanization: step.content.romanization,
+      storedContent: step.content,
+      targetLanguage: step.content.language,
+      targetText: step.content.targetText,
+    },
     userId,
   });
 
-  if (graded.status === "retryable") {
-    return { retryAfterSeconds: 1, status: "slowDown" };
+  if (graded.status !== "graded") {
+    return graded;
   }
 
-  if (graded.result.status === "missedStart") {
-    return { status: "missedStart" };
-  }
-
-  // A cached null grade also represents silence.
-  if (graded.result.status === "noSpeech" || graded.result.grade === null) {
-    return { status: "noSpeech" };
-  }
-
-  const grade = recordingGradeSchema.parse(graded.result.grade);
+  const { grade } = graded;
   return recordSpokenPractice({ attemptId, fields, grade, input, lesson, mistake, step, userId });
 }
 
@@ -227,10 +204,9 @@ async function recordSpokenPractice({
   const { timeZone } = input;
   await saveDayBeforeActivity({ goalId: input.run?.goalId, timeZone, userId });
 
-  const evidence = await loadLanguageStepEvidence({
-    isCorrect: grade.score >= SPOKEN_EVIDENCE_SCORE,
+  const evidence = await loadSpokenAnswerEvidence({
     lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
-    step: { kind: "spokenAnswer", wordId: null },
+    score: grade.score,
     userId,
   });
 

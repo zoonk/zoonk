@@ -3,14 +3,9 @@ import { type Attempt, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type GradeSpokenAnswerResult,
-  spokenAnswerGradeSchema,
+  recordingGradeSchema,
 } from "../../library/language/spoken-answer-contract";
 import { finishPracticeAnswer, readPracticeFeedback } from "./practice-feedback";
-
-export const recordingGradeSchema = spokenAnswerGradeSchema.omit({
-  attemptId: true,
-  practice: true,
-});
 
 export type RecordingInput = Parameters<typeof finishPracticeAnswer>[0]["input"] & {
   timeZone: string;

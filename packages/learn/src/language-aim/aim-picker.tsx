@@ -2,7 +2,7 @@
 
 import { type LanguageAim, toLanguageAimBand } from "@zoonk/core/language/aims/language-aims";
 import { useExtracted } from "next-intl";
-import { ChoicePicker, useChoicePick } from "../_components/choice-picker";
+import { ChoicePicker } from "../_components/choice-picker";
 import { SettingChoiceList } from "../onboarding/choice-list";
 import { useAimWords } from "./use-aim-words";
 
@@ -55,22 +55,6 @@ export function AimChoices({
   );
 }
 
-function PickedAimChoices({
-  label,
-  options,
-  value,
-}: {
-  label: string;
-  options: readonly AimOption[];
-  value: string | null;
-}) {
-  const { pending, pick } = useChoicePick();
-
-  return (
-    <AimChoices label={label} onPick={pick} options={options} pending={pending} value={value} />
-  );
-}
-
 /** A sheet on phones and a popover from its trigger on wider screens; picking applies and closes. */
 export function AimPicker({
   children,
@@ -94,7 +78,9 @@ export function AimPicker({
 
   return (
     <ChoicePicker
-      choices={<PickedAimChoices label={title} options={options} value={value} />}
+      renderChoices={({ pending, pick }) => (
+        <AimChoices label={title} onPick={pick} options={options} pending={pending} value={value} />
+      )}
       current={toLanguageAimBand(value)}
       onOpen={onOpen}
       onPick={onPick}

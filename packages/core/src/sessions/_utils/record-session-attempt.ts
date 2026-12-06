@@ -88,7 +88,6 @@ async function findSessionAttempt(
     : null;
 }
 
-/** A question of the block (`itemId`), or the block's say-it (`stepId`), whose answer the block keeps. */
 type SessionAttemptInput = LearnerAnswer & { studySessionId: string };
 
 /** Atomically accepts one verdict per session question, serializing duplicate tabs; run models and effects outside its locks. */
