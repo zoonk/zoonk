@@ -659,198 +659,6 @@
     {
       "steps": [
         {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 60/60. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 60/60. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 60/60. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "date": "2027-01-17",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "format": "trueFalse",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "wrongCancelsRight"
-            },
-            {
-              "kind": "section",
-              "minutes": 300,
-              "questions": 180
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa"
-            },
-            {
-              "kind": "subject",
-              "name": "Linguística"
-            },
-            {
-              "kind": "subject",
-              "name": "Ciência Política"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Língua Portuguesa"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Linguística"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "5.7 Emprego do sinal indicativo de crase"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
-            },
-            {
-              "kind": "topic",
-              "subject": "Linguística",
-              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
-            },
-            {
-              "kind": "topic",
-              "subject": "Ciência Política",
-              "topic": "11 História do voto e dos partidos no Brasil"
-            }
-          ]
-        },
-        "id": "camara-2026-registro-redacao-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
-              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
-            }
-          ],
-          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 66/66. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
-          "kind": "majorErrors",
-          "score": 8.76923076923077
-        },
-        {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 66/66. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
-          "kind": "minorErrors",
-          "score": 8.76923076923077
-        },
-        {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 66/66. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
-          "kind": "potentialImprovements",
-          "score": 8.76923076923077
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "date": "2027-01-17",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "format": "trueFalse",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "wrongCancelsRight"
-            },
-            {
-              "kind": "section",
-              "minutes": 300,
-              "questions": 180
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa"
-            },
-            {
-              "kind": "subject",
-              "name": "Linguística"
-            },
-            {
-              "kind": "subject",
-              "name": "Ciência Política"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Língua Portuguesa"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Linguística"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "5.7 Emprego do sinal indicativo de crase"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
-            },
-            {
-              "kind": "topic",
-              "subject": "Linguística",
-              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
-            },
-            {
-              "kind": "topic",
-              "subject": "Ciência Política",
-              "topic": "11 História do voto e dos partidos no Brasil"
-            }
-          ]
-        },
-        "id": "camara-2026-registro-redacao-2",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
-              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
-            }
-          ],
-          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
           "conclusion": "Facts kept 5/5 (read 5). passages found 55/55. problems left 1",
           "kind": "majorErrors",
           "score": 10
@@ -2693,89 +2501,6 @@
       }
     },
     {
-      "outputHash": "78b6f3f6d8bcb8286e76a5ad1b42fcf41c2fd920b944576f900e310bf4d9a35b",
-      "steps": [
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 95/95. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 95/95. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 95/95. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Auditoria",
-                "Ciência de Dados",
-                "Infraestrutura",
-                "Desenvolvimento de Sistemas"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Desenvolvimento de Sistemas",
-              "questions": 90
-            },
-            {
-              "group": "P3",
-              "kind": "group",
-              "subject": "Desenvolvimento de Sistemas"
-            },
-            {
-              "kind": "topic",
-              "subject": "Desenvolvimento de Sistemas",
-              "topic": "1.2 Requisitos funcionais e não funcionais"
-            },
-            {
-              "kind": "topic",
-              "subject": "Infraestrutura",
-              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Estado, Democracia, Direitos e Ciência Política"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Fundamentos de Auditoria Governamental"
-            },
-            {
-              "groups": [
-                "P2"
-              ],
-              "kind": "subjectGroups",
-              "subject": "Fundamentos de Auditoria Governamental"
-            }
-          ]
-        },
-        "id": "cgu-2026-auditor-specialties-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
-              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
-            }
-          ],
-          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
-        }
-      }
-    },
-    {
       "outputHash": "d4980e28fb16bc919cad16c0ea2391fc005950ae999c22ce905de960bd5ea6fa",
       "steps": [
         {
@@ -2989,154 +2714,6 @@
             }
           ],
           "exam": "IELTS Academic"
-        }
-      }
-    },
-    {
-      "outputHash": "07de4b0f7bf0431caba62198a26d698d0f4d15ccb32d4991826d69a8ba0df102",
-      "steps": [
-        {
-          "conclusion": "Facts kept 5/6 (read 6). passages found 82/82. problems left 2. missing: {\"kind\":\"subject\",\"name\":\"Língua Portuguesa\",\"questions\":10}",
-          "kind": "majorErrors",
-          "score": 9.466666666666667
-        },
-        {
-          "conclusion": "Facts kept 5/6 (read 6). passages found 82/82. problems left 2. missing: {\"kind\":\"subject\",\"name\":\"Língua Portuguesa\",\"questions\":10}",
-          "kind": "minorErrors",
-          "score": 9.466666666666667
-        },
-        {
-          "conclusion": "Facts kept 5/6 (read 6). passages found 82/82. problems left 2. missing: {\"kind\":\"subject\",\"name\":\"Língua Portuguesa\",\"questions\":10}",
-          "kind": "potentialImprovements",
-          "score": 9.466666666666667
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Judiciária",
-                "Desenvolvimento de Sistemas",
-                "Banco de Dados",
-                "Infraestrutura de TI",
-                "Governança de TI",
-                "Segurança da Informação",
-                "Inteligência Artificial",
-                "Ciência e Análise de Dados",
-                "Contabilidade"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa",
-              "questions": 10
-            },
-            {
-              "kind": "questionCount",
-              "value": 60
-            },
-            {
-              "format": "multipleChoice",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "raw"
-            },
-            {
-              "kind": "topic",
-              "subject": "Judiciária",
-              "topic": "2. Princípios fundamentais"
-            }
-          ]
-        },
-        "id": "tjpb-2026-analista-specialties-2",
-        "language": "pt",
-        "origin": "production",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
-              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
-            }
-          ],
-          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
-        }
-      }
-    },
-    {
-      "outputHash": "cc9987b733497a16a0d2338c8dedefdf4c495e3e0aa688f241a8b16ac73672c1",
-      "steps": [
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 83/83. problems left 3",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 83/83. problems left 3",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 83/83. problems left 3",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Judiciária",
-                "Desenvolvimento de Sistemas",
-                "Banco de Dados",
-                "Infraestrutura de TI",
-                "Governança de TI",
-                "Segurança da Informação",
-                "Inteligência Artificial",
-                "Ciência e Análise de Dados",
-                "Contabilidade"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa",
-              "questions": 10
-            },
-            {
-              "kind": "questionCount",
-              "value": 60
-            },
-            {
-              "format": "multipleChoice",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "raw"
-            },
-            {
-              "kind": "topic",
-              "subject": "Judiciária",
-              "topic": "2. Princípios fundamentais"
-            }
-          ]
-        },
-        "id": "tjpb-2026-analista-specialties-1",
-        "language": "pt",
-        "origin": "production",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
-              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
-            }
-          ],
-          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
         }
       }
     },
@@ -3449,219 +3026,6 @@
             }
           ],
           "exam": "Concurso TJ-SP, Escrevente Técnico Judiciário"
-        }
-      }
-    },
-    {
-      "outputHash": "2ffcdd855a331c4120cb4ec430f1edcc1767bd55916bd0deec99db0c26711423",
-      "steps": [
-        {
-          "conclusion": "Facts kept 19/21 (read 21). passages found 90/90. problems left 2. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
-          "kind": "majorErrors",
-          "score": 9.695238095238096
-        },
-        {
-          "conclusion": "Facts kept 19/21 (read 21). passages found 90/90. problems left 2. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
-          "kind": "minorErrors",
-          "score": 9.695238095238096
-        },
-        {
-          "conclusion": "Facts kept 19/21 (read 21). passages found 90/90. problems left 2. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
-          "kind": "potentialImprovements",
-          "score": 9.695238095238096
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "scoring",
-              "method": "wrongCancelsRight"
-            },
-            {
-              "groups": [
-                "P1",
-                "P2",
-                "P3",
-                "P4"
-              ],
-              "kind": "groupedSubjects"
-            },
-            {
-              "kind": "subject",
-              "name": "Prova discursiva"
-            },
-            {
-              "kind": "markingRow",
-              "part": [
-                "P3"
-              ],
-              "points": 2,
-              "wrongPoints": 2
-            },
-            {
-              "kind": "scoredPart",
-              "minimum": {
-                "unit": "points",
-                "value": 8
-              },
-              "part": [
-                "P1"
-              ],
-              "questions": 40
-            },
-            {
-              "kind": "scoredPart",
-              "minimum": {
-                "unit": "points",
-                "value": 12
-              },
-              "part": [
-                "P2"
-              ],
-              "questions": 40
-            },
-            {
-              "kind": "scoredPart",
-              "minimum": {
-                "unit": "points",
-                "value": 54
-              },
-              "part": [
-                "P3"
-              ],
-              "questions": 90
-            },
-            {
-              "kind": "scoredPart",
-              "minimum": {
-                "unit": "points",
-                "value": 50
-              },
-              "part": [
-                "P4",
-                "discursiva"
-              ]
-            },
-            {
-              "kind": "totalMinimum",
-              "minimum": {
-                "unit": "points",
-                "value": 78
-              }
-            },
-            {
-              "kind": "finalShare",
-              "parts": [
-                "P1",
-                "P2",
-                "P3"
-              ],
-              "share": 0.5
-            },
-            {
-              "kind": "finalShare",
-              "parts": [
-                "discursiva"
-              ],
-              "share": 0.5
-            },
-            {
-              "kind": "session",
-              "mentions": "manhã"
-            },
-            {
-              "kind": "session",
-              "mentions": "tarde"
-            },
-            {
-              "count": 1,
-              "drawsOn": "P2",
-              "handwritten": true,
-              "kind": "writtenTask",
-              "lines": 30,
-              "points": 30
-            },
-            {
-              "combination": null,
-              "criterionPoints": [
-                30
-              ],
-              "kind": "writtenTask",
-              "points": 30,
-              "scales": [
-                null
-              ],
-              "total": true
-            },
-            {
-              "kind": "writtenTask",
-              "language": {
-                "factor": 6,
-                "method": "errorsPerLine"
-              },
-              "points": 30,
-              "rounding": true
-            },
-            {
-              "kind": "writtenTask",
-              "points": 30,
-              "zeroKinds": [
-                "blank",
-                "offTopic"
-              ],
-              "zeroing": true
-            },
-            {
-              "count": 1,
-              "drawsOn": "P3",
-              "handwritten": true,
-              "kind": "writtenTask",
-              "lines": 60,
-              "points": 70
-            },
-            {
-              "combination": null,
-              "criterionPoints": [
-                70
-              ],
-              "kind": "writtenTask",
-              "points": 70,
-              "scales": [
-                null
-              ],
-              "total": true
-            },
-            {
-              "kind": "writtenTask",
-              "language": {
-                "factor": 14,
-                "method": "errorsPerLine"
-              },
-              "points": 70,
-              "rounding": true
-            },
-            {
-              "kind": "writtenTask",
-              "points": 70,
-              "zeroKinds": [
-                "blank",
-                "offTopic"
-              ],
-              "zeroing": true
-            }
-          ]
-        },
-        "id": "cgu-2026-affc-ti-points-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
-              "url": "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
-            }
-          ],
-          "exam": "CGU 2026, Auditor Federal de Finanças e Controle, TI – Desenvolvimento de Sistemas"
         }
       }
     },
@@ -4178,6 +3542,914 @@
             }
           ],
           "exam": "DELE B2"
+        }
+      }
+    },
+    {
+      "outputHash": "1d03d10074a92a73166f9b90a10b0d24911593ca5cb759c66b09efecce8ce01e",
+      "steps": [
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 84/84. problems left 3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 84/84. problems left 3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 84/84. problems left 3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Judiciária",
+                "Desenvolvimento de Sistemas",
+                "Banco de Dados",
+                "Infraestrutura de TI",
+                "Governança de TI",
+                "Segurança da Informação",
+                "Inteligência Artificial",
+                "Ciência e Análise de Dados",
+                "Contabilidade"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa",
+              "questions": 10
+            },
+            {
+              "kind": "questionCount",
+              "value": 60
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "raw"
+            },
+            {
+              "kind": "topic",
+              "subject": "Judiciária",
+              "topic": "2. Princípios fundamentais"
+            }
+          ]
+        },
+        "id": "tjpb-2026-analista-specialties-2",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
+        }
+      }
+    },
+    {
+      "outputHash": "93b34590823a05eb2f9026758f8858a51a4387f1801e54e2bb05f4a7fd10f41b",
+      "steps": [
+        {
+          "conclusion": "Facts kept 19/21 (read 21). passages found 88/88. problems left 0. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
+          "kind": "majorErrors",
+          "score": 9.695238095238096
+        },
+        {
+          "conclusion": "Facts kept 19/21 (read 21). passages found 88/88. problems left 0. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
+          "kind": "minorErrors",
+          "score": 9.695238095238096
+        },
+        {
+          "conclusion": "Facts kept 19/21 (read 21). passages found 88/88. problems left 0. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
+          "kind": "potentialImprovements",
+          "score": 9.695238095238096
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "scoring",
+              "method": "wrongCancelsRight"
+            },
+            {
+              "groups": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ],
+              "kind": "groupedSubjects"
+            },
+            {
+              "kind": "subject",
+              "name": "Prova discursiva"
+            },
+            {
+              "kind": "markingRow",
+              "part": [
+                "P3"
+              ],
+              "points": 2,
+              "wrongPoints": 2
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 8
+              },
+              "part": [
+                "P1"
+              ],
+              "questions": 40
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 12
+              },
+              "part": [
+                "P2"
+              ],
+              "questions": 40
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 54
+              },
+              "part": [
+                "P3"
+              ],
+              "questions": 90
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 50
+              },
+              "part": [
+                "P4",
+                "discursiva"
+              ]
+            },
+            {
+              "kind": "totalMinimum",
+              "minimum": {
+                "unit": "points",
+                "value": 78
+              }
+            },
+            {
+              "kind": "finalShare",
+              "parts": [
+                "P1",
+                "P2",
+                "P3"
+              ],
+              "share": 0.5
+            },
+            {
+              "kind": "finalShare",
+              "parts": [
+                "discursiva"
+              ],
+              "share": 0.5
+            },
+            {
+              "kind": "session",
+              "mentions": "manhã"
+            },
+            {
+              "kind": "session",
+              "mentions": "tarde"
+            },
+            {
+              "count": 1,
+              "drawsOn": "P2",
+              "handwritten": true,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 30
+            },
+            {
+              "combination": null,
+              "criterionPoints": [
+                30
+              ],
+              "kind": "writtenTask",
+              "points": 30,
+              "scales": [
+                null
+              ],
+              "total": true
+            },
+            {
+              "kind": "writtenTask",
+              "language": {
+                "factor": 6,
+                "method": "errorsPerLine"
+              },
+              "points": 30,
+              "rounding": true
+            },
+            {
+              "kind": "writtenTask",
+              "points": 30,
+              "zeroKinds": [
+                "blank",
+                "offTopic"
+              ],
+              "zeroing": true
+            },
+            {
+              "count": 1,
+              "drawsOn": "P3",
+              "handwritten": true,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 70
+            },
+            {
+              "combination": null,
+              "criterionPoints": [
+                70
+              ],
+              "kind": "writtenTask",
+              "points": 70,
+              "scales": [
+                null
+              ],
+              "total": true
+            },
+            {
+              "kind": "writtenTask",
+              "language": {
+                "factor": 14,
+                "method": "errorsPerLine"
+              },
+              "points": 70,
+              "rounding": true
+            },
+            {
+              "kind": "writtenTask",
+              "points": 70,
+              "zeroKinds": [
+                "blank",
+                "offTopic"
+              ],
+              "zeroing": true
+            }
+          ]
+        },
+        "id": "cgu-2026-affc-ti-points-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
+              "url": "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "CGU 2026, Auditor Federal de Finanças e Controle, TI – Desenvolvimento de Sistemas"
+        }
+      }
+    },
+    {
+      "outputHash": "e5733d82139bdc209bd201426908f52fadc2f77698e7207bd9e1c9fee6672b16",
+      "steps": [
+        {
+          "conclusion": "Facts kept 19/21 (read 21). passages found 90/90. problems left 0. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
+          "kind": "majorErrors",
+          "score": 9.695238095238096
+        },
+        {
+          "conclusion": "Facts kept 19/21 (read 21). passages found 90/90. problems left 0. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
+          "kind": "minorErrors",
+          "score": 9.695238095238096
+        },
+        {
+          "conclusion": "Facts kept 19/21 (read 21). passages found 90/90. problems left 0. missing: {\"count\":1,\"drawsOn\":\"P2\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":30,\"points\":30}; {\"count\":1,\"drawsOn\":\"P3\",\"handwritten\":true,\"kind\":\"writtenTask\",\"lines\":60,\"points\":70}",
+          "kind": "potentialImprovements",
+          "score": 9.695238095238096
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "scoring",
+              "method": "wrongCancelsRight"
+            },
+            {
+              "groups": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ],
+              "kind": "groupedSubjects"
+            },
+            {
+              "kind": "subject",
+              "name": "Prova discursiva"
+            },
+            {
+              "kind": "markingRow",
+              "part": [
+                "P3"
+              ],
+              "points": 2,
+              "wrongPoints": 2
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 8
+              },
+              "part": [
+                "P1"
+              ],
+              "questions": 40
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 12
+              },
+              "part": [
+                "P2"
+              ],
+              "questions": 40
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 54
+              },
+              "part": [
+                "P3"
+              ],
+              "questions": 90
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "points",
+                "value": 50
+              },
+              "part": [
+                "P4",
+                "discursiva"
+              ]
+            },
+            {
+              "kind": "totalMinimum",
+              "minimum": {
+                "unit": "points",
+                "value": 78
+              }
+            },
+            {
+              "kind": "finalShare",
+              "parts": [
+                "P1",
+                "P2",
+                "P3"
+              ],
+              "share": 0.5
+            },
+            {
+              "kind": "finalShare",
+              "parts": [
+                "discursiva"
+              ],
+              "share": 0.5
+            },
+            {
+              "kind": "session",
+              "mentions": "manhã"
+            },
+            {
+              "kind": "session",
+              "mentions": "tarde"
+            },
+            {
+              "count": 1,
+              "drawsOn": "P2",
+              "handwritten": true,
+              "kind": "writtenTask",
+              "lines": 30,
+              "points": 30
+            },
+            {
+              "combination": null,
+              "criterionPoints": [
+                30
+              ],
+              "kind": "writtenTask",
+              "points": 30,
+              "scales": [
+                null
+              ],
+              "total": true
+            },
+            {
+              "kind": "writtenTask",
+              "language": {
+                "factor": 6,
+                "method": "errorsPerLine"
+              },
+              "points": 30,
+              "rounding": true
+            },
+            {
+              "kind": "writtenTask",
+              "points": 30,
+              "zeroKinds": [
+                "blank",
+                "offTopic"
+              ],
+              "zeroing": true
+            },
+            {
+              "count": 1,
+              "drawsOn": "P3",
+              "handwritten": true,
+              "kind": "writtenTask",
+              "lines": 60,
+              "points": 70
+            },
+            {
+              "combination": null,
+              "criterionPoints": [
+                70
+              ],
+              "kind": "writtenTask",
+              "points": 70,
+              "scales": [
+                null
+              ],
+              "total": true
+            },
+            {
+              "kind": "writtenTask",
+              "language": {
+                "factor": 14,
+                "method": "errorsPerLine"
+              },
+              "points": 70,
+              "rounding": true
+            },
+            {
+              "kind": "writtenTask",
+              "points": 70,
+              "zeroKinds": [
+                "blank",
+                "offTopic"
+              ],
+              "zeroing": true
+            }
+          ]
+        },
+        "id": "cgu-2026-affc-ti-points-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
+              "url": "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "CGU 2026, Auditor Federal de Finanças e Controle, TI – Desenvolvimento de Sistemas"
+        }
+      }
+    },
+    {
+      "outputHash": "51f8149d5874f9f95093004d19ee9fe7d94728bacda822d2fe571aecc19366a3",
+      "steps": [
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 100/100. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 100/100. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 100/100. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Auditoria",
+                "Ciência de Dados",
+                "Infraestrutura",
+                "Desenvolvimento de Sistemas"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Desenvolvimento de Sistemas",
+              "questions": 90
+            },
+            {
+              "group": "P3",
+              "kind": "group",
+              "subject": "Desenvolvimento de Sistemas"
+            },
+            {
+              "kind": "topic",
+              "subject": "Desenvolvimento de Sistemas",
+              "topic": "1.2 Requisitos funcionais e não funcionais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura",
+              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Fundamentos de Auditoria Governamental"
+            },
+            {
+              "groups": [
+                "P2"
+              ],
+              "kind": "subjectGroups",
+              "subject": "Fundamentos de Auditoria Governamental"
+            }
+          ]
+        },
+        "id": "cgu-2026-auditor-specialties-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
+              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
+        }
+      }
+    },
+    {
+      "outputHash": "2c0aa7ebe1b296d2947c8c865296a669dffec8784c8c77096090c5ed0f6b55d0",
+      "steps": [
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 94/94. problems left 1",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 94/94. problems left 1",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 94/94. problems left 1",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Auditoria",
+                "Ciência de Dados",
+                "Infraestrutura",
+                "Desenvolvimento de Sistemas"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Desenvolvimento de Sistemas",
+              "questions": 90
+            },
+            {
+              "group": "P3",
+              "kind": "group",
+              "subject": "Desenvolvimento de Sistemas"
+            },
+            {
+              "kind": "topic",
+              "subject": "Desenvolvimento de Sistemas",
+              "topic": "1.2 Requisitos funcionais e não funcionais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura",
+              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Fundamentos de Auditoria Governamental"
+            },
+            {
+              "groups": [
+                "P2"
+              ],
+              "kind": "subjectGroups",
+              "subject": "Fundamentos de Auditoria Governamental"
+            }
+          ]
+        },
+        "id": "cgu-2026-auditor-specialties-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
+              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
+        }
+      }
+    },
+    {
+      "outputHash": "d18776cb97bd7049ab024b9861dade914a8040cd7c1fdfef75e7fc68030adc74",
+      "steps": [
+        {
+          "conclusion": "Facts kept 18/18 (read 18). passages found 73/73. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 18/18 (read 18). passages found 73/73. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 18/18 (read 18). passages found 73/73. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "date": "2027-01-17",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "format": "trueFalse",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "wrongCancelsRight"
+            },
+            {
+              "kind": "section",
+              "minutes": 300,
+              "questions": 180
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "kind": "subject",
+              "name": "Linguística"
+            },
+            {
+              "kind": "subject",
+              "name": "Ciência Política"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Língua Portuguesa"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "5.7 Emprego do sinal indicativo de crase"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
+            },
+            {
+              "kind": "topic",
+              "subject": "Linguística",
+              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
+            },
+            {
+              "kind": "topic",
+              "subject": "Ciência Política",
+              "topic": "11 História do voto e dos partidos no Brasil"
+            }
+          ]
+        },
+        "id": "camara-2026-registro-redacao-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
+            }
+          ],
+          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
+        }
+      }
+    },
+    {
+      "outputHash": "5bdb9c2c00a937c93b5046c647cb301121ae9dd06cc82d0f3a5c735450037cc5",
+      "steps": [
+        {
+          "conclusion": "Facts kept 18/18 (read 18). passages found 69/69. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 18/18 (read 18). passages found 69/69. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 18/18 (read 18). passages found 69/69. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "date": "2027-01-17",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "format": "trueFalse",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "wrongCancelsRight"
+            },
+            {
+              "kind": "section",
+              "minutes": 300,
+              "questions": 180
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "kind": "subject",
+              "name": "Linguística"
+            },
+            {
+              "kind": "subject",
+              "name": "Ciência Política"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Língua Portuguesa"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "5.7 Emprego do sinal indicativo de crase"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
+            },
+            {
+              "kind": "topic",
+              "subject": "Linguística",
+              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
+            },
+            {
+              "kind": "topic",
+              "subject": "Ciência Política",
+              "topic": "11 História do voto e dos partidos no Brasil"
+            }
+          ]
+        },
+        "id": "camara-2026-registro-redacao-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
+            }
+          ],
+          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
         }
       }
     }

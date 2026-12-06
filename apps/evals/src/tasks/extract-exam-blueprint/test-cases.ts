@@ -502,6 +502,11 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "subject", name: "Ciência Política" },
         { group: "P1", kind: "group", subject: "Língua Portuguesa" },
         { group: "P2", kind: "group", subject: "Linguística" },
+        { group: "P2", kind: "group", subject: "Ciência Política" },
+        { kind: "noChoice" },
+        { count: 2, kind: "writtenTask", lines: 20, points: 15 },
+        { count: 1, kind: "writtenTask", lines: 50, points: 30 },
+        { count: 3, kind: "writtenTasks" },
         {
           kind: "topic",
           subject: "Língua Portuguesa",

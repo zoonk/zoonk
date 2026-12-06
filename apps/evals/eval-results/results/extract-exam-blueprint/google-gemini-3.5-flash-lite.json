@@ -162,102 +162,6 @@
     {
       "steps": [
         {
-          "conclusion": "Facts kept 9/13 (read 10). passages found 47/47. problems left 0. missing: {\"kind\":\"scoring\",\"method\":\"wrongCancelsRight\"}; {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}",
-          "kind": "majorErrors",
-          "score": 9.015384615384615
-        },
-        {
-          "conclusion": "Facts kept 9/13 (read 10). passages found 47/47. problems left 0. missing: {\"kind\":\"scoring\",\"method\":\"wrongCancelsRight\"}; {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}",
-          "kind": "minorErrors",
-          "score": 9.015384615384615
-        },
-        {
-          "conclusion": "Facts kept 9/13 (read 10). passages found 47/47. problems left 0. missing: {\"kind\":\"scoring\",\"method\":\"wrongCancelsRight\"}; {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}",
-          "kind": "potentialImprovements",
-          "score": 9.015384615384615
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "date": "2027-01-17",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "format": "trueFalse",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "wrongCancelsRight"
-            },
-            {
-              "kind": "section",
-              "minutes": 300,
-              "questions": 180
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa"
-            },
-            {
-              "kind": "subject",
-              "name": "Linguística"
-            },
-            {
-              "kind": "subject",
-              "name": "Ciência Política"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Língua Portuguesa"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Linguística"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "5.7 Emprego do sinal indicativo de crase"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
-            },
-            {
-              "kind": "topic",
-              "subject": "Linguística",
-              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
-            },
-            {
-              "kind": "topic",
-              "subject": "Ciência Política",
-              "topic": "11 História do voto e dos partidos no Brasil"
-            }
-          ]
-        },
-        "id": "camara-2026-registro-redacao-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
-              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
-            }
-          ],
-          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
           "conclusion": "Facts kept 8/9 (read 9). passages found 52/52. problems left 0. missing: {\"kind\":\"scoring\",\"method\":\"raw\"}",
           "kind": "majorErrors",
           "score": 9.644444444444446
@@ -998,6 +902,127 @@
             }
           ],
           "exam": "ENEM"
+        }
+      }
+    },
+    {
+      "outputHash": "d1b659acd63ea565b7e1356fc39528b0c780685599d8b7fa64d0daf131ecda48",
+      "steps": [
+        {
+          "conclusion": "Facts kept 12/18 (read 12). passages found 47/47. problems left 0. missing: {\"kind\":\"scoring\",\"method\":\"wrongCancelsRight\"}; {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}",
+          "kind": "majorErrors",
+          "score": 8.933333333333334
+        },
+        {
+          "conclusion": "Facts kept 12/18 (read 12). passages found 47/47. problems left 0. missing: {\"kind\":\"scoring\",\"method\":\"wrongCancelsRight\"}; {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}",
+          "kind": "minorErrors",
+          "score": 8.933333333333334
+        },
+        {
+          "conclusion": "Facts kept 12/18 (read 12). passages found 47/47. problems left 0. missing: {\"kind\":\"scoring\",\"method\":\"wrongCancelsRight\"}; {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}",
+          "kind": "potentialImprovements",
+          "score": 8.933333333333334
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "date": "2027-01-17",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "format": "trueFalse",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "wrongCancelsRight"
+            },
+            {
+              "kind": "section",
+              "minutes": 300,
+              "questions": 180
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "kind": "subject",
+              "name": "Linguística"
+            },
+            {
+              "kind": "subject",
+              "name": "Ciência Política"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Língua Portuguesa"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "5.7 Emprego do sinal indicativo de crase"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
+            },
+            {
+              "kind": "topic",
+              "subject": "Linguística",
+              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
+            },
+            {
+              "kind": "topic",
+              "subject": "Ciência Política",
+              "topic": "11 História do voto e dos partidos no Brasil"
+            }
+          ]
+        },
+        "id": "camara-2026-registro-redacao-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
+            }
+          ],
+          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
         }
       }
     }
