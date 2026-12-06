@@ -1,13 +1,11 @@
 import { MAX_SUGGESTED_DAILY_MINUTES } from "../daily-minutes";
 import { MINUTES_STEP } from "./daily-time-plans";
+import { MIN_MINUTES_GAINED } from "./focus-gain";
 import { type FocusTarget } from "./focus-targets";
 import { addDays, daysBetween, toIsoDate } from "./plan-calendar";
 import { type PlannedItem } from "./plan-items";
 
 type Planned = { items: readonly Pick<PlannedItem, "kind" | "minutes" | "skillId" | "status">[] };
-
-/** Less than a minute more is rounding, not more of an area. */
-const MIN_MINUTES_GAINED = 1;
 
 /** Past a year, a later date is no answer a learner can use. */
 const MAX_DAYS_LATER = 365;
@@ -15,10 +13,16 @@ const MAX_DAYS_LATER = 365;
 export type FocusRemedy = { date: string } | { minutes: number };
 
 /** Minutes, not rows: a stand-in is one row whatever share of its lessons fits. */
-function sumFocusMinutes({ built, target }: { built: Planned; target: FocusTarget }): number {
+export function sumFocusMinutes({
+  built,
+  skillIds,
+}: {
+  built: Planned;
+  skillIds: ReadonlySet<string>;
+}): number {
   return built.items.reduce(
     (total, item) =>
-      item.kind === "lesson" && item.status === "todo" && target.skillIds.has(item.skillId ?? "")
+      item.kind === "lesson" && item.status === "todo" && skillIds.has(item.skillId ?? "")
         ? total + item.minutes
         : total,
     0,
@@ -35,7 +39,9 @@ function getsMore({
   targets: readonly FocusTarget[];
 }): boolean {
   return targets.every(
-    (target, index) => sumFocusMinutes({ built, target }) >= (now[index] ?? 0) + MIN_MINUTES_GAINED,
+    (target, index) =>
+      sumFocusMinutes({ built, skillIds: target.skillIds }) >=
+      (now[index] ?? 0) + MIN_MINUTES_GAINED,
   );
 }
 
@@ -132,7 +138,7 @@ export function findFocusRemedy({
   }
 
   const built = builtAt(dailyMinutes);
-  const now = targets.map((target) => sumFocusMinutes({ built, target }));
+  const now = targets.map((target) => sumFocusMinutes({ built, skillIds: target.skillIds }));
   const fits = (plan: Planned) => getsMore({ built: plan, now, targets });
   const minutes = findMinutes({ builtAt, dailyMinutes, fits });
 

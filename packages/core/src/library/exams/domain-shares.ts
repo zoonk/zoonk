@@ -3,7 +3,11 @@ import {
   type DomainShareSubject,
 } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { normalizeString } from "@zoonk/utils/string";
-import { type BlueprintContent, type BlueprintTopicGroup } from "./blueprint-contract";
+import {
+  type BlueprintContent,
+  type BlueprintTopicGroup,
+  MIN_HEADINGS,
+} from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
 import { findQuotedEntries } from "./passage-check";
 
@@ -13,9 +17,6 @@ type Range = { max: number; min: number };
 /** How far stated percentages may miss 100 together, since each is rounded ("≈26%"). */
 const PERCENT_SLACK = 5;
 const WHOLE = 100;
-
-/** A share needs headings to split between. */
-const MIN_HEADINGS = 2;
 
 type CheckedShare = {
   basis: NonNullable<BlueprintTopicGroup["basis"]>;

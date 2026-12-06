@@ -1,9 +1,6 @@
-import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { type ExamStructure, MIN_HEADINGS } from "../../library/exams/blueprint-contract";
 import { getSkillArea } from "./graph-areas";
 import { type PlanGraph } from "./plan-state";
-
-/** One heading is the whole subject, so it names no part of it. */
-const MIN_HEADINGS = 2;
 
 /**
  * The notice heading each exam skill teaches under, such as História in Ciências Humanas or Direito

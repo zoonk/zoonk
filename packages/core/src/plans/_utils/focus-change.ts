@@ -1,7 +1,7 @@
 import "server-only";
 import { type PlanOperation } from "../plan-contract";
 import { getAreaStarts } from "../planner/focus-gain";
-import { type FocusRemedy, findFocusRemedy } from "../planner/focus-remedy";
+import { type FocusRemedy, findFocusRemedy, sumFocusMinutes } from "../planner/focus-remedy";
 import { type FocusTarget, getFocusTargets } from "../planner/focus-targets";
 import { listPhaseEndMoves } from "../planner/phase-dates-move";
 import { fromIsoDate } from "../planner/plan-calendar";
@@ -25,23 +25,6 @@ function listFocusedSkillIds({
 
   return new Set(
     getFocusTargets({ areas, graph, settings }).flatMap((target) => [...target.skillIds]),
-  );
-}
-
-/** Minutes, not rows: a stand-in is one row whatever share of its lessons fits. */
-function sumFocusMinutes({
-  computed,
-  focused,
-}: {
-  computed: ComputedPlan;
-  focused: ReadonlySet<string>;
-}): number {
-  return computed.built.items.reduce(
-    (total, item) =>
-      item.kind === "lesson" && item.status === "todo" && focused.has(item.skillId ?? "")
-        ? total + item.minutes
-        : total,
-    0,
   );
 }
 
@@ -77,7 +60,10 @@ export async function computeFocusedPlan({
 
   const moved = await computePlan({ ...request, releasedPhases: released });
 
-  if (sumFocusMinutes({ computed: moved, focused }) <= sumFocusMinutes({ computed, focused })) {
+  if (
+    sumFocusMinutes({ built: moved.built, skillIds: focused }) <=
+    sumFocusMinutes({ built: computed.built, skillIds: focused })
+  ) {
     return computed;
   }
 
