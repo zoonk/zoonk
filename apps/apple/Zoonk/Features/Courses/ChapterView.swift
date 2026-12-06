@@ -334,8 +334,8 @@ private struct ChapterLessonsSection: View {
 
   private var facts: [String] {
     let lessonsText = String(
-      localized: "\(lessons.count) short lessons", table: "Courses",
-      locale: .appLanguage, comment: "How many lessons a course or a chapter has")
+      localized: "\(lessons.count) lessons", table: "Courses",
+      locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
     let minutes = catalogDurationText(minutes: lessons.reduce(0) { $0 + $1.estimatedMinutes })
 
     return [lessonsText, minutes]

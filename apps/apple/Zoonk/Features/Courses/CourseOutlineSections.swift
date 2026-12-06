@@ -165,8 +165,8 @@ struct CourseOutlineSections: View {
     }
 
     let lessonText = String(
-      localized: "\(lessons.count) short lessons", table: "Courses",
-      locale: .appLanguage, comment: "How many lessons a course or a chapter has")
+      localized: "\(lessons.count) lessons", table: "Courses",
+      locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
     return [chapterText, lessonText]
   }
 }
