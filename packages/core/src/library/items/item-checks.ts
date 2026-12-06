@@ -14,6 +14,7 @@ import {
   findEquivalentOptions,
   findOptionDataProblems,
 } from "../_utils/option-checks";
+import { findMadeUpSourceCredit } from "../quality/_utils/drawn-visuals";
 import { getVisualProblems } from "../quality/_utils/visual-references";
 import { ANY_NUMBER } from "./_utils/numeric-entry";
 import { type ItemAnswerFormat, isOwnWording } from "./item-content";
@@ -164,15 +165,24 @@ function getItemTexts(item: GeneratedItem): string[] {
 }
 
 function checkVisuals(item: GeneratedItem, language: string): Problem[] {
-  return getVisualProblems({
-    canShowImage: "image" in item,
-    language,
-    shown: {
-      hasImage: "image" in item && item.image !== null,
-      texts: getItemTexts(item),
-      visual: "visual" in item ? item.visual : null,
-    },
-  });
+  const visual = "visual" in item ? item.visual : null;
+
+  if (visual && "table" in visual) {
+    return [
+      `Its ${visual.kind} names table "${visual.table}" but wasn't drawn from it: draw it from a \`DATA\` table's cells, or make it a made-up example.`,
+    ];
+  }
+
+  const texts = getItemTexts(item);
+
+  return [
+    ...getVisualProblems({
+      canShowImage: "image" in item,
+      language,
+      shown: { hasImage: "image" in item && item.image !== null, texts, visual },
+    }),
+    findMadeUpSourceCredit({ texts, visual }) ?? false,
+  ];
 }
 
 function checkWriting(item: GeneratedItem): string[] {

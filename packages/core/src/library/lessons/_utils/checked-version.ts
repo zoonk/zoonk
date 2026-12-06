@@ -48,6 +48,21 @@ export function readLessonSources(inputs: LessonWritingInputs): SourceVersion[] 
   return toSourceVersions(getLessonDocuments(inputs));
 }
 
+function withTableSources({
+  provenance,
+  tables,
+}: {
+  provenance: ScreenProvenance;
+  tables: readonly SourceVersion[];
+}): ScreenProvenance {
+  const read = new Set(provenance.sources.map((source) => source.sourceId));
+  const added = tables.filter((table) => !read.has(table.sourceId));
+
+  return added.length > 0
+    ? { ...provenance, sources: [...provenance.sources, ...added] }
+    : provenance;
+}
+
 export function toScreensToSave({
   citations,
   inputs,
@@ -89,7 +104,7 @@ export function toScreensToSave({
         content: screen.content,
         kind: screen.kind,
         mathItem: screen.mathItem,
-        provenance,
+        provenance: withTableSources({ provenance, tables: screen.sources ?? [] }),
         skillId,
         standsAlone: screen.standsAlone,
       },

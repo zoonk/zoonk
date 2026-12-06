@@ -7,6 +7,7 @@ import {
   numericEntrySchema,
   optionSelectSchema,
 } from "@zoonk/ai/tasks/items/item-schemas";
+import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { isJsonObject, mapJsonStrings } from "@zoonk/utils/json";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { z } from "zod";
@@ -16,6 +17,9 @@ import { ANY_NUMBER } from "./_utils/numeric-entry";
 
 const quotedField = { quoted: z.literal(true).optional() };
 
+/** Core draws a written visual from its table before storing it, so the stored one names its source. */
+const storedVisual = { visual: lessonVisualSchema.nullable() };
+
 const ITEM_CONTENT_SCHEMAS = {
   essay: GENERATED_ITEM_SCHEMAS.essay
     .omit({ difficulty: true, format: true })
@@ -23,7 +27,7 @@ const ITEM_CONTENT_SCHEMAS = {
   matchPairs: GENERATED_ITEM_SCHEMAS.matchPairs.omit({ difficulty: true, format: true }),
   multipleChoice: GENERATED_ITEM_SCHEMAS.multipleChoice
     .omit({ difficulty: true, format: true })
-    .extend({ ...quotedField, select: optionSelectSchema }),
+    .extend({ ...quotedField, ...storedVisual, select: optionSelectSchema }),
   numeric: GENERATED_ITEM_SCHEMAS.numeric
     .omit({ difficulty: true, format: true })
     .extend({ entry: numericEntrySchema }),
@@ -31,8 +35,8 @@ const ITEM_CONTENT_SCHEMAS = {
   spoken: GENERATED_ITEM_SCHEMAS.spoken.omit({ difficulty: true, format: true }),
   trueFalse: GENERATED_ITEM_SCHEMAS.trueFalse
     .omit({ difficulty: true, format: true })
-    .extend(quotedField),
-  typed: GENERATED_ITEM_SCHEMAS.typed.omit({ difficulty: true, format: true }),
+    .extend({ ...quotedField, ...storedVisual }),
+  typed: GENERATED_ITEM_SCHEMAS.typed.omit({ difficulty: true, format: true }).extend(storedVisual),
 } as const satisfies Record<ItemFormat, z.ZodType>;
 
 type ItemContentByFormat = {

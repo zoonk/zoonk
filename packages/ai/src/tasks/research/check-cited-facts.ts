@@ -1,6 +1,7 @@
 import "server-only";
 import { Output, generateText } from "ai";
 import { z } from "zod";
+import { pickReviewers } from "../../_utils/model-family";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
@@ -14,7 +15,10 @@ import systemPrompt from "./check-cited-facts.prompt.md";
  * 222 fact decisions right to Flash's 217 (18 Nov 2026), at $20.84/1k against $9.71/1k.
  */
 const defaultModel = "google/gemini-3.8-flash";
-const fallbackModels = ["openai/gpt-6-luna"] as const;
+const defaultFallbackModels = ["openai/gpt-6-luna"] as const;
+
+/** Haiku 5.5 checks only facts another provider's model read, when that provider is Google or OpenAI. */
+const CHECKERS = [defaultModel, ...defaultFallbackModels, "anthropic/claude-haiku-5.5"] as const;
 
 const schema = z.object({ results: z.array(z.object({ id: z.string(), supported: z.boolean() })) });
 
@@ -23,6 +27,8 @@ export type CitedFact = { id: string; passage: string; statement: string };
 export type CheckCitedFactsParams = {
   facts: CitedFact[];
   model?: string;
+  fallbackModels?: readonly string[];
+  libraryInput?: boolean;
   useFallback?: boolean;
   reasoning?: Reasoning;
   serviceTier?: ServiceTier;
@@ -38,12 +44,29 @@ function formatFacts(facts: CitedFact[]): string {
 }
 
 /**
+ * Checkers from providers other than the one whose model read the facts, fallbacks included, since a
+ * model tends to miss its own family's mistakes. `readerModel` is the model that actually ran (a
+ * provenance's `model`, joined with commas when several did).
+ */
+export function getCitedFactCheckModels(readerModel: string): {
+  fallbackModels: string[];
+  model: string;
+} {
+  return pickReviewers({
+    reviewers: CHECKERS,
+    writerModels: readerModel.split(",").map((model) => model.trim()),
+  });
+}
+
+/**
  * Code first checks that the passage is really in the document. A fact the model skipped counts as
  * unsupported.
  */
 export async function checkCitedFacts({
   analytics,
   facts,
+  fallbackModels = defaultFallbackModels,
+  libraryInput = true,
   model = defaultModel,
   reasoning,
   serviceTier,
@@ -63,7 +86,7 @@ export async function checkCitedFacts({
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput,
     systemPrompt,
     task: "check-cited-facts",
   });

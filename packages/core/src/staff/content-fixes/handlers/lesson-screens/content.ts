@@ -18,6 +18,7 @@ function validateEdit({
   path,
   picture,
   problems,
+  tables,
 }: {
   content: Screen["content"];
   original?: Screen["content"];
@@ -25,8 +26,9 @@ function validateEdit({
   path: string;
   picture?: boolean;
   problems: string[];
+  tables: ScreenLesson["tables"];
 }) {
-  const invalid = screenContentProblem({ content, kind });
+  const invalid = screenContentProblem({ before: original, content, kind, tables });
 
   if (invalid) {
     problems.push(`${path}: ${invalid}. Correct the screen's fields.`);
@@ -61,6 +63,7 @@ type Context = {
   map: ReturnType<typeof mapIdeas>;
   path: string;
   problems: string[];
+  tables: ScreenLesson["tables"];
 };
 
 function setSummary({
@@ -71,7 +74,7 @@ function setSummary({
   original,
   path,
   problems,
-}: Omit<Context, "numeric" | "vocabulary">) {
+}: Omit<Context, "numeric" | "tables" | "vocabulary">) {
   if (screen.kind === "summary" && list.ideas) {
     screen.content = { ideas: map.ideas.map(({ text }) => ({ text })) };
   }
@@ -100,7 +103,7 @@ function setSpokenContent({
   vocabulary,
   path,
   problems,
-}: Omit<Context, "map" | "numeric">) {
+}: Omit<Context, "map" | "numeric" | "tables">) {
   if (
     screen.kind !== "spokenAnswer" ||
     !screen.sentenceId ||
@@ -153,6 +156,7 @@ export function setContent({
   map,
   path,
   problems,
+  tables,
 }: Context) {
   if (screen.wordId && !vocabulary.wordRefs.has(screen.wordId)) {
     problems.push(`${path}.word: keep this word in words or remove the screen.`);
@@ -173,6 +177,7 @@ export function setContent({
       path: `${path}.content`,
       picture: Boolean(entry.picture),
       problems,
+      tables,
     });
   }
 
@@ -215,6 +220,7 @@ export function editVariants({
         original: variant.content,
         path: `${path}.variants[${String(index)}].content`,
         problems,
+        tables: lesson.tables,
       });
     }
 

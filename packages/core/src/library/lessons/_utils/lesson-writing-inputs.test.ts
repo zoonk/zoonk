@@ -8,6 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { examStructure } from "../../exams/_test-utils/exam-formats";
 import {
+  drawnScreen,
   temperatureSpec,
   writtenTemperatureLesson,
 } from "../../quality/_test-utils/written-lessons";
@@ -78,7 +79,7 @@ describe(loadLessonWritingInputs, () => {
       citations: [],
       inputs: state.inputs,
       screens: written.screens.map((screen) =>
-        toStepContent(screen, { allowImage: false, language: "en" }),
+        toStepContent(drawnScreen(screen), { allowImage: false, language: "en" }),
       ),
       version: {
         lesson: written,

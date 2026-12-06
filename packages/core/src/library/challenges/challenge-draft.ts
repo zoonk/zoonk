@@ -12,9 +12,11 @@ import {
   type ChallengeFinding,
   checkChallengeQuality,
 } from "@zoonk/ai/tasks/quality/challenge-quality-check";
+import { listDrawnSources } from "../quality/_utils/drawn-visuals";
+import { type SourceVersion } from "../sources/content-review-flags";
 import { checkWrittenChallenge } from "./challenge-case-content";
 import { applyChallengeEdits } from "./challenge-edits";
-import { checkChallengePlan } from "./challenge-plan-check";
+import { checkChallengePlan, drawChallengePlan } from "./challenge-plan-check";
 import { renderChallengeMap } from "./render-challenge";
 
 export type PlannedChallenge = Awaited<ReturnType<typeof planChallenge>>;
@@ -24,6 +26,8 @@ export type ScriptedChallenge = {
   provenance: ReturnType<typeof combineTaskProvenance>;
   /** The model that wrote the case's text, which also fixes it. */
   scriptModel: string;
+  /** The confirmed tables' sources its charts were drawn from. */
+  sources: SourceVersion[];
   written: WrittenChallengeCase;
   writerModels: string[];
 };
@@ -49,16 +53,22 @@ function holdBack({
 }
 
 export async function planChallenge(params: ChallengeCaseParams) {
-  const { data: plan, provenance } = await generateChallengePlan(params);
+  const { data: written, provenance } = await generateChallengePlan(params);
+  const tables = params.data ?? [];
+  const drawn = drawChallengePlan({ plan: written, tables });
 
-  const problems = checkChallengePlan({
-    language: params.language,
-    plan,
-    skills: params.skills,
-    variant: params.variant,
-  });
+  const problems = [
+    ...drawn.problems,
+    ...checkChallengePlan({
+      language: params.language,
+      plan: drawn.plan,
+      skills: params.skills,
+      tables,
+      variant: params.variant,
+    }),
+  ];
 
-  return { plan, problems, provenance };
+  return { plan: drawn.plan, problems, provenance, sources: listDrawnSources(drawn.tables) };
 }
 
 export async function scriptChallenge({
@@ -73,6 +83,7 @@ export async function scriptChallenge({
 
   const checked = checkWrittenChallenge({
     language: params.language,
+    tables: params.data ?? [],
     variant: params.variant,
     written,
   });
@@ -88,6 +99,7 @@ export async function scriptChallenge({
     content: checked.content,
     provenance,
     scriptModel: scripted.provenance.model,
+    sources: planned.sources,
     writerModels: [planned.provenance.model, scripted.provenance.model],
     written,
   };
@@ -139,7 +151,12 @@ export async function fixChallenge({
 
   const content =
     written &&
-    checkWrittenChallenge({ language: params.language, variant: params.variant, written }).content;
+    checkWrittenChallenge({
+      language: params.language,
+      tables: params.data ?? [],
+      variant: params.variant,
+      written,
+    }).content;
 
   if (!written || !content) {
     return holdBack({ findings, scripted });
@@ -149,6 +166,7 @@ export async function fixChallenge({
     content,
     provenance: combineTaskProvenance([scripted.provenance, fix.provenance]),
     scriptModel: scripted.scriptModel,
+    sources: scripted.sources,
     writerModels: [...scripted.writerModels, fix.provenance.model],
     written,
   };

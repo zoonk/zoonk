@@ -26,7 +26,7 @@ import { answerStudyQuestion } from "../../../sessions/answer-study-question";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
 import { completeLessonContent } from "../../generation/lesson-generation-state";
 import { parseItemContent } from "../../items/item-content";
-import { writtenTemperatureLesson } from "../../quality/_test-utils/written-lessons";
+import { drawnScreen, writtenTemperatureLesson } from "../../quality/_test-utils/written-lessons";
 import { toStepContent } from "../../steps/written-screens";
 import { readLessonMap } from "../lesson-map";
 import {
@@ -69,7 +69,7 @@ function numericScreen(skillId: string, question?: string): LessonScreenToSave {
   }
 
   const converted = toStepContent(
-    { ...written, question: question ?? written.question },
+    drawnScreen({ ...written, question: question ?? written.question }),
     { allowImage: false, language: "en" },
   );
 
@@ -468,7 +468,9 @@ describe(saveLessonContent, () => {
     const plan = await planFixture({ goalId: goal.id });
     await planItemFixture({ lessonId: lesson.id, planId: plan.id });
     const written = writtenTemperatureLesson().screens[3];
-    const converted = written && toStepContent(written, { allowImage: false, language: "en" });
+
+    const converted =
+      written && toStepContent(drawnScreen(written), { allowImage: false, language: "en" });
 
     if (!converted?.ok) {
       throw new Error("Expected a valid numeric screen");
@@ -520,7 +522,7 @@ describe(saveLessonContent, () => {
       throw new Error("Expected a numeric screen");
     }
 
-    const converted = toStepContent(written, { allowImage: false, language: "en" });
+    const converted = toStepContent(drawnScreen(written), { allowImage: false, language: "en" });
 
     if (!converted.ok) {
       throw new Error("Expected a valid numeric screen");

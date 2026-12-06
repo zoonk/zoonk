@@ -1,8 +1,9 @@
-import { type ChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
+import { type BoundChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
 import { describe, expect, it } from "vitest";
-import { checkChallengePlan } from "./challenge-plan-check";
+import { censoLiteracyTable, regionLiteracyChart } from "../quality/_test-utils/data-tables";
+import { checkChallengePlan, drawChallengePlan } from "./challenge-plan-check";
 
-type PlanChoice = ChallengePlan["decisions"][number]["choices"][number];
+type PlanChoice = BoundChallengePlan["decisions"][number]["choices"][number];
 
 function choice(overrides: Pick<PlanChoice, "id" | "next" | "quality">): PlanChoice {
   return {
@@ -15,7 +16,7 @@ function choice(overrides: Pick<PlanChoice, "id" | "next" | "quality">): PlanCho
   };
 }
 
-function plan(): ChallengePlan {
+function plan(): BoundChallengePlan {
   return {
     deadline: "Meeting at 3 pm",
     decisions: [
@@ -64,7 +65,13 @@ function plan(): ChallengePlan {
 describe(checkChallengePlan, () => {
   it("passes a plan whose graph and facts hold, before any prose exists", () => {
     expect(
-      checkChallengePlan({ language: "en", plan: plan(), skills: ["chance"], variant: "work" }),
+      checkChallengePlan({
+        language: "en",
+        plan: plan(),
+        skills: ["chance"],
+        tables: [],
+        variant: "work",
+      }),
     ).toStrictEqual([]);
   });
 
@@ -83,6 +90,7 @@ describe(checkChallengePlan, () => {
         })),
       },
       skills: ["chance"],
+      tables: [],
       variant: "work",
     });
 
@@ -97,7 +105,13 @@ describe(checkChallengePlan, () => {
     const given = ["chance", "sample", "explain", "plan", "report"];
 
     expect(
-      checkChallengePlan({ language: "en", plan: plan(), skills: given, variant: "work" }),
+      checkChallengePlan({
+        language: "en",
+        plan: plan(),
+        skills: given,
+        tables: [],
+        variant: "work",
+      }),
     ).toStrictEqual([
       "The plan trains 1 of the 5 skills it must: `skills` needs one entry for each skill in SKILLS, in the same order, each trained by a decision",
     ]);
@@ -114,10 +128,48 @@ describe(checkChallengePlan, () => {
         skills: [...base.skills, { id: "explain", name: "Explaining", practice: "Explain it." }],
       },
       skills: ["chance", "explain"],
+      tables: [],
       variant: "work",
     });
 
     expect(problems.join("\n")).toContain('No decision trains skill "explain"');
     expect(problems.join("\n")).toContain('Ending "sent" rests on "test"');
+  });
+});
+
+describe(drawChallengePlan, () => {
+  it("draws the plan's charts from their tables before the script reads them", () => {
+    const table = censoLiteracyTable();
+    const base = plan();
+
+    const written = {
+      ...base,
+      visuals: [
+        { id: "regions", known: "start" as const, visual: regionLiteracyChart() },
+        {
+          id: "survey",
+          known: "later" as const,
+          visual: regionLiteracyChart({ table: "pnad-2022" }),
+        },
+      ],
+    };
+
+    const drawn = drawChallengePlan({ plan: written, tables: [table] });
+
+    expect(drawn.plan.visuals).toMatchObject([
+      {
+        id: "regions",
+        visual: {
+          series: [{ values: [91.84, 85.79, 96.55] }],
+          source: "IBGE, Censo Demográfico 2022",
+        },
+      },
+    ]);
+
+    expect(drawn.problems).toStrictEqual([
+      expect.stringContaining('Visual "survey": The chart is drawn from table "pnad-2022"'),
+    ]);
+
+    expect(drawn.tables).toStrictEqual([table]);
   });
 });

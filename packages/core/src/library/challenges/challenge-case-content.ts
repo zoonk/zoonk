@@ -1,5 +1,7 @@
 import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
+import { checkDrawnVisual, findMadeUpSourceCredit } from "../quality/_utils/drawn-visuals";
+import { type DataTables } from "../quality/_utils/table-cells";
 import {
   drawsWithCharacters,
   getChartProblems,
@@ -132,9 +134,11 @@ function chartTexts(visual: ChallengeVisual): string[] {
 
 function getWrittenVisualProblems({
   language,
+  tables,
   written,
 }: {
   language: string;
+  tables: DataTables;
   written: WrittenChallengeCase;
 }): string[] {
   const pointsAtChart = (text: string) => pointsAtFigure({ kind: "chart", language, text });
@@ -147,7 +151,16 @@ function getWrittenVisualProblems({
 
   const decisions = written.nodes.flatMap(({ id, choices, messages, prompt, visual }) => {
     if (visual) {
-      return getChartProblems(visual).map((problem) => `Decision "${id}": ${problem}`);
+      const credit = findMadeUpSourceCredit({
+        texts: [prompt, ...messages.map(({ text }) => text)],
+        visual,
+      });
+
+      return [
+        ...checkDrawnVisual({ tables, visual }),
+        ...getChartProblems(visual),
+        ...(credit ? [credit] : []),
+      ].map((problem) => `Decision "${id}": ${problem}`);
     }
 
     const decisionTexts = [
@@ -184,10 +197,13 @@ function getWrittenVisualProblems({
 
 export function checkWrittenChallenge({
   language,
+  tables,
   variant,
   written,
 }: {
   language: string;
+  /** The confirmed tables the case's charts were drawn from; each chart must match its cells. */
+  tables: DataTables;
   variant: ChallengeLessonSpec["variant"];
   written: WrittenChallengeCase;
 }) {
@@ -195,7 +211,7 @@ export function checkWrittenChallenge({
 
   const problems = [
     ...getMultilineMetricProblems(written),
-    ...getWrittenVisualProblems({ language, written }),
+    ...getWrittenVisualProblems({ language, tables, written }),
   ];
 
   if (!parsed.success) {

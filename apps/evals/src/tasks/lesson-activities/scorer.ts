@@ -39,6 +39,7 @@ export const checkLessonActivities: TaskCodeChecks = async ({ output, testCase }
   const checked = await checkWrittenActivities({
     indexes,
     language: publishedLesson(input.lessonId).language,
+    tables: [],
     written: JSON.parse(output) as Output,
   });
 

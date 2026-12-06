@@ -3,6 +3,7 @@ import {
   buildResearchSearchTools,
   collectSearchedHosts,
   isOnSearchedHost,
+  isOnSearchedSite,
 } from "./research-search-tools";
 
 vi.mock("server-only", () => ({}));
@@ -45,6 +46,29 @@ describe(isOnSearchedHost, () => {
     );
 
     expect(isOnSearchedHost({ hosts, url: "not a url" })).toBe(false);
+  });
+});
+
+describe(isOnSearchedSite, () => {
+  it("allows sibling publisher subdomains only under a domain named by the request", () => {
+    const hosts = new Set(["sidra.ibge.gov.br"]);
+    const artifact = "https://apisidra.ibge.gov.br/values/t/10091";
+
+    expect(
+      isOnSearchedSite({ domains: ["apisidra.ibge.gov.br", "ibge.gov.br"], hosts, url: artifact }),
+    ).toBe(true);
+
+    expect(isOnSearchedSite({ domains: ["apisidra.ibge.gov.br"], hosts, url: artifact })).toBe(
+      false,
+    );
+
+    expect(
+      isOnSearchedSite({
+        domains: ["ibge.gov.br"],
+        hosts,
+        url: "https://apisidra.ibge.gov.br.example.com/values/t/10091",
+      }),
+    ).toBe(false);
   });
 });
 

@@ -1,9 +1,10 @@
-import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getOptionId, shuffleAnswerOptions } from "../_utils/answer-options";
 import { validateActivity, validateExploreActivity } from "../activities/validate-activity";
+import { type DrawnScreen } from "../quality/drawn-screens";
+import { type SourceVersion } from "../sources/content-review-flags";
 import { type MathCheckInput, toMathCheckContent } from "./_utils/math-check-content";
 import { describeContentIssues, safeParseStepContent } from "./contract/step-contract";
 
@@ -15,6 +16,8 @@ export type ConvertedScreen =
       kind: StepKind;
       content: object;
       mathItem: ScreenMathItem | null;
+      /** The confirmed tables' sources a chart, plot or activity on it was drawn from. */
+      sources?: SourceVersion[];
       standsAlone?: boolean;
     }
   | { ok: false; problems: string[] };
@@ -89,7 +92,7 @@ function exploreField(explore: { content: string; template: string } | null) {
 }
 
 function toTeachingContent(
-  screen: Exclude<WrittenScreen, { kind: "activity" | "mathCheck" }>,
+  screen: Exclude<DrawnScreen, { kind: "activity" | "mathCheck" }>,
   allowImage: boolean,
 ): { kind: StepKind; content: object } {
   switch (screen.kind) {
@@ -199,7 +202,7 @@ function parseActivityJson(
   }
 }
 
-function toActivityStep(screen: Extract<WrittenScreen, { kind: "activity" }>): ConvertedScreen {
+function toActivityStep(screen: Extract<DrawnScreen, { kind: "activity" }>): ConvertedScreen {
   const parsed = parseActivityJson(screen.content);
 
   if (!parsed.ok) {
@@ -235,7 +238,7 @@ function toValidatedStep({
     : { ok: false, problems: describeContentIssues(parsed.error) };
 }
 
-export function toStepContent(screen: WrittenScreen, options: ConvertOptions): ConvertedScreen {
+export function toStepContent(screen: DrawnScreen, options: ConvertOptions): ConvertedScreen {
   if (screen.kind === "activity") {
     return toActivityStep(screen);
   }
