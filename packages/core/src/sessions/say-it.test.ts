@@ -19,6 +19,7 @@ import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
 import { loadSayItWork } from "./_utils/load-say-it";
 import { placeSayIts } from "./_utils/say-it-blocks";
 import { readBlockPayload, toBlockPayload } from "./block-payload";
+import { answerStudyQuestion } from "./answer-study-question";
 import { getStudyBlock } from "./get-study-block";
 import { answerSayItListening } from "./say-it-listening";
 
@@ -266,6 +267,87 @@ describe("answering a say-it", () => {
       },
       status: "ready",
     });
+  });
+
+  it("keeps typed work on a second client once any replaced question was answered", async () => {
+    const { block, itemIds, screen, session, user } = await practiceWithSayIt();
+
+    await expect(
+      answerStudyQuestion({
+        blockId: block.id,
+        input: {
+          answer: { selectedIndex: 0 },
+          durationMs: 1000,
+          itemId: itemIds[2]!,
+          timeZone: "UTC",
+        },
+        sessionId: session.id,
+      }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      getStudyBlock({ blockId: block.id, sessionId: session.id }),
+    ).resolves.toMatchObject({ detail: { block: { answered: 1 }, sayIt: null }, status: "ready" });
+
+    await expect(
+      gradeSpokenAnswer({
+        audio: AUDIO,
+        fields: {
+          attemptId: crypto.randomUUID(),
+          blockId: block.id,
+          durationMs: 2400,
+          studySessionId: session.id,
+          timeZone: "UTC",
+        },
+        stepId: screen.stepId,
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(countAssist(user.id)).resolves.toBe(0);
+  });
+
+  it("covers replaced questions on every client after the say-it is answered", async () => {
+    const { block, itemIds, screen, session } = await practiceWithSayIt();
+
+    await answerSayItListening({
+      blockId: block.id,
+      input: {
+        answer: { arrangedWords: ["rent"], kind: "listening" },
+        attemptId: crypto.randomUUID(),
+        durationMs: 1000,
+        reason: "cantTalk",
+        stepId: screen.stepId,
+        timeZone: "UTC",
+      },
+      sessionId: session.id,
+    });
+
+    const read = await getStudyBlock({ blockId: block.id, sessionId: session.id });
+
+    expect(read).toMatchObject({ detail: { block: { answered: 2 } }, status: "ready" });
+
+    if (read.status !== "ready") {
+      throw new Error("Missing block");
+    }
+
+    expect(
+      read.detail.questions
+        .filter((question) => question.answered)
+        .map((question) => question.itemId),
+    ).toStrictEqual(itemIds.slice(2));
+
+    await expect(
+      answerStudyQuestion({
+        blockId: block.id,
+        input: {
+          answer: { selectedIndex: 0 },
+          durationMs: 1000,
+          itemId: itemIds[2]!,
+          timeZone: "UTC",
+        },
+        sessionId: session.id,
+      }),
+    ).resolves.toMatchObject({ status: "alreadyAnswered" });
   });
 
   it("grades a recording once, credits the skill's review, and gives a second take the saved grade without a help check", async () => {

@@ -1,4 +1,5 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -52,6 +53,20 @@ export async function findSayIt({
     !sayIt ||
     lesson.step.id !== stepId ||
     (block.kind !== "practice" && block.kind !== "review")
+  ) {
+    return { status: "notFound" };
+  }
+
+  if (
+    !sayIt.attemptId &&
+    (await prisma.attempt.findFirst({
+      where: {
+        fromLesson: false,
+        itemId: { in: sayIt.replacesItemIds },
+        studySessionId: session.id,
+        userId,
+      },
+    }))
   ) {
     return { status: "notFound" };
   }

@@ -126,6 +126,22 @@ export async function recordSessionAttempt({
         throw new SessionAnswerUnchangedError({ status: "invalidItem" });
       }
 
+      if (
+        payload.sayIt &&
+        (input.itemId
+          ? payload.sayIt.attemptId && payload.sayIt.replacesItemIds.includes(input.itemId)
+          : await tx.attempt.findFirst({
+              where: {
+                fromLesson: false,
+                itemId: { in: payload.sayIt.replacesItemIds },
+                studySessionId: input.studySessionId,
+                userId: input.userId,
+              },
+            }))
+      ) {
+        throw new SessionAnswerUnchangedError({ status: "alreadyAnswered" });
+      }
+
       const existing = await findSessionAttempt(tx, { input, payload });
 
       if (existing && block.kind !== "checkpoint") {

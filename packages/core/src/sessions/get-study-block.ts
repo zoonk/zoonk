@@ -113,7 +113,13 @@ function toSayItView({
 }): StudyBlockSayIt | null {
   const { sayIt } = payload;
 
-  if (!sayIt) {
+  if (
+    !sayIt ||
+    (!answered &&
+      questions.some(
+        (question) => question.answered && sayIt.replacesItemIds.includes(question.itemId),
+      ))
+  ) {
     return null;
   }
 
@@ -134,6 +140,22 @@ function getAnswerTargets(payload: ReturnType<typeof readBlockPayload>, itemIds:
   return payload.checkpoint?.weeklyActivity === "trickster"
     ? [stored]
     : [{ itemId: { in: itemIds } }, stored];
+}
+
+function coverSayItAnswers({
+  answered,
+  payload,
+  sayItAnswer,
+}: {
+  answered: Map<string, { blank: boolean; isCorrect: boolean }>;
+  payload: BlockPayload;
+  sayItAnswer: { isCorrect: boolean } | null;
+}) {
+  if (sayItAnswer && payload.sayIt) {
+    for (const itemId of payload.sayIt.replacesItemIds) {
+      answered.set(itemId, { blank: false, isCorrect: sayItAnswer.isCorrect });
+    }
+  }
 }
 
 /** Caller must supply the authorized block snapshot. */
@@ -234,6 +256,8 @@ export async function loadStudyBlock(
         : [],
     ),
   );
+
+  coverSayItAnswers({ answered, payload, sayItAnswer });
 
   const items = rows
     .filter((row) => itemIds.includes(row.id))
