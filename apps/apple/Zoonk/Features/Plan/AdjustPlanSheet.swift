@@ -65,7 +65,6 @@ struct AdjustPlanSheet: View {
 
           weekendSection
 
-          // Main's: studying everything comes after the date and the weekend's time.
           if goal.kind != .exam, plan.schedule.targetDate != nil {
             PlanRemoveDateSection(editor: editor, plan: plan, asks: section == .everything)
               .id(Section.everything)

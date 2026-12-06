@@ -36,7 +36,6 @@ struct AdjustPlanSections: View {
   }
 }
 
-/// Main's `PlanBases`: what the prerequisites take now, and Change to open their choices.
 private struct PlanBasesSection: View {
   @State private var isChanging = false
 
@@ -394,8 +393,7 @@ private struct PlanWrittenPracticeSection: View {
   }
 }
 
-/// Main's `PlanTools`: each tool with how the learner uses it and its Choose or Change, the tools
-/// only later phases use behind a fold, and the way to do it all with examples.
+/// Tools only later phases use are listed under "More later" instead of asked now.
 private struct PlanToolsSection: View {
   @State private var choosing: GoalPlan.Tool?
   @State private var showsLater = false
@@ -468,8 +466,6 @@ private struct PlanToolsSection: View {
   }
 }
 
-/// Main's `CHOICES_PATTERN`: "Spreadsheet (Google Sheets or Excel)" is the tool, then its usual
-/// choices on a line of their own.
 struct PlanToolName {
   let tool: String
   let choices: String?
@@ -485,8 +481,6 @@ struct PlanToolName {
   }
 }
 
-/// Main's `ToolRow`: the tool's mark, its name, its usual choices and how the learner uses it,
-/// with Choose until they've answered and Change after.
 private struct PlanToolRow: View {
   let tool: GoalPlan.Tool
   let status: Text
@@ -530,7 +524,6 @@ private struct PlanToolRow: View {
     }
   }
 
-  /// Main's `ToolIcon`, matched on the tool's name in the goal's language.
   private var symbol: String {
     let marks: [(Regex<Substring>, String)] = [
       (/calculat|calculad|rechner/.ignoresCase(), "plus.forwardslash.minus"),
@@ -546,8 +539,6 @@ private struct PlanToolRow: View {
   }
 }
 
-/// Main's `NoToolsPath`: one tap learns every tool with examples, and once that's the plan, it
-/// says what that means.
 private struct PlanNoToolsPath: View {
   let editor: PlanEditor
   let goal: LearnerGoal
