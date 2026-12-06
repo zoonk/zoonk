@@ -114,7 +114,8 @@ function MocksRow({ entry }: { entry: boolean }) {
       trailing={
         exam.mocks.length > 0
           ? t({
-              description: "How many mock exams the learner has taken, beside the Mock exams row.",
+              description:
+                "[mock-exam-count] How many mock exams the learner has taken, beside the Mock exams row.",
               message: "{count, plural, one {# taken} other {# taken}}",
               values: { count: exam.mocks.length },
             })

@@ -207,7 +207,13 @@ function useCallProgress({
   const callSeconds = conversation.minutes * SECONDS_PER_MINUTE;
   const value = Math.min(PERCENT, (call.elapsedSeconds / callSeconds) * PERCENT);
 
-  return { label: t("Call time"), value: call.turn?.reason ? PERCENT : value };
+  return {
+    label: t({
+      description: "[call-timer] Labels the timer or time progress for the current voice call.",
+      message: "Call time",
+    }),
+    value: call.turn?.reason ? PERCENT : value,
+  };
 }
 
 export function ConversationLive({

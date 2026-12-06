@@ -119,7 +119,12 @@ function ContinueLink({ href }: { href: string }) {
         href={href}
         lessonWritten={href.startsWith("/learn/")}
       >
-        {started ? t("Continue") : t("Start")}
+        {started
+          ? t("Continue")
+          : t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })}
       </EnterLink>
     </TodayBar>
   );
@@ -139,7 +144,12 @@ function ContinueButton() {
   return (
     <TodayBar note={speaking && <TodayContinueStatus />}>
       <EnterButton aria-describedby={NEXT_TITLE_ID} busy={isPending} enter="host" onClick={run}>
-        {started ? t("Continue") : t("Start")}
+        {started
+          ? t("Continue")
+          : t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })}
       </EnterButton>
     </TodayBar>
   );

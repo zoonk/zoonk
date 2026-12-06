@@ -32,7 +32,10 @@ export async function SupportContent() {
 
   return (
     <Page>
-      <SectionPageHeader description={t("We answer by email.")} title={t("Help")} />
+      <SectionPageHeader
+        description={t("We answer by email.")}
+        title={t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
+      />
 
       <Suspense fallback={<FeedbackFormSkeleton topics />}>
         <ContactSupport>

@@ -11,12 +11,14 @@ msgctxt "akd-cv"
 msgid "Answer options"
 msgstr "Alternativas de resposta"
 
-#. Tags the learner's pick when it counts as neither right nor wrong.
+#. [option-tag] Tags the learner's pick when it counts as neither right nor wrong.
 #: src/_components/answer-option.tsx
 msgctxt "ihtBFm"
 msgid "Your guess"
 msgstr "Seu palpite"
 
+#. [option-tag] Names the correct option.
+#. [option-tag] Screen reader label for a correct answer.
 #: src/_components/answer-option.tsx
 #: src/checkpoints/checkpoint-review.tsx
 msgctxt "6NoIUl"
@@ -66,32 +68,25 @@ msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
 msgstr "{total, plural, one {{done, number} de # aula concluída} other {{done, number} de # aulas concluídas}}"
 
+#. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
-#: src/syllabus/subject-aside.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Pulado"
 
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Finished lessons.
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
 #: src/generation/generation-step-label.ts
 #: src/generation/generation-wait.tsx
 #: src/journey/journey-path.tsx
 #: src/journey/phase-details.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/pattern/language-pattern-screen.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
 #: src/today/today-segment-popover.tsx
 #: src/wait/first-lesson-row.tsx
-msgctxt "JXdbo8"
+msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Concluído"
 
@@ -152,7 +147,7 @@ msgctxt "limits.d8xWY_"
 msgid "You can try again now."
 msgstr "Você já pode tentar de novo."
 
-#. A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
+#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
 #: src/_components/comes-back-words.ts
 msgctxt "limits.mEm9UA"
 msgid "{title}. {line}"
@@ -208,8 +203,8 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "Novo"
 
+#. [coverage-label] Label for material covered by studying.
 #: src/_components/coverage-bar.tsx
-#: src/plan/plan-bases-choices.tsx
 msgctxt "cMaydB"
 msgid "Studied"
 msgstr "Estudado"
@@ -313,12 +308,13 @@ msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continuar"
 
+#. [start-button] Button that starts a learning activity.
+#. [start-button] Starts the first lesson.
 #: src/_components/detail-page.tsx
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
 #: src/conversation/tutor-feature-offers.tsx
-#: src/explain/explain-waiting.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
 #: src/language/exam-speaking/speaking-task-row.tsx
@@ -422,11 +418,9 @@ msgctxt "6_LCjp"
 msgid "You finish around {date}."
 msgstr "Você termina por volta de {date}."
 
+#. [action] Starts practice after a completed learning item.
 #: src/_components/finished-bar.tsx
-#: src/chapter/chapter-screen.tsx
-#: src/language/unit/language-unit-screen.tsx
-#: src/plan/use-short-plan.ts
-msgctxt "KV-O0y"
+msgctxt "practiceButton"
 msgid "Practice"
 msgstr "Prática"
 
@@ -681,7 +675,7 @@ msgctxt "limits.Cr7jPy"
 msgid "Back on {date}"
 msgstr "Volta em {date}"
 
-#. On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
+#. [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.6klpOH"
 msgid "Call time"
@@ -729,7 +723,7 @@ msgctxt "limits.a7xAS4"
 msgid "New lessons"
 msgstr "Novas aulas"
 
-#. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
+#. [question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.KV_9Hv"
 msgid "Questions"
@@ -825,6 +819,7 @@ msgctxt "N2IrpM"
 msgid "Confirm"
 msgstr "Confirmar"
 
+#. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/_components/question-actions.tsx
 #: src/session/question-block/block-finish-ready.tsx
 #: src/session/summary/day-end.tsx
@@ -833,6 +828,7 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Concluir"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -1196,7 +1192,7 @@ msgctxt "L1otxC"
 msgid "This goal gets {main} a day and your other goals {other} together."
 msgstr "Este objetivo fica com {main} por dia e seus outros objetivos com {other} no total."
 
-#. A button that sets the daily study time to the one we suggest. {time} is like "2 h".
+#. [duration-button] A button that sets the daily study time to the one we suggest. {time} is like "2 h".
 #: src/_components/time-answer.tsx
 msgctxt "T3LP-r"
 msgid "Use {time}"
@@ -1222,9 +1218,9 @@ msgctxt "BwID7H"
 msgid "{entry}, matched with {other}"
 msgstr "{entry}, em par com {other}"
 
-#. Verdict on an answer that is almost right.
+#. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
-msgctxt "Bk6B6r"
+msgctxt "answerAlmostThere"
 msgid "Almost there"
 msgstr "Quase lá"
 
@@ -1282,9 +1278,8 @@ msgctxt "szaiZD"
 msgid "Mistake fixed. It leaves your notebook."
 msgstr "Erro corrigido. Ele sai do seu caderno."
 
-#. One word at a verdict's end: this mistake is fixed and leaves the notebook.
+#. [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/mistakes-notebook.tsx
 msgctxt "jzcSPW"
 msgid "Fixed"
 msgstr "Corrigidos"
@@ -1295,8 +1290,8 @@ msgctxt "GHR6FB"
 msgid "Saved to your mistakes"
 msgstr "Salvo no seu caderno de erros"
 
-#. One word at a verdict's end: this miss was saved to the Mistakes notebook.
-#. An answer the learner saved, without showing it.
+#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
+#. [item-status] An answer the learner saved, without showing it.
 #: src/_components/verdict-bar.tsx
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "fsB_4p"
@@ -1327,10 +1322,9 @@ msgctxt "B7ijKz"
 msgid "done"
 msgstr "concluído"
 
-#. Under a duration such as "14 min": how long the learner studied today.
+#. [day-status] Screen reader status for a calendar day on which the learner studied.
 #: src/_components/week-row.tsx
-#: src/session/summary/day-screens.tsx
-msgctxt "F8phHs"
+msgctxt "weekDayStudied"
 msgid "studied"
 msgstr "estudou"
 
@@ -1511,6 +1505,7 @@ msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "Pontuação {score}"
 
+#. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
 msgctxt "BkpBqH"
 msgid "Learning"
@@ -1768,6 +1763,7 @@ msgctxt "1L2nnA"
 msgid "Buddy"
 msgstr "Colega"
 
+#. [profile-or-buddy-name] Label for the field where the learner names their buddy.
 #: src/buddies/buddy-picker.tsx
 msgctxt "HAlOn1"
 msgid "Name"
@@ -1933,6 +1929,7 @@ msgctxt "dx3nJs"
 msgid "Passed by test"
 msgstr "Aulas dispensadas por teste"
 
+#. [certificate-workload] Estimated study time for the lessons covered by the certificate.
 #: src/certificates/certificate-details.tsx
 msgctxt "KHL8ap"
 msgid "Study time"
@@ -1943,7 +1940,7 @@ msgctxt "LbAVCO"
 msgid "Certificate ID"
 msgstr "Código do certificado"
 
-#. Labels the learner's full name, as their certificates print it
+#. [recipient-full-name] Labels the learner's full name, as their certificates print it
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateRecipientName"
 msgid "Name"
@@ -1979,7 +1976,7 @@ msgctxt "LD0O-X"
 msgid "{course} · {level}"
 msgstr "{course} · {level}"
 
-#. A language and a CEFR level, such as "Spanish B1": a certificate's name.
+#. [joined-parts] A language and a CEFR level, such as "Spanish B1": a certificate's name.
 #: src/certificates/certificate-labels.ts
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
@@ -2020,7 +2017,7 @@ msgctxt "Gsc9HO"
 msgid "Copy the name"
 msgstr "Copiar o nome"
 
-#. LinkedIn's field for the certificate's name, labeled as in LinkedIn's "Add license or certification" form
+#. [item-name] LinkedIn's field for the certificate's name, labeled as in LinkedIn's "Add license or certification" form
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "linkedInCertificationName"
 msgid "Name"
@@ -2395,6 +2392,7 @@ msgctxt "k2oGSw"
 msgid "Getting your mock exam ready"
 msgstr "Preparando seu simulado"
 
+#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
 #: src/challenge/challenge-intro-parts.tsx
 #: src/mock/mock-option-labels.ts
 #: src/session/use-block-copy.ts
@@ -2623,6 +2621,14 @@ msgstr "Resumo do capítulo"
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Tópicos"
+
+#. [noun] Name of a practice section, phase, block, or study step.
+#: src/chapter/chapter-screen.tsx
+#: src/language/unit/language-unit-screen.tsx
+#: src/plan/use-short-plan.ts
+msgctxt "KV-O0y"
+msgid "Practice"
+msgstr "Prática"
 
 #: src/chapter/chapter-screen.tsx
 msgctxt "xY7fiy"
@@ -2899,7 +2905,7 @@ msgctxt "P7djTu"
 msgid "Phases"
 msgstr "Fases"
 
-#. The first choice of the filter on Completed lessons, before the subjects: every lesson.
+#. [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.
 #: src/completed-lessons/completed-lessons-screen.tsx
 msgctxt "completedLessonsAll"
 msgid "All"
@@ -3160,6 +3166,7 @@ msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "Gerenciar"
 
+#. [action] Button to begin a practice activity the buddy offers.
 #: src/conversation/tutor-offer-card.tsx
 msgctxt "offers.KV-O0y"
 msgid "Practice"
@@ -3623,16 +3630,19 @@ msgctxt "78W_fr"
 msgid "Did you pass?"
 msgstr "Você passou?"
 
+#. [pass-option] Affirmative answer to whether the learner passed the exam.
 #: src/exam/exam-result-section.tsx
 msgctxt "a5msuh"
 msgid "Yes"
 msgstr "Sim"
 
+#. [pass-option] Negative answer to whether the learner passed the exam.
 #: src/exam/exam-result-section.tsx
 msgctxt "oUWADl"
 msgid "No"
 msgstr "Não"
 
+#. [pass-status] Option for a learner who does not know yet if they passed.
 #: src/exam/exam-result-section.tsx
 msgctxt "lO7wKc"
 msgid "Not yet"
@@ -3741,7 +3751,7 @@ msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "Simulados"
 
-#. How many mock exams the learner has taken, beside the Mock exams row.
+#. [mock-exam-count] How many mock exams the learner has taken, beside the Mock exams row.
 #: src/exam/exam-screen.tsx
 msgctxt "9_WhRd"
 msgid "{count, plural, one {# taken} other {# taken}}"
@@ -3799,9 +3809,9 @@ msgctxt "oLkLww"
 msgid "Score"
 msgstr "Pontuação"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
-#: src/mock/mock-result-score.tsx
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "Respostas certas"
@@ -3832,17 +3842,32 @@ msgctxt "gemtGt"
 msgid "Your goal: {target}"
 msgstr "Seu objetivo: {target}"
 
-#. The number of questions in an exam or a mock exam.
+#. [assessment-count] The number of questions in an exam or a mock exam.
 #: src/exam/use-exam-question-count.ts
 msgctxt "examQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# questão} other {# questões}}"
 
-#. Labels the number of questions in an exam or a mock exam.
+#. [count-label] Labels the number of questions in an exam or a mock exam.
 #: src/exam/use-exam-question-count.ts
 msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Questões"
+
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/language/level-test/level-test-results.tsx
+#: src/language/pattern/language-pattern-screen.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/mistakes/practice-done.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Concluído"
 
 #: src/explain/explain-ending.tsx
 msgctxt "D1mqTL"
@@ -3884,6 +3909,12 @@ msgstr "A gente ainda está preparando sua explicação."
 msgctxt "fL_sD1"
 msgid "This is taking longer than usual."
 msgstr "Isso está demorando mais que o normal."
+
+#. [playback-button] Opens the player for a prepared quick explanation.
+#: src/explain/explain-waiting.tsx
+msgctxt "startQuickExplanation"
+msgid "Start"
+msgstr "Começar"
 
 #: src/explain/quick-explanation-label.ts
 msgctxt "fjrJL6"
@@ -3963,13 +3994,13 @@ msgctxt "feedback.Wszvu5"
 msgid "Idea"
 msgstr "Ideia"
 
-#. A kind of message on the Help page: something in Zoonk that went wrong.
+#. [feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.nFXP1b"
 msgid "Problem"
 msgstr "Problema"
 
-#. A kind of message on the Help page: a question about Zoonk.
+#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.kgOBET"
 msgid "Question"
@@ -5091,7 +5122,7 @@ msgctxt "NkyTeK"
 msgid "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}"
 msgstr "{dateKind, select, month {Termina por volta de {date}} year {Termina por volta de {date}} other {Termina por volta de {date}}}"
 
-#. A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
@@ -5134,8 +5165,8 @@ msgctxt "yaK5-i"
 msgid "Not tested yet"
 msgstr "Ainda não testado"
 
-#. The plan's schedule while the learner has paused the goal.
-#. On a row whose calls can't start right now because calls are paused
+#. [status] The plan's schedule while the learner has paused the goal.
+#. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
 #: src/journey/schedule-details.tsx
 #: src/language/unit/practice-conversation.tsx
@@ -5208,7 +5239,7 @@ msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "A proporção das aulas do seu plano que você estudou ou já conhecia. As respostas certas, o que você lembra e suas lutas contra o Pegadinha mostram o quanto você sabe."
 
-#. A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
+#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "preparationNextSteps"
 msgid "Next"
@@ -5249,7 +5280,7 @@ msgctxt "cCkuyl"
 msgid "Trickster fights"
 msgstr "Duelos contra o Pegadinha"
 
-#. How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
+#. [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "z8bUxd"
 msgid "{reviews, plural, one {# done} other {# done}}"
@@ -5357,7 +5388,7 @@ msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Prova objetiva"
 
-#. A learning goal's name, not a person's name
+#. [item-name] A learning goal's name, not a person's name
 #: src/journey/rename-goal-dialog.tsx
 msgctxt "goalDisplayName"
 msgid "Name"
@@ -5673,8 +5704,9 @@ msgctxt "eisS9Z"
 msgid "Call ended"
 msgstr "Conversa encerrada"
 
+#. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/language/conversation/call-control.tsx
-msgctxt "SENRqu"
+msgctxt "callHintsHelp"
 msgid "Help"
 msgstr "Ajuda"
 
@@ -5881,8 +5913,9 @@ msgctxt "T1FmHH"
 msgid "{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}"
 msgstr "{stars, plural, =0 {# de 3 estrelas} other {# de 3 estrelas}}"
 
+#. [star-status] Indicates that the learner has earned the conversation star.
 #: src/language/conversation/call-stars-step.tsx
-msgctxt "Ysr8td"
+msgctxt "conversationStarEarned"
 msgid "Earned"
 msgstr "Conquistada"
 
@@ -6005,6 +6038,7 @@ msgctxt "E6r0bc"
 msgid "Scroll to latest"
 msgstr "Ir para as mensagens mais recentes"
 
+#. [call-timer] Labels the timer or time progress for the current voice call.
 #: src/language/conversation/conversation-live.tsx
 msgctxt "6klpOH"
 msgid "Call time"
@@ -6035,8 +6069,8 @@ msgctxt "Q7grVq"
 msgid "Better"
 msgstr "Melhor"
 
+#. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
-#: src/language/pattern/pattern-intro.tsx
 msgctxt "XcNq4y"
 msgid "You said"
 msgstr "Você falou"
@@ -6199,9 +6233,9 @@ msgctxt "Ic9iSK"
 msgid "The examiner's overall rating"
 msgstr "Avaliação geral do examinador"
 
+#. [speaking-criterion] A criterion for the learner’s use of language in a speaking assessment.
 #: src/language/exam-speaking/exam-speaking-labels.ts
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "y1Z3or"
+msgctxt "speakingCriterionLanguage"
 msgid "Language"
 msgstr "Idioma"
 
@@ -6312,9 +6346,9 @@ msgctxt "XHHPD9"
 msgid "Preparation time is over."
 msgstr "O tempo de preparo acabou."
 
+#. [prep-timer] Labels the time allotted to prepare for a speaking task.
 #: src/language/exam-speaking/prep-timer.tsx
-#: src/session/summary/day-screens.tsx
-msgctxt "Kus9gk"
+msgctxt "speakingPreparationTimer"
 msgid "Preparation"
 msgstr "Preparo"
 
@@ -6544,6 +6578,12 @@ msgstr "Você aprendeu esta regra."
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "Prática concluída"
+
+#. [spoken-lead-in] A screen reader introduction to the learner’s original sentence.
+#: src/language/pattern/pattern-intro.tsx
+msgctxt "patternYouSaid"
+msgid "You said"
+msgstr "Você falou"
 
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "3kIIo-"
@@ -7015,12 +7055,13 @@ msgctxt "memoryCategories.lEdpUM"
 msgid "Routine"
 msgstr "Rotina"
 
+#. [memory-category] The category for remembered learner likes and preferences.
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.PCSt5T"
 msgid "Preferences"
 msgstr "Preferências"
 
-#. A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.
+#. [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.BkpBqH"
 msgid "Learning"
@@ -7241,6 +7282,7 @@ msgctxt "-S6z5P"
 msgid "Remove {title} from saved maps"
 msgstr "Remover {title} dos mapas salvos"
 
+#. [unsave] Remove a mind map or lesson from the learner’s saved items.
 #: src/mind-maps/mind-map-index-rows.tsx
 #: src/saved-lessons/saved-lessons-screen.tsx
 msgctxt "G_yZLu"
@@ -7257,7 +7299,7 @@ msgctxt "DTMTVD"
 msgid "In short:"
 msgstr "Em resumo:"
 
-#. A mind map the learner saved: the Save button's state, and a mark on its row.
+#. [map-status] A mind map the learner saved: the Save button's state, and a mark on its row.
 #: src/mind-maps/mind-map-save-button.tsx
 msgctxt "mindMapSaved"
 msgid "Saved"
@@ -7269,7 +7311,7 @@ msgctxt "eIjk1v"
 msgid "Save {title}"
 msgstr "Salvar {title}"
 
-#. Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.
+#. [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.
 #: src/mind-maps/mind-map-save-button.tsx
 msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
@@ -7349,7 +7391,7 @@ msgctxt "vV6CgL"
 msgid "Lesson maps"
 msgstr "Mapas das aulas"
 
-#. A tab's name: the list of mind maps the learner saved.
+#. [saved-tab] A tab's name: the list of mind maps the learner saved.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "mindMapsSavedTab"
 msgid "Saved"
@@ -7416,16 +7458,19 @@ msgctxt "missions._N9GlC"
 msgid "Beat the Trickster"
 msgstr "Vencer o Pegadinha"
 
+#. [mission] A mission to practice the named skill area.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.u5JP1z"
 msgid "Practice {area}"
 msgstr "Praticar {area}"
 
+#. [action] A mission asking the learner to practice.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.KV-O0y"
 msgid "Practice"
 msgstr "Praticar"
 
+#. [mission] Instruction to review previously studied material.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.R-J5ox"
 msgid "Review"
@@ -7651,6 +7696,12 @@ msgctxt "GvnPe5"
 msgid "To fix"
 msgstr "Para corrigir"
 
+#. [notebook-tab] The tab listing mistakes the learner has fixed.
+#: src/mistakes/mistakes-notebook.tsx
+msgctxt "fixedMistakesTab"
+msgid "Fixed"
+msgstr "Corrigidos"
+
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "8anod9"
 msgid "Mistakes"
@@ -7773,6 +7824,7 @@ msgctxt "q_puC8"
 msgid "{unsure, plural, one {# not sure} other {# not sure}}"
 msgstr "{unsure, plural, one {# em dúvida} other {# em dúvida}}"
 
+#. [question-label] Label for the questions in a section or answer sheet.
 #: src/mock/mock-answer-sheet.tsx
 #: src/mock/mock-intro.tsx
 msgctxt "KV_9Hv"
@@ -8543,6 +8595,12 @@ msgctxt "bYZf2G"
 msgid "Score out of {max}"
 msgstr "Pontuação (máximo: {max})"
 
+#. [raw-count] The number of correct answers out of the total on a mock exam.
+#: src/mock/mock-result-score.tsx
+msgctxt "mockRightAnswerCount"
+msgid "Right answers"
+msgstr "Respostas certas"
+
 #: src/mock/mock-result-score.tsx
 msgctxt "uLf3MG"
 msgid "+{change} since the last one"
@@ -8636,13 +8694,13 @@ msgctxt "mockReviewPartlyRight"
 msgid "Partly right"
 msgstr "Parcialmente certo"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review.tsx
 msgctxt "mockReviewRight"
 msgid "Right"
 msgstr "Certo"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review.tsx
 msgctxt "mockReviewWrong"
 msgid "Wrong"
@@ -9617,6 +9675,7 @@ msgctxt "47D0tB"
 msgid "Only what's new or hard"
 msgstr "Só o que é novo ou difícil"
 
+#. [duration] An approximate amount of time an activity takes, such as about two minutes.
 #: src/onboarding/steps/level-choices.tsx
 #: src/placement-test/use-test-facts.ts
 #: src/writing/writing-start.tsx
@@ -10006,11 +10065,13 @@ msgctxt "C9D4Tz"
 msgid "Edit {field}"
 msgstr "Editar {field}"
 
+#. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
 msgstr "{year}, a confirmar"
 
+#. [formatted-date-row] An unconfirmed exam date with a formatted month and year.
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "B7kOWZ"
 msgid "{date}, to be confirmed"
@@ -10158,6 +10219,12 @@ msgstr "País da prova"
 msgctxt "0l2vvH"
 msgid "When you study"
 msgstr "Quando você estuda"
+
+#. [language-label] Label for the language the learner wants to study.
+#: src/onboarding/understood/use-understood-rows.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "Idioma"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "A3FR2N"
@@ -10446,6 +10513,7 @@ msgctxt "78R32n"
 msgid "No exam date in {month}"
 msgstr "Nenhuma data de prova em {month}"
 
+#. [date-button] Button that chooses the suggested exam date.
 #: src/plan/notice-day.tsx
 msgctxt "wMxWx9"
 msgid "Use {date}"
@@ -10493,6 +10561,12 @@ msgstr "Todas as bases"
 msgctxt "vtSOPA"
 msgid "{name} (studied)"
 msgstr "{name} (já estudado)"
+
+#. [prerequisite-status] A prerequisite the learner has already studied.
+#: src/plan/plan-bases-choices.tsx
+msgctxt "studiedPrerequisite"
+msgid "Studied"
+msgstr "Estudado"
 
 #: src/plan/plan-bases-choices.tsx
 msgctxt "fQZLRH"
@@ -10578,7 +10652,7 @@ msgctxt "3VeTk-"
 msgid "{month} for now. Pick the day when you know it."
 msgstr "Por enquanto, {month}. Escolha o dia quando souber."
 
-#. A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
+#. [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
 #: src/plan/plan-date.tsx
 msgctxt "planFinishRow"
 msgid "Finish"
@@ -10932,6 +11006,7 @@ msgctxt "1F736y"
 msgid "Needed to practice"
 msgstr "Necessário para praticar"
 
+#. [plan-label] Marks a tool or study material as optional in the learning plan.
 #: src/plan/plan-tools.tsx
 #: src/syllabus/use-extra-label.ts
 msgctxt "InWqys"
@@ -11441,6 +11516,7 @@ msgctxt "planPhases.PFt14a"
 msgid "Fill the gaps"
 msgstr "Preencher lacunas"
 
+#. [noun] Names the practice phase of the plan.
 #: src/plan/use-phase-name.ts
 msgctxt "planPhases.KV-O0y"
 msgid "Practice"
@@ -11563,7 +11639,7 @@ msgctxt "gU3R5_"
 msgid "Your plan changed to match the time your lessons take."
 msgstr "Seu plano foi ajustado ao tempo que suas aulas levam."
 
-#. One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
+#. [joined-parts] One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
 #: src/plan/use-system-change-sentence.ts
 msgctxt "uMtUNQ"
 msgid "{skipped} {back}"
@@ -12369,13 +12445,13 @@ msgctxt "WIPDp7"
 msgid "vector {base}"
 msgstr "vetor {base}"
 
-#. Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
+#. [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "lessonSavedTitle"
 msgid "Saved {title}"
 msgstr "Aula {title} salva"
 
-#. Says the lesson is saved to do again later: the bookmark's state.
+#. [item-status] Says the lesson is saved to do again later: the bookmark's state.
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "lessonSaved"
 msgid "Saved"
@@ -12470,7 +12546,7 @@ msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "Sua aula está pronta"
 
-#. {title} is the name of one of the day's challenges, such as "The Trickster", never a course.
+#. [challenge-button] {title} is the name of one of the day's challenges, such as "The Trickster", never a course.
 #: src/session/next-stop-wait.tsx
 msgctxt "RBw4AC"
 msgid "Start {title}"
@@ -12512,6 +12588,7 @@ msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "Gráfico"
 
+#. [reading-passage] Label for the passage that accompanies a question.
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
 msgid "Text"
@@ -12657,6 +12734,7 @@ msgctxt "_Jliky"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}} · more as you go"
 msgstr "{completed, plural, =0 {# de {total} concluídos} one {# de {total} concluído} other {# de {total} concluídos}} · mais conforme você avança"
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/session/session-header.tsx
 msgctxt "Qv3p-N"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}"
@@ -12802,10 +12880,22 @@ msgctxt "yqUuSv"
 msgid "Put back today"
 msgstr "Incluir de novo hoje"
 
+#. [readiness-summary] The learner’s readiness for the exam in the session summary.
+#: src/session/summary/day-screens.tsx
+msgctxt "Kus9gk"
+msgid "Preparation"
+msgstr "Preparo"
+
 #: src/session/summary/day-screens.tsx
 msgctxt "sIMS7i"
 msgid "Progress"
 msgstr "Progresso"
+
+#. [duration-caption] Under a duration such as "14 min": how long the learner studied today.
+#: src/session/summary/day-screens.tsx
+msgctxt "F8phHs"
+msgid "studied"
+msgstr "estudou"
 
 #: src/session/summary/day-screens.tsx
 #: src/today/today-heading.tsx
@@ -12813,7 +12903,7 @@ msgctxt "zVkOWC"
 msgid "Done for today"
 msgstr "Por hoje é só"
 
-#. After an up arrow, under the goal's progress: how many percentage points today added.
+#. [progress-gain] After an up arrow, under the goal's progress: how many percentage points today added.
 #: src/session/summary/day-screens.tsx
 msgctxt "blgaPT"
 msgid "{points} today"
@@ -12907,13 +12997,13 @@ msgctxt "kjsfD5"
 msgid "Practice: {subject}"
 msgstr "Prática: {subject}"
 
-#. One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2".
+#. [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2".
 #: src/session/use-block-copy.ts
 msgctxt "5-NTPa"
 msgid "Practice {number, number}"
 msgstr "Prática {number, number}"
 
-#. A block of the day's practice questions, when it's the day's only one
+#. [noun] A block of the day's practice questions, when it's the day's only one
 #: src/session/use-block-copy.ts
 msgctxt "practiceBlock.KV-O0y"
 msgid "Practice"
@@ -12944,11 +13034,13 @@ msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "Aula"
 
+#. [noun] Title or type label for a review activity.
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.R-J5ox"
 msgid "Review"
 msgstr "Revisar"
 
+#. [noun] Names the practice kind of study step.
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -12984,6 +13076,7 @@ msgctxt "stepKinds.Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mapas mentais"
 
+#. [noun] Names a review activity.
 #: src/session/use-review-title.ts
 #: src/today/today-weekly.tsx
 msgctxt "R-J5ox"
@@ -13022,6 +13115,7 @@ msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
 msgstr "Concluído"
 
+#. [goal-tag] Status beside a paused goal in the goal picker.
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.C2iTEH"
 msgid "Paused"
@@ -13236,6 +13330,12 @@ msgctxt "_7RyZo"
 msgid "Next date"
 msgstr "Próxima data"
 
+#. [lesson-count-label] Labels how many lessons the learner skipped by testing out.
+#: src/syllabus/subject-aside.tsx
+msgctxt "skippedLessonsLabel"
+msgid "Skipped"
+msgstr "Pulado"
+
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "z50pCl"
@@ -13401,7 +13501,7 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {{done, number} de # tópico estudado} other {{done, number} de # tópicos estudados}}"
 
-#. The number of questions in an exam's written test.
+#. [assessment-count] The number of questions in an exam's written test.
 #: src/syllabus/subject-write-bar.tsx
 msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -13550,7 +13650,7 @@ msgctxt "drQU7C"
 msgid "Not in your plan · other topics come first"
 msgstr "Fora do seu plano · outros tópicos vêm primeiro"
 
-#. On a topic's row in the plan: its lessons aren't ready yet.
+#. [topic-status] On a topic's row in the plan: its lessons aren't ready yet.
 #: src/syllabus/topic-note.tsx
 msgctxt "topicNotReady"
 msgid "Not ready yet"
@@ -13631,6 +13731,7 @@ msgctxt "FAEHQ7"
 msgid "Your next lessons"
 msgstr "Suas próximas aulas"
 
+#. [upcoming-lessons] Status while upcoming lessons are still being prepared.
 #: src/today/today-coming-lessons.tsx
 #: src/today/today-segment-popover.tsx
 #: src/topic-outline/use-far-topic-line.ts
@@ -13638,6 +13739,7 @@ msgctxt "5CkyMG"
 msgid "Not ready yet"
 msgstr "Ainda não estão prontas"
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/today/today-day-progress.tsx
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
@@ -13747,6 +13849,7 @@ msgctxt "44Z30Y"
 msgid "Noted. You can take the test from your plan."
 msgstr "Tudo bem. Você pode fazer o teste pelo seu plano."
 
+#. [fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded.
 #: src/today/today-fold-row.tsx
 msgctxt "AHBKOX"
 msgid "{count, plural, one {# more lesson} other {# more lessons}}"
@@ -13917,6 +14020,7 @@ msgctxt "ZR3dAX"
 msgid "Locked until more free lessons come back"
 msgstr "Bloqueado até as aulas grátis voltarem"
 
+#. [session-step-count] Number of steps the learner has completed in today’s session.
 #: src/today/today-session-card.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
@@ -14196,13 +14300,13 @@ msgctxt "Cm3HO1"
 msgid "Every week starts fresh."
 msgstr "Toda semana é um novo começo."
 
-#. Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
 #: src/week/logbook-sections.tsx
 msgctxt "oXgNDY"
 msgid "{time} more"
 msgstr "{time} a mais"
 
-#. Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
 #: src/week/logbook-sections.tsx
 msgctxt "_DUZki"
 msgid "{count, number} more"
@@ -14672,6 +14776,7 @@ msgctxt "9GNJHe"
 msgid "You wrote “{quote}” ({kind})"
 msgstr "Você escreveu “{quote}” ({kind})"
 
+#. [writing-prompt] The essay prompt.
 #: src/writing/writing-write-screen.tsx
 msgctxt "kgOBET"
 msgid "Question"

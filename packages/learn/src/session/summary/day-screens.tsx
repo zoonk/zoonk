@@ -52,7 +52,13 @@ export function useGoalRise(): {
     before,
     gained: after - before,
     points,
-    title: forExam ? t("Preparation") : t("Progress"),
+    title: forExam
+      ? t({
+          description:
+            "[readiness-summary] The learner’s readiness for the exam in the session summary.",
+          message: "Preparation",
+        })
+      : t("Progress"),
   };
 }
 
@@ -66,7 +72,8 @@ export function DayReadouts({ arrives, className }: { arrives: boolean; classNam
     <StageReadouts className={className}>
       <Readout
         label={t({
-          description: 'Under a duration such as "14 min": how long the learner studied today.',
+          description:
+            '[duration-caption] Under a duration such as "14 min": how long the learner studied today.',
           message: "studied",
         })}
         size="stage"
@@ -125,7 +132,7 @@ export function GoalNumber({
         <ArrowUpIcon aria-hidden="true" />
         {t({
           description:
-            "After an up arrow, under the goal's progress: how many percentage points today added.",
+            "[progress-gain] After an up arrow, under the goal's progress: how many percentage points today added.",
           message: "{points} today",
           values: { points: format.number(rise.points) },
         })}

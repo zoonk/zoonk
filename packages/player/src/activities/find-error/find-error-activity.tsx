@@ -154,7 +154,13 @@ export function FindErrorActivity({
     <ActivityCanvas className="gap-4" labelId={labelId}>
       <div className="flex flex-col gap-1">
         <ActivityCanvasLabel className="font-medium">
-          {isAiAnswer ? t("Someone asked an AI assistant") : t("Problem")}
+          {isAiAnswer
+            ? t("Someone asked an AI assistant")
+            : t({
+                description:
+                  "[exercise-heading] Heading for the exercise whose worked answer the learner checks for errors.",
+                message: "Problem",
+              })}
         </ActivityCanvasLabel>
         <RichTextBlocks
           className="text-base leading-snug [&>p]:font-medium"

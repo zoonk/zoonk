@@ -14,7 +14,10 @@ function useMaterialTitle() {
       audio: t("Recording"),
       case: t("Case"),
       chart: t("Chart"),
-      text: t("Text"),
+      text: t({
+        description: "[reading-passage] Label for the passage that accompanies a question.",
+        message: "Text",
+      }),
     };
 
     return titles[kind];

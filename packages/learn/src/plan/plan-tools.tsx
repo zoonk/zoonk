@@ -47,7 +47,13 @@ function ToolStatus({ tool }: { tool: PlanToolView }) {
     case "none":
       return t("Examples only");
     case null:
-      return tool.essential ? t("Needed to practice") : t("Optional");
+      return tool.essential
+        ? t("Needed to practice")
+        : t({
+            description:
+              "[plan-label] Marks a tool or study material as optional in the learning plan.",
+            message: "Optional",
+          });
     default:
       return tool.choice satisfies never;
   }

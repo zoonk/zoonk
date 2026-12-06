@@ -74,7 +74,10 @@ export function StartGoalOffer({
         gate={locked ? t("Starting another goal needs a subscription") : null}
         href={hrefs.start}
       >
-        {t("Start")}
+        {t({
+          description: "[start-button] Button that starts a learning activity.",
+          message: "Start",
+        })}
       </OfferAction>
 
       {offer.course && (

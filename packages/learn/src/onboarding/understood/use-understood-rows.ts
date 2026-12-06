@@ -109,7 +109,10 @@ export function useLanguageRows() {
           editable: { key: "targetRegion", kind: "country" },
         }),
         id: "targetLanguage",
-        label: t("Language"),
+        label: t({
+          description: "[language-label] Label for the language the learner wants to study.",
+          message: "Language",
+        }),
         note:
           varietyNote({
             language: targetLanguage,

@@ -42,7 +42,12 @@ function useStartLabel({ failed, step }: { failed: boolean; step: DayStep }): st
     return t("Try again");
   }
 
-  return step.status === "active" ? t("Continue") : t("Start");
+  return step.status === "active"
+    ? t("Continue")
+    : t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      });
 }
 
 function StartButton({

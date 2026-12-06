@@ -180,7 +180,10 @@ export function TaskRow({
                 size="sm"
                 variant="outline"
               >
-                {t("Start")}
+                {t({
+                  description: "[start-button] Button that starts a learning activity.",
+                  message: "Start",
+                })}
               </Button>
             )}
             {task.lastTry && (

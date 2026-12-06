@@ -279,7 +279,12 @@ export function MockColumns() {
         <PageSectionTitle id={TITLE_ID}>{t("Mock exams")}</PageSectionTitle>
         {exam.mocks.length > 0 && (
           <PageSectionDetail>
-            {exam.scoring.method === "net" ? t("Score") : t("Right answers")}
+            {exam.scoring.method === "net"
+              ? t("Score")
+              : t({
+                  description: "[accuracy-rate] The share of answers that were correct.",
+                  message: "Right answers",
+                })}
           </PageSectionDetail>
         )}
       </PageSectionHeader>

@@ -23,11 +23,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    description: t("Preferences"),
+    description: t({
+      description:
+        "[app-settings] The Preferences page for configuring the buddy, sounds, and app language.",
+      message: "Preferences",
+    }),
     robots: { follow: false, index: false },
     title: t({
       description:
-        "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
+        "[app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
       message: "Preferences",
     }),
   };
@@ -96,7 +100,7 @@ export default async function AppearancePage() {
       <SectionPageHeader
         title={t({
           description:
-            "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
+            "[app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
           message: "Preferences",
         })}
       />

@@ -80,7 +80,15 @@ function PlacementOpenTest({
     case "unavailable":
       return (
         <PlacementUnavailable
-          continueLabel={onboarding ? undefined : t("Done")}
+          continueLabel={
+            onboarding
+              ? undefined
+              : t({
+                  description:
+                    "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+                  message: "Done",
+                })
+          }
           failed={failed}
           onContinue={() => test.onLeave("main")}
           pending={test.isPending}

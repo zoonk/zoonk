@@ -77,7 +77,9 @@ function Stars({
           <span className="text-muted-foreground text-sm leading-tight">
             {star.label}
             <span className="sr-only">
-              {star.earned ? ` ${t("Earned")}` : ` ${t("Not earned")}`}
+              {star.earned
+                ? ` ${t({ description: "[star-status] Indicates that the learner has earned the conversation star.", id: "conversationStarEarned", message: "Earned" })}`
+                : ` ${t("Not earned")}`}
             </span>
           </span>
         </li>

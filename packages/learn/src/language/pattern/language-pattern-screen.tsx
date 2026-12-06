@@ -50,7 +50,11 @@ function WayOn({ continueHref, exitHref }: { continueHref?: string; exitHref: st
     <TaskMainLink href={continueHref}>{t("Continue")}</TaskMainLink>
   ) : (
     <TaskMainLink href={exitHref} toApp>
-      {t("Done")}
+      {t({
+        description:
+          "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+        message: "Done",
+      })}
     </TaskMainLink>
   );
 }

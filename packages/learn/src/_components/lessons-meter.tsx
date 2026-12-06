@@ -56,7 +56,16 @@ export function LessonsMeter({
             <span className={cn("flex items-center gap-1.5", finished && "text-success")}>
               {finished && <DoneMark />}
               {place}
-              {finished && <span className="sr-only">{t("Done")}</span>}
+              {finished && (
+                <span className="sr-only">
+                  {t({
+                    description:
+                      "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+                    id: "studyItemDone",
+                    message: "Done",
+                  })}
+                </span>
+              )}
             </span>
           )}
           {chip}

@@ -109,7 +109,7 @@ export function TimeAnswer({
           >
             {t({
               description:
-                'A button that sets the daily study time to the one we suggest. {time} is like "2 h".',
+                '[duration-button] A button that sets the daily study time to the one we suggest. {time} is like "2 h".',
               message: "Use {time}",
               values: { time: formatDuration(offer) },
             })}

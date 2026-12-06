@@ -92,7 +92,10 @@ function LessonOffer({ answer, href }: { answer: (() => Promise<boolean>) | null
         }}
         ref={link}
       >
-        {t("Start")}
+        {t({
+          description: "[start-button] Button that starts a learning activity.",
+          message: "Start",
+        })}
         <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />
       </LearnLink>
     </div>

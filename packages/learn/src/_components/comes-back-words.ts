@@ -213,7 +213,7 @@ function useLimitSentence() {
     if (title && line) {
       return t({
         description:
-          'A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You\'ve used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."',
+          '[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You\'ve used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."',
         message: "{title}. {line}",
         values: { line, title },
       });

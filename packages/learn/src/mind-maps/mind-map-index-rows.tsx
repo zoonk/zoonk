@@ -184,7 +184,10 @@ export function UnavailableMapRow({
         size="sm"
         variant="outline"
       >
-        {t("Remove")}
+        {t({
+          description: "[unsave] Remove a mind map or lesson from the learner’s saved items.",
+          message: "Remove",
+        })}
       </Button>
     </div>
   );

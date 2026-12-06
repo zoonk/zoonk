@@ -45,7 +45,11 @@ export function FinishedBar({
               size="lg"
               variant="outline"
             >
-              {t("Practice")}
+              {t({
+                description: "[action] Starts practice after a completed learning item.",
+                id: "practiceButton",
+                message: "Practice",
+              })}
             </Button>
             <EnterLink className={DETAIL_PRIMARY_CLASS} href={next.href} size="lg">
               {next.label}
@@ -58,7 +62,11 @@ export function FinishedBar({
             onClick={practice}
             size="lg"
           >
-            {t("Practice")}
+            {t({
+              description: "[action] Starts practice after a completed learning item.",
+              id: "practiceButton",
+              message: "Practice",
+            })}
           </EnterButton>
         )}
       </BottomBarActions>

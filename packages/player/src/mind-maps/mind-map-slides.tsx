@@ -97,7 +97,13 @@ export function ChapterMapSlide({
       <div className="bg-background sticky top-0 z-10 flex justify-center py-2">
         <TabsList aria-label={t("Show the map as")}>
           <TabsTrigger value="map">{t("Map")}</TabsTrigger>
-          <TabsTrigger value="text">{t("Text")}</TabsTrigger>
+          <TabsTrigger value="text">
+            {t({
+              description: "[display-mode] Option that displays the mind map as text.",
+              id: "mindMapTextMode",
+              message: "Text",
+            })}
+          </TabsTrigger>
         </TabsList>
       </div>
 

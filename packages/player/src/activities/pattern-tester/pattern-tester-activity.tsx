@@ -47,11 +47,20 @@ function useRegexSnippets(): NamedSnippet[] {
       before: "(",
       label: "( )",
       name: t({
-        description: "A noun on a palette of pattern parts: a group of characters.",
+        description: "[noun] A noun on a palette of pattern parts: a group of characters.",
         message: "Group",
       }),
     },
-    { before: "?", label: "?", name: t("Optional") },
+    {
+      before: "?",
+      label: "?",
+      name: t({
+        description:
+          "[regex-quantifier] Labels the regex quantifier ? for a preceding element that can occur zero or one time.",
+        id: "optionalRegexQuantifier",
+        message: "Optional",
+      }),
+    },
     { before: "+", label: "+", name: t("One or more") },
     { before: "*", label: "*", name: t("Zero or more") },
     { before: "|", label: "|", name: t("Or") },

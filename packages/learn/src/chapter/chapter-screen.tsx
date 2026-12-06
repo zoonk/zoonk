@@ -99,7 +99,12 @@ function ChapterPractice() {
   return (
     <PageSection aria-labelledby={PRACTICE_TITLE_ID}>
       <PageSectionHeader>
-        <PageSectionTitle id={PRACTICE_TITLE_ID}>{t("Practice")}</PageSectionTitle>
+        <PageSectionTitle id={PRACTICE_TITLE_ID}>
+          {t({
+            description: "[noun] Name of a practice section, phase, block, or study step.",
+            message: "Practice",
+          })}
+        </PageSectionTitle>
       </PageSectionHeader>
 
       <ListGroup>

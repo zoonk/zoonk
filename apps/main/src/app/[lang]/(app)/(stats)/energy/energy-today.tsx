@@ -16,7 +16,8 @@ export async function EnergyToday({ currentEnergy }: { currentEnergy: number }) 
       <EnergyBattery className="w-24 sm:w-28" share={share} size="object" />
       <BigQuantity className="text-5xl">
         {t({
-          description: "The buddy's Energy now, as a big number, such as “72% today”.",
+          description:
+            "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.",
           message: "{percentage} today",
           values: {
             percentage: format.number(share, { maximumFractionDigits: 0, style: "percent" }),

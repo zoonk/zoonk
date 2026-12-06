@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { follow: false, index: false },
     title: t({
       description:
-        "The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
+        "[privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
       id: "settingsPrivacy",
       message: "Privacy",
     }),
@@ -109,7 +109,7 @@ export default async function PrivacyPage() {
       <SectionPageHeader
         title={t({
           description:
-            "The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
+            "[privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
           id: "settingsPrivacy",
           message: "Privacy",
         })}

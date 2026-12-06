@@ -10,7 +10,8 @@ export function SavedLabel() {
   const t = useExtracted();
 
   return t({
-    description: "A mind map the learner saved: the Save button's state, and a mark on its row.",
+    description:
+      "[map-status] A mind map the learner saved: the Save button's state, and a mark on its row.",
     id: "mindMapSaved",
     message: "Saved",
   });
@@ -23,7 +24,7 @@ function useRowLabels(title: string) {
     save: t("Save {title}", { title }),
     saved: t({
       description:
-        "Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.",
+        "[map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.",
       id: "mindMapSavedTitle",
       message: "Saved {title}",
       values: { title },

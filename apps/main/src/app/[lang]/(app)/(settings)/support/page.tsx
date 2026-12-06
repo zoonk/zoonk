@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     description: t("Ask a question, report a problem or share an idea. We answer by email."),
-    title: t("Help"),
+    title: t({ description: "[support] The help area for contacting Zoonk.", message: "Help" }),
   };
 }
 

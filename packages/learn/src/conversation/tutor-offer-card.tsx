@@ -105,7 +105,11 @@ export function OfferButton({ className, ...props }: React.ComponentProps<typeof
 /** The catalog's other "Practice" names a section, which some languages say differently from the verb. */
 export function usePracticeVerb() {
   const t = useExtracted("offers");
-  return t("Practice");
+
+  return t({
+    description: "[action] Button to begin a practice activity the buddy offers.",
+    message: "Practice",
+  });
 }
 
 export function OfferTile({

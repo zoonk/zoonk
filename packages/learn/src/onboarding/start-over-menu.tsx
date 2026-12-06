@@ -45,7 +45,8 @@ function OnboardingBarMenu({ disabled, onDeclineProfile, onSkipProfile, onStartO
         <EllipsisIcon aria-hidden="true" />
         <span className="sr-only">
           {t({
-            description: "A menu or section of other options and links, like an app's “More” menu.",
+            description:
+              "[other-options] A menu or section of other options and links, like an app's “More” menu.",
             message: "More",
           })}
         </span>

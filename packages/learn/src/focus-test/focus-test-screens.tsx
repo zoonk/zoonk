@@ -66,7 +66,14 @@ export function FocusTestInvitation({
       description={line.offer(suggestsFocus)}
       failed={failed}
       initial="focusTest"
-      mainLabel={(choice) => (choice === "firstLesson" ? t("Continue") : t("Start"))}
+      mainLabel={(choice) =>
+        choice === "firstLesson"
+          ? t("Continue")
+          : t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })
+      }
       onShown={onShown}
       onStart={(choice) => (choice === "firstLesson" ? onSkip() : onStart())}
       pressed={pressed}

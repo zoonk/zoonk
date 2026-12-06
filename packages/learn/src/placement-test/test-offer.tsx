@@ -205,7 +205,13 @@ export function TestOffer<Value extends string>({
       bar={
         <OfferActions
           failed={failed}
-          mainLabel={mainLabel?.(picked) ?? t("Start")}
+          mainLabel={
+            mainLabel?.(picked) ??
+            t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })
+          }
           onMain={() => onStart(picked)}
           other={other}
           pressed={pressed}

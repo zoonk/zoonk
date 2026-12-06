@@ -46,7 +46,17 @@ function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson 
   const t = useExtracted();
 
   if (lesson.state === "done") {
-    return <StatusMark label={t("Done")} status="done" />;
+    return (
+      <StatusMark
+        label={t({
+          description:
+            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+          id: "studyItemDone",
+          message: "Done",
+        })}
+        status="done"
+      />
+    );
   }
 
   if (isNext) {

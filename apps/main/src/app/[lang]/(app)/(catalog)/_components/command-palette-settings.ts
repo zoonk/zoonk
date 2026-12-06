@@ -45,7 +45,11 @@ export function useSettingsPaletteItems(isLoggedIn: boolean) {
     createNavigationPaletteItem({
       id: "appearance",
       keywords: `${keywords} ${t("Appearance")}`,
-      label: t("Preferences"),
+      label: t({
+        description:
+          "[app-settings] The Preferences page for configuring the buddy, sounds, and app language.",
+        message: "Preferences",
+      }),
       menu: getMenu("appearance"),
     }),
     createNavigationPaletteItem({
@@ -57,7 +61,10 @@ export function useSettingsPaletteItems(isLoggedIn: boolean) {
     createNavigationPaletteItem({
       id: "language",
       keywords,
-      label: t("Language"),
+      label: t({
+        description: "[language-label] Label for choosing the app language.",
+        message: "Language",
+      }),
       menu: getMenu("appearance"),
     }),
   ];

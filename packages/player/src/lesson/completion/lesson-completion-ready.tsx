@@ -22,7 +22,13 @@ export function LessonCompletionReady({ onFinish }: { onFinish: () => void }) {
       <TaskActionBar>
         <TaskActions>
           <EnterButton onClick={onFinish}>
-            <TaskActionLabel>{t("Finish")}</TaskActionLabel>
+            <TaskActionLabel>
+              {t({
+                description:
+                  "[finish-button] Completes an activity, submits answers, or closes the summary.",
+                message: "Finish",
+              })}
+            </TaskActionLabel>
           </EnterButton>
         </TaskActions>
       </TaskActionBar>

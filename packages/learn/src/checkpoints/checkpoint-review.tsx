@@ -107,7 +107,14 @@ function ReviewItem({
       <div className="flex items-start gap-3">
         <LineMarker className={answer.isCorrect ? "text-success-text" : "text-destructive-text"}>
           {answer.isCorrect ? (
-            <CheckIcon aria-label={t("Correct")} className="size-4" role="img" />
+            <CheckIcon
+              aria-label={t({
+                description: "[option-tag] Screen reader label for a correct answer.",
+                message: "Correct",
+              })}
+              className="size-4"
+              role="img"
+            />
           ) : (
             <XIcon
               aria-label={t({

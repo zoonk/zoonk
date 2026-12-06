@@ -167,6 +167,7 @@ msgctxt "bz5AYp"
 msgid "We couldn't save your profile. Try again."
 msgstr "We couldn't save your profile. Try again."
 
+#. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"

@@ -274,7 +274,10 @@ export function InstrumentGoal({
             {t("Join waitlist")}
           </OnboardingSecondaryButton>
           <OnboardingPrimaryButton busy={isStarting} onClick={onStartMusicianship}>
-            {t("Start")}
+            {t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })}
           </OnboardingPrimaryButton>
         </GoalActions>
       }

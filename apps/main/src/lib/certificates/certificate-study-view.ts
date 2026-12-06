@@ -47,7 +47,7 @@ export async function getStudyFacts({ facts, locale }: KindInput): Promise<Reado
   const studyTime = minutes !== null && {
     label: t({
       description:
-        "A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.",
+        "[certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.",
       message: "Study time",
     }),
     value: formatStudyTime({ locale, minutes }),

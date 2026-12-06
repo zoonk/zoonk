@@ -59,7 +59,7 @@ function useSavedSummary(question: ProfileQuestionView): string | null {
       return t("{count, plural, one {# saved} other {# saved}}", { count: picks.length });
     case "addressForm":
       return t({
-        description: "An answer the learner saved, without showing it.",
+        description: "[item-status] An answer the learner saved, without showing it.",
         message: "Saved",
       });
     case "work":

@@ -23,7 +23,12 @@ function useDoneFoldLabel(done: readonly DayStep[]): string {
   const skipped = done.filter((block) => block.status === "skipped").length;
   const completed = done.length - skipped;
 
-  const doneLabel = t("{count, plural, one {# done} other {# done}}", { count: completed });
+  const doneLabel = t({
+    description:
+      "[session-step-count] Number of steps the learner has completed in today’s session.",
+    message: "{count, plural, one {# done} other {# done}}",
+    values: { count: completed },
+  });
 
   if (skipped === 0) {
     return doneLabel;
