@@ -243,6 +243,7 @@ export function ExamSpeakingResult({
               <CriteriaStep conversation={conversation} examTask={examTask} feedback={feedback} />
             ),
             id: "criteria",
+            nextLabel: focus ? t("Work on this first") : undefined,
           },
           focus && { content: <FocusStep focus={focus} language={language} />, id: "focus" },
         ].filter((item) => item !== undefined)
