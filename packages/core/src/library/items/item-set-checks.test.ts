@@ -75,6 +75,15 @@ describe(repairWrittenItemSet, () => {
 });
 
 describe(checkWrittenItemSet, () => {
+  it("refuses a source credit in a text stimulus", () => {
+    const written = writtenItemSet();
+    const set = drawn({ ...written, text: `${written.text}\n\nSource: IBGE` });
+
+    expect(checkWrittenItemSet({ set, skillCount: 2 }).set).toContainEqual(
+      expect.stringContaining("Source: IBGE"),
+    );
+  });
+
   it("passes a set whose questions find their evidence in the passage", () => {
     expect(checkWrittenItemSet({ set: drawn(writtenItemSet()), skillCount: 2 })).toStrictEqual({
       questions: [[], [], []],

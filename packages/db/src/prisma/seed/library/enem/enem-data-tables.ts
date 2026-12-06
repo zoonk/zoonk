@@ -167,11 +167,18 @@ const toRecord = (row: readonly string[]) =>
 const artifactText = JSON.stringify([COLUMN_NAMES, ...REGION_ROWS].map((row) => toRecord(row)));
 const VALUE_COLUMN = COLUMNS.indexOf("V");
 const REGION_COLUMN = COLUMNS.indexOf("D1N");
-const observationIds = REGION_ROWS.map((_row, index) => `o${String(index + 1)}`);
 
 export const censoLiteracyTable = {
   id: libraryIds.dataTable("ibge-censo-2022-literacy-regions"),
-  observationIds,
+  measure: "Taxa de alfabetização",
+  observations: REGION_ROWS.map((row, index) => ({
+    column: null,
+    id: `o${String(index + 1)}`,
+    printed: row[VALUE_COLUMN] ?? "",
+    row: row[REGION_COLUMN] ?? "",
+    status: "value" as const,
+    value: Number(row[VALUE_COLUMN]),
+  })),
   sourceHash: createHash("sha256").update(artifactText).digest("hex"),
 };
 
@@ -197,7 +204,7 @@ export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: 
       artifactUrl: ARTIFACT_URL,
       categorical: false,
       columnHeaderRows: [1],
-      observations: observationIds.map((id, index) => ({
+      observations: censoLiteracyTable.observations.map(({ id }, index) => ({
         column: VALUE_COLUMN,
         id,
         row: index + 2,
@@ -209,15 +216,8 @@ export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: 
     checkedAt: now,
     geography: "Grandes Regiões",
     language: "pt",
-    measure: "Taxa de alfabetização",
-    observations: REGION_ROWS.map((row, index) => ({
-      column: null,
-      id: observationIds[index] ?? "",
-      printed: row[VALUE_COLUMN] ?? "",
-      row: row[REGION_COLUMN] ?? "",
-      status: "value",
-      value: Number(row[VALUE_COLUMN]),
-    })),
+    measure: censoLiteracyTable.measure,
+    observations: censoLiteracyTable.observations,
     period: "2022",
     population: "Pessoas de 15 anos ou mais de idade",
     publication: "Censo Demográfico 2022",

@@ -14,7 +14,9 @@ import {
 } from "@zoonk/ai/tasks/visuals/visual-schema";
 import {
   type DataTables,
+  cellLabelAt,
   cellLabelNumbers,
+  chartLabels,
   findRepeatedCells,
   findTable,
   formatTableSource,
@@ -121,13 +123,26 @@ function drawTableChart({
     return { problems, table, visual: null };
   }
 
+  const labels = chartLabels({ series, table });
+
+  if (!labels) {
+    return {
+      problems: [
+        "Each chart series must use the same distinct row or column labels in the same order and share one label on the other axis.",
+      ],
+      table,
+      visual: null,
+    };
+  }
+
   const { series: _series, table: _table, ...about } = visual;
 
   const drawn: ChartVisual = {
     ...about,
     ...tableFields({ observations: visual.series.map((entry) => entry.observations), table }),
-    series: series.map((entry) => ({
-      name: entry.name,
+    categories: labels.categories,
+    series: series.map((entry, index) => ({
+      name: labels.names[index] ?? table.measure,
       values: entry.cells.map((cell) => cellValue(cell)),
     })),
     unit: table.unit,
@@ -212,7 +227,7 @@ function drawTablePlot({ tables, visual }: { tables: DataTables; visual: TablePl
       mark: entry.mark,
       name: entry.name,
       points: entry.points.map((point, index) => ({
-        label: point.label,
+        label: point.label === null ? null : cellLabelAt({ cell: entry.cells[index], x: point.x }),
         x: point.x,
         y: cellValue(entry.cells[index]),
       })),
@@ -330,7 +345,7 @@ export function checkDrawnVisual({
   return isDeepStrictEqual(redrawn.visual, visual)
     ? []
     : [
-        `The ${visual.kind}'s values, unit, source or reference lines differ from what table "${drawnFrom.table}" publishes for its cells: draw them again from the table.`,
+        `The ${visual.kind}'s labels, values, unit, source or reference lines differ from what table "${drawnFrom.table}" publishes for its cells: draw them again from the table.`,
       ];
 }
 
@@ -341,27 +356,4 @@ export function listDrawnSources(tables: readonly (ConfirmedDataTable | null)[])
   );
 
   return [...used.values()];
-}
-
-const SOURCE_CREDIT =
-  /(?:^|[\s([—–-])(?:fontes?|sources?|fuentes?|quellen?|data source|adaptado de|adapted from)\s*:/imu;
-
-/**
- * A made-up chart or plot shown beside words that credit a source ("Fonte: IBGE"): the source the
- * writer can't put in `source` reappears in the text, so code catches it the same way.
- */
-export function findMadeUpSourceCredit({
-  texts,
-  visual,
-}: {
-  texts: readonly string[];
-  visual: { kind: string; source?: string | null } | null;
-}): string | null {
-  const madeUp = visual !== null && visual.kind !== "timeline" && !visual.source;
-  const lines = madeUp ? texts.flatMap((text) => text.split("\n")) : [];
-  const credit = lines.find((line) => SOURCE_CREDIT.test(line));
-
-  return credit === undefined
-    ? null
-    : `Its words credit a source ("${credit.trim()}") for the made-up numbers of its ${visual?.kind}: name no source for an example, or draw the ${visual?.kind} from a \`DATA\` table, which names its source itself.`;
 }

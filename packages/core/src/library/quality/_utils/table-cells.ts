@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import {
   type ConfirmedDataTable,
   type DataObservation,
@@ -89,10 +90,76 @@ export function findRepeatedCells(ids: readonly string[]): string[] {
 
 const LABEL_NUMBER = /-?\d+(?:[.,]\d+)?/gu;
 
-/** The numbers a cell's row and column name, such as the year of "2022" or the ages of "15 a 19 anos". */
+function labelNumbers(label: string): number[] {
+  return [...label.matchAll(LABEL_NUMBER)].map((match) => Number(match[0].replace(",", ".")));
+}
+
 export function cellLabelNumbers(observation: DataObservation): number[] {
-  const labels = [observation.row, observation.column ?? ""].join(" ");
-  return [...labels.matchAll(LABEL_NUMBER)].map((match) => Number(match[0].replace(",", ".")));
+  return [...labelNumbers(observation.row), ...labelNumbers(observation.column ?? "")];
+}
+
+export function cellLabelAt({
+  cell,
+  x,
+}: {
+  cell: DataObservation | undefined;
+  x: number;
+}): string | null {
+  return (
+    [cell?.row, cell?.column].find((label) => label && labelNumbers(label).includes(x)) ?? null
+  );
+}
+
+type ChartLabels = { categories: string[]; names: string[] };
+
+function labelsAlong({
+  category,
+  series,
+  table,
+}: {
+  category: "row" | "column";
+  series: readonly { cells: DataObservation[] }[];
+  table: ConfirmedDataTable;
+}): ChartLabels | null {
+  const name = category === "row" ? "column" : "row";
+
+  const labels = series.map(({ cells }) => ({
+    categories: cells.flatMap((cell) => cell[category] ?? []),
+    names: [...new Set(cells.map((cell) => cell[name]))],
+  }));
+
+  const categories = labels[0]?.categories ?? [];
+
+  if (
+    categories.length < 2 ||
+    categories.length !== new Set(categories).size ||
+    labels.some(
+      (label, index) =>
+        label.names.length !== 1 ||
+        (series.length > 1 && !label.names[0]) ||
+        label.categories.length !== series[index]?.cells.length ||
+        !isDeepStrictEqual(label.categories, categories),
+    )
+  ) {
+    return null;
+  }
+
+  const names = labels.map((label) => label.names[0] ?? table.measure);
+
+  return names.length === new Set(names).size ? { categories, names } : null;
+}
+
+export function chartLabels({
+  series,
+  table,
+}: {
+  series: readonly { cells: DataObservation[] }[];
+  table: ConfirmedDataTable;
+}): ChartLabels | null {
+  return (
+    labelsAlong({ category: "row", series, table }) ??
+    labelsAlong({ category: "column", series, table })
+  );
 }
 
 export function toTableSourceVersion(table: ConfirmedDataTable): SourceVersion {

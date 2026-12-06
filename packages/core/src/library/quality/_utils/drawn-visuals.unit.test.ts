@@ -1,7 +1,8 @@
 import { type WrittenVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { describe, expect, it } from "vitest";
 import { censoLiteracyTable, regionLiteracyChart } from "../_test-utils/data-tables";
-import { checkDrawnVisual, drawWrittenVisual, findMadeUpSourceCredit } from "./drawn-visuals";
+import { checkDrawnVisual, drawWrittenVisual } from "./drawn-visuals";
+import { findUnboundSourceCredit } from "./source-credit";
 
 const tables = [censoLiteracyTable()];
 
@@ -25,7 +26,7 @@ function yearPlot(x: number) {
         mark: "lineWithPoints" as const,
         name: "Brasil",
         points: [
-          { label: null, observation: "y1", x: 2010 },
+          { label: "Different year", observation: "y1", x: 2010 },
           { label: null, observation: "y2", x },
         ],
       },
@@ -58,22 +59,59 @@ describe(drawWrittenVisual, () => {
   });
 
   it("copies the published cells, unit, source and official page into the chart", () => {
-    const drawn = drawWrittenVisual({ tables, visual: regionLiteracyChart() });
+    const visual = regionLiteracyChart({ categories: ["South", "Northeast", "North"] });
+    const drawn = drawWrittenVisual({ tables, visual });
 
     expect(drawn.problems).toStrictEqual([]);
 
     expect(drawn.visual).toMatchObject({
-      categories: ["North", "Northeast", "South"],
+      categories: ["Norte", "Nordeste", "Sul"],
       drawnFrom: {
         observations: [["o1", "o2", "o4"]],
         sourceHash: "hash-10091",
         table: "censo-2022-literacy",
       },
-      series: [{ name: "Literacy", values: [91.84, 85.79, 96.55] }],
+      series: [{ name: "Taxa de alfabetização", values: [91.84, 85.79, 96.55] }],
       source: "IBGE, Censo Demográfico 2022",
       sourceUrl: "https://sidra.ibge.gov.br/tabela/10091",
       unit: "%",
     });
+  });
+
+  it("labels series from their shared rows and aligns categories by column", () => {
+    const table = censoLiteracyTable({
+      observations: [
+        { column: "2010", id: "n1", printed: "80", row: "Norte", status: "value", value: 80 },
+        { column: "2022", id: "n2", printed: "91", row: "Norte", status: "value", value: 91 },
+        { column: "2010", id: "s1", printed: "92", row: "Sul", status: "value", value: 92 },
+        { column: "2022", id: "s2", printed: "96", row: "Sul", status: "value", value: 96 },
+      ],
+    });
+
+    const series = [
+      { name: "South", observations: ["n1", "n2"] },
+      { name: "North", observations: ["s1", "s2"] },
+    ];
+
+    expect(
+      drawWrittenVisual({ tables: [table], visual: regionLiteracyChart({ series }) }),
+    ).toMatchObject({
+      problems: [],
+      visual: {
+        categories: ["2010", "2022"],
+        series: [
+          { name: "Norte", values: [80, 91] },
+          { name: "Sul", values: [92, 96] },
+        ],
+      },
+    });
+
+    const misaligned = [series[0]!, { ...series[1]!, observations: ["s2", "s1"] }];
+
+    expect(
+      drawWrittenVisual({ tables: [table], visual: regionLiteracyChart({ series: misaligned }) })
+        .visual,
+    ).toBeNull();
   });
 
   it("names the period when the publication doesn't", () => {
@@ -121,7 +159,14 @@ describe(drawWrittenVisual, () => {
   it("places a plot's points at the year their cells name", () => {
     const yearly = censoLiteracyTable({
       observations: [
-        { column: null, id: "y1", printed: "88.4", row: "2010", status: "value", value: 88.4 },
+        {
+          column: null,
+          id: "y1",
+          printed: "88.4",
+          row: "Ano de 2010",
+          status: "value",
+          value: 88.4,
+        },
         { column: null, id: "y2", printed: "93.0", row: "2022", status: "value", value: 93 },
       ],
     });
@@ -131,8 +176,8 @@ describe(drawWrittenVisual, () => {
       series: [
         {
           points: [
-            { x: 2010, y: 88.4 },
-            { x: 2022, y: 93 },
+            { label: "Ano de 2010", x: 2010, y: 88.4 },
+            { label: null, x: 2022, y: 93 },
           ],
         },
       ],
@@ -163,6 +208,17 @@ describe(checkDrawnVisual, () => {
     ]);
   });
 
+  it("refuses a stored chart whose category labels were swapped", () => {
+    const edited = drawn?.kind === "chart" && {
+      ...drawn,
+      categories: ["Sul", "Nordeste", "Norte"],
+    };
+
+    expect(edited && checkDrawnVisual({ tables, visual: edited })).toStrictEqual([
+      expect.stringContaining('differ from what table "censo-2022-literacy" publishes'),
+    ]);
+  });
+
   it("refuses a stored source with no table behind it", () => {
     expect(
       checkDrawnVisual({
@@ -173,22 +229,31 @@ describe(checkDrawnVisual, () => {
   });
 });
 
-describe(findMadeUpSourceCredit, () => {
+describe(findUnboundSourceCredit, () => {
   const madeUp = { ...exampleChart, drawnFrom: null, source: null };
 
   it("catches a source credited in the words beside made-up numbers", () => {
     expect(
-      findMadeUpSourceCredit({
+      findUnboundSourceCredit({
         texts: ["População residente em 2022.\nFonte: IBGE."],
         visual: madeUp,
       }),
     ).toContain('("Fonte: IBGE.")');
   });
 
-  it("leaves words without a credit, and a chart drawn from its table, alone", () => {
+  it("allows the core-filled caption and refuses a second credit in the text", () => {
     const drawn = drawWrittenVisual({ tables, visual: regionLiteracyChart() }).visual;
 
-    expect(findMadeUpSourceCredit({ texts: ["A open source app."], visual: madeUp })).toBeNull();
-    expect(findMadeUpSourceCredit({ texts: ["Source: IBGE"], visual: drawn })).toBeNull();
+    const prose = findUnboundSourceCredit({
+      texts: ["IBGE publishes census data."],
+      visual: madeUp,
+    });
+
+    expect(prose).toBeNull();
+    expect(findUnboundSourceCredit({ texts: [], visual: drawn })).toBeNull();
+
+    expect(findUnboundSourceCredit({ texts: ["Source: IBGE"], visual: drawn })).toContain(
+      "Source: IBGE",
+    );
   });
 });

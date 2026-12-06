@@ -32,6 +32,14 @@ function choiceIdsByNode(written: WrittenCase): string[][] {
 }
 
 describe(checkWrittenChallenge, () => {
+  it("refuses a source credit on a challenge without a visual", () => {
+    const written = { ...writtenChallengeCaseFixture(), summary: ["Quelle: IBGE"] };
+
+    expect(
+      checkWrittenChallenge({ language: "de", tables: [], variant: "work", written }).problems,
+    ).toStrictEqual([expect.stringContaining("Quelle: IBGE")]);
+  });
+
   it("round-trips a decision's plot and leaves other decisions without a visual", () => {
     const written = writtenChallengeCaseFixture();
 

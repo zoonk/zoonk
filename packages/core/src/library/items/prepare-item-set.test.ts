@@ -64,13 +64,13 @@ describe(prepareWrittenItemSet, () => {
   it("draws a chart set from the table it names, and refuses one whose table isn't given", () => {
     const table = censoLiteracyTable();
     const set = writtenItemSet({ kind: "chart", text: "", visual: regionLiteracyChart() });
-    const evidence = ["Northeast", "South", "North"];
+    const evidence = ["Nordeste", "Sul", "Norte"];
 
     const written = {
       ...set,
       questions: set.questions.map((question, index) => ({
         ...question,
-        evidence: evidence[index] ?? "North",
+        evidence: evidence[index] ?? "Norte",
       })),
     };
 

@@ -5,6 +5,7 @@ import {
   type NumericEntry,
   type OptionSelect,
 } from "@zoonk/ai/tasks/items/item-schemas";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { findEmDashes, findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";
@@ -14,7 +15,7 @@ import {
   findEquivalentOptions,
   findOptionDataProblems,
 } from "../_utils/option-checks";
-import { findMadeUpSourceCredit } from "../quality/_utils/drawn-visuals";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
 import { getVisualProblems } from "../quality/_utils/visual-references";
 import { ANY_NUMBER } from "./_utils/numeric-entry";
 import { type ItemAnswerFormat, isOwnWording } from "./item-content";
@@ -181,7 +182,13 @@ function checkVisuals(item: GeneratedItem, language: string): Problem[] {
       language,
       shown: { hasImage: "image" in item && item.image !== null, texts, visual },
     }),
-    findMadeUpSourceCredit({ texts, visual }) ?? false,
+    findUnboundSourceCredit({
+      texts: [
+        ...getItemWriting(item).map(({ text }) => text),
+        ...collectJsonStrings("image" in item ? item.image : null),
+      ],
+      visual,
+    }) ?? false,
   ];
 }
 

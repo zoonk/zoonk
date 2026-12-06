@@ -1,3 +1,4 @@
+import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { describe, expect, it } from "vitest";
 import {
   censoLiteracyTable,
@@ -19,6 +20,27 @@ function explanation(chart: unknown): Json {
 }
 
 describe(screenContentProblem, () => {
+  it("refuses a hand-edited figure on a challenge decision", () => {
+    const challenge = challengeCaseFixture();
+    const [first, ...rest] = challenge.nodes;
+    const before = toJson({ ...challenge, nodes: [{ ...first, visual }, ...rest] });
+
+    const changed = {
+      ...visual,
+      series: [{ name: "Taxa de alfabetização", values: [47, 85.79, 96.55] }],
+    };
+
+    const content = toJson({ ...challenge, nodes: [{ ...first, visual: changed }, ...rest] });
+
+    expect(
+      screenContentProblem({ before, content: before, kind: "challenge", tables: [] }),
+    ).toBeNull();
+
+    expect(screenContentProblem({ before, content, kind: "challenge", tables })).toStrictEqual(
+      expect.stringContaining("differ from what table"),
+    );
+  });
+
   it("refuses a replacement chart that names a source without its table", () => {
     const cited = { ...visual, drawnFrom: null };
 

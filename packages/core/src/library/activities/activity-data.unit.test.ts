@@ -24,6 +24,29 @@ function chartReader(data: object) {
 }
 
 describe(drawActivityData, () => {
+  it("refuses a writer's stored-shaped citation and binding", () => {
+    const drawn = drawActivityData({
+      content: chartReader({
+        drawnFrom: { observations, sourceHash: decades.sourceHash, table: "missing" },
+        source: { publisher: "IBGE", title: "Censo Demográfico 2022", url: decades.url },
+      }),
+      tables,
+    });
+
+    expect(drawn.problems).toStrictEqual([expect.stringContaining("The activity's data")]);
+  });
+
+  it("refuses a credit in an activity's own fields", () => {
+    const content = chartReader({ isExample: true });
+
+    const drawn = drawActivityData({
+      content: { ...content, fields: { ...content.fields, yLabel: "Quelle: IBGE" } },
+      tables,
+    });
+
+    expect(drawn.problems).toStrictEqual([expect.stringContaining("Quelle: IBGE")]);
+  });
+
   it("fills a chart reader's points from the table's cells and names the table as its source", () => {
     const drawn = drawActivityData({
       content: chartReader({ observations, table: decades.id }),

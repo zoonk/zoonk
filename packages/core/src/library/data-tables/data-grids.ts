@@ -30,15 +30,7 @@ export type DataCell = {
   printed: string;
 };
 
-/**
- * One table of an artifact. `machineNumbers` is set for JSON, whose numeric text is written with a
- * dot and no grouping whatever the publisher's language.
- */
-export type DataGrid = {
-  kind: "json" | "sheet" | "table";
-  machineNumbers: boolean;
-  rows: DataCell[][];
-};
+export type DataGrid = { kind: "json" | "sheet" | "table"; rows: DataCell[][] };
 
 type DocumentBytes = { bytes: Uint8Array; charset?: string | null; contentType: string };
 
@@ -101,7 +93,6 @@ function recordsToGrid(records: readonly Record<string, unknown>[]): DataGrid {
 
   return {
     kind: "json",
-    machineNumbers: true,
     rows: [
       columns.map((column) => textCell(column)),
       ...flat.map((record) => columns.map((column) => toJsonCell(record.get(column)))),
@@ -112,7 +103,6 @@ function recordsToGrid(records: readonly Record<string, unknown>[]): DataGrid {
 function rowsToGrid(rows: readonly unknown[][]): DataGrid {
   return {
     kind: "json",
-    machineNumbers: true,
     rows: rows
       .slice(0, MAX_ROWS)
       .map((row) => row.slice(0, MAX_COLUMNS).map((value) => toJsonCell(value))),
@@ -288,7 +278,6 @@ function placedToRows(placed: readonly PlacedCell[]): DataCell[][] {
 function officeNodeToGrid(node: OfficeContentNode): DataGrid {
   return {
     kind: node.type === "sheet" ? "sheet" : "table",
-    machineNumbers: false,
     rows: placedToRows(listPlacedCells(node)),
   };
 }
