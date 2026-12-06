@@ -265,6 +265,9 @@ model SpokenTake {
   disputedAt      DateTime?         @map("disputed_at")
   /// Set when the learner agreed to send the recording, before it's stored, so the cap counts it.
   sharedAt        DateTime?         @map("shared_at")
+  /// Where the recording is written, set with `sharedAt`: a guest's take moved to their account
+  /// still points at the file the guest sent, even when saving `recordingUrl` failed.
+  recordingPath   String?           @map("recording_path")
   recordingUrl    String?           @map("recording_url")
   label           SpokenTakeLabel?
   flaggedWords    String[]          @default([]) @map("flagged_words")

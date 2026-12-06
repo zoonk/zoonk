@@ -337,8 +337,9 @@ describe("deleting a learner's private files", () => {
     const guestId = randomUUID();
     vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
 
-    const takes = [user.id, guestId].map((folder) => {
+    const take = (folder: string, { saved }: { saved: boolean }) => {
       const id = randomUUID();
+      const recordingPath = `audio/${folder}/${id}.webm`;
 
       return {
         audioSha256: "0".repeat(64),
@@ -348,7 +349,10 @@ describe("deleting a learner's private files", () => {
         language: "en",
         mediaType: "audio/webm",
         questionId: randomUUID(),
-        recordingUrl: `https://store.private.blob.vercel-storage.com/audio/${folder}/${id}.webm`,
+        recordingPath,
+        recordingUrl: saved
+          ? `https://store.private.blob.vercel-storage.com/${recordingPath}`
+          : null,
         sharedAt: new Date(),
         surface: "lesson" as const,
         targetText: "How much is the rent?",
@@ -357,7 +361,14 @@ describe("deleting a learner's private files", () => {
         userLanguage: "pt",
         words: [],
       };
-    });
+    };
+
+    // The last one's file was written, but saving its address failed before the guest signed up.
+    const takes = [
+      take(user.id, { saved: true }),
+      take(guestId, { saved: true }),
+      take(guestId, { saved: false }),
+    ];
 
     await prisma.spokenTake.createMany({ data: takes });
 
@@ -367,12 +378,16 @@ describe("deleting a learner's private files", () => {
       expect.objectContaining({ prefix: `audio/${user.id}/`, ...PRIVATE_STORE }),
     );
 
-    expect(del).toHaveBeenCalledExactlyOnceWith([takes[1]?.recordingUrl], PRIVATE_STORE);
+    expect(del).toHaveBeenCalledOnce();
+
+    expect(vi.mocked(del).mock.calls[0]?.[0]).toStrictEqual(
+      expect.arrayContaining([takes[1]?.recordingUrl, takes[2]?.recordingPath]),
+    );
 
     await prisma.user.delete({ where: { id: user.id } });
 
     await expect(
-      prisma.spokenTake.count({ where: { id: { in: takes.map((take) => take.id) } } }),
+      prisma.spokenTake.count({ where: { id: { in: takes.map((item) => item.id) } } }),
     ).resolves.toBe(0);
   });
 

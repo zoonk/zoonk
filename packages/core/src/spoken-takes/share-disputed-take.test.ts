@@ -357,6 +357,32 @@ describe(shareDisputedTake, () => {
     expect(left.map((take) => take.id).toSorted()).toStrictEqual([recent, takeId].toSorted());
   });
 
+  it("deletes a guest's recording from the guest's folder once retention ends, though its address wasn't saved before the guest signed up", async () => {
+    const [{ learner: guest, takeId }, account] = await Promise.all([learnerTake(), userFixture()]);
+
+    // The file is written, then the database drops the write that saves its address.
+    vi.spyOn(prisma.spokenTake, "updateMany").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Connection lost");
+
+    // The guest signs up, which moves the take to their account, and retention ends.
+    await prisma.spokenTake.update({
+      data: {
+        disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY),
+        userId: account.id,
+      },
+      where: { id: takeId },
+    });
+
+    await sweepExpired();
+
+    expect(vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat())).toContain(
+      `audio/${guest.id}/${takeId}.webm`,
+    );
+
+    await expect(prisma.spokenTake.count({ where: { id: takeId } })).resolves.toBe(0);
+  });
+
   it("deletes what the grader heard with the take once retention ends", async () => {
     const { takeId } = await learnerTake();
 

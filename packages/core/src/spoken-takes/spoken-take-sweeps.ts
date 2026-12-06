@@ -4,7 +4,6 @@ import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { logInfo } from "@zoonk/utils/logger";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
-import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
 import { spokenPracticeAnswerSchema } from "../mistakes/_utils/record-spoken-practice";
 import { settleMistakePractice } from "../mistakes/finish-mistake-practice";
 import { countHeldTakes } from "./_utils/count-held-takes";
@@ -106,13 +105,9 @@ export async function countAbandonedSpokenTakes(): Promise<{
 }
 
 /** A take's recording sits where it was sent, even if saving its address failed. */
-function recordingPaths(take: Pick<SpokenTake, "id" | "recordingUrl" | "sharedAt" | "userId">) {
-  if (take.recordingUrl) {
-    return [take.recordingUrl];
-  }
-
-  const folder = getPrivateAudioFolder(take.userId);
-  return take.sharedAt ? [`${folder}${take.id}.webm`, `${folder}${take.id}.m4a`] : [];
+function recordingPaths(take: Pick<SpokenTake, "recordingPath" | "recordingUrl">) {
+  const path = take.recordingUrl ?? take.recordingPath;
+  return path ? [path] : [];
 }
 
 /**
@@ -125,7 +120,7 @@ export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; rem
 
   const expired = await prisma.spokenTake.findMany({
     orderBy: { disputedAt: "asc" },
-    select: { id: true, recordingUrl: true, sharedAt: true, userId: true },
+    select: { id: true, recordingPath: true, recordingUrl: true },
     take: EXPIRED_PER_BATCH + 1,
     where: {
       disputedAt: { lt: getRetentionStart() },

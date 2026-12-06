@@ -21,38 +21,51 @@ function getRecordingExtension(mediaType: string): string {
   return mediaType === "audio/webm" ? "webm" : "m4a";
 }
 
+type RecordingPlace = { path: string; status: "claimed" } | { status: "notFound" | "notWanted" };
+
 /**
  * The cap counts its claims, under the learner's lock, before the upload: two recordings sent at
  * once can't both take the last place. A take keeps its place once claimed, even when its upload
- * fails, so a try of the same upload, at once or later, never has to take one again.
+ * fails, so a try of the same upload, at once or later, never has to take one again. The claim
+ * keeps `path`, where the file goes, so every try writes it there and the sweeps find it even after
+ * a guest's take moved to their account.
  */
-function claimRecordingPlace({ takeId, userId }: { takeId: string; userId: string }) {
-  return writeLearnerChange<"claimed", "claimed" | "notFound" | "notWanted">(
-    { userId },
-    async (tx) => {
-      const take = await tx.spokenTake.findFirst({
-        select: { sharedAt: true },
-        where: { ...unexpiredTakesWhere(), id: takeId, userId },
-      });
+function claimRecordingPlace({
+  path,
+  takeId,
+  userId,
+}: {
+  path: string;
+  takeId: string;
+  userId: string;
+}): Promise<RecordingPlace> {
+  return writeLearnerChange<RecordingPlace>({ userId }, async (tx) => {
+    const take = await tx.spokenTake.findFirst({
+      select: { recordingPath: true, sharedAt: true },
+      where: { ...unexpiredTakesWhere(), id: takeId, userId },
+    });
 
-      if (!take) {
-        return unchanged("notFound");
-      }
+    if (!take) {
+      return unchanged({ status: "notFound" });
+    }
 
-      if (take.sharedAt) {
-        return unchanged("claimed");
-      }
+    if (take.sharedAt) {
+      return unchanged({ path: take.recordingPath ?? path, status: "claimed" });
+    }
 
-      const kept = await tx.spokenTake.count({ where: keptRecordingsWhere(userId) });
+    const kept = await tx.spokenTake.count({ where: keptRecordingsWhere(userId) });
 
-      if (kept >= MAX_STORED_SPOKEN_TAKES) {
-        return unchanged("notWanted");
-      }
+    if (kept >= MAX_STORED_SPOKEN_TAKES) {
+      return unchanged({ status: "notWanted" });
+    }
 
-      await tx.spokenTake.update({ data: { sharedAt: new Date() }, where: { id: takeId } });
-      return "claimed";
-    },
-  );
+    await tx.spokenTake.update({
+      data: { recordingPath: path, sharedAt: new Date() },
+      where: { id: takeId },
+    });
+
+    return { path, status: "claimed" };
+  });
 }
 
 /**
@@ -144,23 +157,23 @@ export async function shareDisputedTake({
     return { status: "notWanted" };
   }
 
-  const place = await claimRecordingPlace({ takeId: take.id, userId });
+  const place = await claimRecordingPlace({
+    path: `${getPrivateAudioFolder(userId)}${take.id}.${getRecordingExtension(take.mediaType)}`,
+    takeId: take.id,
+    userId,
+  });
 
-  if (place !== "claimed") {
-    return { status: place };
+  if (place.status !== "claimed") {
+    return { status: place.status };
   }
 
-  const blob = await put(
-    `${getPrivateAudioFolder(userId)}${take.id}.${getRecordingExtension(take.mediaType)}`,
-    Buffer.from(audio.bytes),
-    {
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: take.mediaType,
-      ...getPrivateBlobStore(),
-    },
-  );
+  const blob = await put(place.path, Buffer.from(audio.bytes), {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: take.mediaType,
+    ...getPrivateBlobStore(),
+  });
 
   return attachRecording({ take, url: blob.url, userId });
 }

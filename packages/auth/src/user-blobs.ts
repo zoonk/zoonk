@@ -52,8 +52,8 @@ async function deleteMovedPictures(userId: string): Promise<void> {
       where: { chapter: { ownerId: userId, visibility: "private" } },
     }),
     prisma.spokenTake.findMany({
-      select: { recordingUrl: true },
-      where: { recordingUrl: { not: null }, userId },
+      select: { recordingPath: true, recordingUrl: true },
+      where: { OR: [{ recordingPath: { not: null } }, { recordingUrl: { not: null } }], userId },
     }),
   ]);
 
@@ -62,9 +62,11 @@ async function deleteMovedPictures(userId: string): Promise<void> {
   const moved = [
     ...pictures.map((picture) => picture.url),
     ...maps.flatMap((map) => [map.imageUrl, map.thumbnailUrl]),
-    ...recordings.map((take) => take.recordingUrl),
+    ...recordings.map((take) => take.recordingUrl ?? take.recordingPath),
   ].filter(
-    (url): url is string => url !== null && !ownFolders.some((folder) => url.includes(folder)),
+    // A recording whose address wasn't saved has only its path, which has no leading slash.
+    (url): url is string =>
+      url !== null && !ownFolders.some((folder) => `/${url}`.includes(folder)),
   );
 
   if (moved.length > 0) {
