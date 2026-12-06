@@ -219,7 +219,6 @@ private func makeCourse(
     generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),
-    isExam: payload.format == .exam,
     landingPage: payload.landingPage.map {
       CourseLandingPage(
         audience: $0.value1.audience, outcomes: $0.value1.outcomes,

@@ -12,17 +12,22 @@ import SwiftUI
 /// know yet": each takes a line of its own above, and the way back starts the row under them. On a
 /// wide bar (`WideBar`) each button keeps its own width and the lines end at the bar's end, with a
 /// way back at its start, as main's wrap from `lg`. At accessibility text sizes each labeled button
-/// takes a line of its own, except beside a way back, which keeps its row.
+/// takes a line of its own, except beside a way back, which keeps its row. A sheet's footer
+/// (`isFooter`), as main's `OVERLAY_ACTIONS_CLASS`, stacks its labeled buttons on a phone, each
+/// on a line of its own with the main action on top, where every phone sheet puts it.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
+  var isFooter = false
   @ViewBuilder let content: Content
 
   @Environment(\.displayScale) private var displayScale
   @Environment(\.stacksContent) private var isStacked
 
   var body: some View {
-    BarLinesLayout(spacing: spacing, isWide: isWide, stacks: isStacked, scale: displayScale) {
+    BarLinesLayout(
+      spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter, scale: displayScale
+    ) {
       content
     }
     .layoutStacks(isStacked)
@@ -41,6 +46,7 @@ struct BarLinesLayout: Layout {
   var spacing: CGFloat
   var isWide = false
   var stacks = false
+  var isFooter = false
   var scale: CGFloat = 1
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -109,7 +115,8 @@ struct BarLinesLayout: Layout {
     }
 
     return Self.lines(
-      slots, width: width, gap: spacing, isWide: isWide, stacks: stacks, scale: scale)
+      slots, width: width, gap: spacing, isWide: isWide, stacks: stacks, isFooter: isFooter,
+      scale: scale)
   }
 
   private func lineHeights(_ lines: [[(Int, CGFloat)]], _ subviews: Subviews) -> [CGFloat] {
@@ -124,7 +131,7 @@ struct BarLinesLayout: Layout {
   /// its one-line width to that wraps.
   static func lines(
     _ slots: [Slot], width: CGFloat, gap: CGFloat, isWide: Bool = false, stacks: Bool = false,
-    scale: CGFloat = 1
+    isFooter: Bool = false, scale: CGFloat = 1
   ) -> [[(Int, CGFloat)]] {
     let width = (width * scale).rounded(.down) / scale
     let slots = slots.map { slot in
@@ -148,7 +155,8 @@ struct BarLinesLayout: Layout {
     }
 
     let mainAt = slots.firstIndex(where: \.isMain) ?? slots.endIndex
-    let stacksEach = stacks && !slots.contains(where: \.isWayBack)
+    let stacksFooter = isFooter && !isWide
+    let stacksEach = (stacks || stacksFooter) && !slots.contains(where: \.isWayBack)
     let above =
       slots.contains(where: \.isWayBack) && !isWide
       ? slots.indices.filter { $0 < mainAt && !slots[$0].isGlyph && !slots[$0].staysInRow } : []
@@ -168,6 +176,10 @@ struct BarLinesLayout: Layout {
     }
 
     lines += row
+
+    if stacksFooter, let mainLine = lines.firstIndex(where: { $0.contains(mainAt) }) {
+      lines.insert(lines.remove(at: mainLine), at: 0)
+    }
 
     return lines.map { line in
       let left = width - line.reduce(0) { $0 + slots[$1].oneLine } - gap * CGFloat(line.count - 1)

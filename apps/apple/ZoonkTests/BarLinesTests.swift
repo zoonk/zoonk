@@ -132,4 +132,21 @@ final class BarLinesTests: XCTestCase {
 
     XCTAssertEqual(lines(slots, width: 358, stacks: true), [[1], [0, 2]])
   }
+
+  func testASheetsFooterStacksItsAnswersWithTheMainOneOnTopOnAPhone() {
+    let slots = [Slot(oneLine: 80), Slot(oneLine: 130, isMain: true)]
+    let footer = BarLinesLayout.lines(slots, width: 358, gap: 8, isFooter: true)
+
+    XCTAssertEqual(footer.map { $0.map(\.0) }, [[1], [0]])
+    XCTAssertEqual(footer.map { $0.map(\.1) }, [[358], [358]])
+  }
+
+  func testAWideSheetsFooterKeepsItsAnswersInARowEndingWithTheMainOne() {
+    let slots = [Slot(oneLine: 80), Slot(oneLine: 130, isMain: true)]
+
+    XCTAssertEqual(
+      BarLinesLayout.lines(slots, width: 700, gap: 8, isWide: true, isFooter: true)
+        .map { $0.map(\.0) },
+      [[0, 1]])
+  }
 }

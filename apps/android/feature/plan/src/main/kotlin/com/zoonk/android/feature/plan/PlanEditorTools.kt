@@ -103,9 +103,11 @@ private fun ToolRow(
     val button =
         @Composable {
             val described = Modifier.semantics { contentDescription = action }
-            // One kind of button down the list, whether the tool is chosen yet.
-            OutlinedButton(onClick = onChoose, modifier = described) {
-                Text(stringResource(if (tool.choice == null) R.string.plan_choose else R.string.plan_tool_change))
+            // Main's: a tool still to answer asks with an outline; an answered one's Change is quiet.
+            if (tool.choice == null) {
+                OutlinedButton(onClick = onChoose, modifier = described) { Text(stringResource(R.string.plan_choose)) }
+            } else {
+                TextButton(onClick = onChoose, modifier = described) { Text(stringResource(R.string.plan_tool_change)) }
             }
         }
 

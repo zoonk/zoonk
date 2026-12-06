@@ -58,6 +58,28 @@ enum PlanChangeWords {
       return Words(title: system, why: nil)
     }
 
+    let first = operations.first
+
+    if source == "ownLevel", first?.kind == "addSkills" {
+      let skills = planTopicList((first?.skills ?? []).map(\.name))
+      return Words(
+        title: String(
+          localized: "For your new level, these come first: \(skills).", table: "Plan"),
+        why: nil)
+    }
+
+    if source == "focusTest", first?.kind == "focusAreas", let areas = first?.areas,
+      !areas.isEmpty
+    {
+      return Words(
+        title: String(
+          localized:
+            "Your Focus test suggests more time for \(areas.formatted(.list(type: .and))).",
+          table: "Today", comment: "A focus the learner's Focus test answers propose; then subjects"
+        ),
+        why: nil)
+    }
+
     if ["proposed", "declined", "replaced"].contains(status) {
       return asked(
         source: source, operations: operations, reason: reason, effect: effect, dateKind: dateKind)

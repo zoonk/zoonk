@@ -332,16 +332,7 @@ struct TodayPlanChangeSection: View {
       dateKind: GoalDateKind(isExam: isExam), lessonsSkipped: change.lessonsSkipped)
   }
 
-  /// The question; a focus the Focus test proposes keeps the test's own words.
-  private var title: String {
-    if change.source == "focusTest", let areas = change.operations.first?.areas, !areas.isEmpty {
-      return String(
-        localized: "Your Focus test suggests more time for \(areas.formatted(.list(type: .and))).",
-        table: "Today", comment: "A focus the learner's Focus test answers propose; then subjects")
-    }
-
-    return words.title
-  }
+  private var title: String { words.title }
 
   /// Main's row: the question, with its reason, what changes and the answers in its sheet.
   private var proposalRow: some View {
@@ -361,7 +352,7 @@ struct TodayPlanChangeSection: View {
 
     SuggestionHeader(Text(title))
 
-    if change.source != "focusTest", let why = words.why {
+    if let why = words.why {
       // Main's `keepHyphenatedWords`: a name like "An-Nahl" wraps whole, never half on a line.
       SuggestionDescription(Text(why.replacing(/(\p{L})-(?=\p{L})/) { "\($0.1)\u{2011}" }))
     }

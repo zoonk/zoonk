@@ -45,8 +45,9 @@
         <item quantity="one">Exam around %1$s · about %2$d day left</item>
         <item quantity="other">Exam around %1$s · about %2$d days left</item>
     </plurals>
-    <string name="catalog_plan_line">With Zoonk, your plan starts at your level and fits your schedule.</string>
-    <string name="catalog_plan_line_chapter">With Zoonk, your plan starts at this chapter and fits your schedule.</string>
+    <string name="catalog_plan_line">We build you a study plan for each day. It fits your time and starts from what you already know.</string>
+    <string name="catalog_plan_line_chapter">We build you a study plan for each day. It fits your time and starts at this chapter.</string>
+    <string name="catalog_plan_line_exam">We build you a study plan for each day until your exam. It fits your time and starts from what you already know.</string>
     <string name="catalog_build_plan">Build my plan</string>
     <string name="catalog_continue_plan">Continue your plan</string>
     <string name="catalog_try_lesson">Try a lesson</string>
