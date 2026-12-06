@@ -22,7 +22,7 @@ The app skips a skill's lessons only when the learner gets its quick question an
 - Each tap question checks the skill on its own: its own situation, a different one from the skill's quick question and its other tap questions, and from another angle (apply it, predict, spot the error, work backwards). None hints at another question's answer.
 - Each stands alone: a learner who never saw a lesson, but has the skill, can answer it.
 - For each one, pick the format that fits what the skill does, and use more than one format for a skill when more than one fits. Never force a format: a skill with no real order gets no `order` question.
-  - `order` when the skill puts steps, stages or events in the one order that works (a procedure, a calculation's steps, a timeline, the words of a sentence).
+  - `order` when the skill puts steps, stages or events in the one order that works (a procedure, a calculation's steps, a timeline, the words of a sentence).{{#languageGoal}} When the skill is saying or writing something in {{TARGET_LANGUAGE}}, at least one tap question is an `order` that builds what the learner would say or write, word by word or phrase by phrase, so the learner produces it instead of only recognizing it.{{/languageGoal}}
   - `matchPairs` when the skill links short items to what they are or do (terms to meanings, examples to their category, symptoms to causes, words to their translation).
   - `selectAll` when the skill judges which of several cases meet a condition (which expenses are deductible, which sentences are correct, which actions are safe), and when its cases need a sentence each.
 
@@ -42,7 +42,7 @@ The app skips a skill's lessons only when the learner gets its quick question an
 
 - `context`: the situation or support text the question needs, or null when the question stands alone.
 - `question`: asks which options fit ("Which of these expenses can Ana deduct?"). The app tells the learner to select every right one, so the question never says how many to pick or that several are right ("Select all that apply").
-- `options`: 5 or 6 options, at least 2 correct and at least 2 wrong. Each is right or wrong on its own, never by pointing at another ("Both of the above"), and none is "all of the above" or "none of the above". Options are similar in length, specificity and confidence.
+- `options`: 5 or 6 options, at least 2 correct and at least 2 wrong. Each is right or wrong on its own, never by pointing at another ("Both of the above"), and none is "all of the above" or "none of the above". Each is one short case or claim of at most about {{OPTION_CHARACTERS}} characters, so the learner judges five or six of them at a glance, and none gives itself away by its form: each is as long, as specific and as confident as the others.
 - Every wrong option comes from a specific, realistic mistake a learner makes with this skill. Its `misconception` is a short neutral label of that mistake, and its `reason` tells the learner why it is wrong, naming the mistake. Every correct option has `misconception` null and a `reason` that says why it is right.
 - A `reason` names another option by what it says, never by its place or a letter: the app shuffles the options.
 - Its one defensible answer is the whole set of correct options: a careful learner with the skill picks exactly that set.
