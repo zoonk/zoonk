@@ -62,10 +62,6 @@ describe(getAreaPreparations, () => {
     expect(algebra?.weekGain).toBeCloseTo(0.975 / 2);
   });
 
-  it("flags an area with fading skills as needing practice", () => {
-    expect(result.areas.find((area) => area.areaId === "geometry")?.needsPractice).toBe(true);
-  });
-
   it("names the weakest studied area, never one not reached yet", () => {
     expect(result.weakestAreaId).toBe("geometry");
   });

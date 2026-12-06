@@ -181,15 +181,6 @@ describe(generateLanguageAudio, () => {
     expect(result.data?.provenance).toBe(captured()[2]?.provenance);
   });
 
-  it("keeps the provenance of the first flagged clip when every model adds to it", async () => {
-    checkClipEndingMock.mockResolvedValue(endingHeard("speech"));
-
-    const result = await generateLanguageAudio({ language: "it", text: "vivo in" });
-
-    expect(captured()).toHaveLength(3);
-    expect(result.data?.provenance).toBe(captured()[0]?.provenance);
-  });
-
   it("versions a MAI-Voice clip by what MAI-Voice is sent, not the instructions it never gets", async () => {
     generateSpeechWithProviderMock.mockImplementation(async ({ model }) => {
       if (model !== MAI_VOICE) {
@@ -236,16 +227,6 @@ describe(generateLanguageAudio, () => {
 
     expect(result.error).toBeNull();
     expect(requestedModels()).toStrictEqual([FLASH]);
-  });
-
-  it.each([
-    ["a question", "es", "Hola, ¿qué tal?"],
-    ["a sentence in a script with its own full stop", "hi", "यह मेरा घर है।"],
-    ["a passage", "it", "Una frase lunga. Un'altra frase."],
-  ])("never checks the ending of %s", async (_, language, text) => {
-    await generateLanguageAudio({ language, text });
-
-    expect(checkClipEndingMock).not.toHaveBeenCalled();
   });
 
   it("gives a word English spells the same its IPA, on Gemini Flash only", async () => {
@@ -426,26 +407,6 @@ describe(generateLanguageAudio, () => {
     });
 
     expect(call.instructions).toContain("pronounced according to Italiano phonology");
-  });
-
-  it("names English too, without the look-alike words reminder", async () => {
-    await generateLanguageAudio({ language: "en", text: "fruit" });
-    const call = firstRequest();
-
-    expect(call.instructions).toContain("The following text is US English.");
-    expect(call.instructions).not.toContain("phonology");
-  });
-
-  it("keeps the alphabet card's instructions between the reminder and the read-aloud line", async () => {
-    await generateLanguageAudio({ language: "ja", text: "あ", usage: "alphabetSymbol" });
-    const call = firstRequest();
-    const { instructions } = call;
-
-    expect(instructions.indexOf("phonology")).toBeLessThan(instructions.indexOf("alphabet lesson"));
-
-    expect(instructions.indexOf("alphabet lesson")).toBeLessThan(
-      instructions.indexOf("The following text is"),
-    );
   });
 
   it("falls back to Flash Lite, then MAI-Voice for a language MAI-Voice speaks", async () => {

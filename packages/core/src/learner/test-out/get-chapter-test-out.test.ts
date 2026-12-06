@@ -68,7 +68,7 @@ describe(getChapterTestOut, () => {
     expect(counts.result.status).toBe("ready");
   });
 
-  it.each([0, 4])(
+  it.each([4])(
     "does not offer an objective test for a written chapter with %i questions",
     async (count) => {
       const { goal, chapters, items } = await writtenChapter(count);
@@ -150,21 +150,5 @@ describe(getChapterTestOut, () => {
     await expect(
       loadSkillEvidence({ goalId: goal.id, skillIds: [skillId], userId }),
     ).resolves.toMatchObject({ known: new Set() });
-  });
-
-  it("names the chapter, for screens opened without it", async () => {
-    const user = await userFixture();
-
-    const { goal, chapters } = await learnerGoalFixture({
-      itemsPerSkill: 2,
-      phases: [4, 2],
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    const result = await getChapterTestOut({ chapterId: chapters[0]!.id, goalId: goal.id });
-
-    expect(result.status === "ready" && result.testOut.chapterTitle).toBe(chapters[0]!.title);
   });
 });

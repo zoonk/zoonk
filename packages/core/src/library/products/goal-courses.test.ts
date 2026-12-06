@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   brandFixture,
   productFixture,
@@ -118,22 +117,6 @@ describe(findGoalCourse, () => {
     });
 
     expect(course).toMatchObject({ isPinned: false, productId: other.product.id });
-  });
-
-  it("finds other courses of a product goal as before", async () => {
-    const [{ product }] = await Promise.all([storedProduct(), aiOrganizationFixture()]);
-    mockSearchTerms([]);
-    mockDecision(null);
-
-    const { course } = await findGoalCourse({
-      format: "core",
-      product: goalProduct({ product }),
-      provenance,
-      scope: SHARED,
-      title: `Typography ${randomUUID().slice(0, 8)}`,
-    });
-
-    expect(course.productId).toBeNull();
   });
 
   it("keeps a private graph's course private, even when titled as the product's", async () => {

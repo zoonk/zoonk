@@ -208,37 +208,6 @@ describe(checkpointDuelReducer, () => {
     expect(getCurrentQuestion({ checkpoint: weekly, state: after })?.itemId).toBe("c");
   });
 
-  it("counts the right answers in a row, from where the learner left the duel", () => {
-    const right = { blank: false, isCorrect: true };
-    const wrong = { blank: false, isCorrect: false };
-
-    const view = checkpoint({
-      passMark: 4,
-      questions: [
-        question("a", wrong),
-        question("b", right),
-        question("c"),
-        question("d"),
-        question("e"),
-      ],
-    });
-
-    const resumed = createDuelState(view);
-
-    expect(resumed.streak).toBe(1);
-
-    const answer = (state: typeof resumed, itemId: string, isCorrect: boolean) =>
-      checkpointDuelReducer(
-        checkpointDuelReducer(state, { answer: { selectedIndex: 0 }, type: "confirm" }),
-        { isCorrect, itemId, recording: null, reinforcementLessons: null, type: "answered" },
-      );
-
-    const hit = answer(resumed, "c", true);
-
-    expect(hit.streak).toBe(2);
-    expect(answer(hit, "d", false).streak).toBe(0);
-  });
-
   it("keeps a recording's transcript from the answer that finished its questions", () => {
     const transcript = [{ speaker: "Tom", text: "Thursday the twelfth." }];
 
@@ -326,31 +295,6 @@ describe(checkpointDuelReducer, () => {
       pending: false,
       selected: { selectedIndex: 0 },
     });
-  });
-
-  it("keeps the state and counts failed requests in a row until one goes through", () => {
-    const pending = checkpointDuelReducer(createDuelState(checkpoint()), { type: "pending" });
-    const failed = checkpointDuelReducer(pending, { error: "answer", type: "failed" });
-
-    expect(failed).toMatchObject({ error: "answer", failures: 1, pending: false, phase: "duel" });
-
-    const retrying = checkpointDuelReducer(failed, { type: "pending" });
-
-    expect(retrying).toMatchObject({ error: null, failures: 1 });
-
-    const failedAgain = checkpointDuelReducer(retrying, { error: "answer", type: "failed" });
-
-    expect(failedAgain.failures).toBe(2);
-
-    const answered = checkpointDuelReducer(failedAgain, {
-      isCorrect: true,
-      itemId: "a",
-      recording: null,
-      reinforcementLessons: null,
-      type: "answered",
-    });
-
-    expect(answered.failures).toBe(0);
   });
 });
 

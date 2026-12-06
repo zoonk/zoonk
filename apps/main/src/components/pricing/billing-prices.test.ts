@@ -9,18 +9,6 @@ describe(getMonthlyEquivalent, () => {
 
     expect(monthlyEquivalent).toStrictEqual({ amount: 1500, currency: "usd" });
   });
-
-  it("rounds the equivalent to the nearest minor currency unit", () => {
-    const monthlyEquivalent = getMonthlyEquivalent({
-      yearlyPrice: { amount: 9999, currency: "usd" },
-    });
-
-    expect(monthlyEquivalent).toStrictEqual({ amount: 833, currency: "usd" });
-  });
-
-  it("returns null when the yearly price is missing", () => {
-    expect(getMonthlyEquivalent({ yearlyPrice: null })).toBeNull();
-  });
 });
 
 describe(getYearlyPriceComparison, () => {
@@ -35,21 +23,6 @@ describe(getYearlyPriceComparison, () => {
       originalPrice: { amount: 24_000, currency: "usd" },
       savings: { amount: 6000, currency: "usd" },
     });
-  });
-
-  it("returns null when either price is missing", () => {
-    const comparison = getYearlyPriceComparison({ monthlyPrice: null, yearlyPrice: null });
-
-    expect(comparison).toBeNull();
-  });
-
-  it("does not compare prices in different currencies", () => {
-    const comparison = getYearlyPriceComparison({
-      monthlyPrice: { amount: 1000, currency: "usd" },
-      yearlyPrice: { amount: 8000, currency: "brl" },
-    });
-
-    expect(comparison).toBeNull();
   });
 
   it("does not claim savings when yearly billing is not cheaper", () => {

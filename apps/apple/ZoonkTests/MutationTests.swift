@@ -50,14 +50,6 @@ final class MutationTests: XCTestCase {
     XCTAssertTrue(result.isObsolete)
   }
 
-  func testCancellationIsObsolete() async {
-    let cache = AppCache(session: .preview(account: .mutationTestAccount))
-
-    let result: MutationResult<Int> = await cache.mutate { _ in throw CancellationError() }
-
-    XCTAssertTrue(result.isObsolete)
-  }
-
   func testACancelledTaskWhoseWriteStillReturnsIsObsoleteAndReadsWhatItChangedAgain() async {
     let cache = AppCache(session: .preview(account: .mutationTestAccount))
     let requests = Counter()

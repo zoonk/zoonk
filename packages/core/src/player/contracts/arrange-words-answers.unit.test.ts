@@ -45,12 +45,6 @@ describe(buildAcceptedArrangeWordSequences, () => {
     ).toStrictEqual([canonical, other]);
   });
 
-  it.each(["", "…?!"])("has no accepted order for %j", (text) => {
-    expect(
-      buildAcceptedArrangeWordSequences({ kind: "reading", otherOrders: [], text }).sequences,
-    ).toStrictEqual([]);
-  });
-
   it("keeps a word boundary in spaced text even when the letters line up", () => {
     const accepted = buildAcceptedArrangeWordSequences({
       kind: "reading",

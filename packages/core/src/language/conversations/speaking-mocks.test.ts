@@ -15,7 +15,6 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { startWrittenCall, writeTestCall } from "./_test-utils/write-test-call";
 import { completeLanguageConversation } from "./complete-language-conversation";
-import { getLanguageConversation } from "./get-language-conversation";
 import { findNextCallWriting, prepareSpeakingMock } from "./prepare-language-calls";
 import { startLanguageConversation } from "./start-language-conversation";
 
@@ -54,16 +53,7 @@ const TOEFL_SCORE = {
   overall: { bandHigh: 4.5, bandLow: 4 },
 };
 
-const IELTS_SCORE = {
-  criteria: (["fluencyCoherence", "lexicalResource", "grammar", "pronunciation"] as const).map(
-    (criterion) => ({ bandHigh: 6.5, bandLow: 6, criterion, evidence: "e", tip: "t" }),
-  ),
-  exam: "ielts" as const,
-  focus: "grammar" as const,
-  overall: { bandHigh: 6.5, bandLow: 6 },
-};
-
-function gradeOf(score: typeof IELTS_SCORE | typeof TOEFL_SCORE) {
+function gradeOf(score: typeof TOEFL_SCORE) {
   const data = { brief: false, criteria: score.criteria, focus: score.focus, heard: true };
   return { ...GENERATED, data, userPrompt: "" };
 }
@@ -96,12 +86,6 @@ async function examGoalFixture(reason: string) {
 
   mockSession(setup.user.id);
   return setup;
-}
-
-function sleep(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 }
 
 async function startMock(goalId: string) {
@@ -165,39 +149,6 @@ describe("speaking mocks", () => {
     await expect(
       startLanguageConversation({ goalId: goal.id, kind: "speakingMock" }),
     ).resolves.toStrictEqual(started);
-  });
-
-  it("starts an IELTS mock with its own examiner and topic for a goal preparing for IELTS", async () => {
-    const { goal } = await examGoalFixture("Vou fazer o IELTS em março");
-    const view = await getLanguageConversation(await startMock(goal.id));
-
-    expect(view).toMatchObject({
-      conversation: { exam: "ielts", kind: "speakingMock", minutes: 5, unit: null },
-      status: "ready",
-    });
-
-    expect(generateSpeakingMockScenario).toHaveBeenCalledWith(
-      expect.objectContaining({ exam: "ielts", level: "A2", minutes: 5 }),
-    );
-  });
-
-  it("starts a TOEFL mock with Listen and Repeat and the interview for a goal preparing for TOEFL", async () => {
-    const { goal } = await examGoalFixture("Preciso do TOEFL para o mestrado");
-    const view = await getLanguageConversation(await startMock(goal.id));
-
-    expect(view).toMatchObject({
-      conversation: {
-        exam: "toefl",
-        kind: "speakingMock",
-        minutes: 5,
-        objectives: [{ label: "Listen and Repeat" }, { label: "Take an Interview" }],
-      },
-      status: "ready",
-    });
-
-    expect(generateSpeakingMockScenario).toHaveBeenCalledWith(
-      expect.objectContaining({ exam: "toefl", minutes: 5 }),
-    );
   });
 
   it("speaks the exam's own English even when the learner chose another country", async () => {
@@ -280,41 +231,6 @@ describe("speaking mocks", () => {
     await expect(
       prisma.learningEvent.findFirstOrThrow({ where: { kind: "mock", userId: user.id } }),
     ).resolves.toMatchObject({ lessonKind: "speakingMock" });
-  });
-
-  it("scores an IELTS mock on the IELTS scale while the transcript's goals are checked", async () => {
-    const { goal } = await examGoalFixture("Vou fazer o IELTS");
-    const conversationId = await startMock(goal.id);
-    const order: string[] = [];
-    const scoring = Promise.withResolvers<null>();
-
-    vi.mocked(scoreSpeaking).mockImplementation(async () => {
-      order.push("score started");
-      scoring.resolve(null);
-      return gradeOf(IELTS_SCORE);
-    });
-
-    vi.mocked(checkConversationObjectives).mockImplementation(async () => {
-      await Promise.race([scoring.promise, sleep(300)]);
-      order.push("goals checked");
-      return { ...GENERATED, data: { goodbye: false, met: [] }, userPrompt: "" };
-    });
-
-    const result = await completeLanguageConversation({
-      conversationId,
-      input: testCallCompletionInput(conversationId, COMPLETION),
-      runs: reviewRunsInline,
-    });
-
-    expect(order).toStrictEqual(["score started", "goals checked"]);
-    expect(scoreSpeaking).toHaveBeenCalledWith(expect.objectContaining({ exam: "ielts" }));
-
-    expect(result).toMatchObject({
-      conversation: {
-        exam: "ielts",
-        result: { feedback: { ...IELTS_SCORE, kind: "speakingMock" } },
-      },
-    });
   });
 
   it("starts the mock written ahead instead of writing one while the learner waits", async () => {

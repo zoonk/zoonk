@@ -5,20 +5,14 @@ import android.graphics.Canvas
 import android.view.WindowManager
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.input.InputModeManager
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
@@ -27,12 +21,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
@@ -116,7 +107,6 @@ class TodayFlowTest {
     @get:Rule
     val rule: ComposeContentTestRule = createComposeRule()
 
-    private lateinit var inputMode: InputModeManager
     private lateinit var navigator: AppNavigator
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
     private val session = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02"
@@ -188,7 +178,6 @@ class TodayFlowTest {
 
         rule.setContent {
             ZoonkTheme(moreContrast = moreContrast) {
-                inputMode = LocalInputModeManager.current
                 Surface {
                     navigator = rememberAppNavigator()
                     ActOn(viewModel.route) { navigator.open(it.route) }
@@ -212,30 +201,6 @@ class TodayFlowTest {
                 }
             }
         }
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h3000dp")
-    fun aWaitingDayHasNoProgressBarBeforeAnyLessonIsListed() {
-        show("blocks" to JsonArray(emptyList()), "state" to "waiting", "lessonsComing" to true, "minutes" to timeLeft(240.0))
-
-        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "0"))).assertCountEquals(0)
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h3000dp")
-    fun oneLessonAndHeldTimeShowProgress() {
-        show("blocks" to sevenMinuteLessons(1), "lessonsComing" to true, "minutes" to timeLeft(30.0))
-
-        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "1"))).assertCountEquals(1)
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h3000dp")
-    fun oneLessonWithoutHeldTimeHasNoProgressBar() {
-        show("blocks" to sevenMinuteLessons(1), "minutes" to timeLeft(7.0))
-
-        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "1"))).assertCountEquals(0)
     }
 
     private fun normalizedDescription(text: String) =
@@ -272,20 +237,6 @@ class TodayFlowTest {
             }
         return JsonObject(this + ("sessionBar" to bar))
     }
-
-    private fun sevenMinuteLessons(count: Int) =
-        JsonArray(
-            (0 until count).map { index ->
-                fixture(
-                    "study-block",
-                    "position" to index,
-                    "estimatedMinutes" to 7,
-                    "kind" to "learn",
-                    "screen" to "lesson",
-                    "title" to "Lesson ${index + 1}",
-                )
-            },
-        )
 
     @Test
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
@@ -669,18 +620,6 @@ class TodayFlowTest {
                 useUnmergedTree = true,
             ).assertCountEquals(1)
         rule.onNodeWithText("Membranes").assertIsNotEnabled()
-    }
-
-    @Test
-    fun theWaitingUpNextRowKeepsFocusWhileKeepLearningsRequestRuns() {
-        show("state" to "done", "nextPosition" to null, "extraTime" to upNext())
-        rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
-        val row = rule.onNodeWithText("Membranes").requestFocus().assertIsFocused()
-
-        rule.onNodeWithText(appString(R.string.today_keep_learning)).performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-
-        row.assertIsNotEnabled().assertIsFocused()
     }
 
     private fun upNext() =

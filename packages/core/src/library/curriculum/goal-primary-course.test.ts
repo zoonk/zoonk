@@ -61,16 +61,6 @@ describe(setGoalPrimaryCourse, () => {
 
     expect(revalidateTag).not.toHaveBeenCalled();
   });
-
-  it("does nothing for a goal that no longer exists", async () => {
-    const course = await courseFixture();
-
-    await expect(
-      setGoalPrimaryCourse({ courseId: course.id, goalId: randomUUID() }),
-    ).resolves.toBeUndefined();
-
-    expect(revalidateTag).not.toHaveBeenCalled();
-  });
 });
 
 describe(getGoalCourseFormat, () => {

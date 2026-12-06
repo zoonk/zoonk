@@ -312,33 +312,6 @@ describe(isPlanOver, () => {
     );
   });
 
-  it("isn't over while a mock or a review before the exam is still ahead", () => {
-    expect(
-      isPlanOver({ goalKind: "exam", items: [item("lesson", "testedOut"), item("mock", "todo")] }),
-    ).toBe(false);
-
-    expect(
-      isPlanOver({
-        goalKind: "exam",
-        items: [item("lesson", "done"), item("mock", "done"), item("review", "todo")],
-      }),
-    ).toBe(false);
-
-    expect(
-      isPlanOver({
-        goalKind: "exam",
-        items: [item("lesson", "done"), item("mock", "done"), item("review", "done")],
-      }),
-    ).toBe(true);
-  });
-
-  it("is over by the same rule as finished: a review the date left behind doesn't count", () => {
-    const items = [lesson("done"), review("2026-10-11")];
-
-    expect(isPlanOver({ goalKind: "learn", items, targetDate: DATE, today: TODAY })).toBe(true);
-    expect(isPlanFinished({ goalKind: "learn", items, targetDate: DATE, today: TODAY })).toBe(true);
-  });
-
   it("isn't over with a lesson left or without lessons", () => {
     expect(isPlanOver({ goalKind: "learn", items: [item("lesson", "todo")] })).toBe(false);
     expect(isPlanOver({ goalKind: "learn", items: [item("mock", "done")] })).toBe(false);

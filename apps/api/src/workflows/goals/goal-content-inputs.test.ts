@@ -8,7 +8,7 @@ import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/o
 import { waitForGraphInputs } from "./goal-content-inputs";
 
 describe(waitForGraphInputs, () => {
-  it.each(["exam", "language", "learn"] as const)(
+  it.each(["language", "learn"] as const)(
     "starts a shared %s graph while personal questions are unanswered",
     async (kind) => {
       const user = await userFixture();

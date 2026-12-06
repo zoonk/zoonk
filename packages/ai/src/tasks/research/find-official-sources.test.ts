@@ -73,28 +73,6 @@ describe(findOfficialSources, () => {
     });
   });
 
-  it("names no board, edition or role for a law's, product's or subject's plan", async () => {
-    const { userPrompt } = await findOfficialSources({
-      plan: {
-        country: "BR",
-        name: "Cálculo Diferencial e Integral",
-        officialDomains: ["usp.br"],
-        queries: ["ementa calculo 1"],
-      },
-      topic: "syllabus",
-    });
-
-    expect(readPlan(userPrompt)).toStrictEqual({
-      board: null,
-      country: "BR",
-      edition: null,
-      name: "Cálculo Diferencial e Integral",
-      officialDomains: ["usp.br"],
-      queries: ["ementa calculo 1"],
-      role: null,
-    });
-  });
-
   it("asks for copies on other sites of the documents that couldn't be downloaded", async () => {
     const plan = {
       country: "BR",

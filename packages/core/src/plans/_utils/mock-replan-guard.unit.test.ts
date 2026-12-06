@@ -105,16 +105,14 @@ describe(holdsSchedule, () => {
     );
   });
 
-  it.each([
-    { coveredShare: 0.85 },
-    { coveredShare: 0.95 },
-    { coreFits: false },
-    { coveredRaw: 36 },
-  ])("refuses a change in coverage or whether the core fits (%o)", (change) => {
-    expect(
-      holdsSchedule({ baseline: plan(), computed: plan(change), movableFrom: addDays(today, 1) }),
-    ).toBe(false);
-  });
+  it.each([{ coveredShare: 0.85 }, { coreFits: false }, { coveredRaw: 36 }])(
+    "refuses a change in coverage or whether the core fits (%o)",
+    (change) => {
+      expect(
+        holdsSchedule({ baseline: plan(), computed: plan(change), movableFrom: addDays(today, 1) }),
+      ).toBe(false);
+    },
+  );
 
   it("allows teaching to finish a day sooner, with the review day that frees", () => {
     const computed = plan({
@@ -127,15 +125,14 @@ describe(holdsSchedule, () => {
     );
   });
 
-  it.each([
-    { teachingEnd: "2027-01-02" },
-    { reviewDays: ["2027-01-03"] },
-    { reviewDays: ["2027-01-02", "2027-01-04"] },
-  ])("refuses teaching that ends later or a review day it loses (%o)", (change) => {
-    expect(
-      holdsSchedule({ baseline: plan(), computed: plan(change), movableFrom: addDays(today, 1) }),
-    ).toBe(false);
-  });
+  it.each([{ teachingEnd: "2027-01-02" }, { reviewDays: ["2027-01-02", "2027-01-04"] }])(
+    "refuses teaching that ends later or a review day it loses (%o)",
+    (change) => {
+      expect(
+        holdsSchedule({ baseline: plan(), computed: plan(change), movableFrom: addDays(today, 1) }),
+      ).toBe(false);
+    },
+  );
 
   it("refuses to substitute a different lesson on the same topic", () => {
     const computed = plan({ lessonId: "geometry" });

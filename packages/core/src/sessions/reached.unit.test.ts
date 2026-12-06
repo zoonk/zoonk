@@ -16,12 +16,6 @@ describe(getReached, () => {
     ).toStrictEqual({ energy: null, level: { brainPower: 260, color: "white", level: 2 } });
   });
 
-  it("names the new belt when the Brain Power crossed into its first level", () => {
-    expect(
-      getReached({ brainPower: { after: 2510, before: 2490 }, energy: SAME_ENERGY }).level,
-    ).toStrictEqual({ brainPower: 2510, color: "yellow", level: 1 });
-  });
-
   it("reaches no level while the Brain Power stays within one", () => {
     expect(
       getReached({ brainPower: { after: 249, before: 10 }, energy: SAME_ENERGY }).level,

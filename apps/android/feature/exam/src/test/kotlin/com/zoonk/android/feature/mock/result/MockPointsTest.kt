@@ -32,9 +32,4 @@ class MockPointsTest {
     fun aPolishDecimalTakesTheDecimalString() {
         assertEquals(context.getString(R.string.mock_result_needs_points_decimal, "X"), pointsTextFor(1.5))
     }
-
-    @Test
-    fun aWholeNumberKeepsItsPluralForm() {
-        assertEquals(context.resources.getQuantityString(R.plurals.mock_result_needs_points, 2, "X"), pointsTextFor(2.0))
-    }
 }

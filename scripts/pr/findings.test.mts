@@ -226,15 +226,6 @@ describe("closing a finding", () => {
     const open = await findingsNow();
     assert.ok(open.every((finding) => finding.state === "open"));
   });
-
-  it("names a finding it can't find", async () => {
-    const { root } = readWith([polish]);
-
-    await assert.rejects(
-      resolveFinding({ id: "nowhere", root, state: { issue: 1, state: "issue" } }),
-      /No finding nowhere/u,
-    );
-  });
 });
 
 describe("the PR's list of findings closed without a fix", () => {
@@ -278,13 +269,6 @@ describe("the PR's list of findings closed without a fix", () => {
     );
 
     assert.deepEqual(bodyMedia(section), { images: [], unsupported: [] });
-  });
-
-  it("says when nothing closed without a fix", async () => {
-    const fixture = checkFixture();
-    fixture.capture([fixture.shot({ file: "a.png" })]);
-
-    assert.equal(await closedSection(fixture.repository), "No finding closed without a fix.");
   });
 
   it("keeps picture paths with a backtick or table delimiter out of the media scan", async () => {

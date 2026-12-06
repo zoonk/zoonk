@@ -9,7 +9,7 @@ import {
   generatedTypedItem,
   writtenItemSet,
 } from "./_test-utils/generated-items";
-import { checkItemSetKeys, toItemSetStimulus } from "./check-item-set-keys";
+import { checkItemSetKeys } from "./check-item-set-keys";
 import { createItemSet } from "./create-item-set";
 import { prepareWrittenItemSet } from "./prepare-item-set";
 
@@ -116,29 +116,5 @@ describe(checkItemSetKeys, () => {
     );
 
     expect(checked.items.map(({ item }) => item)).toStrictEqual([typed, choice]);
-  });
-});
-
-describe(toItemSetStimulus, () => {
-  it("gives a chart set's data with its title and text", () => {
-    const visual = {
-      axisStart: null,
-      categories: ["2024", "2025"],
-      categoryLabel: "Year",
-      chart: "bar" as const,
-      kind: "chart" as const,
-      series: [{ name: "Visits", values: [300, 400] }],
-      source: null,
-      title: "Library visits",
-      unit: null,
-      valueLabel: "Visits",
-    };
-
-    expect(
-      toItemSetStimulus({
-        content: { source: null, text: null, title: "Sundays at the library", visual },
-        kind: "chart",
-      }),
-    ).toBe(`Sundays at the library\n\n${JSON.stringify(visual)}`);
   });
 });

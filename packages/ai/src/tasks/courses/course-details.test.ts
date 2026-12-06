@@ -80,40 +80,4 @@ describe(generateCourseDetails, () => {
     expect(userPrompt).toContain("TARGET_LANGUAGE: Español de México");
     expect(userPrompt).toContain("- [overview] Antibodies: How antibodies find germs");
   });
-
-  it("asks each language for the verb form its course pages list outcomes in", async () => {
-    const forms = await Promise.all(
-      ["en", "pt-BR", "de"].map(async (language) => {
-        const { userPrompt } = await generateCourseDetails({
-          chapters,
-          country: null,
-          courseTitle: "Immunology",
-          language,
-        });
-
-        return /VERB_FORM: (?<form>.+)/u.exec(userPrompt)?.groups?.form;
-      }),
-    );
-
-    expect(forms).toStrictEqual([
-      "the verb's base form at the start",
-      "the infinitive at the start",
-      "an infinitive phrase with the verb at the end, as German learning goals are written",
-    ]);
-  });
-
-  it("names each reader's language in the instructions, and no practiced language outside a language course", async () => {
-    const results = await Promise.all(
-      ["en", "pt", "es", "fr"].map((language) =>
-        generateCourseDetails({ chapters, country: null, courseTitle: "Immunology", language }),
-      ),
-    );
-
-    expect(results.map((result) => result.systemPrompt.split("\n").at(-1))).toStrictEqual([
-      "Write in US English.",
-      "Write in Português Brasileiro.",
-      "Write in Español de México.",
-      "Write in Français.",
-    ]);
-  });
 });

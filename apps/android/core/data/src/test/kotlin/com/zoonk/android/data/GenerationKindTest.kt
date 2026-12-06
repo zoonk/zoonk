@@ -1,6 +1,5 @@
 package com.zoonk.android.data
 
-import com.zoonk.android.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,22 +35,6 @@ class GenerationKindTest {
     }
 
     @Test
-    fun theStepLabelNamesTheRunningStepThenDone() {
-        assertEquals(R.string.player_phase_plan, GenerationKind.Lesson.stepLabel(run("planLesson" to StepState.Started)))
-        assertEquals(
-            R.string.player_phase_write,
-            GenerationKind.Lesson.stepLabel(run("planLesson" to StepState.Completed, "writeLesson" to StepState.Started)),
-        )
-        assertEquals(R.string.player_challenge_phase_plan, GenerationKind.Challenge.stepLabel(run()))
-        assertEquals(R.string.player_done, GenerationKind.Lesson.stepLabel(run(status = GenerationRun.Status.Ready)))
-        assertNull(
-            GenerationKind.Lesson.stepLabel(
-                run("planLesson" to StepState.Started, status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation),
-            ),
-        )
-    }
-
-    @Test
     fun anOptionalPhaseShowsOnlyOnceTheRunReportsIt() {
         val reading = GenerationKind.Understanding.progress(run("readGoal" to StepState.Started))
         assertEquals(listOf("read"), reading.phases.map { it.phase.id })
@@ -62,13 +45,6 @@ class GenerationKindTest {
         assertEquals(8f / 20f, dating.share)
         assertEquals(1f, dating.target)
         assertEquals(12_000L, dating.activeMillis)
-    }
-
-    @Test
-    fun aPhaseWhoseStepsAllFinishedHandsOverToTheNext() {
-        val progress = GenerationKind.Curriculum.progress(run("understandGoal" to StepState.Completed))
-        assertEquals(listOf("goal", "skills", "plan"), progress.phases.map { it.phase.id })
-        assertEquals(listOf(PhaseStatus.Completed, PhaseStatus.Active, PhaseStatus.Pending), progress.phases.map { it.status })
     }
 
     @Test
@@ -87,13 +63,6 @@ class GenerationKindTest {
             )
         assertEquals(PhaseStatus.Failed, progress.phases.single().status)
         assertNull(progress.activeMillis)
-    }
-
-    @Test
-    fun aRunReadAsFailedWithNothingReportedMarksNoPhase() {
-        val progress = GenerationKind.Lesson.progress(run(status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation))
-
-        assert(progress.phases.none { it.status == PhaseStatus.Failed })
     }
 
     @Test

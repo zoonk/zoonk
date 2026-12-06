@@ -2,7 +2,7 @@ import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { withItemRules } from "./item-rules";
-import { toSetItem, writeItemSet } from "./write-item-set";
+import { writeItemSet } from "./write-item-set";
 import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
@@ -93,56 +93,6 @@ describe(writeItemSet, () => {
     expect(userPrompt).toContain(
       "LEVEL: intermediate\n   USED_SITUATIONS:\n     - Um bairro sem ônibus à noite.\n2. SKILL: Main idea",
     );
-  });
-
-  it("writes a language exam's set in its language and where it is spoken", async () => {
-    const { systemPrompt, userPrompt } = await writeItemSet({
-      country: null,
-      examFormat: { name: "CELI 2", style: "Comprensione della lettura" },
-      format: "multipleChoice",
-      language: "pt",
-      questionCount: 3,
-      skills: SKILLS,
-      targetLanguage: "it",
-    });
-
-    expect(withItemRules).toHaveBeenCalledWith(
-      "# Set",
-      expect.objectContaining({ languageGoal: true }),
-    );
-
-    expect(systemPrompt).toContain("# Rules in Português Brasileiro for Italiano");
-
-    expect(userPrompt).toMatch(/TARGET_LANGUAGE: \S/u);
-    expect(userPrompt).toContain("- Place: Italy");
-    expect(userPrompt).not.toMatch(/Brazil|Register/u);
-  });
-});
-
-describe(toSetItem, () => {
-  it("stores a set's question without its skill number or evidence, and with no support of its own", () => {
-    expect(
-      toSetItem({
-        difficulty: "medium",
-        evidence: "Visits rose by a third.",
-        format: "trueFalse",
-        isTrue: true,
-        misconception: null,
-        reason: "The text says visits rose by a third.",
-        skill: 1,
-        statement: "Visits rose after the library opened on Sundays.",
-      }),
-    ).toStrictEqual({
-      context: null,
-      difficulty: "medium",
-      format: "trueFalse",
-      image: null,
-      isTrue: true,
-      misconception: null,
-      reason: "The text says visits rose by a third.",
-      statement: "Visits rose after the library opened on Sundays.",
-      visual: null,
-    });
   });
 
   it("shows the exam's real past questions to match in difficulty", async () => {

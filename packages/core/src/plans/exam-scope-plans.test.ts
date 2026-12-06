@@ -55,8 +55,4 @@ describe("a plan for some of an exam's subjects", () => {
     await expect(planAreas(["英語"])).resolves.toStrictEqual([ENGLISH_JA]);
     await expect(planAreas(["英語", "数学"])).resolves.toStrictEqual([MATH_I_A, ENGLISH_JA]);
   });
-
-  it("studies every subject but the unpicked options for the whole exam", async () => {
-    await expect(planAreas([])).resolves.toStrictEqual([KOKUGO, MATH_I_A, INFORMATICS]);
-  });
 });

@@ -825,9 +825,6 @@ internal fun PatternsPage(context: StatsContext) {
                 }
             }
         }
-        if (patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }) {
-            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
-        }
     }
 }
 
@@ -847,14 +844,22 @@ private fun PatternsFinding(summary: PatternsSummary) {
     }
     val day = weekdayName(days.key, locale).replaceFirstChar { it.titlecase(locale) }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painterResource(R.drawable.ic_crown),
-            contentDescription = null,
-            modifier = Modifier.size(FINDING_ICON),
-            tint = MaterialTheme.colorScheme.tertiary,
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(FINDING_GAP), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painterResource(R.drawable.ic_crown),
+                contentDescription = null,
+                modifier = Modifier.size(FINDING_ICON),
+                tint = MaterialTheme.colorScheme.tertiary,
+            )
+            Readout(day, strong = day, style = style)
+        }
+        Text(
+            stringResource(R.string.stats_best_day),
+            modifier = Modifier.padding(start = FINDING_ICON + FINDING_GAP),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Readout(stringResource(R.string.stats_best_day_readout, day), strong = day, style = style)
     }
 }
 
@@ -998,6 +1003,7 @@ private val PATTERN_BAR = 112.dp
 private val WIDE_PATTERN_BAR = 144.dp
 private val PATTERNS_BESIDE = 720.dp
 private val FINDING_ICON = 32.dp
+private val FINDING_GAP = 12.dp
 private val FINDING_SIZE = 48.sp
 private const val PERCENT = 100.0
 private const val DASH = "–"
