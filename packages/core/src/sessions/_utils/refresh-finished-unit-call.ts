@@ -71,18 +71,22 @@ async function refreshGoalUnitCall({
   }
 }
 
+/** Safe to repeat: a retried completion runs it again, so a refresh that failed once recovers. */
 export async function refreshFinishedUnitCalls({
-  goalIds,
   lessonId,
   timeZone,
   userId,
 }: {
-  goalIds: readonly string[];
   lessonId: string;
   timeZone: string;
   userId: string;
 }) {
+  const goals = await prisma.goal.findMany({
+    select: { id: true },
+    where: { kind: "language", plan: { items: { some: { lessonId } } }, status: "active", userId },
+  });
+
   await Promise.all(
-    goalIds.map((goalId) => refreshGoalUnitCall({ goalId, lessonId, timeZone, userId })),
+    goals.map((goal) => refreshGoalUnitCall({ goalId: goal.id, lessonId, timeZone, userId })),
   );
 }

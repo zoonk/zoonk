@@ -152,6 +152,8 @@ export async function completeLibraryLesson({
     progress?: LessonProgress,
     placementOffer?: LibraryLessonCompletion["placementOffer"],
   ): Promise<LibraryLessonCompletion> => {
+    await refreshFinishedUnitCalls({ lessonId, timeZone, userId });
+
     const [settled, planReveal] = await Promise.all([
       withStudyBlock({ completion, progress, runId: run.id, timeZone, userId }),
       findOwedPlanReveal({ lessonId, userId }),
@@ -209,13 +211,6 @@ export async function completeLibraryLesson({
   });
 
   announceFinishedRun({ finished, lessonId, run, userId });
-
-  await refreshFinishedUnitCalls({
-    goalIds: finished?.languageGoals.map((goal) => goal.id) ?? [],
-    lessonId,
-    timeZone,
-    userId,
-  });
 
   if (!finished) {
     const closedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } });

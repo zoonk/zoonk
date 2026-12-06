@@ -341,6 +341,23 @@ describe(loadPlannedUnitCalls, () => {
       ).toStrictEqual(kept.map((block) => block.id));
 
       expect(blocks.slice(0, callIndex)).toStrictEqual(kept.slice(0, callIndex));
+
+      await prisma.studySessionBlock.delete({ where: { id: blocks[callIndex]!.id } });
+
+      await expect(
+        completeLibraryLesson({
+          input: { runId: opened.run.runId, timeZone: "UTC" },
+          lessonId: lesson.lessonId!,
+        }),
+      ).resolves.toMatchObject({ status: "completed" });
+
+      const retried = await prisma.studySessionBlock.findMany({ where: { sessionId: session.id } });
+
+      expect(
+        retried.filter(
+          (block) => readBlockPayload(block).checkpoint?.unitCall?.chapterId === arriving.id,
+        ),
+      ).toHaveLength(1);
     },
   );
 
