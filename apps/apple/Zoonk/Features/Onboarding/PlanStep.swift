@@ -781,7 +781,7 @@ private struct PlanReveal: View {
 
   /// The goal as the plan's sections read it; the summary has it only once it refreshes.
   private var learnerGoal: LearnerGoal {
-    LearnerGoal(
+    var goal = LearnerGoal(
       dailyMinutes: plan.schedule.dailyMinutes,
       id: view.goal.id,
       kind: LearnerGoal.Kind(rawValue: view.goal.kind.rawValue) ?? .learn,
@@ -789,6 +789,9 @@ private struct PlanReveal: View {
       status: .active,
       targetDate: plan.schedule.targetDate,
       displayName: view.goal.displayName, title: view.goal.title)
+    // Its line and Adjust plan's choice read whom the lessons are written for.
+    goal.audience = GoalAudience(view.goal.audience)
+    return goal
   }
 
 }
