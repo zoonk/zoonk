@@ -1,6 +1,5 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -23,6 +22,7 @@ import {
   namesGradedRecording,
 } from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
+import { readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
 import { gradeSpokenRecording } from "./_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
@@ -201,12 +201,7 @@ export async function gradeSpokenAnswer({
 
   return status === "noSpeech" || status === "missedStart"
     ? { status }
-    : { grade: spokenAnswerGradeSchema.parse(withDisputeId(grade)), status: "graded" };
-}
-
-/** Grades saved before takes could be disputed have no `disputeId`. */
-function withDisputeId(grade: unknown): unknown {
-  return isJsonObject(grade) ? { disputeId: null, ...grade } : grade;
+    : { grade: await readCurrentLessonGrade({ grade, userId }), status: "graded" };
 }
 
 const heardRecordingSchema = z.object({
