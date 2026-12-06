@@ -57,8 +57,8 @@ export type GoalConnectionsParams = GoalConnectionsInput & {
   useFallback?: boolean;
 };
 
-/** Each skill's sentence by its key; a skill the model skipped or left empty has none. */
-export type GoalConnections = Record<string, string | null>;
+/** Each skill's sentence by its key. */
+export type GoalConnections = Record<string, string>;
 
 function formatSkill(skill: ConnectionSkill): string {
   const marks = [
@@ -87,7 +87,14 @@ function normalizeGoalConnections({
   return Object.fromEntries(
     skills.map((skill) => {
       const text = toPlainLine(output.connections[skill.key] ?? "");
-      return [skill.key, text.length > 0 ? text : null];
+
+      // Every skill of a narrow goal's path is there for its question, so a blank one is a bad
+      // answer: the step throws and runs again instead of leaving that lesson unexplained.
+      if (text.length === 0) {
+        throw new Error(`The goal connections left skill ${skill.key} without a sentence.`);
+      }
+
+      return [skill.key, text];
     }),
   );
 }

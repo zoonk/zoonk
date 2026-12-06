@@ -3,6 +3,10 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { markPlanWrite } from "./_utils/mark-plan-write";
+import { loadPlanContext } from "./_utils/plan-context";
+import { savePlanSnapshot } from "./_utils/plan-snapshot";
+import { loadPlanSnapshot, restorePlan } from "./_utils/restore-plan";
 import { createGoalPlan } from "./create-goal-plan";
 import {
   listGoalsOwingConnections,
@@ -131,6 +135,19 @@ describe(loadConnectionRequest, () => {
     expect(Object.values(loaded.idsByKey)).not.toContain(own?.id);
   });
 
+  it("asks no model when every shared skill already has its sentence", async () => {
+    const { goal, library, plan } = await plannedGoal();
+
+    await savePlanConnections({
+      connections: Object.fromEntries(library.skills.map((skill) => [skill.id, "A sentence."])),
+      request: await request(goal.id),
+    });
+
+    await prisma.plan.update({ data: { connectionsCheckedAt: null }, where: { id: plan.id } });
+
+    await expect(request(goal.id)).resolves.toMatchObject({ idsByKey: {}, skills: [] });
+  });
+
   it("is null once the plan is marked", async () => {
     const { goal, plan } = await plannedGoal();
 
@@ -141,12 +158,16 @@ describe(loadConnectionRequest, () => {
 });
 
 describe(writePlanConnections, () => {
-  it("maps the writer's keys back to skill ids and drops what it left empty", async () => {
+  it("maps the writer's keys back to skill ids", async () => {
     const { goal, library } = await plannedGoal();
     const loaded = await request(goal.id);
 
     vi.mocked(writeGoalConnections).mockResolvedValueOnce({
-      data: { s1: null, s2: "Second settles the middle step.", s3: "Third answers it whole." },
+      data: {
+        s1: "First tells the cases apart.",
+        s2: "Second settles the middle step.",
+        s3: "Third answers it whole.",
+      },
     } as never);
 
     const written = await writePlanConnections({
@@ -157,6 +178,7 @@ describe(writePlanConnections, () => {
     });
 
     expect(written).toStrictEqual({
+      [library.skills[0]?.id ?? ""]: "First tells the cases apart.",
       [library.skills[1]?.id ?? ""]: "Second settles the middle step.",
       [library.skills[2]?.id ?? ""]: "Third answers it whole.",
     });
@@ -204,32 +226,114 @@ describe(savePlanConnections, () => {
     await expect(readConnections(plan.id)).resolves.toMatchObject({ checkedAt: expect.any(Date) });
   });
 
-  it("saves nothing written for a graph a rebuild replaced, or after another run saved", async () => {
+  it("keeps a sentence the plan already has, and saves nothing after another run saved", async () => {
     const { goal, library, plan } = await plannedGoal();
-    const stale = await request(goal.id);
-    const sentence = { [library.skills[0]?.id ?? ""]: "First tells the cases apart." };
+    const [first, second] = library.skills.map((skill) => skill.id);
+    const loaded = await request(goal.id);
 
-    await prisma.plan.update({ data: { runId: "a-newer-build" }, where: { id: plan.id } });
+    await savePlanConnections({
+      connections: { [first ?? ""]: "First tells the cases apart." },
+      request: loaded,
+    });
 
-    await expect(savePlanConnections({ connections: sentence, request: stale })).resolves.toBe(
-      false,
-    );
+    await prisma.plan.update({ data: { connectionsCheckedAt: null }, where: { id: plan.id } });
 
-    const fresh = await request(goal.id);
-    await savePlanConnections({ connections: {}, request: fresh });
+    await savePlanConnections({
+      connections: {
+        [first ?? ""]: "A rewrite.",
+        [second ?? ""]: "Second settles the middle step.",
+      },
+      request: loaded,
+    });
 
-    await expect(savePlanConnections({ connections: sentence, request: fresh })).resolves.toBe(
-      false,
-    );
+    await expect(
+      savePlanConnections({ connections: { [first ?? ""]: "Late." }, request: loaded }),
+    ).resolves.toBe(false);
 
     await expect(readConnections(plan.id)).resolves.toMatchObject({
-      connections: [undefined, undefined, undefined],
+      connections: ["First tells the cases apart.", "Second settles the middle step.", undefined],
+    });
+  });
+
+  it("leaves the plan owed when a skill joined the graph after the run read it", async () => {
+    const { goal, plan } = await plannedGoal();
+    const loaded = await request(goal.id);
+
+    await savePlanConnections({
+      connections: {},
+      request: { ...loaded, skillIds: loaded.skillIds.slice(1) },
+    });
+
+    await expect(readConnections(plan.id)).resolves.toMatchObject({ checkedAt: null });
+    await expect(listGoalsOwingConnections()).resolves.toContain(goal.id);
+  });
+});
+
+describe(restorePlan, () => {
+  it("keeps the sentences saved after the snapshot an undo restores", async () => {
+    const { goal, library, plan } = await plannedGoal();
+    const sentence = "First tells the cases apart.";
+
+    const loadContext = async () => {
+      const context = await loadPlanContext({ goal, timeZone: "UTC" });
+
+      if (!context) {
+        throw new Error("Expected the plan's context");
+      }
+
+      return context;
+    };
+
+    const before = await loadContext();
+
+    const change = await prisma.planChange.create({
+      data: {
+        kind: "edited",
+        payload: {},
+        planId: plan.id,
+        reason: "Test change",
+        status: "applied",
+      },
+    });
+
+    await prisma.$transaction((tx) =>
+      savePlanSnapshot({ changeId: change.id, context: before, tx }),
+    );
+
+    await savePlanConnections({
+      connections: { [library.skills[0]?.id ?? ""]: sentence },
+      request: await request(goal.id),
+    });
+
+    const snapshot = await loadPlanSnapshot(change.id);
+
+    if (!snapshot) {
+      throw new Error("Expected the change's snapshot");
+    }
+
+    const context = await loadContext();
+
+    await prisma.$transaction(async (tx) => {
+      const writeContext = { ...context, plan: await markPlanWrite(tx, context.plan) };
+
+      await restorePlan({
+        changeId: change.id,
+        context: writeContext,
+        items: snapshot.items,
+        snapshot,
+        tx,
+      });
+    });
+
+    await expect(readConnections(plan.id)).resolves.toStrictEqual({
+      checkedAt: expect.any(Date),
+      connections: [sentence, undefined, undefined],
     });
   });
 });
 
 describe(createGoalPlan, () => {
-  it("owes the sentences again when a build saves a new graph, and keeps them when it rebuilds the saved one", async () => {
+  it("keeps the sentences through a build of the same skills, and owes one for a skill a build adds", async () => {
     const { goal, library, plan } = await plannedGoal();
     const sentence = "First tells the cases apart.";
 
@@ -238,24 +342,26 @@ describe(createGoalPlan, () => {
       request: await request(goal.id),
     });
 
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const saved = parsePlanGraph(stored.graph);
+    const again = {
+      ...library.graph,
+      phases: [...library.graph.phases, { milestone: null, name: "Again" }],
+    };
 
-    const rebuilt = { ...saved, phases: [...saved.phases, { milestone: null, name: "Deeper" }] };
-    await createGoalPlan({ goalId: goal.id, graph: rebuilt });
+    await createGoalPlan({ goalId: goal.id, graph: again });
 
     await expect(readConnections(plan.id)).resolves.toStrictEqual({
       checkedAt: expect.any(Date),
       connections: [sentence, undefined, undefined],
     });
 
-    const fresh = {
-      ...library.graph,
-      phases: [...library.graph.phases, { milestone: null, name: "Again" }],
-    };
+    const added = await planLibraryFixture({ skills: [{ lessons: 2 }] });
+    const wider = { ...library.graph, skills: [...library.graph.skills, ...added.graph.skills] };
 
-    await createGoalPlan({ goalId: goal.id, graph: fresh });
+    await createGoalPlan({ goalId: goal.id, graph: wider });
 
-    await expect(readConnections(plan.id)).resolves.toMatchObject({ checkedAt: null });
+    await expect(readConnections(plan.id)).resolves.toStrictEqual({
+      checkedAt: null,
+      connections: [sentence, undefined, undefined, undefined],
+    });
   });
 });

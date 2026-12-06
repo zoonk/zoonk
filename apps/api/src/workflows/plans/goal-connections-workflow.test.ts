@@ -52,7 +52,7 @@ describe(goalConnectionsWorkflow, () => {
     vi.mocked(writeGoalConnections).mockResolvedValue(
       taskResult({
         s1: "Ferritin tells iron deficiency apart when inflammation raises it.",
-        s2: null,
+        s2: "The workup brings the findings together.",
       }),
     );
   });
@@ -60,7 +60,7 @@ describe(goalConnectionsWorkflow, () => {
   it("writes a shared narrow goal's sentences from its general form, never the learner's words", async () => {
     const { goal, plan } = await owedPlan();
 
-    await expect(goalConnectionsWorkflow({ goalId: goal.id })).resolves.toBe(1);
+    await expect(goalConnectionsWorkflow({ goalId: goal.id })).resolves.toBe(2);
 
     expect(writeGoalConnections).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ goal: GENERAL_GOAL, language: "en" }),
@@ -70,7 +70,10 @@ describe(goalConnectionsWorkflow, () => {
 
     await expect(readPlan(plan.id)).resolves.toStrictEqual({
       checkedAt: expect.any(Date),
-      connections: ["Ferritin tells iron deficiency apart when inflammation raises it.", undefined],
+      connections: [
+        "Ferritin tells iron deficiency apart when inflammation raises it.",
+        "The workup brings the findings together.",
+      ],
     });
   });
 

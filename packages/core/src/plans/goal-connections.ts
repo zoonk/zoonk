@@ -1,4 +1,4 @@
-import { parsePlanGraph } from "./planner/plan-state";
+import { type PlanGraph, parsePlanGraph } from "./planner/plan-state";
 
 /** A narrow goal's sentence on what each skill settles in its question, by skill id. */
 export type GoalConnections = ReadonlyMap<string, string>;
@@ -11,6 +11,30 @@ export function readGoalConnections(graph: unknown): GoalConnections {
       skill.goalConnection ? [[skill.skillId, skill.goalConnection] as const] : [],
     ),
   );
+}
+
+/**
+ * A goal's question never changes, so a skill's sentence holds for as long as the goal keeps the
+ * skill: a write from an older copy of the graph (an undo, a proposal, a rebuild) keeps the ones
+ * the plan has. A skill new to the graph has none yet, so the plan owes its sentences again.
+ */
+export function keepGoalConnections({ current, next }: { current: PlanGraph; next: PlanGraph }): {
+  graph: PlanGraph;
+  owesNew: boolean;
+} {
+  const connections = readGoalConnections(current);
+  const known = new Set(current.skills.map((skill) => skill.skillId));
+
+  return {
+    graph: {
+      ...next,
+      skills: next.skills.map((skill) => {
+        const goalConnection = skill.goalConnection ?? connections.get(skill.skillId);
+        return goalConnection ? { ...skill, goalConnection } : skill;
+      }),
+    },
+    owesNew: next.skills.some((skill) => !known.has(skill.skillId)),
+  };
 }
 
 /** A lesson that teaches several of the goal's skills takes the first one's that has a sentence. */

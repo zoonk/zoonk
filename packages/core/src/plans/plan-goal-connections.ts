@@ -41,10 +41,11 @@ export async function listGoalsOwingConnections(): Promise<string[]> {
 /** What the writer reads: the plan's skills as the shared Library names them, with short keys. */
 export type ConnectionRequest = {
   goalId: string;
-  /** The graph the sentences are written for; a rebuild since makes them stale. */
-  graphRunId: string | null;
   idsByKey: Record<string, string>;
   planId: string;
+  /** Every skill of the graph the run read, so a skill added since still owes its sentence. */
+  skillIds: string[];
+  /** Empty when every shared skill already has its sentence, so no model is asked. */
   skills: ConnectionSkill[];
   userId: string;
 };
@@ -100,7 +101,6 @@ export async function loadConnectionRequest(goalId: string): Promise<ConnectionR
       goal: { select: { id: true, userId: true } },
       graph: true,
       id: true,
-      runId: true,
     },
     where: { goalId },
   });
@@ -123,18 +123,16 @@ export async function loadConnectionRequest(goalId: string): Promise<ConnectionR
     }),
   ]);
 
-  const written = toConnectionSkills({
-    edges,
-    rows: new Map(rows.map((row) => [row.id, row])),
-    skills,
-  });
+  const shared = new Map(rows.map((row) => [row.id, row]));
+  const written = toConnectionSkills({ edges, rows: shared, skills });
+  const owed = skills.some((skill) => !skill.goalConnection && shared.has(skill.skillId));
 
   return {
     goalId: plan.goal.id,
-    graphRunId: plan.runId,
     planId: plan.id,
+    skillIds,
     userId: plan.goal.userId,
-    ...written,
+    ...(owed ? written : { idsByKey: {}, skills: [] }),
   };
 }
 
@@ -172,39 +170,42 @@ export async function writePlanConnections({
 }
 
 /**
- * Internal workflow bridge: saves the sentences and marks the plan checked, an empty result
- * included, so the sweep stops owing it. Nothing is saved when a rebuild replaced the graph the
- * sentences were written for, or another run already saved. Planning reads the graph without them,
- * so the plan's lessons, version and undo stay as they are.
+ * Internal workflow bridge: fills the sentences the plan's skills still lack and marks the plan
+ * checked, an empty result included, so the sweep stops owing it. A sentence the plan already has
+ * stays, and a skill added since the run read the graph leaves the plan owed. Planning reads the
+ * graph without them, so the plan's lessons, version and undo stay as they are.
  */
 export async function savePlanConnections({
   connections,
   request,
 }: {
   connections: Readonly<Record<string, string>>;
-  request: Pick<ConnectionRequest, "graphRunId" | "planId" | "userId">;
+  request: Pick<ConnectionRequest, "planId" | "skillIds" | "userId">;
 }): Promise<boolean> {
   const saved = await prisma.$transaction(async (tx) => {
     await markPlansChanged(tx, { planIds: [request.planId] });
 
     const plan = await tx.plan.findUnique({
-      select: { connectionsCheckedAt: true, graph: true, runId: true },
+      select: { connectionsCheckedAt: true, graph: true },
       where: { id: request.planId },
     });
 
-    if (!plan || plan.connectionsCheckedAt || plan.runId !== request.graphRunId) {
+    if (!plan || plan.connectionsCheckedAt) {
       return false;
     }
 
     const graph = planGraphSchema.parse(plan.graph);
+    const read = new Set(request.skillIds);
 
     const skills = graph.skills.map((skill) => {
-      const goalConnection = connections[skill.skillId];
+      const goalConnection = skill.goalConnection ?? connections[skill.skillId];
       return goalConnection ? { ...skill, goalConnection } : skill;
     });
 
+    const covered = skills.every((skill) => skill.goalConnection || read.has(skill.skillId));
+
     await tx.plan.update({
-      data: { connectionsCheckedAt: new Date(), graph: { ...graph, skills } },
+      data: { ...(covered && { connectionsCheckedAt: new Date() }), graph: { ...graph, skills } },
       where: { id: request.planId },
     });
 

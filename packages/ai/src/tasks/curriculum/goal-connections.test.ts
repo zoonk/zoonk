@@ -47,12 +47,12 @@ async function writtenSchema(): Promise<JsonSchema | undefined> {
 }
 
 describe(writeGoalConnections, () => {
-  it("asks for a sentence under every skill's key and keeps none that comes back empty", async () => {
+  it("asks for a sentence under every skill's key and keeps each as one plain line", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(
       createGenerateTextResult({
         connections: {
           s1: "Telling **arches** apart — the first clue.",
-          s2: "  ",
+          s2: "Narrows the choice.",
           s3: "Answers it.",
         },
       }) as never,
@@ -66,7 +66,7 @@ describe(writeGoalConnections, () => {
 
     expect(data).toStrictEqual({
       s1: "Telling arches apart, the first clue.",
-      s2: null,
+      s2: "Narrows the choice.",
       s3: "Answers it.",
     });
 
@@ -74,5 +74,19 @@ describe(writeGoalConnections, () => {
 
     expect(schema?.required).toStrictEqual(["s1", "s2", "s3"]);
     expect(JSON.stringify(schema?.properties)).not.toContain("null");
+  });
+
+  it("fails when a skill comes back blank, so the step runs again", async () => {
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({ connections: { s1: "One.", s2: "  ", s3: "Three." } }) as never,
+    );
+
+    await expect(
+      writeGoalConnections({
+        goal: "Choosing running shoes for flat feet",
+        language: "en",
+        skills: SKILLS,
+      }),
+    ).rejects.toThrow("s2");
   });
 });
