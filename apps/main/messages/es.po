@@ -1827,7 +1827,11 @@ msgid "See when you perform best over the past 90 days."
 msgstr "Consulta en qué momentos te fue mejor en los últimos 90 días."
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "Aún no hay suficientes respuestas"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "VcCKQU"
 msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
 msgstr "{count, plural, =0 {Sin respuestas} one {# respuesta} other {# respuestas}}"
@@ -1837,12 +1841,6 @@ msgstr "{count, plural, =0 {Sin respuestas} one {# respuesta} other {# respuesta
 msgctxt "l0d7rx"
 msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number} to count"
 msgstr "{count, plural, one {# respuesta} other {# respuestas}}, se necesitan {minimum, number} para detectar un patrón"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "Aún no hay suficientes respuestas"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
@@ -1897,6 +1895,11 @@ msgstr "Responde más preguntas para ver cuándo te va mejor."
 msgctxt "Vs3Dde"
 msgid "By time of day"
 msgstr "Según la hora del día"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "dFW9lU"
+msgid "Best time"
+msgstr "Mejor momento"
 
 #: src/app/[lang]/(app)/(stats)/score/page.tsx
 msgctxt "-JqpHp"

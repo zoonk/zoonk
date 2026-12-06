@@ -29,7 +29,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +43,7 @@ import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.GoalRing
+import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.factsLine
@@ -52,13 +52,10 @@ import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
-/** A group with too few answers to count draws no result: a dash on the bars, a dashed circle with its icon among the rings. */
+/** A group with too few answers to count draws no result: a dash for its value, and among the rings a dashed circle. */
 internal enum class PatternState { Best, Counted, Empty }
 
-/**
- * [value] and [note] are the tooltip's lines; [label] is the name under the column, [name] in full, with its [hours] beside it.
- * [number] is what a ring holds.
- */
+/** [value] and [note] are the tooltip's lines; [label] is the name under the column, [name] in full, with its [hours] beside it. */
 internal data class PatternColumn(
     val name: String,
     val label: String,
@@ -66,7 +63,6 @@ internal data class PatternColumn(
     val share: Float,
     val value: String,
     val note: String?,
-    val number: String = "",
     val hours: String? = null,
     @param:DrawableRes val icon: Int? = null,
 )
@@ -88,6 +84,7 @@ internal fun PatternChart(
     inspector: ChartInspector,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    legend: String? = null,
 ) {
     if (columns.isEmpty()) return
 
@@ -136,10 +133,13 @@ internal fun PatternChart(
             }
         }
 
-        if (drawing is PatternDrawing.Bars && columns.any { it.state == PatternState.Empty }) {
-            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
-        }
+        legend?.let { PatternLegend(it) }
     }
+}
+
+@Composable
+internal fun PatternLegend(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -155,21 +155,13 @@ private fun PatternColumnView(
     val best = column.state == PatternState.Best
     val spoken = listOfNotNull(bestLabel.takeIf { best }, column.name, column.hours, column.value, column.note).joinToString()
 
-    Column(
+    val shape =
         modifier
             .clip(RoundedCornerShape(ZoonkRadius.lg))
             .background(if (active) scheme.surfaceContainerHigh else Color.Transparent)
             .selectable(selected = active, onClick = onInspect)
             .clearAndSetSemantics { contentDescription = spoken }
-            .padding(top = 4.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        when (drawing) {
-            is PatternDrawing.Bars -> PatternPlot(column, drawing.fullBar)
-            PatternDrawing.Rings -> TimeRing(column)
-        }
-
+    val name: @Composable () -> Unit = {
         Text(
             column.label,
             modifier = Modifier.padding(horizontal = 2.dp),
@@ -180,6 +172,42 @@ private fun PatternColumnView(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+
+    when (drawing) {
+        is PatternDrawing.Bars -> {
+            Column(
+                shape.padding(top = 4.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PatternPlot(column, drawing.fullBar)
+                name()
+            }
+        }
+
+        PatternDrawing.Rings -> {
+            Column(shape.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                TimeRing(column)
+                Spacer(Modifier.height(12.dp))
+                if (column.state == PatternState.Empty) {
+                    Text(PATTERN_DASH, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.headlineSmall)
+                } else {
+                    Readout(column.value, textAlign = TextAlign.Center)
+                }
+                Spacer(Modifier.height(4.dp))
+                name()
+                column.hours?.let {
+                    Text(
+                        it,
+                        color = MaterialTheme.zoonk.faint,
+                        style = MaterialTheme.zoonkType.data,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -245,21 +273,24 @@ private fun PatternPlot(
 
 @Composable
 private fun TimeRing(column: PatternColumn) {
-    if (column.state != PatternState.Empty) {
-        GoalRing(column.share, size = RING) {
-            Text(column.number, style = MaterialTheme.zoonkType.data, fontWeight = FontWeight.Medium)
+    val scheme = MaterialTheme.colorScheme
+    val best = column.state == PatternState.Best
+    val icon: @Composable () -> Unit = {
+        column.icon?.let {
+            Icon(painterResource(it), null, Modifier.size(RING_ICON), tint = if (best) scheme.onSurface else scheme.onSurfaceVariant)
         }
+    }
+
+    if (column.state != PatternState.Empty) {
+        GoalRing(column.share, size = RING, quiet = !best) { icon() }
         return
     }
 
-    val outline = MaterialTheme.zoonk.faint
     Box(
-        Modifier.size(RING).dashedBorder(RING_DASHED_LINE, outline, CircleShape),
+        Modifier.size(RING).dashedBorder(RING_DASHED_LINE, MaterialTheme.zoonk.faint, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        column.icon?.let {
-            Icon(painterResource(it), null, Modifier.size(RING_ICON), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        icon()
     }
 }
 
@@ -273,6 +304,6 @@ private val BASELINE = 1.dp
 private val BAR_WIDTH = 32.dp
 private val BAR_CORNER = 3.dp
 private val MIN_BAR = 2.dp
-private val RING = 48.dp
-private val RING_ICON = 16.dp
+private val RING = 56.dp
+private val RING_ICON = 20.dp
 private val RING_DASHED_LINE = 1.5.dp
