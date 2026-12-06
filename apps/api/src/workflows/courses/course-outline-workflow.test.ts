@@ -809,6 +809,51 @@ describe(courseOutlineWorkflow, () => {
       expect(tags).toStrictEqual([{ chapterId: lodging?.chapter.id }]);
     });
 
+    it("keeps the band's first chapter first when a new skill's chapter would come before every chapter", async () => {
+      const course = await courseFixture({
+        language: "pt",
+        outlineStatus: "completed",
+        targetLanguage: "it",
+        title: "Italiano",
+      });
+
+      const [, greet] = await Promise.all([
+        writtenBand({
+          chapters: [{ lessons: ["Disponibilidade de quartos"], title: "Reserva e hospedagem" }],
+          courseId: course.id,
+        }),
+        italianSkill("Cumprimentar e se apresentar"),
+      ]);
+
+      vi.mocked(findTeachingChapters).mockResolvedValue(
+        taskResult([{ after: 0, chapter: null, key: greet.id }]),
+      );
+
+      vi.mocked(generateCourseOutline).mockResolvedValue(
+        taskResult({
+          chapters: [interviewChapter("Cumprimentos", [greet.id])],
+          uncoveredSkillKeys: [],
+        }),
+      );
+
+      await courseOutlineWorkflow({
+        bands: [{ level: "beginner", skills: [toSkillRef(greet)] }],
+        courseId: course.id,
+        scope: ITALIAN_SCOPE,
+      });
+
+      const placements = await prisma.courseChapter.findMany({
+        include: { chapter: { select: { title: true } } },
+        orderBy: { position: "asc" },
+        where: { courseId: course.id },
+      });
+
+      expect(placements.map((placement) => placement.chapter.title)).toStrictEqual([
+        "Reserva e hospedagem",
+        "Cumprimentos",
+      ]);
+    });
+
     it("keeps a saved chapter after its anchor when another chapter of the band fails to save", async () => {
       const course = await courseFixture({
         language: "pt",

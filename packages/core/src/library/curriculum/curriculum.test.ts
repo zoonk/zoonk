@@ -264,7 +264,7 @@ describe(saveOutlineChapter, () => {
     const saved = await saveOutlineChapter(context);
     const again = await saveOutlineChapter(context);
 
-    expect(again).toStrictEqual(saved);
+    expect(again).toStrictEqual({ ...saved, kept: true });
 
     const [placement, tags, lessons] = await Promise.all([
       prisma.courseChapter.findMany({ where: { courseId: course.id } }),
@@ -402,7 +402,7 @@ describe(saveOutlineChapter, () => {
     const saved = await saveOutlineChapter(context);
     const again = await saveOutlineChapter(context);
 
-    expect(again).toStrictEqual(saved);
+    expect(again).toStrictEqual({ ...saved, kept: true });
 
     const [lessons, sharedSkills] = await Promise.all([
       prisma.lesson.findMany({
@@ -529,7 +529,7 @@ describe(saveOutlineChapter, () => {
       workflowRunId: randomUUID(),
     });
 
-    expect(saved).toStrictEqual({ chapterId: existing.id, lessonIds: [lesson.id] });
+    expect(saved).toStrictEqual({ chapterId: existing.id, kept: false, lessonIds: [lesson.id] });
   });
 });
 
