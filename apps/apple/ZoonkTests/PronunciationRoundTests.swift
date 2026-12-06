@@ -209,6 +209,23 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(round.outcomes, [0: .notCounted, 1: .right])
   }
 
+  func testALateFailureLeavesNoNoteOnceItsBarWent() async {
+    let held = HeldDispute()
+    let server = Server(grades: [.graded(.fixture(isCorrect: false, disputeId: "take"))])
+    let round = PronunciationRound(
+      sentences: [.fixture("a")], actions: server.actions(disputes: held.requests))
+
+    await round.record(recording)
+    let dispute = round.dispute
+    dispute?.dispute()
+    round.tryAgain()
+
+    for _ in 0..<1_000 { await Task.yield() }
+    held.answer(.failed(.network))
+    await dispute?.settled()
+    XCTAssertNil(dispute?.barNote, "the bar it would ask to try again from is gone")
+  }
+
   func testTryingAgainTakesTheLastTakesAudioAway() async {
     let server = Server(grades: [.graded(.fixture(isCorrect: false, disputeId: "take"))])
     let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)

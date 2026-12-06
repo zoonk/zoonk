@@ -129,10 +129,11 @@ final class SpokenTakeDispute {
       onDisputed?()
     case .done:
       audio = nil
-      notice = .counted
+      notice = isReleased ? nil : .counted
       status = .counted
     case .failed:
-      notice = .failed
+      // A bar already gone has no note to show, and its action is no longer there to try again.
+      notice = isReleased ? nil : .failed
       status = .open
     case .obsolete:
       status = .open
