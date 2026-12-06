@@ -1141,47 +1141,6 @@
           ],
           "route": "goals"
         },
-        "id": "en-pilot-licence-without-a-country-waits-for-one-1",
-        "userInput": {
-          "goal": "I want to get my private pilot licence this year",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "contentCountry": null,
-              "countryDependent": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
         "id": "en-pilot-licence-without-a-country-waits-for-one-2",
         "userInput": {
           "goal": "I want to get my private pilot licence this year",
@@ -2005,47 +1964,6 @@
           ],
           "route": "goals"
         },
-        "id": "en-fe-discipline-stated-as-theirs-1",
-        "userInput": {
-          "goal": "Pass the FE Mechanical exam",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examOption": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
         "id": "en-fe-discipline-stated-as-theirs-2",
         "userInput": {
           "goal": "Pass the FE Mechanical exam",
@@ -2589,50 +2507,6 @@
         "userInput": {
           "goal": "My TOEFL is booked for December 12",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "displayName": {},
-              "kind": "exam"
-            },
-            {
-              "displayName": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-display-names-distinguish-public-exams-1",
-        "userInput": {
-          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -3573,50 +3447,6 @@
         "userInput": {
           "goal": "i want to understand quantum physics",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": "admission",
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam"
-            }
-          ],
-          "hasStudyTime": true,
-          "route": "goals"
-        },
-        "id": "pt-exam-enem-nursing-1",
-        "userInput": {
-          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -9190,47 +9020,6 @@
           ],
           "route": "goals"
         },
-        "id": "pt-exam-oab-1",
-        "userInput": {
-          "goal": "passar na OAB",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": null,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
         "id": "pt-exam-oab-2",
         "userInput": {
           "goal": "passar na OAB",
@@ -9553,47 +9342,6 @@
           ],
           "route": "goals"
         },
-        "id": "pt-exam-concurso-pf-1",
-        "userInput": {
-          "goal": "quero passar no concurso da polícia federal para agente",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "hasTarget": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
         "id": "pt-exam-concurso-pf-2",
         "userInput": {
           "goal": "quero passar no concurso da polícia federal para agente",
@@ -9638,47 +9386,6 @@
         "id": "pt-exam-concurso-pf-3",
         "userInput": {
           "goal": "quero passar no concurso da polícia federal para agente",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "kind": "exam",
-              "targetPosition": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-cgu-specialty-1",
-        "userInput": {
-          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
           "language": "pt",
           "today": "2026-09-26"
         }
@@ -10290,52 +9997,6 @@
           ],
           "route": "goals"
         },
-        "id": "ja-exam-two-subjects-one-goal-1",
-        "userInput": {
-          "goal": "1月の共通テストで英語と数学を伸ばしたい",
-          "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examName": {},
-              "examSubjects": [
-                {},
-                {}
-              ],
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
         "id": "ja-exam-two-subjects-one-goal-2",
         "userInput": {
           "goal": "1月の共通テストで英語と数学を伸ばしたい",
@@ -10386,49 +10047,6 @@
         "userInput": {
           "goal": "1月の共通テストで英語と数学を伸ばしたい",
           "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examSubjects": null,
-              "examTarget": "admission",
-              "kind": "exam",
-              "targetCourse": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-exam-career-is-not-a-subject-1",
-        "userInput": {
-          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
-          "language": "es",
           "today": "2026-09-26"
         }
       }
@@ -17085,7 +16703,7 @@
           ],
           "route": "goals"
         },
-        "id": "ko-national-exam-keeps-its-name-1",
+        "id": "ko-national-exam-keeps-its-name-2",
         "userInput": {
           "goal": "수능 국어 수학 1등급 받고 싶어요",
           "language": "ko",
@@ -17098,6 +16716,408 @@
         "expected": "goals",
         "predicted": "goals"
       },
+      "outputHash": "af0956c5b1a386582d0f5a8e6f21205ba1ad53ab1637e4ae38119d92fac8e77d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": true,
+              "contentCountry": null,
+              "countryDependent": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-pilot-licence-without-a-country-waits-for-one-1",
+        "userInput": {
+          "goal": "I want to get my private pilot licence this year",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "028199f554b26331ab420916a56ea5e21cc8d7a9592530a098367ac37bbdd791",
+      "steps": [
+        {
+          "conclusion": "asks whose it is",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "asks whose it is",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "asks whose it is",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examOption": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-fe-discipline-stated-as-theirs-1",
+        "userInput": {
+          "goal": "Pass the FE Mechanical exam",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "801c66e783ec516a50ecc8b534b0af216eb9688b8bfba5c0f33fbd512c5b67dd",
+      "steps": [
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            },
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-display-names-distinguish-public-exams-1",
+        "userInput": {
+          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "10bcb95417ed2fe88e5a9ab1e91960a8b834da6bf46b9192c68452743d247a21",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": "admission",
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam"
+            }
+          ],
+          "hasStudyTime": true,
+          "route": "goals"
+        },
+        "id": "pt-exam-enem-nursing-1",
+        "userInput": {
+          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "dadb0248139b851044b1de9946f4eaa935df40b627913b361245da1c04f252da",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": null,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-oab-1",
+        "userInput": {
+          "goal": "passar na OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6b490e23aca8aafe2c68f3108f26f6fc7301dfd4d89f9695f31944450c892a83",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-pf-1",
+        "userInput": {
+          "goal": "quero passar no concurso da polícia federal para agente",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d9a6abd77caec310e51de9f0d00f7996f385d446fb7c6a213ec5d0b55b7171ec",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "kind": "exam",
+              "targetPosition": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-cgu-specialty-1",
+        "userInput": {
+          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "48b9a366c467eef6ba16bb2d8a98022c85a0258ab924a376ebc96d0d2c4d0449",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examName": {},
+              "examSubjects": [
+                {},
+                {}
+              ],
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-exam-two-subjects-one-goal-1",
+        "userInput": {
+          "goal": "1月の共通テストで英語と数学を伸ばしたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b7fa73dcced0900f8e2fb3079cfd29711457e6f0a617677fea8ed683fae6a45a",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examSubjects": null,
+              "examTarget": "admission",
+              "kind": "exam",
+              "targetCourse": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-exam-career-is-not-a-subject-1",
+        "userInput": {
+          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e87fd9c26a1d60897d208fb212ed3404ff2f73d6b50118a6c5db434173ff5a6a",
       "steps": [
         {
           "conclusion": "title repeats targetScore",
@@ -17119,13 +17139,14 @@
         "expected": {
           "goals": [
             {
+              "asksCountry": false,
               "examName": {},
               "kind": "exam"
             }
           ],
           "route": "goals"
         },
-        "id": "ko-national-exam-keeps-its-name-2",
+        "id": "ko-national-exam-keeps-its-name-1",
         "userInput": {
           "goal": "수능 국어 수학 1등급 받고 싶어요",
           "language": "ko",
