@@ -139,6 +139,28 @@ class PronunciationDisputeTest {
             assertEquals(false, (round.step as RoundStep.Sentence).disputed)
         }
 
+    @Test
+    fun aDisputeThatLandsAfterTheRetakeMovedOnLeavesTheRetakesMark() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            api.dispute = {
+                gate.await()
+                DisputeAnswer.Disputed(recordingWanted = true)
+            }
+            val round = round(grade(isCorrect = false, disputeId = TAKE), grade(isCorrect = true))
+            round.record(round.attempt, RECORDING)
+            launch { round.disputeTake() }
+            advanceUntilIdle()
+
+            round.tryAgain()
+            round.record(round.attempt, RECORDING)
+            round.next()
+            gate.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(TaskSegment.Right, round.outcomes[0])
+        }
+
     private companion object {
         const val TAKE = "00000000-0000-4000-8000-000000000099"
     }

@@ -111,6 +111,9 @@ class PronunciationRound(
     var attempt = 0
         private set
 
+    /** The attempt whose take marked each sentence on the meter, as Apple's `markedTakes`: a late dispute un-marks only its own take. */
+    private var markedAttempts = emptyMap<Int, Int>()
+
     /**
      * A take answers the attempt it was recorded for. One from an earlier attempt, one that arrives
      * while another is graded or once the sentence has its grade is dropped.
@@ -131,6 +134,7 @@ class PronunciationRound(
                     is GradeOutcome.Graded -> {
                         counted++
                         outcomes = outcomes + (index to if (outcome.value.isCorrect) TaskSegment.Right else TaskSegment.Wrong)
+                        markedAttempts = markedAttempts + (index to attempt)
                         dispute =
                             outcome.value.disputeId
                                 ?.takeIf { takes != null }
@@ -180,7 +184,7 @@ class PronunciationRound(
             if (!held.dispute(takes)) return@withLock
             counted--
             // Try again on this sentence started another take, whose outcome stays.
-            if (this.index != index || attempt == takeAttempt) outcomes = outcomes + (index to TaskSegment.Read)
+            if (markedAttempts[index] == takeAttempt) outcomes = outcomes + (index to TaskSegment.Read)
             val shown = step as? RoundStep.Sentence
             if (shown?.index == index && attempt == takeAttempt) step = shown.copy(disputed = true)
         }
@@ -200,6 +204,7 @@ class PronunciationRound(
         val index = (step as? RoundStep.Sentence)?.index ?: return
         attempt++
         outcomes = outcomes - index
+        markedAttempts = markedAttempts - index
         dispute = null
         takeIssue.clear()
         step = RoundStep.Sentence(index)
