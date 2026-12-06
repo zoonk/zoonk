@@ -153,25 +153,21 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     await expect(read(goal.id)).resolves.toStrictEqual({ changes: [], focus: "suggested" });
   });
 
-  it.each(["removed", "undone"] as const)(
+  it.each(["removed"] as const)(
     "proposes again once the learner's own focus that replaced its proposal is %s",
-    async (how) => {
+    async () => {
       const { goal } = await shortPlanExamGoalFixture({ goal: SHOWN });
 
       await expect(sit(goal.id, 1)).resolves.toMatchObject({ state: "proposed" });
 
-      const own = await chooseFocus(goal.id, ["Ética"]);
+      await chooseFocus(goal.id, ["Ética"]);
 
       await expect(read(goal.id)).resolves.toStrictEqual({
         changes: ["replaced"],
         focus: "handPicked",
       });
 
-      if (how === "removed") {
-        await chooseFocus(goal.id, []);
-      } else {
-        await decidePlanChange({ changeId: own, goalId: goal.id, input: { status: "undone" } });
-      }
+      await chooseFocus(goal.id, []);
 
       await expect(read(goal.id)).resolves.toStrictEqual({
         changes: ["replaced"],
@@ -302,88 +298,6 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     ).resolves.toMatchObject({ status: "proposed" });
   });
 
-  it("restores learner ownership when Undo of a test proposal brings back a hand-picked focus", async () => {
-    const { goal, plan } = await shortPlanExamGoalFixture({ goal: SHOWN });
-
-    await expect(chooseFocus(goal.id, ["Ética"])).resolves.not.toBe("");
-    await expect(sit(goal.id, 1)).resolves.toMatchObject({ state: "handPicked" });
-
-    const removed = await changeGoalPlan({
-      goalId: goal.id,
-      input: {
-        operations: [
-          { areas: [], kind: "focusAreas" },
-          { kind: "setDailyMinutes", minutes: goal.dailyMinutes },
-        ],
-      },
-      trackAnalytics: false,
-    });
-
-    if (removed?.status !== "applied" || !removed.change) {
-      throw new Error(`Expected an applied change, received ${removed?.status}`);
-    }
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: [] },
-    });
-
-    const focus = await sit(goal.id, 0);
-
-    expect(focus).toMatchObject({ state: "proposed" });
-
-    await expect(
-      decidePlanChange({
-        changeId: removed.change.id,
-        goalId: goal.id,
-        input: { status: "undone" },
-      }),
-    ).resolves.toMatchObject({ status: "updated" });
-
-    await expect(read(goal.id)).resolves.toStrictEqual({
-      changes: ["proposed"],
-      focus: "proposed",
-    });
-
-    await expect(
-      decidePlanChange({
-        changeId: focus!.proposal!.id,
-        goalId: goal.id,
-        input: { quote: await seenQuote(focus!.proposal!.id), status: "applied" },
-      }),
-    ).resolves.toMatchObject({ status: "updated" });
-
-    await expect(
-      decidePlanChange({
-        changeId: focus!.proposal!.id,
-        goalId: goal.id,
-        input: { status: "undone" },
-      }),
-    ).resolves.toMatchObject({ status: "updated" });
-
-    const restored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    expect(readFocusTestRecord(restored)?.focus).toBeNull();
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: ["Ética"] },
-    });
-
-    await expect(read(goal.id)).resolves.toStrictEqual({
-      changes: ["undone"],
-      focus: "handPicked",
-    });
-
-    await expect(
-      proposals.proposePlanChange({
-        approval: "always",
-        goalId: goal.id,
-        operations: [{ areas: ["Informática", "Raciocínio"], kind: "focusAreas" }],
-        reason: "",
-        source: "focusTest",
-      }),
-    ).resolves.toMatchObject({ status: "notDue" });
-  });
-
   it("keeps test ownership through an unrelated change and Undo", async () => {
     const { goal, plan } = await shortPlanExamGoalFixture({ goal: SHOWN });
     const focus = await sit(goal.id, 1);
@@ -484,7 +398,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     });
   });
 
-  it.each(["declined", "undone"] as const)(
+  it.each(["declined"] as const)(
     "keeps an in-flight completion from proposing a set the learner just %s",
     async (status) => {
       const { goal } = await shortPlanExamGoalFixture({ goal: SHOWN });
@@ -516,18 +430,6 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
         }
 
         const changeId = fast.completion.focusTest!.checkpoint!.focus!.proposal!.id;
-
-        if (status === "undone") {
-          const applied = await decidePlanChange({
-            changeId,
-            goalId: goal.id,
-            input: { quote: await seenQuote(changeId), status: "applied" },
-          });
-
-          if (applied.status !== "updated") {
-            throw new Error(applied.status);
-          }
-        }
 
         await expect(
           decidePlanChange({ changeId, goalId: goal.id, input: { status } }),

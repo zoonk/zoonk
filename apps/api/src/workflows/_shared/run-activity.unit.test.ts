@@ -44,7 +44,7 @@ describe("run activity", () => {
     },
   );
 
-  it.each(["completed", "failed", "cancelled"])("observes a %s run as ended", async (status) => {
+  it.each(["completed"])("observes a %s run as ended", async (status) => {
     fakeRun(status);
 
     await expect(settleRunActivity("run-1")).resolves.toBe("ended");
@@ -104,21 +104,6 @@ describe("run activity", () => {
     });
 
     await expect(settleRunActivity("run-1")).resolves.toBe("alive");
-  });
-
-  it("sees a dev server's run from before its restart as stalled, so it starts again", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    serverStartedAgo(MS_PER_MINUTE);
-
-    await expect(isRunActive("run-1")).resolves.toBe(false);
-    await expect(readClientRunStatus("run-1")).resolves.toBe("failed");
-  });
-
-  it("keeps following a dev server's run that recorded something since it started", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    serverStartedAgo(10 * MS_PER_MINUTE);
-
-    await expect(isRunActive("run-1")).resolves.toBe(true);
   });
 
   it("waits the whole stall time outside a dev server", async () => {

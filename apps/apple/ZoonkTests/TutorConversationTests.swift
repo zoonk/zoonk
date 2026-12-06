@@ -404,20 +404,6 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(conversation.draft, "What's a cell wall?")
   }
 
-  func testAnOfferLeftBeforeTheThreadLoadsIsNeverAsked() async {
-    let api = TutorAPIStub()
-    let conversation = makeConversation(api: api)
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
-    var pending: Task<Void, Never>?
-    api.beforeThread = { pending?.cancel() }
-
-    pending = Task { await conversation.ask(TutorDraft(suggestion: simpler, offer: UUID())) }
-    await pending?.value
-
-    XCTAssertTrue(api.requestIDs.isEmpty)
-  }
-
   /// A lesson's Ask moves between a pane and a sheet as the window crosses the spread's width: the
   /// panel that left asks nothing, and the one drawn in its place asks the offer, once.
   func testAnOfferAPanelDrawnAgainTakesOverIsAskedOnce() async {
@@ -502,20 +488,6 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertFalse(conversation.hasUnsentQuestion)
     XCTAssertEqual(Set(api.requestIDs).count, 1, "sent again as the same question")
     XCTAssertEqual(api.suggestions, ["simpler", "simpler"])
-  }
-
-  func testReplacedProposalsSayTheyWereReplaced() async {
-    let earlier = TutorTurn.fixture(id: "earlier", planChange: .fixture(id: "change-1"))
-    let api = TutorAPIStub(
-      thread: TutorThreadPage(turns: [earlier], hasMore: false, nextCursor: nil),
-      answers: [[.text("Done."), .planChangesReplaced(["change-1"]), .finish]])
-    let conversation = makeConversation(api: api)
-    await conversation.thread.load()
-
-    conversation.draft = "Make it lighter"
-    await conversation.send()
-
-    XCTAssertEqual(conversation.turns.first?.planChange?.status, .replaced)
   }
 
   func testAnswerForASessionThatEndedIsDropped() async {

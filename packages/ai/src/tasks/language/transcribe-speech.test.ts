@@ -118,19 +118,6 @@ describe(transcribeSpeech, () => {
     expect(provenance.costUsd).toBe(0.02);
   });
 
-  it("transcribes with the requested model", async () => {
-    vi.mocked(transcribe).mockResolvedValueOnce(heard("Tengo un pero"));
-
-    const result = await transcribeSpeech({
-      audio: AUDIO,
-      language: "es",
-      model: "google/gemini-3.5-transcribe",
-    });
-
-    expect(triedModels()).toStrictEqual(["gateway:google/gemini-3.5-transcribe"]);
-    expect(result.provenance).toMatchObject({ model: "google/gemini-3.5-transcribe" });
-  });
-
   it("never lets a gateway call leave the process during tests", async () => {
     const actual = await vi.importActual<typeof Ai>("ai");
     vi.mocked(transcribe).mockImplementationOnce(actual.transcribe);

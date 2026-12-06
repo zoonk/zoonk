@@ -16,7 +16,6 @@ import {
   SESSION_STOPPED_PARAM,
   readSessionStoppedParam,
 } from "@/lib/session/session-stopped-param";
-import { withQuery } from "@/lib/with-query";
 import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative-study-block";
@@ -239,7 +238,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   });
 
   if (result.status === "unauthorized") {
-    return <AuthGateScreen next={withQuery("/session", search)} />;
+    return <AuthGateScreen next={{ pathname: "/session", query: search }} />;
   }
 
   if (result.status === "noGoal") {

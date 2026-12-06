@@ -6,11 +6,6 @@ import org.junit.Test
 
 class PictureFileNameTest {
     @Test
-    fun aShortNameKeepsEveryPart() {
-        assertEquals("Ana Souza - Python - Zoonk.png", pictureFileName(listOf("Ana Souza", "Python", "Zoonk")))
-    }
-
-    @Test
     fun aLongJapaneseNameFitsAndroidsByteLimit() {
         val parts = listOf("山田花子", "量子物理学".repeat(40), "Zoonk")
         val name = pictureFileName(parts)

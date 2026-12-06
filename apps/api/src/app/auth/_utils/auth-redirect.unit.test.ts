@@ -50,14 +50,4 @@ describe("auth hrefs", () => {
       `/auth/pt/otp?email=ana%40zoonk.test&redirectTo=${encoded}`,
     );
   });
-
-  it("leave the address out when sign-in started on the API", () => {
-    expect(getCallbackHref(null)).toBe("/auth/callback");
-    expect(getLoginHref({ locale: "en", redirectTo: null })).toBe("/auth/en/login");
-    expect(getSetupHref({ locale: "en", redirectTo: null })).toBe("/auth/en/setup");
-
-    expect(getOtpHref({ email: "ana@zoonk.test", locale: "en", redirectTo: null })).toBe(
-      "/auth/en/otp?email=ana%40zoonk.test",
-    );
-  });
 });

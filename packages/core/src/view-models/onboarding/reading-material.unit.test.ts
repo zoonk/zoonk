@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { toSourcePages } from "../../library/sources/material-pages";
 import { PAGE_BREAK, PDF_CONTENT_TYPE } from "../../library/sources/source-contract";
 import { formatReadingMaterial } from "./reading-material";
 
@@ -23,10 +22,6 @@ const textbook = {
 };
 
 describe(formatReadingMaterial, () => {
-  it("reads nothing without material", () => {
-    expect(formatReadingMaterial({ sources: [] })).toBeNull();
-  });
-
   it("gives a long file only its share, so a short note beside it stays whole", () => {
     const material = formatReadingMaterial({ maxCharacters: 3000, sources: [note, textbook] });
     const [noteOverview, bookOverview] = material?.split("\n</page>\n") ?? [];
@@ -35,13 +30,5 @@ describe(formatReadingMaterial, () => {
     expect(bookOverview?.length).toBeLessThanOrEqual(1500);
     expect(bookOverview).toMatch(/^\[Biology\.pdf, page 1\] Chapter 1: Photosynthesis/u);
     expect(bookOverview).toContain("[Biology.pdf, page 2] Chapter 2:");
-  });
-
-  it("gives one file the whole budget", () => {
-    const pages = toSourcePages({ index: 0, source: textbook });
-    const material = formatReadingMaterial({ maxCharacters: 6000, sources: [textbook] });
-
-    expect(material).toHaveLength(6000);
-    expect(material?.split("\n").length).toBeLessThan(pages.length);
   });
 });

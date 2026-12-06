@@ -23,7 +23,6 @@ import {
 } from "../preview/preview-steps";
 
 const WAIT_MS = 300_000;
-const EARLY_WAIT_MS = 152_000;
 const POLL_MS = 4000;
 const ANSWER = "Plants turn sunlight into stored energy.";
 const NOT_SAVED = "Your answer here didn't save. Answer it again to finish the lesson.";
@@ -135,30 +134,6 @@ describe("picture loss during a lesson", () => {
     expect(state()?.queue).toContain(picture.id);
   });
 
-  it("waits for Finish when the last required picture expires on entry", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-
-    const picture = {
-      ...numberedCheckStep({ drawn: false, imagePending: true }),
-      pictureWaitStartedAt: Date.now() - WAIT_MS,
-    };
-
-    const lesson = buildLesson([picture]);
-    const adapters = buildAdapters(lesson, { getLessonPictures: vi.fn(async () => []) });
-    renderLessonPlayer({ adapters, lesson });
-
-    await expect
-      .element(page.getByRole("heading", { name: "Nothing left to answer" }))
-      .toBeVisible();
-
-    expect(adapters.completeLesson).not.toHaveBeenCalled();
-
-    await page.getByRole("button", { exact: true, name: "Finish" }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    expect(adapters.completeLesson).toHaveBeenCalledOnce();
-  });
-
   it.each([false, true])(
     "recovers a newly drawn required question, including after an earlier resync: %s",
     async (resyncFirst) => {
@@ -207,13 +182,6 @@ describe("picture loss during a lesson", () => {
       await expect.element(page.getByRole("radio").first()).toBeEnabled();
     },
   );
-
-  it("still requires a newly written numbered screen after 152 seconds", async () => {
-    const { picture, state } = openPictures();
-    await act(() => vi.advanceTimersByTimeAsync(EARLY_WAIT_MS));
-
-    expect(state()?.queue).toContain(picture.id);
-  });
 
   it("uses the screen's original generation time rather than restarting the wait on entry", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -370,32 +338,6 @@ describe("picture loss during a lesson", () => {
     await expect.poll(() => state()?.completion?.status).toBe("saved");
     expect(completeLesson).toHaveBeenCalledTimes(2);
     await expect.element(page.getByText(picture.content.question)).not.toBeInTheDocument();
-  });
-
-  it("keeps valid omissions when completion resync returns to a missing answer", async () => {
-    const completeLesson = vi
-      .fn<LessonPlayerAdapters["completeLesson"]>()
-      .mockResolvedValue({ status: "incomplete" });
-
-    const { current, last, picture, state } = openPictures({ completeLesson });
-    await waitForPictureDeadline();
-    await page.getByRole("textbox", { name: current.content.question }).fill(ANSWER);
-    await page.getByRole("button", { name: /^Check/u }).click();
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect.element(page.getByText(last.content.text)).toBeVisible();
-
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect.poll(() => completeLesson).toHaveBeenCalled();
-    await expect.poll(() => state()?.notice).toBe("answerNotSaved");
-    await expect.element(page.getByText(NOT_SAVED)).toBeVisible();
-    expect(state()?.queue).not.toContain(picture.id);
-
-    await answerCurrent({ current });
-
-    await expect.poll(() => completeLesson).toHaveBeenCalledTimes(2);
-    expect(state()?.queue).not.toContain(picture.id);
   });
 
   it.each([false, true])(

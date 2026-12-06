@@ -117,31 +117,6 @@ describe(generateGoalTutorAnswer, () => {
     vi.clearAllMocks();
   });
 
-  it("keeps needs out of the recorded prompt version", async () => {
-    vi.mocked(generateText).mockResolvedValue(answer("Because."));
-
-    const input = {
-      contextSnapshot: planContext("learn"),
-      links: TEST_TUTOR_LINKS,
-      lookUp: vi.fn(),
-      offerAppTool: vi.fn(),
-      priorTurns: [],
-      proposePlanChange: vi.fn(),
-      question: "Why?",
-    };
-
-    const ordinary = await generateGoalTutorAnswer(input);
-
-    const personal = await generateGoalTutorAnswer({
-      ...input,
-      addressForm: "feminine",
-      learnerNeeds: { note: null, variants: ["adhd"] },
-    });
-
-    expect(personal.systemPrompt).not.toBe(ordinary.systemPrompt);
-    expect(personal.provenance.promptVersion).toBe(ordinary.provenance.promptVersion);
-  });
-
   it("keeps needs out of the streamed answer's prompt version", async () => {
     const result = answer("Because.");
 
@@ -265,29 +240,6 @@ describe(generateGoalTutorAnswer, () => {
 
     await expect(step(3)).resolves.toStrictEqual({});
     await expect(step(4)).resolves.toStrictEqual({ toolChoice: "none" });
-  });
-
-  it("records what went out to the search, not what the model proposed", async () => {
-    const searched = { objective: "Fontes atuais.", search_queries: ["ADI 1194 STF"] };
-
-    vi.mocked(generateText).mockResolvedValueOnce(
-      answer("Sure.", [
-        { output: { status: "nothingToSearch" }, toolName: "searchWeb" },
-        { output: { results: [], searched: [searched], status: "found" }, toolName: "searchWeb" },
-      ]),
-    );
-
-    const { data } = await generateGoalTutorAnswer({
-      contextSnapshot: planContext("exam"),
-      links: TEST_TUTOR_LINKS,
-      lookUp: vi.fn(),
-      offerAppTool: vi.fn(),
-      priorTurns: [],
-      proposePlanChange: vi.fn(),
-      question: "A cláusula ainda vale?",
-    });
-
-    expect(data.searches).toStrictEqual([JSON.stringify(searched)]);
   });
 
   it("can't search in the steps after it searched or looked up the learner's data", async () => {

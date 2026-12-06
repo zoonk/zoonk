@@ -22,14 +22,14 @@
   "stats_belt_yellow": "416eacbdc6849df2fd9fced6b2ee3413fc3e3e1827851e0ef45babc7ca41fa8d",
   "stats_belts": "1b02291f0438fd164ca6c66dc81311506306fad93aa666b9e567e9fff183649d",
   "stats_best_day": "c2342a40d00cd96ad8c1e1e12dec9cc4f876c5036270c146ac3992329ce26eff",
-  "stats_best_day_readout": "b25bff190238cfc2de29efa5b11739048fc45d2b813db73a884445ba090cdb89",
   "stats_best_day_same": "d7450cd2407f250f9d009d01cfda4bdec9ad9a1b099b36365382206d89a90bc0",
   "stats_best_time": "049a4bf80702948b4a2cee038c7265e65228c901894d35ba70c1155d8c50c4a3",
   "stats_bp": "f4ee1374f19e3ad4fd07770bb3271f553d9be2ecb058154f12854969ba71eed1",
   "stats_bp_to_go": "236acf52049bf9083c9989981a697de31784613df7ad7a8b1c32b746f80e48e5",
   "stats_by_day": "747cc96e0f79400316615a9aadb7d38f5d56fb5473dc9d7df4cf4654fcd9604f",
   "stats_by_time_of_day": "8354e099d1579be68ce6bc6df4e760697cb7153742d70acff9d8bf0a3f78b793",
-  "stats_calendar_activity_summary": "37891a32d2b4666301363bc33d9d4bea8762ecebf43bfc8b64a090b95bcae472",
+  "stats_calendar_activity_summary": "bf9b6bb169ab14990ab1d558c51e0d5bc63bd0cb727ba34e855286110e4a8113",
+  "stats_days_studied": "3dd834c33661135bffb12659081e3e0da72cd8fbab2ddf816d20ca01af3877af",
   "stats_days_studied_count": "fe263961c8c44601000ee5f24098072f121f43e605d59cbad72bbc4537925f93",
   "stats_empty_line": "141eca3a210ed0fdd4bd3545570e298583e5d9a67e408ee710f49adc9646ad02",
   "stats_empty_title": "99cd6e24473cdf0ada7bf4f6e05dda965141d7d17c81b39e16b4beada861f4cb",
@@ -59,11 +59,8 @@
   "stats_overview": "4c0893fde0979a39317a6c0ae03a937e908acdf94442e905193581e8377fe93f",
   "stats_part_failed": "72024611f9634c6c466e38beaae936211a331f58f9f42e467ab09bed4185aaaa",
   "stats_past_30_days": "4462f18dcc700c58db299cfdcc1f9058c374e15d1b61e21ecc50bcdadfacede3",
-  "stats_past_3_months": "487ccdecde279873851460a9808618f4677bdc55eb054824522873d9e313b0b4",
   "stats_past_6_months": "de145d04cbe9ca8eef58339f937b12af783596ffa89c9e72866e19ed64feaa5f",
-  "stats_past_month": "674be782a7a34ea002606ab0b3b25294af3b1f948dabec2a8e6d8c2ddaf1edde",
   "stats_past_year": "ae9ec3dfd0b467b9e77c28decdcf255103ad0552872ae8d8a3f76718a844d9f8",
-  "stats_past_year_period": "e83313f4c0523a7a8df3af421c6ed8a0b82aa67a34e4ae76a370c51b0599e7b2",
   "stats_patterns": "194654efb1d90ab7572a4af45246f96c9ec9a2787eaca392eaeb7b49848e97e6",
   "stats_percent_right_90_days": "b5ad777620c817521727864b12c0c07ab5bad6642de1b63cf141d3f8aaf41aea",
   "stats_right_in_last_days": "4f434fc9c67c6e2eb04955db2b3b3d638b201fae5b3ff10c5d3c2ea76c5d5906",
@@ -89,11 +86,10 @@
     <string name="stats_go_to_today">Dziś</string>
     <string name="stats_not_yet">Jeszcze nie</string>
     <string name="stats_part_failed">Nie udało się wczytać tej części.</string>
+    <string name="stats_days_studied">Dni nauki</string>
     <string name="stats_best_day">Najlepszy dzień</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Równo</string>
-    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s · najlepszy dzień</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s każdego dnia</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
@@ -136,10 +132,10 @@
     <string name="stats_less">Mniej</string>
     <string name="stats_more">Więcej</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">%1$s dzień nauki w ostatnich 12 miesiącach</item>
-        <item quantity="few">%1$s dni nauki w ostatnich 12 miesiącach</item>
-        <item quantity="many">%1$s dni nauki w ostatnich 12 miesiącach</item>
-        <item quantity="other">%1$s dni nauki w ostatnich 12 miesiącach</item>
+        <item quantity="one">%1$s dzień nauki w ciągu ostatnich %2$d miesięcy}</item>
+        <item quantity="few">%1$s dni nauki w ciągu ostatnich %2$d miesięcy}</item>
+        <item quantity="many">%1$s dni nauki w ciągu ostatnich %2$d miesięcy}</item>
+        <item quantity="other">%1$s dnia nauki w ciągu ostatnich %2$d miesięcy}</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Bez nauki</string>
@@ -232,10 +228,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Energia każdego dnia</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Ostatni miesiąc</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">Ostatnie 3 miesiące</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Ostatni rok</string>
 </resources>

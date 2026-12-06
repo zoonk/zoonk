@@ -87,7 +87,7 @@ async function writeBand({ context, plan: needed }: { context: RunContext; plan:
 
   const results = await Promise.allSettled(
     chapters.map(async (chapter, index) => {
-      const { chapterId } = await deliverCourseContent(
+      const { chapterId, kept } = await deliverCourseContent(
         saveOutlineChapterStep({
           ...context,
           chapter,
@@ -98,7 +98,7 @@ async function writeBand({ context, plan: needed }: { context: RunContext; plan:
         }),
       );
 
-      return { chapterId, skillKeys: chapter.skillKeys };
+      return { chapterId, kept, skillKeys: chapter.skillKeys };
     }),
   );
 
@@ -108,6 +108,7 @@ async function writeBand({ context, plan: needed }: { context: RunContext; plan:
   const inOrder = early
     ? saved.toSpliced(early.position - plan.nextPosition, 0, {
         chapterId: early.chapterId,
+        kept: false,
         skillKeys: waited.map((skill) => skill.key),
       })
     : saved;

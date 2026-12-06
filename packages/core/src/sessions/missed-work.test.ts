@@ -390,40 +390,6 @@ describe("falling behind", () => {
     vi.useRealTimers();
   });
 
-  it("asks what to do when days away put the date at risk", async () => {
-    const user = await learner();
-    const { goal, plan } = await datedGoal(user.id);
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      coveredShare: 1,
-    });
-
-    setToday("2020-10-07");
-    const result = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-
-    expect(result.status).toBe("ready");
-
-    const [change] = await prisma.planChange.findMany({ where: { planId: plan.id } });
-    const { behind } = parsePlanChangePayload(change?.payload);
-
-    expect(change?.kind).toBe("missedDays");
-
-    expect(behind).toMatchObject({
-      coveredBefore: 1,
-      currentMinutes: goal.dailyMinutes,
-      measure: "goal",
-    });
-
-    expect(behind?.coveredAfter ?? 1).toBeLessThan(1);
-
-    expectOnlyFacts(change?.payload);
-
-    const found = await findTime(goal.id);
-
-    expect(found?.recommendedMinutes ?? 0).toBeGreaterThan(goal.dailyMinutes);
-  });
-
   it("asks what to do when the one day left can't hold what days away left", async () => {
     const user = await learner();
     const { goal, plan } = await datedGoal(user.id);

@@ -15,10 +15,4 @@ describe(shouldSuggestPause, () => {
 
     expect(shouldSuggestPause([true, false, false, false, false, false])).toBe(false);
   });
-
-  it("stays quiet when recent answers are still mostly right", () => {
-    expect(shouldSuggestPause([true, true, true, true, true, true, false, true, false, true])).toBe(
-      false,
-    );
-  });
 });

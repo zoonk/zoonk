@@ -50,7 +50,7 @@ export type TeachingChaptersParams = {
 
 /**
  * `chapter` teaches the skill already, or more of it than the chapters it's taught in; otherwise a
- * chapter for it goes after `after` (0: first).
+ * chapter for it goes after chapter `after`.
  */
 type TeachingChapter = { after: number; chapter: number | null; key: string };
 

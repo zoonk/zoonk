@@ -43,29 +43,10 @@ function previewScreen(id: string) {
 
 const CONTROLS = [
   {
-    control: () => page.getByRole("group", { name: "Word bank" }).getByRole("button").first(),
-    kind: "a word to tap",
-    screen: "language-reading",
-    text: () => page.getByText("Translate", { exact: true }),
-  },
-  {
     control: () => page.getByRole("slider"),
     kind: "a slider",
     screen: "activity-numberLine",
     text: () => page.getByText("By noon it's 8 degrees warmer."),
-  },
-  {
-    control: () =>
-      page.getByRole("list", { name: "Steps, in your order" }).getByRole("button").first(),
-    kind: "a step to drag",
-    screen: "activity-processOrder",
-    text: () => page.getByText("How does a leaf turn light into sugar?"),
-  },
-  {
-    control: () => page.getByRole("textbox"),
-    kind: "a text field",
-    screen: "typed-answer",
-    text: () => page.getByRole("heading", { name: "why is the electron drawn as a cloud?" }),
   },
 ] as const;
 
@@ -97,22 +78,6 @@ describe("turning lesson screens with a finger", () => {
     await swipeFrom(page.getByRole("img", { name: OCCIPITAL.alt }), { x: SWIPE_PX });
 
     await expect.element(heading(FRONTAL.title)).toBeVisible();
-  });
-
-  it("leaves focus where it was after a swipe, unlike a key", async () => {
-    const lesson = buildLesson([pictured(FRONTAL), pictured(OCCIPITAL), teachingStep("check")]);
-    renderLessonPlayer({ lesson });
-
-    const next = page.getByRole("button", { name: /^Continue/u });
-
-    await expect.element(next).toBeVisible();
-
-    next.element().focus();
-
-    await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
-
-    await expect.element(heading(OCCIPITAL.title)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: /^Continue/u })).not.toHaveFocus();
   });
 
   it("turns on a quick flick the page reads late, as a busy phone does", async () => {

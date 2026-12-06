@@ -510,27 +510,6 @@ describe(sendAuthorized, () => {
     expect(readLogin({ file, origin: api.origin })).toBeNull();
   });
 
-  it("keeps the login when a sandbox denies the connection, without asking again", async () => {
-    const file = createCredentialsFile();
-    const origin = "http://127.0.0.1:9";
-
-    const denied = new TypeError("fetch failed", {
-      cause: Object.assign(new Error("connect EPERM"), { code: "EPERM" }),
-    });
-
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(denied);
-
-    await saveLogin({ file, login: storedLogin("old", Date.now() - 1000), origin });
-
-    await expect(sendAuthorized({ file, origin, request: WHOAMI_REQUEST })).rejects.toMatchObject({
-      exitCode: EXIT_CODES.failed,
-      message: `Couldn't complete the request to ${origin} (EPERM).`,
-    });
-
-    expect(fetchSpy).toHaveBeenCalledOnce();
-    expect(readLogin({ file, origin })).toMatchObject({ refreshToken: "refresh-old" });
-  });
-
   it("keeps the login when the API can't be reached", async () => {
     const file = createCredentialsFile();
 

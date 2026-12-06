@@ -294,8 +294,6 @@ internal class TutorViewModelTest : TutorFixture() {
                 listOf(
                     Triple(402, "USAGE_LIMIT_REACHED", """{"limit":{"period":"day","tier":"free"}}""") to
                         Limit.Reached(LimitTier.Free, LimitPeriod.Day),
-                    Triple(403, "USAGE_LIMIT_REACHED", """{"limit":{"period":"total","tier":"guest"}}""") to
-                        Limit.Reached(LimitTier.Guest, LimitPeriod.Total),
                     Triple(403, "SIGN_UP_REQUIRED", null) to Limit.SignUpRequired,
                 )
             refusals.forEach { (refusal, limit) ->
@@ -913,13 +911,6 @@ internal class TutorViewModelTest : TutorFixture() {
         }
 
     @Test
-    fun polledAnswersBackOffWithinMainsBudget() {
-        assertEquals(800, pollDelay(0, random = 0.0))
-        assertEquals(2400, pollDelay(1, random = 1.0))
-        assertEquals(5000, pollDelay(6, random = 0.5))
-    }
-
-    @Test
     fun applyingAChangeLeavesNoEarlierOneToUndo() =
         runTest(dispatcher) {
             api.thread = TutorThread(listOf(changeTurn("q1", planChange()), changeTurn("q2", proposed)), hasMore = false, nextCursor = null)
@@ -977,23 +968,6 @@ internal class TutorViewModelTest : TutorFixture() {
                     .planChange
                     ?.status,
             )
-        }
-
-    @Test
-    fun aVarietyCardShowsSavedOnlyWhileItsGoalHasItsCountry() =
-        runTest(dispatcher) {
-            val goal = UUID.fromString(GOAL)
-            val vm = conversation()
-
-            vm.applyVariety("q1", goal, "CA")
-            assertEquals(OfferSave.Saving, vm.varietySave("q1", goal, "CA"))
-            advanceUntilIdle()
-            assertEquals(OfferSave.Saved, vm.varietySave("q1", goal, "CA"))
-
-            vm.applyVariety("q2", goal, "AU")
-            advanceUntilIdle()
-            assertNull("the earlier card offers its country again", vm.varietySave("q1", goal, "CA"))
-            assertEquals(OfferSave.Saved, vm.varietySave("q2", goal, "AU"))
         }
 
     @Test

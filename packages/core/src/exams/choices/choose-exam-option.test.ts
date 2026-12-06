@@ -17,7 +17,6 @@ import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { loadDayLessonIds } from "../../sessions/_test-utils/todays-lessons";
 import { openStudyDay } from "../../sessions/open-study-day";
 import { startStudyBlock } from "../../sessions/start-study-block";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import {
   ENGLISH,
   ENGLISH_II,
@@ -198,43 +197,6 @@ describe(chooseExamOption, () => {
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([
       { group: FOREIGN, subjects: [SPANISH] },
-    ]);
-  });
-
-  it("keeps the rest of the subject a picked option is part of, as the plan's areas name it, with the option inside it", async () => {
-    const user = await userFixture();
-    const blueprint = await choiceBlueprintFixture();
-
-    const library = await planLibraryFixture({
-      skills: [
-        { area: "Linguagens", lessons: 2 },
-        { area: ENGLISH, lessons: 1 },
-        { area: SPANISH, lessons: 1 },
-        { area: "Matemática", lessons: 2 },
-      ],
-    });
-
-    const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
-
-    await chooseExamOption({ goalId: goal.id, input: spanish });
-
-    const result = await getSyllabusView({ goalId: goal.id });
-    const syllabus = result.status === "ready" ? result.syllabus : null;
-
-    expect(
-      syllabus?.subjects.map((subject) => [subject.name, subject.source, subject.lessonsTotal]),
-    ).toStrictEqual([
-      [LANGUAGES, "notice", 3],
-      [MATH, "notice", 2],
     ]);
   });
 

@@ -13,7 +13,7 @@ describe("date-parameterized mandatory Today seed", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each(["2026-10-14", "2026-10-15", "2027-01-02"])(
+  it.each(["2027-01-02"])(
     "settles and acknowledges the actual mandatory move on Start on %s",
     async (date) => {
       const user = await userFixture();

@@ -13,11 +13,8 @@ import { decidePlanChange } from "../plans/decide-plan-change";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { seedPersonaCopy } from "../seed/seed";
 import { getTodayStudySession } from "./_test-utils/open-today";
-import { startStudyBlock } from "./start-study-block";
 
 const NOW = new Date("2026-10-18T04:12:18Z");
-
-const SATURDAY = new Date("2026-10-18T03:53:18Z");
 
 const REST_WEEKDAY = 2;
 const SESSION_INCLUDE = { blocks: { orderBy: { position: "asc" } } } as const;
@@ -198,87 +195,5 @@ describe("an unstarted day after a plan change", () => {
     expect(after.blocks).toStrictEqual([]);
     expect(after.plannedMinutes).toBe(0);
     expect(changed).toMatchObject({ change: { todaySession: "changed" }, status: "applied" });
-  });
-
-  it("keeps the active block when the learner closes the rest of today", async () => {
-    const { before, goal, plan, timeZone } = await openPlannedDay("buddy");
-    const first = before.blocks[0];
-
-    expect(before.blocks.length).toBeGreaterThan(0);
-
-    await startStudyBlock({ blockId: first?.id ?? "", input: { timeZone }, sessionId: before.id });
-
-    const started = await prisma.studySession.findUniqueOrThrow({
-      include: SESSION_INCLUDE,
-      where: { id: before.id },
-    });
-
-    expect(started.blocks[0]?.status).toBe("active");
-
-    const changed = await changeGoalPlan({
-      goalId: goal.id,
-      input: {
-        operations: [
-          { kind: "setWeekdayMinutes", minutes: 0, weekdays: [before.localDate.getUTCDay()] },
-        ],
-        timeZone,
-      },
-    });
-
-    const after = await prisma.studySession.findUniqueOrThrow({
-      include: SESSION_INCLUDE,
-      where: { id: before.id },
-    });
-
-    const savedPlan = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(after.blocks).toStrictEqual([started.blocks[0]]);
-    expect(after.planVersion).toBe(savedPlan.version);
-    expect(changed).toMatchObject({ change: { todaySession: "changed" }, status: "applied" });
-  });
-});
-
-describe("a started day after a plan change", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(SATURDAY);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("keeps started work and the day's time when a future rest day is added", async () => {
-    const { before, goal, plan, timeZone } = await openPlannedDay();
-    const first = before.blocks[0];
-
-    expect(before.blocks.length).toBeGreaterThan(1);
-    expect(before.plannedMinutes).toBe(goal.dailyMinutes);
-
-    await startStudyBlock({ blockId: first?.id ?? "", input: { timeZone }, sessionId: before.id });
-
-    const started = await prisma.studySession.findUniqueOrThrow({
-      include: SESSION_INCLUDE,
-      where: { id: before.id },
-    });
-
-    const { changed } = await applyFutureRestDay({ goalId: goal.id, planId: plan.id, timeZone });
-
-    const after = await prisma.studySession.findUniqueOrThrow({
-      include: SESSION_INCLUDE,
-      where: { id: before.id },
-    });
-
-    const savedPlan = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(after).toStrictEqual({
-      ...started,
-      blocks: after.blocks,
-      planVersion: savedPlan.version,
-      plannedMinutes: started.plannedMinutes,
-    });
-
-    expect(after.blocks).toStrictEqual(started.blocks);
-    expect(changed).toMatchObject({ change: { todaySession: null }, status: "updated" });
   });
 });

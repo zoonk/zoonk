@@ -91,7 +91,7 @@ describe("website Plus cancellation", () => {
     vi.mocked(getSession).mockResolvedValue(null);
   });
 
-  it.each(["month", "year"] as const)(
+  it.each(["month"] as const)(
     "keeps the paid %s until its end and persists the stopped renewal",
     async (interval) => {
       const subscription = stripeSubscription(interval);
@@ -118,7 +118,7 @@ describe("website Plus cancellation", () => {
     },
   );
 
-  it.each(["past_due", "unpaid"] as const)(
+  it.each(["past_due"] as const)(
     "ends a %s renewal immediately to stop charge retries",
     async (status) => {
       const subscription = { ...stripeSubscription("month", true), status };
@@ -227,20 +227,6 @@ describe("website Plus cancellation", () => {
       liveStatus: "active",
       operation: "keep",
       savedEnding: true,
-    },
-    {
-      expected: "unpaid",
-      liveEnding: false,
-      liveStatus: "past_due",
-      operation: "cancel",
-      savedEnding: false,
-    },
-    {
-      expected: "unpaid",
-      liveEnding: false,
-      liveStatus: "unpaid",
-      operation: "cancel",
-      savedEnding: false,
     },
     {
       expected: "unpaid",

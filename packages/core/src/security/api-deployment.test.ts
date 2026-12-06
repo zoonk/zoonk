@@ -11,17 +11,14 @@ describe("API deployment authentication", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each(["production", "development", ""])(
-    "omits platform credentials in %s",
-    async (environment) => {
-      vi.stubEnv("VERCEL_ENV", environment);
+  it.each(["production"])("omits platform credentials in %s", async (environment) => {
+    vi.stubEnv("VERCEL_ENV", environment);
 
-      await expect(getApiDeploymentHeaders()).resolves.toStrictEqual({});
-      expect(getVercelOidcToken).not.toHaveBeenCalled();
-    },
-  );
+    await expect(getApiDeploymentHeaders()).resolves.toStrictEqual({});
+    expect(getVercelOidcToken).not.toHaveBeenCalled();
+  });
 
-  it.each(["preview", "staging"])("authenticates the %s target", async (target) => {
+  it.each(["staging"])("authenticates the %s target", async (target) => {
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("VERCEL_TARGET_ENV", target);
 

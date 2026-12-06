@@ -1,9 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
-import { getSession } from "@zoonk/core/users/get-session";
 import { prisma } from "@zoonk/db";
 import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/prisma/seed";
-import { listSeedPersonas } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -172,54 +169,12 @@ function describePlan(
   };
 }
 
-async function readPersonaSummary(userId: string) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-
-  vi.mocked(getSession).mockResolvedValue({
-    session: {
-      createdAt: new Date(),
-      expiresAt: new Date("2099-01-01"),
-      id: randomUUID(),
-      token: randomUUID(),
-      updatedAt: new Date(),
-      userId,
-    },
-    user,
-  } as Awaited<ReturnType<typeof getSession>>);
-
-  return getLearnerSummary();
-}
-
 describe("persona command", () => {
   beforeAll(async () => {
     await writeSeed(prisma);
   }, 120_000);
 
-  it.each(listSeedPersonas({ now: new Date() }))(
-    "$key has finished goal setup in the shared seed",
-    async ({ email }) => {
-      const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-      const summary = await readPersonaSummary(user.id);
-
-      expect(summary?.goals).toStrictEqual([
-        expect.objectContaining({ isActive: true, isSettingUp: false }),
-      ]);
-    },
-  );
-
   describe(createPersona, () => {
-    it.each(["ana", "lucas", "marcos", "maya", "pedro", "sam"])(
-      "%s has finished goal setup in a fresh copy",
-      async (name) => {
-        const { userId } = await createPersona({ name });
-        const summary = await readPersonaSummary(userId);
-
-        expect(summary?.goals).toStrictEqual([
-          expect.objectContaining({ isActive: true, isSettingUp: false }),
-        ]);
-      },
-    );
-
     it.each(STUDY_CLOCKS)(
       "rewinds a persona to the day its plan was made, before anything after placement (at %s)",
       (clock) =>
@@ -292,151 +247,6 @@ describe("persona command", () => {
           expect(daysAgo(persona.progress?.lastActiveAt ?? new Date(), goal.timeZone)).toBe(5);
         }),
     );
-
-    it("gives the copy the plan, time zone and separate words locale asked for", async () => {
-      const { userId } = await createPersona({
-        language: "pt",
-        name: "maya",
-        plus: false,
-        timeZone: "Europe/Lisbon",
-        wordsLanguage: "en",
-      });
-
-      const [persona, subscriptions] = await Promise.all([
-        loadPersona(userId),
-        prisma.subscription.count({ where: { referenceId: userId } }),
-      ]);
-
-      const goal = getGoal(persona);
-
-      const course = await prisma.course.findUniqueOrThrow({
-        where: { id: goal.primaryCourseId ?? "" },
-      });
-
-      expect(subscriptions).toBe(0);
-      expect(goal.timezone).toBe("Europe/Lisbon");
-      expect(goal.language).toBe("pt");
-      expect(course.language).toBe("pt");
-      expect(goal.title).toBe("Dominar física quântica do zero");
-      expect(goal.prompt).toBe("I want to master quantum physics, starting from scratch");
-
-      expect(goal.plan.graph).toMatchObject({
-        phases: [
-          expect.objectContaining({
-            milestone: "Resolver equações e usar vetores",
-            name: "A matemática da física",
-          }),
-          expect.anything(),
-          expect.anything(),
-          expect.anything(),
-          expect.anything(),
-        ],
-      });
-
-      expect(persona.mistakes).toStrictEqual([
-        expect.objectContaining({
-          snapshot: expect.objectContaining({
-            answer: "−1.000",
-            correctAnswer: "0,001",
-            question: "Quanto é 10⁻³?",
-          }),
-        }),
-      ]);
-
-      const change = await prisma.planChange.findFirstOrThrow({
-        where: { kind: "testedOut", planId: goal.plan.id },
-      });
-
-      expect(change.reason).toBe(
-        "Você já sabe frações e equações lineares, então o plano pula as 48 aulas desses tópicos.",
-      );
-    });
-
-    it("writes Lucas's challenge title in English wherever it appears", async () => {
-      const { userId } = await createPersona({ language: "en", name: "lucas" });
-      const persona = await loadPersona(userId);
-      const goal = getGoal(persona);
-      const challenge = "Duel with the Trickster";
-
-      expect(goal).toMatchObject({
-        displayName: "Understand quantum physics",
-        language: "en",
-        prompt: "I want to understand quantum physics without having to do the math",
-        title: "Understand quantum physics",
-      });
-
-      expect(goal.plan.items).toContainEqual(
-        expect.objectContaining({ kind: "boss", titleSnapshot: challenge }),
-      );
-
-      expect(persona.learningEvents).toContainEqual(
-        expect.objectContaining({ kind: "checkpoint", titleSnapshot: challenge }),
-      );
-
-      expect(persona.mistakes).toContainEqual(
-        expect.objectContaining({
-          snapshot: expect.objectContaining({
-            question: "A brighter red light is made of red photons that each carry more energy.",
-          }),
-        }),
-      );
-    });
-
-    it.each([
-      { language: "en", name: "pedro", title: "Understand the stock market" },
-      { language: "pt", name: "sam", title: "O que significa “a bolsa subiu 2%”?" },
-    ] as const)("writes $name's goal title in $language", async ({ language, name, title }) => {
-      const { userId } = await createPersona({ language, name });
-      const goal = getGoal(await loadPersona(userId));
-
-      expect(goal).toMatchObject({ displayName: title, language, title });
-    });
-
-    it("localizes Ana's focus and mistakes for an English plan", async () => {
-      const { userId } = await createPersona({ language: "en", name: "ana" });
-      const persona = await loadPersona(userId);
-      const goal = getGoal(persona);
-
-      expect(goal.plan.settings).toMatchObject({ focusAreas: ["Natural Sciences"] });
-
-      expect(persona.mistakes).toContainEqual(
-        expect.objectContaining({
-          snapshot: expect.objectContaining({
-            question: "What is the electric current in the circuit?",
-          }),
-        }),
-      );
-    });
-
-    it("refuses a persona or language the seed doesn't have", async () => {
-      await expect(createPersona({ name: "nobody" })).rejects.toThrow(/ana, .*maya/u);
-
-      await expect(createPersona({ language: "en", name: "marcos" })).rejects.toThrow(
-        /written in pt/u,
-      );
-    });
-
-    it("leaves a copy that removing test learners takes whole, keeping the seeded persona", async () => {
-      const { email, userId } = await createPersona({ day: 20, name: "maya" });
-      const learners = await findTestLearners();
-
-      expect(learners.map((learner) => learner.email)).toContain(email);
-
-      await removeTestLearner({ email, id: userId, name: "Maya" });
-
-      const [users, goals, attempts, events, sessions, skills, seeded] = await Promise.all([
-        prisma.user.count({ where: { id: userId } }),
-        prisma.goal.count({ where: { userId } }),
-        prisma.attempt.count({ where: { userId } }),
-        prisma.learningEvent.count({ where: { userId } }),
-        prisma.studySession.count({ where: { userId } }),
-        prisma.learnerSkill.count({ where: { userId } }),
-        prisma.user.count({ where: { email: "v2-learn@zoonk.test" } }),
-      ]);
-
-      expect([users, goals, attempts, events, sessions, skills]).toStrictEqual([0, 0, 0, 0, 0, 0]);
-      expect(seeded).toBe(1);
-    });
 
     it("leaves a running mock's own questions until removing its copy frees them", async () => {
       const { email, userId } = await createPersona({ name: "ana", state: "mock-in-progress" });

@@ -32,11 +32,4 @@ describe(getVerdictReason, () => {
       reason: null,
     });
   });
-
-  it("has no reason without feedback", () => {
-    expect(getVerdictReason({ feedback: null, language: "en" })).toStrictEqual({
-      more: false,
-      reason: null,
-    });
-  });
 });

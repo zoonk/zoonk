@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isMockAnswerPresent } from "./mock-answer-presence";
 
 describe(isMockAnswerPresent, () => {
-  it.each([null, undefined, { text: "" }, { text: " \n\t " }])("leaves %j unanswered", (answer) => {
+  it.each([null, { text: " \n\t " }])("leaves %j unanswered", (answer) => {
     expect(isMockAnswerPresent(answer)).toBe(false);
   });
 

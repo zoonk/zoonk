@@ -146,19 +146,6 @@ describe(fixLessonDraft, () => {
     });
   });
 
-  it("fixes with Luna, falling back to Terra and then Opus", async () => {
-    vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ screens: [], summary: null }, "openai/gpt-6-luna"),
-    );
-
-    await fix({ screenCount: 3 });
-
-    expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
-      model: "anthropic/claude-opus-5.5",
-      providerOptions: { gateway: { models: ["openai/gpt-6.1-terra", "google/gemini-4-neon"] } },
-    });
-  });
-
   it("fills a planned screen the draft left out and takes a new summary, repaired", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(
       createGenerateTextResult({

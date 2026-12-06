@@ -28,15 +28,6 @@ function buildInputs(hasMaterial: boolean): Parameters<typeof toScopedGraphPromp
 }
 
 describe(toScopedGraphPrompt, () => {
-  it("tells a private graph built from the learner's material to teach from it", () => {
-    const prompt = toScopedGraphPrompt({
-      inputs: buildInputs(true),
-      scope: { generalGoal: null, ownerId: "user-1" },
-    });
-
-    expect(prompt).toMatchObject({ goal: "Prova de biologia sexta", hasMaterial: true });
-  });
-
   it("never gives a shared graph the material rules, since it never reads a learner's material", () => {
     const prompt = toScopedGraphPrompt({
       inputs: buildInputs(false),

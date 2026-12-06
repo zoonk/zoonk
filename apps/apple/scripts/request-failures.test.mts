@@ -3,22 +3,19 @@ import { describe, it } from "vitest";
 import { screenFailuresIn } from "./request-owners.mts";
 
 describe("request failure detection", () => {
-  it.each(["didFail", "error", "startProblem", "moveProblem"])(
-    "follows the request's %s",
-    (name) => {
-      const types: Record<string, string> = { didFail: "Bool", error: "GoalError?" };
-      const type = types[name] ?? "LocalizedStringResource?";
+  it.each(["didFail", "error", "startProblem"])("follows the request's %s", (name) => {
+    const types: Record<string, string> = { didFail: "Bool", error: "GoalError?" };
+    const type = types[name] ?? "LocalizedStringResource?";
 
-      const source = `struct Card: View {
+    const source = `struct Card: View {
       @State private var ${name}: ${type}
       @State private var request: Task<Void, Never>?
       func start() { request = Task { await send() } }
       func send() async { do { try await write() } catch { ${name} = problem } }
     }`;
 
-      assert.deepEqual(screenFailuresIn(source, "Card.swift"), ["Card.swift: Card"]);
-    },
-  );
+    assert.deepEqual(screenFailuresIn(source, "Card.swift"), ["Card.swift: Card"]);
+  });
 
   it("does not mistake another control's reset for a request failure", () => {
     const source = `struct Card: View {

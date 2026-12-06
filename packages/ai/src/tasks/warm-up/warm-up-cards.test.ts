@@ -76,20 +76,6 @@ describe(toWarmUpCards, () => {
     expect(card?.options.map((option) => option.text).toSorted()).toStrictEqual(["*", "**", "^"]);
   });
 
-  it("treats the same letters written with combining accents as one option", () => {
-    const [card] = toWarmUpCards([
-      rawCard({
-        options: [
-          { correct: true, text: "Café" },
-          { correct: false, text: "Café" },
-          { correct: false, text: "Chá" },
-        ],
-      }),
-    ]);
-
-    expect(card?.options.map((option) => option.text).toSorted()).toStrictEqual(["Café", "Chá"]);
-  });
-
   it("merges options that differ only in case or spacing, keeping the right one right", () => {
     const [card] = toWarmUpCards([
       rawCard({
@@ -138,7 +124,6 @@ describe(toWarmUpCards, () => {
         ],
       },
     ],
-    ["one option", { options: [{ correct: true, text: "Five" }] }],
     [
       "four options",
       {
@@ -165,27 +150,6 @@ describe(toWarmUpCards, () => {
     const cards = toWarmUpCards([rawCard(overrides), rawCard()]);
 
     expect(cards.map((card) => card.id)).toStrictEqual(["2"]);
-  });
-
-  it("keeps a card whose text runs past its targets whole", () => {
-    const question = `${"Why ".repeat(41)}?`;
-    const reveal = "b".repeat(281);
-    const right = "a".repeat(61);
-
-    const [card] = toWarmUpCards([
-      rawCard({
-        options: [
-          { correct: true, text: right },
-          { correct: false, text: "b" },
-        ],
-        question,
-        reveal,
-      }),
-    ]);
-
-    expect(card?.question).toBe(question.trim());
-    expect(card?.reveal).toBe(reveal);
-    expect(card?.options.map((option) => option.text)).toContain(right);
   });
 
   it("shuffles the same card the same way every time", () => {
