@@ -228,6 +228,7 @@ function LiveCallRun({
 
 export function ConversationScreen({
   actions,
+  ask,
   buddy,
   callAudio,
   conversation,
@@ -235,6 +236,7 @@ export function ConversationScreen({
   openMock,
 }: {
   actions: ConversationActions;
+  ask: (call: LanguageConversationView) => React.ReactNode;
   buddy?: LearnBuddy | null;
   callAudio?: TappedCallAudio;
   conversation: LanguageConversationView;
@@ -261,6 +263,8 @@ export function ConversationScreen({
 
   const openedWithResult = useFirstValue(Boolean(conversation.result));
   const { result } = view;
+  // A locked checkpoint's gate is its only way on.
+  const askBuddy = view.locked ? null : ask(view);
 
   const onSaved = (saved: CompletedLanguageConversation) => {
     if (saved.runningMockId) {
@@ -283,6 +287,7 @@ export function ConversationScreen({
     return (
       <CelebrationScope play={!openedWithResult}>
         <SpeakingMockResult
+          ask={askBuddy}
           buddy={buddy}
           conversation={view}
           earned={earned}
@@ -299,6 +304,7 @@ export function ConversationScreen({
     return (
       <CelebrationScope play={!openedWithResult}>
         <ExamSpeakingResult
+          ask={askBuddy}
           buddy={buddy}
           conversation={view}
           earned={earned}
@@ -319,6 +325,7 @@ export function ConversationScreen({
     return (
       <CelebrationScope play={!openedWithResult}>
         <ConversationResult
+          ask={askBuddy}
           buddy={buddy}
           conversation={view}
           earned={earned}

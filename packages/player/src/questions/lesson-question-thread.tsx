@@ -14,6 +14,7 @@ import { MessageScrollerContent, MessageScrollerItem } from "@zoonk/ui/component
 import { MessageSquareTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense, useState } from "react";
+import { useCallSubject } from "./call-subject";
 import { type LessonQuestionApiError } from "./lesson-question-api";
 import { QuestionErrorAction, RequestErrorMessage } from "./lesson-question-errors";
 import { useLessonQuestionNavigation } from "./lesson-question-navigation";
@@ -59,8 +60,15 @@ function ThreadLoadError({
 function useThreadLabel(contextKind: LessonQuestionController["state"]["context"]["kind"]) {
   const t = useExtracted();
   const isModule = useModuleSubject();
+  const call = useCallSubject();
 
   switch (contextKind) {
+    case "call":
+      return {
+        call: t("Questions about this call"),
+        speakingMock: t("Questions about this speaking mock"),
+        task: t("Questions about this task"),
+      }[call.about];
     case "chapter":
       return t("Questions about this chapter");
     case "mock":

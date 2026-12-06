@@ -4,7 +4,7 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { getTutorAsker } from "@/lib/learn/tutor-viewer";
 import { withQuery } from "@/lib/with-query";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
@@ -39,9 +39,9 @@ function ConversationSkeleton() {
 async function ConversationContent({ params, searchParams }: Props) {
   const [{ conversationId, lang }, query] = await Promise.all([params, searchParams]);
 
-  const [result, buddy] = await Promise.all([
+  const [result, tutor] = await Promise.all([
     getLanguageConversation(conversationId),
-    getLearnerBuddy(),
+    getTutorAsker(),
   ]);
 
   if (result.status === "unauthorized") {
@@ -64,10 +64,10 @@ async function ConversationContent({ params, searchParams }: Props) {
     <MainLearnProvider>
       <StoryHostView>
         <ConversationClient
-          buddy={buddy}
           conversation={result.conversation}
           fromExam={query.from === "exam"}
           fromMock={uuidSchema().safeParse(query.mock).data ?? null}
+          tutor={tutor}
         />
       </StoryHostView>
     </MainLearnProvider>

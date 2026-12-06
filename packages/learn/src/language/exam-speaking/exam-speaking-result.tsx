@@ -208,6 +208,7 @@ function NoGradeStep() {
 }
 
 export function ExamSpeakingResult({
+  ask,
   buddy,
   conversation,
   earned,
@@ -218,6 +219,7 @@ export function ExamSpeakingResult({
   nextTaskHref,
   onTryAgain,
 }: {
+  ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
   /** What the call earned, one screen each after its result. */
@@ -260,6 +262,7 @@ export function ExamSpeakingResult({
       {(page) => (
         <Steps
           after={page.after}
+          ask={ask}
           exitHref={exitHref}
           finalAction={page.next ?? wayOn}
           finalOptions={

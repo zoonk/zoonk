@@ -1,5 +1,6 @@
 "use client";
 
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   type LessonQuestionScreenKind,
   type TutorTarget,
@@ -18,6 +19,7 @@ import { useExtracted } from "next-intl";
 import { createContext, use, useMemo, useState } from "react";
 import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { AskTutorFace } from "./ask-tutor-face";
+import { CallSubjectContext, getCallSubject, useCallSubject } from "./call-subject";
 import {
   LessonQuestionHostProvider,
   useLessonQuestionController,
@@ -55,8 +57,15 @@ const PRELOAD_ON_INTENT = {
 function useAskLabel({ kind, name }: { kind: ScreenKind; name: string }) {
   const t = useExtracted();
   const isModule = useModuleSubject();
+  const call = useCallSubject();
 
   switch (kind) {
+    case "call":
+      return {
+        call: t("Ask {name} about this call", { name }),
+        speakingMock: t("Ask {name} about this speaking mock", { name }),
+        task: t("Ask {name} about this task", { name }),
+      }[call.about];
     case "chapter":
       return t("Ask {name} about this chapter", { name });
     case "mock":
@@ -254,18 +263,22 @@ export function AskTutorEntry({
 /** Keep `target` and `tutor` stable across renders because requests follow their identity. */
 export function AskTutor({
   appearance = "button",
+  call,
   size = "sm",
   target,
   tutor,
 }: {
   appearance?: "button" | "row";
+  /** The finished call a `call` target is about: its result names it and picks the one-tap questions. */
+  call?: LanguageConversationView;
   size?: AskTutorSize;
   target: ScreenTarget;
   tutor: LessonTutorConfig;
 }) {
   const identity = useTutorIdentity(tutor.buddy);
+  const subject = useMemo(() => (call ? getCallSubject(call) : null), [call]);
 
-  return (
+  const entry = (
     <AskTutorProvider identity={identity} target={target} tutor={tutor}>
       {appearance === "row" ? (
         <AskTutorRow identity={identity} kind={target.kind} />
@@ -274,4 +287,6 @@ export function AskTutor({
       )}
     </AskTutorProvider>
   );
+
+  return subject ? <CallSubjectContext value={subject}>{entry}</CallSubjectContext> : entry;
 }

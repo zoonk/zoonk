@@ -3714,6 +3714,21 @@ msgid "This map isn't available anymore."
 msgstr "Este mapa não está mais disponível."
 
 #: src/questions/ask-tutor.tsx
+msgctxt "CAiqzz"
+msgid "Ask {name} about this call"
+msgstr ""
+
+#: src/questions/ask-tutor.tsx
+msgctxt "WGQBhH"
+msgid "Ask {name} about this speaking mock"
+msgstr ""
+
+#: src/questions/ask-tutor.tsx
+msgctxt "l-k0h1"
+msgid "Ask {name} about this task"
+msgstr ""
+
+#: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
 msgid "Ask {name} about this chapter"
 msgstr "Pergunte para {name} sobre este capítulo"
@@ -3825,6 +3840,21 @@ msgid "Ask about this screen"
 msgstr "Pergunte sobre esta tela"
 
 #: src/questions/lesson-question-panel.tsx
+msgctxt "ZLGd76"
+msgid "Ask questions about this call"
+msgstr ""
+
+#: src/questions/lesson-question-panel.tsx
+msgctxt "lvM925"
+msgid "Ask questions about this speaking mock"
+msgstr ""
+
+#: src/questions/lesson-question-panel.tsx
+msgctxt "0AnU41"
+msgid "Ask questions about this task"
+msgstr ""
+
+#: src/questions/lesson-question-panel.tsx
 msgctxt "o8a1UO"
 msgid "Ask questions about this chapter"
 msgstr "Faça perguntas sobre este capítulo"
@@ -3880,6 +3910,21 @@ msgid "Loading questions…"
 msgstr "Carregando perguntas…"
 
 #: src/questions/lesson-question-thread.tsx
+msgctxt "Mos-5G"
+msgid "Questions about this call"
+msgstr ""
+
+#: src/questions/lesson-question-thread.tsx
+msgctxt "-dRyaY"
+msgid "Questions about this speaking mock"
+msgstr ""
+
+#: src/questions/lesson-question-thread.tsx
+msgctxt "gbwlzK"
+msgid "Questions about this task"
+msgstr ""
+
+#: src/questions/lesson-question-thread.tsx
 msgctxt "x8F_ZU"
 msgid "Questions about this chapter"
 msgstr "Perguntas sobre este capítulo"
@@ -3928,6 +3973,21 @@ msgstr "{name} é seu colega de estudos com IA e pode cometer erros."
 msgctxt "V-WZ__"
 msgid "About your answer"
 msgstr "Sobre sua resposta"
+
+#: src/questions/lesson-question-turn.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr ""
+
+#: src/questions/lesson-question-turn.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr ""
+
+#: src/questions/lesson-question-turn.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr ""
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "xY7fiy"
@@ -4113,6 +4173,44 @@ msgid "Suggested questions"
 msgstr "Sugestões de perguntas"
 
 #: src/questions/use-tutor-suggestions.ts
+msgctxt "_gj3u_"
+msgid "How could I approach this situation?"
+msgstr ""
+
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "q97C0S"
+msgid "Why did I get this estimate?"
+msgstr ""
+
+#. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "4I1pjJ"
+msgid "Why didn't I get every goal across?"
+msgstr ""
+
+#. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "ozep4E"
+msgid "How else could I say it?"
+msgstr ""
+
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "nd7C7Y"
+msgid "What should I practice first?"
+msgstr "O que devo praticar primeiro?"
+
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "QBLVHq"
+msgid "What should I practice next?"
+msgstr ""
+
+#. A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "8UgxAN"
+msgid "How do I say “{word}”?"
+msgstr ""
+
+#: src/questions/use-tutor-suggestions.ts
 msgctxt "DMPOmk"
 msgid "Walk me through this answer"
 msgstr "Me explique esta resposta passo a passo"
@@ -4121,11 +4219,6 @@ msgstr "Me explique esta resposta passo a passo"
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"
 msgstr "O que vou conseguir fazer depois deste capítulo?"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "nd7C7Y"
-msgid "What should I practice first?"
-msgstr "O que devo praticar primeiro?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

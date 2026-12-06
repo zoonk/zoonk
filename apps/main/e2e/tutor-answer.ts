@@ -1,7 +1,9 @@
-import { type Route } from "@playwright/test";
+import { type Page, type Route } from "@playwright/test";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { getPlanChangeQuote } from "@zoonk/core/plans/_utils/plan-change-quote";
 import { anyPlanOperationSchema } from "@zoonk/core/plans/plan-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { z } from "zod";
@@ -32,6 +34,44 @@ export function fulfillTutorAnswer(
     },
     status: 200,
   });
+}
+
+type BuddyAnswer = { answer: string; planChange?: PlanChangeView; toolOffer?: TutorToolOffer };
+
+/**
+ * E2E has no model, so the answer is the one part stubbed: it saves what the model's run would have
+ * and streams it. The question itself goes to the real API, which creates its conversation.
+ */
+export async function stubBuddy({ answers, page }: { answers: BuddyAnswer[]; page: Page }) {
+  const asked: { question: string }[] = [];
+  const queue = [...answers];
+
+  await page.route("**/v1/questions/*/answers", async (route) => {
+    const answering = /\/questions\/(?<id>[^/]+)\/answers/u.exec(route.request().url());
+    const questionId = answering?.groups?.id;
+    const next = queue.shift() ?? { answer: "Okay." };
+
+    const saved = await prisma.lessonQuestion.update({
+      data: {
+        answer: next.answer,
+        planChangeId: next.planChange?.id,
+        status: "completed",
+        toolOffer: next.toolOffer,
+      },
+      where: { id: questionId },
+    });
+
+    asked.push({ question: saved.question });
+
+    const parts = [
+      next.planChange && { data: next.planChange, type: "data-plan-change" as const },
+      next.toolOffer && { data: next.toolOffer, type: "data-tool-offer" as const },
+    ].filter((part) => part !== undefined);
+
+    await fulfillTutorAnswer(route, next.answer, parts);
+  });
+
+  return asked;
 }
 
 const proposalPayloadSchema = z.object({ operations: z.array(anyPlanOperationSchema) });

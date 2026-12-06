@@ -182,6 +182,7 @@ function NoScoreStep() {
 }
 
 export function SpeakingMockResult({
+  ask,
   buddy,
   conversation,
   earned,
@@ -190,6 +191,7 @@ export function SpeakingMockResult({
   nextHref,
   onTryAgain,
 }: {
+  ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
   /** What the call earned, one screen each after its result. */
@@ -235,6 +237,7 @@ export function SpeakingMockResult({
       {(page) => (
         <Steps
           after={page.after}
+          ask={ask}
           exitHref={exitHref}
           finalAction={page.next ?? wayOn}
           finalOptions={
