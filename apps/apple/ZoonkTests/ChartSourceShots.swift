@@ -5,8 +5,8 @@ import XCTest
 
 @testable import Zoonk
 
-/// Review pictures of where a chart's numbers come from (a real table's page, the same chart saved
-/// before it had one, and made-up numbers), in a lesson and in mistake practice, written only on
+/// Review pictures of where a chart's numbers come from (a real table's page or made-up numbers),
+/// in a lesson and in mistake practice, written only on
 /// demand: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/ChartSourceShots`.
 /// With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the light phone pictures are also measured into the
 /// folder's `measured/`, as `pr:media adopt` takes a render.
@@ -22,7 +22,6 @@ final class ChartSourceShots: XCTestCase {
 
     let lessons = [
       ("sourced-chart", ChartSourceServer.sourcedChart),
-      ("old-sourced-chart", ChartSourceServer.oldSourcedChart),
       ("example-chart", ChartSourceServer.exampleChart),
     ]
 
@@ -95,22 +94,17 @@ final class ChartSourceShots: XCTestCase {
 private struct ChartSourceServer: ClientTransport {
   static let lessonId = "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b5b"
 
-  private static let literacy = #"""
-    "kind": "chart", "chart": "bar", "axisStart": null,
+  static let sourcedChart = #"""
+    {"kind": "chart", "chart": "bar", "axisStart": null,
     "title": "Literacy rate of people aged 15 or older, by region, 2022",
     "categoryLabel": "Region", "valueLabel": "Literacy rate", "unit": "%",
-    "categories": ["North", "Northeast", "Southeast", "South", "Central-West"],
-    "series": [{"name": "Literacy rate", "values": [91.84, 85.79, 96.08, 96.55, 94.94]}],
-    "source": "IBGE, Censo Demográfico 2022"
+    "categories": ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"],
+    "series": [{"name": "Taxa de alfabetização", "values": [91.84, 85.79, 96.08, 96.55, 94.94]}],
+    "source": "IBGE, Censo Demográfico 2022", "sourceUrl": "https://sidra.ibge.gov.br/tabela/10091"}
     """#
 
-  static let sourcedChart =
-    "{\(literacy), \"sourceUrl\": \"https://sidra.ibge.gov.br/tabela/10091\"}"
-
-  static let oldSourcedChart = "{\(literacy)}"
-
   static let exampleChart = #"""
-    {"kind": "chart", "chart": "bar", "axisStart": 75, "title": "Average score by class",
+    {"kind": "chart", "chart": "bar", "axisStart": 70, "title": "Average score by class",
      "categoryLabel": "Class", "valueLabel": "Average score", "unit": null,
      "categories": ["A", "B", "C"], "series": [{"name": "Average score", "values": [78, 80, 83]}],
      "source": null}
@@ -135,18 +129,25 @@ private struct ChartSourceServer: ClientTransport {
   }
 
   private var lesson: String {
-    #"""
-    {"status": "ready", "tutorSuggestions": [], "lesson": {
-      "id": "\#(Self.lessonId)", "title": "Reading charts",
-      "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null, "chapter": null,
-      "level": "intermediate", "skills": [], "summary": null, "targetLanguage": null, "steps": [
-        {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b51", "position": 0, "kind": "explanation",
-         "content": {"title": "Read the frame before the bars",
-           "text": "Before comparing bars, read the title, the unit and the source.",
-           "visual": \#(visual)}},
-        {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b52", "position": 1,
-         "kind": "summary", "content": {"ideas": [{"text": "Read the frame before the bars."}]}}]}}
-    """#
+    let isExample = visual == Self.exampleChart
+    let title = isExample ? "Check where the axis starts" : "Read the frame before the bars"
+    let text =
+      isExample
+      ? "The axis starts at 70. Class C's bar looks much taller than Class A's, even though the scores are only 5 points apart."
+      : "Before comparing bars, read the title, the unit and the source."
+
+    return #"""
+      {"status": "ready", "tutorSuggestions": [], "lesson": {
+        "id": "\#(Self.lessonId)", "title": "Reading charts",
+        "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null, "chapter": null,
+        "level": "intermediate", "skills": [], "summary": null, "targetLanguage": null, "steps": [
+          {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b51", "position": 0, "kind": "explanation",
+           "content": {"title": "\#(title)",
+             "text": "\#(text)",
+             "visual": \#(visual)}},
+          {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b52", "position": 1,
+           "kind": "summary", "content": {"ideas": [{"text": "Read the frame before the bars."}]}}]}}
+      """#
   }
 
   private var practice: String {
@@ -156,7 +157,7 @@ private struct ChartSourceServer: ClientTransport {
       {"trueFalseLabels": "trueFalse", "practice": [
         {"cause": "misread", "drill": {"kind": "readCarefully", "lesson": null},
          "mistakeId": "\#(id)", "questions": [], "showing": "mistake:\#(id):1",
-         "snapshot": {"answer": "North", "question": "Which region had the lowest rate?"},
+         "snapshot": {"answer": "Norte (North)", "question": "Which region had the lowest rate?"},
          "tutorAvailable": true,
          "lesson": {"language": "en", "lessonId": "\#(Self.lessonId)",
            "level": "intermediate", "targetLanguage": null,
@@ -164,11 +165,11 @@ private struct ChartSourceServer: ClientTransport {
              "question": "In 2022, which region had the lowest literacy rate?", "basis": null,
              "options": [
                {"id": "northeast", "isCorrect": true, "reason": "Its bar is the shortest.",
-                "text": "Northeast"},
-               {"id": "north", "isCorrect": false, "reason": "The North is second lowest.",
-                "text": "North"},
-               {"id": "south", "isCorrect": false, "reason": "The South is highest.",
-                "text": "South"}],
+                "text": "Nordeste (Northeast)"},
+               {"id": "north", "isCorrect": false, "reason": "Norte (the North) is second lowest.",
+                "text": "Norte (North)"},
+               {"id": "south", "isCorrect": false, "reason": "Sul (the South) is highest.",
+                "text": "Sul (South)"}],
              "visual": \#(visual)}}}}]}
       """#
   }
