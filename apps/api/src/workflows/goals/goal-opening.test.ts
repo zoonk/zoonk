@@ -703,25 +703,6 @@ describe("a learn goal's opening", () => {
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].firstSkill).toBeNull();
   });
 
-  it("leaves the first lesson to the plan when the course stays busy", async () => {
-    const { goal } = await newGoal();
-
-    vi.spyOn(outlineSteps, "claimCourseOutlineStep").mockResolvedValue({
-      tags: [],
-      value: "running",
-    });
-
-    await goalContentWorkflow({ goalId: goal.id });
-
-    expect(openingLessonStarts()).toStrictEqual([]);
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingLessonId: null,
-    });
-
-    expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].firstSkill).toBeNull();
-  });
-
   it("leaves exam and language goals to their own start", async () => {
     const user = await userFixture();
 

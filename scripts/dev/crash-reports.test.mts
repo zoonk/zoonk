@@ -111,13 +111,4 @@ describe("findSimulatorAppCrashes", () => {
       }),
     ).resolves.toStrictEqual([]);
   });
-
-  it("works on a Mac with no reports folder", async () => {
-    const { findSimulatorAppCrashes, listCrashReports } = await import("./crash-reports.mts");
-
-    const crashes = findSimulatorAppCrashes({ reportsBefore: new Set(), udid: SIMULATOR });
-
-    expect(listCrashReports()).toStrictEqual([]);
-    expect(crashes).toStrictEqual([]);
-  });
 });

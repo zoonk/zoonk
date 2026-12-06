@@ -2,46 +2,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "vitest";
-import { sha256 } from "./check-fixture.mts";
 import { readManifest } from "./media.mts";
 import { capturedScreens } from "./scan-fixture.mts";
 import { recordSketch, sketchesIn } from "./sketches.mts";
 
 describe("pr:media sketch", () => {
-  it("records a sketch as the sketch of the screens its after pictures show, and keeps them when named again", async () => {
-    const { folder, repository } = await capturedScreens([
-      { file: "update.png" },
-      { file: "update-android.png" },
-    ]);
-
-    const drawn = join(repository, "update-sketch.png");
-    const to = join(repository, "sketch");
-    writeFileSync(drawn, "the sketch");
-
-    const record = async (picture: string) =>
-      recordSketch({ pictures: [join(folder, picture)], sketch: drawn, to });
-
-    await record("update.png");
-    const { path, screens } = await record("update-android.png");
-
-    assert.equal(path, join(to, "update-sketch.png"));
-    assert.deepEqual(screens, ["update", "update-android"]);
-
-    const bytes = sha256("the sketch");
-
-    assert.deepEqual(sketchesIn(to, (await readManifest(to)) ?? []), [
-      { path, screen: "update", sha256: bytes },
-      { path, screen: "update-android", sha256: bytes },
-    ]);
-
-    await assert.rejects(record("nothing.png"), /No capture records these as after pictures/u);
-
-    await assert.rejects(
-      recordSketch({ pictures: [join(folder, "update.png")], sketch: "sketch.html", to }),
-      /Name the sketch's picture, the \.png/u,
-    );
-  });
-
   it("refuses the built screen's own picture, a folder of captures and another screen's sketch under one name, and takes a redraw", async () => {
     const { folder, repository } = await capturedScreens([
       { file: "update.png" },

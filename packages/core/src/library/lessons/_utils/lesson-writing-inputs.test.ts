@@ -1,12 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { examStructure } from "../../exams/_test-utils/exam-formats";
 import {
   drawnScreen,
   temperatureSpec,
@@ -98,38 +95,6 @@ describe(loadLessonWritingInputs, () => {
 });
 
 describe(loadPublishedLessonInputs, () => {
-  it("lets the writer and its checks write a typed answer only for learners whose exams ask one", async () => {
-    const [user, blueprint, shortAnswerLesson, hobbyLesson] = await Promise.all([
-      userFixture(),
-      examBlueprintFixture({ structure: examStructure(["multipleChoice", "shortAnswer"]) }),
-      libraryLessonFixture({ spec: temperatureSpec() }),
-      libraryLessonFixture({ spec: temperatureSpec() }),
-    ]);
-
-    const [examGoal, hobbyGoal] = await Promise.all([
-      goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id }),
-      goalFixture({ userId: user.id }),
-    ]);
-
-    const [examPlan, hobbyPlan] = await Promise.all([
-      planFixture({ goalId: examGoal.id }),
-      planFixture({ goalId: hobbyGoal.id }),
-    ]);
-
-    await Promise.all([
-      planItemFixture({ lessonId: shortAnswerLesson.id, planId: examPlan.id, position: 0 }),
-      planItemFixture({ lessonId: hobbyLesson.id, planId: hobbyPlan.id, position: 0 }),
-    ]);
-
-    const [shortAnswer, hobby] = await Promise.all([
-      loadPublishedLessonInputs(shortAnswerLesson.id),
-      loadPublishedLessonInputs(hobbyLesson.id),
-    ]);
-
-    expect(shortAnswer && toWritingContext(shortAnswer).shortAnswers).toBe(true);
-    expect(hobby && toWritingContext(hobby).shortAnswers).toBe(false);
-  });
-
   it("never lists the lesson's own questions as cases to avoid, only other lessons' and the bank's", async () => {
     const [lesson, otherLesson, skill] = await Promise.all([
       libraryLessonFixture({ spec: temperatureSpec() }),

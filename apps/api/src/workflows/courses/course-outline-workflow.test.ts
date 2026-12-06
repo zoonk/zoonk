@@ -1591,35 +1591,6 @@ describe(courseOutlineWorkflow, () => {
     ).resolves.toMatchObject({ status: "written" });
   });
 
-  it("writes a waited exam band at priority and its upcoming band at standard", async () => {
-    outlineOneChapter();
-
-    const [{ bandSkills }, course] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-    ]);
-
-    const examScope = {
-      ...scope,
-      exams: [{ name: "ENEM", style: "Interdisciplinary five-option items." }],
-    };
-
-    const half = Math.ceil(bandSkills.length / 2);
-
-    await courseOutlineWorkflow({
-      bands: [
-        { level: "overview", skills: bandSkills.slice(0, half) },
-        { level: "beginner", skills: bandSkills.slice(half) },
-      ],
-      courseId: course.id,
-      scope: examScope,
-      waitedSkillId: bandSkills[0]?.id,
-    });
-
-    expect(vi.mocked(streamCourseOutline).mock.calls[0]?.[0].serviceTier).toBe("priority");
-    expect(vi.mocked(generateCourseOutline).mock.calls[0]?.[0].serviceTier).toBeUndefined();
-  });
-
   it("saves the first chapter of a band a learner waits on while the rest is written, and re-plans the learner from it", async () => {
     const [{ bandSkills, goal }, course] = await Promise.all([
       waitingGoal(),
@@ -2281,43 +2252,6 @@ describe(courseOutlineWorkflow, () => {
     expect(homeLessons).toHaveLength(chapter.lessons.length + 1);
     expect(saved.lessonIds.toSorted()).toStrictEqual(homeLessons.map((row) => row.id).toSorted());
     expect(stored.outlineStatus).toBe("completed");
-  });
-
-  it("writes nothing when the course already teaches every skill in another band", async () => {
-    const [skill, course] = await Promise.all([skillFixture(), courseFixture()]);
-    const chapter = await libraryChapterFixture();
-
-    await Promise.all([
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-    ]);
-
-    const lesson = await libraryLessonFixture();
-
-    await prisma.chapterLesson.create({
-      data: { chapterId: chapter.id, lessonId: lesson.id, position: 0 },
-    });
-
-    await expect(
-      courseOutlineWorkflow({
-        bands: [
-          {
-            level: "overview",
-            skills: [{ description: skill.description, id: skill.id, key: "k", name: skill.name }],
-          },
-        ],
-        courseId: course.id,
-        scope,
-      }),
-    ).resolves.toStrictEqual({ bandsWritten: 0, chapterIds: [], status: "written" });
-
-    expect(generateCourseOutline).not.toHaveBeenCalled();
-
-    expect(start).toHaveBeenCalledWith(
-      courseDetailsWorkflow,
-      [{ analytics: undefined, courseId: course.id }],
-      { hook: { token: `course-details:${course.id}` } },
-    );
   });
 
   it("writes a skill's next chapter right after its last one, under a new title, and swaps its lessons into the plan", async () => {

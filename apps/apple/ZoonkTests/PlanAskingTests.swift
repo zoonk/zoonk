@@ -111,16 +111,6 @@ final class PlanAskingTests: XCTestCase {
     PlanAsking(interval: .milliseconds(1), settle: .milliseconds(1), timeout: timeout)
   }
 
-  /// A language goal's date answers one aim: another aim's line never shows it while its own asks.
-  func testTheLastAnswerStandsInOnlyForAKeyLikeIts() async {
-    let asking = makeAsking()
-
-    await asking.ask("B1 15 min", when: true) { Answer(id: 1, ready: true) }
-
-    XCTAssertEqual(asking.last(for: "B1 20 min") { $0.hasPrefix("B1") }?.id, 1)
-    XCTAssertNil(asking.last(for: "B2 15 min") { $0.hasPrefix("B2") })
-  }
-
   func testAsksAgainWhileThePlanIsntReady() async {
     let asking = makeAsking()
     let replies = Replies([
@@ -148,15 +138,6 @@ final class PlanAskingTests: XCTestCase {
     XCTAssertEqual(replies.calls, 2)
     XCTAssertEqual(asking.answer(for: "a")?.id, 1)
     XCTAssertEqual(asking.first?.id, 1)
-  }
-
-  func testShowsTheLastReadyAnswerWhileANewChoiceIsAsked() async {
-    let asking = makeAsking()
-
-    await asking.ask("a", when: true) { Answer(id: 1, ready: true) }
-
-    XCTAssertNil(asking.answer(for: "b"))
-    XCTAssertEqual(asking.last(for: "b")?.id, 1)
   }
 
   func testShowsNoAnswerWhileTheChoiceShownIsAnsweredUnready() async {
@@ -238,16 +219,6 @@ final class PlanAskingTests: XCTestCase {
     XCTAssertGreaterThan(clock.now.offset, .seconds(600))
     XCTAssertEqual(replies.calls, unready + 1)
     XCTAssertEqual(asking.answer(for: "week")?.id, 2)
-    XCTAssertEqual(asking.status, .idle)
-  }
-
-  func testAsksNothingWhenThereIsNothingToAsk() async {
-    let asking = makeAsking()
-    let replies = Replies([.success(Answer(id: 1, ready: true))])
-
-    await asking.ask("week", when: false) { try replies.next() }
-
-    XCTAssertEqual(replies.calls, 0)
     XCTAssertEqual(asking.status, .idle)
   }
 

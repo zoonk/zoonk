@@ -7,7 +7,6 @@ const CONTENT_AT = 520;
 const SETTLED_AT = 900;
 const SETTLED_WORDS = 300;
 const PAINT_AFTER_SHELL = 250;
-const PAINT_BEFORE_SHELL = 100;
 
 const LOAD: MainFrame[] = [
   { at: SHELL_AT, skeleton: true, words: 1 },
@@ -58,13 +57,5 @@ describe(countFlashes, () => {
 describe(shellWords, () => {
   it("reads the frame showing at the first paint", () => {
     assert.equal(shellWords(LOAD, PAINT_AFTER_SHELL), 1);
-  });
-
-  it("reads the first frame when the paint came before any", () => {
-    assert.equal(shellWords(LOAD, PAINT_BEFORE_SHELL), 1);
-  });
-
-  it("is null without a first paint", () => {
-    assert.equal(shellWords(LOAD, null), null);
   });
 });

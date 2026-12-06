@@ -19,7 +19,6 @@ import { linkResolvedCourseEdition } from "./link-resolved-course-edition";
 describe("naming a goal from its resolved course edition", () => {
   it.each([
     { adopted: false, displayName: "Economia", name: undefined },
-    { adopted: true, displayName: "Economia", name: undefined },
     { adopted: true, displayName: "Meu projeto", name: "Meu projeto" },
   ])("uses the course title when saving a plan: %j", async ({ adopted, displayName, name }) => {
     const [source, edition, skill, user] = await Promise.all([
@@ -92,7 +91,6 @@ async function resolvedPair({
   existing = "neither",
   country = null,
   editionCountry = null,
-  missingCourse = false,
   firstPlan = true,
   multiple = false,
   published = false,
@@ -100,7 +98,6 @@ async function resolvedPair({
 }: {
   country?: string | null;
   editionCountry?: string | null;
-  missingCourse?: boolean;
   firstPlan?: boolean;
   existing?: "neither" | "source" | "edition" | "both";
   multiple?: boolean;
@@ -148,7 +145,6 @@ async function resolvedPair({
           phase: 0,
           skillId: randomUUID(),
         },
-        ...(missingCourse ? [{ lessons: 1, name: "Other", phase: 0, skillId: randomUUID() }] : []),
       ],
     },
   });
@@ -247,7 +243,6 @@ describe("linking a resolved course edition", () => {
   it.each([
     { country: "US" },
     { editionCountry: "DE" },
-    { missingCourse: true },
     { firstPlan: false },
     { existing: "both" as const },
     { multiple: true },

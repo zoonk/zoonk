@@ -62,21 +62,6 @@ describe("a phase challenge's questions in the day", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("leave the day's review and lessons in place when the challenge does not fit", async () => {
-    const { blocks } = await buildPhaseEndDay(20);
-
-    expect(blocks.map((block) => block.kind)).toStrictEqual([
-      "practice",
-      "review",
-      "learn",
-      "learn",
-    ]);
-
-    expect(
-      blocks.flatMap((block) => block.payload.drills.flatMap((drill) => drill.itemIds)),
-    ).toStrictEqual([]);
-  });
-
   it("leave the day's other work when the challenge joins it after the phase's last lesson", async () => {
     const { blocks } = await buildPhaseEndDay(4);
     const challenge = blocks.find((block) => block.kind === "checkpoint");

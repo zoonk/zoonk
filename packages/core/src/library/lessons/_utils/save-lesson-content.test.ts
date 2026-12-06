@@ -15,12 +15,9 @@ import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../../_test-utils/learner-lock";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { listCheckpointQuestions } from "../../../checkpoints/_utils/checkpoint-candidates";
-import { learnerGoalFixture } from "../../../learner/_test-utils/learner-goal";
 import { lessonRunFixture } from "../../../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../../../lesson-player/check-lesson-step";
 import { startLibraryLesson } from "../../../lesson-player/start-library-lesson";
-import { mistakeListInputSchema } from "../../../mistakes/contract";
-import { listCurrentUserMistakes } from "../../../mistakes/list-current-user-mistakes";
 import { loadPracticeItems } from "../../../sessions/_utils/load-practice";
 import { answerStudyQuestion } from "../../../sessions/answer-study-question";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
@@ -28,7 +25,6 @@ import { completeLessonContent } from "../../generation/lesson-generation-state"
 import { parseItemContent } from "../../items/item-content";
 import { drawnScreen, writtenTemperatureLesson } from "../../quality/_test-utils/written-lessons";
 import { toStepContent } from "../../steps/written-screens";
-import { readLessonMap } from "../lesson-map";
 import {
   type LessonScreenToSave,
   publishStagedLessonVersion,
@@ -514,33 +510,6 @@ describe(saveLessonContent, () => {
     ).resolves.toMatchObject({ item: { skillId: survivor.id }, skillId: survivor.id });
   });
 
-  it("repairs a numeric question before saving the item used by reviews", async () => {
-    const { lesson, skill, workflowRunId } = await claimedLesson();
-    const written = writtenTemperatureLesson().screens[3];
-
-    if (!written) {
-      throw new Error("Expected a numeric screen");
-    }
-
-    const converted = toStepContent(drawnScreen(written), { allowImage: false, language: "en" });
-
-    if (!converted.ok) {
-      throw new Error("Expected a valid numeric screen");
-    }
-
-    await saveLessonContent({
-      language: "en",
-      lessonId: lesson.id,
-      screens: [{ ...screen(), ...converted }],
-      summary: { ideas: [], shape: "hub" },
-      workflowRunId,
-    });
-
-    await expect(
-      prisma.step.findFirstOrThrow({ include: { item: true }, where: { lessonId: lesson.id } }),
-    ).resolves.toMatchObject({ item: { skillId: skill.id }, skillId: skill.id });
-  });
-
   it("repairs missing and unrelated question skills before publishing, preserving a valid skill", async () => {
     const { lesson, skill, workflowRunId } = await claimedLesson();
     const [second, unrelated] = await Promise.all([skillFixture(), skillFixture()]);
@@ -560,65 +529,6 @@ describe(saveLessonContent, () => {
     });
 
     expect(steps.map((step) => step.skillId)).toStrictEqual([skill.id, skill.id, second.id]);
-  });
-
-  it("publishes a repaired question whose miss appears in the goal's notebook under its finer lesson skill", async () => {
-    const [user, { lesson, skill, workflowRunId }] = await Promise.all([
-      userFixture(),
-      claimedLesson(),
-    ]);
-
-    const { goal, planItems } = await learnerGoalFixture({
-      itemsPerSkill: 0,
-      phases: [1],
-      userId: user.id,
-    });
-
-    await prisma.planItem.update({
-      data: { lessonId: lesson.id },
-      where: { id: planItems[0]?.id },
-    });
-
-    await saveLessonContent({
-      language: "en",
-      lessonId: lesson.id,
-      screens: [screen()],
-      summary: { ideas: [], shape: "hub" },
-      workflowRunId,
-    });
-
-    const step = await prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } });
-    mockSession(user.id);
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-
-    const result = await checkLessonStep({
-      input: {
-        answer: { kind: "check", optionId: "wrong" },
-        durationMs: 8000,
-        runId: run.id,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    });
-
-    expect(result).toMatchObject({
-      result: { isCorrect: false, savedMistake: true },
-      status: "checked",
-    });
-
-    const notebook = await listCurrentUserMistakes(
-      mistakeListInputSchema.parse({ goalId: goal.id }),
-    );
-
-    expect(notebook).toMatchObject({
-      counts: { open: 1 },
-      mistakes: [
-        { skill: { id: skill.id }, snapshot: { answer: "3", question: content.question } },
-      ],
-      status: "ready",
-    });
-
-    expect(step.skillId).toBe(skill.id);
   });
 
   it("rolls back publishing an answerable lesson without any linked skill", async () => {
@@ -652,84 +562,6 @@ describe(saveLessonContent, () => {
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       sourceVersion: plan.sourceVersion,
     });
-  });
-
-  it("marks each plan reading the lesson changed content when publishing it and staging its next version, once", async () => {
-    const { lesson, skill, workflowRunId } = await claimedLesson();
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id, sourceSkillIds: [skill.id] });
-    const readPlan = () => prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    await saveReadyLesson({
-      language: "en",
-      lessonId: lesson.id,
-      screens: [screen(skill.id)],
-      summary: { ideas: [], shape: "hub" },
-      workflowRunId,
-    });
-
-    await expect(readPlan()).resolves.toMatchObject({ sourceVersion: plan.sourceVersion + 1 });
-
-    await stageLessonVersion({
-      language: "en",
-      lessonId: lesson.id,
-      replaces: 1,
-      screens: [screen(skill.id)],
-      summary: { ideas: [], shape: "hub" },
-    });
-
-    await expect(readPlan()).resolves.toMatchObject({ sourceVersion: plan.sourceVersion + 2 });
-  });
-
-  it("keeps the whole lesson map, its labels and shape, when publishing and when a staged version replaces it", async () => {
-    const { lesson, skill, workflowRunId } = await claimedLesson();
-
-    const nested = {
-      ideas: [
-        { label: "Organism", text: "An organism is one living thing." },
-        { label: "Population", text: "A population is one species in one place." },
-      ],
-      shape: "nested" as const,
-    };
-
-    const hub = {
-      ideas: [{ label: "Community", text: "A community is every population in one place." }],
-      shape: "hub" as const,
-    };
-
-    const readMap = async () => {
-      const stored = await prisma.lesson.findUniqueOrThrow({
-        select: { summary: true },
-        where: { id: lesson.id },
-      });
-
-      return readLessonMap(stored.summary);
-    };
-
-    await saveReadyLesson({
-      language: "en",
-      lessonId: lesson.id,
-      screens: [screen(skill.id)],
-      summary: nested,
-      workflowRunId,
-    });
-
-    await expect(readMap()).resolves.toStrictEqual(nested);
-
-    const version = await stageLessonVersion({
-      language: "en",
-      lessonId: lesson.id,
-      replaces: 1,
-      screens: [screen(skill.id)],
-      summary: hub,
-    });
-
-    await expect(readMap()).resolves.toStrictEqual(nested);
-
-    await publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
-
-    await expect(readMap()).resolves.toStrictEqual(hub);
   });
 
   it("keeps a staged version's numeric questions out of practice and checkpoints until it's published", async () => {

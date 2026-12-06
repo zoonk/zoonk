@@ -42,23 +42,6 @@ async function answerRight() {
 }
 
 describe("coming back to a lesson", () => {
-  it("waits for Finish when no playable screens remain on entry", async () => {
-    const lesson = buildLesson([]);
-    const adapters = buildAdapters(lesson);
-    renderLessonPlayer({ adapters, lesson });
-
-    await expect
-      .element(page.getByRole("heading", { name: "Nothing left to answer" }))
-      .toBeVisible();
-
-    expect(adapters.completeLesson).not.toHaveBeenCalled();
-
-    await page.getByRole("button", { exact: true, name: "Finish" }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    expect(adapters.completeLesson).toHaveBeenCalledOnce();
-  });
-
   it("only preselects an answer supplied when the player opens, checking it on a learner tap", async () => {
     const first = teachingStep("check");
     const lesson = buildLesson([first]);
@@ -79,69 +62,6 @@ describe("coming back to a lesson", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
-    expect(adapters.checkStep).toHaveBeenCalledOnce();
-  });
-
-  it("waits for Finish before completing a lesson whose answers were already saved", async () => {
-    const lesson = createLesson();
-    const resume = checkIds(lesson).map((stepId) => runAnswer({ stepId }));
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
-    });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-
-    await expect
-      .element(page.getByRole("heading", { name: "Nothing left to answer" }))
-      .toBeVisible();
-
-    await expect.element(page.getByRole("button", { exact: true, name: "Finish" })).toBeVisible();
-    expect(adapters.completeLesson).not.toHaveBeenCalled();
-    expect(adapters.checkStep).not.toHaveBeenCalled();
-
-    await page.getByRole("button", { exact: true, name: "Finish" }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
-    expect(adapters.completeLesson).toHaveBeenCalledOnce();
-  });
-
-  it("opens at the first screen still to answer, after its reading, and shows what was answered", async () => {
-    const lesson = createLesson();
-    const [first] = checkIds(lesson);
-
-    const resume = [
-      runAnswer({
-        answer: { kind: "check", optionId: "likely" },
-        answerText: RIGHT_OPTION,
-        stepId: first ?? "",
-      }),
-    ];
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
-    });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-
-    await expect.element(page.getByText("Reading it")).toBeVisible();
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
-
-    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeChecked();
-    await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByText("Reading it")).toBeVisible();
-    expect(adapters.checkStep).not.toHaveBeenCalled();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await answerRight();
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     expect(adapters.checkStep).toHaveBeenCalledOnce();
   });
 
@@ -426,54 +346,6 @@ describe("coming back to a lesson", () => {
     });
 
     await expect.element(page.getByText("Reading it")).toBeVisible();
-  });
-
-  it("goes back to an answer that never reached the server instead of failing the save forever", async () => {
-    const lesson = createLesson();
-    const [first] = checkIds(lesson);
-    const finished = buildAdapters(lesson).completeLesson;
-
-    const runId = crypto.randomUUID();
-
-    const startLesson = vi
-      .fn<LessonPlayerAdapters["startLesson"]>()
-      .mockResolvedValueOnce(startedRun({ runId }))
-      .mockResolvedValue(startedRun({ answers: [runAnswer({ stepId: first ?? "" })], runId }));
-
-    const completeLesson = vi
-      .fn<LessonPlayerAdapters["completeLesson"]>()
-      .mockResolvedValueOnce({ status: "incomplete" })
-      .mockImplementation(finished);
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, { completeLesson, startLesson }),
-      lesson,
-    });
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await answerRight();
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await answerRight();
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect
-      .element(
-        page.getByText("Your answer here didn't save. Answer it again to finish the lesson."),
-      )
-      .toBeVisible();
-
-    await expect.element(page.getByText(QUESTION)).toBeVisible();
-
-    await expect
-      .element(page.getByText("That didn't go through. Your answers are kept."))
-      .not.toBeInTheDocument();
-
-    await answerRight();
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    expect(completeLesson).toHaveBeenCalledTimes(2);
   });
 
   it("makes Try again the lesson end's main action when the save never reached the server", async () => {

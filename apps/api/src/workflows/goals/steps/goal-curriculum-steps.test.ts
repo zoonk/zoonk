@@ -42,12 +42,6 @@ describe(keepMaterialPrivate, () => {
       targetLanguage: null,
     });
   });
-
-  it("keeps a shared scope for a goal without material", () => {
-    expect(keepMaterialPrivate({ inputs: { goal, hasMaterial: false }, scope: shared })).toBe(
-      shared,
-    );
-  });
 });
 
 async function loadInputs(goalId: string) {

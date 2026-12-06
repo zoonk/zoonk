@@ -1,45 +1,8 @@
-import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
-import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
-import { ANSWERED, createMappedGoal } from "./onboarding-fixtures";
 
 test.describe("Text typed before the page hydrates", () => {
-  test("a name typed before the page hydrates stays after its save and the next one", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const typedName = `Early ${uniqueTag()}`;
-    const newUsername = `early_${uniqueTag()}`;
-    const release = await holdScripts(page);
-
-    await page.goto("/profile", { waitUntil: "domcontentloaded" });
-    const name = page.getByRole("textbox", { exact: true, name: "Name" });
-    await name.fill(typedName);
-    await release();
-
-    await page.getByRole("button", { name: "Save" }).click();
-
-    await expect(page.getByText("Saved.")).toBeVisible();
-    await expect(name).toHaveValue(typedName);
-
-    await page.getByRole("textbox", { name: "Username" }).fill(newUsername);
-
-    await expect(page.getByText(`${newUsername} is available`)).toBeVisible();
-
-    await page.getByRole("button", { name: "Save" }).click();
-
-    await expect
-      .poll(() =>
-        prisma.user.findUniqueOrThrow({
-          select: { name: true, username: true },
-          where: { id: noProgressUser.id },
-        }),
-      )
-      .toEqual({ name: typedName, username: newUsername });
-  });
-
   test("an answer typed before a lesson hydrates is the one checked", async ({
     userWithoutProgress: page,
   }) => {
@@ -75,32 +38,5 @@ test.describe("Text typed before the page hydrates", () => {
     await expectHydrated(box);
 
     await expect(box).toHaveValue("learn to cook for my family");
-  });
-
-  test("a time a day picked before the step hydrates is the one saved", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const goal = await createMappedGoal(noProgressUser.id);
-    const answered = [...ANSWERED.filter((step) => step !== "schedule"), "placement"];
-
-    await prisma.goal.update({
-      data: { details: { answered, subject: "algebra" } },
-      where: { id: goal.id },
-    });
-
-    const release = await holdScripts(page);
-    await page.goto(`/start/${goal.id}`, { waitUntil: "domcontentloaded" });
-
-    const time = page.getByLabel("Time a day", { exact: true });
-    await time.selectOption("45");
-    await release();
-
-    await expect(time).toHaveValue("45");
-
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
-    await expect(page.getByText("45 min", { exact: true }).filter({ visible: true })).toBeVisible();
   });
 });

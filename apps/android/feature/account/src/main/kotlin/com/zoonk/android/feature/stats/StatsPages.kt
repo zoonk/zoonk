@@ -95,7 +95,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.DayOfWeek
 import java.util.Locale
-import kotlin.math.roundToLong
 
 /** Whole, as main shows Energy now and the patterns. */
 private fun percent(
@@ -768,6 +767,10 @@ internal fun PatternsPage(context: StatsContext) {
     val summary = patternsSummary(patterns)
     val bestDay = (summary.days as? Verdict.Best)?.key
     val bestTime = (summary.times as? Verdict.Best)?.key
+    // One line says what a dash means: under both charts when a weekday has one, under the times when only they do.
+    val weekHasDash = patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }
+    val timesHaveDash = patterns.times.any { it.totalAnswers < patterns.minimumAnswers }
+    val legend = "$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}"
 
     val week: @Composable (Modifier) -> Unit = { modifier ->
         PatternChart(
@@ -806,27 +809,28 @@ internal fun PatternsPage(context: StatsContext) {
             drawing = PatternDrawing.Rings,
             inspector = context.inspector,
             modifier = modifier,
+            legend = legend.takeIf { timesHaveDash && !weekHasDash },
         )
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         PatternsFinding(summary)
 
-        BoxWithConstraints {
-            if (maxWidth >= PATTERNS_BESIDE) {
-                Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
-                    week(Modifier.weight(1f))
-                    day(Modifier.weight(1f))
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-                    week(Modifier)
-                    day(Modifier)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BoxWithConstraints {
+                if (maxWidth >= PATTERNS_BESIDE) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                        week(Modifier.weight(1f))
+                        day(Modifier.weight(1f))
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                        week(Modifier)
+                        day(Modifier)
+                    }
                 }
             }
-        }
-        if (patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }) {
-            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
+            if (weekHasDash) PatternLegend(legend)
         }
     }
 }
@@ -847,14 +851,22 @@ private fun PatternsFinding(summary: PatternsSummary) {
     }
     val day = weekdayName(days.key, locale).replaceFirstChar { it.titlecase(locale) }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painterResource(R.drawable.ic_crown),
-            contentDescription = null,
-            modifier = Modifier.size(FINDING_ICON),
-            tint = MaterialTheme.colorScheme.tertiary,
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(FINDING_GAP), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painterResource(R.drawable.ic_crown),
+                contentDescription = null,
+                modifier = Modifier.size(FINDING_ICON),
+                tint = MaterialTheme.colorScheme.tertiary,
+            )
+            Readout(day, strong = day, style = style)
+        }
+        Text(
+            stringResource(R.string.stats_best_day),
+            modifier = Modifier.padding(start = FINDING_ICON + FINDING_GAP),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Readout(stringResource(R.string.stats_best_day_readout, day), strong = day, style = style)
     }
 }
 
@@ -889,7 +901,6 @@ private fun patternColumn(
         state = state,
         share = (pattern.score.coerceIn(0.0, PERCENT) / PERCENT).toFloat(),
         value = if (pattern.answers == 0L) stringResource(R.string.stats_no_answers) else percent(pattern.score, locale),
-        number = whole(pattern.score.roundToLong(), locale),
         note =
             when {
                 pattern.answers == 0L -> {
@@ -983,9 +994,9 @@ private fun timeName(key: String): String =
 private fun timeIcon(key: String): Int =
     when (key) {
         "night" -> R.drawable.ic_dark_mode
-        "morning" -> R.drawable.ic_wb_twilight
+        "morning" -> R.drawable.ic_sunrise
         "afternoon" -> R.drawable.ic_sunny
-        else -> R.drawable.ic_nights_stay
+        else -> R.drawable.ic_sunset
     }
 
 /** Main's `TIME_PERIOD_HOURS`, in the learner's own time zone. */
@@ -998,6 +1009,7 @@ private val PATTERN_BAR = 112.dp
 private val WIDE_PATTERN_BAR = 144.dp
 private val PATTERNS_BESIDE = 720.dp
 private val FINDING_ICON = 32.dp
+private val FINDING_GAP = 12.dp
 private val FINDING_SIZE = 48.sp
 private const val PERCENT = 100.0
 private const val DASH = "–"

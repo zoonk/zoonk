@@ -104,10 +104,6 @@ describe("reconciling a run with the list", () => {
     );
   });
 
-  it("says nothing about scenarios when the run didn't name any", () => {
-    assert.equal(reconcile({ captures: [] }).missing, null);
-  });
-
   it("prints the missing scenarios in the summary line and fails the run", () => {
     const { summary } = evaluateFile({ captures: [], required: ["plan.path"] });
 

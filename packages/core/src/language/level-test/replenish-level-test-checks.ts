@@ -124,7 +124,11 @@ export function appendLevelTestChecks({
     }
 
     await tx.languageLevelTest.update({
-      data: { content: { ...row.content, confirmations: [...saved, ...fresh] } },
+      data: {
+        audioFailures: 0,
+        audioOwedAt: new Date(),
+        content: { ...row.content, confirmations: [...saved, ...fresh] },
+      },
       where: { languagePair: pair },
     });
 

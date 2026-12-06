@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -81,6 +82,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.materialCitationLabel
 import com.zoonk.android.ui.format.currentLocale
@@ -327,6 +329,23 @@ internal fun AttachPanel(
             style = MaterialTheme.typography.bodyMedium,
         )
         AttachControls(pending, failure, onFile, onText, onLink, onCreateAccount, onSubscribe, uploads = uploads)
+    }
+}
+
+/** The goal box's paperclip: on Start it opens the material panel, and on a box outside it, Start with the panel open. */
+@Composable
+fun MaterialButton(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    IconButton(onClick = onClick, enabled = enabled) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+            Icon(
+                painterResource(R.drawable.ic_attach_file),
+                contentDescription = stringResource(R.string.onboarding_study_material),
+                modifier = Modifier.glyphInk(R.drawable.ic_attach_file).size(24.dp),
+            )
+        }
     }
 }
 

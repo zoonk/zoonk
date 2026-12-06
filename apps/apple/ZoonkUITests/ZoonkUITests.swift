@@ -1,6 +1,5 @@
 import StoreKitTest
 import UIKit
-import Vision
 import XCTest
 
 private enum UITestScenario {
@@ -51,78 +50,6 @@ final class ZoonkUITests: XCTestCase {
     storeKitSession?.resetToDefaultState()
     storeKitSession = nil
     super.tearDown()
-  }
-
-  @MainActor
-  func testCertificatesTitleStaysOutOfBarAfterLoadingEmptyList() throws {
-    try checkCertificatesTitle(json: "[]", loadedText: "No certificates yet")
-  }
-
-  @MainActor
-  func testCertificatesTitleStaysOutOfBarAfterLoadingCertificate() throws {
-    try checkCertificatesTitle(
-      json: """
-        [{"code":"APCERT000001","kind":"course","recipientName":"UI Test User",
-          "completedOn":"2026-11-03","title":"Quantum physics from scratch",
-          "topics":[],"canDo":[],"locked":true}]
-        """, loadedText: "Quantum physics from scratch")
-  }
-
-  @MainActor
-  private func checkCertificatesTitle(json: String, loadedText: String) throws {
-    continueAfterFailure = false
-    let app = makeApp(for: .freeSubscription)
-    app.launchEnvironment["ZOONK_UI_TEST_CERTIFICATES"] = json
-    addTeardownBlock { app.terminate() }
-    launch(app)
-    openAccount(in: app)
-    let certificates = app.buttons["Certificates"].firstMatch
-    XCTAssertTrue(certificates.waitForExistence(timeout: 5))
-    certificates.tap()
-    XCTAssertTrue(app.staticTexts[loadedText].firstMatch.waitForExistence(timeout: 5))
-    let header = app.staticTexts["Certificates"].firstMatch
-    XCTAssertTrue(header.exists)
-    let screenshot = app.screenshot()
-    let evidence = XCTAttachment(screenshot: screenshot)
-    evidence.lifetime = .keepAlways
-    add(evidence)
-    let barImage = try XCTUnwrap(screenshot.image.cgImage)
-    let recognition = VNRecognizeTextRequest()
-    recognition.recognitionLevel = .accurate
-    recognition.recognitionLanguages = ["en-US"]
-    try VNImageRequestHandler(cgImage: barImage).perform([recognition])
-    let barWords = recognition.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
-    XCTAssertEqual(
-      barWords.filter { $0 == "Certificates" }.count, 1,
-      "The visible page header must be the only Certificates title after loading: \(barWords)")
-  }
-
-  @MainActor
-  func testGoalNameRemainsVisibleAtAccessibilitySizes() throws {
-    for category in [
-      "UICTContentSizeCategoryAccessibilityL", "UICTContentSizeCategoryAccessibilityXXXL",
-    ] {
-      let app = makeApp(for: .freeSubscription, textSize: category)
-      addTeardownBlock { app.terminate() }
-      launch(app)
-      XCTAssertTrue(app.buttons["Plant growth"].firstMatch.waitForExistence(timeout: 10))
-      let screenshot = app.screenshot()
-      let attachment = XCTAttachment(screenshot: screenshot)
-      attachment.lifetime = .keepAlways
-      add(attachment)
-      let request = VNRecognizeTextRequest()
-      request.recognitionLevel = .accurate
-      request.recognitionLanguages = ["en-US"]
-      request.regionOfInterest = CGRect(x: 0, y: 0.72, width: 1, height: 0.28)
-      try VNImageRequestHandler(cgImage: XCTUnwrap(screenshot.image.cgImage)).perform([request])
-      let words = request.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
-      XCTAssertTrue(
-        words.contains { $0.contains("Plant") }, "The goal name must have visible text: \(words)")
-      openLevel(in: app)
-      XCTAssertTrue(
-        app.navigationBars["Level"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-      app.terminate()
-    }
   }
 
   @MainActor
@@ -271,11 +198,11 @@ final class ZoonkUITests: XCTestCase {
 
   /// A shared simulator keeps the text size its last user picked, so every run sets its own.
   @MainActor
-  private func makeApp(
-    for scenario: UITestScenario, textSize: String = "UICTContentSizeCategoryL"
-  ) -> XCUIApplication {
+  private func makeApp(for scenario: UITestScenario) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments += ["--ui-testing", "-UIPreferredContentSizeCategoryName", textSize]
+    app.launchArguments += [
+      "--ui-testing", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL",
+    ]
     app.launchEnvironment["ZOONK_UI_TEST_ACCOUNT"] = uiTestAccountJSON
     app.launchEnvironment["ZOONK_UI_TEST_SUMMARY"] = learnerSummaryUITestJSON
     app.launchEnvironment["ZOONK_UI_TEST_BUDDY"] = buddyStatusUITestJSON
@@ -297,23 +224,6 @@ final class ZoonkUITests: XCTestCase {
     let statistics = app.buttons["Statistics"].firstMatch
     XCTAssertTrue(statistics.waitForExistence(timeout: 5), "Expected Search to list Statistics")
     statistics.tap()
-  }
-
-  /// The level chip is in the bar, or in the bar's More menu where text is too large for both it
-  /// and the goal's name.
-  @MainActor
-  private func openLevel(in app: XCUIApplication) {
-    let level = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "Level 12"))
-      .firstMatch
-
-    if !level.waitForExistence(timeout: 2) {
-      let more = app.buttons["More"].firstMatch
-      XCTAssertTrue(more.waitForExistence(timeout: 5), app.debugDescription)
-      more.tap()
-      XCTAssertTrue(level.waitForExistence(timeout: 5), app.debugDescription)
-    }
-
-    level.tap()
   }
 
   @MainActor

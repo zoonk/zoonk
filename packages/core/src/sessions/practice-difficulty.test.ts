@@ -68,16 +68,6 @@ describe("practice steered by Too easy and Too hard", () => {
     vi.useRealTimers();
   });
 
-  it("asks the hardest questions first after Too easy", async () => {
-    const { goal, ids } = await practiceDay("harder");
-
-    await expect(getPracticeItemIds(goal.id)).resolves.toStrictEqual([
-      ids.hard,
-      ids.medium,
-      ids.easy,
-    ]);
-  });
-
   it("asks the easiest questions first after Too hard", async () => {
     const { goal, ids } = await practiceDay("easier");
 

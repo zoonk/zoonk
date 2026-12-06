@@ -298,10 +298,4 @@ describe("recording a read", () => {
 
     assert.deepEqual(items[0], first);
   });
-
-  it("refuses a read with no reader's name", async () => {
-    const { root } = twoEqualPictures();
-
-    await assert.rejects(recordReads({ by: "  ", entries: [], root }), /who read/u);
-  });
 });

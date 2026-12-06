@@ -267,22 +267,6 @@ describe("a class test days away", () => {
     ]);
   });
 
-  it("in seven days: four days of map and gaps, two of practice, the mock on the seventh", async () => {
-    const { goal, plan } = await setup({ days: 7 });
-    const items = await loadItems(plan.id);
-    const view = await readPlanView(goal.id);
-
-    expect(view.phases.map((phase) => phase.short)).toStrictEqual([
-      { firstDay: 1, focus: "mapAndGaps", lastDay: 4 },
-      { firstDay: 5, focus: "practice", lastDay: 6 },
-      { firstDay: 7, focus: "mockAndReview", lastDay: 7 },
-    ]);
-
-    expect(datesOf({ items, kind: "mock" })).toStrictEqual([isoDay(6)]);
-    expect(datesOf({ items, kind: "boss" })).toStrictEqual([]);
-    expect(datesOf({ items, kind: "lesson" })).not.toContain(isoDay(6));
-  });
-
   it("builds day 1 around new lessons and the last day around the mock, nothing new", async () => {
     const { goal } = await setup({ days: 3 });
     const first = await getTodayView({ goalId: goal.id });

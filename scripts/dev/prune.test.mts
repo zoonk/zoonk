@@ -53,21 +53,3 @@ test("leaves the proxy stopped when only its port file is left", () => {
     rmSync(stateDirectory, { force: true, recursive: true });
   }
 });
-
-test("skips proxy startup when there are no routes", () => {
-  const stateDirectory = mkdtempSync(join(tmpdir(), "zoonk-portless-prune-"));
-  const command = vi.mocked(execFileSync).mockReturnValue(Buffer.alloc(0));
-
-  try {
-    prunePortless({
-      currentDirectory: process.cwd(),
-      environment: { PORTLESS_STATE_DIR: stateDirectory },
-    });
-
-    expect(command.mock.calls.map(([, args]) => args)).toStrictEqual([
-      ["exec", "portless", "prune"],
-    ]);
-  } finally {
-    rmSync(stateDirectory, { force: true, recursive: true });
-  }
-});

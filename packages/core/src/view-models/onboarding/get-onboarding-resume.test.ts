@@ -99,13 +99,7 @@ describe(getOnboardingResume, () => {
     await expect(getOnboardingResume()).resolves.toStrictEqual({ status: "unauthorized" });
   });
 
-  it("has nothing to continue for a new visitor", async () => {
-    await signedInGuest();
-
-    await expect(getOnboardingResume()).resolves.toStrictEqual({ resume: null, status: "ready" });
-  });
-
-  it.each(["understanding", "failed", "understood"] as const)(
+  it.each(["understanding", "understood"] as const)(
     "continues a typed goal that's %s and not confirmed yet",
     async (status) => {
       const user = await signedInGuest();

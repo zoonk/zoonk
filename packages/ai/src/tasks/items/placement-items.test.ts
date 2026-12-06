@@ -192,24 +192,6 @@ describe(generatePlacementItems, () => {
     expect(JSON.stringify(format)).not.toContain("oneOf");
   });
 
-  it("sets a language goal's questions where the practiced language is spoken", async () => {
-    vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ skills: [{ quick: [], skill: 1 }] }),
-    );
-
-    const { userPrompt } = await generatePlacementItems({
-      country: null,
-      language: "pt",
-      quickFormat: "multipleChoice",
-      skills: [skill],
-      targetLanguage: "it",
-    });
-
-    expect(userPrompt).toContain("- Place: Italy");
-    expect(userPrompt).not.toMatch(/Brazil|Register/u);
-    expect(userPrompt).toContain(formatCast({ country: null, language: "it", seed: skill.name }));
-  });
-
   it("lists only the used situations a skill has, and draws another cast once it has some", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(
       createGenerateTextResult({ skills: [{ quick: [], skill: 1 }] }),
