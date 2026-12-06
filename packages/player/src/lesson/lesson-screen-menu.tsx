@@ -103,6 +103,7 @@ function SoundsItem() {
 function LatinLettersItem() {
   const t = useExtracted();
   const { adapters, lesson } = useLessonPlayerConfig();
+  const { state } = useLessonPlayer();
   const saveFailed = useChangeSaveFailed();
   const [, startSwitching] = useTransition();
   const [shownScript, showScript] = useOptimistic(lesson.readingScript);
@@ -127,6 +128,8 @@ function LatinLettersItem() {
   return (
     <DropdownMenuSwitchItem
       checked={shownScript === latin.code}
+      // An answer being checked comes back in the letters it was sent in, so the switch waits for it.
+      disabled={state.phase === "checking"}
       onCheckedChange={(checked) => switchTo(checked ? latin.code : other.code)}
     >
       <CaseSensitiveIcon aria-hidden="true" />

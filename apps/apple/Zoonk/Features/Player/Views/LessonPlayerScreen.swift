@@ -499,6 +499,8 @@ private struct LessonPlayerContent: View {
         }
       }
       .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
+      // An answer being checked comes back in the letters it was sent in, so the switch waits for it.
+      .disabled(state.phase == .checking)
     }
 
     if state.canSkipWriting {
