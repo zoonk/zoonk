@@ -28,6 +28,15 @@ function expectCenteredChipMark(chip: Element) {
   expect(icon.top + icon.height / 2).toBeCloseTo(label.top + label.height / 2, 0);
 }
 
+/** The room the sum's total takes, which "?" holds for the number from the start. */
+function areaTotalWidth(): number {
+  return (
+    document
+      .querySelector("[data-slot=activity-readout]")
+      ?.lastElementChild?.getBoundingClientRect().width ?? 0
+  );
+}
+
 /** The sum under an area model, piece by piece, as the learner reads it. */
 function areaSum(): string {
   const readout = document.querySelector("[data-slot=activity-readout]");
@@ -70,11 +79,14 @@ describe("lesson activities", () => {
 
     await expect.poll(areaSum).toBe("170 + 60 + 68 + 24 = ?");
 
+    const room = areaTotalWidth();
+
     await page.getByRole("radio", { name: /322 m²/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
 
     await expect.poll(areaSum).toMatch(/^170 \+ 60 \+ 68 \+ 24 = 322\b/u);
+    expect(areaTotalWidth()).toBe(room);
   });
 
   it("area model: an explanation that explores it shows the total", async () => {

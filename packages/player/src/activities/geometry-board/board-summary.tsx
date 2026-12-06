@@ -65,7 +65,7 @@ function AngleFan({ isHeld, reading }: { isHeld: boolean; reading: BoardReading 
           )}
         </svg>
 
-        <ActivityCanvasLabel className="pb-1 whitespace-nowrap">
+        <ActivityCanvasLabel className="min-w-0 pb-1">
           {isTriangle ? t("a straight line") : t("a full turn")}
         </ActivityCanvasLabel>
       </div>
