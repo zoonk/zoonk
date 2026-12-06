@@ -42,9 +42,9 @@ const helloAndThanksLesson: SeedLesson = {
         feedback: en("Хвала is thank you: “Thanks, I'm fine.”"),
         question: en("Fill in the blank"),
         romanizations: {
-          "Хвала, добро сам.": "Hvala, dobro sam.",
           Здраво: "Zdravo",
           Хвала: "Hvala",
+          "Хвала, добро сам.": "Hvala, dobro sam.",
         },
         template: "[BLANK], добро сам.",
       },
@@ -94,7 +94,9 @@ const serbianUnits: SeedChapter[] = [
 export const serbianCourse: SeedCourse = {
   category: "languages",
   chapters: serbianUnits,
-  description: en("Serbian for everyday life, from the first hello to finding your way in Belgrade."),
+  description: en(
+    "Serbian for everyday life, from the first hello to finding your way in Belgrade.",
+  ),
   format: "language",
   items: [],
   key: "serbian",

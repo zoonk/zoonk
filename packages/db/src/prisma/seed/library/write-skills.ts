@@ -175,7 +175,12 @@ export async function writeVocabulary({
   const words = await Promise.all(
     (course.words ?? []).map(async (entry) => {
       const word = await prisma.word.upsert({
-        create: { organizationId, romanization: entry.romanization, targetLanguage, word: entry.text },
+        create: {
+          organizationId,
+          romanization: entry.romanization,
+          targetLanguage,
+          word: entry.text,
+        },
         update: {},
         where: { orgWord: { organizationId, targetLanguage, word: entry.text } },
       });
