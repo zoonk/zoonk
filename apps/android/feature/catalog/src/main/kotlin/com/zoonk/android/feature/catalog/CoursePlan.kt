@@ -28,6 +28,7 @@ import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.roundParts
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimate
@@ -129,21 +130,22 @@ private fun UndatedHeadline(
     }
 }
 
-/** Minutes stay exact until they're written, so the totals are the day's own time, never a sum of rounded rows. */
+/** The total is the day's own time, and each row its share of it, so the rows add up to the total over them. */
 @Composable
 private fun FirstDay(
     estimate: CoursePlanEstimateCalendar,
     chapterTitles: Map<String, String>,
 ) {
     val locale = currentLocale()
+    val rowMinutes = roundParts(estimate.firstDay.map { it.dayMinutes }, digits = 0)
     val steps =
         estimate.firstDay.mapIndexed { index, lesson ->
             DayStep(
                 id = lesson.lessonId.toString(),
                 title = lesson.title,
                 detail = lesson.chapterId?.let { chapterTitles[it.toString()] },
-                minutes = lesson.dayMinutes,
-                state = if (index == 0) DayStepState.Current else DayStepState.Ahead,
+                minutes = rowMinutes[index],
+                state = DayStepState.Ahead,
             )
         }
     val folded = steps.drop(TODAY_ROWS)

@@ -27,12 +27,6 @@ class BoardGeometryTest {
     }
 
     @Test
-    fun roundedPartsAddUpToTheRoundedTotal() {
-        assertEquals(listOf(33.0, 33.0, 34.0, 60.0), BoardGeometry.roundParts(listOf(33.3, 33.3, 33.4, 59.96), 0))
-        assertEquals(listOf(72.0, 45.0, 63.0), BoardGeometry.roundParts(listOf(71.565, 45.0, 63.435), 0))
-    }
-
-    @Test
     fun movesACornerOnlyToAFairShape() {
         val bounds = BoardGeometry.bounds(Measure.ANGLE_SUM, triangle, 1.0)
         val move = { index: Int, to: Vec ->
