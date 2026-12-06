@@ -12518,6 +12518,11 @@ msgid "Chart"
 msgstr "도표"
 
 #: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "맵"
+
+#: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
 msgid "Text"
 msgstr "지문"

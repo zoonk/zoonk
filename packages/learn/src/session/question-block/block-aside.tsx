@@ -14,6 +14,7 @@ function useMaterialTitle() {
       audio: t("Recording"),
       case: t("Case"),
       chart: t("Chart"),
+      map: t("Map"),
       text: t("Text"),
     };
 

@@ -12518,6 +12518,11 @@ msgid "Chart"
 msgstr "Wykres"
 
 #: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "Mapa"
+
+#: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
 msgid "Text"
 msgstr "Tekst"
