@@ -77,6 +77,16 @@ export const planEffectSchema = z
         description:
           "For a focus: when each focused area's first lesson is due after the change and before it. It may stay after what the area builds on",
       }),
+    audience: z
+      .object({
+        after: z.enum(["general", "practitioner"]),
+        before: z.enum(["general", "practitioner"]),
+      })
+      .optional()
+      .meta({
+        description:
+          "For a switch of whom lessons are written for: practitioner lessons assume the learner works in the goal's field, general ones don't. The lessons ahead are written again for `after`; finished lessons stay done. The lesson counts and dates are unknown until they're written, so they read zero and null",
+      }),
     endDateAfter: isoDateSchema
       .nullable()
       .meta({ description: "When the plan ends after the change" }),
