@@ -302,7 +302,7 @@ export async function decidePlanChange({
 
     const refusal = await decide({ decision: { change, context: owned.context }, input });
 
-    if (refusal?.status === "repriced") {
+    if (refusal?.status === "repriced" || refusal?.status === "withdrawn") {
       return { change: await loadPlanChangeView(change.id), status: "updated" as const };
     }
 

@@ -85,13 +85,21 @@ export const todayResponseSchema = z
       .default(null)
       .meta({
         description:
-          "Today's one notice, the most pressing first: `exam` (its days and how it went), `planChange`, `insight`, `sourceChange`, `uploadRequest`, `examChoice`, `practice` (a language goal's words to say again, from its Today view), `focusTest` or `suggestedGoal`; null when none applies",
+          "Today's one notice, the most pressing first: `exam` (its days and how it went), `rebuild` (new lessons the learner asked for being written, or stopped: see `rebuild`), `planChange`, `insight`, `sourceChange`, `uploadRequest`, `examChoice`, `practice` (a language goal's words to say again, from its Today view), `focusTest` or `suggestedGoal`; null when none applies",
       }),
     planChange: planChangeSchema
       .nullable()
       .meta({
         description:
           "The plan change to answer on Today, only when the learner has a say: the newest proposal waiting for an OK, or missed days of the last day that put the goal's date at risk (`behind`) until it's answered. Changes the plan makes on its own (missed days moved forward, closer estimates, test-outs, relearns) stay in the plan's `changes` and aren't Today's news. Answer it with POST /v1/goals/{goalId}/plan/changes/{changeId}",
+      }),
+    rebuild: z
+      .enum(["preparing", "failed"])
+      .nullable()
+      .default(null)
+      .meta({
+        description:
+          "New lessons the learner asked for (another content country or audience) while they're written (`preparing`; the current ones stay playable), or `failed` when writing them stopped: retry with POST /v1/goals/{goalId}/generations. Null when none are owed",
       }),
     progress: z
       .discriminatedUnion("measure", [

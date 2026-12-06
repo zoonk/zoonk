@@ -229,7 +229,7 @@ export async function acceptAudience({
   audience: LessonAudience;
   change: PlanChange;
   context: PlanContext;
-}): Promise<{ status: "conflict" } | null> {
+}): Promise<{ status: "conflict" } | { status: "withdrawn" } | null> {
   const refusal = await writeLearnerChange(
     { lockPlanIds: [context.plan.id], userId: context.goal.userId },
     async (tx) => {
@@ -242,6 +242,8 @@ export async function acceptAudience({
       const payload = parsePlanChangePayload(change.payload);
       const evidence = payload.audienceEvidence;
 
+      // A background the learner changed after the offer was written no longer backs it: it's
+      // withdrawn, since accepting it again can never succeed.
       if (evidence?.startsWith("verdict:")) {
         const { hash } = await readAudienceInputs({ goal, tx });
 
@@ -250,7 +252,14 @@ export async function acceptAudience({
           hash !== goal.audienceEvidenceHash ||
           evidence !== getAudienceVerdictKey({ goalId: goal.id, hash })
         ) {
-          return unchanged({ status: "conflict" as const });
+          const { count } = await tx.planChange.updateMany({
+            data: { status: "replaced" },
+            where: { id: change.id, planId: context.plan.id, status: "proposed" },
+          });
+
+          return count === 0
+            ? unchanged({ status: "conflict" as const })
+            : { status: "withdrawn" as const };
         }
       }
 
@@ -272,7 +281,7 @@ export async function acceptAudience({
     },
   );
 
-  if (!refusal) {
+  if (refusal?.status !== "conflict") {
     revalidatePlanTags(context.goal.userId);
   }
 

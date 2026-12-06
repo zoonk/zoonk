@@ -7,6 +7,7 @@ export const TODAY_NOTICE_KINDS = [
   "insight",
   "planChange",
   "practice",
+  "rebuild",
   "sourceChange",
   "suggestedGoal",
   "uploadRequest",
@@ -31,6 +32,7 @@ type NoticeTodayView = {
     NonNullable<TodayView["planChange"]>,
     "behind" | "canUndo" | "id" | "kind" | "status"
   > | null;
+  rebuild: TodayView["rebuild"];
   session: {
     blocks: Pick<TodaySession["blocks"][number], "status">[];
     freshStart: TodaySession["freshStart"];
@@ -105,6 +107,7 @@ export function pickTodayNotice({
     ? pressing
     : [
         ...pressing,
+        ["rebuild", today.rebuild !== null],
         ["planChange", planChange],
         ["insight", insightChange === "proposed"],
         ["sourceChange", host.sourceChange],

@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
+import { loadGoalRebuild } from "../goals/_utils/goal-country-views";
 import { getGoal } from "../goals/get-goal";
 import { updateGoal } from "../goals/update-goal";
 import { offerAudienceFromWindow } from "../sessions/_utils/audience-window-offer";
@@ -202,6 +203,15 @@ describe("audience changes", () => {
     expect(after.map((item) => [item.id, item.status])).toStrictEqual(
       items.map((item) => [item.id, item.id === finished?.id ? "done" : item.status]),
     );
+
+    await expect(loadGoalRebuild(goal)).resolves.toBe("preparing");
+
+    await prisma.followUp.updateMany({
+      data: { failedAt: NOW },
+      where: { key: goal.id, kind: "rebuildGoalCurriculum" },
+    });
+
+    await expect(loadGoalRebuild(goal)).resolves.toBe("failed");
   });
 
   it("writes nothing when the offer was already answered", async () => {
@@ -227,6 +237,32 @@ describe("audience changes", () => {
     await expect(listOwed(user.id)).resolves.not.toContainEqual(
       expect.objectContaining({ kind: "rebuildGoalCurriculum" }),
     );
+  });
+
+  it("withdraws an offer whose reading of the learner's background no longer holds, instead of refusing it", async () => {
+    const { goal, plan, user } = await setup();
+
+    const offer = await propose({
+      audience: "practitioner",
+      evidence: "verdict:an-earlier-reading",
+      goal,
+      planId: plan.id,
+    });
+
+    await expect(decide(goal.id, offer?.changeId ?? "", "applied")).resolves.toMatchObject({
+      change: { id: offer?.changeId, status: "replaced" },
+      status: "updated",
+    });
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    expect(saved.audienceChoice).toBeNull();
+
+    await expect(listOwed(user.id)).resolves.not.toContainEqual(
+      expect.objectContaining({ kind: "rebuildGoalCurriculum" }),
+    );
+
+    await expect(loadTodayPlanChange({ goal, now: NOW, timeZone: TIME_ZONE })).resolves.toBeNull();
   });
 
   it("the learner's own choice wins over a later verdict and replaces a waiting offer", async () => {

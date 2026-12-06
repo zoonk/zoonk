@@ -9,6 +9,7 @@ import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
 import { type ExamDocument, getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
 import { loadExamMoment } from "../../exams/view/load-exam-moment";
+import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
 import { getCurrentSuggestedGoal } from "../../goals/suggestions/get-current-suggested-goal";
 import { type SuggestedGoalView } from "../../goals/suggestions/suggested-goal-contract";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -90,6 +91,11 @@ export type TodayView = {
   /** Only actionable changes; proposals wait while the expired-trial notice owns the suggestion slot. */
   planChange: TodayPlanChangeView | null;
   progress: TodayProgress | null;
+  /**
+   * New lessons the learner asked for (another country or audience) while they're being written,
+   * or after writing them stopped; null when none are owed.
+   */
+  rebuild: "failed" | "preparing" | null;
   session: DayView;
   /** Class-test day sequence; null for other plans. */
   shortPlan: ShortPlanToday | null;
@@ -249,6 +255,7 @@ async function readAdmittedToday({
     focusTest,
     uploadRequest,
     allowance,
+    rebuild,
   ] = await Promise.all([
     loadSessionDay({ day, goal: owned.goal, userId }),
     loadAroundSession({ owned, selection: day.selection, session: day.session, timeZone }),
@@ -261,6 +268,7 @@ async function readAdmittedToday({
     loadFocusTestSuggestion({ goal: owned.goal, localDate: day.session.localDate, timeZone }),
     toGoalUploadRequest(owned.goal),
     getAllowance(),
+    loadGoalRebuild(owned.goal).then((state) => (state === "none" ? null : state)),
   ]);
 
   const { exam, lessonStates, shortPlan, studied } = sessionDay;
@@ -291,6 +299,7 @@ async function readAdmittedToday({
       focusTest,
       insight,
       planChange,
+      rebuild,
       session: studySession,
       studiedToday,
       suggestedGoal,
@@ -323,6 +332,7 @@ async function readAdmittedToday({
       notice,
       planChange,
       progress: toTodayProgress({ ...around, lessonsToday }),
+      rebuild,
       session: studySession,
       shortPlan,
       sourceChange,
