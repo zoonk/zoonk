@@ -39,6 +39,18 @@ msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "내 답"
 
+#. Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field.
+#: src/_components/audience-mark.tsx
+msgctxt "z_a-ig"
+msgid "For everyone"
+msgstr "모두를 위한"
+
+#. Marks lessons or a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
+#: src/_components/audience-mark.tsx
+msgctxt "MgRkLo"
+msgid "For professionals"
+msgstr "전문가용"
+
 #: src/_components/brain-power-amount.tsx
 #: src/_components/moment-readouts.tsx
 msgctxt "XjzZDx"
@@ -593,8 +605,10 @@ msgctxt "L_oGIZ"
 msgid "Not in your plan"
 msgstr "계획에 없어요"
 
+#. Row with whom the learner's lessons are written for, such as "For professionals"
 #: src/_components/lesson-list.tsx
 #: src/journey/journey-path.tsx
+#: src/onboarding/plan-receipt.tsx
 #: src/plan-diff/use-change-rows.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -627,6 +641,7 @@ msgstr "내 계획에 포함"
 #: src/onboarding/steps/plan-start-notice.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/step-parts.tsx
+#: src/plan/plan-audience.tsx
 #: src/plan/plan-bases-sheet.tsx
 #: src/plan/plan-offer-preview.tsx
 #: src/plan/plan-past-date-suggestion.tsx
@@ -636,6 +651,7 @@ msgstr "내 계획에 포함"
 #: src/session/next-stop-bar.tsx
 #: src/session/open-next-step.tsx
 #: src/speech/speech-parts.tsx
+#: src/today/today-rebuild.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
@@ -3179,6 +3195,12 @@ msgid "Practice"
 msgstr "연습하기"
 
 #: src/conversation/tutor-plan-change.tsx
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "새 계획을 준비하고 있어요"
+
+#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 #: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
@@ -3195,6 +3217,13 @@ msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "변경을 취소했어요. 계획이 원래대로 돌아갔어요."
 
+#. After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn
+#: src/conversation/tutor-plan-change.tsx
+#: src/today/today-plan-change.tsx
+msgctxt "KoauMa"
+msgid "This suggestion no longer applies."
+msgstr "이 제안은 더 이상 적용되지 않아요."
+
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
 msgid "A newer suggestion replaced this one."
@@ -3208,6 +3237,7 @@ msgstr "내가 정한 날짜 사용하기"
 
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/focus-test-proposal.tsx
+#: src/plan/plan-audience.tsx
 #: src/plan/plan-offer-preview.tsx
 #: src/today/today-plan-change.tsx
 msgctxt "ZPLfTK"
@@ -9381,12 +9411,6 @@ msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "그만 풀고 내 답변 반영하기"
 
-#. Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.
-#: src/onboarding/plan-receipt.tsx
-msgctxt "wLgOSY"
-msgid "Lessons for someone in the field"
-msgstr "해당 분야 종사자를 위한 레슨"
-
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10452,6 +10476,30 @@ msgctxt "LcFFqV"
 msgid "New lessons start"
 msgstr "새 레슨 시작"
 
+#. Asks whether the goal's next lessons should be written for people who work in its field, such as doctors
+#: src/plan/audience-words.ts
+msgctxt "ddvBu_"
+msgid "Lessons for professionals?"
+msgstr "전문가용 레슨으로 할까요?"
+
+#. Asks whether the goal's next lessons should be written for anyone, explaining the field's terms
+#: src/plan/audience-words.ts
+msgctxt "vZ_hDk"
+msgid "Lessons for everyone?"
+msgstr "누구나 배울 수 있는 레슨으로 할까요?"
+
+#. Says the goal's lessons are now written for people who work in its field, such as doctors
+#: src/plan/audience-words.ts
+msgctxt "9f-Ndw"
+msgid "Lessons for professionals from now on."
+msgstr "앞으로는 전문가용 레슨으로 제공돼요."
+
+#. Says the goal's lessons are now written for anyone, explaining the field's terms
+#: src/plan/audience-words.ts
+msgctxt "i0qFNZ"
+msgid "Lessons for everyone from now on."
+msgstr "앞으로는 누구나 배울 수 있는 레슨으로 제공돼요."
+
 #: src/plan/daily-time-value.tsx
 msgctxt "xqyYxG"
 msgid "{weekdays} · {weekend} weekends"
@@ -10502,47 +10550,11 @@ msgctxt "p2OROv"
 msgid "What you practice"
 msgstr "연습 내용"
 
-#. A choice about the learner's background: they don't work in the field of the subject they're learning.
+#. Title of a choice between lessons written for someone who works in the goal's field or for someone new to it
 #: src/plan/plan-audience.tsx
-msgctxt "kzwN1S"
-msgid "I'm new to this field"
-msgstr "이 분야는 처음이에요"
-
-#. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
-#: src/plan/plan-audience.tsx
-msgctxt "_Kx9qa"
-msgid "I work in this field"
-msgstr "이 분야에서 일해요"
-
-#. Confirms a new background for the goal
-#: src/plan/plan-audience.tsx
-msgctxt "ZjJ58j"
-msgid "Change background"
-msgstr "경험 변경"
-
-#. Title of the question before a goal's lessons are written for another reader
-#: src/plan/plan-audience.tsx
-msgctxt "xGYlIf"
-msgid "Change your background?"
-msgstr "경험을 변경할까요?"
-
-#. Under the question before switching to lessons for someone in the field
-#: src/plan/plan-audience.tsx
-msgctxt "6bzO1o"
-msgid "We'll write your next lessons for someone who works in this field. Finished lessons stay done."
-msgstr "다음 레슨은 이 분야에서 일하는 분을 대상으로 만들게요. 완료한 레슨은 그대로 완료 상태로 남아요."
-
-#. Under the question before switching to lessons for a newcomer
-#: src/plan/plan-audience.tsx
-msgctxt "yKMfpb"
-msgid "We'll write your next lessons for someone new to this field. Finished lessons stay done."
-msgstr "다음 레슨은 이 분야를 처음 접하는 분을 대상으로 만들게요. 완료한 레슨은 그대로 완료 상태로 남아요."
-
-#. Title of a choice between working in the field of the goal's subject or being new to it
-#: src/plan/plan-audience.tsx
-msgctxt "7h1IcI"
-msgid "Your background"
-msgstr "내 경험"
+msgctxt "tPfLGR"
+msgid "Who your lessons are for"
+msgstr "레슨 대상"
 
 #. Under the choice of working in the goal's field
 #: src/plan/plan-audience.tsx
@@ -10550,11 +10562,23 @@ msgctxt "Yl1z7m"
 msgid "Lessons use the field's terms and cases"
 msgstr "레슨에서 이 분야의 용어와 사례를 다뤄요"
 
+#. A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease.
+#: src/plan/plan-audience.tsx
+msgctxt "_Kx9qa"
+msgid "I work in this field"
+msgstr "이 분야에서 일해요"
+
 #. Under the choice of being new to the goal's field
 #: src/plan/plan-audience.tsx
 msgctxt "NW6zwH"
 msgid "Lessons explain the field's terms as they come up"
 msgstr "레슨에서 이 분야의 용어가 나오면 설명해 드려요"
+
+#. A choice about the learner's background: they don't work in the field of the subject they're learning.
+#: src/plan/plan-audience.tsx
+msgctxt "kzwN1S"
+msgid "I'm new to this field"
+msgstr "이 분야는 처음이에요"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -10838,14 +10862,9 @@ msgid "Test what you know"
 msgstr "아는 내용 확인하기"
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "새 계획을 준비하고 있어요"
-
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "UyJ0-k"
-msgid "Keep studying this one until then."
-msgstr "그동안은 지금 계획대로 계속 공부하세요."
+msgctxt "qeSUI3"
+msgid "Your plan is as it was."
+msgstr "계획은 그대로예요."
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "w5tLGV"
@@ -10853,9 +10872,9 @@ msgid "Your new plan couldn't be made"
 msgstr "새 계획을 만들지 못했어요"
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "qeSUI3"
-msgid "Your plan is as it was."
-msgstr "계획은 그대로예요."
+msgctxt "UyJ0-k"
+msgid "Keep studying this one until then."
+msgstr "그동안은 지금 계획대로 계속 공부하세요."
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
@@ -11114,12 +11133,6 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "시험일을 {date}쯤으로 바꿀까요?"
 
-#. The learner switched whom their lessons are written for; new ones are being written
-#: src/plan/use-change-sentence.ts
-msgctxt "nEdJ1B"
-msgid "Done. Keep studying these lessons until the new ones are ready."
-msgstr "변경했어요. 새 레슨이 준비될 때까지 지금 레슨을 계속 학습해 주세요."
-
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11131,6 +11144,8 @@ msgid "Done. The change starts on your next study day."
 msgstr "완료했어요. 변경 사항은 다음 학습일부터 적용돼요."
 
 #: src/plan/use-change-sentence.ts
+#: src/today/today-insight.tsx
+#: src/today/today-plan-change.tsx
 msgctxt "r84WhO"
 msgid "Done."
 msgstr "완료했어요."
@@ -11294,18 +11309,6 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "{level}까지 공부할까요?"
 
-#. Asks to write the lessons for someone who works in the goal's field
-#: src/plan/use-operation-question.ts
-msgctxt "eBJ8OK"
-msgid "Lessons for someone in the field?"
-msgstr "이 분야에서 일하는 분을 위한 레슨?"
-
-#. Asks to write the lessons for someone new to the goal's field
-#: src/plan/use-operation-question.ts
-msgctxt "lw2vQr"
-msgid "Lessons for someone new to the field?"
-msgstr "이 분야를 처음 접하는 분을 위한 레슨?"
-
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11468,18 +11471,6 @@ msgstr "앞으로 연습 비중이 커져요."
 msgctxt "Uk3JNb"
 msgid "More explanation from now on."
 msgstr "앞으로 설명 비중이 커져요."
-
-#. Says the lessons are written for someone who works in the goal's field
-#: src/plan/use-operation-statement.ts
-msgctxt "aPYqUp"
-msgid "Lessons for someone in the field from now on."
-msgstr "앞으로 이 분야에서 일하는 분을 위한 레슨."
-
-#. Says the lessons are written for someone new to the goal's field
-#: src/plan/use-operation-statement.ts
-msgctxt "QthVsv"
-msgid "Lessons for someone new to the field from now on."
-msgstr "앞으로 이 분야를 처음 접하는 분을 위한 레슨."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"
