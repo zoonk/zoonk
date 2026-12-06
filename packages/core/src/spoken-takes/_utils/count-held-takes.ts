@@ -16,7 +16,7 @@ import {
   spokenPracticeAnswerSchema,
 } from "../../mistakes/_utils/record-spoken-practice";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
-import { HELD_TAKE_GONE, dropHeldTake } from "./held-takes";
+import { HELD_TAKE_GONE, claimHeldTake, dropHeldTake } from "./held-takes";
 
 type Counting = {
   keepReplayForSettlement?: boolean;
