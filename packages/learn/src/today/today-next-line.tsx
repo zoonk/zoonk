@@ -61,7 +61,7 @@ export function NextConnection({ block }: { block: DayStep }) {
 
   return (
     <p
-      className="text-muted-foreground relative z-1 ps-7 text-xs leading-4 text-pretty"
+      className="text-muted-foreground pointer-events-none relative z-1 ps-7 text-xs leading-4 text-pretty"
       data-slot="today-next-connection"
     >
       {block.goalConnection}
