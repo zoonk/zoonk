@@ -40,6 +40,7 @@ import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.Submission
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
+import com.zoonk.android.feature.questions.AnsweredMark
 import com.zoonk.android.feature.questions.NotToday
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.api.models.CheckpointQuestionsInner
@@ -288,11 +289,45 @@ class QuestionBlockViewModel(
     /** "I can't talk now", the same for the rest of the day as in lessons; a refused check listens for the rest of the visit. */
     val cantTalk: Boolean get() = day.cantTalk || saying.value?.refused == true
 
-    fun setCantTalk(chosen: Boolean) = day.setCantTalk(chosen, sessions.current, viewModelScope)
+    fun setCantTalk(chosen: Boolean) {
+        day.setCantTalk(chosen, sessions.current, viewModelScope)
+        if (chosen && cantListen) restoreSayItQuestions()
+    }
 
     val cantListen: Boolean get() = day.cantListen
 
-    fun setCantListen(chosen: Boolean) = day.setCantListen(chosen, sessions.current, viewModelScope)
+    fun setCantListen(chosen: Boolean) {
+        day.setCantListen(chosen, sessions.current, viewModelScope)
+        if (chosen && cantTalk) restoreSayItQuestions()
+    }
+
+    private fun restoreSayItQuestions() {
+        val current = shownRead.value ?: return
+        if (current.sayIt == null) return
+        val detail = latest ?: return
+        val answers = run.value?.answers.orEmpty()
+        val saved = current.questions.mapIndexedNotNull { index, question -> answers[index]?.let { question.itemId to it } }.toMap()
+        val original = questions(detail, false)
+        val restored =
+            original.copy(
+                questions =
+                    original.questions.map { question ->
+                        val grade = saved[question.itemId]
+                        if (grade == null) {
+                            question
+                        } else {
+                            val mark = AnsweredMark(isCorrect = grade.isCorrect, blank = grade.blank)
+                            question.copy(answered = mark)
+                        }
+                    },
+            )
+        val ownAnswers = original.questions.mapIndexedNotNull { index, question -> saved[question.itemId]?.let { index to it } }.toMap()
+        sayItPlays = false
+        saying.value = null
+        shownRead.value = restored
+        start(restored)
+        run.update { it?.copy(answers = ownAnswers) }
+    }
 
     /** Until the learner's choices for the day are read, the say-it plays no sound on its own. */
     val todayChoicesRead: Boolean get() = day.isRead
@@ -355,7 +390,11 @@ class QuestionBlockViewModel(
 
             is GradeOutcome.Limited -> {
                 sayItSpoken = null
-                saying.update { it?.copy(refused = true, lesson = it.lesson.copy(phase = LessonPhase.Playing, answers = emptyMap())) }
+                if (day.cantListen) {
+                    restoreSayItQuestions()
+                } else {
+                    saying.update { it?.copy(refused = true, lesson = it.lesson.copy(phase = LessonPhase.Playing, answers = emptyMap())) }
+                }
                 GradeOutcome.Obsolete
             }
 

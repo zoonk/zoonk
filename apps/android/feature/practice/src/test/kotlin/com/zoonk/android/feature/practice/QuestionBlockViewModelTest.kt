@@ -77,6 +77,7 @@ class QuestionBlockViewModelTest {
     private var answer: () -> StudyAnswerFeedback = { feedback(isCorrect = true) }
     private var finishes = 0
     private var sayIt: JsonObject? = null
+    private var speak: suspend () -> SpokenAnswerGrade = { error("Not used") }
     private var finish: suspend () -> StudyBlockCompletion = {
         finishes++
         throw ApiException(ApiError.Network)
@@ -168,7 +169,7 @@ class QuestionBlockViewModelTest {
                     recording: VoiceRecording,
                     attemptId: UUID,
                     timeZone: String,
-                ): SpokenAnswerGrade = error("Not used")
+                ): SpokenAnswerGrade = speak()
 
                 override suspend fun listenSayIt(
                     session: AuthenticatedSession,
@@ -518,6 +519,89 @@ class QuestionBlockViewModelTest {
 
             assertEquals(listOf(FIRST, SECOND), read.questions.map { it.itemId })
             assertNull(read.sayIt)
+        }
+
+    @Test
+    fun aRefusedSpokenCheckRestoresQuestionsWhenTheLearnerCannotListen() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            speak = {
+                throw ApiException(
+                    ApiError.Unavailable,
+                    "USAGE_LIMIT_REACHED",
+                    402,
+                    JsonObject(mapOf("limit" to JsonObject(mapOf("period" to JsonPrimitive("day"), "tier" to JsonPrimitive("free"))))),
+                )
+            }
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
+            drafts.follow { DraftsChange(ANA) }
+            val choices = TodayChoices(drafts)
+            choices.set(session.current!!, TodayChoice.CantListen, true)
+            advanceUntilIdle()
+            val viewModel = viewModel(choices = choices)
+            val read = started(viewModel)
+            viewModel.submit(read.questions[0], Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next(read.questions)
+            advanceUntilIdle()
+            viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
+            advanceUntilIdle()
+
+            assertNull(viewModel.sayIt.value)
+            assertNull(viewModel.read.value?.sayIt)
+            assertEquals(
+                listOf(FIRST, SECOND),
+                viewModel.read.value
+                    ?.questions
+                    ?.map { it.itemId },
+            )
+            assertEquals(1, viewModel.state.value?.index)
+            assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
+            assertEquals(
+                true,
+                viewModel.read.value
+                    ?.questions
+                    ?.first()
+                    ?.answered
+                    ?.isCorrect,
+            )
+            viewModel.begin(detail())
+            advanceUntilIdle()
+            assertEquals(
+                true,
+                viewModel.state.value
+                    ?.answers
+                    ?.get(0)
+                    ?.isCorrect,
+            )
+            assertEquals(1, viewModel.state.value?.index)
+            assertEquals(0, finishes)
+        }
+
+    @Test
+    fun choosingCannotTalkRestoresQuestionsWhenTheLearnerCannotListen() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
+            drafts.follow { DraftsChange(ANA) }
+            val choices = TodayChoices(drafts)
+            choices.set(session.current!!, TodayChoice.CantListen, true)
+            advanceUntilIdle()
+            val viewModel = viewModel(choices = choices)
+            val read = started(viewModel)
+            viewModel.submit(read.questions[0], Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next(read.questions)
+            advanceUntilIdle()
+            viewModel.setCantTalk(true)
+            advanceUntilIdle()
+            val restored = requireNotNull(viewModel.read.value)
+            val run = requireNotNull(viewModel.state.value)
+
+            assertNull(restored.sayIt)
+            assertEquals(listOf(FIRST, SECOND), restored.questions.map { it.itemId })
+            assertEquals(1, run.index)
+            assertEquals(true, run.answers[0]?.isCorrect)
         }
 
     @Test
