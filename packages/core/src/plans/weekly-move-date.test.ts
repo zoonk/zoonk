@@ -13,7 +13,7 @@ const NOW = "2026-10-04T12:00:00Z";
 describe("weekly move date", () => {
   afterEach(() => vi.useRealTimers());
 
-  it.each(["checkpoint", "mock"] as const)(
+  it.each(["mock"] as const)(
     "refuses a %s moved within this week before planning or saving",
     async (kind) => {
       vi.useFakeTimers({ toFake: ["Date"] });

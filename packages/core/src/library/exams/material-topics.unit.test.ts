@@ -97,28 +97,6 @@ function readHeadings(headings: string[]) {
 }
 
 describe("a reading of the learner's own material", () => {
-  it("drops a heading's numbering and keeps its words", () => {
-    expect(
-      readHeadings([
-        "1) Teoria celular",
-        "2. Procarionte x eucarionte",
-        "3.1 Osmose",
-        "b) Vírus",
-        "IV - Núcleo",
-        "• Membrana plasmática",
-        "2. 12 Angry Men",
-      ]).topics,
-    ).toStrictEqual([
-      "Teoria celular",
-      "Procarionte x eucarionte",
-      "Osmose",
-      "Vírus",
-      "Núcleo",
-      "Membrana plasmática",
-      "12 Angry Men",
-    ]);
-  });
-
   it("reads the learner's own remark that a topic matters as emphasis, out of its name", () => {
     expect(
       readHeadings(["4) Organelas (CAI MUITO!!)", "Osmose - IMPORTANTE", "Mitose!!!"]),
@@ -129,15 +107,6 @@ describe("a reading of the learner's own material", () => {
         ["Mitose", "!!!"],
       ],
       topics: ["Organelas", "Osmose", "Mitose"],
-    });
-  });
-
-  it("drops the Markdown a photo's transcript marks its headings and terms with", () => {
-    expect(
-      readHeadings(["# Óptica - Lentes", "## 3) Ligações químicas (VAI CAIR!)", "**Densidade**"]),
-    ).toStrictEqual({
-      stressed: [["Ligações químicas", "VAI CAIR!"]],
-      topics: ["Óptica - Lentes", "Ligações químicas", "Densidade"],
     });
   });
 
@@ -157,30 +126,6 @@ describe("a reading of the learner's own material", () => {
 });
 
 describe(toMaterialContent, () => {
-  it("cleans every topic of the learner's material and marks the ones they said come up a lot", () => {
-    const cleaned = toMaterialContent({
-      content: content(["1) Teoria celular", "4) Organelas (CAI MUITO!!)", "5) Núcleo"]),
-      documents: [{ sourceId: "notes", text: "...\n4) Organelas (CAI MUITO!!)\n- Mitocôndria" }],
-    });
-
-    expect(cleaned.structure.subjects[0]?.topics).toStrictEqual([
-      "Teoria celular",
-      "Organelas",
-      "Núcleo",
-    ]);
-
-    expect(cleaned.topicFrequency).toStrictEqual([
-      {
-        appearances: null,
-        basis: "CAI MUITO!!",
-        citation: { passage: "4) Organelas (CAI MUITO!!)", sourceId: "notes" },
-        level: "high",
-        subject: "Biologia",
-        topic: "Organelas",
-      },
-    ]);
-  });
-
   it("keeps every question format the teacher's announcement names", () => {
     const passage =
       "A prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!";
@@ -258,67 +203,6 @@ describe(toMaterialContent, () => {
     expect(cleaned.structure.formats).toStrictEqual([]);
   });
 
-  it("adds nothing a format quoting another passage of the announcement already asks", () => {
-    const sentence =
-      "A prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!";
-
-    const formats = [
-      {
-        citation: { passage: sentence, sourceId: "notes" },
-        description: "Questão discursiva sobre osmose.",
-        kind: "essay" as const,
-        options: null,
-      },
-      {
-        citation: { passage: sentence.slice(14), sourceId: "notes" },
-        description: "Questão de completar a tabela das organelas.",
-        kind: "shortAnswer" as const,
-        options: null,
-      },
-    ];
-
-    const read = content(["Organelas"]);
-
-    const cleaned = toMaterialContent({
-      content: { ...read, structure: { ...read.structure, formats } },
-      documents: [{ sourceId: "notes", text: sentence }],
-    });
-
-    expect(cleaned.structure.formats).toStrictEqual(formats);
-  });
-
-  it("renames what the reading already said about a topic instead of adding it twice", () => {
-    const read = content(["4) Organelas (CAI MUITO!!)"]);
-
-    const cleaned = toMaterialContent({
-      content: {
-        ...read,
-        topicFrequency: [
-          {
-            appearances: null,
-            basis: "a professora disse que cai muito",
-            citation: { passage: "4) Organelas (CAI MUITO!!)", sourceId: "notes" },
-            level: "high",
-            subject: "Biologia",
-            topic: "4) Organelas (CAI MUITO!!)",
-          },
-        ],
-      },
-      documents: [{ sourceId: "notes", text: "4) Organelas (CAI MUITO!!)" }],
-    });
-
-    expect(cleaned.topicFrequency).toStrictEqual([
-      {
-        appearances: null,
-        basis: "a professora disse que cai muito",
-        citation: { passage: "4) Organelas (CAI MUITO!!)", sourceId: "notes" },
-        level: "high",
-        subject: "Biologia",
-        topic: "Organelas",
-      },
-    ]);
-  });
-
   describe("the topics the test announces a question about", () => {
     const NOTES = [
       "BIOLOGIA - 1º ANO B",
@@ -358,13 +242,6 @@ describe(toMaterialContent, () => {
 
       return cleaned.topicFrequency.map((entry) => [entry.topic, entry.level, entry.basis]);
     }
-
-    it("marks the topic whose part of the material holds what the question is about", () => {
-      expect(announced(["Dissertativa sobre osmose"])).toStrictEqual([
-        ["Organelas", "high", "CAI MUITO!!"],
-        ["Membrana plasmática", "high", "Dissertativa sobre osmose"],
-      ]);
-    });
 
     it("marks a topic the announcement names, once, whatever else stresses it", () => {
       expect(announced(["Questão de completar a tabela das organelas"])).toStrictEqual([

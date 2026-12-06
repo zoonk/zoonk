@@ -1718,21 +1718,6 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "Günlere göre etkinlik"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "Mnl25I"
-msgid "Past month"
-msgstr "Son 1 ay"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "zml1_y"
-msgid "Past 3 months"
-msgstr "Son 3 ay"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "o0dtS_"
-msgid "Past year"
-msgstr "Son 1 yıl"
-
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
 msgid "{count, plural, one {# day studied} other {# days studied}}"
@@ -1860,6 +1845,7 @@ msgid "Not enough answers yet"
 msgstr "Henüz yeterli cevap yok"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
@@ -1907,12 +1893,6 @@ msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "En iyi sonuçları ne zaman aldığını görmek için daha çok soru cevapla."
 
-#. The weekday the learner answers best on, big, then a small label, such as “Friday best day”.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "Ov02tS"
-msgid "<big>{day}</big><small> best day</small>"
-msgstr "<small>En iyi olduğun gün</small> <big>{day}</big>"
-
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"
 msgid "By time of day"
@@ -1957,6 +1937,11 @@ msgstr "{correct} / {total} doğru (son {days} gün)"
 msgctxt "Q0jtuV"
 msgid "Your belt, Energy, study days, right answers and when you do best."
 msgstr "Kuşağın, Enerjin, çalışma günlerin, doğru cevapların ve en iyi sonuç aldığın zamanlar."
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "CjJYVQ"
+msgid "Days studied"
+msgstr "Çalışılan gün"
 
 #. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx

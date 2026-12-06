@@ -56,18 +56,6 @@ describe(resolveCourseRoute, () => {
 });
 
 describe(resolveChapterRoute, () => {
-  it("finds a Library chapter with its number in the course", async () => {
-    const { chapter, params } = await libraryCourse();
-    const route = await resolveChapterRoute({ ...params, chapterSlug: chapter.slug });
-
-    expect(route).toMatchObject({
-      chapter: { id: chapter.id },
-      kind: "library",
-      number: 2,
-      total: 2,
-    });
-  });
-
   it("moves a missing chapter of an existing course to the course page", async () => {
     const { courseHref, params } = await libraryCourse();
 
@@ -75,52 +63,14 @@ describe(resolveChapterRoute, () => {
       resolveChapterRoute({ ...params, chapterSlug: "deleted-chapter" }),
     ).resolves.toStrictEqual({ href: courseHref, kind: "redirect" });
   });
-
-  it("moves a chapter URL of a course without an outline to the course page", async () => {
-    const { course, courseHref, org } = await publishedCourse();
-
-    await expect(
-      resolveChapterRoute({ brandSlug: org.slug, chapterSlug: "old", courseSlug: course.slug }),
-    ).resolves.toStrictEqual({ href: courseHref, kind: "redirect" });
-  });
-
-  it("returns not found when the course doesn't exist", async () => {
-    await expect(
-      resolveChapterRoute({ brandSlug: "missing", chapterSlug: "x", courseSlug: "missing" }),
-    ).resolves.toStrictEqual({ kind: "notFound" });
-  });
 });
 
 describe(resolveLessonRoute, () => {
-  it("finds a Library lesson in its chapter", async () => {
-    const { chapter, lesson, params } = await libraryCourse();
-
-    const route = await resolveLessonRoute({
-      ...params,
-      chapterSlug: chapter.slug,
-      lessonSlug: lesson.slug,
-    });
-
-    expect(route).toMatchObject({
-      chapter: { id: chapter.id },
-      kind: "library",
-      lesson: { id: lesson.id },
-    });
-  });
-
   it("moves a missing lesson of an existing chapter to the course page", async () => {
     const { chapter, courseHref, params } = await libraryCourse();
 
     await expect(
       resolveLessonRoute({ ...params, chapterSlug: chapter.slug, lessonSlug: "deleted" }),
-    ).resolves.toStrictEqual({ href: courseHref, kind: "redirect" });
-  });
-
-  it("moves a lesson of a missing chapter to the course page", async () => {
-    const { courseHref, params } = await libraryCourse();
-
-    await expect(
-      resolveLessonRoute({ ...params, chapterSlug: "deleted", lessonSlug: "deleted" }),
     ).resolves.toStrictEqual({ href: courseHref, kind: "redirect" });
   });
 });

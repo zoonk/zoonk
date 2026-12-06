@@ -29,21 +29,14 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
-import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.setup.PageActions
-import com.zoonk.android.feature.subscription.GateWords
-import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.comesBackLine
-import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -120,46 +113,6 @@ internal fun OnboardingActions(
     PageActions(note = note) { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
 }
 
-@Composable
-internal fun CreateAccountButton(onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_create_account)) }
-}
-
-/** An account asks for one, a Plus limit says what Plus lifts, anything else in words. */
-@Composable
-internal fun GoalErrorAlert(
-    error: GoalError?,
-    onCreateAccount: () -> Unit,
-    onOpenPlan: () -> Unit,
-    onSubscribe: () -> Unit,
-) {
-    error ?: return
-    val alert = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    val limit = (error as? GoalError.Limit)?.reason
-
-    when {
-        limit != null && limit.isPlusLimit -> {
-            GoalLimitNotice(limit, onOpenPlan = onOpenPlan, onSubscribe = onSubscribe, modifier = alert)
-        }
-
-        error.needsAccount -> {
-            Column(alert, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(goalErrorMessage(error), style = MaterialTheme.typography.bodyLarge)
-                CreateAccountButton(onCreateAccount)
-            }
-        }
-
-        else -> {
-            Text(
-                goalErrorMessage(error),
-                modifier = alert,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
-
 /** A goal that needs an account offers only that. */
 @Composable
 internal fun ColumnScope.GoalFooter(
@@ -174,44 +127,6 @@ internal fun ColumnScope.GoalFooter(
         return
     }
     OnboardingActions(note = error?.let { { GoalErrorAlert(it, onCreateAccount, onOpenPlan, onSubscribe) } }, content = actions)
-}
-
-/** The gate a learner meets on trying to start a goal that only subscribing makes room for. */
-@Composable
-internal fun GoalLimitNotice(
-    reason: GoalLimitReason,
-    onOpenPlan: () -> Unit,
-    onSubscribe: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (!reason.isPlusLimit) return
-
-    if (reason is GoalLimitReason.MonthlyGoals) {
-        // Its day coming while it shows changes only its line; what's under the notice doesn't move for that.
-        val lifted = limitLifted(reason.limit)
-        HeldSlot(gated = !lifted, modifier) {
-            // Once its day comes nothing ran out: no title says it did and nothing is offered to buy.
-            if (lifted) {
-                GateWords(title = null, line = comesBackLine(reason.limit))
-            } else {
-                SubscribeGate(
-                    title = stringResource(R.string.limit_goals_used),
-                    onSubscribe = onSubscribe,
-                    line = comesBackLine(reason.limit),
-                )
-            }
-        }
-        return
-    }
-    SubscribeGate(
-        title = stringResource(R.string.onboarding_goals_at_once_title),
-        onSubscribe = onSubscribe,
-        modifier = modifier,
-        line = stringResource(R.string.onboarding_goals_at_once_line),
-        action = {
-            OutlinedButton(onClick = onOpenPlan, size = ButtonSize.Small) { Text(stringResource(R.string.onboarding_go_to_plan)) }
-        },
-    )
 }
 
 /** In place of confirming, when only subscribing makes room for the goal. */

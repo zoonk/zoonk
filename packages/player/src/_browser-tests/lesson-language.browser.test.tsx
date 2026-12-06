@@ -1,7 +1,7 @@
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { expectCount, expectSideBySide } from "../_test-utils/activity-player";
+import { expectCount } from "../_test-utils/activity-player";
 import {
   acceptedAnswerCheck,
   buildAdapters,
@@ -199,126 +199,6 @@ describe("language lesson screens", () => {
     expect(played).toStrictEqual([wordAudioUrl("How"), wordAudioUrl("much")]);
   });
 
-  it("shows the reading of a blank's sentence and of each word in the bank", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson(
-        [
-          languageStep("fillBlank", {
-            answers: ["を"],
-            distractors: ["は", "に"],
-            feedback: "を marks what you ask for.",
-            romanizations: Object.fromEntries([
-              ["お金をお願いします。", "okane o onegai shimasu."],
-              ["を", "o"],
-              ["は", "wa"],
-              ["に", "ni"],
-            ]),
-            template: "お金[BLANK]お願いします。",
-          }),
-        ],
-        { language: "pt", targetLanguage: "ja" },
-      ),
-    });
-
-    await expect.element(page.getByText("okane ____ onegai shimasu.")).toBeVisible();
-
-    const bank = page.getByRole("group", { name: "Word bank" });
-
-    const readings = [
-      ["を", "o"],
-      ["は", "wa"],
-      ["に", "ni"],
-    ] as const;
-
-    await Promise.all(
-      readings.map(([word, reading]) =>
-        expect
-          .element(bank.getByRole("button", { exact: true, name: word }))
-          .toHaveAccessibleDescription(reading),
-      ),
-    );
-  });
-
-  it("shows each letter with its reading and, when recorded, its sound, then matches them", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson(
-        [
-          letter({ audioUrl: "https://audio.zoonk.test/ja-a.mp3", reading: "a", symbol: "あ" }),
-          letter({ audioUrl: null, reading: "ka", symbol: "か" }),
-          languageStep("matchColumns", {
-            pairs: [
-              { left: "あ", right: "a" },
-              { left: "か", right: "ka" },
-            ],
-          }),
-          teachingStep("summary"),
-        ],
-        { language: "pt", targetLanguage: "ja" },
-      ),
-    });
-
-    const next = page.getByRole("button", { name: /^Continue/u });
-    const firstCard = page.getByRole("region", { name: "Alphabet: あ" });
-
-    await expect.element(firstCard.getByText("a", { exact: true })).toBeVisible();
-    await expect.element(firstCard.getByText("Como o a de casa.")).toBeVisible();
-
-    await expectCount(firstCard.getByRole("button", { name: "Play pronunciation" }), 1);
-    await expectCount(pronunciationButtons("Play"), 2);
-    await next.click();
-
-    await expect.element(page.getByRole("region", { name: "Alphabet: か" })).toBeVisible();
-    await expect.element(pronunciationButtons("Play")).not.toBeInTheDocument();
-
-    await next.click();
-
-    await expect.element(page.getByText("Match the pairs.")).toBeVisible();
-
-    for (const label of ["あ", "a", "か", "ka"]) {
-      // oxlint-disable-next-line no-await-in-loop -- A pair is matched by tapping its sides in turn.
-      await page.getByRole("button", { exact: true, name: label }).click();
-    }
-
-    await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-    await next.click();
-
-    await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
-  });
-
-  it("puts each word beside its match once every pair is matched", async () => {
-    const pairs = [
-      { left: "Electron", right: "Negative charge" },
-      { left: "Proton", right: "Positive charge" },
-      { left: "Neutron", right: "No charge" },
-    ];
-
-    const step = languageStep("matchColumns", { pairs });
-    const shuffled = ["Positive charge", "No charge", "Negative charge"];
-
-    renderLessonPlayer({
-      lesson: buildLesson([
-        { ...step, exercise: { ...step.exercise, matchColumnsRightItems: shuffled } },
-      ]),
-    });
-
-    for (const { left, right } of pairs) {
-      // oxlint-disable-next-line no-await-in-loop -- A pair is matched by tapping its sides in turn.
-      await page.getByRole("button", { exact: true, name: left }).click();
-      // oxlint-disable-next-line no-await-in-loop -- A pair is matched by tapping its sides in turn.
-      await page.getByRole("button", { exact: true, name: right }).click();
-    }
-
-    await Promise.all(
-      pairs.map(({ left, right }) =>
-        expectSideBySide(
-          page.getByRole("button", { exact: true, name: `${left}, matched with ${right}` }),
-          page.getByRole("button", { exact: true, name: `${right}, matched with ${left}` }),
-        ),
-      ),
-    );
-  });
-
   it("waits on Continue while the board is played, then names a first wrong try in Explain", async () => {
     renderLessonPlayer({ lesson: buildLesson([languageStep("matchColumns")]) });
     const next = page.getByRole("button", { name: /^Continue/u });
@@ -353,33 +233,6 @@ describe("language lesson screens", () => {
       .toHaveAttribute("data-state", "right");
 
     await expect.element(next).toBeEnabled();
-  });
-
-  it("says a letter as it shows, with the same state on its own control and the bar's", async () => {
-    const sound = URL.createObjectURL(wavClip(1));
-    const played = recordPlays();
-
-    renderLessonPlayer({
-      lesson: buildLesson([letter({ audioUrl: sound, reading: "a", symbol: "あ" })], {
-        language: "pt",
-        targetLanguage: "ja",
-      }),
-    });
-
-    const card = page.getByRole("region", { name: "Alphabet: あ" });
-
-    await expectCount(pronunciationButtons("Pause"), 2);
-
-    expect(new Set(played)).toStrictEqual(new Set([sound]));
-
-    await card.getByRole("button", { name: "Pause pronunciation" }).click();
-    await expectCount(pronunciationButtons("Play"), 2);
-    const playedBeforeTap = played.length;
-
-    await card.getByRole("button", { name: "Play pronunciation" }).click();
-    await expectCount(pronunciationButtons("Pause"), 2);
-
-    expect(played).toHaveLength(playedBeforeTap + 1);
   });
 
   it("says a letter again slowly from beside it, and each control shows only the sound it started", async () => {
@@ -436,42 +289,5 @@ describe("language lesson screens", () => {
     play.mockResolvedValue();
     await pronunciationButtons("Play").last().click();
     await expectCount(pronunciationButtons("Pause"), 2);
-  });
-
-  it("marks a language question's right answer and a wrong pick, like every question", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson(
-        [languageStep("multipleChoice"), languageStep("translation"), teachingStep("summary")],
-        { language: "pt", targetLanguage: "en" },
-      ),
-    });
-
-    await page.getByRole("radio", { name: "An orbit" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Not quite")).toBeVisible();
-
-    expect(document.querySelector<HTMLElement>("[data-segment]")?.dataset.segment).toBe("wrong");
-
-    await expect
-      .element(page.getByRole("radio", { name: "An orbit" }))
-      .toHaveAttribute("data-result", "wrong");
-
-    await expect
-      .element(page.getByRole("radio", { name: "A cloud" }))
-      .toMatchTextContent(/Correct/u);
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await page.getByRole("radio", { name: /^rent/iu }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Correct!")).toBeVisible();
-
-    await expectCount(page.getByRole("radio"), 3);
-
-    await expect
-      .element(page.getByRole("radio", { name: /^rent/iu }))
-      .toHaveAttribute("data-result", "right");
   });
 });

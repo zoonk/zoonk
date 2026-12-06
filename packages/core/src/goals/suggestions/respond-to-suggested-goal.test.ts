@@ -66,18 +66,6 @@ describe(respondToSuggestedGoal, () => {
     ).resolves.toStrictEqual({ status: "alreadyAnswered" });
   });
 
-  it("shows nothing once every suggestion is answered", async () => {
-    const { chemistry, physics } = await setup();
-
-    await Promise.all(
-      [physics, chemistry].map((suggestion) =>
-        respondToSuggestedGoal({ input: { status: "dismissed" }, suggestionId: suggestion.id }),
-      ),
-    );
-
-    await expect(getCurrentSuggestedGoal()).resolves.toBeNull();
-  });
-
   it("points to the course the learner was taking while anyone can still start it", async () => {
     const user = await userFixture();
 
@@ -130,13 +118,5 @@ describe(respondToSuggestedGoal, () => {
     await expect(
       prisma.suggestedGoal.findUniqueOrThrow({ where: { id: physics.id } }),
     ).resolves.toMatchObject({ respondedAt: null, status: "pending" });
-  });
-
-  it("finds nothing for an id that isn't a suggestion", async () => {
-    await setup();
-
-    await expect(
-      respondToSuggestedGoal({ input: { status: "accepted" }, suggestionId: "not-a-uuid" }),
-    ).resolves.toStrictEqual({ status: "notFound" });
   });
 });

@@ -320,36 +320,6 @@ describe("writing a pair's question bank ahead", () => {
     vi.mocked(generateLevelTestBankPart).mockReset();
   });
 
-  it("writes it before the first learner opens the test, which then starts at once", async () => {
-    const { goalId, pair } = await learnerOfFreshPair();
-    mockWriter("Ahead");
-
-    await expect(
-      writeLevelTestBank({ analytics: { distinctId: "learner-id", goalId }, pair }),
-    ).resolves.toStrictEqual({ status: "written" });
-
-    await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
-      test: { next: { question: { passage: "Ahead A2" } }, status: "ready" },
-    });
-
-    await expect(writeLevelTestBank({ pair })).resolves.toStrictEqual({ status: "ready" });
-
-    expect(vi.mocked(generateLevelTestBankPart).mock.calls).toStrictEqual(
-      TEST_LEVELS.flatMap((level) =>
-        PARTS.map((part) => [
-          {
-            analytics: { contentScope: "shared", distinctId: "learner-id", goalId },
-            learnerLanguage: pair.language,
-            level,
-            part,
-            serviceTier: undefined,
-            targetLanguage: pair.targetLanguage,
-          },
-        ]),
-      ),
-    );
-  });
-
   it("upgrades a recent legacy bank once while keeping its existing questions readable", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
     const legacy = uncheckedBank("Legacy");

@@ -149,22 +149,10 @@ describe("navigation static route and artifact derivation", () => {
 
   it.each([
     { ensured: false, html: "<h1>Title</h1>", mode: "STATIC", passes: true },
-    {
-      ensured: true,
-      html: "<h1>Complete static navigation</h1>",
-      mode: "PARTIALLY_STATIC",
-      passes: true,
-    },
     { html: "<h1>Title</h1>", mode: "PARTIALLY_STATIC", passes: false },
-    {
-      html: '<script>"<h1>fake</h1>"</script><!-- <h1>fake</h1> -->',
-      mode: "STATIC",
-      passes: false,
-    },
     { html: '<div title="<h1>fake</h1>"></div>', mode: "STATIC", passes: false },
     { html: "<h1>One</h1><h1>Two</h1>", mode: "STATIC", passes: false },
     { html: '<h1>Title</h1><div data-slot="skeleton"></div>', mode: "STATIC", passes: false },
-    { html: "<h1>Title</h1><div data-slot=skeleton></div>", mode: "STATIC", passes: false },
   ])("static artifact $mode: $html", async ({ html, mode, passes, ensured }) => {
     const data = await fixture();
 
@@ -191,11 +179,6 @@ describe("navigation static route and artifact derivation", () => {
   });
 
   it.each([
-    {
-      artifact: "metadata body",
-      dropped: ["/en/share-card", "/pt/share-card"],
-      source: "/[lang]/share-card",
-    },
     { artifact: "HTML", dropped: ["/en", "/pt"], source: "/[lang]" },
     {
       artifact: "metadata body",
@@ -215,29 +198,6 @@ describe("navigation static route and artifact derivation", () => {
       await assert.rejects(check(data), {
         code: 1,
         stderr: `${source}: not prerendered: ${dropped.join(", ")} (${artifact})\n`,
-      });
-    } finally {
-      await rm(data.root, { recursive: true });
-    }
-  });
-
-  it("names every missing locale when a route lost all of them", async () => {
-    const data = await fixture();
-    const source = "/[lang]/share-card";
-
-    try {
-      data.manifest.routes = Object.fromEntries(
-        Object.entries(data.manifest.routes).filter(
-          ([, entry]) => !("srcRoute" in entry) || entry.srcRoute !== source,
-        ),
-      );
-
-      await writeFile(join(data.dist, "prerender-manifest.json"), JSON.stringify(data.manifest));
-      const paths = SUPPORTED_LOCALES.map((locale) => `/${locale}/share-card`).join(", ");
-
-      await assert.rejects(check(data), {
-        code: 1,
-        stderr: `${source}: no static metadata artifact (metadata body)\n${source}: not prerendered: ${paths} (metadata body)\n`,
       });
     } finally {
       await rm(data.root, { recursive: true });

@@ -6,6 +6,7 @@ import {
   type PlacementSkillItems,
 } from "@zoonk/ai/tasks/items/placement-items";
 import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/item-checks";
+import { findReadingTells } from "@zoonk/core/library/items/item-reading";
 import { isTapWorthStoring } from "@zoonk/core/lookahead/placement-item-skills";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
 import { GENERATE_ITEMS_SCORE_CATEGORIES } from "../generate-items/score-categories";
@@ -14,6 +15,9 @@ type PlacementItemsCase = Pick<
   PlacementItemsParams,
   "examFormat" | "language" | "quickFormat" | "skills" | "targetLanguage"
 >;
+
+/** Cases written for learning: their quick questions read at a glance, with no tell in their options. */
+type PlacementItemsExpected = { readsAtAGlance: true };
 
 const TAP_FORMATS = new Set<GeneratedItem["format"]>(["matchPairs", "multipleChoice", "order"]);
 
@@ -88,6 +92,7 @@ function checkRole({
 
 export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as PlacementItemsCase;
+  const readsAtAGlance = (testCase.expected as PlacementItemsExpected | undefined)?.readsAtAGlance;
   const { skills } = JSON.parse(output) as { skills: PlacementSkillItems[] };
 
   const optionCount =
@@ -100,14 +105,16 @@ export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
     const roles = [
       checkRole({
         ...shared,
-        check: (item) =>
-          checkItem({
+        check: (item) => [
+          ...checkItem({
             expectedFormat: input.quickFormat,
             item,
             language: input.language,
             optionCount,
             optionLanguage: input.targetLanguage,
           }),
+          ...(readsAtAGlance ? findReadingTells({ content: item, forLearning: true }) : []),
+        ],
         itemPath: `skills[${index}].quick`,
         items: written.quick,
         label: `${skill.name}, quick`,

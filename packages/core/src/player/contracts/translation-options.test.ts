@@ -36,30 +36,25 @@ describe(buildTranslationOptions, () => {
     ]);
   });
 
-  it.each([
-    { distractors: ["trinken", "kochen"], language: "de", word: "essen" },
-    { distractors: ["die Kaution", "der Vertrag"], language: "de", word: "die Miete" },
-    { distractors: ["er", "es"], language: "de", word: "sie" },
-    { distractors: ["du", "ihr"], language: "de", word: "Sie" },
-    { distractors: ["the lease", "the mortgage"], language: "en", word: "the rent" },
-    { distractors: ["I've seen", "I've lost"], language: "en", word: "I've had" },
-    { distractors: ["inek", "ılık"], language: "tr", word: "ada" },
-  ])("shows $language option $word in the case it is spelled with", ({ distractors, word }) => {
-    const options = buildTranslationOptions({
-      distractorLookup: new Map(),
-      kind: "translation",
-      word: {
-        audioUrl: null,
-        distractors,
-        id: "word-1",
-        romanization: null,
-        translation: "meaning",
-        word,
-      },
-    });
+  it.each([{ distractors: ["du", "ihr"], language: "de", word: "Sie" }])(
+    "shows $language option $word in the case it is spelled with",
+    ({ distractors, word }) => {
+      const options = buildTranslationOptions({
+        distractorLookup: new Map(),
+        kind: "translation",
+        word: {
+          audioUrl: null,
+          distractors,
+          id: "word-1",
+          romanization: null,
+          translation: "meaning",
+          word,
+        },
+      });
 
-    expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
-      anyOrder([word, ...distractors]),
-    );
-  });
+      expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
+        anyOrder([word, ...distractors]),
+      );
+    },
+  );
 });

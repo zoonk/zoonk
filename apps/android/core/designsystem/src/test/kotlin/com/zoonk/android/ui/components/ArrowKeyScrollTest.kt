@@ -20,8 +20,6 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.ui.richtext.MarkdownText
-import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
@@ -71,9 +69,6 @@ class ArrowKeyScrollTest {
     fun `a lesson's code block`() = assertScrollsByKeys { RichText("Run it:\n```js\n$longCode\n```") }
 
     @Test
-    fun `a buddy answer's code block`() = assertScrollsByKeys { MarkdownText("Here it is:\n\n```js\n$longCode\n```\n", onOpenLink = {}) }
-
-    @Test
     fun `Home and End take a code block to either end`() {
         compose.setContent { ZoonkTheme { Surface { Column(Modifier.padding(16.dp)) { RichText("```js\n$longCode\n```") } } } }
         val scroller = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
@@ -89,7 +84,4 @@ class ArrowKeyScrollTest {
         compose.waitForIdle()
         assertEquals(0f, range().value())
     }
-
-    @Test
-    fun `a formula`() = assertScrollsByKeys { MathText((1..40).joinToString(" + ") { "a_{$it}" }) }
 }

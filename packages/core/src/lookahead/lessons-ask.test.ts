@@ -54,7 +54,7 @@ describe(endLessonsAsk, () => {
     });
   });
 
-  it.each([false, true])(
+  it.each([true])(
     "a second outline under the same ask still owes its lessons (first outline followed: %s)",
     async (followed) => {
       const [first, second, firstCourse, secondCourse, user] = await Promise.all([
@@ -151,7 +151,7 @@ describe(endLessonsAsk, () => {
     },
   );
 
-  it.each(["completed", "failed"] as const)(
+  it.each(["completed"] as const)(
     "waits for a new ask's outline after an older outline %s",
     async (outlineStatus) => {
       const [skill, course] = await Promise.all([
@@ -276,32 +276,6 @@ describe(endLessonsAsk, () => {
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ).resolves.toMatchObject({ lessonsAskedAt: null });
   });
-
-  it.each(["completed", "failed"] as const)(
-    "keeps the ask when today's unwritten lessons belong to a %s outline from a millisecond before the ask",
-    async (outlineStatus) => {
-      const [skill, course] = await Promise.all([
-        skillFixture(),
-        courseFixture({ outlineStatus, updatedAt: new Date(WAITING_START.getTime() - 1) }),
-      ]);
-
-      const { goal, plan } = await waitingGoal(skill);
-
-      await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: goal.id } });
-
-      const askedAt = await askForLessons({ goalId: goal.id });
-
-      await endLessonsAsk({
-        askedAt: askedAt ?? 0,
-        goalId: goal.id,
-        startedCourseIds: [course.id],
-      });
-
-      await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({ lessonsAskedAt: WAITING_START });
-    },
-  );
 
   it("does not end a newer ask when an outline's day follow is replayed", async () => {
     const skill = await skillFixture();

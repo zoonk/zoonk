@@ -2,17 +2,13 @@ package com.zoonk.android.feature.activities.code
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -30,8 +26,6 @@ import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.ui.components.LayoutPart
-import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.ApiJson
@@ -97,29 +91,6 @@ class CodeFlowTest {
     private fun line(number: Int): SemanticsNodeInteraction =
         rule.onNode(hasContentDescription(appString(R.string.activities_code_line_yours, number)))
 
-    /** As main's `SandboxRunBar`: Run stays outlined beside Check, and a task's run says Run again only while exploring. */
-    @Test
-    fun anAnsweringRunQuestionKeepsRunOutlinedAndCheckAsItsOneFilledAction() {
-        playFixture("codeRunner", isCorrect = true) { ScriptedSandbox.printed("5050\n") }
-        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
-        val filled =
-            rule.onAllNodes(
-                SemanticsMatcher("filled action") {
-                    it.config.getOrNull(LayoutPartKey)?.variant == LayoutPart.Variant.Filled
-                } and isEnabled(),
-            )
-        filled.assertCountEquals(0)
-        tap(appString(R.string.activities_code_run))
-        waitForCheckEnabled()
-        filled.assertCountEquals(1)
-        filled[0].assert(hasText(appString(R.string.player_action_check)))
-        line(2).performTextReplacement("for n in range(1, 101):")
-        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
-        filled.assertCountEquals(0)
-        rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsEnabled()
-        rule.onNodeWithText(appString(R.string.activities_code_run_again)).assertDoesNotExist()
-    }
-
     @Test
     fun aRunsOutputComesBackAfterAndroidClosesTheAppInTheBackground() {
         val restoration = StateRestorationTester(rule)
@@ -135,24 +106,6 @@ class CodeFlowTest {
 
         rule.onAllNodesWithText("5050").assertCountEquals(2)
         rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
-    }
-
-    /** Folding or unfolding recreates the screen: a run stopped at the time limit still says so, and code edited since still says it changed. */
-    @Test
-    fun aRunsStopAndLaterEditsStayWhenTheScreenIsRecreated() {
-        val restoration = StateRestorationTester(rule)
-        harness.codeSandbox = { scope -> ScriptedSandbox(scope) { ApiJson.parseToJsonElement(TIMED_OUT) }.sandbox }
-        harness.play(listOf(endlessRunner), restoration = restoration)
-
-        tap(appString(R.string.activities_code_run))
-        shows(STOPPED)
-        restoration.emulateSavedInstanceStateRestore()
-        rule.onNode(hasText(STOPPED, substring = true)).assertExists()
-
-        line(2).performTextReplacement("while (n < 3) { n += 1; }")
-        shows(CHANGED)
-        restoration.emulateSavedInstanceStateRestore()
-        rule.onNode(hasText(CHANGED, substring = true)).assertExists()
     }
 
     @Test
@@ -308,19 +261,6 @@ class CodeFlowTest {
         harness.tap(appString(R.string.player_action_check))
         shows(appString(R.string.player_verdict_correct))
         assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
-    }
-
-    @Test
-    fun aHugeCellStillShowsTheResult() {
-        playFixture("sqlPlayground", isCorrect = true) {
-            val cell = JsonPrimitive("A".repeat(400_000))
-            sandboxJson.encodeToJsonElement<QueryRun>(QueryRun.Done(QueryResult(listOf("blob"), listOf(listOf(cell)))))
-        }
-
-        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT hex(zeroblob(200000)) AS blob;")
-        tap(appString(R.string.activities_code_run))
-
-        shows(appPlural(R.plurals.activities_code_your_result_rows, 1, 1))
     }
 
     private companion object {

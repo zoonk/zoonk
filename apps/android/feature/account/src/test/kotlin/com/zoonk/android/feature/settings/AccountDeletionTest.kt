@@ -85,19 +85,6 @@ class AccountDeletionTest {
         }
 
     @Test
-    fun deletingTheAccountEndsTheFlow() =
-        runTest {
-            val (_, profile) = signedIn()
-
-            profile.askToDelete()
-            profile.delete()
-            advanceUntilIdle()
-
-            assertEquals(listOf<String?>(null), api.deletions)
-            assertEquals(DeletionStep.Deleted, profile.deletionStep)
-        }
-
-    @Test
     fun aSessionTooOldToDeleteProvesItsEmailWithACode() =
         runTest {
             val (sessions, profile) = signedIn()

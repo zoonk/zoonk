@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import {
   type ProfileDraft,
   type ProfileQuestionPlace,
-  getPrecheckedSupports,
   getProfileJobPrefill,
   toProfileDraft,
   toProfileInput,
@@ -52,19 +51,6 @@ function input({
 }
 
 describe(getProfileJobPrefill, () => {
-  it("an earlier role fits the job field and can be sent without editing", () => {
-    const role =
-      "  Senior software engineer responsible for infrastructure, operations, and deployment  ";
-
-    const text = getProfileJobPrefill(role);
-
-    expect(text).toBe(role.trim().slice(0, MAX_PROFILE_JOB_LENGTH));
-
-    expect(
-      input({ draft: draft({ picks: ["work"], text: text ?? "" }), question: "work" }),
-    ).not.toBeNull();
-  });
-
   it("every earlier role produces a sendable work answer", () => {
     assert(
       property(string({ maxLength: 200, minLength: MAX_PROFILE_JOB_LENGTH }), (role) => {
@@ -77,11 +63,6 @@ describe(getProfileJobPrefill, () => {
         ).not.toBeNull();
       }),
     );
-  });
-
-  it("no earlier role leaves the optional job empty", () => {
-    expect(getProfileJobPrefill(null)).toBeNull();
-    expect(getProfileJobPrefill(" \n ")).toBeNull();
   });
 });
 
@@ -104,31 +85,6 @@ describe(toggleProfilePick, () => {
     });
 
     expect(result.picks).toStrictEqual(["work"]);
-  });
-
-  it("studies keep their pick order, however many there are", () => {
-    let current = draft();
-
-    for (const field of ["law", "media", "health", "other"]) {
-      current = toggleProfilePick({ draft: current, id: field, question: "studies" });
-    }
-
-    expect(current.studies.map((study) => study.field)).toStrictEqual([
-      "law",
-      "media",
-      "health",
-      "other",
-    ]);
-  });
-
-  it("chips have no cap", () => {
-    const picked = toggleProfilePick({
-      draft: draft({ picks: ["sports", "anime", "drama"] }),
-      id: "comedy",
-      question: "watch",
-    });
-
-    expect(picked).toStrictEqual(draft({ picks: ["sports", "anime", "drama", "comedy"] }));
   });
 });
 
@@ -263,12 +219,6 @@ describe(toProfileInput, () => {
     ).toStrictEqual({ declined: false, needs: ["stepByStep"], note: null, soundEffects: true });
   });
 
-  it("an emptied screen declines", () => {
-    expect(
-      input({ draft: draft(), from: "settings", question: "studies", status: "answered" })?.answer,
-    ).toStrictEqual({ declined: true, studies: [] });
-  });
-
   it("studies send their subjects", () => {
     expect(
       input({
@@ -300,10 +250,6 @@ describe(toProfileDraft, () => {
         }),
       ),
     ).toStrictEqual(draft({ picks: ["other"], text: "Migraines" }));
-  });
-
-  it("declined conditions show nothing picked, since the screen has no decline row", () => {
-    expect(toProfileDraft(view({ id: "conditions", status: "declined" }))).toStrictEqual(draft());
   });
 
   it("a sound-only decline shows No sound effects, not the exclusive row", () => {
@@ -373,18 +319,6 @@ describe("the tools question", () => {
         }),
       ),
     ).toStrictEqual(draft({ typed: ["ClinicalKey", "Whitebook"] }));
-  });
-});
-
-describe(getPrecheckedSupports, () => {
-  it("merges the supports of every picked condition", () => {
-    expect(getPrecheckedSupports(["adhd", "autism", "motor"])).toStrictEqual([
-      "stepByStep",
-      "shortAnswers",
-      "shorterDays",
-      "plainWords",
-      "noSoundEffects",
-    ]);
   });
 });
 

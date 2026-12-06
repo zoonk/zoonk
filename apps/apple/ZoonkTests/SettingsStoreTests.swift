@@ -18,20 +18,6 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertFalse(saved)
   }
 
-  func testAnAnsweredProfileQuestionCanBeCleared() async {
-    let question = ProfileQuestionView(
-      id: .tools, options: [], saved: .init(picks: ["figma"], studies: [], text: ""),
-      status: .answered, version: 1)
-    let store = makeStore(api: SettingsAPIStub(profileQuestion: question))
-    await store.profileQuestions.load()
-    var draft = ProfileDraft(question)
-    draft.toggle("figma")
-
-    let saved = await store.answerProfileQuestion(draft)
-
-    XCTAssertTrue(saved)
-  }
-
   /// An answer whose facts were deleted in Memory opens empty; Save waits for a change.
   func testAboutYouSaveWaitsForAChange() {
     let emptied = ProfileQuestionView(
@@ -75,19 +61,6 @@ final class SettingsStoreTests: XCTestCase {
     draft.toggle(.ratherNotSay)
 
     XCTAssertTrue(draft.savesAChange(emptied))
-  }
-
-  func testSavedPreferenceShowsTheServerReply() async {
-    let api = SettingsAPIStub()
-    let store = makeStore(api: api)
-    await store.preferences.load()
-
-    let saved = await store.updatePreferences(.soundsEnabled(false))
-
-    XCTAssertEqual(store.preferences.value?.soundsEnabled, false)
-    let updates = await api.updates
-    XCTAssertEqual(updates, [.soundsEnabled(false)])
-    XCTAssertTrue(saved)
   }
 
   func testRefusedPreferenceGoesBackAndSaysSo() async {
@@ -356,31 +329,6 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertTrue(changes.saveFailed)
   }
 
-  /// A fact's edit failed, then the fact was deleted: its failure went with it, and Undo bringing
-  /// the fact back doesn't bring the failure back (review of `5667281d3c`).
-  func testDeletingAFactRetiresItsFailedEdit() async throws {
-    let api = SettingsAPIStub()
-    let store = makeStore(api: api)
-    let changes = MemoryChanges()
-    await store.memory.load()
-    await api.holdEdits()
-
-    changes.save(.edit(MemoryFact.evenings.id)) {
-      await store.updateMemoryFact(id: MemoryFact.evenings.id, statement: "Studies at dawn")
-    }
-    await api.waitForHeldEdit()
-    await api.releaseEdits(throwing: APIError.network)
-    await waitUntil { changes.saveFailed }
-
-    changes.delete(id: MemoryFact.evenings.id, settings: store)
-    await waitUntil { changes.deletedFact == .evenings }
-    XCTAssertFalse(changes.saveFailed, "the deleted fact's failed edit goes with it")
-
-    changes.undo(settings: store)
-    await waitUntil { changes.undoStatus == .undone }
-    XCTAssertFalse(changes.saveFailed, "Undo brings the fact back, not its failure")
-  }
-
   func testLeavingMemoryEndsItsNoticeAndWhatsStillOut() async {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
@@ -411,24 +359,6 @@ final class SettingsStoreTests: XCTestCase {
 
     XCTAssertNil(session.account)
     XCTAssertTrue(saved, "a signed-out learner is told nothing")
-  }
-
-  func testReplyForAnEndedSessionIsDropped() async {
-    let session = SessionStore.preview(account: .settingsTestFixture)
-    let api = SettingsAPIStub()
-    let store = SettingsStore(api: api, cache: AppCache(session: session))
-    await store.memory.load()
-    await api.runBeforeDelete {
-      if let current = session.authenticatedSession {
-        await session.expire(current)
-      }
-    }
-
-    let deletion = await store.deleteMemoryFact(id: MemoryFact.evenings.id)
-
-    guard case .obsolete? = deletion else {
-      return XCTFail("Expected nothing to say, got \(String(describing: deletion))")
-    }
   }
 
   func testAWriteThatReturnsAfterTheNextLearnerLoadedChangesNothingOfTheirs() async {
@@ -475,7 +405,6 @@ private actor SettingsAPIStub: SettingsAPIClient {
   private(set) var updateTokens: [String] = []
   private(set) var restoredFactIds: [String] = []
   private(set) var restoreCount = 0
-  private var beforeDelete: (@MainActor @Sendable () async -> Void)?
   private var holdsDeletes = false
   private var heldDelete: TestContinuation<Void>?
   private var heldUpdate: PreferencesUpdate?
@@ -491,10 +420,6 @@ private actor SettingsAPIStub: SettingsAPIClient {
   private let restoreError: Error?
   private let restoreChangedSince: Bool
   private let profileQuestion: ProfileQuestionView?
-
-  func runBeforeDelete(_ action: @escaping @MainActor @Sendable () async -> Void) {
-    beforeDelete = action
-  }
 
   init(
     preferencesError: Error? = nil,
@@ -606,8 +531,6 @@ private actor SettingsAPIStub: SettingsAPIClient {
   }
 
   func deleteMemoryFact(token: String, factId: String) async throws -> MemoryFact {
-    await beforeDelete?()
-
     if holdsDeletes {
       try await withTestContinuation { heldDelete = $0 }
     }

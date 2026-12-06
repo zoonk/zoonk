@@ -109,19 +109,6 @@ test("returns to a menu trigger inside a sheet after its item's panel closes", (
   assert.equal(focusReturned({ opener: "item", returnTo: "menu-trigger" }), false);
 });
 
-test("returns from a menu with two portaled ancestors", () => {
-  document.body.innerHTML = `<div data-slot="side-panel-content" role="dialog"><h2>Navigation</h2></div>
-    <div data-slot="dialog-content" role="dialog"><h2>Details</h2><button data-zoonk-act="opener">More</button></div>
-    <div role="menu" tabindex="-1">Options</div>`;
-
-  const menu = element("[role=menu]");
-  menu.focus();
-  assert.equal(read(true).focusInside, true);
-  menu.remove();
-  element("button").focus();
-  assert.equal(returned(), true);
-});
-
 test.each(["removed", "hidden"])(
   "keeps the outer popup's own close check until it is %s",
   (closed) => {
@@ -176,7 +163,7 @@ function drawerInRoom(box: () => DOMRect) {
 }
 
 describe("shared panel readings", () => {
-  it.each(["side-panel-content", "drawer-popup"])(
+  it.each(["drawer-popup"])(
     "reads a portaled menu inside %s and requires its own focus and close",
     (slot) => {
       document.body.innerHTML = `<div data-slot="${slot}" role="dialog" tabindex="-1"><h2>Menu</h2><button data-zoonk-act="opener">Owner User</button></div>

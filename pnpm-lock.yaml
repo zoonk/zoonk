@@ -253,8 +253,8 @@ catalogs:
       specifier: 2.0.1
       version: 2.0.1
     '@vercel/functions':
-      specifier: 3.11.2
-      version: 3.11.2
+      specifier: 3.12.1
+      version: 3.12.1
     '@vitejs/plugin-react':
       specifier: 6.3.1
       version: 6.3.1
@@ -368,9 +368,6 @@ importers:
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:packages/tsconfig
-      fast-check:
-        specifier: 'catalog:'
-        version: 4.11.0
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0)
@@ -782,9 +779,9 @@ importers:
       '@zoonk/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@zoonk/ui':
+      '@zoonk/learn':
         specifier: workspace:*
-        version: link:../../packages/ui
+        version: link:../../packages/learn
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -794,40 +791,16 @@ importers:
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.88.0(@types/react@19.3.3)(react@19.3.1)
-      next:
-        specifier: 'catalog:'
-        version: 16.5.0(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@tailwindcss/turbopack':
-        specifier: 'catalog:'
-        version: 4.3.5
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.3)
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
-      raw-loader:
-        specifier: 'catalog:'
-        version: 4.0.2(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -1198,7 +1171,7 @@ importers:
         version: 2.9.0
       '@vercel/functions':
         specifier: 'catalog:'
-        version: 3.11.2(ws@8.23.1)
+        version: 3.12.1(ws@8.23.1)
       '@vercel/oidc':
         specifier: 5.0.1
         version: 5.0.1
@@ -1322,7 +1295,7 @@ importers:
         version: 7.10.1(prisma@7.10.1(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.0-beta))(typescript@7.1.0-beta)
       '@vercel/functions':
         specifier: 'catalog:'
-        version: 3.11.2(ws@8.23.1)
+        version: 3.12.1(ws@8.23.1)
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
@@ -5336,18 +5309,6 @@ packages:
     resolution: {integrity: sha512-BM1276IQ33gXh+W9JZjEKSh/4NxKYZS1Y3KttQqGbcLiQKlFqDXeQ6OpipkTujoIExYH4vHSvYXQRRcwpii72g==}
     engines: {node: '>=22.19.0'}
 
-  '@vercel/functions@3.11.2':
-    resolution: {integrity: sha512-SFC8w2S9p39HMe3EFWjH2wY3IJUOTxPI7Ypn9MzPShqTbpUE2arV+AkklE90chi+2s3tda3nDMiy7CkGaPMVSg==}
-    engines: {node: '>= 20'}
-    peerDependencies:
-      '@aws-sdk/credential-provider-web-identity': '*'
-      ws: '>=8'
-    peerDependenciesMeta:
-      '@aws-sdk/credential-provider-web-identity':
-        optional: true
-      ws:
-        optional: true
-
   '@vercel/functions@3.12.1':
     resolution: {integrity: sha512-SuKIj/2jfPFoIOBQVv0EWyVa8gZH2hkzypncDwT7hK9p7LoazDmMSVPtN2Kd5TUPBIT7L7Bz3KwfN0+B2ISJMg==}
     engines: {node: '>= 20'}
@@ -5375,10 +5336,6 @@ packages:
 
   '@vercel/oidc@4.0.0':
     resolution: {integrity: sha512-ko6ATeRUlHZMB5hLFdC7+/Q1dI2f3NX3gZHxtpALdkxurwjD5HFHGWYF+4o+4SF0E47jg6KzcHknmRpHcKgJ5A==}
-    engines: {node: '>= 20'}
-
-  '@vercel/oidc@4.0.9':
-    resolution: {integrity: sha512-LBNEPlKHv3ZAhOX2Dcj1hrxdmqYrdzxukGltouKbyjU8IeJvAFSuOHn5X0ZWg0qG2huANcgrHAb03giWeUyubQ==}
     engines: {node: '>= 20'}
 
   '@vercel/oidc@5.0.1':
@@ -12012,12 +11969,6 @@ snapshots:
       undici: 8.14.1
       zod: 4.6.7
 
-  '@vercel/functions@3.11.2(ws@8.23.1)':
-    dependencies:
-      '@vercel/oidc': 4.0.9
-    optionalDependencies:
-      ws: 8.23.1
-
   '@vercel/functions@3.12.1(ws@8.23.1)':
     dependencies:
       '@vercel/oidc': 5.0.1
@@ -12054,12 +12005,6 @@ snapshots:
   '@vercel/oidc@4.0.0':
     dependencies:
       '@vercel/cli-config': 0.3.1
-      '@vercel/cli-exec': 1.0.1
-      jose: 5.10.0
-
-  '@vercel/oidc@4.0.9':
-    dependencies:
-      '@vercel/cli-config': 0.4.0
       '@vercel/cli-exec': 1.0.1
       jose: 5.10.0
 

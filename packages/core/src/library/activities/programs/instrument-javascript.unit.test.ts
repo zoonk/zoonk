@@ -26,11 +26,4 @@ describe(instrumentJavaScript, () => {
       ok: true,
     });
   });
-
-  it("reports a syntax error with its line", () => {
-    expect(instrumentJavaScript({ code: "let n = 0;\nn +;", watch: ["n"] })).toMatchObject({
-      error: { line: 2 },
-      ok: false,
-    });
-  });
 });

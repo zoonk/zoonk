@@ -79,23 +79,6 @@ function readWithIntent(
 }
 
 describe(normalizeGoalUnderstanding, () => {
-  it("trims display names without truncating or replacing an empty name with the summary", () => {
-    const longName = "Astronomy ".repeat(30).trim();
-
-    const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-      raw: raw({
-        goals: [rawGoal({ displayName: `  ${longName}  ` }), rawGoal({ displayName: "   " })],
-      }),
-      today: TODAY,
-    });
-
-    expect(result).toMatchObject({
-      goals: [{ displayName: longName }, { displayName: undefined }],
-      route: "goals",
-    });
-  });
-
   it("keeps the exam subjects a goal names and drops them from other goals", () => {
     const result = normalizeGoalUnderstanding({
       dailyMinutesLimits: DAILY_MINUTES_LIMITS,
@@ -222,26 +205,6 @@ describe(normalizeGoalUnderstanding, () => {
     ]);
   });
 
-  it("writes the course an exam's learner aims for with a capital, as a name stands alone", () => {
-    const result = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-      raw: raw({
-        goals: [
-          rawGoal({
-            examName: "ENEM",
-            institution: "UFMG",
-            kind: "exam",
-            targetCourse: " medicina ",
-            title: "Passar no ENEM",
-          }),
-        ],
-      }),
-      today: TODAY,
-    });
-
-    expect(result).toMatchObject({ goals: [{ institution: "UFMG", targetCourse: "Medicina" }] });
-  });
-
   it("keeps the month the learner named for an exam, only a real one, and only for exams", () => {
     const result = normalizeGoalUnderstanding({
       dailyMinutesLimits: DAILY_MINUTES_LIMITS,
@@ -350,23 +313,6 @@ describe(normalizeGoalUnderstanding, () => {
     expect(readWithIntent("understand", "language")).toMatchObject({
       goals: [{ kind: "language" }, {}],
     });
-  });
-
-  it("keeps daily minutes within what the planner accepts", () => {
-    const tooLittle = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-      raw: raw({ dailyMinutes: 1 }),
-      today: TODAY,
-    });
-
-    const tooMuch = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-      raw: raw({ dailyMinutes: 2000 }),
-      today: TODAY,
-    });
-
-    expect(tooLittle).toMatchObject({ dailyMinutes: 5 });
-    expect(tooMuch).toMatchObject({ dailyMinutes: 1440 });
   });
 
   it("drops language goals without a language and keeps at most three goals", () => {

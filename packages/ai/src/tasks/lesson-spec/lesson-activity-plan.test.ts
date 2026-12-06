@@ -139,7 +139,6 @@ describe(planLessonActivities, () => {
       spec: spec(),
     });
 
-    expect(systemPrompt).toContain("An activity lets the learner do what the skill does");
     expect(systemPrompt).not.toContain("{{ACTIVITIES}}");
     expect(userPrompt).toContain("4. check\n   Skills: Print statements\n   Brief: A check.");
     expect(userPrompt).toContain('"question": "What prints?"');

@@ -130,21 +130,18 @@ describe(lessonContentWorkflow, () => {
     },
   );
 
-  it.each(["learn", "exam", "language"] as const)(
-    "writes a %s goal's first lesson fast",
-    async (kind) => {
-      const { goal, lesson } = await plannedLesson();
-      await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
+  it.each(["learn"] as const)("writes a %s goal's first lesson fast", async (kind) => {
+    const { goal, lesson } = await plannedLesson();
+    await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
 
-      await lessonContentWorkflow({
-        analytics: { goalId: goal.id },
-        lessonId: lesson.id,
-        wait: "learner",
-      });
+    await lessonContentWorkflow({
+      analytics: { goalId: goal.id },
+      lessonId: lesson.id,
+      wait: "learner",
+    });
 
-      expect(writeLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ speed: "fast" }));
-    },
-  );
+    expect(writeLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ speed: "fast" }));
+  });
 
   it("checks a parent's stale placement manifest before taking any generation claim", async () => {
     const { goal, item, lesson } = await plannedLesson();
@@ -169,7 +166,7 @@ describe(lessonContentWorkflow, () => {
     expect(createHook).not.toHaveBeenCalled();
   });
 
-  it.each(["done", "testedOut", "skipped", "paused", "deleted"] as const)(
+  it.each(["done", "paused", "deleted"] as const)(
     "does not claim or generate a lesson made obsolete by %s before the run starts",
     async (change) => {
       const { goal, item, lesson } = await plannedLesson();

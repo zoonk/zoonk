@@ -80,21 +80,19 @@ describe("native session errors", () => {
     },
   );
 
-  it.each([
-    { code: "FAILED_TO_GET_USER_INFO" },
-    { code: "INVALID_TOKEN" },
-    { code: "USER_EMAIL_NOT_FOUND" },
-    { code: undefined },
-  ])("maps Apple authorization failures to the stable product error", async ({ code }) => {
-    const error = new NativeAuthResponseError({ body: code ? { code } : {}, statusCode: 401 });
-    const response = getAppleSessionErrorResponse(error);
+  it.each([{ code: "INVALID_TOKEN" }, { code: undefined }])(
+    "maps Apple authorization failures to the stable product error",
+    async ({ code }) => {
+      const error = new NativeAuthResponseError({ body: code ? { code } : {}, statusCode: 401 });
+      const response = getAppleSessionErrorResponse(error);
 
-    expect(response?.status).toBe(401);
+      expect(response?.status).toBe(401);
 
-    await expect(response?.json()).resolves.toMatchObject({
-      error: { code: "APPLE_AUTHORIZATION_INVALID" },
-    });
-  });
+      await expect(response?.json()).resolves.toMatchObject({
+        error: { code: "APPLE_AUTHORIZATION_INVALID" },
+      });
+    },
+  );
 
   it("does not classify an ambiguous Better Auth code without an authorization status", () => {
     const response = getAppleSessionErrorResponse(

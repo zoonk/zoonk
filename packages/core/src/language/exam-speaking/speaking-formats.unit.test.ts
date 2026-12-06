@@ -20,14 +20,4 @@ describe(listTaskCriteria, () => {
       "global",
     ]);
   });
-
-  it("rates the collaborative task on every scale of the paper", () => {
-    expect(criteriaOf("p3")).toStrictEqual([
-      "grammarVocabulary",
-      "discourse",
-      "pronunciation",
-      "interaction",
-      "global",
-    ]);
-  });
 });

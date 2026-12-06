@@ -1,7 +1,7 @@
 import { calculateScore, hasValidScore } from "./score-calculation";
 import { type FailureReason, type TaskEvalResults } from "./types";
 
-export const FAILURE_REASONS = ["schema", "provider", "other", "unknown"] as const;
+const FAILURE_REASONS = ["schema", "provider", "other", "unknown"] as const;
 type ReportedFailureReason = FailureReason | "unknown";
 type FailureCount = { count: number; caseIds: string[] };
 
@@ -88,18 +88,6 @@ export function formatKeyFlaws({ keyFlaws }: EvalSummary): string {
 
 export function formatFailureCounts(summary: EvalSummary): string {
   return FAILURE_REASONS.map((reason) => `${reason}: ${summary.failures[reason].count}`).join(", ");
-}
-
-export function getCaseHref({
-  caseId,
-  modelId,
-  taskId,
-}: {
-  caseId: string;
-  modelId: string;
-  taskId: string;
-}): string {
-  return `/tasks/${taskId}/${encodeURIComponent(modelId)}#case-${encodeURIComponent(caseId)}`;
 }
 
 export const HISTORICAL_ATTEMPTS_NOTE =

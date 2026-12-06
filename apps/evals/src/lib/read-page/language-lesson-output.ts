@@ -1,0 +1,216 @@
+import { languageName } from "@/lib/comparisons/labels";
+import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
+import { type Html, html } from "./html";
+import { type CaseHeader, type OutputRenderer, type Section } from "./output-renderer";
+import { richLine, richText } from "./rich-text";
+
+type LanguageInput = {
+  knownWords?: string[];
+  learnerLanguage: string;
+  lessonCanDo?: string;
+  lessonTitle?: string;
+  level?: string;
+  targetLanguage: string;
+  unitTitle?: string;
+};
+
+type Lesson = LanguageLessonContent;
+
+function wrongChoices(choices: readonly string[]): Html {
+  return choices.length > 0
+    ? html`<p class="meta">Wrong choices offered: ${choices.join(" · ")}</p>`
+    : html``;
+}
+
+function words(lesson: Lesson): Html {
+  return html`${lesson.words.map(
+    (word) =>
+      html`<div class="item">
+        <p class="title">
+          ${word.word}${word.romanization && html` <span class="meta">${word.romanization}</span>`}
+        </p>
+        <p>${word.translation} · <span class="meta">sounds like</span> ${word.pronunciation}</p>
+        ${word.tip && html`<p class="why">${richLine(word.tip)}</p>`}${word.note && html`<p class="why">${richLine(word.note)}</p>`}${wrongChoices(word.distractors)}
+      </div>`,
+  )}`;
+}
+
+function sentences(lesson: Lesson): Html {
+  return html`${lesson.sentences.map(
+    (sentence) =>
+      html`<div class="item">
+        <p class="title">${sentence.sentence}</p>
+        ${sentence.romanization && html`<p class="meta">${sentence.romanization}</p>`}
+        <p>${sentence.translation}</p>
+        <p class="why">${richLine(sentence.explanation)}</p>
+        ${wrongChoices(sentence.distractors)}${sentence.speakingPrompt && html`<p class="meta">Say it: ${sentence.speakingPrompt}</p>`}
+      </div>`,
+  )}`;
+}
+
+function tip(lesson: Lesson): Html {
+  return html`<h4>${lesson.tip.title}</h4>
+    ${richText(lesson.tip.text)}${lesson.tip.examples.map((example) => html`<p><b>${example.sentence}</b> · ${example.translation}</p>`)}`;
+}
+
+function practice(lesson: Lesson): Html {
+  return html`${lesson.practice.map(
+    (item) =>
+      html`<div class="item">
+        ${item.question && html`<p class="question">${item.question}</p>`}
+        <p>${item.template.replace("[BLANK]", "____")}</p>
+        <ul class="options">
+          <li class="right">
+            <span class="mark">✓</span>
+            <div>${item.answer}</div>
+          </li>
+          ${item.distractors.map(
+            (choice) =>
+              html`<li class="wrong">
+                <span class="mark">✗</span>
+                <div>${choice}</div>
+              </li>`,
+          )}
+        </ul>
+        <p class="why">${richLine(item.feedback)}</p>
+      </div>`,
+  )}`;
+}
+
+function patternTable(table: NonNullable<Lesson["patternTable"]>): Html {
+  return html`<p class="question">${table.prompt}</p>
+    <p class="meta">
+      From ${table.modelWord}${table.modelMeaning && ` (${table.modelMeaning})`} to
+      ${table.newWord}${table.newMeaning && ` (${table.newMeaning})`}
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>${table.modelWord}</th>
+          <th>${table.newWord}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${table.rows.map(
+          (row) =>
+            html`<tr>
+              <td>
+                ${row.label}${row.labelMeaning && html` <span class="meta">${row.labelMeaning}</span>`}
+              </td>
+              <td>${row.model}</td>
+              <td>
+                ${row.blank ? html`<b>____</b> <span class="meta">${row.answer}</span>` : row.answer}
+              </td>
+            </tr>`,
+        )}
+      </tbody>
+    </table>
+    ${wrongChoices(table.choices)}
+    <p class="why">${richLine(table.explanation)}</p>`;
+}
+
+function dialogue(scene: NonNullable<Lesson["dialogue"]>): Html {
+  return html`<p class="meta">${scene.scene}</p>
+    ${scene.lines.map((line) => html`<p><b>${line.speaker === "you" ? "You" : "Them"}:</b> ${line.text} <span class="meta">${line.translation}</span></p>`)}
+    <p class="question">${scene.prompt}</p>
+    <ul class="options">
+      ${scene.replies.map(
+        (reply) =>
+          html`<li class="${reply.isBest ? "right" : "wrong"}">
+            <span class="mark">${reply.isBest ? "✓" : "✗"}</span>
+            <div>
+              ${reply.text} <span class="meta">${reply.translation}</span>
+              <p class="why">${richLine(reply.why)}</p>
+            </div>
+          </li>`,
+      )}
+    </ul>
+    <p class="why">${richLine(scene.explanation)}</p>`;
+}
+
+function writing(lesson: Lesson): Html {
+  return html`<p class="question">${lesson.writing.prompt}</p>
+    <p class="label">Accepted answers</p>
+    <ul>
+      ${lesson.writing.answers.map((answer) => html`<li>${answer}</li>`)}
+    </ul>
+    <p class="label">What it checks</p>
+    <ul>
+      ${lesson.writing.keyPoints.map((point) => html`<li>${richLine(point)}</li>`)}
+    </ul>`;
+}
+
+function section(key: string, label: string, body: Html): Section {
+  return { body, key, label };
+}
+
+function lessonSections(lesson: Lesson): Section[] {
+  return [
+    section("words", `Words · ${lesson.words.length}`, words(lesson)),
+    section("sentences", `Sentences · ${lesson.sentences.length}`, sentences(lesson)),
+    section("tip", "Tip", tip(lesson)),
+    section("practice", "Practice", practice(lesson)),
+    lesson.patternTable && section("pattern", "Pattern table", patternTable(lesson.patternTable)),
+    lesson.dialogue && section("dialogue", "Dialogue", dialogue(lesson.dialogue)),
+    section("writing", "Writing", writing(lesson)),
+    section(
+      "summary",
+      "Summary",
+      html`<ul class="ideas">
+        ${lesson.summary.map((line) => html`<li>${richLine(line)}</li>`)}
+      </ul>`,
+    ),
+  ].filter((entry): entry is Section => Boolean(entry));
+}
+
+/** What production keeps after its cleanup; a lesson it would drop says so over the raw output. */
+function sections({
+  input,
+  output,
+}: {
+  input: Record<string, unknown>;
+  output: string;
+}): Section[] {
+  const { knownWords = [], learnerLanguage, targetLanguage } = input as LanguageInput;
+  const content = JSON.parse(output) as Lesson;
+
+  const cleaned = cleanWrittenLanguageLesson({
+    content,
+    inputs: { learnerLanguage, targetLanguage, writerInput: { knownWords } },
+  });
+
+  if (!cleaned) {
+    return [
+      section(
+        "dropped",
+        "Dropped",
+        html`<p class="rejected">
+          Production would drop this lesson: too few usable words or sentences are left after
+          cleanup.
+        </p>`,
+      ),
+      ...lessonSections(content),
+    ];
+  }
+
+  return lessonSections(cleaned);
+}
+
+function header(input: Record<string, unknown>): CaseHeader {
+  const { learnerLanguage, lessonCanDo, lessonTitle, level, targetLanguage, unitTitle } =
+    input as LanguageInput;
+
+  return {
+    facts: [
+      unitTitle,
+      level,
+      `${languageName(targetLanguage)} for ${languageName(learnerLanguage)} speakers`,
+    ].filter((fact): fact is string => Boolean(fact)),
+    note: lessonCanDo ? html`<p>The learner should be able to: ${lessonCanDo}</p>` : undefined,
+    title: lessonTitle ?? "Language lesson",
+  };
+}
+
+export const languageLessonRenderer: OutputRenderer = { header, sections };

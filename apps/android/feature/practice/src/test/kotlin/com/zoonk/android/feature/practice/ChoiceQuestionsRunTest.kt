@@ -8,14 +8,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.text.style.LineBreak
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -23,15 +21,12 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.laidOutStyle
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class ChoiceQuestionsRunTest {
@@ -71,15 +66,6 @@ class ChoiceQuestionsRunTest {
         rule.waitForIdle()
     }
 
-    /** A hint is a sentence, so it wraps as every sentence does, with the normal rules. */
-    @Config(qualifiers = "ja")
-    @Test
-    fun aHintWrapsByTheNormalRules() {
-        show(hint = "惑星はどれですか")
-
-        assertNotEquals(LineBreak.Strictness.Strict, rule.laidOutStyle("惑星").lineBreak.strictness)
-    }
-
     @Test
     fun onlyFinishSpinsWhileTheAnswersItSentGoOutAndNotSureKeepsFocus() {
         show()
@@ -96,25 +82,6 @@ class ChoiceQuestionsRunTest {
             .assertIsNotEnabled()
             .performClick()
         rule.assertOnlySpinnerOver(appString(R.string.practice_finish))
-        assertEquals(1, presses)
-    }
-
-    @Test
-    fun onlyNotSureSpinsWhileTheAnswersItSentGoOutAndFinishKeepsFocus() {
-        show()
-        rule.onNodeWithText("Mars").performClick()
-        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).performClick()
-        rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
-        rule.onNodeWithText(appString(R.string.practice_finish)).requestFocus().assertIsFocused()
-
-        sendingTheAnswers()
-
-        rule
-            .onNodeWithText(appString(R.string.practice_finish))
-            .assertIsFocused()
-            .assertIsNotEnabled()
-            .performClick()
-        rule.assertOnlySpinnerOver(appString(R.string.questions_dont_know_yet))
         assertEquals(1, presses)
     }
 

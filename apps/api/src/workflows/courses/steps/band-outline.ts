@@ -1,3 +1,4 @@
+import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import {
   type CourseOutlineParams,
   type generateCourseOutline,
@@ -35,10 +36,28 @@ export function pickChapters({ outline, plan }: { outline: CourseOutline; plan: 
   return selectOutlineChapters({ chapters: outline.chapters, plan });
 }
 
-/** Where each skill no band chapter teaches gets its chapter: after a band chapter, or first. */
+/** The band chapter each skill no band chapter teaches gets its chapter after, if the band has one. */
 export type BandAnchors = Record<string, string | null>;
 
-type ChapterMove = { afterChapterId: string | null; chapterId: string };
+/** Learners' plans start on the band's first chapter, so a new chapter goes after it at the earliest. */
+export function toBandAnchors({
+  answers,
+  chapters,
+  keys,
+}: {
+  answers: ReadonlyMap<string, { after: number }>;
+  chapters: readonly { chapterId: string }[];
+  keys: readonly string[];
+}): BandAnchors {
+  return Object.fromEntries(
+    keys.map((key) => {
+      const after = Math.min(Math.max(answers.get(key)?.after ?? 1, 1), chapters.length);
+      return [key, chapters[after - 1]?.chapterId ?? null];
+    }),
+  );
+}
+
+type ChapterMove = { afterChapterId: string; chapterId: string };
 
 export function toChapterMoves({
   anchors,
@@ -47,17 +66,21 @@ export function toChapterMoves({
 }: {
   anchors: BandAnchors;
   plan: BandPlan;
-  written: readonly { chapterId: string; skillKeys: readonly string[] }[];
+  written: readonly { chapterId: string; kept: boolean; skillKeys: readonly string[] }[];
 }): ChapterMove[] {
-  return written.flatMap(({ chapterId, skillKeys }) => {
+  return written.flatMap(({ chapterId, kept, skillKeys }) => {
+    if (kept) {
+      return [];
+    }
+
     const extension = plan.extensions.find((item) => skillKeys.includes(item.skill.key));
 
     if (extension) {
       return [{ afterChapterId: extension.afterChapterId, chapterId }];
     }
 
-    const key = skillKeys.find((item) => Object.hasOwn(anchors, item));
-    return key === undefined ? [] : [{ afterChapterId: anchors[key] ?? null, chapterId }];
+    const afterChapterId = skillKeys.map((item) => anchors[item]).find(Boolean);
+    return afterChapterId ? [{ afterChapterId, chapterId }] : [];
   });
 }
 
@@ -68,6 +91,29 @@ export type BandInput = Pick<CourseOutlineNeed, "skillAreas"> & {
   scope: CurriculumScope;
   workflowRunId: string;
 };
+
+function getBandWait({ background, waited }: { background?: boolean; waited: boolean }): CallWait {
+  if (waited) {
+    return "learner";
+  }
+
+  return background ? "later" : "soon";
+}
+
+export type BandWait = { background?: boolean; waitedSkillId?: string };
+
+export function getBandTier({
+  background,
+  plan,
+  waitedSkillId,
+}: BandWait & Pick<BandInput, "plan">) {
+  return chooseServiceTier({
+    wait: getBandWait({
+      background,
+      waited: plan.skills.some((skill) => skill.id === waitedSkillId),
+    }),
+  });
+}
 
 export function toOutlineParams({
   analytics,

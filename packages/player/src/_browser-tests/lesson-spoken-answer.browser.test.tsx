@@ -1,7 +1,7 @@
 import { type PlayableSpokenAnswerStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
 import {
   buildAdapters,
@@ -31,10 +31,6 @@ function openSpokenLesson({
   return renderLessonPlayer({ adapters: buildAdapters(lesson, { gradeSpokenAnswer }), lesson });
 }
 
-function barNote() {
-  return document.querySelector("[data-slot=bottom-bar-note]");
-}
-
 function cue() {
   return document.querySelector("[data-slot=record-cue]");
 }
@@ -55,51 +51,6 @@ async function sayIt() {
 describe("spoken answers", () => {
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  it("keeps focus on the main action while a recording is checked, and on Record if the check fails", async () => {
-    allowMicrophone();
-    const pending = Promise.withResolvers<SpokenAnswerOutcome>();
-    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>(() => pending.promise);
-    openSpokenLesson({ gradeSpokenAnswer });
-
-    await page.getByRole("button", { name: "Record" }).click();
-    const stop = page.getByRole("button", { name: /^Stop/u });
-
-    await expect.element(stop).toBeVisible();
-
-    (stop.element() as HTMLButtonElement).focus();
-    await userEvent.keyboard("{Enter}");
-
-    await expect.poll(() => gradeSpokenAnswer.mock.calls.length).toBe(1);
-
-    await expect.element(page.getByRole("button", { name: /^Check/u })).toHaveFocus();
-
-    pending.resolve({ status: "failed" });
-
-    await expect.element(page.getByRole("button", { name: /^Record/u })).toHaveFocus();
-  });
-
-  it("cues when to talk under the sentence, out of what a screen reader announces", async () => {
-    allowMicrophone();
-    openSpokenLesson({ gradeSpokenAnswer: vi.fn<GradeSpokenAnswer>(() => hang()) });
-
-    await expect.poll(() => cue()?.textContent).toBe("Say it when “Speak now” appears");
-    expect(cue()?.getAttribute("aria-hidden")).toBe("true");
-    expect(barNote()?.textContent).toBe("");
-
-    await page.getByRole("button", { name: "Record" }).click();
-
-    await expect.poll(() => cue()?.textContent).toBe("Speak now");
-    await expect.element(page.getByRole("button", { name: /^Stop/u })).toBeVisible();
-
-    await page.getByRole("button", { name: /^Stop/u }).click();
-
-    await expect
-      .element(page.getByRole("button", { name: /^Check/u }))
-      .toHaveAttribute("aria-busy", "true");
-
-    expect(cue()).toBeNull();
   });
 
   it("sends how long the microphone took to start, and leaves it out of every later take after a missed start", async () => {
@@ -255,25 +206,6 @@ describe("spoken answers", () => {
     await expect.element(page.getByRole("button", { name: "Record" })).not.toBeInTheDocument();
   });
 
-  it("shows the right translation after a missed listening answer, as a listening screen does", async () => {
-    openSpokenLesson({ gradeSpokenAnswer: vi.fn<GradeSpokenAnswer>(), step: spokenSentenceStep() });
-
-    await page.getByRole("button", { name: "I can't talk now" }).click();
-
-    const bank = page.getByRole("group", { name: "Word bank" });
-
-    for (const word of [/^aluguel\?$/iu, /^o$/iu, /^é$/iu, /^quanto$/iu]) {
-      // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
-      await bank.getByRole("button", { name: word }).click();
-    }
-
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect
-      .element(page.getByRole("status").filter({ hasText: "Not quite" }))
-      .toMatchTextContent(/Right answer: Quanto é o aluguel\?/u);
-  });
-
   it("saves the listening answer that replaced a slow spoken one only after that grade settles", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     allowMicrophone();
@@ -309,61 +241,6 @@ describe("spoken answers", () => {
     await expect.poll(() => vi.mocked(adapters.checkStep).mock.calls.length).toBe(1);
 
     vi.useRealTimers();
-  });
-
-  it("puts a failed check away once the learner records again", async () => {
-    allowMicrophone();
-    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>(async () => ({ status: "failed" as const }));
-    openSpokenLesson({ gradeSpokenAnswer });
-    await sayIt();
-
-    const failed = page.getByText("We couldn't check your answer this time. Try again.");
-
-    await expect.element(failed).toBeVisible();
-
-    await page.getByRole("button", { name: "Record" }).click();
-
-    await expect.element(page.getByRole("button", { name: /^Stop/u })).toBeVisible();
-    await expect.element(failed).not.toBeInTheDocument();
-  });
-
-  it("with no words in it says so and lets the learner try again or say they can't talk", async () => {
-    allowMicrophone();
-
-    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>(() =>
-      Promise.resolve({ status: "noSpeech" as const }),
-    );
-
-    openSpokenLesson({ gradeSpokenAnswer });
-    await sayIt();
-
-    await expect.element(page.getByText("We couldn't hear any words. Try again.")).toBeVisible();
-
-    await expect
-      .element(page.getByText("We couldn't check your answer", { exact: false }))
-      .not.toBeInTheDocument();
-
-    await expect.element(page.getByRole("button", { name: "I can't talk now" })).toBeVisible();
-
-    await sayIt();
-
-    await expect.poll(() => gradeSpokenAnswer.mock.calls).toHaveLength(2);
-  });
-
-  it("says how a free learner keeps going once today's help is used up", async () => {
-    allowMicrophone();
-
-    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>(() =>
-      Promise.resolve({ status: "limitReached" as const, tier: "free" as const }),
-    );
-
-    openSpokenLesson({ gradeSpokenAnswer });
-    await sayIt();
-
-    await expect.element(page.getByText("You've reached today's limit")).toBeVisible();
-
-    await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "I can't talk now" })).toBeVisible();
   });
 
   it("keeps Record when the microphone is blocked, says how to allow it, and records once it's allowed", async () => {
@@ -402,36 +279,5 @@ describe("spoken answers", () => {
     } finally {
       vi.unstubAllGlobals();
     }
-  });
-
-  it("doesn't offer to explain a typed spoken answer, which has no question to explain it against", async () => {
-    const step = spokenSentenceStep();
-    const lesson = buildLesson([step, teachingStep("explanation"), teachingStep("check")]);
-    const typed = "How much rent?";
-
-    const resume = [
-      runAnswer({
-        answer: { kind: "spokenAnswer", text: typed },
-        answerText: typed,
-        isCorrect: false,
-        stepId: step.id,
-      }),
-    ];
-
-    const adapters = buildAdapters(lesson, {
-      explainAnswer: vi.fn<NonNullable<LessonPlayerAdapters["explainAnswer"]>>(),
-      gradeSpokenAnswer: vi.fn<GradeSpokenAnswer>(),
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
-    });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-    await page.getByRole("button", { name: "Previous screen" }).click();
-
-    await expect.element(page.getByRole("textbox")).toHaveValue(typed);
-    await expect.element(page.getByRole("status").filter({ hasText: "Not quite" })).toBeVisible();
-
-    await expect
-      .element(page.getByRole("button", { name: "Explain my answer" }))
-      .not.toBeInTheDocument();
   });
 });

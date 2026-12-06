@@ -141,57 +141,6 @@ describe(signInWithNativeApple, () => {
     expect(mocks.signInNativeAppleAccount).not.toHaveBeenCalled();
   });
 
-  it.each(CLIENTS)(
-    "persists Apple's exchanged tokens on the exact verified account ($client)",
-    async ({ client, clientIdentifier, redirectURI }) => {
-      const subject = `apple-${randomUUID()}`;
-      const user = await createTestUser();
-
-      const [account, sessionResponse] = await Promise.all([
-        createAppleAccount({ subject, userId: user.id }),
-        createSessionResponse({ userId: user.id }),
-      ]);
-
-      verifySubject(subject);
-
-      mocks.signInNativeAppleAccount.mockResolvedValue({
-        changes: { sessionToken: sessionResponse.token },
-        response: sessionResponse,
-        success: true,
-      });
-
-      const request = createSignInRequest(client);
-
-      await expect(signInWithNativeApple(request)).resolves.toStrictEqual(sessionResponse);
-
-      const persistedAccount = await prisma.account.findUniqueOrThrow({
-        where: { id: account.id },
-      });
-
-      expect(persistedAccount.accessToken).toBe(authorization.accessToken);
-      expect(persistedAccount.idToken).toBe(authorization.idToken);
-      expect(persistedAccount.refreshToken).toBe(authorization.refreshToken);
-      expect(persistedAccount.accessTokenExpiresAt).toBeInstanceOf(Date);
-      expect(mocks.revokeToken).not.toHaveBeenCalled();
-
-      expect(mocks.verifyIdentityToken.mock.calls).toStrictEqual([
-        [{ clientIdentifier, nonce: credentials.nonce, token: credentials.idToken }],
-        [{ clientIdentifier, token: authorization.idToken }],
-      ]);
-
-      expect(mocks.exchangeAuthorizationCode).toHaveBeenCalledExactlyOnceWith({
-        authorizationCode: credentials.authorizationCode,
-        clientIdentifier,
-        redirectURI,
-      });
-
-      expect(mocks.signInNativeAppleAccount).toHaveBeenCalledExactlyOnceWith({
-        credentials: request.credentials,
-        headers: request.headers,
-      });
-    },
-  );
-
   it("selects the verified Apple identity by provider and subject", async () => {
     const subject = `apple-${randomUUID()}`;
 

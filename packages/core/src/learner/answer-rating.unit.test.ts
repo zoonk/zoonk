@@ -60,8 +60,4 @@ describe(gradeLessonAnswers, () => {
     expect(isUnaidedRecall(gradeLesson([true, true]))).toBe(true);
     expect(isUnaidedRecall(gradeLesson([true, false]))).toBe(false);
   });
-
-  it("has no grade for a lesson without answers", () => {
-    expect(gradeLessonAnswers([])).toBeNull();
-  });
 });

@@ -158,6 +158,8 @@ export async function listenToClip({
       language: clip.language,
       mediaType,
       model: AUDIT_MODEL,
+      // Flex held nearly every Gemini 3.8 Flash call past this listen's timeout (Nov 2026), and
+      // audits reuse saved verdicts, so only a rare full sweep would save its half price.
       serviceTier: chooseServiceTier({ wait: "soon" }),
       text: clip.text,
     }),

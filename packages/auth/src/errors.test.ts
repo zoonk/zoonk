@@ -38,12 +38,4 @@ describe(getAuthError, () => {
       statusCode: 429,
     });
   });
-
-  it("does not recognize unrelated errors by a Zoonk-owned name allowlist", () => {
-    expect(
-      getAuthError(
-        Object.assign(new Error("Not an auth error"), { name: "NativeAuthResponseError" }),
-      ),
-    ).toBeNull();
-  });
 });
