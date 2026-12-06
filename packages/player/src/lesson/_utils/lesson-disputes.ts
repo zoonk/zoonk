@@ -13,7 +13,8 @@ function dropLastMiss(
 /**
  * The server's answer to "I said it right" on the take a screen shows. A disputed take counts
  * neither way, as a take that wasn't checked: its first verdict, its miss and the streak it broke go.
- * An answer that lands after the learner left that verdict arrives dismissed (`dropLeftTake`).
+ * An answer that lands after the learner left that verdict arrives dismissed (`dropLeftTake`), even
+ * once they came back to it; "I said it right" tapped again on the revisited verdict starts fresh.
  */
 export function changeDispute(
   state: LessonPlayerState,
@@ -26,8 +27,9 @@ export function changeDispute(
     return state;
   }
 
-  const dispute =
-    getCurrentStep(state)?.id === stepId ? change.dispute : dismissDispute(change.dispute);
+  const restarted = change.dispute?.status === "sending" && result.dispute.status !== "sending";
+  const shown = getCurrentStep(state)?.id === stepId && (!result.dispute.left || restarted);
+  const dispute = shown ? change.dispute : dismissDispute(change.dispute);
 
   if (!isDisputed(dispute) || result.disputed) {
     return { ...state, results: { ...state.results, [stepId]: { ...result, dispute } } };

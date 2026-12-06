@@ -187,8 +187,36 @@ describe(lessonPlayerReducer, () => {
 
     expect(failed.results.say?.dispute).toStrictEqual({
       audio: null,
+      left: true,
       status: "open",
       takeId: "take",
+    });
+  });
+
+  it("keeps a recording the learner left behind gone when they come back before its dispute answers", () => {
+    const audio = new Blob(["take"]);
+    const steps = [spokenAnswerStep("say"), explanationStep("tip")];
+
+    const back = play(steps, [
+      {
+        counts: true,
+        result: { ...stepResult(false), dispute: { audio, status: "open", takeId: "take" } },
+        stepId: "say",
+        type: "checkResolved",
+      },
+      disputeAnswered({ audio, status: "sending", takeId: "take" }),
+      { type: "continue" },
+      { direction: "prev", type: "navigate" },
+    ]);
+
+    const disputed = lessonPlayerReducer(
+      back,
+      disputeAnswered({ audio, recording: "wanted", status: "disputed", takeId: "take" }),
+    );
+
+    expect(disputed.results.say).toMatchObject({
+      dispute: { audio: null, status: "disputed" },
+      disputed: true,
     });
   });
 

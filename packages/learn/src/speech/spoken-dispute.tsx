@@ -35,7 +35,12 @@ export type SpokenTakeRequests = {
  * right" didn't get through, so it's offered again. `counted`: the take had already counted, so it
  * isn't. The bar's note says either (`useSpokenDisputeNote`) until the verdict is dismissed.
  */
-export type SpokenDispute = { audio: Blob | null; takeId: string } & (
+export type SpokenDispute = {
+  audio: Blob | null;
+  /** Its verdict was dismissed: an answer to a request sent before then changes only the count. */
+  left?: true;
+  takeId: string;
+} & (
   | { status: "counted" | "failed" | "open" | "sending" }
   | { recording: "notWanted" | "wanted"; status: "disputed" }
 );
@@ -67,8 +72,8 @@ export function dismissDispute(dispute: SpokenDispute | null | undefined): Spoke
   }
 
   return dispute.status === "failed"
-    ? { audio: null, status: "open", takeId: dispute.takeId }
-    : { ...dispute, audio: null };
+    ? { audio: null, left: true, status: "open", takeId: dispute.takeId }
+    : { ...dispute, audio: null, left: true };
 }
 
 /**
