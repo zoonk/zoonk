@@ -900,12 +900,18 @@ struct LessonPlayerState: Equatable, Sendable {
     leaveOutAhead({ unavailable.contains($0) }, completionStatus: .ready, now: now)
   }
 
-  /// The lesson read again in the language's other alphabet: every screen shows its new words.
-  /// Checked answers stay; the open screen's unchecked answer goes, since what it offered to pick
-  /// was written in the other one.
-  mutating func showWords(of fresh: [LessonStep]) {
+  /// The lesson read again in the language's other alphabet: every screen shows its new words,
+  /// and each checked one its answer as the run saved it, which comes back in the new alphabet too.
+  /// The learner stays where they are; the open screen's unchecked answer goes, since what it
+  /// offered to pick was written in the other one.
+  mutating func showWords(of fresh: [LessonStep], saved: [LessonRunAnswer]) {
     for step in fresh where steps[step.id] != nil {
       steps[step.id] = step
+    }
+
+    for answer in saved where results[answer.stepId] != nil {
+      results[answer.stepId] = answer.result
+      answers[answer.stepId] = answer.answer
     }
 
     if phase == .playing, let id = currentStep?.id, results[id] == nil {

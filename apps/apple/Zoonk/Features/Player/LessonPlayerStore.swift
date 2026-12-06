@@ -897,11 +897,11 @@ final class LessonPlayerStore {
     }
   }
 
-  /// The title and every screen take their words in the new alphabet. Answers already checked
-  /// stay; the open screen starts clean, since what it offers to pick was written in the other one.
+  /// The title, every screen and each checked answer take their words in the new alphabet; the
+  /// open screen starts clean, since what it offers to pick was written in the other one.
   private func showScript(of fresh: PlayableLesson) {
     lesson = fresh
-    state?.showWords(of: fresh.steps.map(playable))
+    state?.showWords(of: fresh.steps.map(playable), saved: fresh.resume)
 
     if let stepId = state?.currentStep?.id, state?.currentResult == nil {
       works = works.filter { $0.key.stepId != stepId }
