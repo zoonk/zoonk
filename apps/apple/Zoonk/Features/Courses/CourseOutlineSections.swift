@@ -269,6 +269,7 @@ private struct OutlineDisclosure<Label: View, Content: View>: View {
 
     if isExpanded {
       content
+        .layoutNest()
     }
   }
 }
@@ -408,6 +409,8 @@ private struct OutlineChapterRows: View {
   @Binding var disclosures: CourseOutlineDisclosures
   let key: String
 
+  @ScaledMetric(relativeTo: .caption) private var numberWidth = OutlineChapterRow.numberWidth
+
   var body: some View {
     let folds = chapters.count >= Self.foldedFrom
     let showsAll = $disclosures.isShowingAll(
@@ -433,20 +436,30 @@ private struct OutlineChapterRows: View {
             comment: "Unfolds the rest of a long list of chapters")
         }
       }
+      .padding(.leading, numberWidth + OutlineChapterRow.spacing)
+      .layoutCellControl("button")
     }
   }
 }
 
+/// Main's row: the number in a column of its own, so a title starts on one edge past chapter 9.
 private struct OutlineChapterRow: View {
+  static let numberWidth = 24.0
+  static let spacing = 16.0
+
   let chapter: CourseChapter
   let isHere: Bool
 
+  @ScaledMetric(relativeTo: .caption) private var numberWidth = Self.numberWidth
+
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(alignment: .firstTextBaseline, spacing: Self.spacing) {
       Text(chapter.position + 1, format: .number)
-        .typeStyle(.data)
-        .foregroundStyle(.faint)
         .layoutPart(.lead)
+        .typeStyle(.data)
+        .capitalsLevel(.data, with: .body.weight(.semibold))
+        .foregroundStyle(.faint)
+        .frame(width: numberWidth, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 4) {
         Text(chapter.title)
@@ -465,5 +478,6 @@ private struct OutlineChapterRow: View {
         }
       }
     }
+    .layoutRow(.listGroup)
   }
 }
