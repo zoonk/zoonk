@@ -766,8 +766,7 @@ struct NextBlockLine: View {
       HStack(spacing: 8) {
         if let subject {
           Text(subject)
-            .chip(filled: true, fill: .surface3)
-            .foregroundStyle(Color(.foreground))
+            .chip(filled: true, fill: .surface3, foreground: Color(.foreground))
         }
 
         if let refusal {
