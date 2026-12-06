@@ -120,7 +120,8 @@ struct CourseOutlineSections: View {
       }
     } header: {
       SectionTitle(
-        Text("Course outline", tableName: "Courses", comment: "Header of a course's outline")
+        Text("Course outline", tableName: "Courses", comment: "Header of a course's outline"),
+        role: .section
       ) {
         if let size = sizeFacts(chapters) {
           FactSegments(size)

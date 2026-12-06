@@ -145,7 +145,8 @@ private struct ChapterLandingList: View {
       } header: {
         SectionTitle(
           Text(
-            "What you'll learn", tableName: "Courses", comment: "Header of what a chapter teaches"))
+            "What you'll learn", tableName: "Courses", comment: "Header of what a chapter teaches"),
+          role: .section)
       }
     }
   }
@@ -266,7 +267,7 @@ private struct ChapterStrip: View {
         Text(
           "Part of \(course.title)", tableName: "Courses",
           comment: "Header of where a chapter sits in its course; the argument is the course's name"
-        ))
+        ), role: .section)
     }
   }
 
@@ -325,8 +326,10 @@ private struct ChapterLessonsSection: View {
         }
       }
     } header: {
-      SectionTitle(Text("Lessons", tableName: "Courses", comment: "Header of a chapter's lessons"))
-      {
+      SectionTitle(
+        Text("Lessons", tableName: "Courses", comment: "Header of a chapter's lessons"),
+        role: .section
+      ) {
         FactSegments(facts)
       }
     }

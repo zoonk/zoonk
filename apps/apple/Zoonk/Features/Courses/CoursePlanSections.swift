@@ -30,7 +30,7 @@ struct CoursePlanSections: View {
       SectionTitle(
         Text(
           "How long it takes", tableName: "Courses",
-          comment: "Header of how long a course takes to finish"))
+          comment: "Header of how long a course takes to finish"), role: .section)
     }
 
     if !firstDay.isEmpty {
