@@ -3,9 +3,10 @@
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { BriefcaseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { AudienceMark } from "../_components/audience-mark";
+import { AudienceName } from "../_components/audience-mark";
 import { useAudienceSectionTitle } from "./plan-audience";
 import { usePlanScreen } from "./plan-context";
 import { usePickedNames } from "./use-picked-names";
@@ -65,14 +66,20 @@ export function PlanAudienceLine({ onChange }: { onChange: () => void }) {
   }
 
   return (
-    <p className="text-muted-foreground text-sm" data-slot="plan-choice-line">
-      <AudienceMark audience="practitioner" className="align-baseline" />
-      <span aria-hidden="true">{"\u00A0·\u00A0"}</span>
-      <Button aria-describedby={id} onClick={onChange} variant="link">
-        {t("Change")}
-      </Button>
-      <span className="sr-only" id={id}>
-        {sectionTitle}
+    <p
+      className="text-muted-foreground flex items-center gap-1 text-sm"
+      data-slot="plan-choice-line"
+    >
+      <BriefcaseIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span>
+        <AudienceName audience="practitioner" />
+        <span aria-hidden="true">{"\u00A0·\u00A0"}</span>
+        <Button aria-describedby={id} onClick={onChange} variant="link">
+          {t("Change")}
+        </Button>
+        <span className="sr-only" id={id}>
+          {sectionTitle}
+        </span>
       </span>
     </p>
   );

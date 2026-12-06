@@ -24,6 +24,11 @@ export function useAudienceNames(): Record<LessonAudience, string> {
   };
 }
 
+/** The name alone, for a line that draws its own mark. */
+export function AudienceName({ audience }: { audience: LessonAudience }) {
+  return useAudienceNames()[audience];
+}
+
 export function AudienceMark({
   audience,
   className,
