@@ -126,6 +126,20 @@ function blank(id: string, words: { answer: string; sentence: string }) {
   };
 }
 
+function patternTable(ending: string) {
+  return {
+    content: {
+      check: { explanation: "", kind: "interaction" },
+      fields: { choices: [ending], rows: [{ answer: ending, blank: "игр", label: "ја" }] },
+      prompt: "",
+      template: "patternTable",
+    },
+    id: "table",
+    kind: "activity",
+    position: 0,
+  } as unknown as PlayableLibraryStep;
+}
+
 describe(lessonPlayerReducer, () => {
   it("shows the sample answer of an open answer the learner doesn't know, without a verdict", () => {
     const steps = [typedAnswerStep("first"), explanationStep("tip"), typedAnswerStep("last")];
@@ -2007,5 +2021,30 @@ describe(lessonPlayerReducer, () => {
     expect(lessonPlayerReducer(rewritten, { steps: latin, type: "stepsRewritten" })).toBe(
       rewritten,
     );
+  });
+
+  it("rewrites a checked pattern table's picked ending in the new script", () => {
+    const answered = play(
+      [patternTable("ам"), explanationStep("next")],
+      [
+        {
+          answer: { answer: { kind: "assignment", pairs: { "0": "ам" } }, kind: "activity" },
+          stepId: "table",
+          type: "selectAnswer",
+        },
+        { counts: true, result: stepResult(true), stepId: "table", type: "checkResolved" },
+        { type: "continue" },
+      ],
+    );
+
+    const rewritten = lessonPlayerReducer(answered, {
+      steps: [patternTable("am"), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    expect(rewritten.answers.table).toStrictEqual({
+      answer: { kind: "assignment", pairs: { "0": "am" } },
+      kind: "activity",
+    });
   });
 });

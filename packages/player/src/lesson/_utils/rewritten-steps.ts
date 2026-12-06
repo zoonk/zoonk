@@ -52,6 +52,23 @@ function rewriteNullable(text: string | null, rewrites: Rewrites): string | null
   return text === null ? null : rewriteText(text, rewrites);
 }
 
+/** An activity's answer holds the tiles it picked (a pattern table's ending), wherever they sit in it. */
+function rewriteValue(value: unknown, rewrites: Rewrites): unknown {
+  if (typeof value === "string") {
+    return rewriteText(value, rewrites);
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => rewriteValue(item, rewrites));
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [key, rewriteValue(item, rewrites)]),
+      )
+    : value;
+}
+
 /** A typed or spoken answer is the learner's own words, which keep their letters. */
 function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPlayerAnswer {
   const words = (items: string[]) => items.map((item) => rewriteText(item, rewrites));
@@ -71,6 +88,11 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
         })),
       };
     case "activity":
+      return {
+        ...answer,
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the walk keeps the answer's shape and only rewrites strings.
+        answer: rewriteValue(answer.answer, rewrites) as typeof answer.answer,
+      };
     case "challenge":
     case "check":
     case "hook":
