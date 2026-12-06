@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
@@ -14,7 +13,6 @@ import {
   readContentFixMedia,
 } from "@zoonk/core/staff/content-fixes/media-schema";
 import { prisma } from "@zoonk/db";
-import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
@@ -288,88 +286,6 @@ describe("preparing media for a proposed content fix", () => {
     ).resolves.toMatchObject({
       media: [{ result: { kind: "marks", screens: [] } }],
       mediaOwedAt: null,
-    });
-  });
-});
-
-async function owedSpeechClip() {
-  const [learner, stored] = await Promise.all([
-    userFixture(),
-    mediaAssetFixture({
-      kind: "audio",
-      language: "it",
-      model: "google/gemini-3.8-flash-tts",
-      prompt: "vivo in",
-      reuseKey: `audio:it:${randomUUID()}`,
-      url: `https://blob.test/${randomUUID()}.mp3`,
-    }),
-  ]);
-
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 })),
-  );
-
-  const check = () =>
-    backgroundTaskWorkflow({
-      id: randomUUID(),
-      input: { assetId: stored.id },
-      key: stored.id,
-      kind: "checkSpeechClip",
-      revision: 0,
-      userId: learner.id,
-    });
-
-  return { check, stored };
-}
-
-function clipHeard(added: "none" | "speech") {
-  vi.mocked(checkClipEnding).mockResolvedValue({ data: { added, heard: "vivo in" } } as never);
-}
-
-describe("checking a clip a learner waited on", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("keeps a clip that ends where its text does, without voicing it again", async () => {
-    const { check, stored } = await owedSpeechClip();
-    clipHeard("none");
-
-    await check();
-
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
-
-    await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: stored.id } }),
-    ).resolves.toMatchObject({ url: stored.url });
-  });
-
-  it("replaces a clip that says more than its text with another model's", async () => {
-    const { check, stored } = await owedSpeechClip();
-    clipHeard("speech");
-    storeUploads();
-
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: {
-        audio: new Uint8Array([4, 5, 6]),
-        durationMs: 700,
-        format: "mp3",
-        provenance: SPEECH_PROVENANCE,
-      },
-      error: null,
-    });
-
-    await check();
-
-    expect(generateLanguageAudio).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ insteadOf: "google/gemini-3.8-flash-tts", text: "vivo in" }),
-    );
-
-    await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: stored.id } }),
-    ).resolves.toMatchObject({
-      durationMs: 700,
-      runId: SPEECH_PROVENANCE.runId,
-      url: "https://blob.test/library/audio/it.mp3",
     });
   });
 });

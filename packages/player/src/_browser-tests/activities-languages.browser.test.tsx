@@ -125,4 +125,41 @@ describe("language activities", () => {
 
     await expect.element(page.getByRole("button", { name: "Hear this line" })).toBeVisible();
   });
+
+  it("dialogue: a line replayed while its clip is still being checked plays the clip it was replaced with", async () => {
+    const clips = speechClips();
+    const played = recordPlayedClips();
+    const answer = clips.voice.getMockImplementation();
+
+    clips.voice.mockImplementationOnce(async (input) => {
+      const outcome = answer ? await answer(input) : null;
+
+      return outcome?.status === "ready"
+        ? { ...outcome, checking: true }
+        : { limit: null, status: "failed" };
+    });
+
+    openActivity({ template: "dialogueSimulator", voice: clips.voice });
+    const hear = page.getByRole("button", { name: "Hear this line" });
+
+    await hear.click();
+
+    await expect.poll(() => played.length).toBe(1);
+    await expect.element(hear).toBeVisible();
+
+    await hear.click();
+
+    await expect.poll(() => played.length).toBe(2);
+    await expect.element(hear).toBeVisible();
+
+    await hear.click();
+
+    await expect.poll(() => played.length).toBe(3);
+
+    const [first, second, third] = played.map((clip) => clip.src);
+
+    expect(clips.voice).toHaveBeenCalledTimes(2);
+    expect(second).not.toBe(first);
+    expect(third).toBe(second);
+  });
 });

@@ -224,7 +224,11 @@ export async function replaceImageAsset({
   revalidateCacheTags([getMediaAssetCacheTag(assetId), ...lessonTags]);
 }
 
-const owesCheck = { checkFailures: { lt: CHECK_FAILURES }, checkOwedAt: { not: null } };
+const owesCheck = {
+  checkFailures: { lt: CHECK_FAILURES },
+  checkOwedAt: { not: null },
+  kind: "image",
+} as const;
 
 /**
  * Internal workflow bridge: null when the picture owes no check. One whose check failed three times

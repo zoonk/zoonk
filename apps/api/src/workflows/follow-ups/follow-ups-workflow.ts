@@ -6,6 +6,7 @@ import { start } from "workflow/api";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
+import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { startMockSupply } from "../goals/mock-questions-workflow";
@@ -177,7 +178,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "prepareContentFixMedia":
     case "voiceContentFix":
     case "voiceWord":
-    case "checkSpeechClip":
       await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
       return;
     // These read the state as of when they run, and a run that's working may have read it before
@@ -216,6 +216,13 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     }
     case "answerResearchUpload":
       await startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
+      return;
+    case "checkSpeechClip":
+      await startSpeechClipChecks({
+        analytics: { distinctId: userId },
+        assetIds: [followUp.input.assetId],
+      });
+
       return;
     case "readUpload":
       await waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });

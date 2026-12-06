@@ -1,3 +1,4 @@
+import { listOwedSpeechClipChecks } from "@zoonk/core/audio/check-speech-clip";
 import { purgeExpiredAuthRecords } from "@zoonk/core/auth/purge-expired-auth-records";
 import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-expired-verifications";
 import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluation-runs";
@@ -46,6 +47,12 @@ export async function listOwedPictureChecksStep(): Promise<string[]> {
   "use step";
 
   return listOwedPictureChecks();
+}
+
+export async function listOwedSpeechClipChecksStep(): Promise<string[]> {
+  "use step";
+
+  return listOwedSpeechClipChecks();
 }
 
 export async function listOwedLevelTestBankChecksStep(): Promise<

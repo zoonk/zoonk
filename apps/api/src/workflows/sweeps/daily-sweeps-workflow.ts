@@ -3,6 +3,7 @@ import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
+import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
 import { startMockSupply } from "../goals/mock-questions-workflow";
@@ -38,6 +39,7 @@ import {
   listOwedPictureChecksStep,
   listOwedSentenceOrdersStep,
   listOwedSkillLevelsStep,
+  listOwedSpeechClipChecksStep,
   purgeEvaluationRunsStep,
   purgeExpiredAuthRecordsStep,
   purgeExpiredVerificationsStep,
@@ -63,6 +65,7 @@ type SweepCounts = {
   memoryFactsPurged: number;
   oauthRecordsPurged: number;
   pictureChecks: number;
+  speechClipChecks: number;
   retiredStepsDeleted: number;
   sentenceOrders: number;
   silentAudio: number;
@@ -99,6 +102,13 @@ async function startOldFollowUps(): Promise<number> {
 async function checkOwedPictures(): Promise<number> {
   const assetIds = await listOwedPictureChecksStep();
   await startPictureChecks({ assetIds });
+
+  return assetIds.length;
+}
+
+async function checkOwedSpeechClips(): Promise<number> {
+  const assetIds = await listOwedSpeechClipChecksStep();
+  await startSpeechClipChecks({ assetIds });
 
   return assetIds.length;
 }
@@ -218,6 +228,7 @@ async function sweep(): Promise<SweepCounts> {
     followUps,
     courseReleases,
     pictures,
+    speechClips,
     levelTestBanks,
     levelTestAnswers,
     sentenceOrders,
@@ -238,6 +249,7 @@ async function sweep(): Promise<SweepCounts> {
     // Also catches an update whose start failed.
     updateCoursesBehind(),
     checkOwedPictures(),
+    checkOwedSpeechClips(),
     checkOwedLevelTestBanks(),
     checkLevelTestAnswersStep(),
     writeOwedSentenceOrders(),
@@ -269,6 +281,7 @@ async function sweep(): Promise<SweepCounts> {
     sessionsPurged: access.status === "fulfilled" ? access.value.sessionsPurged : 0,
     silentAudio: countOf(silentAudio),
     skillLevels: countOf(skillLevels),
+    speechClipChecks: countOf(speechClips),
     verificationsPurged: countOf(verifications),
   };
 }

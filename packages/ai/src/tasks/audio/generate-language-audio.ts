@@ -91,13 +91,13 @@ function chooseSpeechModels({
   });
 }
 
-/** A clip voiced again skips the model that added to it, unless no other model can voice it. */
+/** A clip voiced again skips the models that added to it, unless no other model can voice it. */
 function getSpeechModels({
-  insteadOf,
+  skipModels = [],
   ...input
-}: Parameters<typeof chooseSpeechModels>[0] & { insteadOf?: string }) {
+}: Parameters<typeof chooseSpeechModels>[0] & { skipModels?: readonly string[] }) {
   const models = chooseSpeechModels(input);
-  const others = models.filter((model) => model !== insteadOf);
+  const others = models.filter((model) => !skipModels.includes(model));
   return others.length > 0 ? others : models;
 }
 
@@ -318,31 +318,31 @@ async function generateWithFallback({
 /**
  * The result names the model that actually voiced it, after any fallback; every voicing it paid
  * for, kept or not, is recorded once. A caller whose learner is waiting passes `checkEnding: false`
- * and owes the clip its ending check (`isOpenPhrase`), which can take seconds. `insteadOf` names
- * the model whose clip is being replaced.
+ * and owes the clip its ending check (`isOpenPhrase`), which can take seconds. `skipModels` names
+ * the models whose clips are being replaced.
  */
 export async function generateLanguageAudio({
   analytics,
   checkEnding = true,
-  insteadOf,
   language,
   model,
+  skipModels,
   text,
   usage,
   voice = DEFAULT_LANGUAGE_AUDIO_VOICE,
 }: {
   analytics?: AiGenerationContext;
   checkEnding?: boolean;
-  insteadOf?: string;
   language: string;
   model?: SpeechModelName;
+  skipModels?: readonly string[];
   text: string;
   usage?: LanguageAudioUsage;
   voice?: TTSVoice;
 }): Promise<SafeReturn<AudioResult>> {
   const lookAlike = await findLookAlike({ analytics, language, text, usage });
 
-  const models = getSpeechModels({ insteadOf, language, lookAlike, ...(model ? { model } : {}) });
+  const models = getSpeechModels({ language, lookAlike, skipModels, ...(model ? { model } : {}) });
 
   const [requestedModel = speechModels.geminiFlash] = models;
 

@@ -98,6 +98,7 @@ describe(requestSpeechClip, () => {
       requestSpeechClip({ language: "it", text: `  ${text.replace(" è ", "   è ")}` }),
     ).resolves.toStrictEqual({
       clip: {
+        checking: false,
         durationMs: 1800,
         id: stored.id,
         language: "it",
@@ -119,7 +120,13 @@ describe(requestSpeechClip, () => {
     const again = await requestSpeechClip({ language: "it", text });
 
     expect(first).toStrictEqual({
-      clip: { durationMs: 2400, id: expect.any(String), language: "it", url: expect.any(String) },
+      clip: {
+        checking: false,
+        durationMs: 2400,
+        id: expect.any(String),
+        language: "it",
+        url: expect.any(String),
+      },
       status: "ready",
     });
 
@@ -163,7 +170,7 @@ describe(requestSpeechClip, () => {
 
     const result = await requestSpeechClip({ language: "it", text });
 
-    expect(result.status).toBe("ready");
+    expect(result).toMatchObject({ clip: { checking: true }, status: "ready" });
 
     expect(generateLanguageAudio).toHaveBeenCalledWith(
       expect.objectContaining({ checkEnding: false, text }),
@@ -172,6 +179,8 @@ describe(requestSpeechClip, () => {
     const clip = await prisma.mediaAsset.findUniqueOrThrow({
       where: { reuseKey: getSpeechClipKey({ language: "it", text }) },
     });
+
+    expect(clip.checkOwedAt).toBeInstanceOf(Date);
 
     await expect(
       prisma.followUp.findMany({
@@ -192,9 +201,30 @@ describe(requestSpeechClip, () => {
     const learner = await signIn();
     voiceSucceeds();
 
-    await requestSpeechClip({ language: "it", text: uniqueSentence() });
+    await expect(
+      requestSpeechClip({ language: "it", text: uniqueSentence() }),
+    ).resolves.toMatchObject({ clip: { checking: false } });
 
     await expect(prisma.followUp.count({ where: { userId: learner.id } })).resolves.toBe(0);
+  });
+
+  it("stops saying a clip is being checked once its checks keep failing", async () => {
+    const guest = await userFixture();
+    const text = `Vivo in ${randomUUID()}`;
+
+    await mediaAssetFixture({
+      checkFailures: 3,
+      checkOwedAt: new Date(),
+      kind: "audio",
+      language: "it",
+      reuseKey: getSpeechClipKey({ language: "it", text }),
+    });
+
+    mockGuestSession(guest.id);
+
+    await expect(requestSpeechClip({ language: "it", text })).resolves.toMatchObject({
+      clip: { checking: false },
+    });
   });
 
   it("keeps a learner's own words in a private clip of theirs alone", async () => {

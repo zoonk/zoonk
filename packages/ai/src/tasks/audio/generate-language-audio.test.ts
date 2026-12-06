@@ -239,14 +239,14 @@ describe(generateLanguageAudio, () => {
     expect(checkClipEndingMock).not.toHaveBeenCalled();
   });
 
-  it("voices a clip again with the other models, checking each one's ending", async () => {
+  it("voices a clip again with the models it hasn't tried, checking each one's ending", async () => {
     checkClipEndingMock
       .mockResolvedValueOnce(endingHeard("speech"))
       .mockResolvedValue(endingHeard("none"));
 
     const result = await generateLanguageAudio({
-      insteadOf: FLASH,
       language: "it",
+      skipModels: [FLASH],
       text: "vivo in",
     });
 
@@ -257,7 +257,7 @@ describe(generateLanguageAudio, () => {
   it("voices a clip again with the same model when no other speaks its words", async () => {
     writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "neɪm", ipa: "ˈnaːmə" }));
 
-    await generateLanguageAudio({ insteadOf: FLASH, language: "de", text: "Name" });
+    await generateLanguageAudio({ language: "de", skipModels: [FLASH], text: "Name" });
 
     expect(requestedModels()).toStrictEqual([FLASH]);
   });

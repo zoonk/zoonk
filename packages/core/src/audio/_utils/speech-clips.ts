@@ -16,6 +16,15 @@ export type SpeechClipAnalytics = Omit<
 
 export const AUDIO_MIME_TYPE = "audio/mpeg";
 
+/** A clip whose check failed this many times owes none, since another try would only pay again. */
+const CHECK_FAILURES = 3;
+
+export const owesClipCheck = {
+  checkFailures: { lt: CHECK_FAILURES },
+  checkOwedAt: { not: null },
+  kind: "audio",
+} as const;
+
 const voicing = new Map<string, Promise<MediaAsset | null>>();
 
 export function findSpeechClip(reuseKey: string): Promise<MediaAsset | null> {
@@ -24,6 +33,7 @@ export function findSpeechClip(reuseKey: string): Promise<MediaAsset | null> {
 
 export function toSpeechClip(asset: MediaAsset): SpeechClip {
   return {
+    checking: asset.checkOwedAt !== null && asset.checkFailures < CHECK_FAILURES,
     durationMs: asset.durationMs,
     id: asset.id,
     language: asset.language ?? "",
@@ -45,8 +55,9 @@ export function getUploadTarget({
 
 /**
  * With `waitingLearnerId`, a learner is waiting on the clip, so it's voiced without its ending
- * check, which can take seconds; storing it owes that learner the check, which voices it again if
- * it says more than its text. The learner who asked first may hear the addition once.
+ * check, which can take seconds. An open phrase's clip is stored owing that check, which voices it
+ * again if it says more than its text, and the follow-up starts it now. The learner who asked first
+ * may hear the addition once.
  */
 async function voiceClip({
   analytics,
@@ -100,6 +111,7 @@ async function voiceClip({
       prisma.$transaction(async (tx) => {
         const clip = await tx.mediaAsset.create({
           data: {
+            checkOwedAt: owedTo ? new Date() : null,
             durationMs: voiced.durationMs,
             kind: "audio",
             language,
