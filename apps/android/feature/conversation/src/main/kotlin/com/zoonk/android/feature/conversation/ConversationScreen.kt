@@ -195,7 +195,7 @@ private fun Conversation(
     val conversation = remember(completed, stored) { completed?.recode<CompletedLanguageConversation, LanguageConversation>() ?: stored }
     val runningMock = conversation.runningMockId
     if (runningMock != null) {
-        RunningMockTask(runningMock, exits, fromMock)
+        RunningMockTask(runningMock, exits, fromMock, confirm = { model.confirmRunningMock() })
         return
     }
     val intro = remember(conversation) { conversation.recode<LanguageConversation, LanguageConversationIntro>() }
@@ -392,17 +392,20 @@ private const val FROM_EXAM = "exam"
 
 /**
  * A task of a mock still running has no result to show until the mock ends: it goes back to the mock, which opened it, or
- * opens it when it was opened from anywhere else.
+ * opens it when it was opened from anywhere else. A cached read can outlive its sitting, so only one made on this visit
+ * ([confirm]) sends the learner away; once it finds the sitting over, the screen shows the result.
  */
 @Composable
 private fun RunningMockTask(
     mockId: UUID,
     exits: ConversationExits,
     fromMock: Boolean,
+    confirm: suspend () -> UUID?,
 ) {
     LaunchedEffect(mockId) {
+        val running = confirm() ?: return@LaunchedEffect
         exits.close()
-        if (!fromMock) exits.open(AppRoute.Mock(mockId.toString()))
+        if (!fromMock) exits.open(AppRoute.Mock(running.toString()))
     }
     TaskScaffold(onClose = exits::close) { padding -> PageLoading(Modifier.padding(padding)) }
 }
