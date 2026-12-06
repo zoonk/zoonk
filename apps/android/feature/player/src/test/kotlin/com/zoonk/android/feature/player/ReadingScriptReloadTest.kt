@@ -98,6 +98,19 @@ class ReadingScriptReloadTest {
             assertTrue(state.results.getValue(ONE).isCorrect)
             assertEquals(TWO, state.currentStep?.id)
             assertNull(state.answers[TWO])
+
+            vm.dispatch(LessonAction.GoBack)
+            api.load = LessonLoad.Ready(cyrillic)
+            vm.open(cyrillic)
+            advanceUntilIdle()
+
+            assertEquals(
+                "A learner reading an earlier screen stays on it",
+                ONE,
+                vm.state.value
+                    ?.currentStep
+                    ?.id,
+            )
         }
 
     private companion object {

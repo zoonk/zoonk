@@ -393,11 +393,12 @@ class LessonPlayerViewModel(
 
     /**
      * The lesson came back in another script mid-run: its screens show in it, each checked one with its answer as the run
-     * saved it, which the server writes in that script too, and the learner continues at the first screen still to answer,
-     * clean. What they entered there and hadn't checked was in the other script, so it goes.
+     * saved it, which the server writes in that script too, and the learner stays on the screen they were on. What they
+     * entered there and hadn't checked was in the other script, so it goes.
      */
     private fun showInScript(lesson: PlayableLesson) {
         val previous = mutableState.value
+        val shownStepId = previous?.currentStep?.id
         saved.remove<Any>(ROUNDS)
         saved.remove<Any>(REVEALED)
         saved.remove<Any>(ANSWERS)
@@ -419,10 +420,13 @@ class LessonPlayerViewModel(
             val restarted = start(runId.toString()) as? StartOutcome.Started ?: return@launch
             if (sessions.current != owner || admittedRunId != runId) return@launch
             runClock(restarted.run)
-            mutableState.value = playFrom(lesson, restarted.run)
+            mutableState.value = playFrom(lesson, restarted.run).onScreen(shownStepId)
             leaveOutUnanswerable(opening = true)
         }
     }
+
+    private fun LessonPlayerState.onScreen(stepId: String?): LessonPlayerState =
+        stepId?.let(queue::indexOf)?.takeIf { it >= 0 }?.let { copy(position = it) } ?: this
 
     fun resume() {
         visible = true
