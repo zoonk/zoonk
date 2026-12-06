@@ -218,7 +218,7 @@ function formatGoalInputs(params: SkillGraphParams): string {
   const blueprint = params.examBlueprint ? `\n${formatExamOutline(params.examBlueprint)}` : "none";
 
   return [
-    `LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}`,
+    `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
     `VERB_FORM: ${getVerbForm(params.language)}`,
     `GOAL_KIND: ${params.goalKind}`,
     params.goalKind === "learn" && `PURPOSE: ${params.purpose ?? "none"}`,

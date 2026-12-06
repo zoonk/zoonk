@@ -1,4 +1,4 @@
-import { fillPromptLanguages } from "../_utils/prompt-language";
+import { fillPromptLanguages, getPromptVarietyName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
   type BoundedPathParams,
@@ -58,6 +58,7 @@ export function buildSkillGraphSystemPrompt({
   | "targetLanguage"
 >): string {
   const shape = { breadth, courseLevel, goalKind, hasMaterial, product, purpose };
+  const variety = getPromptVarietyName({ language, region: country });
   const bounded = buildsBoundedPath(shape);
 
   const variants = selectPromptVariants({
@@ -77,14 +78,12 @@ export function buildSkillGraphSystemPrompt({
       material: hasMaterial,
       product: Boolean(product),
       subjectStart: startsWithSubject({ ...shape, ownLevel }),
+      variety: Boolean(variety),
       writtenOptions: hasWrittenOptions(examBlueprint),
     },
   });
 
-  return fillPromptLanguages({
-    learnerLanguage: language,
-    learnerRegion: country,
-    targetLanguage,
-    template: variants,
-  }).replaceAll("{{TARGET_LANGUAGE}}", "the language GOAL names");
+  return fillPromptLanguages({ learnerLanguage: language, targetLanguage, template: variants })
+    .replaceAll("{{TARGET_LANGUAGE}}", "the language GOAL names")
+    .replaceAll("{{VARIETY}}", () => variety ?? "");
 }

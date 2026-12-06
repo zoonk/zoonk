@@ -41,6 +41,28 @@ describe(buildSkillGraphSystemPrompt, () => {
     expect(prompt).toContain("The language being learned: US English.");
   });
 
+  it("writes only a country's own courses in its variety, so shared courses keep the language's", () => {
+    const portugal = buildSkillGraphSystemPrompt({
+      country: "PT",
+      goalKind: "exam",
+      language: "pt",
+    });
+
+    expect(portugal).toContain("The learner's language: Português Brasileiro.");
+
+    expect(portugal).toContain(
+      "The goal's country writes Português Brasileiro its own way: Português (Portugal).",
+    );
+
+    expect(portugal).not.toContain("{{");
+
+    for (const country of ["BR", "US", null]) {
+      expect(
+        buildSkillGraphSystemPrompt({ country, goalKind: "exam", language: "pt" }),
+      ).not.toContain("its own way");
+    }
+  });
+
   it("points a language goal without a known language at the goal", () => {
     const prompt = buildSkillGraphSystemPrompt({ goalKind: "language", language: "en" });
 
