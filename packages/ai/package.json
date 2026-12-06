@@ -194,6 +194,7 @@
     "./tasks/research/find-written-task-subjects": "./src/tasks/research/find-written-task-subjects.ts",
     "./tasks/research/format-words": "./src/tasks/research/format-words.ts",
     "./tasks/research/partial-credit": "./src/tasks/research/partial-credit.ts",
+    "./tasks/research/read-page-tool": "./src/tasks/research/read-page-tool.ts",
     "./tasks/research/read-product-pages": "./src/tasks/research/read-product-pages.ts",
     "./tasks/research/read-written-grading": "./src/tasks/research/read-written-grading.ts",
     "./tasks/research/research-documents": "./src/tasks/research/research-documents.ts",

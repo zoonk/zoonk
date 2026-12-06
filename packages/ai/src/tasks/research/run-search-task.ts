@@ -1,5 +1,5 @@
 import "server-only";
-import { Output, generateText, isStepCount } from "ai";
+import { Output, type ToolSet, generateText, isStepCount } from "ai";
 import { type z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
@@ -27,6 +27,7 @@ export async function runSearchTask<T>({
   searchTool,
   systemPrompt,
   task,
+  tools,
   useFallback = true,
   userPrompt,
 }: {
@@ -43,6 +44,8 @@ export async function runSearchTask<T>({
   searchTool: ResearchSearchTool;
   systemPrompt: string;
   task: string;
+  /** Read like search results: an address one returns isn't invented. */
+  tools?: ToolSet;
   useFallback?: boolean;
   userPrompt: string;
 }) {
@@ -64,7 +67,7 @@ export async function runSearchTask<T>({
         }),
         reasoning,
         stopWhen: isStepCount(maxSteps),
-        tools: buildResearchSearchTools({ model, searchTool }),
+        tools: { ...buildResearchSearchTools({ model, searchTool }), ...tools },
       }),
     libraryInput,
     promptVersion: `search:${searchTool}`,
@@ -74,7 +77,9 @@ export async function runSearchTask<T>({
 
   const hosts = collectSearchedHosts({
     sources: result.sources,
-    toolResults: result.steps.flatMap((step) => step.toolResults),
+    toolOutputs: result.steps.flatMap((step): unknown[] =>
+      step.toolResults.map((tool): unknown => tool.output),
+    ),
   });
 
   return {
