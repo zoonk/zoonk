@@ -3,7 +3,6 @@
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { useRouter } from "@/i18n/navigation";
-import { requestCodeRun } from "@/lib/code-runs/code-run-request";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -16,7 +15,6 @@ import {
   moveDayEntry,
 } from "@/lib/session/day-entry-registry";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
-import { getSayItRequests } from "@/lib/session/say-it-request";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { toStudyBlockSkip } from "@/lib/session/study-block-skip";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
@@ -51,7 +49,7 @@ import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useEffectEvent, useTransition } from "react";
-import { LazySayItStep, SayItStepPreload } from "./lazy-say-it-step";
+import { LazySessionSayIt, SayItStepPreload } from "./lazy-say-it-step";
 import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionBlockClient({
@@ -131,13 +129,7 @@ export function SessionBlockClient({
         lessonHref={lessonHref}
         renderSayIt={
           canSayIt
-            ? (props) => (
-                <LazySayItStep
-                  {...props}
-                  actions={getSayItRequests({ ...ids, refresh: () => router.refresh() })}
-                  runCode={requestCodeRun}
-                />
-              )
+            ? (props) => <LazySessionSayIt {...props} {...ids} refresh={() => router.refresh()} />
             : undefined
         }
         tutor={questionTutor}

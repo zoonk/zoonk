@@ -1,23 +1,23 @@
 "use client";
 
-import { type SayItStep } from "@zoonk/player/lesson/say-it-step";
 import { createSharedImport } from "@zoonk/utils/shared-import";
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
+import { type SessionSayIt } from "./session-say-it";
 
-const importSayItStep = createSharedImport<{ SayItStep: typeof SayItStep }>();
+const importSessionSayIt = createSharedImport<{ SessionSayIt: typeof SessionSayIt }>();
 
-function loadSayItStep() {
-  return importSayItStep(() => import("@zoonk/player/lesson/say-it-step"));
+function loadSessionSayIt() {
+  return importSessionSayIt(() => import("./session-say-it"));
 }
 
 /** Most blocks have no say-it, so its player loads only for a block that holds one. */
-export const LazySayItStep = dynamic(() => loadSayItStep().then((mod) => mod.SayItStep));
+export const LazySessionSayIt = dynamic(() => loadSessionSayIt().then((mod) => mod.SessionSayIt));
 
 export function SayItStepPreload({ holdsSayIt }: { holdsSayIt: boolean }) {
   useEffect(() => {
     if (holdsSayIt) {
-      void loadSayItStep().catch(() => null);
+      void loadSessionSayIt().catch(() => null);
     }
   }, [holdsSayIt]);
 
