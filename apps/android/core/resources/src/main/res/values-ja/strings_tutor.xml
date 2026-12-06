@@ -130,6 +130,7 @@
   "tutor_suggest_subject_cover": "e16a35fed31f096b08586820d2b10e89208c4582d535e802256a88013dc83c42",
   "tutor_suggest_subject_left": "72cb633103fe002fff24dcdbf639cedbb9b5d907ae71734c3c767a824393cbdb",
   "tutor_suggest_walk_through": "753992ad611d07b1d233f3654e83bb4915f5db26c9fa27f4ac4948a5e64853bf",
+  "tutor_suggest_why": "932d37276cb26d9bd1f4bf3aa780a477fdb049d72284ce0c235b0aeee1b8acc5",
   "tutor_thinking": "72fedbed47ce7bfd41a8b7510a710b546ade175a5bddd98ca42a2f6dd2cf4f85",
   "tutor_today": "480230e66aebd37c7634dc3e8a653fc80b9669f1693d5c64a65d24cbb0688298",
   "tutor_try_again": "734ac98b8ec1751d02879490280282a6705983c5351fc0a2f4886efeaad3d9cb",
@@ -209,6 +210,7 @@
     <string name="tutor_suggest_simpler">もっとわかりやすく教えてほしいです</string>
     <string name="tutor_suggest_deeper">もっと詳しく知りたいです</string>
     <string name="tutor_suggest_example">ほかの例も教えてほしいです</string>
+    <string name="tutor_suggest_why">これは何のために学習しているのですか？</string>
     <string name="tutor_link_title">このリンクを開きますか？</string>
     <string name="tutor_link_description">このリンクを開くと、Zoonk以外のウェブサイトに移動します。</string>
     <string name="tutor_link_cancel">キャンセル</string>

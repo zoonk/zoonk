@@ -4123,6 +4123,11 @@ msgid "What will I be able to do after this chapter?"
 msgstr "この章を終えると、何ができるようになりますか？"
 
 #: src/questions/use-tutor-suggestions.ts
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "これは何のために学習しているのですか？"
+
+#: src/questions/use-tutor-suggestions.ts
 msgctxt "nd7C7Y"
 msgid "What should I practice first?"
 msgstr "まず何から練習すればいいですか？"

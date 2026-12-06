@@ -130,6 +130,7 @@
   "tutor_suggest_subject_cover": "898881b6671addddf104715fca1b2f0bfa7eb159e3be70cd853a4b9e6041e3af",
   "tutor_suggest_subject_left": "9154e200235ca7bf3947531639b3db11fab95d174777a8d9a0abfa3bb213ebde",
   "tutor_suggest_walk_through": "11c39b24b9fe656dff31b03c379b404a026a940d0805b7fbaa72599c6c52bfe3",
+  "tutor_suggest_why": "62e3abf4820324a3a65f4200f5eb765d658e99b5d3ab2657c3fb1a31c3ec9381",
   "tutor_thinking": "d18a2226017d32507595f778a484f9987a8fa78a26a2d22b3ebf8e6a7bc58c24",
   "tutor_today": "3b911d5cfa958d4c714687edd362d53ef95b232b732732f1f5a8b6b251dbfd48",
   "tutor_try_again": "3ed7a40b02c92ef6c35a49d538d7a81ce03839a9b2261922c4dae29aadec00d1",
@@ -209,6 +210,7 @@
     <string name="tutor_suggest_simpler">Wyjaśnij to prościej</string>
     <string name="tutor_suggest_deeper">Chcę zgłębić temat</string>
     <string name="tutor_suggest_example">Podaj mi inny przykład</string>
+    <string name="tutor_suggest_why">Dlaczego się tego uczę?</string>
     <string name="tutor_link_title">Otworzyć ten link?</string>
     <string name="tutor_link_description">Ten link otwiera stronę poza Zoonkiem.</string>
     <string name="tutor_link_cancel">Anuluj</string>
