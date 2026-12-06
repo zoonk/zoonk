@@ -44,6 +44,7 @@ import com.zoonk.android.feature.stats.statsEntries
 import com.zoonk.android.feature.subscription.subscriptionEntries
 import com.zoonk.android.feature.testout.testOutEntries
 import com.zoonk.android.feature.today.todayEntries
+import com.zoonk.android.feature.tutor.TutorAskButton
 
 /**
  * Every route's screen, one call per feature's `<Name>Navigation.kt`, where each feature registers
@@ -86,7 +87,7 @@ fun appEntries(
         mockChooserEntries(app, navigator)
         pronunciationEntries(app, navigator)
         languageEntries(app, navigator)
-        conversationEntries(app, navigator)
+        conversationEntries(app, navigator, ask = { TutorAskButton(it, app, navigator) })
         speakingEntries(app, navigator)
         planEntries(app, navigator)
         goalContentEntries(app, navigator)

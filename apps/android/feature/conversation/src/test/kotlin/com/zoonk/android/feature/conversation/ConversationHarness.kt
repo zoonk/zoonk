@@ -3,8 +3,13 @@ package com.zoonk.android.feature.conversation
 import android.Manifest
 import android.app.Application
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,7 +32,9 @@ import com.zoonk.android.feature.livecall.FakeTransport
 import com.zoonk.android.feature.livecall.LiveCall
 import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.OngoingCalls
+import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -71,6 +78,9 @@ internal class ConversationHarness {
             }
         }
     private val speech by lazy { silentSpeech(context, session, scope) }
+
+    /** The buddy's button, which its own feature draws: here its look for a learner without a buddy face. */
+    var ask: @Composable (TutorScope.Call) -> Unit = { AskStandIn() }
     private val models = mutableMapOf<UUID, ConversationViewModel>()
     val ongoing = OngoingCalls(context, scope)
     private val prep = MemoryPrepTimes()
@@ -104,7 +114,7 @@ internal class ConversationHarness {
     fun Conversation(
         conversationId: UUID = id,
         startWith: Boolean? = null,
-    ) = ConversationContent(model(conversationId), speech, exits, startWith)
+    ) = ConversationContent(model(conversationId), speech, exits, ask, startWith)
 
     fun show(
         compose: ComposeContentTestRule,
@@ -118,6 +128,13 @@ internal class ConversationHarness {
         compose.waitForIdle()
         transport.onEvent(LiveServerEvent.Started)
         compose.waitForIdle()
+    }
+}
+
+@Composable
+private fun AskStandIn() {
+    OutlinedIconButton(onClick = {}, modifier = Modifier.semantics { contentDescription = "Ask Zu" }) {
+        Icon(painterResource(R.drawable.ic_contact_support), contentDescription = null)
     }
 }
 

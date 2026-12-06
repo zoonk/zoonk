@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,11 +18,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -53,15 +48,12 @@ import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
 import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.StepDots
-import com.zoonk.android.ui.components.StepPagerActions
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -79,7 +71,8 @@ import kotlin.math.ceil
 /**
  * Main's call result, a step at a time: the stars it earned under the call's title, what went well, what to improve (one
  * better way to say something, goals still to get across, words to practice), then the Brain Power it earned. Only a
- * phase's boss call has a verdict; every other call is a lesson. Each Continue names the step it opens.
+ * phase's boss call has a verdict; every other call is a lesson. Each Continue names the step it opens, and the buddy's
+ * [ask] ends the bar on every step.
  */
 @Composable
 internal fun ConversationResult(
@@ -89,6 +82,7 @@ internal fun ConversationResult(
     onContinue: () -> Unit,
     onClose: () -> Unit,
     onSubscribe: () -> Unit,
+    ask: (@Composable () -> Unit)?,
     page: StoryOpening? = null,
 ) {
     val feedback = (result.feedback as? LanguageConversationResultFeedback.LanguageCallFeedbackValue)?.value
@@ -108,31 +102,9 @@ internal fun ConversationResult(
             }
             if (result.brainPower > 0) add(ResultStep(null) { EarnedStep(result.brainPower) })
         }
-    var index by rememberSaveable { mutableIntStateOf(if (page?.returned == true) steps.lastIndex else 0) }
-    val shown = index.coerceIn(0, steps.lastIndex)
 
-    CallFrame(
-        title = { StepDots(steps.size + (page?.after ?: 0), shown) },
-        onClose = onClose,
-        bottomBar = {
-            StepPagerActions(steps.size, shown, onIndexChange = { index = it }, nextLabel = steps.getOrNull(shown + 1)?.title) { main ->
-                Button(onClick = { page?.next?.invoke(steps.size) ?: onContinue() }, modifier = main) {
-                    Text(stringResource(R.string.steps_continue))
-                }
-            }
-        },
-    ) {
-        item(key = "step-$shown") {
-            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(20.dp)) { steps[shown].content(this) }
-        }
-    }
+    ResultSteps(steps, page, onClose, wayOn = stringResource(R.string.steps_continue), onWayOn = onContinue, ask = ask)
 }
-
-/** A step of the result and its [title], which the Continue before it says. */
-private class ResultStep(
-    val title: String?,
-    val content: @Composable ColumnScope.() -> Unit,
-)
 
 /** Main's `StarsStep`: the three stars a call can earn, each under what earns it, and the call's title or a boss's verdict. */
 @Composable
@@ -319,11 +291,16 @@ private fun ImproveStep(
                     ),
                 added = stringResource(R.string.conversation_better),
                 removed = stringResource(R.string.conversation_you_said_label),
-                trailing = { line ->
-                    if (line.kind == DiffKind.Added) SpeakButton(speech, language, improve.better, personal = true)
-                },
             )
-            Text(improve.why, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                Text(
+                    improve.why,
+                    Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                SpeakButton(speech, language, improve.better, personal = true)
+            }
         }
     }
     if (missed.isNotEmpty()) {

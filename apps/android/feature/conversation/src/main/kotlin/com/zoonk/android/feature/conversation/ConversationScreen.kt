@@ -46,6 +46,7 @@ import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.story.storyMissions
+import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -60,6 +61,8 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.CompletedLanguageConversation
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
+import com.zoonk.api.models.LanguageConversationResultFeedback
+import com.zoonk.api.models.LanguageSpeakingMockFeedback
 import kotlinx.coroutines.launch
 import java.util.TimeZone
 import java.util.UUID
@@ -71,12 +74,16 @@ interface ConversationExits {
     fun open(route: AppRoute)
 }
 
-/** `/conversation/{id}`: a call's intro, the call, its problems and its result. */
+/**
+ * `/conversation/{id}`: a call's intro, the call, its problems and its result, where [ask] ends the bar with the buddy
+ * asked about the call.
+ */
 @Composable
 fun ConversationScreen(
     route: AppRoute.Conversation,
     app: AppContainer,
     navigator: AppNavigator,
+    ask: @Composable (TutorScope.Call) -> Unit,
 ) {
     val exits =
         remember(navigator) {
@@ -91,7 +98,7 @@ fun ConversationScreen(
         NotFound(exits)
         return
     }
-    ConversationEntry(id, app, exits, from = route.from, mock = route.mock)
+    ConversationEntry(id, app, exits, ask, from = route.from, mock = route.mock)
 }
 
 /** With [startWith], the call starts as soon as it's read, from the tap that opened it (a checkpoint's Start). */
@@ -100,6 +107,7 @@ internal fun ConversationEntry(
     id: UUID,
     app: AppContainer,
     exits: ConversationExits,
+    ask: @Composable (TutorScope.Call) -> Unit,
     startWith: Boolean? = null,
     from: String? = null,
     mock: String? = null,
@@ -125,7 +133,7 @@ internal fun ConversationEntry(
                 scope = app.scope,
             )
         }
-    ConversationContent(model, app.speech, exits, startWith, fromExam = from == FROM_EXAM, fromMock = mock != null)
+    ConversationContent(model, app.speech, exits, ask, startWith, fromExam = from == FROM_EXAM, fromMock = mock != null)
 }
 
 @Composable
@@ -133,6 +141,7 @@ internal fun ConversationContent(
     model: ConversationViewModel,
     speech: SpeechPlayer,
     exits: ConversationExits,
+    ask: @Composable (TutorScope.Call) -> Unit,
     startWith: Boolean? = null,
     fromExam: Boolean = false,
     fromMock: Boolean = false,
@@ -166,7 +175,7 @@ internal fun ConversationContent(
         }
 
         is LoadState.Loaded -> {
-            Conversation(state.value, model, speech, exits, startWith, fromExam, fromMock)
+            Conversation(state.value, model, speech, exits, ask, startWith, fromExam, fromMock)
         }
     }
 }
@@ -177,14 +186,18 @@ private fun Conversation(
     model: ConversationViewModel,
     speech: SpeechPlayer,
     exits: ConversationExits,
+    ask: @Composable (TutorScope.Call) -> Unit,
     startWith: Boolean?,
     fromExam: Boolean,
     fromMock: Boolean,
 ) {
     val completed = model.completed
-    // A mock's task goes straight back to the mock once saved: the mock shows no feedback until it's over.
-    LaunchedEffect(completed) { if (completed != null && fromMock) exits.close() }
     val conversation = remember(completed, stored) { completed?.recode<CompletedLanguageConversation, LanguageConversation>() ?: stored }
+    val runningMock = conversation.runningMockId
+    if (runningMock != null) {
+        RunningMockTask(runningMock, exits, fromMock)
+        return
+    }
     val intro = remember(conversation) { conversation.recode<LanguageConversation, LanguageConversationIntro>() }
     val result = conversation.result
     val title = conversationTitle(conversation)
@@ -227,6 +240,9 @@ private fun Conversation(
         )
 
     if (result != null) {
+        val tutorScope = remember(conversation) { callTutorScope(conversation) }
+        // A locked checkpoint's only action is its gate.
+        val callAsk: (@Composable () -> Unit)? = if (conversation.locked) null else ({ ask(tutorScope) })
         // A call opened after it ended was celebrated then: it tells what it earned no more.
         val earned =
             remember(completed, fromMock) {
@@ -261,11 +277,11 @@ private fun Conversation(
             opening = { page ->
                 when {
                     conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK -> {
-                        SpeakingMockResult(conversation, resultActions, page)
+                        SpeakingMockResult(conversation, resultActions, callAsk, page)
                     }
 
                     examTask != null -> {
-                        ExamSpeakingResult(conversation, examTask, resultActions, page)
+                        ExamSpeakingResult(conversation, examTask, resultActions, callAsk, page)
                     }
 
                     else -> {
@@ -277,6 +293,7 @@ private fun Conversation(
                                 onContinue = exits::close,
                                 onClose = exits::close,
                                 onSubscribe = onSubscribe,
+                                ask = callAsk,
                                 page = page,
                             )
                         }
@@ -372,6 +389,57 @@ private fun Conversation(
 }
 
 private const val FROM_EXAM = "exam"
+
+/**
+ * A task of a mock still running has no result to show until the mock ends: it goes back to the mock, which opened it, or
+ * opens it when it was opened from anywhere else.
+ */
+@Composable
+private fun RunningMockTask(
+    mockId: UUID,
+    exits: ConversationExits,
+    fromMock: Boolean,
+) {
+    LaunchedEffect(mockId) {
+        exits.close()
+        if (!fromMock) exits.open(AppRoute.Mock(mockId.toString()))
+    }
+    TaskScaffold(onClose = exits::close) { padding -> PageLoading(Modifier.padding(padding)) }
+}
+
+/** The buddy's scope on a call's result: the call, its own goal, and what the result shows that its suggestions start from. */
+internal fun callTutorScope(conversation: LanguageConversation): TutorScope.Call {
+    val result = conversation.result
+    val kind =
+        when {
+            conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK -> {
+                val mock = (result?.feedback as? LanguageConversationResultFeedback.LanguageSpeakingMockFeedbackValue)?.value
+                TutorScope.Call.Kind.SpeakingMock(
+                    graded =
+                        mock != null && mock !is LanguageSpeakingMockFeedback.LanguageSpeakingMockFeedbackUnknownValue,
+                )
+            }
+
+            conversation.examTask != null -> {
+                val feedback = (result?.feedback as? LanguageConversationResultFeedback.ExamSpeakingFeedbackValue)?.value
+                TutorScope.Call.Kind.ExamTask(graded = feedback?.criteria.orEmpty().isNotEmpty())
+            }
+
+            else -> {
+                val feedback = (result?.feedback as? LanguageConversationResultFeedback.LanguageCallFeedbackValue)?.value
+                TutorScope.Call.Kind.Practice(
+                    feedback?.let {
+                        TutorScope.Call.Feedback(
+                            missedGoal = conversation.objectives.any { objective -> !objective.met },
+                            fix = it.improve != null,
+                            word = it.pronunciation.firstOrNull()?.word,
+                        )
+                    },
+                )
+            }
+        }
+    return TutorScope.Call(conversation.id.toString(), conversation.goalId?.toString(), kind)
+}
 
 /** A speaking mock and an exam task are graded on the exam's criteria when they end, which takes longer. */
 private val LanguageConversation.grades: Boolean
