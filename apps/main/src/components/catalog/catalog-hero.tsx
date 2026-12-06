@@ -31,13 +31,18 @@ export async function PlanLine({ start = "known" }: { start?: PlanStart }) {
     ),
   };
 
+  return <HeroLine icon={<MapIcon />}>{lines[start]}</HeroLine>;
+}
+
+/** A fact under a course's or lesson's lead, after its mark: every such line has one mark size and one text edge. */
+export function HeroLine({ children, icon }: { children: React.ReactNode; icon: React.ReactNode }) {
   return (
     <p className={PLAN_LINE_CLASS}>
-      <LineMarker>
-        <MapIcon aria-hidden="true" className="size-4" />
+      <LineMarker aria-hidden="true" className="[&_svg]:size-4">
+        {icon}
       </LineMarker>
 
-      <span>{lines[start]}</span>
+      <span>{children}</span>
     </p>
   );
 }

@@ -1,6 +1,8 @@
+import { HeroLine } from "@/components/catalog/catalog-hero";
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
-import { AudienceMark } from "@zoonk/learn/_components/audience-mark";
+import { AudienceName } from "@zoonk/learn/_components/audience-mark";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { BriefcaseIcon, MapPinIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /**
@@ -21,7 +23,8 @@ export async function ContentCountryLine({
     return null;
   }
 
-  const parts = [
+  const facts = [
+    forProfessionals && { content: <AudienceName audience="practitioner" />, key: "audience" },
     country &&
       t({
         description:
@@ -29,14 +32,11 @@ export async function ContentCountryLine({
         message: "Content country: {country}",
         values: { country: country.name },
       }),
-  ].filter(Boolean);
+  ];
 
   return (
-    <p className="text-muted-foreground mt-3 text-sm">
-      <FactSegments
-        facts={parts}
-        lead={forProfessionals && <AudienceMark audience="practitioner" />}
-      />
-    </p>
+    <HeroLine icon={forProfessionals ? <BriefcaseIcon /> : <MapPinIcon />}>
+      <FactSegments facts={facts} />
+    </HeroLine>
   );
 }
