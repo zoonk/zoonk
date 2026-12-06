@@ -37,14 +37,14 @@ export function useAudienceLabels(): Record<Audience, string> {
 }
 
 function ChangeAudienceDialog({
+  asking,
   onCancel,
   onConfirm,
-  open,
   saving,
 }: {
+  asking: { audience: Audience; open: boolean } | null;
   onCancel: () => void;
   onConfirm: () => void;
-  open: boolean;
   saving: boolean;
 }) {
   const t = useExtracted();
@@ -56,13 +56,19 @@ function ChangeAudienceDialog({
           onCancel();
         }
       }}
-      open={open}
+      open={asking?.open ?? false}
     >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Change your background?")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t("We'll write your next lessons for it. Finished lessons stay done.")}
+            {asking?.audience === "practitioner"
+              ? t(
+                  "We'll write your next lessons for someone who works in this field. Finished lessons stay done.",
+                )
+              : t(
+                  "We'll write your next lessons for someone new to this field. Finished lessons stay done.",
+                )}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -88,7 +94,8 @@ export function PlanAudienceChoice() {
   const labelId = useId();
   const labels = useAudienceLabels();
   const audience = usePlanScreen().goal.audience;
-  const [asking, setAsking] = useState<Audience | null>(null);
+  // The pick stays after the question closes, so its words hold still while it leaves.
+  const [asking, setAsking] = useState<{ audience: Audience; open: boolean } | null>(null);
   const [saving, startSaving] = useTransition();
   const saveFailed = useChangeSaveFailed();
 
@@ -103,13 +110,13 @@ export function PlanAudienceChoice() {
       return;
     }
 
-    const picked = asking;
+    const picked = asking.audience;
 
     startSaving(async () => {
       const { data: saved } = await safeAsync(() => audience.onChange(picked));
 
       startSaving(() => {
-        setAsking(null);
+        setAsking({ audience: picked, open: false });
 
         if (!saved) {
           saveFailed();
@@ -145,7 +152,7 @@ export function PlanAudienceChoice() {
         numberKeys={false}
         onChange={(picked) => {
           if (picked !== shown) {
-            setAsking(picked);
+            setAsking({ audience: picked, open: true });
           }
         }}
         readOnly={saving}
@@ -153,9 +160,9 @@ export function PlanAudienceChoice() {
       />
 
       <ChangeAudienceDialog
-        onCancel={() => setAsking(null)}
+        asking={asking}
+        onCancel={() => setAsking((current) => current && { ...current, open: false })}
         onConfirm={confirm}
-        open={asking !== null}
         saving={saving}
       />
     </section>

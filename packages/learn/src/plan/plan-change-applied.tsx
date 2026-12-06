@@ -41,7 +41,9 @@ export function PlanChangeSummary({
         </p>
         {!undone && <PlanEffectDiff byDate={byDate} dateKind={dateKind} effect={change.effect} />}
         {!undone && (
-          <p className="text-muted-foreground text-sm">{appliedLine(change.todaySession)}</p>
+          <p className="text-muted-foreground text-sm">
+            {appliedLine(change.todaySession, change.effect)}
+          </p>
         )}
         {children}
       </div>

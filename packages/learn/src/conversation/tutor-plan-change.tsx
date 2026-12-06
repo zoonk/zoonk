@@ -30,7 +30,7 @@ function useStatusLine(change: PlanChangeView): string | null {
 
   switch (change.status) {
     case "applied":
-      return appliedLine(change.todaySession);
+      return appliedLine(change.todaySession, change.effect);
     case "declined":
       return t("Your plan stays as it was.");
     case "undone":

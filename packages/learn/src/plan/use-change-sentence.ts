@@ -54,7 +54,15 @@ function useAudienceWhy() {
 export function useAppliedLine() {
   const t = useExtracted();
 
-  return (todaySession: PlanChangeView["todaySession"]): string => {
+  return (
+    todaySession: PlanChangeView["todaySession"],
+    effect?: PlanChangeView["effect"],
+  ): string => {
+    // New lessons for another reader are written after the answer; the current ones stay meanwhile.
+    if (effect?.audience) {
+      return t("Done. Keep studying these lessons until the new ones are ready.");
+    }
+
     if (todaySession === "changed") {
       return t("Done. Today's lessons changed too.");
     }
