@@ -40,6 +40,25 @@ describe(selectPromptVariants, () => {
     expect(selectPromptVariants({ template, variants: { budget: true, exam: false } })).toBe("A E");
   });
 
+  it("keeps an inverted block only when its variant is off", () => {
+    const template =
+      "# Rules\n\n{{#practitioner}}\nFor practitioners.\n{{/practitioner}}\n{{^practitioner}}\nFor everyone.\n{{/practitioner}}\nShared.\n";
+
+    expect(selectPromptVariants({ template, variants: { practitioner: true } })).toBe(
+      "# Rules\n\nFor practitioners.\nShared.\n",
+    );
+
+    expect(selectPromptVariants({ template, variants: { practitioner: false } })).toBe(
+      "# Rules\n\nFor everyone.\nShared.\n",
+    );
+  });
+
+  it("rejects an inverted block for a variant the call doesn't know", () => {
+    expect(() =>
+      selectPromptVariants({ template: "{{^exm}}Rule.{{/exm}}", variants: { exam: true } }),
+    ).toThrow("exm");
+  });
+
   it("rejects a block for a variant the call doesn't know", () => {
     expect(() =>
       selectPromptVariants({ template: "{{#exm}}Exam rule.{{/exm}}", variants: { exam: true } }),
