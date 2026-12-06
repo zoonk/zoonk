@@ -6,7 +6,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
 import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
 import { getPronunciationReviews } from "../language/pronunciation/get-pronunciation-reviews";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
@@ -293,6 +293,8 @@ describe(disputeSpokenTake, () => {
       where: { id: held.attemptId },
     });
 
+    mockSessionFailure(new Error("The daily sweep has no session"));
+
     let swept = await countAbandonedSpokenTakes();
 
     while (swept.remaining) {
@@ -360,6 +362,85 @@ describe(disputeSpokenTake, () => {
     await expect(disputeSpokenTake({ takeId: fresh.attemptId })).resolves.toMatchObject({
       status: "disputed",
     });
+  });
+
+  it("settles a day block from the learner's own facts when the daily sweep counts a take left in it", async () => {
+    const user = await userFixture();
+    const [first, second] = [await spokenMistake(user.id), await spokenMistake(user.id)];
+    mockSession(user.id);
+
+    const session = await studySessionFixture({
+      startedAt: new Date(),
+      status: "active",
+      userId: user.id,
+    });
+
+    const block = await studySessionBlockFixture({
+      kind: "review",
+      payload: { mistakeIds: [first.mistake.id, second.mistake.id] },
+      sessionId: session.id,
+      status: "active",
+    });
+
+    const left = await sayInReplay({
+      blockId: block.id,
+      heard: MISSED,
+      mistakeId: first.mistake.id,
+      stepId: first.step.id,
+    });
+
+    await prisma.spokenTake.update({
+      data: { createdAt: new Date(Date.now() - 2 * MS_PER_HOUR) },
+      where: { id: left.attemptId },
+    });
+
+    // The sweep answers no request, so nothing it settles may read a session.
+    mockSessionFailure(new Error("The daily sweep has no session"));
+
+    let swept = await countAbandonedSpokenTakes();
+
+    while (swept.remaining) {
+      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
+      swept = await countAbandonedSpokenTakes();
+    }
+
+    await expect(prisma.attempt.count({ where: { id: left.attemptId } })).resolves.toBe(1);
+
+    // The second spoken replay is still to come, and the learner can still be heard.
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ status: "active" });
+  });
+
+  it("counts a 'Say it again' take the learner left over an hour in the daily sweep", async () => {
+    const { goal, review, user } = await learnerWithReview();
+
+    const held = await sayReview({
+      goalId: goal.id,
+      heard: "hent",
+      reviewId: review.id,
+      roundId: crypto.randomUUID(),
+    });
+
+    await prisma.spokenTake.update({
+      data: { createdAt: new Date(Date.now() - 2 * MS_PER_HOUR) },
+      where: { id: held.attemptId },
+    });
+
+    mockSessionFailure(new Error("The daily sweep has no session"));
+
+    let swept = await countAbandonedSpokenTakes();
+
+    while (swept.remaining) {
+      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
+      swept = await countAbandonedSpokenTakes();
+    }
+
+    await expect(
+      prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
+    ).resolves.toMatchObject({ isCorrect: false, userId: user.id });
+
+    await expect(prisma.spokenTake.count({ where: { id: held.attemptId } })).resolves.toBe(0);
   });
 
   it("defers a disputed pronunciation review until the next local day without counting it", async () => {

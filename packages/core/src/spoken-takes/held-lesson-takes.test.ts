@@ -7,7 +7,7 @@ import { revalidateTag } from "next/cache";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { runDeferredWork } from "../_test-utils/deferred-work";
-import { mockSession } from "../_test-utils/mock-session";
+import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
@@ -500,6 +500,9 @@ describe("held lesson takes", () => {
 
     const held = await sayInLesson({ heard: MISSED, stepId: step.id });
     const flush = runDeferredWork();
+
+    // The sweep answers no request, so nothing it counts may read a session.
+    mockSessionFailure(new Error("The daily sweep has no session"));
 
     await countAbandonedSpokenTakes();
 
