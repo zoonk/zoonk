@@ -290,15 +290,20 @@ internal object LayoutCapture {
             if (page == null || layout.lineCount == 0) return emptyMap()
             val margin = page.config[LayoutPageMarginKey].value
             val (x, _, width) = bounds(page)
+            val column = listOf(x + margin, x + width - margin)
             val at = node.positionInRoot.x + alignmentShift(layout)
             val lines = 0 until layout.lineCount
             val shown = node.boundsInRoot
-            val left = maxOf(at + lines.minOf(layout::getLineLeft), shown.left)
-            val right = minOf(at + lines.maxOf(layout::getLineRight), shown.right)
+            // The kit's sideways strip fades past the column where it continues: what's under the fade is the strip's sign.
+            val faded = ancestors.any { it.config.getOrNull(LayoutScrollSignKey) == true }
+            val shownLeft = if (faded) maxOf(shown.left, originX + column[0] * density) else shown.left
+            val shownRight = if (faded) minOf(shown.right, originX + column[1] * density) else shown.right
+            val left = maxOf(at + lines.minOf(layout::getLineLeft), shownLeft)
+            val right = minOf(at + lines.maxOf(layout::getLineRight), shownRight)
             if (right <= left) return emptyMap()
             val (_, y, _, height) = bounds(node)
             return mapOf(
-                "column" to listOf(x + margin, x + width - margin),
+                "column" to column,
                 "ink" to listOf((left - originX) / density, y, (right - left) / density, height),
             )
         }

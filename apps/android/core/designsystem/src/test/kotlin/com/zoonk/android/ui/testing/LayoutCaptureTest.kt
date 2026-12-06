@@ -173,6 +173,9 @@ class LayoutCaptureTest {
                     Row(Modifier.padding(horizontal = 16.dp).clipToBounds().horizontalScroll(rememberScrollState())) {
                         Text("Monday Tuesday Wednesday Thursday Friday Saturday Sunday Monday Tuesday", softWrap = false)
                     }
+                    Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                        Text("Biology Chemistry Physics Mathematics History Geography Literature Music", softWrap = false)
+                    }
                 }
             }
 
@@ -190,6 +193,9 @@ class LayoutCaptureTest {
         val strip = edges("ink", "Monday")
         assertEquals(16.0, strip[0], 0.5)
         assertEquals(395.0, strip[1], 0.5)
+        val faded = edges("ink", "Biology")
+        assertEquals(16.0, faded[0], 0.5)
+        assertEquals(395.0, faded[1], 0.5)
     }
 
     @Test
