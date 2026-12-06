@@ -155,7 +155,7 @@ async function toGoalView({
     targetScore: goal.targetScore,
   });
 
-  const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId });
+  const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId, language });
 
   return {
     ...(goal.breadth && { breadth: goal.breadth }),

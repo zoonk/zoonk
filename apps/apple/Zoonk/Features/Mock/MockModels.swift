@@ -642,7 +642,7 @@ enum ExamDocument: String, OmittableAPIContent, Sendable {
 }
 
 struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
-  /// One test of an exam held as several, in the notice's words and order.
+  /// One test of an exam held as several, in the learner's language and notice's order.
   struct Section: Hashable, Decodable, Sendable {
     enum Kind: String, Decodable, Sendable {
       case listening

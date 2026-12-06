@@ -1269,8 +1269,8 @@ describe(researchWorkflow, () => {
           course: "direito",
           institution: "unb",
           subjects: [
-            { name: "Linguagens", weight: 3 },
-            { name: "Humanas", weight: 2 },
+            { name: "EN: Linguagens", weight: 3 },
+            { name: "EN: Humanas", weight: 2 },
           ],
         },
       },

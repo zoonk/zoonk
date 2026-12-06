@@ -16,6 +16,7 @@ export type PartsToPrepare = { exam: ListeningExam; parts: ListeningPart[] };
 function getFilter({ exam, part, mockOnly }: PartInput) {
   return getPartSetsFilter({
     examBlueprintId: exam.blueprintId,
+    language: exam.language,
     mockOnly,
     scriptLanguage: exam.scriptLanguage,
     task: part.task,
@@ -90,7 +91,7 @@ export async function listListeningPartsToPrepare({
   goalId: string;
   userId?: string;
 }): Promise<PartsToPrepare | null> {
-  const exam = await loadListeningExam(goalId);
+  const exam = await loadListeningExam(goalId, undefined, "store");
 
   if (!exam) {
     return null;
@@ -102,6 +103,7 @@ export async function listListeningPartsToPrepare({
 
   const picks = await pickListeningSets({
     examBlueprintId: exam.blueprintId,
+    language: exam.language,
     parts: exam.parts,
     scriptLanguage: exam.scriptLanguage,
     userId,

@@ -32,6 +32,8 @@ const EXAM_WORD_KINDS = [
   "tools",
   "scoringNote",
   "dateLabel",
+  "changeNotice",
+  "cutoffCaption",
 ] as const;
 
 export type ExamWordKind = (typeof EXAM_WORD_KINDS)[number];
@@ -39,7 +41,11 @@ export type ExamWordKind = (typeof EXAM_WORD_KINDS)[number];
 export type ExamWord = { kind: ExamWordKind; text: string };
 
 /** An exam's record as its documents word it, or the same record in a learner's language. */
-export type ExamText = BlueprintContent & { name: string; role: string | null };
+export type ExamText = BlueprintContent & {
+  name: string;
+  role: string | null;
+  captions?: readonly ExamWord[];
+};
 
 /** Null leaves a name as the documents word it and leaves a sentence out. */
 export type SayExamWord = (word: ExamWord) => string | null;
@@ -254,6 +260,12 @@ export function mapExamText(exam: ExamText, say: SayExamWord): ExamText {
   const name = toNamer(say);
 
   return {
+    ...(exam.captions && {
+      captions: exam.captions.flatMap((word) => {
+        const text = say(word);
+        return text ? [{ ...word, text }] : [];
+      }),
+    }),
     edition: mapEdition(exam.edition, say),
     name: name("examName")(exam.name),
     role: name("role")(exam.role),

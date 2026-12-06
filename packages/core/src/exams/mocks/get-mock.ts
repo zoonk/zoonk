@@ -7,8 +7,8 @@ import { canMoveToMonday, loadChallengeMoveRules } from "../../checkpoints/_util
 import { EXAM_DAY_CHECKLIST } from "../../checkpoints/weekly-challenge-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
+import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { NO_RESULT_MOMENTS, loadResultMoments } from "../../milestones/load-ceremony";
 import { loadPracticeEntries } from "../../mistakes/_utils/practice-entries";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
@@ -77,7 +77,7 @@ async function loadMockAreas(owned: OwnedMock) {
 
   const colorFor = getExamAreaColor({
     graph,
-    structure: owned.blueprint ? readBlueprintContent(owned.blueprint).structure : null,
+    structure: owned.blueprint ? readLearnerExamContent(owned.blueprint).structure : null,
   });
 
   return { areas, colorFor };
@@ -165,8 +165,8 @@ function getMockPassMarks({
 }): PassMarks | null {
   const isWholeExam = conditions.fullLength && getMockDays(owned.structure).length === 1;
 
-  return isWholeExam && owned.structure && owned.blueprint
-    ? getPassMarks({ blueprint: owned.blueprint, goal: owned.goal, structure: owned.structure })
+  return isWholeExam && owned.structure && owned.goal
+    ? getPassMarks({ language: owned.goal.language, structure: owned.structure })
     : null;
 }
 

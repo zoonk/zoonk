@@ -4,7 +4,7 @@ import { readOwnedGoal } from "../../../learner/facts/owned-goal";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { readTaughtStandInSkills } from "../../../learner/facts/taught-stand-in-skills";
 import { toIdKey } from "../../../library/_utils/shared-rows";
-import { readExamBlueprint } from "../../../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../../library/exams/read-exam-blueprint";
 import { tagViewGoalReads } from "../../_utils/resolve-view-goal";
 import { loadSyllabusInput } from "./load-syllabus";
 
@@ -26,7 +26,9 @@ export async function readSyllabusInput(userId: string, goalId: string) {
 
   return loadSyllabusInput(goal, {
     blueprint:
-      goal.kind === "exam" && goal.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+      goal.kind === "exam" && goal.examBlueprintId
+        ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+        : null,
     readClaims: (skillIds) => readClaimEvents(userId, goalId, toIdKey(skillIds)),
     savedPlan,
     taughtStandIns: readTaughtStandInSkills(userId, goalId),

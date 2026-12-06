@@ -5,8 +5,11 @@ import {
   contentFixBatchPathParamsSchema,
 } from "@/lib/openapi/schemas/content-fixes";
 import { readBody, readPathParams } from "@/lib/request-input";
+import { startOnce } from "@/workflows/_shared/run-token";
+import { keepFixedExamWords } from "@/workflows/staff/keep-fixed-exam-words";
 import {
   approveContentFixes,
+  readApprovedExamFactFixes,
   resumeContentFixes,
 } from "@zoonk/core/staff/content-fixes/decide-content-fix";
 import { rejectContentFixBatch } from "@zoonk/core/staff/content-fixes/reject-content-fix";
@@ -53,6 +56,20 @@ async function createDecision(
 
   if (result.status === "notFound") {
     return errors.notFound("Content fix batch not found");
+  }
+
+  if (body.decision !== "reject" && result.status === "decided") {
+    const fixes = await readApprovedExamFactFixes(path.batchId);
+
+    await Promise.all(
+      [...fixes].map(([examBlueprintId, fixId]) =>
+        startOnce(
+          keepFixedExamWords,
+          [examBlueprintId],
+          `exam-fact-words:${examBlueprintId}:${fixId}`,
+        ),
+      ),
+    );
   }
 
   return NextResponse.json(result);

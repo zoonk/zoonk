@@ -2,7 +2,6 @@
 
 import {
   type ExamSpeakingFeedbackView,
-  type SpeakingCriterionView,
   type SpeakingEstimate,
   type SpeakingTaskView,
 } from "@zoonk/core/language/exam-speaking/speaking-contract";
@@ -12,34 +11,6 @@ import { useFormatRange } from "../../_utils/range";
 const POINT_DIGITS = 2;
 
 type Standing = ExamSpeakingFeedbackView["criteria"][number]["standing"];
-
-export function useCriterionGloss() {
-  const t = useExtracted();
-
-  const glosses: Record<string, string> = {
-    accuracy: t("Accuracy"),
-    coherence: t("Coherence"),
-    discourse: t("Organizing what you say"),
-    fluency: t("Fluency"),
-    global: t("Overall impression"),
-    grammar: t("Grammar"),
-    grammarVocabulary: t("Grammar and vocabulary"),
-    holistic: t("Overall impression"),
-    interaction: t("Interaction"),
-    interviewer: t("The examiner's overall rating"),
-    language: t("Language"),
-    languageUse: t("Use of language"),
-    lexis: t("Vocabulary"),
-    pronunciation: t("Pronunciation"),
-    questions: t("Questions and answers"),
-    range: t("Range of language"),
-    taskCompletion: t("Doing the task"),
-    vocabulary: t("Vocabulary"),
-  };
-
-  return (criterion: Pick<SpeakingCriterionView, "key" | "name">) =>
-    glosses[criterion.key] ?? criterion.name;
-}
 
 /** Always marked as the AI. */
 export function useTaskRoleLabel() {

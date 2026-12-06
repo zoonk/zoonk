@@ -23,22 +23,9 @@
   "conversation_challenge_passed": "83ba98fc26de1805c2c9e11fce46abc979a69a3009c034cf6808bb97faf6a0cb",
   "conversation_character_detail": "f22dde1f315cdb103794fd7ad778aa918817d3699e3ff2e1f17504b0377e551a",
   "conversation_character_said": "45552cc09eb262559606bc19d424a28fbaae7c3e38b2713c710114fe820005f1",
-  "conversation_criterion_accuracy": "b52e8e923c6694e5dc308cbed44ad8b49bf40277350073849b1706535dee59aa",
-  "conversation_criterion_coherence": "add589777ff3b2e86449be95c7234d5efec21558b0c595e3fd44c064be1f87a7",
-  "conversation_criterion_discourse": "f57e32d508c9d3f6d127951a6ad220e18a78549ea5ea7a6171858cabdae8e3ea",
-  "conversation_criterion_fluency": "58e6e16de27c529cf1c7e2a7185a896fc1ad76ec7880a9d8e8545a89dd068dfe",
   "conversation_criterion_grammar": "34747cce53a8b5374da4e3d1aae95dedc9cbbb98f3bfe1b4366917dbe334f45f",
-  "conversation_criterion_grammar_vocabulary": "770542a156cc33483a8860f8dc1684c61fcf669feed994aa632f99e0e9010610",
-  "conversation_criterion_interaction": "63fb0e9c72ea724bb109408a06ce941520e14ff3fc92c3c459c4bdcac963281c",
-  "conversation_criterion_interviewer": "651c392a0d00ac530d509abc40b2844dab102f957eedbaadb4f1a9237af9b388",
-  "conversation_criterion_language": "00ac3d9966fa6fd5ca372605c3440552876ea43e4a74bd24d80e6d3721db9509",
-  "conversation_criterion_language_use": "096f7a1ed270d94ec6be04b5ac3978a5e79df1751ee0998d6fb86600c531c258",
   "conversation_criterion_line": "d7e805cf0a845b11fcd5ad44580cdb87e492f6eec840245e9a4a269912b6a2f4",
-  "conversation_criterion_overall": "6e31a6c8d463c78ab076780c03c9d38427e6c679eae6f5d80512e9f6296b1862",
   "conversation_criterion_pronunciation": "f723ca383f6164a7c669ed51a37813207cab80b677548ecb83da4169b2b5d404",
-  "conversation_criterion_questions": "ec7a6bfe4f3349e75fabea53e34a8ee34bdba2b21c3d0437f4e421911c90f4d8",
-  "conversation_criterion_range": "fcbd1080140379e0a45e23418904cd3743bec4cf28839b814ec2073b7e6a6c1d",
-  "conversation_criterion_task": "ef5d42234436e530d2d7f7b01e684414325c9d98703ed5e376bcb668457e1c2f",
   "conversation_criterion_vocabulary": "99b5b71783c07ffc6403a9712cbc0eb354de1173dfbd39ce57d98606a36bf399",
   "conversation_dropped": "6f9870dc0a4481a6fa1275767ed30addec8957fbf92cc3d10ec92a1a1a3c7c57",
   "conversation_dropped_title": "bc48894d1628d526fce8cfc1a8d254d48dc0fa02d939041c9552256ed38795c6",
@@ -331,23 +318,10 @@
     <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">ほかの受験者（AI）</string>
     <string name="conversation_role_examiner">試験官（AI）</string>
-    <string name="conversation_criterion_accuracy">正確さ</string>
-    <string name="conversation_criterion_coherence">一貫性</string>
-    <string name="conversation_criterion_discourse">話の組み立て</string>
-    <string name="conversation_criterion_fluency">流暢さ</string>
-    <string name="conversation_criterion_overall">全体の印象</string>
     <string name="conversation_criterion_grammar">文法</string>
-    <string name="conversation_criterion_grammar_vocabulary">文法と語彙</string>
-    <string name="conversation_criterion_interaction">やり取り</string>
-    <string name="conversation_criterion_interviewer">試験官による総合評価</string>
-    <string name="conversation_criterion_language">言語</string>
-    <string name="conversation_criterion_language_use">言葉の使い方</string>
     <string name="conversation_criterion_vocabulary">語彙</string>
     <string name="conversation_criterion_pronunciation">発音</string>
-    <string name="conversation_criterion_questions">質疑応答</string>
     <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
-    <string name="conversation_criterion_range">表現の幅</string>
-    <string name="conversation_criterion_task">タスクの達成度</string>
     <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s点（%2$s点満点）</string>
     <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->

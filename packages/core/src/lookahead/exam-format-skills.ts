@@ -6,7 +6,7 @@ import {
   getAreaFormat,
   getMockFormatMix,
 } from "../exams/mocks/mock-format-mix";
-import { readBlueprintContent } from "../library/exams/save-exam-blueprint";
+import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { ANY_NUMBER } from "../library/items/_utils/numeric-entry";
 import { ITEM_WRITING_SKILL_SELECT } from "../library/items/item-writing-skill";
 import { takesNumericAnswers } from "../library/items/numeric-skills";
@@ -99,7 +99,7 @@ export async function pickExamFormatSkills({
 
   const { blueprint, firstPhase, graph, listening } = plan;
 
-  const structure = readBlueprintContent(blueprint).structure;
+  const structure = readLearnerExamContent(blueprint).structure;
   const formats = getMockFormatMix(structure).filter((format) => format.writer.kind === "item");
 
   if (formats.length === 0) {

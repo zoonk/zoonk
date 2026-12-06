@@ -61,7 +61,6 @@
   "mock_result_partly_right": "f7ff346585cf89f74ad6ad671c77f32f86e8c3e43391ce79959237358b4b9df2",
   "mock_result_pass_floor": "45bde63c784983df10d9adc4aa8c7593d1c7fb2ba2087ca45be05dfc5fc321e1",
   "mock_result_pass_group": "fdd6eaabdeb0af058fded7f76791abd7b44748dd44aad505f32173a0f225e677",
-  "mock_result_pass_marks_language": "8f426b7b431cb5c8baddf6475b3540ac2c7043fca587d23429ba9b7b65929afe",
   "mock_result_pass_paper": "3cc99e77bc7ae90c3a5abd00d18f4d03f938584ad5a7c631c90b551be1cf57f4",
   "mock_result_pass_score": "dff5553c5360d80b8b0aeea464c52d861e3134e135691991196c7ba39346804d",
   "mock_result_plan_moved": "45026eae846ea0ec9e6f04a468a16930050326c3c82ca976f0f26eb04c41c5be",
@@ -163,7 +162,6 @@
     <string name="mock_result_blank_wrong">Unbeantwortete Fragen zählen als falsch.</string>
     <string name="mock_result_to_pass">Zum Bestehen</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">Auf %1$s, wie es in den Prüfungsunterlagen steht.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">In der echten Prüfung gilt die Skala %1$s von %2$s bis %3$s.</string>
     <string name="mock_result_scale">In der echten Prüfung reicht die Bewertung von %1$s bis %2$s.</string>

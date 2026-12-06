@@ -7,6 +7,7 @@ import {
   type SpeakingPaperView,
   type SpeakingTaskView,
 } from "./speaking-contract";
+import { getSpeakingCriterionName } from "./speaking-criterion-names";
 import { type SpeakingFormat, type SpeakingTaskFormat } from "./speaking-format";
 import { getSpeakingFormat, listTaskCriteria } from "./speaking-formats";
 import { getLevelMark } from "./speaking-standing";
@@ -54,10 +55,12 @@ export function toSpeakingTaskView({
 export function toSpeakingPaperView({
   access,
   format,
+  language,
   lastTries,
 }: {
   access: SpeakingPaperView["access"];
   format: SpeakingFormat;
+  language: string;
   lastTries: ReadonlyMap<string, SpeakingPaperTaskView["lastTry"]>;
 }): SpeakingPaperView {
   return {
@@ -74,7 +77,7 @@ export function toSpeakingPaperView({
       ...toSpeakingTaskView({ format, task }),
       criteria: listTaskCriteria({ format, task: task.key }).map(({ key, name }) => ({
         key,
-        name,
+        name: getSpeakingCriterionName({ key, language, name }),
       })),
       lastTry: lastTries.get(task.key) ?? null,
     })),
@@ -85,10 +88,12 @@ export function toSpeakingPaperView({
 function toCriterionView({
   criterion,
   format,
+  language,
   task,
 }: {
   criterion: SpeakingFormat["criteria"][number];
   format: SpeakingFormat;
+  language: string;
   task: string;
 }): SpeakingCriterionView {
   const row =
@@ -102,7 +107,7 @@ function toCriterionView({
     levelBand: criterion.levelBand,
     levelMark: getLevelMark(criterion),
     maxBand: criterion.maxBand,
-    name: criterion.name,
+    name: getSpeakingCriterionName({ key: criterion.key, language, name: criterion.name }),
     points: row ? [...row.points] : null,
     sound: criterion.sound,
     voiceOnly: criterion.voiceOnly,
@@ -110,9 +115,11 @@ function toCriterionView({
 }
 
 export function toExamTaskView({
+  language,
   sectionId,
   snapshot,
 }: {
+  language: string;
   sectionId: string | null;
   snapshot: ExamTaskSnapshot;
 }): ExamTaskView | null {
@@ -127,7 +134,7 @@ export function toExamTaskView({
   return {
     card: snapshot.card,
     criteria: listTaskCriteria({ format, task: task.key }).map((criterion) =>
-      toCriterionView({ criterion, format, task: task.key }),
+      toCriterionView({ criterion, format, language, task: task.key }),
     ),
     cues: task.cues.map((cue) => ({ ...cue })),
     exam: format.exam,

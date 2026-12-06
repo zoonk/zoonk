@@ -6,7 +6,7 @@ import { USAGE_WINDOW_MS } from "../../../entitlements/limits";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import { readLearnerExamContent } from "../../../library/exams/words/learner-exam";
 import { admitWriting, readWritingExtraLimit } from "../../essays/writing-admission";
 import { getMockScoring, getPartialCredit, getWrongPenalty } from "../../scoring/mock-scoring";
 import { type MockConditions } from "../mock-contract";
@@ -91,7 +91,7 @@ function toConditions({
   plan: MockPlan;
   setup: AnytimeMockSetup;
 }): MockConditions {
-  const edition = setup.blueprint ? readBlueprintContent(setup.blueprint).edition : null;
+  const edition = setup.blueprint ? readLearnerExamContent(setup.blueprint).edition : null;
   const asked = countPlannedQuestions(plan);
 
   return {

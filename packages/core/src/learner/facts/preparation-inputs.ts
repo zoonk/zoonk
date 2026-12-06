@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { readOwnedGoal } from "./owned-goal";
@@ -23,7 +23,12 @@ export async function readPreparationInputs(userId: string, goalId: string) {
   ]);
 
   return loadPreparationInputs({
-    blueprint: goal?.examBlueprintId ? await readExamBlueprint(goal.examBlueprintId) : null,
+    blueprint: goal?.examBlueprintId
+      ? await readLearnerExamBlueprint({
+          blueprintId: goal.examBlueprintId,
+          language: goal.language,
+        })
+      : null,
     goal: goal ?? undefined,
     goalId,
     now,

@@ -7,8 +7,6 @@ const citation = { passage: "", sourceId: "notice" };
 const GROUPS = "Pass with at least 30 points in Group 1 and 30 points in Group 2.";
 const TOTAL = "Pass with 60 points out of 100.";
 
-const blueprint = { language: "es" };
-
 function structure(rules: ExamStructure["rules"]): ExamStructure {
   return { formats: [], mock: null, rules, subjects: [] };
 }
@@ -21,23 +19,15 @@ describe(getPassMarks, () => {
       { citation, kind: "passMark", text: TOTAL },
     ]);
 
-    expect(
-      getPassMarks({ blueprint, goal: { language: "en-US" }, structure: rules }),
-    ).toStrictEqual({ language: "en", texts: [GROUPS, TOTAL] });
-  });
-
-  it("is in the notice's language for a reader with no goal", () => {
-    const rules = structure([{ citation, kind: "passMark", text: TOTAL }]);
-
-    expect(getPassMarks({ blueprint, goal: null, structure: rules })).toStrictEqual({
-      language: "es",
-      texts: [TOTAL],
+    expect(getPassMarks({ language: "en-US", structure: rules })).toStrictEqual({
+      language: "en",
+      texts: [GROUPS, TOTAL],
     });
   });
 
   it("is null for an exam without a pass mark", () => {
     const rules = structure([{ citation, kind: "other", text: "No penalty for wrong answers." }]);
 
-    expect(getPassMarks({ blueprint, goal: { language: "pt" }, structure: rules })).toBeNull();
+    expect(getPassMarks({ language: "pt", structure: rules })).toBeNull();
   });
 });

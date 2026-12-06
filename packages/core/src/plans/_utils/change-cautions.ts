@@ -12,7 +12,14 @@ export type PlanChangeCaution =
 
 type CautionGoal = Pick<
   Goal,
-  "createdAt" | "details" | "examBlueprintId" | "id" | "kind" | "targetDate" | "timezone"
+  | "createdAt"
+  | "details"
+  | "examBlueprintId"
+  | "id"
+  | "kind"
+  | "language"
+  | "targetDate"
+  | "timezone"
 >;
 
 const EARLY_END_DAYS = 7;

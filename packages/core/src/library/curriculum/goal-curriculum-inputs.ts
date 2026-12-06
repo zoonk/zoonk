@@ -1,5 +1,5 @@
-import "server-only";
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
+import "server-only";
 import { formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type Course, type Goal } from "@zoonk/db";
@@ -22,6 +22,7 @@ import {
 } from "../../view-models/onboarding/onboarding-steps";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam, toGoalCandidateExams } from "../exams/candidate-exams";
+import { readLearnerExamStructure } from "../exams/words/learner-exam";
 import { type GoalProduct, toGoalProduct } from "../products/goal-product";
 import { loadGoalMaterial } from "../sources/goal-material";
 import {
@@ -327,7 +328,10 @@ async function readCurriculumInputs({
       kind: goal.kind,
     }),
     unansweredQuestions: getUnansweredQuestions(goal, details),
-    usesTools: usesTools({ examStructure: examBlueprint?.structure ?? null, kind: goal.kind }),
+    usesTools: usesTools({
+      examStructure: readLearnerExamStructure(examBlueprint),
+      kind: goal.kind,
+    }),
   };
 }
 

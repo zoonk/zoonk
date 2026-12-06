@@ -1,5 +1,5 @@
+import { type Goal } from "@zoonk/db";
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
 import { getWrittenTaskOptions } from "../../exams/_utils/written-tasks";
 import { listChoiceGroups } from "../../exams/choices/choice-groups";
 import {
@@ -9,7 +9,11 @@ import {
 } from "../../exams/choices/exam-choices";
 import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
-import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { getSkillArea } from "../planner/graph-areas";
 import {
   addSharedOptionSkills,
@@ -126,14 +130,11 @@ export async function loadExamOptionSource({ examBlueprintId, kind, language }: 
   }
 
   const [blueprint, skillGraph] = await Promise.all([
-    prisma.examBlueprint.findUnique({
-      select: { structure: true },
-      where: { id: examBlueprintId },
-    }),
+    loadLearnerBlueprint({ examBlueprintId, language, wording: "store" }),
     findExamSkillGraph({ examBlueprintId, language }),
   ]);
 
-  return blueprint && { skillGraph, structure: blueprint.structure };
+  return blueprint && { skillGraph, structure: readLearnerExamStructure(blueprint) };
 }
 
 /** Sets aside the skills of the subjects the learner doesn't take, and brings in the options they do. */
@@ -149,7 +150,7 @@ export async function chooseExamOptionSkills({
   readSource?: () => ReturnType<typeof loadExamOptionSource>;
 }): Promise<PlanGraph> {
   const blueprint = await readSource();
-  const structure = examStructureSchema.safeParse(blueprint?.structure).data;
+  const structure = blueprint?.structure;
   const shared = joinOptionSkills(parsePlanGraph(blueprint?.skillGraph?.graph));
   const personal = joinOptionSkills(graph);
 

@@ -45,7 +45,7 @@ const speakingPaperTaskSchema = speakingTaskViewSchema
   .extend({
     criteria: z
       .array(z.object({ key: z.string(), name: z.string() }))
-      .meta({ description: "The official criteria the task is rated on, in the exam's language" }),
+      .meta({ description: "The criteria the task is rated on, in the learner's language" }),
     lastTry: z
       .object({
         atLevel: z.int().meta({ description: "How many of its estimates reach the exam's level" }),
@@ -154,7 +154,7 @@ const speakingCriterionViewSchema = z
           "The band from which an estimate reaches the exam's level: `levelBand`, or 60% of the scale where the exam passes from 60% (Goethe)",
       }),
     maxBand: z.int(),
-    name: z.string().meta({ description: "The official name, in the exam's language" }),
+    name: z.string().meta({ description: "The criterion's name in the learner's language" }),
     points: z
       .array(z.number())
       .nullable()

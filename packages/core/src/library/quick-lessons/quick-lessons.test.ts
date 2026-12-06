@@ -129,7 +129,7 @@ describe(ensureQuickLessons, () => {
     await ensureQuickLessons({ skillIds: [skill.id] });
 
     const lessons = await loadSkillLessons({
-      goal: { examBlueprintId: null, kind: "exam" },
+      goal: { examBlueprintId: null, kind: "exam", language: "en" },
       skillIds: [skill.id],
       userId: user.id,
     });

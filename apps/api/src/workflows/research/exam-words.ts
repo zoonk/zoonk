@@ -1,4 +1,5 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
+import { type ExamText } from "@zoonk/core/library/exams/words/exam-text";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
 import {
   listExamWordLanguagesStep,
@@ -6,7 +7,12 @@ import {
   translateExamWordsStep,
 } from "./steps/exam-words-steps";
 
-type ExamWordsRun = { analytics: ResearchAnalytics; examBlueprintId: string; wait: CallWait };
+type ExamWordsRun = {
+  analytics: ResearchAnalytics;
+  examBlueprintId: string;
+  incoming?: ExamText;
+  wait: CallWait;
+};
 
 /**
  * Writes the exam's text in `language` before anything shows it or saves a name from it. A batch
@@ -17,8 +23,8 @@ export async function ensureExamWords({
   language,
   ...run
 }: ExamWordsRun & { language: string }): Promise<boolean> {
-  const { examBlueprintId } = run;
-  const plan = await planExamWordsStep({ examBlueprintId, language });
+  const { examBlueprintId, incoming } = run;
+  const plan = await planExamWordsStep({ examBlueprintId, incoming, language });
 
   for (const lines of plan.names) {
     // oxlint-disable-next-line no-await-in-loop -- Each batch of names reads the ones before it.

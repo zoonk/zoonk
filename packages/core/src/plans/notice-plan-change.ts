@@ -1,9 +1,10 @@
-import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
+import { loadLearnerExamCaptionReader } from "../library/exams/words/learner-exam";
 import { proposeChange } from "./_utils/apply-plan-change";
 import { noticeGraphPayload } from "./_utils/notice-graph-proposal";
 import { type PlanContext } from "./_utils/plan-context";
@@ -35,17 +36,33 @@ function findNoticeDay(context: PlanContext): Promise<NoticeDay | null> {
   });
 }
 
-async function loadNoticeMessage(noticeId: string | null): Promise<string> {
+async function loadNoticeMessage({
+  language,
+  noticeId,
+}: {
+  language: string;
+  noticeId: string | null;
+}): Promise<string> {
   if (!noticeId) {
     return APP_SAID_REASON;
   }
 
   const notice = await prisma.sourceChangeNotice.findUnique({
-    select: { message: true },
+    select: { examBlueprint: { select: { id: true, language: true } }, message: true },
     where: { id: noticeId },
   });
 
-  return notice?.message ?? APP_SAID_REASON;
+  if (!notice?.examBlueprint) {
+    return notice?.message ?? APP_SAID_REASON;
+  }
+
+  const say = await loadLearnerExamCaptionReader({
+    blueprint: notice.examBlueprint,
+    language,
+    wording: "store",
+  });
+
+  return say({ kind: "changeNotice", text: notice.message }) ?? APP_SAID_REASON;
 }
 
 type NoticeChangeRequest = {
@@ -115,7 +132,7 @@ async function proposeForGoal({
     extraWrites,
     noticeId,
     operations: [{ estimated: day.estimated, kind: "setNoticeDate", targetDate: day.date }],
-    reason: await loadNoticeMessage(noticeId),
+    reason: await loadNoticeMessage({ language: context.goal.language, noticeId }),
     source: NOTICE_SOURCE,
   });
 

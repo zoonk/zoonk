@@ -5,10 +5,12 @@ import {
   planExamWords,
   translateExamWordBatch,
 } from "@zoonk/core/library/exams/words/ensure-exam-words";
+import { type ExamText } from "@zoonk/core/library/exams/words/exam-text";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 
 export async function planExamWordsStep(input: {
   examBlueprintId: string;
+  incoming?: ExamText;
   language: string;
 }): Promise<ExamWordsPlan> {
   "use step";
@@ -19,12 +21,14 @@ export async function planExamWordsStep(input: {
 export async function translateExamWordsStep({
   analytics,
   examBlueprintId,
+  incoming,
   language,
   lines,
   wait,
 }: {
   analytics: ResearchAnalytics;
   examBlueprintId: string;
+  incoming?: ExamText;
   language: string;
   lines: ExamWordsPlan["names"][number];
   wait: CallWait;
@@ -34,6 +38,7 @@ export async function translateExamWordsStep({
   await translateExamWordBatch({
     analytics,
     examBlueprintId,
+    incoming,
     language,
     lines,
     serviceTier: chooseServiceTier({ wait }),

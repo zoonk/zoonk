@@ -1,12 +1,11 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { getWrittenTasks } from "../../../exams/_utils/written-tasks";
 import { type ExamPicks, toChosenStructure } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { formatExamName } from "../../../exams/exam-name";
 import { getGroupLabel } from "../../../library/exams/group-label";
 import { getPassMarks } from "../../../library/exams/pass-marks";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
 import {
   getPastQuestionsSource,
   getSubjectQuestions,
@@ -14,6 +13,11 @@ import {
 import { listPlanShares } from "../../../library/exams/subject-shares";
 import { getTopicFrequencySource, listTopicLevels } from "../../../library/exams/topic-frequency";
 import { getTopicHeadings } from "../../../library/exams/topic-groups";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { readCourseWeights } from "../../../plans/planner/course-weights";
 import { type SyllabusView } from "../syllabus-contract";
 import { type NoticeSubject, type SyllabusInput } from "./syllabus-input";
@@ -34,8 +38,8 @@ function toCourseWeights(details: Goal["details"] | undefined): SyllabusView["co
 
 /** Restricts the notice to the learner's picks; GET callers should share the already-read blueprint and picks. */
 export async function loadNotice(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind"> & Partial<Pick<Goal, "details" | "language">>,
-  knownBlueprint?: ExamBlueprint | null | Promise<ExamBlueprint | null>,
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language"> & Partial<Pick<Goal, "details">>,
+  knownBlueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>,
   knownPicks?: ExamPicks,
 ): Promise<SyllabusInput["notice"]> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
@@ -44,7 +48,7 @@ export async function loadNotice(
 
   const [blueprint, picks] = await Promise.all([
     knownBlueprint === undefined
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
       : knownBlueprint,
     knownPicks ?? loadExamPicks(goal.id),
   ]);
@@ -53,7 +57,7 @@ export async function loadNotice(
     return null;
   }
 
-  const { edition, structure: read, topicFrequency } = readBlueprintContent(blueprint);
+  const { edition, structure: read, topicFrequency } = readLearnerExamContent(blueprint);
   const structure = toChosenStructure({ picks, structure: read });
   const levels = listTopicLevels({ structure, topicFrequency });
   const shares = listPlanShares(structure);
@@ -80,7 +84,7 @@ export async function loadNotice(
   return {
     courseWeights: toCourseWeights(goal.details),
     fromMaterial: blueprint.ownerId !== null,
-    passMarks: getPassMarks({ blueprint, goal, structure }),
+    passMarks: getPassMarks({ language: goal.language, structure }),
     questionsSource: getPastQuestionsSource({ examName: formatExamName(blueprint), structure }),
     subjects,
     url: edition.noticeUrl,

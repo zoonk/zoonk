@@ -1,12 +1,16 @@
 import "server-only";
 import { type ExamFactsContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type BlueprintContent } from "../../library/exams/blueprint-contract";
 import { getGroupLabel } from "../../library/exams/group-label";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { getPastQuestionsSource, getSubjectQuestions } from "../../library/exams/subject-questions";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { type ExamPicks, toChosenStructure } from "../choices/exam-choices";
 import { loadExamPicks } from "../choices/load-exam-choices";
@@ -20,7 +24,7 @@ const MAX_TEXT = 240;
 
 type FactsGoal = Pick<
   Goal,
-  "createdAt" | "details" | "examBlueprintId" | "id" | "kind" | "timezone"
+  "createdAt" | "details" | "examBlueprintId" | "id" | "kind" | "language" | "timezone"
 >;
 
 function shorten(text: string): string {
@@ -69,11 +73,11 @@ function toFacts({
   goal,
   picks,
 }: {
-  blueprint: ExamBlueprint;
+  blueprint: LearnerExamBlueprint;
   goal: FactsGoal;
   picks: ExamPicks;
 }): ExamFactsContext {
-  const content = readBlueprintContent(blueprint);
+  const content = readLearnerExamContent(blueprint);
   const { edition } = content;
   const structure = toChosenStructure({ picks, structure: content.structure });
 
@@ -108,7 +112,7 @@ function toFacts({
 
 export async function loadExamNoticeFacts(
   goal: FactsGoal,
-  { blueprint: knownBlueprint }: { blueprint?: ExamBlueprint | null } = {},
+  { blueprint: knownBlueprint }: { blueprint?: LearnerExamBlueprint | null } = {},
 ): Promise<ExamFactsContext | null> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
     return null;
@@ -116,7 +120,7 @@ export async function loadExamNoticeFacts(
 
   const [blueprint, picks] = await Promise.all([
     knownBlueprint === undefined
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
       : knownBlueprint,
     loadExamPicks(goal.id),
   ]);

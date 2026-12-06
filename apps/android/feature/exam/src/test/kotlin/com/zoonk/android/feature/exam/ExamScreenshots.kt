@@ -271,7 +271,7 @@ class ExamScreenshots {
             "scoring":{"method":"net","note":null,"noticeScale":{"max":120,"min":-120,"name":null,"passScore":60},"rule":"net",
              "scale":null,"stated":true,"wrongPenalty":1},
             "calibration":{"advice":"blankUnsure","blankingGain":2,"sure":{"answered":40,"right":34},"unsure":{"answered":12,"right":5}},
-            "passMarks":{"language":"pt","texts":["Pelo menos 60 pontos líquidos."]}
+            "passMarks":{"language":"en","texts":["At least 60 net points."]}
             """.trimIndent()
     }
 }

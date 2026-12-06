@@ -17,6 +17,7 @@ import { getMockOptions } from "../exams/mocks/get-mock-options";
 import { mockConditionsSchema, mockResultSchema } from "../exams/mocks/mock-contract";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
+import { toLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { listWritingPreparation } from "../lookahead/writing-preparation";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import { loadDayPlan } from "../sessions/_utils/day-plan";
@@ -117,7 +118,12 @@ async function setup({
     where: { goalId: goal.id },
   });
 
-  return { blueprint, goal, saved, writingSkill: library.skills[1]?.id };
+  return {
+    blueprint: await toLearnerBlueprint({ blueprint, language: goal.language }),
+    goal,
+    saved,
+    writingSkill: library.skills[1]?.id,
+  };
 }
 
 async function measurePlan({ goal, writingSkill }: Awaited<ReturnType<typeof setup>>) {

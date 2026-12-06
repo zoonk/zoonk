@@ -7,7 +7,7 @@ import { type CountedLesson, type PlanScope, type UnwrittenLessons } from "./hal
 import { loadGoalPlannerLessons } from "./planner-lessons";
 import { getWorkProgress } from "./work-progress";
 
-type ScopeGoal = Pick<Goal, "examBlueprintId" | "kind" | "primaryCourseId" | "userId">;
+type ScopeGoal = Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId" | "userId">;
 
 type ScopeItem = Pick<PlanItem, "chapterId" | "kind" | "lessonId" | "skillId" | "status">;
 
@@ -111,6 +111,7 @@ export async function loadPlanScope(
     goal: {
       examBlueprintId: goal.examBlueprintId,
       kind: goal.kind,
+      language: goal.language,
       primaryCourseId: goal.primaryCourseId,
     },
     graph: { ...graph, skills },

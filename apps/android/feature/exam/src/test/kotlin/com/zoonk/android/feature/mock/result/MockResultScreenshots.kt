@@ -541,7 +541,7 @@ class MockResultScreenshots {
                 ),
             extra =
                 """"examName":"Cebraspe","scoring":"net","trueFalseLabels":"rightWrong","review":[$STATEMENT],
-                "passMarks":{"language":"pt","texts":["Será eliminado o candidato que obtiver nota inferior a 10 pontos."]}""",
+                "passMarks":{"language":"en","texts":["A score below 10 points eliminates the candidate."]}""",
         )
 
     private fun writtenDetails(

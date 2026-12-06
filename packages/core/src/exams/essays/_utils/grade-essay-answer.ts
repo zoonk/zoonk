@@ -1,6 +1,6 @@
-import "server-only";
 import { type WritingEvidence, gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
-import { type Item, type TransactionClient, prisma } from "@zoonk/db";
+import "server-only";
+import { type Item, type TransactionClient } from "@zoonk/db";
 import { countWords } from "@zoonk/utils/string";
 import {
   type RecordedOutcome,
@@ -8,6 +8,7 @@ import {
   recordAnswerOnce,
 } from "../../../learner/_utils/answer-once";
 import { creditWrittenSkills } from "../../../learner/written-evidence";
+import { loadLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { listBlueprintWritingTasks } from "../../../sessions/_utils/writing-block-tasks";
 import {
   type WritingConditions,
@@ -184,7 +185,11 @@ async function confirmAdmission(
 
 async function loadPromptTask(item: Item, taskKey: string) {
   const blueprint = item.examBlueprintId
-    ? await prisma.examBlueprint.findUnique({ where: { id: item.examBlueprintId } })
+    ? await loadLearnerBlueprint({
+        examBlueprintId: item.examBlueprintId,
+        language: item.language,
+        wording: "store",
+      })
     : null;
 
   const tasks = listBlueprintWritingTasks(blueprint);

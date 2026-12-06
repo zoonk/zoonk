@@ -14,7 +14,12 @@ import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
-import { saveBlueprintStep, setAsideReadingStep } from "./steps/save-blueprint-step";
+import {
+  readIncomingExamWordsStep,
+  saveBlueprintStep,
+  setAsideReadingStep,
+  writeNoticeStep,
+} from "./steps/save-blueprint-step";
 
 export type SavedBlueprint = {
   created: boolean;
@@ -121,6 +126,38 @@ async function extractBlueprintWithCorrections(input: Parameters<typeof extractB
     : first;
 }
 
+async function prepareNoticeWords({
+  analytics,
+  board,
+  identity,
+  notDownloaded,
+  reading,
+  wait,
+}: Parameters<typeof writeNoticeStep>[0] & {
+  board: string | null;
+  notDownloaded: string[];
+  wait: "later" | "learner";
+}) {
+  const [pending, notice] = await Promise.all([
+    readIncomingExamWordsStep({ board, content: reading.content, identity, notDownloaded }),
+    writeNoticeStep({ analytics, identity, reading }),
+  ]);
+
+  if (pending) {
+    await keepExamWordsWhole({
+      analytics,
+      examBlueprintId: pending.examBlueprintId,
+      incoming: {
+        ...pending.incoming,
+        ...(notice && { captions: [{ kind: "changeNotice", text: notice.message }] }),
+      },
+      wait,
+    });
+  }
+
+  return notice;
+}
+
 /**
  * Never reads a notice the blueprint was already read from, whatever instructions would read it;
  * only an admin's `force` does.
@@ -177,22 +214,24 @@ export async function readExamBlueprint({
   // Shares only refine the plan, so a reading whose share read fails is saved without them.
   const withShares = await readDomainSharesStep({ ...read, reading }).catch(() => reading);
 
-  const saved = await saveBlueprintStep({
+  const notice = await prepareNoticeWords({
     analytics,
+    board,
+    identity,
+    notDownloaded,
+    reading: withShares,
+    wait: background ? "later" : "learner",
+  });
+
+  const saved = await saveBlueprintStep({
     board,
     check: shared && reading.problems ? { problems: reading.problems } : null,
     identity,
     notDownloaded,
+    notice,
     reading: withShares,
     reread: force,
     sourceId: noticeId,
-  });
-
-  // Before anything reads the new text into a graph, a plan or a learner's screen.
-  await keepExamWordsWhole({
-    analytics,
-    examBlueprintId: saved.examBlueprintId,
-    wait: background ? "later" : "learner",
   });
 
   await refreshFollowerSummariesStep(saved.examBlueprintId);

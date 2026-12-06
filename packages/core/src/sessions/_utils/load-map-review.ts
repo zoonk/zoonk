@@ -1,10 +1,11 @@
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { type GoalPlanSource } from "../../learner/_utils/goal-plan-source";
 import { loadPlanEntries } from "../../learner/_utils/goal-skill-graph";
 import { readItemSkillRows } from "../../learner/_utils/plan-library-rows";
 import { type readSavedMindMaps } from "../../learner/facts/saved-mind-maps";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { loadMindMapChapters } from "../../mind-maps/_utils/load-mind-map-chapters";
 import { getMindMapStatus } from "../../mind-maps/_utils/mind-map-view";
@@ -80,7 +81,7 @@ export async function loadMapReview({
   source,
   tx = prisma,
 }: {
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   goal: Goal;
   now: Date;
   readSaves?: typeof readSavedMindMaps;
@@ -163,7 +164,7 @@ async function loadSuggestedMaps({
   source,
   tx,
 }: {
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   candidates: readonly ReviewMapCandidate[];
   chapters: readonly Chapter[];
   goal: Goal;

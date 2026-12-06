@@ -5,7 +5,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getMockOptions } from "../../exams/mocks/get-mock-options";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { getGoalUploadRequest } from "../../library/sources/goal-upload-request";
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
@@ -20,8 +20,11 @@ import { getTodayView } from "./get-today-view";
 
 // Vitest lacks Next's request cache; this observes bypassing reads, while the production harness proves one shared read per request.
 vi.mock("../../library/exams/read-exam-blueprint", async (importOriginal) => {
-  const actual = await importOriginal<{ readExamBlueprint: typeof readExamBlueprint }>();
-  return { ...actual, readExamBlueprint: vi.fn(actual.readExamBlueprint) };
+  const actual = await importOriginal<{
+    readLearnerExamBlueprint: typeof readLearnerExamBlueprint;
+  }>();
+
+  return { ...actual, readLearnerExamBlueprint: vi.fn(actual.readLearnerExamBlueprint) };
 });
 
 const citation = { passage: "", sourceId: "notice" };
@@ -78,11 +81,15 @@ async function loadToday(goalId: string) {
 }
 
 async function countBlueprintReads(goalId: string) {
-  vi.mocked(readExamBlueprint).mockClear();
+  vi.mocked(readLearnerExamBlueprint).mockClear();
   const findUnique = vi.spyOn(prisma.examBlueprint, "findUnique");
   const { result, writes } = await countDatabaseStatements(() => loadToday(goalId));
   const fullRows = findUnique.mock.calls.filter(([args]) => !args.select).length;
-  const factReads = vi.mocked(readExamBlueprint).mock.calls.map(([blueprintId]) => blueprintId);
+
+  const factReads = vi
+    .mocked(readLearnerExamBlueprint)
+    .mock.calls.map(([{ blueprintId }]) => blueprintId);
+
   findUnique.mockRestore();
 
   return {

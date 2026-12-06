@@ -69,12 +69,8 @@ struct ExamSpeakingSections: View {
       {
         Section {
           VStack(alignment: .leading, spacing: 4) {
-            Text(speakingCriterionName(focus.criterion.key, officialName: focus.criterion.name))
-              .typeStyle(.body.weight(.semibold))
             Text(focus.criterion.name)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-              .typesettingLanguage(.init(identifier: language))
+              .typeStyle(.body.weight(.semibold))
           }
           SpeakingGradeDetails(evidence: grade.evidence, tip: grade.tip)
         } header: {
@@ -136,12 +132,8 @@ struct ExamSpeakingSections: View {
   ) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(speakingCriterionName(criterion.key, officialName: criterion.name))
-          .typeWeight(.medium)
         Text(criterion.name)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .typesettingLanguage(.init(identifier: language))
+          .typeWeight(.medium)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 

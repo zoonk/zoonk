@@ -185,7 +185,7 @@ private struct SpeakingPaperView: View {
       if !task.criteria.isEmpty {
         Text(
           speakingRatedOn(
-            task.criteria.map { speakingCriterionName($0.key, officialName: $0.name) })
+            task.criteria.map(\.name))
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)

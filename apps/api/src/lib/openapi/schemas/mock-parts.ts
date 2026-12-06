@@ -75,7 +75,7 @@ export const mockSectionSchema = z.object({
   tools: z
     .string()
     .nullable()
-    .meta({ description: "What may be used or is given in it, in the notice's words" }),
+    .meta({ description: "What may be used or is given in it, in the learner's language" }),
 });
 
 export const mockPlayResponseSchema = z

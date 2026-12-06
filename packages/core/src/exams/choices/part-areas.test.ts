@@ -42,6 +42,7 @@ async function setup({
     dailyMinutes: 12,
     examBlueprintId: blueprint.id,
     kind: "exam",
+    language: blueprint.language,
     settings: { startDate: "2020-09-28" },
     userId: user.id,
   });

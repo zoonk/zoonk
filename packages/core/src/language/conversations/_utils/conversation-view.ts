@@ -237,7 +237,7 @@ export function toConversationView({
   const met = new Set(row.objectivesMet);
 
   const examTask = data.examTask
-    ? toExamTaskView({ sectionId: row.sectionId, snapshot: data.examTask })
+    ? toExamTaskView({ language: row.language, sectionId: row.sectionId, snapshot: data.examTask })
     : null;
 
   return {

@@ -391,7 +391,6 @@
     "./library/exams/format-shares": "./src/library/exams/format-shares.ts",
     "./library/exams/freshness-access": "./src/library/exams/freshness-access.ts",
     "./library/exams/freshness-checks": "./src/library/exams/freshness-checks.ts",
-    "./library/exams/get-exam-blueprint": "./src/library/exams/get-exam-blueprint.ts",
     "./library/exams/marking-penalty": "./src/library/exams/marking-penalty.ts",
     "./library/exams/material-topics": "./src/library/exams/material-topics.ts",
     "./library/exams/notice-formats": "./src/library/exams/notice-formats.ts",

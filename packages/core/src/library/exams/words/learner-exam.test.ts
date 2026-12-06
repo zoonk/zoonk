@@ -45,7 +45,7 @@ describe(loadLearnerBlueprint, () => {
 
     await expect(
       loadLearnerBlueprint({ examBlueprintId: stored.id, language: "ru" }),
-    ).resolves.toStrictEqual({ ...stored, officialName: "ЕГЭ" });
+    ).resolves.toStrictEqual({ ...stored, officialName: "ЕГЭ", officialRole: stored.role });
   });
 
   it("is null for an exam that doesn't exist", async () => {
@@ -95,6 +95,7 @@ describe("a row read with only some of its columns", () => {
       "id",
       "language",
       "officialName",
+      "officialRole",
       "structure",
     ]);
 
@@ -110,6 +111,7 @@ describe("a row read with only some of its columns", () => {
       ...row,
       name: "EGE",
       officialName: "ЕГЭ",
+      officialRole: null,
     });
   });
 });

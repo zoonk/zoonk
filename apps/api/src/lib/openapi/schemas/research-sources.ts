@@ -1,10 +1,5 @@
 import { researchResultSchema } from "@/workflows/research/research-result";
 import {
-  examEditionSchema,
-  examStructureSchema,
-  topicFrequencySchema,
-} from "@zoonk/core/library/exams/blueprint-contract";
-import {
   MAX_PASTED_TEXT_LENGTH,
   reusePolicySchema,
   sourceReadStatusSchema,
@@ -40,10 +35,6 @@ const reusePolicyResourceSchema = reusePolicySchema.meta({
 export const sourcePathParamsSchema = z
   .object({ sourceId: uuidSchema().meta({ description: "Source ID" }) })
   .meta({ id: "SourcePathParams" });
-
-export const examBlueprintPathParamsSchema = z
-  .object({ blueprintId: uuidSchema().meta({ description: "Exam blueprint ID" }) })
-  .meta({ id: "ExamBlueprintPathParams" });
 
 export const researchPathParamsSchema = z
   .object({ researchId: z.string().trim().min(1).meta({ description: "Research run ID" }) })
@@ -192,45 +183,14 @@ export const changeNoticesResponseSchema = z
         examBlueprintId: uuidSchema().nullable(),
         fields: z.array(z.string()),
         id: uuidSchema(),
-        message: z.string().meta({ description: "One line for Today, in the source's language" }),
+        message: z
+          .string()
+          .meta({ description: "One line for Today, in the learner's language for exam notices" }),
         sourceId: uuidSchema(),
       }),
     ),
   })
   .meta({ id: "SourceChangeNotices" });
-
-export const examBlueprintResourceSchema = z
-  .object({
-    board: z.string().nullable(),
-    country: z.string(),
-    edition: examEditionSchema.omit({ check: true }).meta({ id: "ExamEdition" }),
-    examDate: z.iso.datetime().nullable(),
-    id: uuidSchema(),
-    language: z.string(),
-    name: z.string(),
-    registrationEndsAt: z.iso.datetime().nullable(),
-    role: z.string().nullable(),
-    source: z
-      .object({
-        fetchedAt: z.iso.datetime(),
-        id: uuidSchema(),
-        kind: z.enum(SourceKind),
-        publisher: z.string().nullable(),
-        reusePolicy: reusePolicyResourceSchema.nullable(),
-        title: z.string(),
-        url: z.string().nullable(),
-      })
-      .nullable()
-      .meta({ description: "The notice the blueprint was read from" }),
-    structure: examStructureSchema.meta({ id: "ExamStructure" }),
-    topicFrequency: topicFrequencySchema.meta({ id: "ExamTopicFrequency" }),
-    updatedAt: z.iso.datetime(),
-  })
-  .meta({
-    description:
-      "An exam's canonical blueprint. Every fact cites the passage of the source it was read from.",
-    id: "ExamBlueprint",
-  });
 
 export const createResearchRequestSchema = z
   .object({

@@ -50,9 +50,15 @@ const LISTENING_TASKS = [
   { count: 2, description: "Part 2: one speaker talking about local facilities" },
 ];
 
-export function listeningBlueprintFixture({ name }: { name: string }) {
+export function listeningBlueprintFixture({
+  language = "pt",
+  name,
+}: {
+  language?: string;
+  name: string;
+}) {
   return examBlueprintFixture({
-    language: "pt",
+    language,
     name,
     structure: {
       formats: [],

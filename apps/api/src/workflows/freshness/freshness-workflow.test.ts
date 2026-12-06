@@ -21,6 +21,7 @@ import {
   generateExamResearchPlan,
 } from "@zoonk/ai/tasks/research/research-plan";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
+import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
@@ -583,8 +584,13 @@ describe(freshnessWorkflow, () => {
     const goal = await goalFixture({
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: "en",
       targetDate: new Date("2027-11-28T00:00:00.000Z"),
       userId: user.id,
+    });
+
+    await prisma.examBlueprintWords.create({
+      data: { examBlueprintId: blueprint.id, language: goal.language },
     });
 
     await planFixture({
@@ -633,6 +639,29 @@ describe(freshnessWorkflow, () => {
       data: { message: "Saiu o edital de 2027: a prova é em 21 de novembro de 2027." },
     });
 
+    vi.mocked(translateExamWords).mockImplementation(async ({ lines }) => {
+      const current = await prisma.examBlueprint.findUniqueOrThrow({
+        select: { board: true },
+        where: { id: blueprint.id },
+      });
+
+      expect(current.board).toBe("FGV");
+
+      return {
+        ...TASK,
+        data: {
+          words: Object.fromEntries(
+            lines.map(({ text }) => [
+              text,
+              text.startsWith("Saiu o edital")
+                ? "The 2027 notice sets the exam for November 21."
+                : text,
+            ]),
+          ),
+        },
+      };
+    });
+
     const result = await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
 
     expect(result).toMatchObject({ status: "checked" });
@@ -660,7 +689,7 @@ describe(freshnessWorkflow, () => {
           operations: [{ estimated: false, kind: "setNoticeDate", targetDate: "2027-11-21" }],
           source: "notice",
         },
-        reason: "Saiu o edital de 2027: a prova é em 21 de novembro de 2027.",
+        reason: "The 2027 notice sets the exam for November 21.",
       },
     ]);
   });
@@ -678,6 +707,7 @@ describe(freshnessWorkflow, () => {
     await goalFixture({
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       targetDate: new Date("2027-11-28T00:00:00.000Z"),
       userId: user.id,
     });

@@ -1,11 +1,12 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findActiveGoalId, loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalRefusal, createGoals } from "../goals/create-goals";
 import { type GoalView } from "../goals/goal-contract";
 import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
+import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { getSession } from "../users/get-session";
 import { getLinkSubject, keepPublicGraph, loadLinkedPlan } from "./_utils/linked-plan";
 import { createGoalPlan } from "./create-goal-plan";
@@ -43,7 +44,11 @@ async function readLinkedGraph(source: NonNullable<Awaited<ReturnType<typeof loa
   const [graph, blueprint] = await Promise.all([
     keepPublicGraph(joinOptionSkills(parsePlanGraph(source.graph))),
     source.goal.examBlueprint?.visibility === "public"
-      ? prisma.examBlueprint.findUnique({ where: { id: source.goal.examBlueprint.id } })
+      ? loadLearnerBlueprint({
+          examBlueprintId: source.goal.examBlueprint.id,
+          language: source.goal.language,
+          wording: "store",
+        })
       : null,
   ]);
 
@@ -87,7 +92,7 @@ export async function startGoalFromPlanLink({
     return goal ? { goal, status: "owner" } : { status: "notFound" };
   }
 
-  const subject = getLinkSubject(source.goal);
+  const subject = await getLinkSubject(source.goal);
   const title = input.title ?? subject?.title;
 
   if (!title) {

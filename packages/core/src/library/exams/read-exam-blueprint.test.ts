@@ -1,60 +1,56 @@
 import { randomUUID } from "node:crypto";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
 import { NO_EXAM_PICKS } from "../../exams/choices/exam-choices";
 import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
 import { loadTargetCutoff } from "../../exams/cutoffs/load-target-cutoff";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
-import { getExamBlueprint } from "./get-exam-blueprint";
-import { readExamBlueprint } from "./read-exam-blueprint";
+import { readLearnerExamBlueprint } from "./read-exam-blueprint";
 
 describe("shared blueprint reads", () => {
   it("keeps the stored edition and structure in one canonical row", async () => {
     const blueprint = await examBlueprintFixture();
 
-    await expect(readExamBlueprint(blueprint.id)).resolves.toStrictEqual(blueprint);
-    await expect(readExamBlueprint(randomUUID())).resolves.toBeNull();
-  });
-
-  it("keeps private-source visibility at the public boundary", async () => {
-    const [owner, other] = await Promise.all([userFixture(), userFixture()]);
-
-    const blueprint = await examBlueprintFixture({ ownerId: owner.id, visibility: "private" });
-
-    mockSession(owner.id);
-
-    await expect(getExamBlueprint({ blueprintId: blueprint.id })).resolves.toMatchObject({
-      id: blueprint.id,
+    await expect(
+      readLearnerExamBlueprint({ blueprintId: blueprint.id, language: blueprint.language }),
+    ).resolves.toStrictEqual({
+      ...blueprint,
+      officialName: blueprint.name,
+      officialRole: blueprint.role,
     });
 
-    mockSession(other.id);
-
-    await expect(getExamBlueprint({ blueprintId: blueprint.id })).resolves.toBeNull();
-
-    mockSession(null);
-
-    await expect(getExamBlueprint({ blueprintId: blueprint.id })).resolves.toBeNull();
+    await expect(
+      readLearnerExamBlueprint({ blueprintId: randomUUID(), language: "en" }),
+    ).resolves.toBeNull();
   });
 
   it("passes known blueprint and choice facts to helpers without reading them again", async () => {
     const blueprint = await examBlueprintFixture();
-    const goal = { examBlueprintId: blueprint.id, id: randomUUID() };
+    const goal = { examBlueprintId: blueprint.id, id: randomUUID(), language: blueprint.language };
+
+    const localized = await readLearnerExamBlueprint({
+      blueprintId: blueprint.id,
+      language: goal.language,
+    });
 
     const counts = await countDatabaseStatements(async () =>
       Promise.all([
-        loadExamStructure(goal, { blueprint, picks: NO_EXAM_PICKS }),
-        loadExamChoiceViews({ blueprint, examBlueprintId: blueprint.id, picks: NO_EXAM_PICKS }),
-        loadTargetCutoff({ blueprint, details: {}, examBlueprintId: blueprint.id }),
+        loadExamStructure(goal, { blueprint: localized, picks: NO_EXAM_PICKS }),
+        loadExamChoiceViews({ blueprint: localized, goal, picks: NO_EXAM_PICKS }),
+        loadTargetCutoff({
+          blueprint: localized,
+          details: {},
+          examBlueprintId: blueprint.id,
+          language: goal.language,
+        }),
       ]),
     );
 
     expect(counts).toMatchObject({ statements: 0, writes: 0 });
 
     const fresh = await countDatabaseStatements(() =>
-      loadTargetCutoff({ details: {}, examBlueprintId: blueprint.id }),
+      loadTargetCutoff({ details: {}, examBlueprintId: blueprint.id, language: goal.language }),
     );
 
     expect(fresh).toMatchObject({ result: null, writes: 0 });

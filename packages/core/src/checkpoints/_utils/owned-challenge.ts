@@ -1,5 +1,4 @@
 import {
-  type ExamBlueprint,
   type Goal,
   type Plan,
   type PlanItem,
@@ -8,9 +7,13 @@ import {
   prisma,
 } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
+import "server-only";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import {
+  type LearnerExamBlueprint,
+  toLearnerBlueprint,
+} from "../../library/exams/words/learner-exam";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { getSession } from "../../users/get-session";
 import { isWeeklyCall } from "./weekly-call";
@@ -19,7 +22,7 @@ import { readSavedWeeklyFormat } from "./weekly-conversation";
 const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint", "mock"];
 
 export type OwnedChallenge = {
-  goal: Goal & { examBlueprint: ExamBlueprint | null };
+  goal: Goal & { examBlueprint: LearnerExamBlueprint | null };
   item: PlanItem;
   /** Requires plan order. */
   items: PlanItem[];
@@ -74,11 +77,16 @@ export async function findOwnedChallenge({
   const { plan, ...planItem } = item;
   const { goal, items, ...planRow } = plan;
   const timeZone = getAnswerTimeZone({ goal, timeZone: requestTimeZone });
+
+  const examBlueprint = goal.examBlueprint
+    ? await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language })
+    : null;
+
   const now = new Date();
 
   return {
     challenge: {
-      goal,
+      goal: { ...goal, examBlueprint },
       item: planItem,
       items,
       now,

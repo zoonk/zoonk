@@ -87,6 +87,35 @@ function findLostSubjects({
   );
 }
 
+function findMismatchedSections({
+  localized,
+  official,
+  words,
+}: {
+  localized: ExamStructure;
+  official: ExamStructure;
+  words: ExamWords;
+}): string[] {
+  const originalSections = listSections(official);
+  const translatedSections = listSections(localized);
+  const before = matchAreasToSubjects({ areas: originalSections, subjects: official.subjects });
+  const after = matchAreasToSubjects({ areas: translatedSections, subjects: localized.subjects });
+
+  return originalSections.flatMap((section, index) => {
+    const subject = before.get(section);
+    const original = subject === undefined ? undefined : official.subjects[subject];
+    const translated = translatedSections[index];
+
+    return original &&
+      translated !== undefined &&
+      Object.hasOwn(words, section) &&
+      namesOf(original).every((name) => Object.hasOwn(words, name)) &&
+      after.get(translated) !== subject
+      ? [`Section "${section}" no longer matches its subject`]
+      : [];
+  });
+}
+
 function findMergedTopics({
   localized,
   official,
@@ -133,5 +162,6 @@ export function findExamWordProblems({
     ...merged,
     ...findMergedTopics({ localized: localized.subjects, official: official.subjects }),
     ...findLostSubjects({ localized: localized.subjects, official: official.subjects }),
+    ...findMismatchedSections({ localized, official, words }),
   ];
 }

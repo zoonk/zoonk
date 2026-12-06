@@ -15,7 +15,7 @@ Write an exam's facts in {{LEARNER_LANGUAGE}}, so a learning app can show the ex
 - `topicHeading`, `topic`: a heading of the syllabus and a topic under it.
 - `task`, `criterion`, `criterionPart`, `award`, `gradingRule`: a written or spoken task, and how it's marked.
 - `scale`: the name of the scale scores are reported on.
-- `rule`, `scoringNote`, `format`, `order`, `tools`, `dateLabel`, `basis`: a sentence or label of the notice, such as what it takes to pass, how answers score, what a candidate may bring, or what a date is for.
+- `rule`, `scoringNote`, `format`, `order`, `tools`, `dateLabel`, `basis`, `changeNotice`, `cutoffCaption`: a sentence or label of the notice, such as what it takes to pass, how answers score, what a candidate may bring, or what a date is for.
 
 ## Wording
 

@@ -160,7 +160,7 @@ describe("mock writes under the learner's lock", () => {
 
   it("serializes anytime starts at the learner row, with running retries unchanged", async () => {
     const { goal, user } = await scheduledMockSetup();
-    const setup = await loadAnytimeMockSetup(goal);
+    const setup = await loadAnytimeMockSetup({ goal });
 
     const option = resolveAnytimeOption({
       choice: { shape: { area: null, day: null, kind: "full" } },

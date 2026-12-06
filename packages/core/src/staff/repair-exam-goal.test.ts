@@ -76,6 +76,7 @@ async function choiceGoal(settings: object = {}) {
     details: { answered: [] },
     examBlueprintId: blueprint.id,
     kind: "exam",
+    language: blueprint.language,
     settings,
     userId: user.id,
   });
@@ -106,6 +107,7 @@ async function familyGoal({
     details: { answered: [], examName },
     examBlueprintId: blueprint.id,
     kind: "exam",
+    language: blueprint.language,
     openingLessonId: lesson.id,
     openingSkill: { skill: { key: "russian" } },
     settings: { examSubjects, noticeDate, startDate: "2026-09-01" },
@@ -343,6 +345,7 @@ describe(repairExamGoal, () => {
       details: { answered: [] },
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       settings: { examChoices: [history] },
       userId: user.id,
     });

@@ -989,6 +989,7 @@ describe("plan changes the buddy proposes", () => {
       details: { targetScore: "60" },
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       settings: { startDate: "2020-09-28" },
       targetDate: new Date("2021-01-10T00:00:00Z"),
       userId: user.id,
@@ -1188,7 +1189,8 @@ describe("plan changes the buddy proposes", () => {
 
     const [material, library] = await Promise.all([
       examBlueprintFixture({
-        name: "Biology test",
+        language: "pt",
+        name: "Teste de biologia",
         ownerId: user.id,
         structure: { formats: [], mock: null, rules: [], subjects: [] },
         visibility: "private",
@@ -1502,6 +1504,7 @@ describe("plan changes the buddy proposes", () => {
       dailyMinutes: 30,
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       settings: { startDate: "2020-09-28" },
       targetDate: new Date("2021-03-01T00:00:00Z"),
       userId: user.id,

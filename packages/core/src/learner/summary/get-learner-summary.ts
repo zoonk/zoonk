@@ -1,5 +1,5 @@
-import "server-only";
 import { type Goal, type Subscription, prisma } from "@zoonk/db";
+import "server-only";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
@@ -26,6 +26,7 @@ import {
   getCurrentPhaseFromFacts,
   loadPlanPhaseFacts,
 } from "../../goals/_utils/plan-phase-facts";
+import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { CONTINUING_ANSWER_SESSION_WHERE } from "../../sessions/_utils/current-session";
@@ -117,10 +118,13 @@ async function toSummaryGoals({
           ? phaseFacts.find((facts) => facts.goalId === goal.id)
           : undefined;
 
-        const dateKind = await loadGoalDateKind(
-          goal,
-          goal.examBlueprintId ? (byId.get(goal.examBlueprintId) ?? null) : null,
-        );
+        const row = goal.examBlueprintId ? byId.get(goal.examBlueprintId) : null;
+
+        const blueprint = row
+          ? await toLearnerBlueprint({ blueprint: row, language: goal.language })
+          : null;
+
+        const dateKind = await loadGoalDateKind(goal, blueprint);
 
         const targetDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 

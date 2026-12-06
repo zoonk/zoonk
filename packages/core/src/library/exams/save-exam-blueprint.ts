@@ -178,13 +178,13 @@ async function listReadDocuments({
   return [...new Set([...(next.edition.sourceIds ?? []), ...kept.map((source) => source.id)])];
 }
 
-async function updateBlueprint({
+async function prepareUpdatedBlueprint({
   current,
   input,
 }: {
   current: ExamBlueprint;
-  input: SaveExamBlueprintInput;
-}): Promise<SavedExamBlueprint> {
+  input: Pick<SaveExamBlueprintInput, "board" | "content" | "notDownloaded">;
+}) {
   const read = readBlueprintContent(current);
   const notDownloaded = input.notDownloaded ?? [];
 
@@ -200,6 +200,38 @@ async function updateBlueprint({
     current: stored,
     next: { ...carried, edition: { ...carried.edition, sourceIds } },
   });
+
+  return { board, changes, content, stored };
+}
+
+export async function readIncomingExamWords(
+  input: Pick<SaveExamBlueprintInput, "board" | "content" | "identity" | "notDownloaded">,
+) {
+  const current = await findExamBlueprintByKey({
+    identityKey: buildExamIdentityKey(input.identity),
+    language: input.identity.language,
+  });
+
+  if (!current) {
+    return null;
+  }
+
+  const { content } = await prepareUpdatedBlueprint({ current, input });
+
+  return {
+    examBlueprintId: current.id,
+    incoming: { ...content, name: current.name, role: current.role },
+  };
+}
+
+async function updateBlueprint({
+  current,
+  input,
+}: {
+  current: ExamBlueprint;
+  input: SaveExamBlueprintInput;
+}): Promise<SavedExamBlueprint> {
+  const { board, changes, content, stored } = await prepareUpdatedBlueprint({ current, input });
 
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
@@ -218,11 +250,7 @@ async function updateBlueprint({
     if (
       changes.some(({ field }) => field === "mock" || field === "subjects" || field === "formats")
     ) {
-      await refreshBlueprintWritingSkills({
-        blueprintId: updated.id,
-        structure: content.structure,
-        tx,
-      });
+      await refreshBlueprintWritingSkills({ blueprint: updated, tx });
     }
 
     if (!input.notice || changes.length === 0) {

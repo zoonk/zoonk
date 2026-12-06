@@ -8,7 +8,7 @@ import { prisma } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { formatExamName } from "../../../exams/exam-name";
 import { readTestedLanguage } from "../blueprint-language";
-import { type ExamWord, type ExamWordKind } from "./exam-text";
+import { type ExamText, type ExamWord, type ExamWordKind } from "./exam-text";
 import { listExamWords, missingExamWords, needsExamWords } from "./exam-words";
 import { addExamWords, loadExamWords } from "./exam-words-store";
 import { toExamText } from "./learner-exam";
@@ -39,20 +39,42 @@ export type ExamWordsPlan = {
   rest: ExamWord[][];
 };
 
-type ExamLanguage = { examBlueprintId: string; language: string };
+type ExamLanguage = { examBlueprintId: string; incoming?: ExamText; language: string };
 
 const NOTHING_TO_WRITE: ExamWordsPlan = { names: [], needed: false, rest: [] };
 
-async function loadMissing({ examBlueprintId, language }: ExamLanguage) {
+async function loadMissing({ examBlueprintId, incoming, language }: ExamLanguage) {
   const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
 
   if (!blueprint || !needsExamWords({ blueprintLanguage: blueprint.language, language })) {
     return null;
   }
 
-  const exam = toExamText(blueprint);
+  const [notices, cutoffs, words] = await Promise.all([
+    prisma.sourceChangeNotice.findMany({ select: { message: true }, where: { examBlueprintId } }),
+    prisma.targetCutoff.findMany({
+      select: { edition: true, quota: true, sourceTitle: true },
+      where: { examBlueprintId, status: "found" },
+    }),
+    loadExamWords({ examBlueprintId, language }),
+  ]);
+
+  const text = incoming ?? toExamText(blueprint);
+
+  const exam: ExamText = {
+    ...text,
+    captions: [
+      ...(text.captions ?? []),
+      ...notices.map(({ message }) => ({ kind: "changeNotice" as const, text: message })),
+      ...cutoffs.flatMap(({ edition, quota, sourceTitle }) =>
+        [edition, quota, sourceTitle].flatMap((caption) =>
+          caption ? [{ kind: "cutoffCaption" as const, text: caption }] : [],
+        ),
+      ),
+    ],
+  };
+
   const list = listExamWords(exam);
-  const words = await loadExamWords({ examBlueprintId, language });
 
   return { blueprint, exam, list, missing: missingExamWords({ list, words }), words };
 }
@@ -89,6 +111,7 @@ export async function listExamWordLanguages(examBlueprintId: string): Promise<st
 export async function translateExamWordBatch({
   analytics,
   examBlueprintId,
+  incoming,
   language,
   lines,
   serviceTier,
@@ -97,7 +120,7 @@ export async function translateExamWordBatch({
   lines: readonly ExamWord[];
   serviceTier?: ServiceTier;
 }): Promise<void> {
-  const loaded = await loadMissing({ examBlueprintId, language });
+  const loaded = await loadMissing({ examBlueprintId, incoming, language });
 
   if (!loaded) {
     return;
@@ -124,7 +147,7 @@ export async function translateExamWordBatch({
     language,
     lines: batch,
     serviceTier,
-    testedLanguage: readTestedLanguage(blueprint.structure),
+    testedLanguage: readTestedLanguage(exam.structure),
   });
 
   await addExamWords({ exam, examBlueprintId, language, words: data.words });

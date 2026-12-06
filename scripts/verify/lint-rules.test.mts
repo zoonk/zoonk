@@ -24,6 +24,23 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      'import { readBlueprintContent as read } from "./save-exam-blueprint";',
+      'import { examStructureSchema } from "./blueprint-contract";',
+      "await db.examBlueprint.findUnique({where: {id}});",
+    ],
+    good: [
+      'import { type ExamStructure } from "./blueprint-contract";',
+      'import { loadLearnerBlueprint } from "./words/learner-exam";',
+      "await db.examBlueprint.findUnique({select: {id: true}, where: {id}});",
+    ],
+    rule: "no-official-exam-text",
+    skipped: {
+      "library/exams/raw-reader.ts": 'import { examStructureSchema } from "./blueprint-contract";',
+      "workflows/research/load.ts": 'import { readBlueprintContent } from "./save-exam-blueprint";',
+    },
+  },
+  {
+    bad: [
       "export const A = <QuestionActions><QuestionMainAction /><TutorAskButton /></QuestionActions>;",
       "export const B = <BottomBarActions>{shown && <AskTutorEntry size='task' />}</BottomBarActions>;",
       "export const C = <header><MainAskTutor target={target} /></header>;",

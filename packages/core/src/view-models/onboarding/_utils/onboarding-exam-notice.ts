@@ -1,5 +1,5 @@
+import { type Goal } from "@zoonk/db";
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
 import { getNoSitting } from "../../../exams/_utils/notice-day";
 import { getExamCalendarDay, getPlanExamDays } from "../../../exams/_utils/plan-exam-days";
 import {
@@ -11,7 +11,8 @@ import { toChosenStructure } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { findNamedChoices } from "../../../exams/choices/named-exam-choices";
 import { isWrittenSubject } from "../../../exams/mocks/written-subject";
-import { examStructureSchema } from "../../../library/exams/blueprint-contract";
+import { readLearnerExamBlueprint } from "../../../library/exams/read-exam-blueprint";
+import { readLearnerExamStructure } from "../../../library/exams/words/learner-exam";
 import { type NoSitting } from "../../../plans/plan-view-contract";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type OnboardingView } from "../onboarding-contract";
@@ -24,7 +25,7 @@ export async function findExamNotice({
   today,
 }: {
   details: Record<string, unknown>;
-  goal: Pick<Goal, "details" | "examBlueprintId" | "id">;
+  goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "language">;
   goalDate: string | null;
   today: string;
 }): Promise<
@@ -51,14 +52,11 @@ export async function findExamNotice({
   }
 
   const [blueprint, saved] = await Promise.all([
-    prisma.examBlueprint.findUnique({
-      select: { edition: true, examDate: true, ownerId: true, structure: true },
-      where: { id: goal.examBlueprintId },
-    }),
+    readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language }),
     loadExamPicks(goal.id),
   ]);
 
-  const stored = examStructureSchema.safeParse(blueprint?.structure).data;
+  const stored = readLearnerExamStructure(blueprint);
 
   const picks = stored
     ? {

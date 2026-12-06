@@ -551,7 +551,6 @@ private struct MockScoreSections: View {
       Section {
         ForEach(passMarks.texts, id: \.self) { text in
           Text(text)
-            .environment(\.locale, Locale(identifier: passMarks.language))
         }
       } header: {
         SectionTitle(Text("To pass", tableName: "Mock", comment: "Pass marks header"))

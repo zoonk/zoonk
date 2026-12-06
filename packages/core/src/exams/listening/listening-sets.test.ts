@@ -62,6 +62,7 @@ async function partSet({
     createdAt,
     examBlueprintId: exam.blueprintId,
     id,
+    language: exam.language,
     mediaAssetId: media?.id ?? null,
     mockOnly,
   });
@@ -76,7 +77,7 @@ async function partSet({
         statement: "x",
       },
       format: "trueFalse",
-      language: "pt",
+      language: exam.language,
       mockOnly,
       model: "test",
       promptVersion: "test",
@@ -122,6 +123,7 @@ describe(loadListeningExam, () => {
     const noTarget = await goalFixture({
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: goal.language,
       userId: user.id,
     });
 
@@ -178,6 +180,35 @@ describe(loadListeningSkills, () => {
 });
 
 describe(pickListeningSets, () => {
+  it("reuses only the instructions in the learner's language when the recording tests the same language", async () => {
+    const { goal, user } = await listeningGoalFixture();
+    const exam = await loadExam(goal.id);
+    const part = firstPart(exam);
+    await partSet({ exam: { ...exam, language: "es" } });
+
+    await expect(
+      pickListeningSets({
+        examBlueprintId: exam.blueprintId,
+        language: exam.language,
+        parts: [part],
+        scriptLanguage: exam.scriptLanguage,
+        userId: user.id,
+      }),
+    ).resolves.toMatchObject([{ needsSet: true, setId: null }]);
+
+    const { set } = await partSet({ exam });
+
+    await expect(
+      pickListeningSets({
+        examBlueprintId: exam.blueprintId,
+        language: exam.language,
+        parts: [part],
+        scriptLanguage: exam.scriptLanguage,
+        userId: user.id,
+      }),
+    ).resolves.toMatchObject([{ needsSet: false, setId: set.id }]);
+  });
+
   it("uses spare unheard mock sets before the oldest compatible repeats", async () => {
     const { goal, user } = await listeningGoalFixture();
     const exam = await loadExam(goal.id);
@@ -207,6 +238,7 @@ describe(pickListeningSets, () => {
 
     const picks = await pickListeningSets({
       examBlueprintId: exam.blueprintId,
+      language: exam.language,
       mockOnly: true,
       parts: [part, part, part, part],
       reuse: true,
@@ -232,6 +264,7 @@ describe(pickListeningSets, () => {
 
     const [secondPick] = await pickListeningSets({
       examBlueprintId: exam.blueprintId,
+      language: exam.language,
       parts: exam.parts,
       scriptLanguage: "en",
       userId: second.id,
@@ -249,6 +282,7 @@ describe(pickListeningSets, () => {
     const pick = () =>
       pickListeningSets({
         examBlueprintId: exam.blueprintId,
+        language: exam.language,
         parts: exam.parts,
         scriptLanguage: "en",
         userId: user.id,
@@ -285,6 +319,7 @@ describe(pickListeningSets, () => {
     const pick = () =>
       pickListeningSets({
         examBlueprintId: exam.blueprintId,
+        language: exam.language,
         parts: exam.parts,
         scriptLanguage: exam.scriptLanguage,
         userId: user.id,
@@ -309,6 +344,7 @@ describe(pickListeningSets, () => {
 
     const [pick] = await pickListeningSets({
       examBlueprintId: exam.blueprintId,
+      language: exam.language,
       parts: exam.parts,
       scriptLanguage: "en",
       userId: user.id,

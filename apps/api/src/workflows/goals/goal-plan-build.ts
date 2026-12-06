@@ -24,10 +24,6 @@ type BuiltPlan = {
   scope: CurriculumScope;
 };
 
-/**
- * The graph names its areas after the exam's subjects, so an exam in another language than the
- * learner's is worded first, also for a goal that skipped research.
- */
 async function withExamWords({
   context,
   inputs,
@@ -75,7 +71,10 @@ async function buildScopedPlan({
     rebuild ? null : startPairLevelTest({ context, goal: initial.goal }),
   ]);
 
-  const inputs = waited && (await withExamWords({ context, inputs: waited }));
+  const inputs =
+    waited && waited.goal.examBlueprintId !== initial.goal.examBlueprintId
+      ? await withExamWords({ context, inputs: waited })
+      : waited;
 
   if (!inputs || inputs.hasPlanGraph !== rebuild) {
     return null;
@@ -121,19 +120,28 @@ export function buildPlan({
   initial: GoalCurriculumInputs;
   input: GoalContentInput;
 }) {
-  const decided = decideGoalScopeStep({ ...context, inputs: initial });
+  const preparation = withExamWords({ context, inputs: initial }).then((inputs) =>
+    inputs ? { decided: decideGoalScopeStep({ ...context, inputs }), inputs } : null,
+  );
 
   const warmUp = input.rebuild
     ? Promise.resolve(null)
-    : decided
-        .then((scope) =>
-          prepareWarmUp({
-            context,
-            goalId: input.goalId,
-            scope: keepMaterialPrivate({ inputs: initial, scope }),
-          }),
+    : preparation
+        .then(
+          async (ready) =>
+            ready &&
+            prepareWarmUp({
+              context,
+              goalId: input.goalId,
+              scope: keepMaterialPrivate({ inputs: ready.inputs, scope: await ready.decided }),
+            }),
         )
         .catch(() => null);
 
-  return { plan: buildScopedPlan({ context, decided, initial, input }), warmUp };
+  const plan = preparation.then(
+    (ready) =>
+      ready && buildScopedPlan({ context, decided: ready.decided, initial: ready.inputs, input }),
+  );
+
+  return { plan, warmUp };
 }

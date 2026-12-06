@@ -65,7 +65,10 @@ export const syllabusViewSchema = z
       .meta({ description: "The notice the subjects were read from" }),
     passMarks: passMarksSchema
       .nullable()
-      .meta({ description: "What it takes to pass, as the notice says it; null when it doesn't" }),
+      .meta({
+        description:
+          "What it takes to pass, in the learner's language; null when the notice gives no passing marks",
+      }),
     questionsSource: z
       .object({ edition: z.string().nullable(), title: z.string().nullable(), url: z.string() })
       .nullable()

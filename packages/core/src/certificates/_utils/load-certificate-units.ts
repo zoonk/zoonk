@@ -16,7 +16,14 @@ import { loadSkillCourseLevels } from "./skill-course-levels";
 
 export type UnitGoal = Pick<
   Goal,
-  "examBlueprintId" | "id" | "kind" | "primaryCourseId" | "targetDate" | "timezone" | "userId"
+  | "examBlueprintId"
+  | "id"
+  | "kind"
+  | "language"
+  | "primaryCourseId"
+  | "targetDate"
+  | "timezone"
+  | "userId"
 >;
 
 export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "phases" | "settings"> & {

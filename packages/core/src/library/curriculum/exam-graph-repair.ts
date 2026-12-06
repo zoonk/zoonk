@@ -1,12 +1,16 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { findUncoveredTopics } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { type ExamBlueprint, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { joinOptionSkills } from "../../plans/planner/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/planner/plan-state";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { toGoalCandidateExams } from "../exams/candidate-exams";
-import { toLearnerBlueprint } from "../exams/words/learner-exam";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamStructure,
+  toLearnerBlueprint,
+} from "../exams/words/learner-exam";
 import { type CurriculumScope } from "./curriculum-scope";
 import { toExamOutline } from "./exam-curriculum-outline";
 import { findExamSkillGraph, listExamGraphLanguages } from "./exam-skill-graph";
@@ -22,7 +26,7 @@ function toExamScope({
   blueprint,
   language,
 }: {
-  blueprint: ExamBlueprint;
+  blueprint: LearnerExamBlueprint;
   language: string;
 }): CurriculumScope {
   const exams = toGoalCandidateExams({ blueprint, kind: "exam" });
@@ -147,7 +151,7 @@ export async function loadNoticeSubjects(
   }
 
   const blueprint = await toLearnerBlueprint({ blueprint: official, language }, db);
-  return noticeSubjects(blueprint.structure);
+  return noticeSubjects(readLearnerExamStructure(blueprint));
 }
 
 /** Drops what the notice no longer asks from the shared graph in `language`, for a plan in it. */

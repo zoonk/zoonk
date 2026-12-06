@@ -1,6 +1,6 @@
 import "server-only";
 import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAllowance } from "../../entitlements/get-allowance";
@@ -10,9 +10,12 @@ import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
+import { getPassMarks } from "../../library/exams/pass-marks";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { getDayBeforePlan, loadShortPlanDay } from "../../plans/_utils/load-short-plan-day";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
@@ -58,7 +61,7 @@ async function loadMap({
   structure,
   userId,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   goalId: string;
   plan: SavedPlan | null;
   structure: ExamStructure | null;
@@ -68,7 +71,7 @@ async function loadMap({
     return null;
   }
 
-  const content = readBlueprintContent(blueprint);
+  const content = readLearnerExamContent(blueprint);
   const areas = await loadSkillAreas(goalId, plan ?? undefined);
 
   const learnerSkills = await prisma.learnerSkill.findMany({
@@ -102,7 +105,7 @@ function loadExamNoticeDates({
   plan,
   today,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "kind" | "targetDate">;
   plan: SavedPlan | null;
   today: Date;
@@ -114,22 +117,6 @@ function loadExamNoticeDates({
     noticeDate: plan ? parsePlanSettings(plan.settings).noticeDate : null,
     today: toIsoDate(today),
   });
-}
-
-function getExamPassMarks({
-  blueprint,
-  goal,
-  structure,
-}: {
-  blueprint: ExamBlueprint | null;
-  goal: Pick<Goal, "language">;
-  structure: ExamStructure | null;
-}): PassMarks | null {
-  if (!blueprint || !structure) {
-    return null;
-  }
-
-  return getPassMarks({ blueprint, goal, structure });
 }
 
 function readTargetScore(details: unknown): string | null {
@@ -209,7 +196,7 @@ export async function getExamView({
   const timeZone = getAnswerTimeZone({ goal, timeZone: requestTimeZone });
   const today = getDateInTimeZone({ date: now, timeZone });
 
-  const notice = blueprint ? readBlueprintContent(blueprint).structure : null;
+  const notice = blueprint ? readLearnerExamContent(blueprint).structure : null;
   const structure = readLearnerStructure({ plan, structure: notice });
 
   const scale = getExamScale({ blueprint, goal });
@@ -246,7 +233,12 @@ export async function getExamView({
     plan ? loadShortPlanDay({ goal, source: plan, today }) : null,
     loadNextMock({ blueprint, goal, today }),
     loadRunningMocks({ goalId, userId }),
-    loadTargetCutoff({ blueprint, details: goal.details, examBlueprintId: goal.examBlueprintId }),
+    loadTargetCutoff({
+      blueprint,
+      details: goal.details,
+      examBlueprintId: goal.examBlueprintId,
+      language: goal.language,
+    }),
     loadExamNoticeDates({ blueprint, goal, plan, today }),
     loadSpeakingPaper({
       access: includesMockExams ? "open" : "plusRequired",
@@ -297,7 +289,7 @@ export async function getExamView({
       ...mockStops,
       noSitting: noticeDates.noSitting,
       noticeDay: noticeDates.day,
-      passMarks: getExamPassMarks({ blueprint, goal, structure }),
+      passMarks: getPassMarks({ language: goal.language, structure }),
       prepared: history.prepared,
       remainingPlannedMocks,
       result: result ? toExamResultView(result) : null,

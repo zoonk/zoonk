@@ -32,6 +32,22 @@ describe(findExamWordProblems, () => {
     ).toStrictEqual([]);
   });
 
+  it("rejects a section whose localized name no longer matches its subject", () => {
+    const [section] = EGE.structure.mock!.sections;
+
+    const exam = {
+      ...EGE,
+      structure: {
+        ...EGE.structure,
+        mock: { ...EGE.structure.mock!, sections: [{ ...section!, name: "Алгебра — тест" }] },
+      },
+    };
+
+    expect(
+      findExamWordProblems({ exam, words: { ...EGE_WORDS, "Алгебра — тест": "Geometry test" } }),
+    ).toContain('Section "Алгебра — тест" no longer matches its subject');
+  });
+
   it("names a subject whose short name would also find another subject", () => {
     const problems = findExamWordProblems({
       exam: EGE,

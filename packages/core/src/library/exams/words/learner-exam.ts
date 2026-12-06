@@ -8,7 +8,9 @@ import {
   topicFrequencySchema,
 } from "../blueprint-contract";
 import { EMPTY_BLUEPRINT_CONTENT } from "../empty-blueprint-content";
-import { type ExamText } from "./exam-text";
+import { withoutImplausibleWrittenCounts } from "../written-grading";
+import { preserveWrittenTaskKeys } from "../written-tasks";
+import { type ExamText, type ExamWord } from "./exam-text";
 import {
   type ExamWords,
   MissingExamWordsError,
@@ -23,7 +25,12 @@ type TextColumns = Pick<
 >;
 
 /** A blueprint row whose text is in the learner's language. `officialName` is only for matching. */
-export type LearnerBlueprint<Row> = Row & { officialName: string | null };
+export type LearnerBlueprint<Row> = Row & {
+  officialName: string | null;
+  officialRole: string | null;
+};
+
+export type LearnerExamBlueprint = LearnerBlueprint<ExamBlueprint>;
 
 type Wording = "read" | "store";
 
@@ -43,7 +50,7 @@ export function toExamText(row: Partial<TextColumns>): ExamText {
     edition: edition.data ?? EMPTY_BLUEPRINT_CONTENT.edition,
     name: row.name ?? "",
     role: row.role ?? null,
-    structure: structure.data ?? EMPTY_BLUEPRINT_CONTENT.structure,
+    structure: withoutImplausibleWrittenCounts(structure.data ?? EMPTY_BLUEPRINT_CONTENT.structure),
     topicFrequency: topicFrequency.data ?? [],
   };
 }
@@ -98,15 +105,18 @@ function localizeBlueprint<Row extends Partial<TextColumns> & { id?: string }>({
   words: ExamWords | null;
 }): LearnerBlueprint<Row> {
   const officialName = blueprint.name ?? null;
+  const officialRole = blueprint.role ?? null;
 
   if (!words) {
-    return { ...blueprint, officialName };
+    return { ...blueprint, officialName, officialRole };
   }
 
   const parsed = parseColumns(blueprint);
 
+  const text = toExamText(blueprint);
+
   const exam = localize({
-    exam: toExamText(blueprint),
+    exam: { ...text, structure: preserveWrittenTaskKeys(text.structure) },
     examBlueprintId: blueprint.id ?? null,
     language,
     wording,
@@ -121,6 +131,7 @@ function localizeBlueprint<Row extends Partial<TextColumns> & { id?: string }>({
     ...(parsed.structure.success && { structure: exam.structure }),
     ...(parsed.topicFrequency.success && { topicFrequency: exam.topicFrequency }),
     officialName,
+    officialRole,
   };
 }
 
@@ -165,4 +176,61 @@ export async function loadLearnerBlueprint(
 ): Promise<LearnerBlueprint<ExamBlueprint> | null> {
   const blueprint = await db.examBlueprint.findUnique({ where: { id: examBlueprintId } });
   return blueprint && toLearnerBlueprint({ blueprint, language, wording }, db);
+}
+
+export async function toLearnerExamGoal<
+  T extends { examBlueprint: ExamBlueprint | null; language: string },
+>(goal: T, db: TransactionClient = prisma, wording?: Wording) {
+  const { examBlueprint: blueprint, ...facts } = goal;
+
+  const examBlueprint =
+    blueprint && (await toLearnerBlueprint({ blueprint, language: goal.language, wording }, db));
+
+  return { ...facts, examBlueprint };
+}
+
+export function readLearnerExamStructure(
+  blueprint: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null | undefined,
+) {
+  const structure = examStructureSchema.safeParse(blueprint?.structure).data;
+  return structure ? withoutImplausibleWrittenCounts(structure) : null;
+}
+
+export function readLearnerExamContent(
+  blueprint: LearnerBlueprint<Partial<TextColumns>>,
+): ExamText {
+  return toExamText(blueprint);
+}
+
+export async function loadLearnerExamCaptionReader({
+  blueprint,
+  language,
+  wording = "read",
+}: {
+  blueprint: Pick<ExamBlueprint, "id" | "language">;
+  language: string;
+  wording?: Wording;
+}) {
+  const words = await loadLearnerWords({ blueprint, language });
+
+  return function sayCaption(word: ExamWord): string | null {
+    if (!words) {
+      return word.text;
+    }
+
+    if (Object.hasOwn(words, word.text)) {
+      return words[word.text] ?? null;
+    }
+
+    if (wording === "store") {
+      throw new MissingExamWordsError({ language, missing: [word] });
+    }
+
+    logError("[exam words] An exam caption has no wording in the learner's language:", {
+      examBlueprintId: blueprint.id,
+      language,
+    });
+
+    return null;
+  };
 }

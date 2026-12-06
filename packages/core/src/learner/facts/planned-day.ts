@@ -3,7 +3,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { toIdKey } from "../../library/_utils/shared-rows";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { planDayBlocks } from "../../sessions/_utils/plan-study-day";
 import { readSavedDayPlan } from "../../sessions/_utils/saved-day-plan";
 import { readClaimEvents } from "./claim-events";
@@ -42,7 +42,12 @@ export async function readPlannedDay(
   }
 
   const day = await planDayBlocks({
-    blueprint: goal.examBlueprintId ? await readExamBlueprint(goal.examBlueprintId) : null,
+    blueprint: goal.examBlueprintId
+      ? await readLearnerExamBlueprint({
+          blueprintId: goal.examBlueprintId,
+          language: goal.language,
+        })
+      : null,
     goal,
     localDate: getDateInTimeZone({ date: now, timeZone }),
     now,

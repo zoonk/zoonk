@@ -75,7 +75,12 @@ describe("content fix regressions", () => {
     await lessonSkillFixture({ lessonId: removed.id, skillId: skill.id });
 
     const input = {
-      goal: { examBlueprintId: null, kind: "learn" as const, primaryCourseId: course.id },
+      goal: {
+        examBlueprintId: null,
+        kind: "learn" as const,
+        language: "en",
+        primaryCourseId: course.id,
+      },
       graph: {
         phases: [{ milestone: null, name: "Learn" }],
         skills: [

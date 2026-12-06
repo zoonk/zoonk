@@ -15,7 +15,7 @@ type ExamSubject = {
   questions: number | null;
   /** Share of the final score, 0 to 1. */
   weight: number | null;
-  /** In the notice's words and order. */
+  /** In the learner's language, in the notice's order. */
   topics: string[];
   topicGroups?: { name: string; share: number; topics: string[] }[];
   writtenTasks?: string[];

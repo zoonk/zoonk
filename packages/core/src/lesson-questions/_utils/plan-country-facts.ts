@@ -1,8 +1,9 @@
-import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import "server-only";
 import { getLanguageCountry, getTaughtCountry } from "@zoonk/utils/countries";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
+import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 
 /**
  * The country the goal's lessons happen in. A language goal's happen where its language is spoken,
@@ -34,7 +35,7 @@ export async function loadCountryFacts(goal: Goal) {
   const [profile, blueprint] = await Promise.all([
     prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } }),
     goal.examBlueprintId
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
       : null,
   ]);
 
