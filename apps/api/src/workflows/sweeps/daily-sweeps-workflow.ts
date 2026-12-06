@@ -1,6 +1,7 @@
 import { startFreshnessCheck } from "@/lib/freshness";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
+import { listOwedMediaChecksStep } from "../_shared/media-check-steps";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
@@ -36,10 +37,8 @@ import {
   deleteRetiredStepsStep,
   listDueFreshnessTargetsStep,
   listOwedLevelTestBankChecksStep,
-  listOwedPictureChecksStep,
   listOwedSentenceOrdersStep,
   listOwedSkillLevelsStep,
-  listOwedSpeechClipChecksStep,
   purgeEvaluationRunsStep,
   purgeExpiredAuthRecordsStep,
   purgeExpiredVerificationsStep,
@@ -100,14 +99,14 @@ async function startOldFollowUps(): Promise<number> {
 }
 
 async function checkOwedPictures(): Promise<number> {
-  const assetIds = await listOwedPictureChecksStep();
+  const assetIds = await listOwedMediaChecksStep("image");
   await startPictureChecks({ assetIds });
 
   return assetIds.length;
 }
 
 async function checkOwedSpeechClips(): Promise<number> {
-  const assetIds = await listOwedSpeechClipChecksStep();
+  const assetIds = await listOwedMediaChecksStep("audio");
   await startSpeechClipChecks({ assetIds });
 
   return assetIds.length;

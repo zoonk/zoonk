@@ -1,11 +1,10 @@
 import { type PictureRedraw } from "@zoonk/core/library/media/check-image-asset";
+import { findOwedMediaCheckStep, recordFailedMediaCheckStep } from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
 import {
   type PictureAnalytics,
   checkPictureStep,
-  findOwedPictureCheckStep,
   planPictureAgainStep,
-  recordFailedPictureCheckStep,
   redrawPictureStep,
   removePictureStep,
   replacePictureStep,
@@ -68,7 +67,10 @@ export async function checkPicture(input: {
   assetId: string;
 }): Promise<PictureCheckStatus> {
   using claim = await claimRunToken(`picture-check:${input.assetId}`);
-  const owed = claim.conflict ? null : await findOwedPictureCheckStep(input.assetId);
+
+  const owed = claim.conflict
+    ? null
+    : await findOwedMediaCheckStep({ assetId: input.assetId, kind: "image" });
 
   if (!owed) {
     return "skipped";
@@ -77,7 +79,7 @@ export async function checkPicture(input: {
   try {
     return await checkOwedPicture(input);
   } catch (error) {
-    await recordFailedPictureCheckStep({ ...owed, assetId: input.assetId });
+    await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId });
     throw error;
   }
 }

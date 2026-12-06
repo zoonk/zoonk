@@ -1,4 +1,3 @@
-import { listOwedSpeechClipChecks } from "@zoonk/core/audio/check-speech-clip";
 import { purgeExpiredAuthRecords } from "@zoonk/core/auth/purge-expired-auth-records";
 import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-expired-verifications";
 import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluation-runs";
@@ -10,7 +9,6 @@ import { listDueFreshnessTargets } from "@zoonk/core/library/exams/freshness-che
 import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate-item-difficulty";
 import { listOwedSentenceOrders } from "@zoonk/core/library/language/write-owed-sentence-orders";
 import { deleteRetiredSteps } from "@zoonk/core/library/lessons/lesson-versions";
-import { listOwedPictureChecks } from "@zoonk/core/library/media/check-image-asset";
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
@@ -41,18 +39,6 @@ export async function purgeEvaluationRunsStep(): Promise<number> {
 
   const { purged } = await purgeEvaluationRuns();
   return purged;
-}
-
-export async function listOwedPictureChecksStep(): Promise<string[]> {
-  "use step";
-
-  return listOwedPictureChecks();
-}
-
-export async function listOwedSpeechClipChecksStep(): Promise<string[]> {
-  "use step";
-
-  return listOwedSpeechClipChecks();
 }
 
 export async function listOwedLevelTestBankChecksStep(): Promise<

@@ -6,6 +6,7 @@ import { logError } from "@zoonk/utils/logger";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { createOrFindByIdentity, toProvenanceData } from "../../library/_utils/library-rows";
+import { CHECK_FAILURES } from "../../library/media/media-checks";
 import { type SpeechClip } from "../speech-clip-contract";
 import { uploadAudio } from "../upload-audio";
 
@@ -15,15 +16,6 @@ export type SpeechClipAnalytics = Omit<
 >;
 
 export const AUDIO_MIME_TYPE = "audio/mpeg";
-
-/** A clip whose check failed this many times owes none, since another try would only pay again. */
-const CHECK_FAILURES = 3;
-
-export const owesClipCheck = {
-  checkFailures: { lt: CHECK_FAILURES },
-  checkOwedAt: { not: null },
-  kind: "audio",
-} as const;
 
 const voicing = new Map<string, Promise<MediaAsset | null>>();
 
@@ -41,16 +33,24 @@ export function toSpeechClip(asset: MediaAsset): SpeechClip {
   };
 }
 
-export function getUploadTarget({
+export function uploadSpeechClip({
+  audio,
+  format,
   language,
   ownerId,
 }: {
+  audio: Uint8Array;
+  format: string;
   language: string;
   ownerId: string | null;
 }) {
-  return ownerId
-    ? { access: "private" as const, fileName: `${getPrivateAudioFolder(ownerId)}${language}` }
-    : { access: "public" as const, fileName: `library/audio/${language}` };
+  const folder = ownerId ? getPrivateAudioFolder(ownerId) : "library/audio/";
+
+  return uploadAudio({
+    access: ownerId ? "private" : "public",
+    audio,
+    fileName: `${folder}${language}.${format}`,
+  });
 }
 
 /**
@@ -92,12 +92,11 @@ async function voiceClip({
     return null;
   }
 
-  const target = getUploadTarget({ language, ownerId });
-
-  const upload = await uploadAudio({
-    access: target.access,
+  const upload = await uploadSpeechClip({
     audio: voiced.audio,
-    fileName: `${target.fileName}.${voiced.format}`,
+    format: voiced.format,
+    language,
+    ownerId,
   });
 
   if (upload.error) {

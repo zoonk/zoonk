@@ -1,11 +1,10 @@
+import { findOwedMediaCheckStep, recordFailedMediaCheckStep } from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
 import {
   type SpeechClipAnalytics,
   checkSpeechClipEndingStep,
   discardSpeechClipCandidateStep,
-  findOwedSpeechClipCheckStep,
   keepSpeechClipStep,
-  recordFailedSpeechClipCheckStep,
   replaceSpeechClipStep,
   voiceSpeechClipAgainStep,
 } from "./steps/speech-clip-check-steps";
@@ -77,7 +76,10 @@ export async function checkSpeechClip(input: {
   assetId: string;
 }): Promise<SpeechClipCheckStatus> {
   using claim = await claimRunToken(`speech-clip-check:${input.assetId}`);
-  const owed = claim.conflict ? null : await findOwedSpeechClipCheckStep(input.assetId);
+
+  const owed = claim.conflict
+    ? null
+    : await findOwedMediaCheckStep({ assetId: input.assetId, kind: "audio" });
 
   if (!owed) {
     return "skipped";
@@ -86,7 +88,7 @@ export async function checkSpeechClip(input: {
   try {
     return await checkOwedClip(input);
   } catch (error) {
-    await recordFailedSpeechClipCheckStep({ ...owed, assetId: input.assetId });
+    await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId });
     throw error;
   }
 }
