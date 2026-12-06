@@ -4,6 +4,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
+import { parseJsonOrNull } from "@zoonk/utils/json";
 import { drawActivityData } from "../activities/activity-data";
 import { drawWrittenVisual } from "./_utils/drawn-visuals";
 import { type DataTables } from "./_utils/table-cells";
@@ -18,14 +19,6 @@ export type DrawnLesson = Omit<WrittenLesson, "screens"> & { screens: DrawnScree
 
 type ScreenDrawing = { problems: string[]; screen: DrawnScreen; tables: ConfirmedDataTable[] };
 
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
-
 /** Activity content stays JSON text, so a drawn one is written back the way the writer sent it. */
 function drawActivityJson({
   content,
@@ -36,7 +29,7 @@ function drawActivityJson({
   tables: DataTables;
   template: string;
 }): { content: string; problems: string[]; table: ConfirmedDataTable | null } {
-  const parsed = parseJson(content);
+  const parsed = parseJsonOrNull(content);
 
   if (parsed === null || typeof parsed !== "object") {
     return { content, problems: [], table: null };
