@@ -26,6 +26,7 @@ const feedback = {
     z.object({ id: z.string(), level: z.enum(["missing", "partial", "strong", "complete"]) }),
   ),
   errorCount: z.int().nonnegative(),
+  zeroReason: z.string().nullish(),
 };
 
 const sampleGrade = z.discriminatedUnion("kind", [
@@ -101,7 +102,8 @@ export async function loadWrittenSamples({
              'max', a.answer #> '{grade,max}',
              'rows', a.answer #> '{grade,rows}',
              'total', a.answer #> '{grade,total}',
-             'zeroKind', a.answer #> '{grade,zeroKind}'
+             'zeroKind', a.answer #> '{grade,zeroKind}',
+             'zeroReason', a.answer #> '{grade,zeroReason}'
            ) AS grade,
            (a.answer -> 'writing') - ARRAY[
              'charactersPerLine', 'keySource', 'minimumWords', 'partMinimum'
