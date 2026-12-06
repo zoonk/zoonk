@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatVisualValue
 import com.zoonk.android.ui.format.isAttachedUnit
 import com.zoonk.android.ui.format.moneyUnit
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -225,7 +225,7 @@ private fun chartSummary(
             visual.categories.mapIndexed { index, category ->
                 val values =
                     visual.series.joinToString(", ") { series ->
-                        val value = formatAmount(series.values.getOrElse(index) { 0.0 }, locale, visual.unit)
+                        val value = formatVisualValue(series.values.getOrElse(index) { 0.0 }, locale, visual.unit)
                         if (visual.series.size > 1) resources.getString(R.string.visual_chart_series_value, series.name, value) else value
                     }
                 resources.getString(R.string.visual_chart_point, category, values)
@@ -314,7 +314,14 @@ private class ValueAxis(
             ticks.zip(formatTicks(ticks, text.locale, unit = visual.numberUnit).map(text::label))
         }
 
-    val valueLabels = visual.series.map { series -> series.values.map { text.value(formatAmount(it, text.locale, visual.numberUnit)) } }
+    val valueLabels =
+        visual.series.map { series ->
+            series.values.map {
+                text.value(
+                    formatVisualValue(it, text.locale, visual.numberUnit),
+                )
+            }
+        }
 }
 
 private class UprightLayout(

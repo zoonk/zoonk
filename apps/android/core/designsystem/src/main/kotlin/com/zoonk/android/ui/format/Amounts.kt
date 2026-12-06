@@ -48,6 +48,13 @@ fun displayDigits(
     unit: String? = null,
 ): Int = if (moneyUnit(unit) != null) moneyFractionDigits(value) else fractionDigitsFor(value)
 
+internal fun formatVisualValue(
+    value: Double,
+    locale: Locale,
+    unit: String? = null,
+    grouping: Boolean = true,
+): String = formatAmount(value, locale, unit, maximumFractionDigits = 2, grouping = grouping)
+
 /** ICU rounds a double's shortest decimal half up, as [JvmDecimal.valueOf] reads it, so this is the number [formatAmount] writes. */
 fun roundForDisplay(
     value: Double,

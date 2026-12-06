@@ -108,6 +108,16 @@ struct LessonChartUnit: Equatable {
   }
 }
 
+enum LessonVisualValue {
+  static func format(
+    _ value: Double, unit: String? = nil, grouping: Bool = true, locale: Locale = .appLanguage
+  ) -> String {
+    ActivityNumberFormat.format(
+      value, unit: unit, digits: 2, grouping: grouping, rounding: .toNearestOrAwayFromZero,
+      locale: locale)
+  }
+}
+
 /// Main's `formatTicks`: as many decimals as the step between ticks needs, and large numbers
 /// shortened ("12.5K") only where every shortened tick stays exact, so no two ticks print the same.
 /// The x axis groups digits only in large numbers, so years don't read as "2,024".

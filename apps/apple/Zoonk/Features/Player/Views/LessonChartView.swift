@@ -199,11 +199,11 @@ private struct LessonChartFormat {
   }
 
   func value(_ value: Double) -> String {
-    ActivityNumberFormat.format(value, unit: numberUnit)
+    LessonVisualValue.format(value, unit: numberUnit)
   }
 
   func spoken(_ value: Double) -> String {
-    ActivityNumberFormat.format(value, unit: chart.unit)
+    LessonVisualValue.format(value, unit: chart.unit)
   }
 
   /// The width a name has under its upright bars: its band, as Swift Charts splits the plot left of
@@ -556,7 +556,7 @@ private struct SidewaysBarsDescriptor: AXChartDescriptorRepresentable {
   let scale: LessonChartScale
 
   func makeChartDescriptor() -> AXChartDescriptor {
-    let spoken = { (value: Double) in ActivityNumberFormat.format(value, unit: chart.unit) }
+    let spoken = { (value: Double) in LessonVisualValue.format(value, unit: chart.unit) }
 
     return AXChartDescriptor(
       title: chart.title,

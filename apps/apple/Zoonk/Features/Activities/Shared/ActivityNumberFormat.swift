@@ -35,17 +35,19 @@ enum ActivityNumberFormat {
     digits: Int? = nil,
     grouping: Bool = true,
     compact: Bool = false,
+    rounding: FloatingPointRoundingRule = .toNearestOrEven,
     locale: Locale = .appLanguage
   ) -> String {
     if let money = money(unit) {
       let amount = formatMoney(
         value, currency: money.currency, signed: signed, digits: digits, compact: compact,
-        locale: locale)
+        rounding: rounding, locale: locale)
       return money.rest.isEmpty ? amount : "\(amount) \(money.rest)"
     }
 
     var style = FloatingPointFormatStyle<Double>.number.locale(locale)
       .precision(.fractionLength(0...min(max(digits ?? fractionDigits(value), 0), 20)))
+      .rounded(rule: rounding)
       .sign(strategy: signed ? .always(includingZero: false) : .automatic)
       .grouping(grouping ? .automatic : .never)
 
@@ -95,13 +97,15 @@ enum ActivityNumberFormat {
 
   /// Main's `formatMoney`, unless the caller asks for digits.
   private static func formatMoney(
-    _ value: Double, currency: String, signed: Bool, digits: Int?, compact: Bool, locale: Locale
+    _ value: Double, currency: String, signed: Bool, digits: Int?, compact: Bool,
+    rounding: FloatingPointRoundingRule, locale: Locale
   ) -> String {
     let maximum = digits ?? moneyDigits(value)
     let minimum = isWhole(value, places: maximum) ? 0 : min(maximum, 2)
 
     var style = FloatingPointFormatStyle<Double>.Currency(code: currency, locale: locale)
       .precision(.fractionLength(minimum...max(maximum, minimum)))
+      .rounded(rule: rounding)
       .sign(strategy: signed ? .always(showZero: false) : .automatic)
 
     if compact {
