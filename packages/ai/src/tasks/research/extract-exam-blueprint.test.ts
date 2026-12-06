@@ -1,4 +1,5 @@
 import { generateText, streamText } from "ai";
+import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test";
 import { describe, expect, it, vi } from "vitest";
 import { isTimeoutError } from "../../evaluate/evaluation-timeout";
 import { extractExamBlueprint } from "./extract-exam-blueprint";
@@ -9,6 +10,7 @@ vi.mock("./extract-exam-blueprint.prompt.md", () => ({ default: "Read the exam's
 vi.mock("./extract-question-formats.prompt.md", () => ({ default: "List the formats." }));
 vi.mock("./find-written-task-subjects.prompt.md", () => ({ default: "Tie tasks to subjects." }));
 vi.mock("./read-written-grading.prompt.md", () => ({ default: "Read how answers are marked." }));
+vi.mock("./read-subject-topics.prompt.md", () => ({ default: "Copy one subject's topics." }));
 
 vi.mock("./extract-exam-blueprint-reading-again.prompt.md", () => ({
   default: "Include what LEFT_OUT lists.",
@@ -39,6 +41,107 @@ function failedStream(error: Error): ReturnType<typeof streamText> {
     steps: failed,
     usage: failed,
   } as unknown as ReturnType<typeof streamText>;
+}
+
+const USAGE = {
+  inputTokens: { cacheRead: 0, cacheWrite: 0, noCache: 10, total: 10 },
+  outputTokens: { reasoning: 0, text: 10, total: 10 },
+};
+
+function readSubject(name: string) {
+  return {
+    choiceGroup: null,
+    group: "Conhecimentos básicos",
+    name,
+    otherGroups: [],
+    partOf: null,
+    passages: [{ document: 1, passage: name }],
+    questions: 60,
+    shortName: name,
+    weight: null,
+  };
+}
+
+const reading = {
+  choiceGroups: [],
+  dates: [],
+  edition: { passages: [], questionCount: 120, timeZone: null, year: 2026 },
+  formats: [],
+  mock: null,
+  reusePolicy: { document: null, passage: null, pastQuestions: "unknown" },
+  rules: [],
+  subjects: [readSubject("Língua Portuguesa"), readSubject("Direito Constitucional")],
+  testedLanguage: null,
+  topicFrequency: [],
+};
+
+const topicsBySubject: Record<string, string[]> = {
+  "Direito Constitucional": ["1 Constituição", "2 Direitos fundamentais"],
+  "Língua Portuguesa": ["1 Compreensão de textos", "2 Ortografia"],
+};
+
+async function answerReading(): Promise<void> {
+  const model = new MockLanguageModelV4({
+    doStream: {
+      stream: convertArrayToReadableStream([
+        { id: "answer", type: "text-start" as const },
+        { delta: JSON.stringify(reading), id: "answer", type: "text-delta" as const },
+        { id: "answer", type: "text-end" as const },
+        {
+          finishReason: { raw: "stop", unified: "stop" as const },
+          type: "finish" as const,
+          usage: USAGE,
+        },
+      ]),
+    },
+  });
+
+  const actual = await vi.importActual<typeof Ai>("ai");
+  vi.mocked(streamText).mockImplementation((options) => actual.streamText({ ...options, model }));
+}
+
+function promptText(prompt: Parameters<typeof generateText>[0]["prompt"]): string {
+  if (!Array.isArray(prompt)) {
+    return prompt ?? "";
+  }
+
+  return prompt
+    .flatMap((message) =>
+      typeof message.content === "string"
+        ? [message.content]
+        : message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])),
+    )
+    .join("\n");
+}
+
+function askedSubject(prompt: Parameters<typeof generateText>[0]["prompt"]): string | undefined {
+  return /name="SUBJECT">\n(?<name>[^(\n]+)/u.exec(promptText(prompt))?.groups?.name?.trim();
+}
+
+/** Answers each subject's topics read from its own syllabus; every other read fails. */
+async function answerTopicReads(): Promise<void> {
+  const actual = await vi.importActual<typeof Ai>("ai");
+
+  vi.mocked(generateText).mockImplementation((options) => {
+    const topics = topicsBySubject[askedSubject(options.prompt) ?? ""];
+
+    if (!topics) {
+      return Promise.reject(new Error("Not a topics read"));
+    }
+
+    const answer = { matrix: [], topicHeadings: [], topics };
+
+    const model = new MockLanguageModelV4({
+      doGenerate: {
+        content: [{ text: JSON.stringify(answer), type: "text" }],
+        finishReason: { raw: "stop", unified: "stop" },
+        usage: USAGE,
+        warnings: [],
+      },
+    });
+
+    return actual.generateText({ ...options, model });
+  });
 }
 
 function readFailing(corrections?: Parameters<typeof extractExamBlueprint>[0]["corrections"]) {
@@ -83,25 +186,45 @@ describe(extractExamBlueprint, () => {
     ).rejects.toBe(refused);
   });
 
-  it("tells a reading again what an earlier one stated that no check could confirm", async () => {
-    const refused = new Error("The provider refused the request");
-    vi.mocked(streamText).mockClear();
-    vi.mocked(streamText).mockImplementation(() => failedStream(refused));
-    vi.mocked(generateText).mockRejectedValue(new Error("The narrow read failed too"));
+  it("reads each subject's topics on their own, so a long syllabus never cuts the reading off", async () => {
+    await answerReading();
+    await answerTopicReads();
 
-    await readFailing([
-      { kind: "unconfirmed", part: "scale", subject: null },
-      { kind: "unconfirmed", part: "topics", subject: "Língua Portuguesa" },
+    const { data } = await extractExamBlueprint({ documents: [notice], exam: "PF, Agente" });
+
+    expect(data.subjects.map(({ name, topics }) => ({ name, topics }))).toStrictEqual([
+      { name: "Língua Portuguesa", topics: topicsBySubject["Língua Portuguesa"] },
+      { name: "Direito Constitucional", topics: topicsBySubject["Direito Constitucional"] },
     ]);
+  });
+
+  it("tells a reading again what an earlier one stated that no check could confirm", async () => {
+    await answerReading();
+    await answerTopicReads();
+    vi.mocked(streamText).mockClear();
+    vi.mocked(generateText).mockClear();
+
+    await extractExamBlueprint({
+      corrections: [
+        { kind: "unconfirmed", part: "scale", subject: null },
+        { kind: "unconfirmed", part: "topics", subject: "Língua Portuguesa" },
+      ],
+      documents: [notice],
+      exam: "PF, Agente",
+    });
 
     const [options] = vi.mocked(streamText).mock.calls.at(-1) ?? [];
     const prompt = JSON.stringify(options?.prompt);
 
     expect(prompt).toContain("The scale the exam's result is reported on: no passage of `mock`");
+    expect(prompt).not.toContain("Língua Portuguesa");
 
-    expect(prompt).toContain(
-      String.raw`The topics of \"Língua Portuguesa\": none is in the documents`,
-    );
+    const toldAgain = vi
+      .mocked(generateText)
+      .mock.calls.filter(([call]) => promptText(call.prompt).includes("EARLIER_TOPICS"))
+      .map(([call]) => askedSubject(call.prompt));
+
+    expect(toldAgain).toStrictEqual(["Língua Portuguesa"]);
   });
 
   it("names the subjects that each hold the whole exam when it reads again", async () => {

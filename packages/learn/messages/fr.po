@@ -14328,6 +14328,57 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "Garder celle-ci"
 
+#: src/writing/writing-criteria.tsx
+msgctxt "G_D1yr"
+msgid "The exam notice doesn't say how many points each criterion is worth."
+msgstr "L’avis d’examen ne précise pas le nombre de points attribués à chaque critère."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "pU5Oul"
+msgid "Graded by level. A points estimate isn't available for this answer yet."
+msgstr "Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "JrF1rx"
+msgid "Criteria and points from the exam notice."
+msgstr "Critères et points indiqués dans l’avis d’examen."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "dMVJUV"
+msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
+msgstr "Critères et points indiqués dans l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score} sur {max}"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "xZdNA0"
+msgid "Criteria"
+msgstr "Critères"
+
+#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
+#: src/writing/writing-criteria.tsx
+msgctxt "xJqhPm"
+msgid "not counted"
+msgstr "non pris en compte"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "H9233U"
+msgid "Score by criterion"
+msgstr "Score par critère"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "vtwv7b"
+msgid "See comments"
+msgstr "Voir les commentaires"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "wCgTu5"
+msgid "Comments"
+msgstr "Commentaires"
+
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
 msgid "0 of {lines} lines"
@@ -14594,51 +14645,6 @@ msgctxt "8Fj-Q0"
 msgid "Still to work on: {criteria}"
 msgstr "À travailler encore : {criteria}"
 
-#: src/writing/writing-result.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
-msgstr "L’avis d’examen ne précise pas le nombre de points attribués à chaque critère."
-
-#: src/writing/writing-result.tsx
-msgctxt "pU5Oul"
-msgid "Graded by level. A points estimate isn't available for this answer yet."
-msgstr "Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse."
-
-#: src/writing/writing-result.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "Critères et points indiqués dans l’avis d’examen."
-
-#: src/writing/writing-result.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "Critères et points indiqués dans l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner."
-
-#: src/writing/writing-result.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score} sur {max}"
-
-#: src/writing/writing-result.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
-msgstr "Critères"
-
-#: src/writing/writing-result.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "Score par critère"
-
-#: src/writing/writing-result.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "Voir les commentaires"
-
-#: src/writing/writing-result.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "Commentaires"
-
 #: src/writing/writing-screen.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
@@ -14756,35 +14762,15 @@ msgid "Rewrite what needs work"
 msgstr "Réécris ce qui peut être amélioré"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "7Q6f_R"
-msgid "Start with the points the question asks for."
-msgstr "Commence par les points demandés dans la question."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "QMI2b6"
 msgid "Write an answer"
 msgstr "Rédiger une réponse"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "ympxc-"
-msgid "Reread the question and write about what it asks."
-msgstr "Relis la question et réponds à ce qui est demandé."
-
-#: src/writing/writing-zero-step.ts
-msgctxt "uYf4Eh"
-msgid "Check what kind of text the question asks for, and write that."
-msgstr "Vérifie quel type de texte est demandé et rédige-le."
 
 #. The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked.
 #: src/writing/writing-zero-step.ts
 msgctxt "bzU48P"
 msgid "Write it in the form asked"
 msgstr "Rédige dans le format demandé"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "aIyijN"
-msgid "Develop each point the question asks for until you reach it."
-msgstr "Développe chaque point demandé jusqu’à atteindre la longueur minimale."
 
 #. The next step of a written answer zeroed for being shorter than the exam's minimum number of lines.
 #: src/writing/writing-zero-step.ts
@@ -14793,19 +14779,9 @@ msgid "Reach the minimum length"
 msgstr "Atteindre la longueur minimale"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "taNC0x"
-msgid "Take the support text as a starting point, not as your answer."
-msgstr "Prends le texte fourni comme point de départ, pas comme réponse."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "iQwWzc"
 msgid "Use your own words"
 msgstr "Utilise tes propres mots"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "1L_DMq"
-msgid "Remove names, signatures and marks that aren't part of the answer."
-msgstr "Supprime les noms, signatures et marques qui ne font pas partie de la réponse."
 
 #: src/writing/writing-zero-step.ts
 msgctxt "DsBKHH"

@@ -127,6 +127,41 @@ export function bleedLeads(context: Context): AlignmentFinding[] {
   });
 }
 
+/**
+ * A page's words stay inside their column (craft E7): only a box or a line passes it, and a title
+ * or a readout that runs to the screen's edge has left it. A capture gives a text its `column` where
+ * it knows the column the text sits in, and its `ink` where it reads the letters themselves.
+ */
+export function textColumnLeads(context: Context): AlignmentFinding[] {
+  return context.capture.elements
+    .filter((text) => text.part === "text" && text.column)
+    .flatMap((text) => {
+      const [start = 0, end = 0] = text.column ?? [];
+      const [x, y, width] = Array.isArray(text.ink) ? text.ink : text.bounds;
+      const past = { end: x + width - end, start: start - x };
+
+      if (Math.max(past.start, past.end) <= EDGE) {
+        return [];
+      }
+
+      // A block whose words the platform didn't hand over (a readout of several parts) is named by where it is.
+      const words = text.text ?? text.name;
+      const role = text.textRole === "facts" ? "readout" : (text.textRole ?? "text");
+      const what = words ? `"${words}"` : `the ${role} at (${tenths(x)}, ${tenths(y)})`;
+
+      return [
+        finding(context, {
+          detail: `${what} ${side(past.start, "starts")} and ${side(past.end, "ends")}`,
+          level: "fail",
+          measured: Math.max(past.start, past.end),
+          message: "a text leaves the page's column",
+          piece: "page",
+          rule: "text-column",
+        }),
+      ];
+    });
+}
+
 function short(by: number, edge: "ends" | "starts") {
   if (Math.abs(by) <= EDGE) {
     return `${edge} on it`;

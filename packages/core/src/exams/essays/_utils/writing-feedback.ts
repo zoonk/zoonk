@@ -202,22 +202,35 @@ export function applyWritingArithmetic({
   feedback: Feedback;
   numeric: boolean;
 }): WritingResult {
-  const levels = (): WritingResult => ({
-    ...feedback,
-    kind: "levels",
-    nextStep:
-      belowWordFloor && feedback.ignoredFrom === null
-        ? writingRuleNextStep("short")
-        : selectNextStep(feedback, evidence),
-  });
+  const zero = verifiedWritingZero({ basis, context, eligible, evidence });
+
+  const levels = (): WritingResult => {
+    if (zero) {
+      return {
+        ...feedback,
+        kind: "levels",
+        nextStep: writingRuleNextStep("zero"),
+        zeroKind: zero.kind,
+        zeroReason: zero.reason,
+      };
+    }
+
+    return {
+      ...feedback,
+      kind: "levels",
+      nextStep:
+        belowWordFloor && feedback.ignoredFrom === null
+          ? writingRuleNextStep("short")
+          : selectNextStep(feedback, evidence),
+      zeroReason: null,
+    };
+  };
 
   const { grading, points } = basis;
 
   if (!numeric || points === null || !isComputableSheet(basis)) {
     return levels();
   }
-
-  const zero = verifiedWritingZero({ basis, context, eligible, evidence });
 
   if (belowWordFloor && !zero) {
     return levels();

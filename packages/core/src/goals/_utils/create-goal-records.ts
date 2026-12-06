@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type OnboardingDraft, type TransactionClient } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
 import { type UsageDecision } from "../../entitlements/contract";
@@ -11,8 +10,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { findCountryExamId } from "../../library/exams/exam-country";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
-import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
+import { fromIsoDate } from "../../plans/planner/plan-calendar";
 import { type CourseStart } from "../course-start-details";
 import { type GoalBreadth, resolveNewGoalBreadth } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
@@ -20,28 +18,7 @@ import { getCourseGoalIds } from "./find-course-goal";
 import { resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
-
-function getWeekdayMinutes({
-  dailyMinutes,
-  studyDays,
-}: {
-  dailyMinutes: number;
-  studyDays?: number[];
-}) {
-  if (!studyDays || new Set(studyDays).size === DAYS_PER_WEEK) {
-    return null;
-  }
-
-  return Array.from({ length: DAYS_PER_WEEK }, (_, weekday) =>
-    studyDays.includes(weekday) ? dailyMinutes : 0,
-  );
-}
-
-/** The plan holds the exam subjects a goal is for, where every read of the exam's subjects finds them. */
-function toScopeSettings(value: unknown): { examSubjects?: string[] } {
-  const subjects = Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
-  return subjects.length > 0 ? { examSubjects: subjects } : {};
-}
+import { newPlanSettings } from "./new-plan-settings";
 
 function getCountryDetails(
   country: Awaited<ReturnType<typeof resolveNewGoalCountry>>,
@@ -56,6 +33,7 @@ function getCountryDetails(
     : {
         contentCountrySource: country.source,
         countryDependent: country.countryDependent,
+        ...(country.examCountries && { examCountries: country.examCountries }),
         ...(country.source !== "default" && {
           answered: [...new Set([...answered, "contentCountry"])],
         }),
@@ -180,12 +158,13 @@ export async function insertGoalWithPlan(
   await tx.plan.create({
     data: {
       goalId: id,
-      settings: {
-        ...toScopeSettings(examSubjects),
-        startDate: toIsoDate(getDateInTimeZone({ date: new Date(), timeZone })),
-        ...(draft.kind === "language" && { stopsAtAim: true }),
-        weekdayMinutes: getWeekdayMinutes({ dailyMinutes, studyDays: input.studyDays }),
-      },
+      settings: newPlanSettings({
+        dailyMinutes,
+        examSubjects,
+        kind: draft.kind,
+        studyDays: input.studyDays,
+        timeZone,
+      }),
     },
   });
 }

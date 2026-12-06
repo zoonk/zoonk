@@ -1,0 +1,170 @@
+import { safeAsync } from "@zoonk/utils/error";
+import { NoObjectGeneratedError, Output, type TextPart, generateText } from "ai";
+import "server-only";
+import { z } from "zod";
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
+import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { runTaskGeneration } from "../../provenance/run-task-generation";
+import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import taskPrompt from "./read-subject-topics.prompt.md";
+import { type ResearchDocument, toDocumentParts } from "./research-documents";
+import { type SubjectTopics, type TopicSubject } from "./subject-topics";
+
+/**
+ * Each subject's syllabus is read on its own: a long notice's whole syllabus (787 topics in the
+ * TJPB's) and Gemini 3.8 Flash's thinking overran its 65,535 output tokens in one reading (5 Dec
+ * 2026). On 8 cases run three times from the documents' text (6 Dec 2026), Gemini 3.8 Flash at low
+ * reasoning scored 10.00 at $14.63/1k. Luna at low scored 9.81 at $2.59/1k (5 Dec), leaving out the
+ * TI specialties' shared fundamentals and, once, two of the Judiciária specialty's disciplines.
+ * Claude Haiku 5.5 scored 9.73 at $6.34/1k, copying the ENEM matrix's skill statements instead of
+ * its contents in 2 of 3 runs. A topic left out is lost to every learner of the exam, so Flash.
+ */
+const defaultModel = "google/gemini-3.8-flash";
+const fallbackModels = ["openai/gpt-6-luna"] as const;
+const defaultReasoning: Reasoning = "low";
+/**
+ * A notice's subjects are read at once, so one long syllabus waits on the provider's load: a TJPB
+ * read passed 180 seconds (5 Dec 2026) where the topics alone take about a minute. It stays under
+ * the five-minute wait for response headers an answer that doesn't stream has.
+ */
+const TIMEOUT_MS = 290_000;
+
+const topicsSchema = z.object({
+  matrix: z.array(z.string()),
+  topicHeadings: z.array(z.object({ firstTopic: z.string(), name: z.string() })),
+  topics: z.array(z.string()),
+}) satisfies z.ZodType<SubjectTopics>;
+
+export type ReadSubjectTopicsParams = {
+  analytics?: AiGenerationContext;
+  documents: ResearchDocument[];
+  /** True when an earlier reading's topics for this subject weren't in the documents word for word. */
+  earlierUnconfirmed?: boolean;
+  exam: string;
+  model?: string;
+  reasoning?: Reasoning;
+  serviceTier?: ServiceTier;
+  /** Every subject the reading found, so the read keeps to its own syllabus. */
+  subjects: TopicSubject[];
+  /** The index in `subjects` of the one to read. */
+  subject: number;
+  useFallback?: boolean;
+};
+
+function describeSubject(subject: TopicSubject): string {
+  const details = [
+    subject.group ? `group: ${subject.group}` : null,
+    subject.choiceGroup ? `choiceGroup: ${subject.choiceGroup}` : null,
+  ].filter(Boolean);
+
+  return details.length > 0 ? `${subject.name} (${details.join("; ")})` : subject.name;
+}
+
+/** After the documents, so every subject's read of one exam shares the cached prefix. */
+function toSubjectPart({
+  earlierUnconfirmed,
+  subject,
+  subjects,
+}: Pick<ReadSubjectTopicsParams, "earlierUnconfirmed" | "subject" | "subjects">): TextPart {
+  const target = subjects[subject];
+
+  if (!target) {
+    throw new Error(`No subject ${subject} among the reading's ${subjects.length}`);
+  }
+
+  const passages = target.passages ?? [];
+
+  const text = formatUntrustedInput({
+    SUBJECT: describeSubject(target),
+    ...(passages.length > 0
+      ? {
+          SUBJECT_PASSAGES: passages
+            .map(({ document, passage }) => `- Document ${document}: ${passage}`)
+            .join("\n"),
+        }
+      : {}),
+    SUBJECTS: subjects.map((item) => `- ${describeSubject(item)}`).join("\n"),
+    ...(earlierUnconfirmed ? { EARLIER_TOPICS: "none of them is in the documents" } : {}),
+  });
+
+  return { text, type: "text" };
+}
+
+/**
+ * One subject's topics, headings and matrix, copied from its syllabus in the documents. Gemini can
+ * stop a word-for-word copy as a recitation, and the gateway falls back only on errors, so that
+ * subject is read again with the next model.
+ */
+export async function readSubjectTopics(params: ReadSubjectTopicsParams) {
+  const { model = defaultModel, useFallback = true } = params;
+  const read = await safeAsync(() => readTopics({ ...params, model, useFallback }));
+
+  if (read.data) {
+    return read.data;
+  }
+
+  const next = useFallback ? fallbackModels.find((candidate) => candidate !== model) : undefined;
+
+  const isFiltered =
+    NoObjectGeneratedError.isInstance(read.error) && read.error.finishReason === "content-filter";
+
+  if (isFiltered && next) {
+    return readTopics({ ...params, model: next, useFallback: false });
+  }
+
+  throw read.error;
+}
+
+async function readTopics({
+  analytics,
+  documents,
+  earlierUnconfirmed = false,
+  exam,
+  model = defaultModel,
+  reasoning = defaultReasoning,
+  serviceTier,
+  subject,
+  subjects,
+  useFallback = true,
+}: ReadSubjectTopicsParams) {
+  const intro = `EXAM: ${exam}\nDOCUMENTS: ${documents.length}`;
+
+  const { provenance, result } = await runTaskGeneration({
+    analytics,
+    generate: () =>
+      failUnfinishedAnswer(
+        generateText({
+          instructions: taskPrompt,
+          model,
+          output: Output.object({ schema: topicsSchema }),
+          prompt: [
+            {
+              content: [
+                { text: intro, type: "text" },
+                // A syllabus sits in the annexes: the TJPB's specialties start at character 135,103.
+                ...toDocumentParts(documents, { wholeText: true }),
+                toSubjectPart({ earlierUnconfirmed, subject, subjects }),
+              ],
+              role: "user",
+            },
+          ],
+          providerOptions: buildProviderOptions({
+            fallbackModels,
+            model,
+            serviceTier,
+            useFallback,
+          }),
+          reasoning,
+          timeout: { totalMs: TIMEOUT_MS },
+        }),
+      ),
+    libraryInput: true,
+    systemPrompt: taskPrompt,
+    task: "read-subject-topics",
+  });
+
+  failFilteredAnswer(result);
+  const data: SubjectTopics = result.output;
+  return { data, provenance, systemPrompt: taskPrompt, usage: result.usage, userPrompt: intro };
+}

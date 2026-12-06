@@ -15,7 +15,7 @@ export type AlignmentException = {
   maxMeasured: number | null;
   piece: string;
   reason: string;
-  relation: Relation | "column" | "one-filled" | (typeof PAGE_RULES)[number];
+  relation: Relation | "column" | "one-filled" | "text-column" | (typeof PAGE_RULES)[number];
   /** The capture's scenario, or its screen when it declares none (an Android test, a web URL). */
   scenario: string;
   /** Words of the failure's detail, so a categorical entry covers only that text on its screen. */
@@ -29,6 +29,7 @@ function androidExceptions(): AlignmentException[] {
       case "end-edge":
       case "lone-word":
       case "one-height":
+      case "text-column":
         return { ...entry, relation };
       default:
         throw new Error(`Invalid Android alignment exception rule: ${relation}`);

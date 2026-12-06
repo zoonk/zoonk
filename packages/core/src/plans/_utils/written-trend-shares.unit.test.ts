@@ -75,6 +75,24 @@ describe(getWrittenTrendShares, () => {
     ).toStrictEqual({ contentShare: 0, presentationShare: 0 });
   });
 
+  it("counts an answer the exam zeroes as 0, whatever its criteria read", () => {
+    expect(
+      getWrittenTrendShares({
+        criteria: [APPLICATION, PRESENTATION],
+        grade: {
+          criteria: [
+            { id: APPLICATION.id, level: "complete" },
+            { id: PRESENTATION.id, level: "complete" },
+          ],
+          errorCount: 0,
+          kind: "levels",
+          zeroReason: "An answer with a name or a signature scores zero.",
+        },
+        numericEligible: false,
+      }),
+    ).toStrictEqual({ contentShare: 0, presentationShare: 0 });
+  });
+
   it("uses the existing point range midpoints for an eligible points answer", () => {
     expect(
       getWrittenTrendShares({

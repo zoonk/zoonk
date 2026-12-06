@@ -6,6 +6,7 @@ import {
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
+import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
 import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import {
   examEditionSchema,
@@ -364,5 +365,70 @@ describe("a reading whose subjects have headings", () => {
     ]);
 
     expect(structure.subjects[0]?.topicGroups?.[0]?.citation?.passage).toBe("Algebra ≈35%");
+  });
+
+  it("saves the topics and headings each subject's own read copied, since the reading lists subjects alone", async () => {
+    const read = satReading();
+    const [math] = read.subjects;
+
+    if (!math) {
+      throw new Error("The SAT reading has no Math");
+    }
+
+    const { blueprint } = await storedExam({ extraction: read, notice: SAT_NOTICE });
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: { ...read, subjects: [{ ...math, topicHeadings: [], topics: [] }] },
+    });
+
+    vi.mocked(findDomainShares).mockResolvedValue({ ...TASK, data: [] });
+
+    vi.mocked(readSubjectTopics).mockResolvedValue({
+      ...TASK,
+      data: { matrix: [], topicHeadings: math.topicHeadings, topics: math.topics },
+    });
+
+    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
+
+    expect(vi.mocked(readSubjectTopics).mock.calls.map(([input]) => input.subject)).toStrictEqual([
+      0,
+    ]);
+
+    const { structure } = await readStored(blueprint.id);
+
+    expect(structure.subjects[0]?.topics).toStrictEqual(math.topics);
+
+    expect(structure.subjects[0]?.topicGroups?.map((group) => group.name)).toStrictEqual(
+      SAT_DOMAINS.map((domain) => domain.heading),
+    );
+  });
+
+  it("keeps the syllabus it has when a subject's topics read keeps failing, instead of saving none", async () => {
+    const read = satReading();
+    const [math] = read.subjects;
+
+    if (!math) {
+      throw new Error("The SAT reading has no Math");
+    }
+
+    const { blueprint } = await storedExam({ extraction: read, notice: SAT_NOTICE });
+    const before = await readStored(blueprint.id);
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: { ...read, subjects: [{ ...math, topicHeadings: [], topics: [] }] },
+    });
+
+    vi.mocked(readSubjectTopics).mockRejectedValue(new Error("The provider is down"));
+
+    await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).rejects.toThrow(
+      "The provider is down",
+    );
+
+    const after = await readStored(blueprint.id);
+
+    expect(after.structure.subjects[0]?.topics).toStrictEqual(math.topics);
+    expect(after.structure).toStrictEqual(before.structure);
   });
 });
