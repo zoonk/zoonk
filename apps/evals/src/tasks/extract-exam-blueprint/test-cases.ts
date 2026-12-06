@@ -502,6 +502,10 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "subject", name: "Ciência Política" },
         { group: "P1", kind: "group", subject: "Língua Portuguesa" },
         { group: "P2", kind: "group", subject: "Linguística" },
+        { group: "P2", kind: "group", subject: "Ciência Política" },
+        /** Registro e Redação's own discursive test, not the engineers' three 30-line questions. */
+        { count: 2, kind: "writtenTask", lines: 20, points: 15 },
+        { count: 1, kind: "writtenTask", lines: 50, points: 30 },
         {
           kind: "topic",
           subject: "Língua Portuguesa",
