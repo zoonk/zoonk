@@ -503,6 +503,89 @@ describe(generateLanguageAudio, () => {
     expect(convertWavToMp3Mock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    {
+      charactersPerSecond: 3,
+      language: "zh",
+      sentence: "我们星期六下午两点在公园见面，然后一起去吃饭。",
+    },
+    {
+      charactersPerSecond: 3,
+      language: "ja",
+      sentence: "土曜日の午後二時に公園で会って、一緒にご飯を食べましょう。",
+    },
+    {
+      charactersPerSecond: 4,
+      language: "ko",
+      sentence: "토요일 오후 두 시에 공원에서 만나서 같이 밥을 먹어요. ",
+    },
+    {
+      charactersPerSecond: 7,
+      language: "he",
+      sentence: "ניפגש בשבת בשתיים בצהריים בפארק ונאכל ביחד. ",
+    },
+    {
+      charactersPerSecond: 7,
+      language: "hi",
+      sentence: "हम शनिवार को दोपहर दो बजे पार्क में मिलेंगे और साथ में खाना खाएंगे। ",
+    },
+  ])(
+    "keeps a $language passage read slowly at a learner's pace",
+    async ({ charactersPerSecond, language, sentence }) => {
+      const passage = sentence.repeat(7);
+      const seconds = Math.ceil(passage.length / charactersPerSecond);
+
+      generateSpeechWithProviderMock.mockResolvedValue({
+        audio: new Uint8Array(44 + seconds * 48_000),
+        providerMetadata: {},
+      });
+
+      const result = await generateLanguageAudio({ language, text: passage });
+
+      expect(result.error).toBeNull();
+      expect(requestedModels()).toHaveLength(1);
+    },
+  );
+
+  it("rejects a passage read after its instructions, naming each model's failure", async () => {
+    const passage = "我们星期六下午两点在公园见面，然后一起去吃饭。".repeat(7);
+    const instructionsSeconds = 50;
+    const seconds = Math.ceil(passage.length / 4) + instructionsSeconds;
+
+    generateSpeechWithProviderMock.mockResolvedValue({
+      audio: new Uint8Array(44 + seconds * 48_000),
+      providerMetadata: {},
+    });
+
+    const result = await generateLanguageAudio({ language: "zh", text: passage });
+
+    expect(result.error?.message).toContain("returned oversized audio");
+    expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE, MAI_VOICE]);
+
+    for (const model of [FLASH, FLASH_LITE, MAI_VOICE]) {
+      expect(logged()).toContain(`${model} returned oversized audio`);
+    }
+  });
+
+  it("names each model whose request failed when none voices the text", async () => {
+    generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
+
+    await generateLanguageAudio({ language: "zh", text: "你好" });
+
+    expect(logged()).toContain(
+      `${FLASH}: unavailable; ${FLASH_LITE}: unavailable; ${MAI_VOICE}: unavailable`,
+    );
+  });
+
+  it("gives a digit a syllable's time in every script", async () => {
+    await generateLanguageAudio({ language: "en", text: "1".repeat(60) });
+    await generateLanguageAudio({ language: "hi", text: "१".repeat(60) });
+
+    expect(convertWavToMp3Mock.mock.calls.map(([input]) => input.maxSeconds)).toStrictEqual([
+      24, 24,
+    ]);
+  });
+
   it("lets a long passage play longer than a word", async () => {
     const passage = "Una frase lunga. ".repeat(25).trim();
 
