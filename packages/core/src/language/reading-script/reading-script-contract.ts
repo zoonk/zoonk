@@ -1,3 +1,4 @@
+import { LANGUAGE_CODE_PATTERN } from "@zoonk/utils/languages";
 import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-script";
 import { z } from "zod";
 
@@ -33,6 +34,15 @@ export const readerScriptFields = {
         "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way",
     }),
 };
+
+const MAX_LANGUAGE_LENGTH = 10;
+
+/** The language a script is chosen for, as a language goal's `targetLanguage` writes it: `sr`. */
+export const readingScriptLanguageSchema = z
+  .string()
+  .max(MAX_LANGUAGE_LENGTH)
+  .regex(LANGUAGE_CODE_PATTERN)
+  .meta({ description: "The language, as a language goal's `targetLanguage` writes it: `sr`" });
 
 export const readingScriptInputSchema = z
   .object({ readingScript: readingScriptSchema })

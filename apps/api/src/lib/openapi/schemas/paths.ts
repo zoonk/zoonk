@@ -1,4 +1,4 @@
-import { LANGUAGE_CODE_PATTERN } from "@zoonk/utils/languages";
+import { readingScriptLanguageSchema } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { PRIVATE_FILE_FOLDERS } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -208,14 +208,6 @@ export const ownFilePathParamsSchema = z
   })
   .meta({ id: "OwnFilePathParams" });
 
-const MAX_LANGUAGE_LENGTH = 10;
-
 export const readingScriptPathParamsSchema = z
-  .object({
-    language: z
-      .string()
-      .max(MAX_LANGUAGE_LENGTH)
-      .regex(LANGUAGE_CODE_PATTERN)
-      .meta({ description: "The language, as a language goal's `targetLanguage` writes it: `sr`" }),
-  })
+  .object({ language: readingScriptLanguageSchema })
   .meta({ id: "ReadingScriptPathParams" });

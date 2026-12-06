@@ -1,6 +1,9 @@
 "use server";
 
-import { readingScriptInputSchema } from "@zoonk/core/language/reading-script/reading-script-contract";
+import {
+  readingScriptInputSchema,
+  readingScriptLanguageSchema,
+} from "@zoonk/core/language/reading-script/reading-script-contract";
 import { setReadingScript } from "@zoonk/core/language/reading-script/set-reading-script";
 
 /** The saved script expires the learner's reads, so the page this runs on comes back written in it. */
@@ -9,11 +12,12 @@ export async function setReadingScriptAction(
   readingScript: unknown,
 ): Promise<boolean> {
   const input = readingScriptInputSchema.safeParse({ readingScript });
+  const sent = readingScriptLanguageSchema.safeParse(language);
 
-  if (typeof language !== "string" || !input.success) {
+  if (!sent.success || !input.success) {
     return false;
   }
 
-  const result = await setReadingScript({ input: input.data, language });
+  const result = await setReadingScript({ input: input.data, language: sent.data });
   return result.status === "saved";
 }
