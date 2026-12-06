@@ -224,7 +224,6 @@ private struct OutlineZoneLabel<Title: View>: View {
           count
         }
       }
-      .layoutPart(.label)
 
       if !expanded {
         ForEach(chapters.prefix(3)) { chapter in
@@ -283,7 +282,6 @@ private struct UnwrittenLevel: View {
     Section {
       VStack(alignment: .leading, spacing: 2) {
         LevelTitle(level: level, isHere: isHere)
-          .layoutPart(.label, text: Text(level.localizedTitle))
 
         Text(
           "Chapters are ready by the time you reach this level.", tableName: "Courses",
@@ -320,6 +318,7 @@ private struct LevelTitle: View {
   private var title: some View {
     Text(level.localizedTitle)
       .typeStyle(.body.weight(.semibold))
+      .layoutPart(.label, text: Text(level.localizedTitle))
   }
 
   @ViewBuilder
@@ -388,6 +387,7 @@ private struct CourseAreaOutline: View {
             OutlineZoneLabel(chapters: areaChapters, expanded: isExpanded.wrappedValue) {
               Text(name)
                 .typeStyle(.body.weight(.semibold))
+                .layoutPart(.label, text: Text(name))
             }
           }
         }
