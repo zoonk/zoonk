@@ -19,7 +19,7 @@ import { type PlanAudience, usePlanScreen } from "./plan-context";
 
 type Audience = PlanAudience["built"];
 
-export function useAudienceLabels(): Record<Audience, string> {
+function useAudienceLabels(): Record<Audience, string> {
   const t = useExtracted();
 
   return {
