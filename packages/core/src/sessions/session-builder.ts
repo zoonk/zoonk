@@ -138,6 +138,13 @@ export function buildSessionBlocks(day: SessionBuildInput): {
   };
 }
 
+/** A unit's call is optional time on top of the day, so it never waits for room in it. */
+function getUnitCallBlocks(input: SessionBuildInput): PlannedBlock[] {
+  return input.checkpoints
+    .filter((checkpoint) => checkpoint.unitCall)
+    .map((checkpoint) => buildCheckpointBlock(checkpoint));
+}
+
 function buildDayBlocks(day: SessionBuildInput) {
   const input = {
     ...day,
@@ -155,7 +162,7 @@ function buildDayBlocks(day: SessionBuildInput) {
   const dayBudget = Math.max(0, available - redoMinutes);
 
   if (dayBudget < MIN_BLOCK_MINUTES && (redos.length === 0 || input.produces.length === 0)) {
-    return { blocks: [...redos], plannedMinutes: redoMinutes };
+    return { blocks: [...getUnitCallBlocks(input), ...redos], plannedMinutes: redoMinutes };
   }
 
   if (input.mockReplacesDay) {
@@ -173,7 +180,10 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
   const budget = dayBudget - produceMinutes;
 
   if (budget < MIN_BLOCK_MINUTES) {
-    return { blocks: input.produces.map(toProduceBlock), plannedMinutes: produceMinutes };
+    return {
+      blocks: [...getUnitCallBlocks(input), ...input.produces.map(toProduceBlock)],
+      plannedMinutes: produceMinutes,
+    };
   }
 
   const { available, calendar, checkpoints, leading, planItems } = fundSessionChallenges(
@@ -191,7 +201,9 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
     };
   }
 
-  const checkpointMinutes = checkpoints.reduce((total, entry) => total + entry.minutes, 0);
+  const checkpointMinutes = checkpoints
+    .filter((entry) => !entry.unitCall)
+    .reduce((total, entry) => total + entry.minutes, 0);
 
   const { review, reviewInput } = planDayReview({ budget, checkpointMinutes, input });
 
