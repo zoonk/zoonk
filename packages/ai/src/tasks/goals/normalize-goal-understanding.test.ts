@@ -28,6 +28,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     level: null,
     nativeLanguage: null,
     ownLevel: null,
+    practitionerSubject: false,
     purpose: null,
     reason: null,
     role: null,
@@ -453,6 +454,28 @@ describe(normalizeGoalUnderstanding, () => {
         { contentCountry: "DE", countryDependent: true },
         { contentCountry: undefined, countryDependent: true },
         { contentCountry: "CA", countryDependent: true },
+      ],
+    });
+  });
+
+  it("keeps the practitioner subject mark only on learn goals", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({ practitionerSubject: true, title: "Hipofertilidade" }),
+          rawGoal({ practitionerSubject: false, title: "Fazer pão" }),
+          rawGoal({ examName: "OAB", kind: "exam", practitionerSubject: true, title: "OAB" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [
+        { practitionerSubject: true },
+        { practitionerSubject: undefined },
+        { practitionerSubject: undefined },
       ],
     });
   });

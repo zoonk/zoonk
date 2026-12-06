@@ -208,6 +208,7 @@ function normalizeGoal({
     level: cleanText(goal.level),
     nativeLanguage: goal.kind === "language" ? cleanNativeLanguage(goal.nativeLanguage) : undefined,
     ownLevel: goal.ownLevel ?? undefined,
+    practitionerSubject: (goal.kind === "learn" && goal.practitionerSubject) || undefined,
     purpose: goal.kind === "learn" ? (goal.purpose ?? undefined) : undefined,
     reason: cleanText(goal.reason),
     role: cleanText(goal.role),

@@ -42,6 +42,7 @@ const goalSchema = z.object({
   level: z.string().nullable(),
   nativeLanguage: z.string().nullable(),
   ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),
+  practitionerSubject: z.boolean(),
   purpose: z.enum(["overview", "deep", "work", "careerChange", "refresh", "other"]).nullable(),
   reason: z.string().nullable(),
   role: z.string().nullable(),

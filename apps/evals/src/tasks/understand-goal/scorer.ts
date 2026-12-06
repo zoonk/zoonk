@@ -30,6 +30,8 @@ type ExpectedGoal = {
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;
+  /** Whether the goal's subject is a profession or discipline whose practitioners want lessons written for them. */
+  practitionerSubject?: boolean;
   purpose?: string;
   /** Null when the words give no reason, such as a line the app wrote from the learner's choice. */
   reason?: null;
@@ -239,6 +241,11 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
     ],
     [!expected.purpose || goal.purpose === expected.purpose, `purpose ${show(goal.purpose)}`],
     [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
+    [
+      expected.practitionerSubject === undefined ||
+        (goal.practitionerSubject ?? false) === expected.practitionerSubject,
+      `practitioner subject ${show(goal.practitionerSubject)}`,
+    ],
     [matchesText({ pattern: expected.role, value: goal.role }), `role ${show(goal.role)}`],
     [!expected.hasTarget || hasTarget, "target missing"],
     [
