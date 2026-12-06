@@ -12,11 +12,11 @@
   "country_lesson_language_value": "a2b357d4a28aa10f6759acafdfbfbef6efc60b30025157f175d10257efbea517",
   "country_load_failed": "43c8236385c1439d7baba0c065b5ce4970fa79b01677be02955727da96d2dc7f",
   "country_no_match": "73f454abe38bf6e65adf9859ceb0e3c0db90a91419d45db82e848ce7061a3b28",
-  "country_rebuild_body": "fddedea4b064e65288c60ce1db9bcc1aafa469e06eda0c2baa32a134ef722622",
-  "country_rebuild_failed_body": "6e7ba0925ec8c5489acbdc57db2ac7d8e7d69a7983130d2922413666681bd1f2",
-  "country_rebuild_failed_title": "fd889abb4af360cd0d14d603814a92f26ef7232168f4085fd923dfb3c0aeb0fa",
+  "country_rebuild_body": "cdefaf9d5abd3a7afcca345fed9e9afa64b6a3021a4995208fab78ca6cbd5269",
+  "country_rebuild_failed_body": "aa6f1c98ac75914115403956baa68293af3bf0f8ba60c2fcd268fada68869d88",
+  "country_rebuild_failed_title": "dc1a4c3bb8ceb4bc17981277288a07276adc053c434dc00ff22eda19ca0799c3",
   "country_rebuild_ready": "858ea67dffc58543301f134b607efc1fea512970ec6e69458815ae1711526d50",
-  "country_rebuild_title": "42523d04bb1e2c5eaf743d20109a928548b98d463694474bb81e618fef4f563e",
+  "country_rebuild_title": "12f5881005727c79bcbe4d06045a3d4943c9e7fc1e8b7c268504614dc5ee2f70",
   "country_result_count": "3961a4cc4a383e9160a13e707bbb8823ed217cf5d3283dcf76728919abe9a55c",
   "country_search": "5e4a9d6e5e2ae5ca812651980e804f7061f2dfac264029929e36ef363a0e0965",
   "country_suggested": "e51ada66fc025a93f8b9a1d8095c541945f060d8c188302325be438d2497fb5f"
@@ -53,14 +53,9 @@
     <string name="country_change_body">새 국가: %1$s. 이 국가에 맞춰 새 계획을 만들어요. 레슨 완료 기록은 그대로 유지돼요.</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">국가 변경</string>
-    <!-- A notice at the top of the plan while a new plan is prepared for the new content country. -->
     <string name="country_rebuild_title">새 계획을 준비하고 있어요</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_body">새 계획이 준비될 때까지 지금 계획으로 계속 공부할 수 있어요. 레슨 완료 기록도 그대로 유지돼요.</string>
-    <!-- Replaces that notice once the new plan is saved and shown. -->
+    <string name="country_rebuild_body">그동안은 지금 계획대로 계속 공부하세요.</string>
     <string name="country_rebuild_ready">새 계획이 준비됐어요.</string>
-    <!-- A notice at the top of the plan when the new plan for the new content country couldn't be prepared; a Try again button follows. -->
-    <string name="country_rebuild_failed_title">새 계획을 준비하지 못했어요</string>
-    <!-- Under that notice's title. -->
-    <string name="country_rebuild_failed_body">기존 레슨은 계획에 그대로 남아 있어요.</string>
+    <string name="country_rebuild_failed_title">새 계획을 만들지 못했어요</string>
+    <string name="country_rebuild_failed_body">계획은 그대로예요.</string>
 </resources>

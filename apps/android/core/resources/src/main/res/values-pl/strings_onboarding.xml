@@ -123,7 +123,7 @@
   "onboarding_level_intermediate_description": "5845e5f637686c521ec18a263f6f5a9391a94f5097f1250ad2927d2c43ed77e8",
   "onboarding_level_label": "b044707d65e854a4792643999d723838c192a0a191eecebfdd33afc07ab808dd",
   "onboarding_level_none": "5befc0395e08fae4727d6754a72170e180a4b1bdf21e922ba8107961158f7a35",
-  "onboarding_level_none_description": "a8efcf4f0f71e0a596c9fc393e394dc29035673e22f54abede431adba8280192",
+  "onboarding_level_none_description": "3710f34accb6a071bf9b4fc2249cb5cc337083f4cbfeeada0eff590578433fc5",
   "onboarding_level_test": "3f1ab2b473bc26db0689945ef9bf11f96788a871233afe8fbafc98a622e27bcb",
   "onboarding_level_test_description": "19e766b467fa3156935469a776ba10473aed9711ff63564069cbe3c0368d6559",
   "onboarding_level_title": "5655fca8ae915b03f5cca84703172fba0e479b345106853be92e6eec4a5d81eb",
@@ -257,6 +257,7 @@
   "onboarding_row_language": "c4b445a3e8f0c416473a07384e9af075855f7fc2dbd15ff331306698e23453f9",
   "onboarding_row_last_cutoff": "bf7c2e469894620fa0db20e097aba2225ee7aaa21ad4fc21f8fb0f7690e4de33",
   "onboarding_row_level": "5c724f6a2063cdff723142d9df4688a3565f560be4cd095e278e725833b9c898",
+  "onboarding_row_level_field": "9435b33fab2d8bee113057811e4a25cb27ae8b7c5fecd00770b24da8284832d6",
   "onboarding_row_material": "2961931457ac6824068a721f337a1172c2178f7616cae6414aa3dcce6b48bf2d",
   "onboarding_row_material_all_missing_note": "b4db5f90751a9e2787ad4d67d6c8e9f07f3159650cc786724f0fb89c90f3ae70",
   "onboarding_row_material_all_unread_note": "d388e14fb8b604c297857f26936b318e67c940808ed855b5f09df27e05eb6566",
@@ -411,6 +412,8 @@
     <string name="onboarding_row_goal">Cel</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Co już wiesz</string>
+    <!-- Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor. -->
+    <string name="onboarding_row_level_field">Lekcje dla osób z branży</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">od ciebie</string>
     <string name="onboarding_row_language">Język</string>
@@ -647,7 +650,7 @@
     <string name="onboarding_course_failed">Nie udało się rozpocząć tego kursu.</string>
     <string name="onboarding_course_start_free">Zacznij za darmo, bez konta.</string>
     <string name="onboarding_level_none">Nic, dopiero zaczynam</string>
-    <string name="onboarding_level_none_description">Od zera, z przykładami z życia</string>
+    <string name="onboarding_level_none_description">Zacznij od początku tematu</string>
     <string name="onboarding_level_basic">Podstawy</string>
     <string name="onboarding_level_basic_description">Trochę już wiem</string>
     <string name="onboarding_level_intermediate">Znam to z wcześniejszej nauki</string>

@@ -466,7 +466,7 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
     } action: { _, height in
       size?.height = height
     }
-    .bottomBar(note: note, isFooter: true) {
+    .bottomBar(note: note) {
       actions
     }
   }

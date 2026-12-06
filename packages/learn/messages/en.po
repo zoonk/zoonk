@@ -9377,9 +9377,9 @@ msgstr "Stop and use my answers"
 
 #. Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.
 #: src/onboarding/plan-receipt.tsx
-msgctxt "tN60ly"
-msgid "You work in this field"
-msgstr "You work in this field"
+msgctxt "wLgOSY"
+msgid "Lessons for someone in the field"
+msgstr "Lessons for someone in the field"
 
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx

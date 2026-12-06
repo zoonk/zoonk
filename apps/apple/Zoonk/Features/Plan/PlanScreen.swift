@@ -309,8 +309,7 @@ private struct PlanContent: View {
     } else if rebuildReady {
       Section {
         Text(
-          "Your new plan is ready.", tableName: "Plan",
-          comment: "Replaces the notice that a new plan was being prepared, once it's ready"
+          "Your new plan is ready.", tableName: "Plan"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -322,17 +321,14 @@ private struct PlanContent: View {
     switch goal.planRebuild {
     case .preparing:
       String(
-        localized: "Getting your new plan ready", table: "Plan",
-        comment: "Title of the notice while a goal's plan is made again for its new country")
+        localized: "Getting your new plan ready", table: "Plan")
     case .failed:
       String(
-        localized: "Your new plan couldn't be made", table: "Plan",
-        comment: "Title of the notice when making a goal's new plan failed")
+        localized: "Your new plan couldn't be made", table: "Plan")
     case .some(.none), nil:
       rebuildReady
         ? String(
-          localized: "Your new plan is ready.", table: "Plan",
-          comment: "Replaces the notice that a new plan was being prepared, once it's ready")
+          localized: "Your new plan is ready.", table: "Plan")
         : nil
     }
   }
@@ -530,21 +526,17 @@ private struct PlanRebuildNotice: View {
   private var title: Text {
     failed
       ? Text(
-        "Your new plan couldn't be made", tableName: "Plan",
-        comment: "Title of the notice when making a goal's new plan failed")
+        "Your new plan couldn't be made", tableName: "Plan")
       : Text(
-        "Getting your new plan ready", tableName: "Plan",
-        comment: "Title of the notice while a goal's plan is made again for its new country")
+        "Getting your new plan ready", tableName: "Plan")
   }
 
   private var description: Text {
     failed
       ? Text(
-        "Your plan is as it was.", tableName: "Plan",
-        comment: "Under the notice that a goal's new plan couldn't be made")
+        "Your plan is as it was.", tableName: "Plan")
       : Text(
-        "Keep studying this one until then.", tableName: "Plan",
-        comment: "Under the notice while a goal's plan is made again for its new country")
+        "Keep studying this one until then.", tableName: "Plan")
   }
 
   private func startAgain() {

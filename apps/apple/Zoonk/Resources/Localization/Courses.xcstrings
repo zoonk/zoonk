@@ -3811,6 +3811,65 @@
         }
       }
     },
+    "For professionals" : {
+      "comment" : "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Fachkräfte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para profesionales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les professionnels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per professionisti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "専門職向け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전문가용"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla profesjonalistów"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para profissionais"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profesyoneller için"
+          }
+        }
+      }
+    },
     "Geography" : {
       "comment" : "Course category for geography.",
       "localizations" : {
@@ -6928,6 +6987,180 @@
         }
       }
     },
+    "We build you a study plan for each day until your exam. It fits your time and starts from what you already know." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Lernplan für jeden Tag bis zu deiner Prüfung. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un plan de estudio para cada día hasta tu examen. Se adapta a tu tiempo y empieza con lo que ya sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous te créons un plan d’étude pour chaque jour jusqu’à ton examen. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creiamo un piano di studio per ogni giorno fino alla prova. Si adatta al tempo che hai e parte da ciò che sai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験の日までの毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험일까지 매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień aż do egzaminu. Dopasujemy go do twojego czasu i zaczniemy od tego, co już wiesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos para cada dia até a sua prova. Ele se adapta ao seu tempo e parte do que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavına kadar her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor."
+          }
+        }
+      }
+    },
+    "We build you a study plan for each day. It fits your time and starts at this chapter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und beginnt mit diesem Kapitel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un plan de estudio para cada día. Se adapta a tu tiempo y empieza en este capítulo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et commence à ce chapitre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da questo capitolo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の学習計画を作成します。学習時間に合わせて、この章から始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이 챕터부터 시작해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień. Dopasujemy go do twojego czasu i zaczniemy od tego rozdziału."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e começa neste capítulo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve bu üniteden başlıyor."
+          }
+        }
+      }
+    },
+    "We build you a study plan for each day. It fits your time and starts from what you already know." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un plan de estudio para cada día. Se adapta a tu tiempo y empieza con lo que ya sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da ciò che sai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień. Dopasujemy go do twojego czasu i zaczniemy od tego, co już wiesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e parte do que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor."
+          }
+        }
+      }
+    },
     "We couldn't switch goals. Try again." : {
       "comment" : "Continuing the plan of a goal that follows this course didn't go through",
       "localizations" : {
@@ -7576,13 +7809,7 @@
           }
         }
       }
-    },
-    "For professionals" : {
-      "comment" : "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone."
-    },
-    "We build you a study plan for each day until your exam. It fits your time and starts from what you already know." : {},
-    "We build you a study plan for each day. It fits your time and starts at this chapter." : {},
-    "We build you a study plan for each day. It fits your time and starts from what you already know." : {}
+    }
   },
   "version" : "1.0"
 }

@@ -231,7 +231,8 @@ private func makeCourse(
     quickTestMinutes: payload.quickTestMinutes,
     slug: payload.slug,
     targetLanguage: payload.targetLanguage,
-    title: payload.title)
+    title: payload.title,
+    tryLessonID: payload.tryLesson?.value1.lessonId)
 }
 
 /// Generation states share one set of values across resources. A value the app doesn't know yet
@@ -287,7 +288,8 @@ private func makeCourseChapter(
     objectives: payload.objectives,
     position: payload.position,
     slug: payload.slug,
-    title: payload.title)
+    title: payload.title,
+    tryLessonID: payload.tryLesson?.value1.lessonId)
 }
 
 private func makeCourseLesson(

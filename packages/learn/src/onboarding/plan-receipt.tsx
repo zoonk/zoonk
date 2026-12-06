@@ -73,7 +73,7 @@ function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): Rece
       ? t({
           description:
             "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.",
-          message: "You work in this field",
+          message: "Lessons for someone in the field",
         })
       : null;
 

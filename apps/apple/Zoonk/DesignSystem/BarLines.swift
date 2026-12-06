@@ -13,8 +13,9 @@ import SwiftUI
 /// wide bar (`WideBar`) each button keeps its own width and the lines end at the bar's end, with a
 /// way back at its start, as main's wrap from `lg`. At accessibility text sizes each labeled button
 /// takes a line of its own, except beside a way back, which keeps its row. A sheet's footer
-/// (`isFooter`), as main's `OVERLAY_ACTIONS_CLASS`, stacks its labeled buttons on a phone, each
-/// on a line of its own with the main action on top, where every phone sheet puts it.
+/// (`isFooter`, every bar in a sheet), as main's `OVERLAY_ACTIONS_CLASS`, stacks its labeled
+/// buttons on a phone, each on a line of its own with the main action on top, where every phone
+/// sheet puts it; a task's bar with its way back, such as Explain's foot, keeps its row.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
@@ -155,10 +156,12 @@ struct BarLinesLayout: Layout {
     }
 
     let mainAt = slots.firstIndex(where: \.isMain) ?? slots.endIndex
-    let stacksFooter = isFooter && !isWide
-    let stacksEach = (stacks || stacksFooter) && !slots.contains(where: \.isWayBack)
+    let hasWayBack = slots.contains(where: \.isWayBack)
+    // A task's own bar keeps its row in a sheet, as Explain's foot does on main.
+    let stacksFooter = isFooter && !isWide && !hasWayBack
+    let stacksEach = (stacks && !hasWayBack) || stacksFooter
     let above =
-      slots.contains(where: \.isWayBack) && !isWide
+      hasWayBack && !isWide
       ? slots.indices.filter { $0 < mainAt && !slots[$0].isGlyph && !slots[$0].staysInRow } : []
     var lines = above.map { [$0] }
     var row: [[Int]] = []

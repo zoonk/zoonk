@@ -90,6 +90,9 @@ struct Course: Codable, Equatable, Identifiable, Sendable {
   let slug: String
   let targetLanguage: String?
   let title: String
+  /// The lesson its page offers to try: the first of its first lessons that opens with a question,
+  /// nil when none does.
+  var tryLessonID: String? = nil
 
   var subject: CourseCategory? { categories.first }
 }
@@ -123,6 +126,8 @@ struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
   let position: Int
   let slug: String
   let title: String
+  /// Read on its own, the lesson its page offers to try, as a course's `tryLessonID`.
+  var tryLessonID: String? = nil
 }
 
 struct CourseOutlineLesson: Codable, Equatable, Identifiable, Sendable {
@@ -225,7 +230,6 @@ struct CourseCatalogPage: Codable, Equatable, Sendable {
 struct CourseDetail: Codable, Equatable, Sendable {
   let course: Course
   let chapters: [CourseChapter]
-  var tryLessonID: String? = nil
 }
 
 struct ChapterDetail: Codable, Equatable, Sendable {
@@ -233,13 +237,8 @@ struct ChapterDetail: Codable, Equatable, Sendable {
   let lessons: [CourseLesson]
 
   var tryLessonID: String? {
-    firstWrittenLessonID(lessons)
+    chapter?.tryLessonID
   }
-}
-
-/// Trying a written lesson costs nothing and opens at once.
-func firstWrittenLessonID(_ lessons: [CourseLesson]) -> String? {
-  lessons.first(where: \.isWritten)?.id
 }
 
 struct CatalogCourseSearchResult: Codable, Equatable, Identifiable, Sendable {
