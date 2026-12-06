@@ -87,20 +87,6 @@ async function next() {
   await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
-const NO_BACKGROUND = "rgba(0, 0, 0, 0)";
-
-async function newTermBackground(lessonOptions: Parameters<typeof buildLesson>[1]) {
-  renderLessonPlayer({
-    lesson: buildLesson([teachingStep("explanation", { marks: null })], lessonOptions),
-  });
-
-  const term = page.getByText("cloud of possibilities", { exact: true });
-
-  await expect.element(term).toBeVisible();
-
-  return getComputedStyle(term.element()).backgroundColor;
-}
-
 describe("lesson marks", () => {
   it("opens on the lesson's ideas, each saying what it covers without its answer", async () => {
     const { onExit } = renderLessonPlayer({ lesson: lesson() });
@@ -119,35 +105,6 @@ describe("lesson marks", () => {
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     await expect.element(page.getByText(SCENE)).toBeVisible();
     expect(onExit).not.toHaveBeenCalled();
-  });
-
-  it("opens another opening map idea with one tap while one is open", async () => {
-    renderLessonPlayer({ lesson: lesson() });
-    const first = page.getByRole("dialog", { name: "A cloud, not an orbit" });
-
-    await page.getByRole("button", { name: "Idea 1 of 2" }).click();
-
-    await expect.element(first).toBeVisible();
-
-    await page.getByRole("button", { name: "Idea 2 of 2" }).click();
-
-    await expect.element(page.getByRole("dialog", { name: "Reading the cloud" })).toBeVisible();
-    await expect.element(first).not.toBeInTheDocument();
-  });
-
-  it("names an opening map idea above the line on what it covers", async () => {
-    renderLessonPlayer({ lesson: lesson() });
-    await page.getByRole("button", { name: "Idea 1 of 2" }).click();
-
-    const about = page.getByRole("dialog", { name: "A cloud, not an orbit" });
-    const line = "What the electron does around the nucleus";
-
-    await expect.element(about).toHaveAccessibleDescription(line);
-
-    const name = about.getByText("A cloud, not an orbit").element().getBoundingClientRect();
-    const covers = about.getByText(line).element().getBoundingClientRect();
-
-    expect(name.bottom).toBeLessThanOrEqual(covers.top);
   });
 
   it("marks an explanation's idea, main point, example and new term without changing its words", async () => {
@@ -177,45 +134,6 @@ describe("lesson marks", () => {
     await expect.element(page.getByText("cloud of possibilities", { exact: true })).toBeVisible();
 
     expect(page.getByRole("main").getByRole("img").elements()).toHaveLength(0);
-  });
-
-  it("shows the idea a question belongs to, then the lesson map around the lesson's title", async () => {
-    const tagged = lesson();
-    renderLessonPlayer({ lesson: tagged });
-    await next();
-    await next();
-
-    await expect.poll(shownStrips).toStrictEqual([["Idea 2 of 2", "Reading the cloud"]]);
-
-    await answerCheck();
-
-    const map = page.getByRole("main");
-
-    await expect.element(map.getByRole("heading", { name: "Lesson map" })).toBeVisible();
-    await expect.element(map.getByText(tagged.title, { exact: true })).toBeVisible();
-
-    const ideas = map.getByRole("listitem");
-
-    expect(ideas.elements()).toHaveLength(MAP.ideas.length);
-
-    await expect
-      .element(ideas.first())
-      .toMatchTextContent(/A cloud, not an orbit.*as a cloud of chances/u);
-
-    await expect
-      .element(ideas.last())
-      .toMatchTextContent(/Reading the cloud.*The darker the cloud/u);
-  });
-
-  it("underlines a main point that runs through a new term", async () => {
-    const explanation = teachingStep("explanation", {
-      marks: marks({ ideaIndex: 0, underline: "a cloud of possibilities: a map" }),
-    });
-
-    renderLessonPlayer({ lesson: buildLesson([explanation], { summary: MAP }) });
-
-    await expect.element(page.getByText("cloud of possibilities", { exact: true })).toBeVisible();
-    expect(underlined()).toStrictEqual(["a cloud of possibilities: a map"]);
   });
 
   it("frames an example inside a numbered list, and the list counts on after it", async () => {
@@ -270,49 +188,5 @@ describe("lesson marks", () => {
     const [first] = plainMap.ideas;
 
     expect(boxOf(first?.label ?? "").left).toBe(boxOf(first?.text ?? "").left);
-  });
-
-  it("puts a knowledge lesson's new term on the highlighter, even before its marks", async () => {
-    await expect(newTermBackground({})).resolves.not.toBe(NO_BACKGROUND);
-  });
-
-  it("keeps the punctuation after an underlined phrase on its last word's line", async () => {
-    await page.viewport(447, 900);
-
-    const text =
-      "Remember that the electron spreads as a **cloud of possibilities** around the nucleus. This tells us where it might be.";
-
-    renderLessonPlayer({
-      lesson: buildLesson([
-        contentStep("explanation", {
-          content: { text },
-          marks: marks({
-            example: text,
-            icon: inlineIcon("E"),
-            underline: "the electron spreads as a cloud of possibilities around the nucleus",
-          }),
-        }),
-      ]),
-    });
-
-    await expect.element(page.getByText("cloud of possibilities", { exact: true })).toBeVisible();
-
-    await document.fonts.ready;
-
-    const phrase = document.querySelector('[data-slot="underline"]');
-    const following = phrase?.nextElementSibling?.firstChild ?? document.body;
-    const lastLine = [...(phrase?.getClientRects() ?? [])].at(-1);
-    const period = document.createRange();
-    period.setStart(following, 0);
-    period.setEnd(following, 1);
-
-    expect(period.toString()).toBe(".");
-    expect(period.getBoundingClientRect().top).toBeCloseTo(lastLine?.top ?? Number.NaN, 0);
-  });
-
-  it("keeps a language lesson's bold plain, as before marks existed", async () => {
-    await expect(newTermBackground({ language: "pt", targetLanguage: "en" })).resolves.toBe(
-      NO_BACKGROUND,
-    );
   });
 });

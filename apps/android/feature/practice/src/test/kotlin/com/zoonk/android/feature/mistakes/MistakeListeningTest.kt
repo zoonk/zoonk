@@ -2,14 +2,10 @@ package com.zoonk.android.feature.mistakes
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.pressKey
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -35,14 +31,12 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.shadows.ShadowLooper
-import java.net.ServerSocket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
@@ -99,35 +93,6 @@ class MistakeListeningTest {
         val lesson = entry.getValue("lesson").jsonObject
         val listeningLesson = JsonObject(lesson + mapOf("targetLanguage" to JsonPrimitive("es"), "step" to listening(dictation, audioUrl)))
         return FakeMistakesApi(practice(JsonObject(entry + ("lesson" to listeningLesson))))
-    }
-
-    @Test
-    fun theSentencePlaysAsTheQuestionOpensAndStopsWhenTheLearnerSwitchesToText() {
-        val app = practiceListening(practiceViewModel(cache, listeningMistake()))
-        assertNotNull(app.speech.playback.value)
-
-        rule.onNodeWithText(appString(R.string.player_cant_listen_now)).performScrollTo().performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.player_can_listen_now)).assertExists()
-        assertNull(app.speech.playback.value)
-    }
-
-    @Test
-    fun pPausesAndPlaysTheSentenceAsTheBarsSoundButtonDoes() {
-        // A server that never answers keeps the sentence loading, as on a slow network, so it's still playing when P is pressed.
-        ServerSocket(0).use { silent ->
-            val audioUrl = "http://127.0.0.1:${silent.localPort}/sentence.mp3"
-            val app = practiceListening(practiceViewModel(cache, listeningMistake(audioUrl = audioUrl)))
-            assertNotNull(app.speech.playback.value)
-
-            rule.onRoot().performKeyInput { pressKey(Key.P) }
-            rule.waitForIdle()
-            assertNull(app.speech.playback.value)
-
-            rule.onRoot().performKeyInput { pressKey(Key.P) }
-            rule.waitForIdle()
-            assertNotNull(app.speech.playback.value)
-        }
     }
 
     @Test

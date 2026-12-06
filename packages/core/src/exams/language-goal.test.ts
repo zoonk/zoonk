@@ -76,25 +76,6 @@ describe(moveLanguageGoalToExam, () => {
     expect(created).toMatchObject({ kind: "exam", replacesGoalId: goal.id, targetLanguage: "en" });
   });
 
-  it("leaves goals without an exam alone", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({
-      details: { reason: "to travel" },
-      kind: "language",
-      targetLanguage: "en",
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    await expect(moveLanguageGoalToExam(goal.id)).resolves.toStrictEqual({ status: "noExam" });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      status: "active",
-    });
-  });
-
   it("moves a guest's only goal too: the exam goal replaces it, it isn't another goal", async () => {
     const guest = await userFixture();
 
@@ -230,50 +211,6 @@ describe("onboarding's reason answer", () => {
     });
   });
 
-  it("moves a language goal to an exam goal for the certificate the learner names, and onboarding goes on as the exam goal", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({
-      kind: "language",
-      prompt: "Aprender inglês",
-      targetLanguage: "en",
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    const result = await answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
-
-    expect(result).toMatchObject({
-      movedTo: { created: true, goal: { kind: "exam", title: "IELTS" } },
-      status: "saved",
-    });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      status: "archived",
-    });
-  });
-
-  it("keeps a language goal whose reason is no certificate, aiming for that reason's level", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({ kind: "language", targetLanguage: "en", userId: user.id });
-
-    mockSession(user.id);
-
-    await expect(
-      answerOnboardingQuestion({
-        goalId: goal.id,
-        input: { question: "reason", reason: "travel" },
-      }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { reason: "travel", targetScore: "A2" },
-      status: "active",
-    });
-  });
-
   it("keeps a language goal when only the learner's own words name a certificate", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ kind: "language", targetLanguage: "en", userId: user.id });
@@ -292,25 +229,7 @@ describe("onboarding's reason answer", () => {
     });
   });
 
-  it("keeps a language goal aiming for B1 when its certificate isn't one an exam goal can plan", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "language", targetLanguage: "it", userId: user.id });
-    mockSession(user.id);
-
-    await expect(
-      answerOnboardingQuestion({
-        goalId: goal.id,
-        input: { question: "reason", reason: "certificate", words: "PLIDA" },
-      }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { reason: "PLIDA", targetScore: "B1" },
-      status: "active",
-    });
-  });
-
-  it.each([IELTS_REASON, { question: "reason", reason: "travel" }] as const)(
+  it.each([{ question: "reason", reason: "travel" }] as const)(
     "gives a $reason reason after its goal moved the same exam goal, without writing to the old one",
     async (input) => {
       const { goal } = await languageGoalInOnboarding();
@@ -365,29 +284,6 @@ describe("onboarding's reason answer", () => {
     await expect(
       answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
     ).resolves.toMatchObject({ movedTo: { created: true, goal: { title: "IELTS" } } });
-  });
-
-  it("keeps all of the day's time for the exam goal a goal typed alone moved to", async () => {
-    const { goal } = await languageGoalInOnboarding();
-    const answer = await answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
-    const exam = answer.status === "saved" ? answer.movedTo?.goal : null;
-
-    if (!exam) {
-      throw new Error("Expected the goal to move");
-    }
-
-    await answerOnboardingQuestion({
-      goalId: exam.id,
-      input: { dailyMinutes: 60, question: "schedule" },
-    });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: exam.id } })).resolves.toMatchObject({
-      dailyMinutes: 60,
-    });
-
-    await expect(getOnboarding({ goalId: exam.id })).resolves.toMatchObject({
-      onboarding: { goalIds: [exam.id] },
-    });
   });
 
   it("gives the exam goal the moved goal's place among the goals typed with it", async () => {

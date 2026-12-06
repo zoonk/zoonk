@@ -22,7 +22,6 @@
   "settings_download_failed": "204b2b1e7d529f0823305cd46da3ec582847fcb8f9215e60f8ead2c4f1133a88",
   "settings_download_your_data": "d3d60913e500df3712f01030ca34a9c8afc0796f44059e1262c0003e930739b2",
   "settings_home_country": "63a05ca231d1b5a2e6018b536a8216976838998a475cdb3c72ea2e4cf473057a",
-  "settings_home_country_description": "4dbbf6b325312fb784c08577c6fca570391f05edddc93592955bac114c8e25b7",
   "settings_home_country_none": "446132534bfaa3188743caae95d56523d1992040c49a2c9abdf59417aa9f0ef2",
   "settings_licenses": "cedd52248048326a844540e4cf722f482ab4273bd907b44c5dcde42507fb19f1",
   "settings_licenses_read": "abc1b7cd3e115eec6791918d6e3aa5704dc9a9ccbf9540fa980e42266fb208fb",
@@ -101,8 +100,6 @@
     <string name="settings_home_country">Dove vivi</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">Abiti qui</string>
-    <!-- The tutor's offer to save where the learner lives: what it changes. -->
-    <string name="settings_home_country_description">Per gli esempi e i nuovi obiettivi.</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Non impostato</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->

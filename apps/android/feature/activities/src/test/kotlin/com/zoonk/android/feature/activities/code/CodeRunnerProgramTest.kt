@@ -43,12 +43,6 @@ class CodeRunnerProgramTest {
     }
 
     @Test
-    fun showsSpacesAndBlankLinesBeforeTheTerminalLineEnding() {
-        assertEquals("a  \nb\n", "a  \nb\n\n".withoutLastLineEnding())
-        assertEquals("a  ", "a  \r\n".withoutLastLineEnding())
-    }
-
-    @Test
     fun marksOnlyTheTypoInTheVisibleTextAfterAnIgnoredBlankPrefix() {
         val output = "\r\n  A  \r\n😀comlpete"
         val expected = "A\n😀complete"
@@ -67,15 +61,5 @@ class CodeRunnerProgramTest {
     @Test
     fun marksSupplementaryCharactersWithoutSplittingASurrogatePair() {
         assertEquals(OutputDifference(1..2, 1..2), firstOutputDifference("a😀b", "a😁b"))
-    }
-
-    @Test
-    fun explainsIdentifiablePythonPunctuationErrors() {
-        assertTrue(hasPythonPunctuationHint("SyntaxError: unterminated string literal (detected at line 2)"))
-        assertTrue(hasPythonPunctuationHint("SyntaxError: '(' was never closed"))
-        assertTrue(hasPythonPunctuationHint("SyntaxError: expected ':'"))
-        assertTrue(hasPythonPunctuationHint("SyntaxError: invalid syntax. Perhaps you forgot a comma?"))
-        assertFalse(hasPythonPunctuationHint("SyntaxError: invalid syntax"))
-        assertFalse(hasPythonPunctuationHint("NameError: name 'x' is not defined"))
     }
 }

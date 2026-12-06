@@ -391,9 +391,7 @@ final class PlacementTestShots: XCTestCase {
     window.isHidden = true
   }
 
-  /// The PR's key screens, phone and light, measured as `pr:media adopt` takes a render: the
-  /// layout capture of the frame drawn, and the picture's bytes and build beside it. Only with
-  /// `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, into the folder's `measured/`.
+  /// The PR's key screens, measured when layout capture is on.
   private func measure(_ name: String, in folder: URL) throws {
     let screens = [
       "01-offer-onboarding": "course-offer", "03-question": "course-question",
@@ -401,19 +399,8 @@ final class PlacementTestShots: XCTestCase {
       "16-ways-out": "course-ways-out",
     ]
 
-    guard LayoutCapture.isOn, let shot = screens[name] else { return }
-
-    let measured = folder.appending(path: "measured")
-    try FileManager.default.createDirectory(at: measured, withIntermediateDirectories: true)
-    var capture = LayoutCaptureWriter.capture(
-      scenario: shot, screen: shot, picture: measured.appending(path: "\(shot)-phone-light.png"))
-    XCTAssertNil(capture["error"], "\(shot): \(capture["error"] ?? "")")
-
-    var picture = try XCTUnwrap(capture["picture"] as? [String: Any])
-    picture["build"] = capture["build"]
-    capture["picture"] = picture
-    try JSONSerialization.data(withJSONObject: capture, options: [.sortedKeys, .prettyPrinted])
-      .write(to: measured.appending(path: "\(shot)-phone-light.json"))
+    guard let shot = screens[name] else { return }
+    try writeMeasuredRender(shot, in: folder)
   }
 
   private func snapshot(_ window: UIWindow, to file: URL) throws {

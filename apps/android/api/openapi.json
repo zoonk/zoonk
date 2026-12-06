@@ -98247,7 +98247,7 @@
           },
           "goal": {
             "type": "string",
-            "description": "What the learner wants, in their words, filled in to start it"
+            "description": "What the learner wants, in their words: what `POST /v1/goal-understandings` starts the new goal from"
           },
           "kind": {
             "type": "string",
@@ -98255,6 +98255,11 @@
               "startGoal"
             ],
             "x-zoonk-closed-enum": true
+          },
+          "topic": {
+            "description": "The new goal's subject in a few words, as a course would be titled",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [

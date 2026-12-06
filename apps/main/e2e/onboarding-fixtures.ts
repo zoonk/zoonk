@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { type Locator, type Page, expect } from "@playwright/test";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import { prisma } from "@zoonk/db";
 import {
@@ -16,16 +15,6 @@ import {
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { z } from "zod";
-
-const seededKeySchema = z.object({
-  options: z.array(z.object({ isCorrect: z.boolean(), text: z.string() })).optional(),
-  pairs: z.array(z.object({ left: z.string(), right: z.string() })).optional(),
-  question: z.string(),
-  steps: z.array(z.string()).optional(),
-});
-
-type SeededKey = z.infer<typeof seededKeySchema>;
 
 const PHASES = [
   {
@@ -114,75 +103,6 @@ export async function sortSteps(page: Page, steps: readonly string[]) {
     }
   }
   /* oxlint-enable no-await-in-loop */
-}
-
-export async function loadSeededPlacementKeys(goalId: string): Promise<SeededKey[]> {
-  const { graph } = await prisma.plan.findUniqueOrThrow({
-    select: { graph: true },
-    where: { goalId },
-  });
-
-  const skillIds = parsePlanGraph(graph).skills.map((skill) => skill.skillId);
-
-  const items = await prisma.item.findMany({
-    select: { content: true },
-    where: { format: { in: ["matchPairs", "multipleChoice", "order"] }, skillId: { in: skillIds } },
-  });
-
-  return items.flatMap(({ content }) => seededKeySchema.safeParse(content).data ?? []);
-}
-
-/** Titles repeat across the seed's topics, so the first answer on screen tells the items apart. */
-async function findSeededItem({ keys, page }: { keys: readonly SeededKey[]; page: Page }) {
-  const heading = page.getByRole("heading", { level: 2 }).filter({ visible: true });
-  const text = await heading.textContent();
-  const title = text?.trim() ?? "";
-  const matchingTitle = keys.filter((key) => asDrawn(key.question).test(title));
-
-  const shown = await Promise.all(
-    matchingTitle.map((key) => {
-      const first = key.steps?.[0] ?? key.pairs?.[0]?.left ?? key.options?.[0]?.text ?? "";
-      return page.getByText(asDrawn(first)).first().isVisible();
-    }),
-  );
-
-  const key = matchingTitle[shown.indexOf(true)];
-
-  if (!key) {
-    throw new Error(`No seeded question on screen for "${title}"`);
-  }
-
-  return key;
-}
-
-export async function answerSeededQuestion({
-  keys,
-  page,
-}: {
-  keys: readonly SeededKey[];
-  page: Page;
-}) {
-  const asked = await questionOnScreen(page);
-  const key = await findSeededItem({ keys, page });
-
-  if (key.steps) {
-    await sortSteps(page, key.steps);
-  }
-
-  /* oxlint-disable no-await-in-loop -- A board takes one tap at a time. */
-  for (const pair of key.pairs ?? []) {
-    await page.getByRole("button", { name: asDrawn(pair.left) }).click();
-    await page.getByRole("button", { name: asDrawn(pair.right) }).click();
-  }
-
-  for (const option of key.options?.filter((item) => item.isCorrect) ?? []) {
-    await page.getByRole("checkbox", { name: asDrawn(option.text) }).click();
-  }
-  /* oxlint-enable no-await-in-loop */
-
-  // The drag sensor suppresses clicks for 50 ms after pointer release.
-  await page.getByRole("button", { exact: true, name: "Confirm" }).click({ delay: 80 });
-  await expect(asked).toBeHidden();
 }
 
 export const ORDER_STEPS = [

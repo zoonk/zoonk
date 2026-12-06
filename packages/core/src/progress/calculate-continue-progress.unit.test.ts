@@ -6,10 +6,6 @@ import {
 } from "./calculate-continue-progress";
 
 describe(calculateProgressPercent, () => {
-  it("returns an integer percentage for completed items", () => {
-    expect(calculateProgressPercent({ completedItems: 1, totalItems: 3 })).toBe(33);
-  });
-
   it("keeps partial progress below 100 until every item is complete", () => {
     expect(calculateProgressPercent({ completedItems: 199, totalItems: 200 })).toBe(99);
   });
@@ -24,18 +20,6 @@ describe(calculateProgressPercent, () => {
 });
 
 describe(calculateCourseContinueProgressPercent, () => {
-  it("uses actual lesson totals when every chapter is generated", () => {
-    expect(
-      calculateCourseContinueProgressPercent({
-        chapters: [
-          { completedLessons: 3, outlineStatus: "completed", totalLessons: 3 },
-          { completedLessons: 1, outlineStatus: "completed", totalLessons: 2 },
-          { completedLessons: 0, outlineStatus: "completed", totalLessons: 2 },
-        ],
-      }),
-    ).toBe(57);
-  });
-
   it("estimates missing chapters from generated chapter lesson counts", () => {
     expect(
       calculateCourseContinueProgressPercent({

@@ -9,7 +9,7 @@ import {
   addressFormTemplate,
   getAddressFormPrompt,
 } from "../_utils/address-form";
-import { answerStreamOptions } from "../_utils/answer-stream";
+import { createAnswerStream } from "../_utils/answer-stream";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type LessonQuestionPriorTurn } from "../lessons/lesson-question";
 import { type PlanScopeContext, type TutorScreenContext } from "../lessons/lesson-question-context";
@@ -29,7 +29,7 @@ import { LOOKUP_DEADLINE_MS, type LookUpGoalData, createLookUpTool } from "./goa
 import { createGoalTutorMessages, serializeGoalTutorMessages } from "./goal-tutor-messages";
 import mockScreenPrompt from "./goal-tutor-mock.prompt.md";
 import { type GoalTutorLinks, formatGoalTutorPageGuide } from "./goal-tutor-pages";
-import { shouldSearchFirst } from "./goal-tutor-search";
+import { type FirstStep, decideFirstStep } from "./goal-tutor-search";
 import subjectScreenPrompt from "./goal-tutor-subject.prompt.md";
 import { SEARCH_DEADLINE_MS, createSearchWebTool } from "./goal-tutor-web-search";
 import systemPrompt from "./goal-tutor.prompt.md";
@@ -52,7 +52,7 @@ const MAX_STEPS = 5;
 
 /**
  * Left to its own judgment the buddy answered from outdated law (STF, ADI 1194), so a classifier
- * (`shouldSearchFirst`) makes the first step search. The model only proposes the queries: what
+ * (`decideFirstStep`) makes the first step search. The model only proposes the queries: what
  * goes out holds none of the learner's data.
  */
 const SEARCH_TOOL = "searchWeb";
@@ -107,40 +107,49 @@ function createTools({
  */
 const TOOL_TIMEOUT = { tools: { lookUpMs: LOOKUP_DEADLINE_MS, searchWebMs: SEARCH_DEADLINE_MS } };
 
+const CARD_TOOLS = ["offerAppTool", "proposePlanChange"] as const;
+
+type PreparedStep = {
+  stepNumber: number;
+  steps: readonly { toolCalls: readonly { toolName: string }[] }[];
+};
+
+function calledAny({ names, steps }: { names: readonly string[]; steps: PreparedStep["steps"] }) {
+  return steps.some((step) => step.toolCalls.some((call) => names.includes(call.toolName)));
+}
+
 /**
  * Every step sends the same tools and thinking, which a provider's cache keys on, except that steps
  * after a search or a lookup can't search: after a lookup, this keeps the model from even proposing
- * what it found. The last step only answers, so a message never ends on tool calls.
+ * what it found. A request for a new goal gets its card before any words and never searches, even
+ * when the search classifier would: setup reads the exam's notice, not the buddy. The last step only answers, so a message never ends on
+ * tool calls.
  */
 function createPrepareStep({
-  searchFirst,
+  firstStep,
   toolNames,
 }: {
-  searchFirst: Promise<boolean>;
+  firstStep: Promise<FirstStep>;
   toolNames: (keyof ReturnType<typeof createTools>)[];
 }) {
-  return async ({
-    stepNumber,
-    steps,
-  }: {
-    stepNumber: number;
-    steps: readonly { toolCalls: readonly { toolName: string }[] }[];
-  }) => {
+  return async ({ stepNumber, steps }: PreparedStep) => {
     if (stepNumber === MAX_STEPS - 1) {
       return { toolChoice: "none" as const };
     }
 
-    if (stepNumber === 0 && (await searchFirst)) {
+    const { newGoal, search } = await firstStep;
+
+    if (newGoal && !calledAny({ names: CARD_TOOLS, steps })) {
+      return { activeTools: [...CARD_TOOLS], toolChoice: "required" as const };
+    }
+
+    if (stepNumber === 0 && search) {
       return { toolChoice: { toolName: SEARCH_TOOL, type: "tool" } as const };
     }
 
-    const searchedOrLookedUp = steps.some((step) =>
-      step.toolCalls.some((call) => call.toolName === SEARCH_TOOL || call.toolName === LOOKUP_TOOL),
-    );
+    const noSearch = newGoal || calledAny({ names: [SEARCH_TOOL, LOOKUP_TOOL], steps });
 
-    return searchedOrLookedUp
-      ? { activeTools: toolNames.filter((name) => name !== SEARCH_TOOL) }
-      : {};
+    return noSearch ? { activeTools: toolNames.filter((name) => name !== SEARCH_TOOL) } : {};
   };
 }
 
@@ -220,9 +229,9 @@ function getPromptVersionText({
 
 /**
  * A language goal's doubts are about the language itself, which never changes, so they skip the
- * classifier's half second; the buddy can still search on its own.
+ * classifier's half second; the buddy can still search, or offer a new goal, on its own.
  */
-function needsSearchDecision(contextSnapshot: PlanScopeContext): boolean {
+function needsFirstStepDecision(contextSnapshot: PlanScopeContext): boolean {
   return contextSnapshot.goal.kind !== "language";
 }
 
@@ -233,15 +242,16 @@ function createGenerationOptions({
   useFallback,
   ...input
 }: GoalTutorInput & { model: string; reasoning?: Reasoning; useFallback: boolean }) {
-  const searchFirst = needsSearchDecision(input.contextSnapshot)
-    ? shouldSearchFirst({
+  const firstStep = needsFirstStepDecision(input.contextSnapshot)
+    ? decideFirstStep({
         analytics,
+        areas: input.contextSnapshot.setup?.areas.map((area) => area.name) ?? [],
         earlierQuestion: input.priorTurns.at(-1)?.question ?? null,
         goal: input.contextSnapshot.goal.title,
         question: input.question,
         screen: input.contextSnapshot.screen,
       })
-    : Promise.resolve(false);
+    : Promise.resolve({ newGoal: false, search: false });
 
   const tools = createTools({ ...input, analytics });
 
@@ -250,7 +260,7 @@ function createGenerationOptions({
     messages: createGoalTutorMessages(input),
     model,
     prepareStep: createPrepareStep({
-      searchFirst,
+      firstStep,
       toolNames: Object.keys(tools).filter((name): name is keyof typeof tools => name in tools),
     }),
     providerOptions: buildProviderOptions({ fallbackModels, model, useFallback }),
@@ -325,9 +335,11 @@ export async function generateGoalTutorAnswer({
  */
 export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {
   const context = { contentScope: "personal" as const, ...analytics };
+  const answerStream = createAnswerStream({ task: GOAL_TUTOR_TASK, tools: TOOL_TIMEOUT.tools });
 
   const { generation, provenance } = streamTaskGeneration({
     analytics: context,
+    model: GOAL_TUTOR_MODEL,
     stream: () =>
       streamText({
         ...createGenerationOptions({
@@ -336,11 +348,15 @@ export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {
           model: GOAL_TUTOR_MODEL,
           useFallback: true,
         }),
-        ...answerStreamOptions(GOAL_TUTOR_TASK),
+        ...answerStream.options,
       }),
     systemPrompt: getPromptVersionText(input),
     task: GOAL_TUTOR_TASK,
   });
 
-  return { generation, provenance: provenance satisfies Promise<TaskProvenance> };
+  return {
+    generation,
+    provenance: provenance satisfies Promise<TaskProvenance>,
+    wroteWords: answerStream.wroteWords,
+  };
 }

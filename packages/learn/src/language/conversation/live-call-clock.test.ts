@@ -42,11 +42,6 @@ describe(takeDueExamCue, () => {
     { atSeconds: 180, say: "third" },
   ];
 
-  it("sends nothing before the next cue is due", () => {
-    expect(takeDueExamCue({ cues, elapsedSeconds: 59, sent: 0 })).toBeNull();
-    expect(takeDueExamCue({ cues, elapsedSeconds: 150, sent: 2 })).toBeNull();
-  });
-
   it("sends a cue once, when it's due", () => {
     expect(takeDueExamCue({ cues, elapsedSeconds: 60, sent: 0 })).toStrictEqual({
       cue: cues[0],

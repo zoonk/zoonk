@@ -32,6 +32,7 @@
   "catalog_expand": "9fae29107fb60ca2f5a091e344bd7bac2790aba9504645fc5b548eaa0f7cdb8f",
   "catalog_go_to_chapter": "f9294370e02bc5de97cfde1bd46935411d54cc6490a6ad45bed6cfa8c28af80e",
   "catalog_goal_example": "07ffa337b463096da04842be7716d6b6202b2aa5f1768dd8133caae3056e9aa7",
+  "catalog_goal_example_enem": "6c320b69c48f21563e8610bb78a724e317b502bf6fd0fb5c96242f832322a916",
   "catalog_guess_chip": "11d80f5d5820812ab8498bdee67b9269c26c35366c1222f73222fc44021488f3",
   "catalog_guess_note": "094489b31cf63d8fd4d508affb30fb7611b120eaa32db47992f30d0dc0f582e8",
   "catalog_ideas": "06f008fa6ae9b9957df90c53ac17b44928212148ab5e9590d5ce7a8a67657980",
@@ -113,6 +114,7 @@
     <string name="catalog_category_title">Kurse in %1$s</string>
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
     <string name="catalog_goal_example">bis Juni Datenanalyst werden</string>
+    <string name="catalog_goal_example_enem">mich auf die ENEM-Prüfung im November vorbereiten</string>
     <string name="catalog_subtitle">Fang mit einem Kurs an oder sag Zoonk, worauf du dich vorbereitest.</string>
     <string name="catalog_all">Alle</string>
     <string name="catalog_categories">Kurskategorien</string>

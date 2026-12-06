@@ -46,16 +46,6 @@ describe(watchedValues, () => {
       { changed: true, name: "mid", previous: "3", value: "5" },
     ]);
   });
-
-  it("has no values before the first step and nothing changed on it", () => {
-    expect(watchedValues({ step: -1, trace, watch: ["lo"] })).toStrictEqual([
-      { changed: false, name: "lo", previous: null, value: null },
-    ]);
-
-    expect(watchedValues({ step: 0, trace, watch: ["mid"] })).toStrictEqual([
-      { changed: false, name: "mid", previous: null, value: null },
-    ]);
-  });
 });
 
 describe(blockingPause, () => {

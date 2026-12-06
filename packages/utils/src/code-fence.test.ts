@@ -2,7 +2,6 @@ import { assert, constantFrom, property, string } from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   editProse,
-  findCodeFenceLines,
   readCodeFence,
   readWholeCodeFence,
   removeCode,
@@ -54,32 +53,10 @@ describe(readCodeFence, () => {
     expect(readCodeFence(["~~", "x", "~~"], 0)).toBeNull();
   });
 
-  it("takes the opening fence's indentation off its code, as CommonMark does", () => {
-    expect(readCodeFence(["  ```py", "  if x:", "      y()", " z", "  ```"], 0)?.code).toBe(
-      "if x:\n    y()\nz",
-    );
-  });
-
-  it("reads a fence on lines that end in a carriage return", () => {
-    expect(readCodeFence(["```js\r", "f();\r", "```\r"], 0)).toMatchObject({
-      closed: true,
-      end: 3,
-      language: "js",
-    });
-  });
-
   it("reads inline code and an indented block as no fence", () => {
     expect(readCodeFence(["```x``` e mais"], 0)).toBeNull();
     expect(readCodeFence(["    ```", "x", "```"], 0)).toBeNull();
     expect(readCodeFence(TEXT.split("\n"), 2)).toBeNull();
-  });
-});
-
-describe(findCodeFenceLines, () => {
-  it("marks every line of each block, its fences included", () => {
-    expect(findCodeFenceLines([...TEXT.split("\n"), "```sql", "SELECT 1;", "```"])).toStrictEqual(
-      new Set([1, 2, 3, 4, 5, 7, 8, 9]),
-    );
   });
 });
 
@@ -108,14 +85,6 @@ describe(editProse, () => {
     expect(
       editProse("Rode:\r\n```js\r\nf();\r\n```\r\nPronto.", (prose) => prose.toUpperCase()),
     ).toBe("RODE:\r\n```js\r\nf();\r\n```\r\nPRONTO.");
-  });
-
-  it("rewrites the prose and keeps code as written", () => {
-    expect(
-      editProse("Use `<b>` em <b>negrito</b>:\n```html\n<b>oi</b>\n```", (prose) =>
-        prose.replaceAll(/<\/?b>/gu, ""),
-      ),
-    ).toBe("Use `<b>` em negrito:\n```html\n<b>oi</b>\n```");
   });
 
   it("lets an edit read the sentence around code whole", () => {

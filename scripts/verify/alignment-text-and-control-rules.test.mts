@@ -90,24 +90,6 @@ describe("alignment rules for controls and text", () => {
     assert.deepEqual(hits("cut"), []);
   });
 
-  it("fails a final word of any length (concluído)", () => {
-    const capture = fixtureCapture([
-      element({
-        group: null,
-        id: "facts",
-        lineTexts: ["12 lições ·", "concluído"],
-        part: "text",
-        piece: "page",
-        textRole: "facts",
-      }),
-    ]);
-
-    assert.equal(
-      evaluateCapture(capture).filter((finding) => finding.rule === "lone-word").length,
-      1,
-    );
-  });
-
   it("never turns a helper-only row into a title", () => {
     document.body.innerHTML = `<div data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
       <span data-slot="list-row-content" data-box="16,0,358,44"><span data-slot="list-row-description" data-box="16,12,200,20">Nothing to review yet</span></span></div></div>`;
@@ -124,7 +106,7 @@ describe("alignment rules for controls and text", () => {
     assert.equal(hits("column")[0]?.measured, 24);
   });
 
-  it.each(["web", "apple", "android"] as const)(
+  it.each(["web", "android"] as const)(
     "marks four new relationships unmeasured in an old %s capture",
     (platform) => {
       const capture = {

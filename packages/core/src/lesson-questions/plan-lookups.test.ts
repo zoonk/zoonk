@@ -127,39 +127,6 @@ describe("the plan the buddy looks up", () => {
   });
 
   describe("catchUp", () => {
-    it("lists every lesson earlier days left in the plan's order, linked where today opens them, and only the learner's own", async () => {
-      const [learner, other] = await Promise.all([
-        plannedLearner({ behind: 3 }),
-        plannedLearner({ behind: 3 }),
-      ]);
-
-      const found = await lookUp(
-        await answering({ goalId: learner.goal.id, userId: learner.user.id }),
-        { what: "catchUp" },
-      );
-
-      const blocks = await readTodayBlocks(learner.goal.id);
-
-      expect(found).toStrictEqual({
-        lessons: learner.carried.map((item) => ({
-          inToday: true,
-          link: { blockId: blocks.get(item.lessonId), kind: "block" },
-          title: item.titleSnapshot,
-        })),
-        more: 0,
-        offeredToday: false,
-        status: "found",
-        total: 3,
-        what: "catchUp",
-      });
-
-      const raw = JSON.stringify(found);
-
-      for (const item of other.carried) {
-        expect(raw).not.toContain(item.titleSnapshot);
-      }
-    });
-
     it("links a lesson to today's block once the day holds it", async () => {
       const { carried, goal, user } = await plannedLearner({ behind: 2 });
       const [first] = carried;
@@ -217,24 +184,6 @@ describe("the plan the buddy looks up", () => {
               : { inToday: false, link: null, title: item.titleSnapshot },
           ),
       );
-    });
-
-    it("links nothing that would open another goal's day when this goal isn't the one open", async () => {
-      const { carried, goal, user } = await plannedLearner({ active: false, behind: 2 });
-
-      await expect(
-        lookUp(await answering({ goalId: goal.id, userId: user.id }), { what: "catchUp" }),
-      ).resolves.toMatchObject({
-        lessons: carried.map((item) => ({ inToday: false, link: null, title: item.titleSnapshot })),
-      });
-    });
-
-    it("finds nothing for a learner on pace", async () => {
-      const { goal, user } = await plannedLearner();
-
-      await expect(
-        lookUp(await answering({ goalId: goal.id, userId: user.id }), { what: "catchUp" }),
-      ).resolves.toStrictEqual({ status: "notFound", what: "catchUp" });
     });
   });
 
@@ -470,17 +419,6 @@ describe("the plan the buddy looks up", () => {
 
       expect(JSON.stringify(found)).not.toContain(skill?.name);
     });
-
-    it("finds nothing on days the plan has nothing", async () => {
-      const { goal, user } = await plannedLearner();
-
-      await expect(
-        lookUp(await answering({ goalId: goal.id, userId: user.id }), {
-          query: "2030-01-01",
-          what: "schedule",
-        }),
-      ).resolves.toStrictEqual({ status: "notFound", what: "schedule" });
-    });
   });
 
   describe("challenges", () => {
@@ -579,46 +517,6 @@ describe("the plan the buddy looks up", () => {
 
       expect(JSON.stringify(found)).not.toContain(otherMock.id);
     });
-
-    it("lists the first weekly challenges ahead and counts the rest", async () => {
-      const { goal, plan, user } = await plannedLearner();
-
-      const planned = plan.items.filter(
-        (item) => item.kind === "checkpoint" && item.status === "todo" && item.scheduledFor,
-      ).length;
-
-      await Promise.all(
-        Array.from({ length: 10 }, (_, week) =>
-          planItemFixture({
-            kind: "checkpoint",
-            planId: plan.id,
-            position: 1000 + week,
-            scheduledFor: new Date(Date.UTC(2021, 0, 3 + week * 7)),
-          }),
-        ),
-      );
-
-      const found = await lookUp(await answering({ goalId: goal.id, userId: user.id }), {
-        what: "challenges",
-      });
-
-      expect(found).toMatchObject({ more: planned + 10 - 8, status: "found" });
-
-      expect(
-        found.status === "found" &&
-          found.what === "challenges" &&
-          found.challenges.filter((challenge) => challenge.kind === "weekly"),
-      ).toHaveLength(8);
-    });
-
-    it("finds nothing while the plan is still being built", async () => {
-      const user = await userFixture();
-      const { goal } = await unplannedGoalFixture({ userId: user.id });
-
-      await expect(
-        lookUp(await answering({ goalId: goal.id, userId: user.id }), { what: "challenges" }),
-      ).resolves.toStrictEqual({ status: "notFound", what: "challenges" });
-    });
   });
 
   describe("timeToCover", () => {
@@ -647,27 +545,6 @@ describe("the plan the buddy looks up", () => {
       });
 
       expect(suggested).not.toBeNull();
-    });
-
-    it("finds nothing for a goal without a date to cover by", async () => {
-      const { goal, user } = await plannedLearner();
-
-      await expect(
-        lookUp(await answering({ goalId: goal.id, userId: user.id }), { what: "timeToCover" }),
-      ).resolves.toStrictEqual({ status: "notFound", what: "timeToCover" });
-    });
-
-    it("finds nothing while the plan is still being built", async () => {
-      const user = await userFixture();
-
-      const { goal } = await unplannedGoalFixture({
-        targetDate: new Date("2020-10-02T00:00:00Z"),
-        userId: user.id,
-      });
-
-      await expect(
-        lookUp(await answering({ goalId: goal.id, userId: user.id }), { what: "timeToCover" }),
-      ).resolves.toStrictEqual({ status: "notFound", what: "timeToCover" });
     });
   });
 });

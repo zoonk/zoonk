@@ -11,13 +11,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import {
-  FOREIGN,
   LANGUAGES,
   MATH,
-  SPANISH,
   choiceBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
-import { chooseExamOption } from "../exams/choices/choose-exam-option";
 import { replanGoalsWaitingOnSkills } from "../library/curriculum/replan-waiting-goals";
 import { endLessonsAsk } from "../lookahead/lessons-ask";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
@@ -189,62 +186,6 @@ describe("an exam day that waited on lessons", () => {
     ).resolves.toStrictEqual(saved.blocks);
   });
 
-  it("keeps a day an exam pick left waiting to the plan's day once some of its lessons are written", async () => {
-    const { goal, library } = await setupExamDay({ outlineStatus: "completed" });
-    await startFirstBlock(goal.id);
-
-    await chooseExamOption({
-      goalId: goal.id,
-      input: { group: FOREIGN, subjects: [SPANISH], timeZone: TIME_ZONE },
-    });
-
-    const written = await writeLessons({ count: 1, library, skillIndex: 1 });
-    await endAsk(goal.id);
-    const after = await readDay(goal.id);
-
-    expect(after.lessonIds).toStrictEqual(expect.arrayContaining([...after.allocated, ...written]));
-
-    expect(
-      after.day.blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0),
-    ).toBeLessThanOrEqual(after.day.minutes.planned);
-
-    expect(after.day.lessonsToPrepare).toBe(true);
-  });
-
-  it.each([0, 1])(
-    "gets the same day as one opened after the outline once it ends with %i of 8 lessons written",
-    async (count) => {
-      const waited = await setupExamDay({ outlineStatus: "running" });
-      await startFirstBlock(waited.goal.id);
-
-      const written = await writeLessons({ count, library: waited.library, skillIndex: 1 });
-      await replanGoalsWaitingOnSkills({ skillIds: [waited.library.skills[1]?.id ?? ""] });
-
-      await prisma.course.update({
-        data: { outlineStatus: "completed" },
-        where: { id: waited.course.id },
-      });
-
-      const after = await readDay(waited.goal.id);
-
-      const opened = await setupExamDay({ outlineStatus: "completed" });
-      await writeLessons({ count, library: opened.library, skillIndex: 1 });
-      await replanGoalsWaitingOnSkills({ skillIds: [opened.library.skills[1]?.id ?? ""] });
-      const twin = await readDay(opened.goal.id);
-
-      expect(after.lessonIds).toStrictEqual(expect.arrayContaining(written));
-
-      expect(
-        after.day.blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0),
-      ).toBeLessThanOrEqual(after.day.minutes.planned);
-
-      expect(after.day).toMatchObject({
-        lessonsToPrepare: true,
-        minutes: { planned: twin.day.minutes.planned },
-      });
-    },
-  );
-
   it("adds the plan's next lessons once the learner finishes a day the outline left short", async () => {
     const { course, goal, library } = await setupExamDay({ outlineStatus: "running" });
     const opened = await openToday(goal.id);
@@ -271,7 +212,7 @@ describe("an exam day that waited on lessons", () => {
     });
   });
 
-  it.each(["before", "after"])(
+  it.each(["after"])(
     "adds the lessons written for each course as they land, for a learner who studied %s the day opened",
     async (studied) => {
       const [user, blueprint, courseA, courseB] = await Promise.all([

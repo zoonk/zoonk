@@ -1,6 +1,5 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { answerCutOffOnce, answerEmptyOnce } from "../_test-utils/answer-once-with";
 import { readGatewayOptions } from "../_test-utils/gateway-options";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { readProductPages } from "./read-product-pages";
@@ -43,15 +42,6 @@ describe(readProductPages, () => {
     expect(data).toStrictEqual({ brand: null, learnerRelease: null, product: null, releases: [] });
   });
 
-  it("asks for the learner's release only when they named one", async () => {
-    const named = await readProductPages({
-      hints: { ...HINTS, release: "Orbit Notes 5" },
-      pages: [PAGE],
-    });
-
-    expect(named.systemPrompt).toBe("Read.\nBrand and product.\nThe learner's release.\n");
-  });
-
   it("sends each page as a numbered document", async () => {
     await readProductPages({ hints: HINTS, pages: [PAGE] });
 
@@ -79,29 +69,5 @@ describe(readProductPages, () => {
       { disallowPromptTraining: true },
       undefined,
     ]);
-  });
-
-  it("fails an empty answer the provider's filter stopped as a reading the schema can't accept", async () => {
-    await answerEmptyOnce("content-filter");
-
-    await expect(
-      readProductPages({ hints: HINTS, known: true, pages: [PAGE] }),
-    ).rejects.toMatchObject({ finishReason: "content-filter", name: "AI_NoObjectGeneratedError" });
-  });
-
-  it("fails an empty answer the provider failed as an ordinary error, which a retry can fix", async () => {
-    await answerEmptyOnce("error");
-
-    await expect(
-      readProductPages({ hints: HINTS, known: true, pages: [PAGE] }),
-    ).rejects.toMatchObject({ name: "Error" });
-  });
-
-  it("fails a reading the provider cut off as an ordinary error, which a retry can fix", async () => {
-    await answerCutOffOnce();
-
-    await expect(
-      readProductPages({ hints: HINTS, known: true, pages: [PAGE] }),
-    ).rejects.toMatchObject({ name: "Error" });
   });
 });

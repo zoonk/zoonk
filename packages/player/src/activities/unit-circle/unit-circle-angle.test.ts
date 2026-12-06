@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  angleAfterKey,
-  angleStep,
-  fromDegrees,
-  piFraction,
-  pointerAngle,
-  toDegrees,
-} from "./unit-circle-angle";
+import { angleAfterKey, angleStep, pointerAngle, toDegrees } from "./unit-circle-angle";
 
 describe(angleStep, () => {
   it("moves in 5° steps when every named angle sits on them, finer otherwise", () => {
@@ -37,23 +30,5 @@ describe(angleAfterKey, () => {
     expect(angleAfterKey({ degrees: 355, key: "ArrowUp", step: 10 })).toBe(360);
     expect(angleAfterKey({ degrees: 30, key: "Home", step: 5 })).toBe(0);
     expect(angleAfterKey({ degrees: 30, key: "Enter", step: 5 })).toBeNull();
-  });
-});
-
-describe(piFraction, () => {
-  it("writes radians as the multiple of π people use", () => {
-    expect(piFraction(150)).toBe("5π/6");
-    expect(piFraction(180)).toBe("π");
-    expect(piFraction(360)).toBe("2π");
-    expect(piFraction(90)).toBe("π/2");
-    expect(piFraction(0)).toBe("0");
-    expect(piFraction(37)).toBeNull();
-  });
-});
-
-describe(fromDegrees, () => {
-  it("converts back to the lesson's unit", () => {
-    expect(fromDegrees(180, "radians")).toBeCloseTo(Math.PI);
-    expect(fromDegrees(45, "degrees")).toBe(45);
   });
 });

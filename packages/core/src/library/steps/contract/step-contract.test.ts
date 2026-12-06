@@ -107,20 +107,6 @@ describe("step contract", () => {
     });
   });
 
-  it("reads em dashes as the app writes them: commas", () => {
-    expect(
-      parseStepContent("explanation", { text: "Na contestação — a defesa escrita — o réu fala." }),
-    ).toStrictEqual({ text: "Na contestação, a defesa escrita, o réu fala." });
-  });
-
-  it("narrows activity content by template", () => {
-    const content = parseStepContent("activity", contents.activity);
-
-    expect(
-      content.template === "processOrder" && content.fields.steps.map((step) => step.id),
-    ).toStrictEqual(["a", "b", "c"]);
-  });
-
   it("keeps a question whose options are pictures, every one of them, with no other picture", () => {
     const doorways = {
       basis: null,

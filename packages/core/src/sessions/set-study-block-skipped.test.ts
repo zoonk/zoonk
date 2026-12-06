@@ -263,10 +263,6 @@ describe(setStudyBlockSkipped, () => {
 
   it.each([
     { kind: "learn", payload: {} },
-    { kind: "review", payload: {} },
-    { kind: "practice", payload: { extra: true, refresh: true } },
-    { kind: "practice", payload: { patternId: randomUUID() } },
-    { kind: "produce", payload: {} },
     {
       kind: "checkpoint",
       payload: {

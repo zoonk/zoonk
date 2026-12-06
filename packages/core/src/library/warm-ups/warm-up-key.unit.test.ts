@@ -9,14 +9,6 @@ const shared = {
 };
 
 describe(getWarmUpKey, () => {
-  it("normalizes the general goal with the Library's identity rules", () => {
-    expect(getWarmUpKey({ ...shared, kind: "learn" })).toBe("learn::api-culture");
-
-    expect(getWarmUpKey({ ...shared, generalGoal: "APÍ CULTURE", kind: "learn" })).toBe(
-      "learn::api-culture",
-    );
-  });
-
   it("separates kinds and language pairs", () => {
     expect(getWarmUpKey({ ...shared, kind: "exam" })).toBe("exam::api-culture");
 

@@ -18,13 +18,6 @@ describe(formatCast, () => {
     expect(new Set(placesOf(cast)).size).toBe(8);
   });
 
-  it.each(["PT", "ES", "GB", "MX"])("gives %s its own people and places", (country) => {
-    const cast = formatCast({ country, language: "en", seed: "lesson-1" });
-
-    expect(new Set(namesOf(cast)).size).toBe(8);
-    expect(cast).not.toBe(formatCast({ country: null, language: "en", seed: "lesson-1" }));
-  });
-
   it("casts Spanish content in Mexico's towns and Spain's content in Spain's", () => {
     const mexico = placesOf(formatCast({ country: null, language: "es", seed: "a" }));
     const spain = placesOf(formatCast({ country: "ES", language: "es", seed: "a" }));

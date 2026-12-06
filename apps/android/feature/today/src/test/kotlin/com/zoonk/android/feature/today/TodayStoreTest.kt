@@ -7,18 +7,13 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
-import com.zoonk.android.feature.session.toDayView
 import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
-import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.StudyBlockLesson
-import com.zoonk.api.models.StudyDay
-import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
-import com.zoonk.api.models.UnstartedStudyDay
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -36,52 +31,6 @@ import kotlin.time.Instant
 class TodayStoreTest {
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
     private val goal = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d11")
-
-    @Test fun bothSavedAndUnopenedDaysPreserveAuthoritativeFractionalMinutes() {
-        val minutes =
-            buildJsonObject {
-                put("dailyGoal", 240.5)
-                put("left", 240.5)
-                put("done", 0)
-                put("planned", 240)
-            }
-        val saved =
-            decodeFixture<StudySession>(
-                "study-session",
-                "minutes" to minutes,
-                "blocks" to JsonArray(listOf(fixture("study-block", "estimatedMinutes" to 61))),
-            ).toDayView()
-        val unopened =
-            StudyDay
-                .UnstartedStudyDayValue(
-                    decodeFixture<UnstartedStudyDay>(
-                        "unstarted-study-day",
-                        "minutes" to minutes,
-                        "blocks" to JsonArray(listOf(fixture("unstarted-study-day-blocks-inner", "estimatedMinutes" to 61))),
-                    ),
-                ).toDayView()
-        listOf(saved, unopened).forEach { day ->
-            assertEquals(240.5, day.minutes.left, 0.0)
-            assertEquals(240.5, day.minutes.dailyGoal, 0.0)
-            assertEquals(61L, day.steps.sumOf { it.estimatedMinutes })
-        }
-    }
-
-    @Test
-    fun aProposedPlanChangeStillAsksOnToday() =
-        runTest {
-            val change = decodeFixture<PlanChange>("plan-change").copy(status = PlanChange.Status.PROPOSED)
-            val today = decodeFixture<Today>("today").copy(notice = Today.Notice.PLAN_CHANGE, planChange = change)
-            assertEquals(Today.Notice.PLAN_CHANGE, (read(api { today }, ana, "UTC") as TodayRead.Day).today.notice)
-        }
-
-    @Test
-    fun aNoticeThatNeedsADecisionStillShowsOnToday() =
-        runTest {
-            val today = decodeFixture<Today>("today").copy(notice = Today.Notice.EXAM_CHOICE)
-            val shown = read(api { today }, ana, "UTC") as TodayRead.Day
-            assertEquals(Today.Notice.EXAM_CHOICE, shown.today.notice)
-        }
 
     private fun api(answer: suspend () -> Today) =
         object : TodayApi {

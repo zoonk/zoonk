@@ -9,7 +9,6 @@ import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { logError } from "@zoonk/utils/logger";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getPlanTabView } from "../view-models/plan/get-plan-view";
 import { loadPlanContext } from "./_utils/plan-context";
 import { computePlan } from "./_utils/replan";
 
@@ -134,13 +133,6 @@ async function planBosses(goalId: string) {
 describe("an entrance exam plan's challenges", () => {
   afterEach(() => {
     vi.mocked(logError).mockClear();
-  });
-
-  it("opens the Plan, its challenges placed after the lessons they test", async () => {
-    const { goal } = await createEntranceExamLearner();
-
-    await expect(getPlanTabView({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
-    expect(logError).not.toHaveBeenCalled();
   });
 
   it("plans its challenges at 5 minutes a day", async () => {

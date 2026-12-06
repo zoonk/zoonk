@@ -22,14 +22,14 @@
   "stats_belt_yellow": "dd99fe261a3f6532b50beefac90f1fcc1d5d9d2527134b8874ecb377ebc2c630",
   "stats_belts": "4f5bf5265cce60a20d0253f7632c74993a5c6c39ee102461220ef5ed1115a714",
   "stats_best_day": "c9343adb1e39e7fbb331bd258e356567bb1f7bec9226d342fefb84d74843f590",
-  "stats_best_day_readout": "43dabc0557cdeb6298acdab8c3bdff3227b3ca33ba13d1ded35f45b5f3796ff4",
   "stats_best_day_same": "6e35cb41f55ecc1ba99ea7d096ffef56e0701ee6f48ee5a5927970bf9b4ad94d",
   "stats_best_time": "7de3d7ebe0b08a0d6f3197f3a61f4aab7a25aedd1e47d96d4af583e798e74233",
   "stats_bp": "49c2eeb527571332651a3790361877acfe5a999a3355dd4b38218af220feebc1",
   "stats_bp_to_go": "247e4809762d8c29696490ce4000252a48e9bc3b849b9588b14ab122d4160121",
   "stats_by_day": "b8b74a9313055d01d92a954dcc919188ad73daf2676ccab0e5433ce0752f853e",
   "stats_by_time_of_day": "20e36312fe6c136f910309339dbd2d96972faaeddeffe855809b3925fc7a20c9",
-  "stats_calendar_activity_summary": "6da11943d91f36466baf9c2345732fcaad28bb9352a6273ff59847299c34edee",
+  "stats_calendar_activity_summary": "1fe6e37a76e35cf772093e0ff5c461f8004f4f16b3ca6d8e8abd3e0c165300ee",
+  "stats_days_studied": "5282d5722c5f4be78f94cc5ff74102287e98a1d0c286d7d8171a1eed4f87cb41",
   "stats_days_studied_count": "4370bd2ef4f45015617c4b2ff5b1b0234efaf67b82b55b21bb184d348a44cac4",
   "stats_empty_line": "135e91c25984e3093255a8bca685f11826a1ac3dd180640af458da26cf284ea5",
   "stats_empty_title": "5b10e4d61ccfbcb8d2c8acfcf3a8ec87e1b0da531e05eb37120c74ecaaab9d4e",
@@ -59,11 +59,8 @@
   "stats_overview": "6a925434d0b1d487401a59d62acffa8cbba73d4e2a414d681be122bfa9fae96b",
   "stats_part_failed": "d39faf0cf964e62bb471882921e130b0b041971d8be3e7fbf7c1d042d4c02b09",
   "stats_past_30_days": "b520ea7236fd1dab2a305b10bba860bc85d89a8c332fb7968412e5976dc34736",
-  "stats_past_3_months": "8fce88c30c61d5309a4d6cc90ff3d237b9a1f09b894044df82f4882750e671f1",
   "stats_past_6_months": "ec6186a9175d188054d8845103210b8eb0b71733cc7ce56674083bfb148fde3a",
-  "stats_past_month": "2111afa148a9a879764ae9f697ac77971e829aa6471c9a282b16634dbd327c7f",
   "stats_past_year": "60b4f68f9ccb1cebf1a7cb0bd79d7a0f19f52fa3718e85e1082a09ea3ca09a24",
-  "stats_past_year_period": "eeb312bf5365b3290a4ff3bff6215f02a69634259df9166cc2e502b25f9648ec",
   "stats_patterns": "b1a33fe2f3a09a16bdeeb25cbf42271526ef17154dcadea7cff8e3d100543df4",
   "stats_percent_right_90_days": "7c99a92915335522c2c3b59eccd2c876ca0677a08ba75a5e63319f074e78c6c6",
   "stats_right_in_last_days": "436e06fa1223cf6c94f56738cbdc619377d15975962f8356c771b0a570cec7f7",
@@ -89,11 +86,10 @@
     <string name="stats_go_to_today">今日</string>
     <string name="stats_not_yet">まだ</string>
     <string name="stats_part_failed">この部分を読み込めませんでした。</string>
+    <string name="stats_days_studied">学習した日数</string>
     <string name="stats_best_day">正答率が最も高い曜日</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">同じ</string>
-    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$sが最高の日</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s毎日</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
@@ -136,7 +132,7 @@
     <string name="stats_less">少ない</string>
     <string name="stats_more">多い</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="other">過去12か月で%1$s日学習しました</item>
+        <item quantity="other">過去%2$dか月間に学習した日数：%1$s日</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">学習なし</string>
@@ -205,10 +201,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">日別のエネルギー</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">過去1か月</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">過去3か月</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">過去1年</string>
 </resources>
