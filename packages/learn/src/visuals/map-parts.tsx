@@ -21,15 +21,16 @@ export type MapSelection =
   | { id: string; kind: "region" }
   | null;
 
-export type MapFigureState = {
+export type MapFigureData = {
   crop: MapBox;
-  drawing: BaseMapDrawing;
   entries: Map<string, MapEntry>;
   onSelect: (selection: MapSelection) => void;
   selection: MapSelection;
   tones: MapTone[];
   visual: MapVisual;
 };
+
+export type MapFigureState = MapFigureData & { drawing: BaseMapDrawing };
 
 function regionAtTap({
   drawing,
@@ -158,7 +159,7 @@ export function MapLegend({
 }: {
   column?: boolean;
   readoutId: string;
-  state: MapFigureState;
+  state: MapFigureData;
 }) {
   const { onSelect, selection, tones, visual } = state;
   const picked = selection?.kind === "class" ? selection.classIndex : null;
@@ -178,7 +179,7 @@ export function MapLegend({
               aria-controls={readoutId}
               aria-expanded={isPicked}
               className={cn(
-                "focus-visible:ring-ring/50 flex min-h-9 w-full items-center gap-2 rounded-lg px-2 text-start text-sm outline-none focus-visible:ring-[3px] motion-safe:transition-colors",
+                "focus-visible:ring-ring/50 min-h-control flex w-full items-center gap-2 rounded-lg px-2 text-start text-sm outline-none focus-visible:ring-[3px] motion-safe:transition-colors",
                 isPicked
                   ? "bg-muted ring-border font-medium ring-1 ring-inset"
                   : "hover:bg-muted/60",
@@ -235,13 +236,25 @@ function MapClassRegions({
   );
 }
 
-export function MapReadout({ id, state }: { id: string; state: MapFigureState }) {
+export function MapReadout({
+  id,
+  showClassRegions = false,
+  state,
+}: {
+  id: string;
+  showClassRegions?: boolean;
+  state: MapFigureData;
+}) {
   const { entries, selection, tones, visual } = state;
   const region = selection?.kind === "region" ? entries.get(selection.id) : undefined;
   const picked = selection?.kind === "class" ? visual.classes[selection.classIndex] : undefined;
 
   return (
-    <div className="empty:hidden" data-slot="map-readout" id={id}>
+    <div
+      className={cn("empty:hidden", picked && !showClassRegions && "sr-only")}
+      data-slot="map-readout"
+      id={id}
+    >
       {region && (
         <p className="border-border flex items-center gap-2 border-t pt-3 text-sm">
           <Swatch tone={tones[region.classIndex]} />

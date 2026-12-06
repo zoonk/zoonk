@@ -95,6 +95,7 @@ describe("base map index", () => {
       const index = baseMapIndex[id];
 
       expect(index).toBeDefined();
+      expect(index?.maxZoom).toBe(drawing?.maxZoom);
 
       const ids = drawing?.regions.map((region) => region.id) ?? [];
 

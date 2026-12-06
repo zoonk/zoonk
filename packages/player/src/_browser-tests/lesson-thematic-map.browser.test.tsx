@@ -75,7 +75,7 @@ async function loadDrawings() {
 describe("thematic maps", () => {
   beforeAll(loadDrawings, MODULE_LOAD_TIMEOUT_MS);
 
-  it("lists the legend lowest range first and shows a class's states when its entry is pressed", async () => {
+  it("keeps a picked class accessible inline and shows its states in the enlarged map", async () => {
     renderLessonPlayer({ lesson: buildLesson([explanationWith(LITERACY_MAP)]) });
 
     await expect.element(legendButton("Até 5%")).toBeVisible();
@@ -97,10 +97,20 @@ describe("thematic maps", () => {
 
     const states = page.getByRole("list", { name: "Mais de 15%" });
 
-    await expect.element(states.getByText("Alagoas")).toBeVisible();
-    await expect.element(states.getByText("17.7%")).toBeVisible();
+    await expect.element(states.getByText("Alagoas")).toBeInTheDocument();
+    await expect.element(states.getByText("17.7%")).toBeInTheDocument();
+    expect(readout()?.getBoundingClientRect().height).toBeLessThanOrEqual(1);
     await expect.element(states.getByText("Bahia")).not.toBeInTheDocument();
 
+    await figure().getByRole("button", { name: "Enlarge map" }).click();
+
+    const enlarged = page.getByRole("dialog");
+    const enlargedStates = enlarged.getByRole("list", { name: "Mais de 15%" });
+
+    await expect.element(enlargedStates.getByText("Alagoas")).toBeVisible();
+    await expect.element(enlargedStates.getByText("17.7%")).toBeVisible();
+
+    await enlarged.getByRole("button", { exact: true, name: "Close" }).click();
     await legendButton("Mais de 15%").click();
 
     await expect.element(states).not.toBeInTheDocument();
@@ -169,7 +179,16 @@ describe("thematic maps", () => {
 
       expect(legend?.left).toBeGreaterThanOrEqual(drawing?.right ?? Infinity);
 
+      const answerTop = page
+        .getByRole("radio", { name: "Nordeste" })
+        .element()
+        .getBoundingClientRect().top;
+
       await legendButton("Mais de 15%").click();
+
+      expect(
+        page.getByRole("radio", { name: "Nordeste" }).element().getBoundingClientRect().top,
+      ).toBe(answerTop);
 
       await expect.element(page.getByRole("radio", { name: "Nordeste" })).not.toBeChecked();
       await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();

@@ -1,7 +1,9 @@
 "use client";
 
 import { type BaseMapDrawing } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
+import { baseMapIndex } from "@zoonk/core/library/activities/base-maps/base-map-index";
 import { type MapVisual } from "@zoonk/core/library/steps/contract/step-contract";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Suspense, useId, useState } from "react";
 import { useBaseMap } from "../maps/base-map-store";
@@ -11,39 +13,31 @@ import { MapEnlargeButton } from "./map-enlarged";
 import {
   MapAsList,
   MapDrawing,
-  type MapFigureState,
+  type MapFigureData,
   MapLegend,
   MapReadout,
   type MapSelection,
 } from "./map-parts";
 
-function DrawnMap({
+function MapFigure({
   compact,
   drawing,
-  visual,
+  readoutId,
+  state,
 }: {
   compact: boolean;
-  drawing: BaseMapDrawing;
-  visual: MapVisual;
+  drawing: BaseMapDrawing | null;
+  readoutId: string;
+  state: MapFigureData;
 }) {
-  const readoutId = useId();
-  const [selection, setSelection] = useState<MapSelection>(null);
-  const crop = mapCrop({ drawing, visual });
+  const { crop, visual } = state;
   const side = compact && crop.height / crop.width >= SIDE_LEGEND_MIN_ASPECT;
-
-  const state: MapFigureState = {
-    crop,
-    drawing,
-    entries: mapEntries(visual),
-    onSelect: setSelection,
-    selection,
-    tones: mapClassTones(visual),
-    visual,
-  };
 
   return (
     <ChartFigure
-      action={<MapEnlargeButton readoutId={readoutId} state={state} />}
+      action={
+        <MapEnlargeButton readoutId={readoutId} state={drawing ? { ...state, drawing } : null} />
+      }
       slot="map-visual"
       source={visual.source}
       title={visual.title}
@@ -55,33 +49,44 @@ function DrawnMap({
             side && "@2xs:flex-row @2xs:items-center @2xs:gap-4",
           )}
         >
-          <MapDrawing
-            className={side ? "w-full @2xs:w-auto @2xs:min-w-0 @2xs:flex-1" : "w-full"}
-            state={state}
-          />
+          <div
+            className={cn(
+              "relative h-auto",
+              compact ? "max-h-80" : "max-h-96",
+              side ? "w-full @2xs:w-auto @2xs:min-w-0 @2xs:flex-1" : "w-full",
+            )}
+            style={{ aspectRatio: `${crop.width} / ${crop.height}` }}
+          >
+            {drawing ? (
+              <MapDrawing
+                className="absolute inset-0 h-full w-full"
+                state={{ ...state, drawing }}
+              />
+            ) : (
+              <Skeleton aria-hidden="true" className="absolute inset-0 size-full" />
+            )}
+          </div>
           <div className={side ? "min-w-0 @2xs:max-w-1/2 @2xs:shrink-0" : "min-w-0"}>
             <MapLegend column={side} readoutId={readoutId} state={state} />
           </div>
         </div>
-
         <MapReadout id={readoutId} state={state} />
       </div>
     </ChartFigure>
   );
 }
 
-function LoadedMap({ compact, visual }: { compact: boolean; visual: MapVisual }) {
-  const drawing = useBaseMap(visual.baseMapId);
+function LoadedMap(props: Omit<Parameters<typeof MapFigure>[0], "drawing">) {
+  const drawing = useBaseMap(props.state.visual.baseMapId);
+  const { visual } = props.state;
 
-  if (!drawing) {
-    return (
-      <ChartFigure slot="map-visual" source={visual.source} title={visual.title}>
-        <MapAsList visual={visual} />
-      </ChartFigure>
-    );
-  }
-
-  return <DrawnMap compact={compact} drawing={drawing} visual={visual} />;
+  return drawing ? (
+    <MapFigure {...props} drawing={drawing} />
+  ) : (
+    <ChartFigure slot="map-visual" source={visual.source} title={visual.title}>
+      <MapAsList visual={visual} />
+    </ChartFigure>
+  );
 }
 
 export function MapVisualView({
@@ -93,10 +98,42 @@ export function MapVisualView({
   compact?: boolean;
   visual: MapVisual;
 }) {
+  const readoutId = useId();
+  const [selection, setSelection] = useState<MapSelection>(null);
+  const index = baseMapIndex[visual.baseMapId];
+
+  if (!index) {
+    return (
+      <ChartFigure
+        className={className}
+        slot="map-visual"
+        source={visual.source}
+        title={visual.title}
+      >
+        <MapAsList visual={visual} />
+      </ChartFigure>
+    );
+  }
+
+  const crop = mapCrop({ drawing: index, visual });
+
+  const state: MapFigureData = {
+    crop,
+    entries: mapEntries(visual),
+    onSelect: setSelection,
+    selection,
+    tones: mapClassTones(visual),
+    visual,
+  };
+
   return (
     <div className={cn("w-full", className)}>
-      <Suspense>
-        <LoadedMap compact={compact} visual={visual} />
+      <Suspense
+        fallback={
+          <MapFigure compact={compact} drawing={null} readoutId={readoutId} state={state} />
+        }
+      >
+        <LoadedMap compact={compact} readoutId={readoutId} state={state} />
       </Suspense>
     </div>
   );

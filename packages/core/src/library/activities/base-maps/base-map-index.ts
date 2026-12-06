@@ -8,6 +8,7 @@ export type BaseMapRegionIndex = {
   box: { x: number; y: number; width: number; height: number };
 };
 export type BaseMapIndex = {
+  maxZoom: number;
   width: number;
   height: number;
   regions: readonly BaseMapRegionIndex[];

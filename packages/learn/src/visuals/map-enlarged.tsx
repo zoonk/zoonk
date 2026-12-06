@@ -89,7 +89,7 @@ export function MapEnlargeButton({
   state,
 }: {
   readoutId: string;
-  state: MapFigureState;
+  state: MapFigureState | null;
 }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
@@ -100,6 +100,7 @@ export function MapEnlargeButton({
     <>
       <Button
         className="text-muted-foreground"
+        disabled={!state}
         onClick={() => setOpen(true)}
         size="icon-sm"
         variant="ghost"
@@ -108,31 +109,35 @@ export function MapEnlargeButton({
         <span className="sr-only">{t("Enlarge map")}</span>
       </Button>
 
-      <ZoomDialog
-        onOpenChange={(isOpen) => {
-          if (!isOpen) {
-            zoom.fit();
-          }
+      {state && (
+        <ZoomDialog
+          onOpenChange={(isOpen) => {
+            if (!isOpen) {
+              zoom.fit();
+            }
 
-          setOpen(isOpen);
-        }}
-        open={open}
-      >
-        <ZoomDialogPopup data-slot="map-enlarged">
-          <ZoomDialogHeader>
-            <ZoomDialogTitle>{state.visual.title}</ZoomDialogTitle>
-            <span aria-hidden="true" className="size-(--control-height) shrink-0" />
-          </ZoomDialogHeader>
-          <ZoomDialogDescription />
+            setOpen(isOpen);
+          }}
+          open={open}
+        >
+          <ZoomDialogPopup data-slot="map-enlarged">
+            <ZoomDialogHeader>
+              <ZoomDialogTitle>{state.visual.title}</ZoomDialogTitle>
+              <span aria-hidden="true" className="size-(--control-height) shrink-0" />
+            </ZoomDialogHeader>
+            <ZoomDialogDescription />
 
-          <ZoomedMap state={state} zoom={zoom} />
+            <ZoomedMap state={state} zoom={zoom} />
 
-          <div className="border-border @container flex max-h-[45%] shrink-0 flex-col gap-3 overflow-y-auto border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <MapLegend readoutId={enlargedReadoutId} state={state} />
-            <MapReadout id={enlargedReadoutId} state={state} />
-          </div>
-        </ZoomDialogPopup>
-      </ZoomDialog>
+            <div className="border-border max-h-[45%] shrink-0 overflow-y-auto border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <div className="@container mx-auto flex w-full max-w-2xl flex-col gap-3">
+                <MapLegend readoutId={enlargedReadoutId} state={state} />
+                <MapReadout id={enlargedReadoutId} showClassRegions state={state} />
+              </div>
+            </div>
+          </ZoomDialogPopup>
+        </ZoomDialog>
+      )}
     </>
   );
 }

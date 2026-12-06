@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getQuestionMaterial } from "./question-material";
 
 const MAP = {
-  baseMapId: "brazil-regions",
+  baseMapId: "brazil-regions" as const,
   classes: [
     { label: "Nordeste", regions: [{ id: "BR-NE", name: "Nordeste", value: null }], upTo: null },
   ],

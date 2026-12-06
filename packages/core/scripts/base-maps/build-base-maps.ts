@@ -22,6 +22,7 @@ for (const map of activityBaseMaps) {
 
   index[map.id] = {
     height: drawing.height,
+    maxZoom: drawing.maxZoom,
     regions: drawing.regions.map(({ id, name, tone, box }) => ({
       aliases: aliasesFor(id),
       assignable: tone === "focus" && !id.startsWith("DISPUTED-") && !id.startsWith("EXT-"),
