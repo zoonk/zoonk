@@ -120,14 +120,14 @@ export function getFocusStarts({
   shown: readonly EffectItem[];
 }): AreaStart[] {
   const cut = new Set(computed.built.droppedSkillIds.flatMap((id) => focus.areaOf(id) ?? []));
-  const { graph, settings } = computed.state;
 
   return getAreaStarts({ ...focus, after: computed.built.items, before: shown }).map((start) => {
     if (start.after !== null || !cut.has(start.area)) {
       return start;
     }
 
-    const targets = getFocusTargets({ areas: [start.area], graph, settings });
+    // A start is named for its target, a subject's name when the learner named one, not its area.
+    const targets = focus.targets.filter((target) => target.name === start.area);
     return { ...start, leftOut: true, ...findRemedy({ computed, targets }) };
   });
 }

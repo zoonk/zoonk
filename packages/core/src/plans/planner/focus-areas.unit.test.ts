@@ -240,6 +240,15 @@ describe("focusing on a later area that builds on earlier ones, when time is sho
     expect(countArea(planned, "capstone")).toBeGreaterThan(0);
   });
 
+  it.each([10, 14])("brings in each of two focused areas with %i days to go", (days) => {
+    const unfocused = plannedLessons(chainPlan({ days, focusAreas: [] }));
+    const capstone = plannedLessons(chainPlan({ days, focusAreas: ["Capstone"] }));
+    const both = plannedLessons(chainPlan({ days, focusAreas: ["Methods", "Capstone"] }));
+
+    expect(countArea(both, "capstone")).toBeGreaterThan(countArea(unfocused, "capstone"));
+    expect(countArea(both, "methods")).toBeGreaterThanOrEqual(countArea(capstone, "methods"));
+  });
+
   it("studies what the focused area builds on before it", () => {
     const planned = plannedLessons(chainPlan({ days: 10, focusAreas: ["Capstone"] }));
     const first = planned.findIndex((id) => id.startsWith("capstone-1"));

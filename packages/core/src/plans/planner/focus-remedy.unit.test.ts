@@ -29,6 +29,19 @@ describe(findFocusRemedy, () => {
     expect(remedy).toStrictEqual({ minutes: 60 });
   });
 
+  it("names a daily time that fits though the most we suggest doesn't", () => {
+    const remedy = findFocusRemedy({
+      builtAt: (minutes) => planWith(minutes === 140 ? 10 : 0),
+      builtBy: () => planWith(10),
+      dailyMinutes: 60,
+      end: null,
+      targetDate: fromIsoDate("2026-10-05"),
+      targets: [target],
+    });
+
+    expect(remedy).toStrictEqual({ minutes: 140 });
+  });
+
   it("names the earliest later end date when no daily time up to 4 hours fits", () => {
     const remedy = findFocusRemedy({
       builtAt: () => planWith(0),

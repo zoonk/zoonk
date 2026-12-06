@@ -1,4 +1,4 @@
-import { keepFocusPaths } from "./focus-paths";
+import { keepFocusPaths, keepsReserved } from "./focus-paths";
 import { type PlanGraphSkill } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
 import { type Worth, isCutCore, rankDomainLessons, rankShortAreas } from "./rank-cores";
@@ -102,8 +102,26 @@ export function scheduleCoresFirst<TSchedule extends { dropped: readonly QueueUn
   const first = schedulePending(units);
 
   if (!worth) {
-    const focusFirst = paths && keepFocusPaths({ dropped: first.dropped, paths, units });
-    return { ...(focusFirst ? schedulePending(focusFirst) : first), yielded: [] };
+    const focus = paths && keepFocusPaths({ dropped: first.dropped, paths, units });
+
+    if (!focus) {
+      return { ...first, yielded: [] };
+    }
+
+    const [widest = [], ...narrower] = focus.tries;
+    const planned = schedulePending(widest);
+
+    const reaches = (schedule: TSchedule) =>
+      keepsReserved({ dropped: schedule.dropped, reserved: focus.reserved });
+
+    const reached = reaches(planned)
+      ? planned
+      : narrower
+          .values()
+          .map((order) => schedulePending(order))
+          .find((schedule) => reaches(schedule));
+
+    return { ...(reached ?? planned), yielded: [] };
   }
 
   const missing = sumMissingCores(first.dropped);

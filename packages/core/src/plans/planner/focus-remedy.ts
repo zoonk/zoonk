@@ -40,8 +40,8 @@ function getsMore({
 }
 
 /**
- * More time a day can fit less of an area (a weekly event takes a study day), so every time up to
- * the most we suggest (R26) is tried in order, after a first try at that most rules all of them out.
+ * Every time up to the most we suggest (R26), in order: more time can fit less of one area (a
+ * weekly event takes a study day, a whole outcome moves the cut), so no one try rules out the rest.
  */
 function findMinutes({
   builtAt,
@@ -52,11 +52,11 @@ function findMinutes({
   dailyMinutes: number;
   fits: (built: Planned) => boolean;
 }): number | null {
-  if (dailyMinutes >= MAX_SUGGESTED_DAILY_MINUTES || !fits(builtAt(MAX_SUGGESTED_DAILY_MINUTES))) {
+  const first = (Math.floor(dailyMinutes / MINUTES_STEP) + 1) * MINUTES_STEP;
+
+  if (first > MAX_SUGGESTED_DAILY_MINUTES) {
     return null;
   }
-
-  const first = (Math.floor(dailyMinutes / MINUTES_STEP) + 1) * MINUTES_STEP;
 
   const times = Array.from(
     { length: (MAX_SUGGESTED_DAILY_MINUTES - first) / MINUTES_STEP + 1 },

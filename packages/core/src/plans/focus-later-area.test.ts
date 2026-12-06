@@ -43,7 +43,7 @@ async function setup({ dailyMinutes, targetDate }: { dailyMinutes: number; targe
       where: { kind: "lesson", planId: plan.id, skillId: { in: [...capstone] }, status: "todo" },
     });
 
-  return { countCapstone, goal };
+  return { capstone, countCapstone, goal };
 }
 
 describe("focusing on a later area of a plan short on time", () => {
@@ -125,6 +125,39 @@ describe("focusing on a later area of a plan short on time", () => {
               leftOut: true,
               minutes: expect.any(Number),
             },
+          ]),
+        },
+      },
+      status: "applied",
+    });
+  });
+
+  it("says what brings in a subject the learner named that still doesn't fit", async () => {
+    const { capstone, goal } = await setup({ dailyMinutes: 10, targetDate: "2020-10-03" });
+    const [project = ""] = capstone;
+
+    const result = await changeGoalPlan({
+      goalId: goal.id,
+      input: {
+        operations: [
+          {
+            areas: ["Methods", "Capstone"],
+            kind: "focusAreas",
+            parts: [{ area: "Capstone", name: "Final project", skillIds: [project] }],
+          },
+        ],
+      },
+    });
+
+    expect(result).toMatchObject({
+      change: {
+        effect: {
+          areaStarts: expect.arrayContaining([
+            expect.objectContaining({
+              area: "Final project",
+              leftOut: true,
+              minutes: expect.any(Number),
+            }),
           ]),
         },
       },
