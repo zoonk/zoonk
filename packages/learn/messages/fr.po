@@ -10628,19 +10628,14 @@ msgid "Nothing changed. All {areas} lessons are already in your plan."
 msgstr "Rien n’a changé. Toutes les leçons de {areas} sont déjà dans ton plan."
 
 #: src/plan/plan-focus-remedy.tsx
-msgctxt "H4wf-R"
-msgid "Nothing changed. To fit more of {areas}, study {time} a day."
-msgstr "Rien n’a changé. Pour inclure davantage de {areas} dans ton plan, étudie {time} par jour."
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "Rien n’a changé. Pour faire plus de place à {areas}, repousse ta date de fin."
 
 #: src/plan/plan-focus-remedy.tsx
 msgctxt "G4PbI_"
 msgid "Nothing changed. To fit more of {areas}, study longer each day."
 msgstr "Rien n’a changé. Pour intégrer davantage de {areas}, étudie plus longtemps chaque jour."
-
-#: src/plan/plan-focus-remedy.tsx
-msgctxt "khdUI7"
-msgid "Nothing changed. To fit more of {areas}, move your end date to {date}."
-msgstr "Rien n’a changé. Pour intégrer davantage de {areas}, repousse ta date de fin au {date}."
 
 #: src/plan/plan-focus-remedy.tsx
 msgctxt "h-q-oq"

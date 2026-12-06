@@ -5,28 +5,17 @@ import { useFormatIsoDate } from "../_utils/iso-date";
 import { useFormatDuration } from "../_utils/time-format";
 import { type PlanChangeOutcome } from "./plan-context";
 
+/** The button below names the time or the date, so the note says only which one it takes. */
 export function UnchangedFocusText({ areas, unchanged }: { areas: string; unchanged: Unchanged }) {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
-  const formatDate = useFormatIsoDate();
 
   if (unchanged.reason === "alreadyIn") {
     return t("Nothing changed. All {areas} lessons are already in your plan.", { areas });
   }
 
-  if (unchanged.minutes !== null) {
-    return t("Nothing changed. To fit more of {areas}, study {time} a day.", {
-      areas,
-      time: formatDuration(unchanged.minutes),
-    });
-  }
-
-  return unchanged.date === null
-    ? t("Nothing changed. To fit more of {areas}, study longer each day.", { areas })
-    : t("Nothing changed. To fit more of {areas}, move your end date to {date}.", {
-        areas,
-        date: formatDate(unchanged.date, "sentence"),
-      });
+  return unchanged.minutes === null && unchanged.date !== null
+    ? t("Nothing changed. To fit more of {areas}, move your end date.", { areas })
+    : t("Nothing changed. To fit more of {areas}, study longer each day.", { areas });
 }
 
 type Unchanged = Extract<PlanChangeOutcome, { status: "unchanged" }>;

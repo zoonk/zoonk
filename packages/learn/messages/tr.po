@@ -10628,19 +10628,14 @@ msgid "Nothing changed. All {areas} lessons are already in your plan."
 msgstr "Değişiklik yok. {areas} için tüm dersler zaten planında."
 
 #: src/plan/plan-focus-remedy.tsx
-msgctxt "H4wf-R"
-msgid "Nothing changed. To fit more of {areas}, study {time} a day."
-msgstr "Hiçbir şey değişmedi. {areas} için daha fazla yer açmak için günde {time} çalış."
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "Hiçbir şey değişmedi. Daha fazla {areas} sığdırmak için bitiş tarihini ileri al."
 
 #: src/plan/plan-focus-remedy.tsx
 msgctxt "G4PbI_"
 msgid "Nothing changed. To fit more of {areas}, study longer each day."
 msgstr "Değişiklik yok. {areas} için daha fazla ders sığdırmak üzere her gün daha uzun çalış."
-
-#: src/plan/plan-focus-remedy.tsx
-msgctxt "khdUI7"
-msgid "Nothing changed. To fit more of {areas}, move your end date to {date}."
-msgstr "Hiçbir şey değişmedi. Daha fazla {areas} çalışabilmek için bitiş tarihini {date} yap."
 
 #: src/plan/plan-focus-remedy.tsx
 msgctxt "h-q-oq"
