@@ -900,46 +900,29 @@ struct LessonPlayerState: Equatable, Sendable {
     leaveOutAhead({ unavailable.contains($0) }, completionStatus: .ready, now: now)
   }
 
-  /// The lesson read again in the language's other alphabet: every screen shows its new words,
-  /// and each checked one its answer as the run saved it, which comes back in the new alphabet too.
-  /// A checked answer the server doesn't have yet is written the new way from the screen's own
-  /// texts. The learner stays where they are; the open screen's unchecked answer goes, since what
-  /// it offered to pick was written in the other one.
-  mutating func showWords(of fresh: [LessonStep], saved: [LessonRunAnswer]) {
+  /// The lesson read again in the language's other alphabet: every screen shows its new words, and
+  /// each checked one its answer written the new way from the screen's own texts, as the device
+  /// holds it, saved or not. The learner stays where they are; the open screen's unchecked answer
+  /// goes, since what it offered to pick was written in the other one.
+  mutating func showWords(of fresh: [LessonStep]) {
     let rewrites = ScreenTextRewrites(from: steps, to: fresh)
 
     for step in fresh where steps[step.id] != nil {
       steps[step.id] = step
     }
 
-    let savedByStep = Dictionary(grouping: saved, by: \.stepId)
-
-    // A retried question's earlier copy shows its first attempt, which the run saved first.
-    for (id, attempt) in firstAttempts {
-      if let first = savedByStep[id]?.first {
-        firstAttempts[id] = Attempt(
-          answer: first.answer, result: first.result, round: attempt.round)
-      } else {
-        firstAttempts[id] = Attempt(
-          answer: attempt.answer.map(rewrites.rewrite), result: rewrites.rewrite(attempt.result),
-          round: attempt.round)
-      }
-    }
-
-    for (id, result) in results {
-      if let last = savedByStep[id]?.last {
-        results[id] = last.result
-        answers[id] = last.answer
-      } else {
-        results[id] = rewrites.rewrite(result)
-        answers[id] = answers[id].map(rewrites.rewrite)
-      }
-    }
-
     if phase == .playing, let id = currentStep?.id, results[id] == nil {
       answers[id] = nil
     }
 
+    answers = answers.mapValues(rewrites.rewrite)
+    results = results.mapValues(rewrites.rewrite)
+    missedTries = missedTries.mapValues(rewrites.rewrite)
+    firstAttempts = firstAttempts.mapValues { attempt in
+      Attempt(
+        answer: attempt.answer.map(rewrites.rewrite), result: rewrites.rewrite(attempt.result),
+        round: attempt.round)
+    }
     wordsVersion += 1
   }
 

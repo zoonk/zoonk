@@ -255,18 +255,30 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentStep?.id, "check")
     XCTAssertNil(state.results["check"])
 
-    let latin = LessonRunAnswer(
-      stepId: "check", answeredAt: .now, answer: .check(optionId: "wrong"),
-      result: LessonStepResult(
-        isCorrect: false, answerText: nil, correctAnswer: nil, feedback: "Pogrešno"))
-    state.showWords(of: try lessonSteps(), saved: [latin])
+    state.showWords(of: try lessonSteps(wrongReason: "To je Lion."))
     state.goBack()
     state.goBack()
 
     XCTAssertEqual(state.currentStep?.id, "check")
     XCTAssertEqual(
-      state.showingAttemptInView().currentResult?.feedback, "Pogrešno",
+      state.showingAttemptInView().currentResult?.feedback, "To je Lion.",
       "the earlier copy shows its first attempt in the new letters")
+  }
+
+  func testAnAlphabetSwitchKeepsARightRetryTheServerHasNotSavedOverItsSavedMiss() throws {
+    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
+    state.continueLesson()
+    state.continueLesson()
+    try answerCheck(&state, optionId: "wrong")
+    state.continueLesson()
+    state.continueLesson()
+    try answerCheck(&state, optionId: "right", attemptId: "retry")
+
+    state.showWords(of: try lessonSteps(wrongReason: "To je Lion."))
+
+    XCTAssertEqual(state.results["check"]?.isCorrect, true)
+    XCTAssertEqual(state.results["check"]?.attemptId, "retry")
+    XCTAssertEqual(state.answers["check"], .check(optionId: "right"))
   }
 
   func testAnAlphabetSwitchRewritesACheckedAnswerTheServerDoesNotHaveYet() throws {
@@ -277,11 +289,11 @@ final class LessonPlayerStateTests: XCTestCase {
     state.resolve(
       blank.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(answer, step: blank))))
 
-    state.showWords(of: [try step(serbianBlank("sam", "Ja"))], saved: [])
+    state.showWords(of: [try step(serbianBlank("sam", "Ja"))])
     XCTAssertEqual(state.answers[blank.id], .fillBlank(userAnswers: ["sam"]))
     XCTAssertEqual(state.results[blank.id]?.isCorrect, true)
 
-    state.showWords(of: [try step(serbianBlank("сам", "Ја"))], saved: [])
+    state.showWords(of: [try step(serbianBlank("сам", "Ја"))])
     XCTAssertEqual(state.answers[blank.id], .fillBlank(userAnswers: ["сам"]))
   }
 
@@ -877,8 +889,13 @@ final class LessonPlayerStateTests: XCTestCase {
     state.resolve(step.id, result: LessonStepResult(grade, attemptId: attemptId))
   }
 
-  private func lessonSteps(extraCheck: Bool = false) throws -> [LessonStep] {
-    var steps = [try step(textHook), try step(explanation), try step(check(id: "check"))]
+  private func lessonSteps(extraCheck: Bool = false, wrongReason: String = "That's Lyon.") throws
+    -> [LessonStep]
+  {
+    var steps = [
+      try step(textHook), try step(explanation),
+      try step(check(id: "check", wrongReason: wrongReason)),
+    ]
 
     if extraCheck {
       steps.append(
@@ -1190,13 +1207,13 @@ private let workedExample = teaching(
     #"{"problem": "2 + 2", "steps": [{"text": "Add"}, {"text": "Done", "math": "4"}], "result": "4"}"#
 )
 
-private func check(id: String) -> String {
+private func check(id: String, wrongReason: String = "That's Lyon.") -> String {
   teaching(
     id, kind: "check",
     content: #"""
       {"question": "Capital of France?", "basis": null, "options": [
         {"id": "right", "isCorrect": true, "reason": "It is.", "text": "Paris"},
-        {"id": "wrong", "isCorrect": false, "reason": "That's Lyon.", "text": "Lyon"}]}
+        {"id": "wrong", "isCorrect": false, "reason": "\#(wrongReason)", "text": "Lyon"}]}
       """#)
 }
 

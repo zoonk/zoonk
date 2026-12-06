@@ -904,10 +904,10 @@ final class LessonPlayerStore {
 
   /// The title, every screen and each checked answer take their words in the new alphabet; the
   /// open screen starts clean, since what it offers to pick was written in the other one. Every
-  /// activity's held work goes too, so a checked one draws its saved answer in the new letters.
+  /// activity's held work goes too, so a checked one draws its answer in the new letters.
   private func showScript(of fresh: PlayableLesson) {
     lesson = fresh
-    state?.showWords(of: fresh.steps.map(playable), saved: fresh.resume)
+    state?.showWords(of: fresh.steps.map(playable))
     works.removeAll()
   }
 

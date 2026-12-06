@@ -3,8 +3,11 @@ import ZoonkAPI
 
 /// The texts a screen reads differently in its fresh copy (the lesson in its other alphabet), to
 /// write what the learner picked from it the new way: a tile, a pattern table's ending, a pair.
+/// Each word of them is kept too, only for the lesson's own words quoted in feedback: a line in the
+/// learner's language keeps "to" or "a" even where Serbian has them.
 struct ScreenTextRewrites {
   private var texts: [String: String] = [:]
+  private var words: [String: String] = [:]
 
   init(from shown: [String: LessonStep], to fresh: [LessonStep]) {
     for step in fresh {
@@ -15,8 +18,6 @@ struct ScreenTextRewrites {
       collect(before: Self.json(before), after: Self.json(step))
     }
   }
-
-  var isEmpty: Bool { texts.isEmpty }
 
   /// What the learner typed or said is their own and keeps its letters.
   func rewrite(_ answer: LessonAnswer) -> LessonAnswer {
@@ -37,11 +38,46 @@ struct ScreenTextRewrites {
     }
   }
 
+  /// The learner's own words in a correction and what was heard keep their letters.
   func rewrite(_ result: LessonStepResult) -> LessonStepResult {
     var rewritten = result
     rewritten.answerText = result.answerText.map(rewrite)
     rewritten.correctAnswer = result.correctAnswer.map(rewrite)
+    rewritten.feedback = result.feedback.map(rewrite)
+    rewritten.corrections = result.corrections.map {
+      LessonStepResult.Correction(wrong: $0.wrong, right: lessonWords($0.right))
+    }
+    rewritten.heard = result.heard.map { heard in
+      SpokenHeard(
+        words: heard.words.map {
+          SpokenHeard.Word(text: lessonWords($0.text), status: $0.status, heard: $0.heard)
+        },
+        wordsToPractice: heard.wordsToPractice.map {
+          SpokenHeard.PracticeWord(
+            text: lessonWords($0.text), audioUrl: $0.audioUrl, respelling: $0.respelling,
+            tip: $0.tip)
+        })
+    }
     return rewritten
+  }
+
+  /// The lesson's own words quoted in feedback (a correction's right words, a word to practice).
+  private func lessonWords(_ text: String) -> String {
+    texts[text]
+      ?? text.split(separator: " ", omittingEmptySubsequences: false).map { piece in
+        let word = String(piece)
+        let bare = Self.bare(word)
+        guard !bare.isEmpty, let rewritten = words[bare] else {
+          return word
+        }
+
+        return word.replacingOccurrences(of: bare, with: rewritten)
+      }
+      .joined(separator: " ")
+  }
+
+  private static func bare(_ word: String) -> String {
+    word.trimmingCharacters(in: CharacterSet.letters.union(.decimalDigits).inverted)
   }
 
   /// A text the screen wrote, whole or word by word (a word bank's answer joins its tiles).
@@ -66,6 +102,7 @@ struct ScreenTextRewrites {
     case (let old as String, let new as String):
       if old != new {
         texts[old] = new
+        collectWords(before: old, after: new)
       }
     case (let old as [Any], let new as [Any]):
       for (oldItem, newItem) in zip(old, new) {
@@ -77,6 +114,25 @@ struct ScreenTextRewrites {
       }
     default:
       break
+    }
+  }
+
+  /// A text written again letter for letter keeps its words in place.
+  private mutating func collectWords(before: String, after: String) {
+    let oldWords = before.split(separator: " ", omittingEmptySubsequences: false)
+    let newWords = after.split(separator: " ", omittingEmptySubsequences: false)
+
+    guard oldWords.count == newWords.count else {
+      return
+    }
+
+    for (old, new) in zip(oldWords, newWords) {
+      let bare = Self.bare(String(old))
+      let rewritten = Self.bare(String(new))
+
+      if !bare.isEmpty, bare != rewritten, words[bare] == nil {
+        words[bare] = rewritten
+      }
     }
   }
 
