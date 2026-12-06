@@ -91,6 +91,7 @@ import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
 import { planRoutineFitTask } from "./plan-routine-fit/task";
+import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readProductPagesTask } from "./read-product-pages/task";
@@ -251,6 +252,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memorySessionPatternsTask,
       suggestProfileToolsTask,
       backgroundPlacementTask,
+      practitionerAudienceTask,
     ],
   },
   {
