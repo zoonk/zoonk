@@ -693,6 +693,40 @@ describe("writing grades", () => {
     expect(gradeWritingEvidence).toHaveBeenCalledOnce();
   });
 
+  it("tells an answer too short to grade that its signature scores zero", async () => {
+    vi.mocked(gradeWritingEvidence).mockClear();
+
+    const signed = {
+      ...content,
+      writing: {
+        ...basis,
+        grading: {
+          ...basis.grading,
+          zeroing: [
+            { citation, kinds: ["identification" as const], text: "Signed answers score zero" },
+          ],
+        },
+        minimumWords: 30,
+      },
+    };
+
+    const grade = (text: string) =>
+      gradeWriting({ content: signed, language: "pt", previousNextSteps: [], text });
+
+    await expect(grade("Uma resposta.\nAssinatura: Maria Silva")).resolves.toMatchObject({
+      nextStep: { kind: "zero" },
+      zeroKind: "identification",
+      zeroReason: "Signed answers score zero",
+    });
+
+    await expect(grade("Uma resposta.\nAssinatura: Nome Candidato")).resolves.toMatchObject({
+      nextStep: { kind: "short" },
+      zeroReason: null,
+    });
+
+    expect(gradeWritingEvidence).not.toHaveBeenCalled();
+  });
+
   it("requires an admission and accepts long submissions without trimming", () => {
     const text = `  ${"A legal argument. ".repeat(1000)}\n`;
     const input = { admissionId: conditions.admissionId, durationMs: 210 * 60 * 1000, text };
