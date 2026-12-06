@@ -8125,10 +8125,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "Não dá para incluir a prova prática em um simulado."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "Este simulado foi mais curto, então não incluiu {name}."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} só aparece nos simulados completos."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"

@@ -8125,10 +8125,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "실기 시험은 모의고사에 포함할 수 없어요."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "이번 모의고사는 분량이 짧아서 {name}을(를) 포함하지 않았어요."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "전체 모의고사에만 {name} 파트가 있어요."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
