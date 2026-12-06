@@ -1,4 +1,5 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -6,6 +7,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
 import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
 import { getPronunciationReviews } from "../language/pronunciation/get-pronunciation-reviews";
@@ -595,6 +597,34 @@ describe(disputeSpokenTake, () => {
 
     await expect(
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+    ).resolves.toMatchObject({ stage: 0 });
+  });
+
+  it("counts a guest's held review take toward the account's review of the same word once they sign up", async () => {
+    const { goal, review, user, word } = await learnerWithReview({ stage: 2 });
+    const account = await userFixture();
+
+    const [kept] = await Promise.all([
+      pronunciationReviewFixture({ stage: 3, userId: account.id, wordId: word.id }),
+      prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } }),
+    ]);
+
+    const roundId = crypto.randomUUID();
+    const held = await sayReview({ goalId: goal.id, heard: "hent", reviewId: review.id, roundId });
+
+    await linkGuestAccount({ account, guestUserId: user.id });
+    mockSession(account.id);
+
+    await expect(
+      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
+    ).resolves.toMatchObject({ result: { correct: 0, total: 1 }, status: "ready" });
+
+    await expect(
+      prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
+    ).resolves.toMatchObject({ isCorrect: false, userId: account.id });
+
+    await expect(
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: kept.id } }),
     ).resolves.toMatchObject({ stage: 0 });
   });
 
