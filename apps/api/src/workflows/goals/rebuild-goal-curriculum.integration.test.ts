@@ -38,6 +38,7 @@ describe(rebuildGoalCurriculumWorkflow, () => {
 
     await expect(rebuild.returnValue).resolves.toMatchObject({ goalId, status: "missing" });
     await expect(readStreamToEnd(rebuild)).resolves.toContain('"reason":"notFound"');
+    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
   it("starts from the saved graph while the first run still holds its token", async () => {

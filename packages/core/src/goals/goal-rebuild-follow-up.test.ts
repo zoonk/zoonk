@@ -14,8 +14,8 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../entitlements/limits";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { getGoalGenerationAccess } from "../lookahead/goal-generation-access";
+import { admitGoalRebuild } from "./admit-goal-rebuild";
 import {
-  admitGoalRebuild,
   finishGoalRebuild,
   isGoalRebuildOwed,
   recordGoalRebuildSaved,

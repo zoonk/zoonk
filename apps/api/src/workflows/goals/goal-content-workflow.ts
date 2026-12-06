@@ -253,6 +253,15 @@ async function loadInitialCurriculum({
   }
 }
 
+export async function reportMissingGoal(goalId: string): Promise<GoalContentResult> {
+  await goalProgressStep(
+    { entityId: goalId, reason: "notFound", status: "error", step: WORKFLOW_ERROR_STEP },
+    { last: true },
+  );
+
+  return { goalId, speculativeLessonIds: [], status: "missing" };
+}
+
 export async function goalContentWorkflow(input: GoalContentInput): Promise<GoalContentResult> {
   "use workflow";
 
@@ -265,12 +274,7 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
   const loaded = await loadInitialCurriculum({ input, workflowRunId });
 
   if (!loaded) {
-    await goalProgressStep(
-      { entityId: goalId, reason: "notFound", status: "error", step: WORKFLOW_ERROR_STEP },
-      { last: true },
-    );
-
-    return { goalId, speculativeLessonIds: [], status: "missing" };
+    return reportMissingGoal(goalId);
   }
 
   const { context, initial } = loaded;

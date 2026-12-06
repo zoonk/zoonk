@@ -1,8 +1,5 @@
-import {
-  admitGoalRebuild,
-  findGoalResearch,
-  finishGoalRebuild,
-} from "@zoonk/core/goals/goal-rebuild-follow-up";
+import { admitGoalRebuild } from "@zoonk/core/goals/admit-goal-rebuild";
+import { findGoalResearch, finishGoalRebuild } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { recordGoalBuildFailure } from "@zoonk/core/goals/record-goal-generation";
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { readGoalGraphState } from "@zoonk/core/library/curriculum/begin-goal-curriculum";

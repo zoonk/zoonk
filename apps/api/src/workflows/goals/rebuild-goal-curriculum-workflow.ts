@@ -7,6 +7,7 @@ import {
   type GoalContentInput,
   getGoalContentToken,
   goalContentWorkflow,
+  reportMissingGoal,
 } from "./goal-content-workflow";
 import {
   admitGoalRebuildStep,
@@ -76,6 +77,11 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
     const state = await waitForSavedGraph(goalId);
     await waitForGoalResearch(goalId);
     const work = await admitGoalRebuildStep({ followUp, goalId });
+
+    if (work === "missing") {
+      outcome = "finished";
+      return await reportMissingGoal(goalId);
+    }
 
     if (!work) {
       outcome = "notOwed";
