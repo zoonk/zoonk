@@ -82,7 +82,7 @@ function spreadsOfFresh({ group, run }: { group: Group<ReadCatalog>; run: Run })
     }
 
     return {
-      spreads: spreadFrom({ from, group, locales: [locale] }),
+      spreads: spreadFrom({ from, group, locales: [locale], skipUncopyable: true }),
       touched: [`${from.shape.key}\u{0}${locale}`],
     };
   });

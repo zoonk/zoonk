@@ -13,15 +13,21 @@ import { rewrite } from "./rewrite.ts";
 
 export type Spread = { occurrence: Occurrence<ReadCatalog>; locale: string; translation: string };
 
-/** Copies `from`'s wording in each of `locales` to every other copy of its string that reads differently. */
+/**
+ * Copies `from`'s wording in each of `locales` to every other copy of its string that reads differently. A copy it
+ * can't write (a web tag around words, which a native wording never had) stops an explicit copy with an error, and is
+ * skipped by an automatic one with `skipUncopyable`, so that copy's own package translates it.
+ */
 export function spreadFrom({
   group,
   from,
   locales,
+  skipUncopyable = false,
 }: {
   group: Group<ReadCatalog>;
   from: Occurrence<ReadCatalog>;
   locales: readonly string[];
+  skipUncopyable?: boolean;
 }): Spread[] {
   return locales.flatMap((locale) => {
     if (!hasTranslation(from, locale)) {
@@ -48,9 +54,13 @@ export function spreadFrom({
         translation: from.message.translations[locale] ?? "",
       });
 
+      if (translation === undefined && skipUncopyable) {
+        return [];
+      }
+
       if (translation === undefined) {
         throw new Error(
-          `Can't copy ${addressOf(from)}'s ${locale} wording to ${addressOf(occurrence)}: their arguments don't match.`,
+          `Can't copy ${addressOf(from)}'s ${locale} wording to ${addressOf(occurrence)}: their arguments don't match, or it has tags around words. Copy from a web copy instead.`,
         );
       }
 
@@ -144,13 +154,13 @@ export function fillsOf(group: Group<ReadCatalog>): Spread[] {
   return locales.flatMap((locale) => {
     const translated = group.occurrences.filter((occurrence) => hasTranslation(occurrence, locale));
     const wordings = new Set(translated.map((occurrence) => wordingOf({ locale, occurrence })));
-    const [from] = translated;
+    const from = translated.find((occurrence) => isWeb(occurrence)) ?? translated[0];
 
     if (!from || wordings.size !== 1) {
       return [];
     }
 
-    return spreadFrom({ from, group, locales: [locale] }).filter((spread) =>
+    return spreadFrom({ from, group, locales: [locale], skipUncopyable: true }).filter((spread) =>
       needsFill({ locale, occurrence: spread.occurrence }),
     );
   });

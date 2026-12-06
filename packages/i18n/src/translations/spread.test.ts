@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type ReadCatalog } from "./catalogs.ts";
 import { type Catalog, type PackageName, addressOf, groupsOf } from "./groups.ts";
-import { spreadFrom } from "./spread.ts";
+import { fillsOf, spreadFrom } from "./spread.ts";
 
 function catalog(
   packageName: PackageName,
@@ -56,5 +56,26 @@ describe(spreadFrom, () => {
     const from = group!.occurrences[0]!;
 
     expect(spreadFrom({ from, group: group!, locales: ["de"] })).toStrictEqual([]);
+  });
+
+  it("leaves a web copy with tags around words to its own translation when only a native copy has one", () => {
+    const [group] = groupsOf([
+      catalog("learn", [{ english: "<number>+{points}</number> <words>Brain Power</words>" }]),
+      catalog("android", [
+        {
+          english: "+{arg1} Brain Power",
+          kinds: { arg1: "d" },
+          translations: { pt: "+{arg1} de Poder Cerebral" },
+        },
+      ]),
+    ]);
+
+    expect(fillsOf(group!)).toStrictEqual([]);
+
+    const native = group!.occurrences.find(
+      (occurrence) => occurrence.catalog.packageName === "android",
+    )!;
+
+    expect(() => spreadFrom({ from: native, group: group!, locales: ["pt"] })).toThrow(/web copy/u);
   });
 });
