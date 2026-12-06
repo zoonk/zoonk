@@ -9,20 +9,31 @@ struct ScreenTextRewrites {
   private var texts: [String: String] = [:]
   private var words: [String: String] = [:]
 
-  init(from shown: [String: LessonStep], to fresh: [LessonStep]) {
-    for step in fresh {
-      guard let before = shown[step.id], before != step else {
-        continue
-      }
+  static let none = ScreenTextRewrites()
 
-      collect(before: Self.json(before), after: Self.json(step))
+  /// Each screen's own rewrites, so a word another screen rewrites ("а" for "a") never reaches text
+  /// in the learner's language.
+  static func byStep(from shown: [String: LessonStep], to fresh: [LessonStep]) -> [String: Self] {
+    var rewrites: [String: Self] = [:]
+
+    for step in fresh {
+      if let before = shown[step.id], before != step {
+        var screen = Self()
+        screen.collect(before: json(before), after: json(step))
+        rewrites[step.id] = screen
+      }
     }
+
+    return rewrites
   }
+
+  private init() {}
 
   /// What the learner typed or said is their own and keeps its letters.
   func rewrite(_ answer: LessonAnswer) -> LessonAnswer {
     switch answer {
-    case .typedAnswer, .spokenAnswer, .unsupported:
+    // A listening answer arranges the translation's tiles, in the learner's language.
+    case .typedAnswer, .spokenAnswer, .listening, .unsupported:
       return answer
     default:
       guard let data = try? JSONEncoder().encode(answer),

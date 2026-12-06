@@ -927,7 +927,8 @@ struct LessonPlayerState: Equatable, Sendable {
   /// holds it, saved or not. The learner stays where they are; the open screen's unchecked answer
   /// goes, since what it offered to pick was written in the other one.
   mutating func showWords(of fresh: [LessonStep]) {
-    let rewrites = ScreenTextRewrites(from: steps, to: fresh)
+    let rewrites = ScreenTextRewrites.byStep(from: steps, to: fresh)
+    let of = { (id: String) in rewrites[id] ?? .none }
 
     for step in fresh where steps[step.id] != nil {
       steps[step.id] = step
@@ -937,14 +938,18 @@ struct LessonPlayerState: Equatable, Sendable {
       answers[id] = nil
     }
 
-    answers = answers.mapValues(rewrites.rewrite)
-    results = results.mapValues(rewrites.rewrite)
-    missedTries = missedTries.mapValues(rewrites.rewrite)
-    firstAttempts = firstAttempts.mapValues { attempt in
-      Attempt(
-        answer: attempt.answer.map(rewrites.rewrite), result: rewrites.rewrite(attempt.result),
-        round: attempt.round)
-    }
+    answers = Dictionary(uniqueKeysWithValues: answers.map { ($0, of($0).rewrite($1)) })
+    results = Dictionary(uniqueKeysWithValues: results.map { ($0, of($0).rewrite($1)) })
+    missedTries = Dictionary(uniqueKeysWithValues: missedTries.map { ($0, of($0).rewrite($1)) })
+    firstAttempts = Dictionary(
+      uniqueKeysWithValues: firstAttempts.map { id, attempt in
+        (
+          id,
+          Attempt(
+            answer: attempt.answer.map(of(id).rewrite), result: of(id).rewrite(attempt.result),
+            round: attempt.round)
+        )
+      })
     wordsVersion += 1
   }
 

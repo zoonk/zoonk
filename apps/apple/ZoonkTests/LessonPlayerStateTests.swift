@@ -297,6 +297,31 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.answers[blank.id], .fillBlank(userAnswers: ["сам"]))
   }
 
+  func testAnAlphabetSwitchRewritesEachScreenFromItsOwnWordsOnly() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson",
+      steps: [try step(serbianBlank("a", "Ti")), try step(serbianBlank("a", "I", id: "english"))])
+
+    for id in ["blank", "english"] {
+      let screen = try XCTUnwrap(state.currentStep)
+      XCTAssertEqual(screen.id, id)
+      let answer = LessonAnswer.fillBlank(userAnswers: ["a"])
+      state.select(answer, for: id)
+      state.resolve(
+        id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(answer, step: screen))))
+      state.continueLesson()
+    }
+
+    state.showWords(of: [
+      try step(serbianBlank("а", "Ти")), try step(serbianBlank("a", "I", id: "english")),
+    ])
+
+    XCTAssertEqual(state.answers["blank"], .fillBlank(userAnswers: ["а"]))
+    XCTAssertEqual(
+      state.answers["english"], .fillBlank(userAnswers: ["a"]),
+      "a screen the switch didn't rewrite keeps its words")
+  }
+
   func testPreviousGoesBackPastARetryStillToAnswerShowingItsFirstAttempt() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()
@@ -1277,9 +1302,9 @@ private let fillBlank = language(
     #"{"template": "Je [BLANK] ici.", "answers": ["suis"], "distractors": ["es"], "feedback": "Je → suis."}"#
 )
 
-private func serbianBlank(_ answer: String, _ subject: String) -> String {
+private func serbianBlank(_ answer: String, _ subject: String, id: String = "blank") -> String {
   language(
-    "blank", kind: "fillBlank",
+    id, kind: "fillBlank",
     content:
       #"{"template": "\#(subject) [BLANK] ovde.", "answers": ["\#(answer)"], "distractors": [], "feedback": "\#(subject) \#(answer)."}"#
   )
