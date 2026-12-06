@@ -23,6 +23,7 @@ const literacyChart = {
     },
   ],
   source: "IBGE, Censo Demográfico 2022",
+  sourceUrl: "https://sidra.ibge.gov.br/tabela/10091",
   title: t(
     "Literacy rate of people aged 15 or older, by region, 2022",
     "Taxa de alfabetização das pessoas de 15 anos ou mais, por região, 2022",
