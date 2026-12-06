@@ -48,6 +48,7 @@ struct LessonsMeter: View {
         verbatim: [
           place, minutes > 0 ? planDurationText(minutes: Double(minutes)) : nil,
         ].compactMap(\.self).joinedFacts()))
+    .layoutBlock(.graphic)
   }
 
   @ViewBuilder
