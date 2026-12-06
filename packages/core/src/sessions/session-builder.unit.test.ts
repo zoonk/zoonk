@@ -78,6 +78,10 @@ function getFullReview(input: SessionBuildInput) {
   return buildSessionBlocks(input).blocks.find((block) => block.kind === "practice")?.payload;
 }
 
+function lessonsOf(built: ReturnType<typeof buildSessionBlocks>) {
+  return built.blocks.filter((block) => block.kind === "learn").map((block) => block.lessonId);
+}
+
 function unitCallCheckpoint(minutes: number): PlannedCheckpoint {
   return {
     ...boss,
@@ -128,13 +132,12 @@ describe(buildSessionBlocks, () => {
   it("keeps a day's lessons when a unit's call joins it", () => {
     const day = { ...baseInput, capsules: [], dailyMinutes: 10, lessons: [lesson("l1", 9)] };
     const alone = buildSessionBlocks({ ...day, practice: [] });
+
     const withCall = buildSessionBlocks({
       ...day,
       checkpoints: [unitCallCheckpoint(2)],
       practice: [],
     });
-    const lessonsOf = (built: ReturnType<typeof buildSessionBlocks>) =>
-      built.blocks.filter((block) => block.kind === "learn").map((block) => block.lessonId);
 
     expect(lessonsOf(withCall)).toStrictEqual(lessonsOf(alone));
     expect(lessonsOf(alone)).toStrictEqual(["l1"]);
