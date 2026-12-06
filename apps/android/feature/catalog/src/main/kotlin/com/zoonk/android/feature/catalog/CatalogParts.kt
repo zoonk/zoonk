@@ -522,7 +522,7 @@ internal fun SectionTitle(
             Text(
                 facts,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
             )
         }
     }

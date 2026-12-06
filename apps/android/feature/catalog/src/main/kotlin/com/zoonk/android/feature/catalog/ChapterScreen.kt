@@ -481,7 +481,7 @@ internal fun chapterFacts(
             formatNumber(place.number.toDouble(), locale),
             formatNumber(place.total.toDouble(), locale),
         ).takeIf { withPosition },
-        pluralStringResource(R.plurals.catalog_short_lessons, lessons.size, lessons.size),
+        pluralStringResource(R.plurals.catalog_plan_lessons, lessons.size, lessons.size),
         formatTotalDuration(lessons.sumOf { it.estimatedMinutes }.toDouble(), locale),
     ).factsLine()
 }
