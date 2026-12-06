@@ -150,7 +150,7 @@ msgstr "Gib den Code ein, den wir an <address>{email}</address> gesendet haben."
 #: src/app/auth/[locale]/otp/page.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr "Prüfe deine E-Mails"
+msgstr "Schau in dein E-Mail-Postfach"
 
 #: src/app/auth/[locale]/setup/page.tsx
 msgctxt "CjpGzJ"

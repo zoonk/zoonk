@@ -19,7 +19,7 @@ msgstr "角をドラッグする"
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
-msgstr "耳を鍛える"
+msgstr "耳のトレーニング"
 
 #. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
 #: src/activities/_components/activity-badge.tsx
@@ -40,7 +40,7 @@ msgstr "まず予想する"
 #: src/activities/_components/activity-badge.tsx
 msgctxt "kUkIDR"
 msgid "Step by step"
-msgstr "順を追って進む"
+msgstr "順を追って解く"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "S-w423"
@@ -60,7 +60,7 @@ msgstr "回す"
 #: src/activities/_components/activity-data-note.tsx
 msgctxt "9we_u3"
 msgid "Example numbers, not real data"
-msgstr "例として示した数値で、実際のデータではありません"
+msgstr "数値は説明用の例で、実際のデータではありません"
 
 #: src/activities/_components/activity-data-note.tsx
 msgctxt "WFoGUE"
@@ -80,12 +80,12 @@ msgstr "予想は実際の値と{difference}ずれています。"
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "8W-avc"
 msgid "Your guess is about {times} times too big."
-msgstr "予想は実際の値の約{times}倍です。"
+msgstr "予想した値は実際の値の約{times}倍です。"
 
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "um3isI"
 msgid "Your guess is about {times} times too small."
-msgstr "予想は実際の値の約{times}分の1です。"
+msgstr "予想した値は実際の値の約{times}分の1です。"
 
 #: src/activities/_components/activity-guess-reveal.tsx
 msgctxt "U7UHyC"
@@ -328,12 +328,12 @@ msgstr "合わせると{total}です。"
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "TU390E"
 msgid "Split across the width"
-msgstr "横方向に区切る"
+msgstr "幅の分割位置"
 
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "SsDv5j"
 msgid "Split across the height"
-msgstr "縦方向に区切る"
+msgstr "高さの分割位置"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "6Sj2lN"
@@ -379,7 +379,7 @@ msgstr "理由づけ"
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "T_sgLI"
 msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "主張・根拠・理由づけがそろいました。答え合わせに進むか、一部を外して変更してください。"
+msgstr "主張がまとまりました。答え合わせをするか、一部を外して変更できます。"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -424,12 +424,12 @@ msgstr "説得力が弱い"
 #: src/activities/balance/balance-activity.tsx
 msgctxt "zgPGAm"
 msgid "Heavier"
-msgstr "重い方"
+msgstr "重いほう"
 
 #: src/activities/balance/balance-activity.tsx
 msgctxt "p3Hw_t"
 msgid "A balance. Left pan: {left}. Right pan: {right}."
-msgstr "天びんです。左の皿：{left}。右の皿：{right}。"
+msgstr "てんびんです。左の皿は{left}、右の皿は{right}です。"
 
 #: src/activities/balance/balance-activity.tsx
 msgctxt "CE_wwX"
@@ -439,22 +439,22 @@ msgstr "左右の皿がつり合っています。"
 #: src/activities/balance/balance-activity.tsx
 msgctxt "rThoLk"
 msgid "The right pan is heavier."
-msgstr "右の皿の方が重いです。"
+msgstr "右の皿のほうが重いです。"
 
 #: src/activities/balance/balance-activity.tsx
 msgctxt "W-KN6c"
 msgid "The left pan is heavier."
-msgstr "左の皿の方が重いです。"
+msgstr "左の皿のほうが重いです。"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "pRG68u"
 msgid "Take off the left side: {object}"
-msgstr "左側から{object}を取り除く"
+msgstr "左の皿から{object}を取り除く"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "25Rxqx"
 msgid "Take off the right side: {object}"
-msgstr "右側から{object}を取り除く"
+msgstr "右の皿から{object}を取り除く"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "USdP8A"
@@ -464,12 +464,12 @@ msgstr "左側"
 #: src/activities/balance/balance-controls.tsx
 msgctxt "GJJVI4"
 msgid "Right side"
-msgstr "右側"
+msgstr "右の皿"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "YYdpRM"
 msgid "Split both sides into {count} equal groups"
-msgstr "両側をそれぞれ{count}組に等分する"
+msgstr "両側をそれぞれ{count}等分する"
 
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
@@ -736,7 +736,7 @@ msgstr "{language}で書かれた{count, plural, other {#行のプログラム�
 #: src/activities/code-runner/code-runner-editor.tsx
 msgctxt "KheRTj"
 msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
-msgstr "{count, plural, other {{lines}行目を編集してください}}"
+msgstr "{count, plural, other {{lines}行目を編集する}}"
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
@@ -782,7 +782,7 @@ msgstr "コードを実行すると、出力が表示されます"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "5ZJLyt"
 msgid "Nothing printed"
-msgstr "何も出力されていません"
+msgstr "何も出力されませんでした"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "KN7zKn"
@@ -802,7 +802,7 @@ msgstr "期待される出力"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
-msgstr "コードを変更しました。もう一度実行して、新しい出力を確認してください。"
+msgstr "コードを変更しました。もう一度実行して、新しい出力を見てみましょう。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -812,27 +812,27 @@ msgstr "値を予想するところで一時停止します。"
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "6uNMzr"
 msgid "That's the whole run."
-msgstr "実行はこれで終わりです。"
+msgstr "実行の流れはここまでです。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
-msgstr "実行はこれで終わりです。準備ができたら、予想の答え合わせをしましょう。"
+msgstr "実行の流れはここまでです。準備ができたら、予想の答え合わせをしましょう。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
 msgid "Before the first line"
-msgstr "最初の行を実行する前"
+msgstr "1行目の実行前"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
-msgstr "ステップ {current} / {total}"
+msgstr "ステップ{current}（全{total}ステップ）"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "yNCbcT"
 msgid "Predict first. Then step forward to see what happens."
-msgstr "まず予想してみましょう。次のステップに進むと、結果がわかります。"
+msgstr "まず予想してみましょう。次に1ステップ進めて、何が起こるか見てみましょう。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "OsfnDf"
@@ -915,7 +915,7 @@ msgstr "回答："
 #: src/activities/combination-grid/grid-board.tsx
 msgctxt "_RHUYG"
 msgid "Square {number}, {row} and {column}: empty"
-msgstr "マス{number}、{row}と{column}：空欄"
+msgstr "{number}番のマス、{row}と{column}：空欄"
 
 #: src/activities/combination-grid/grid-board.tsx
 msgctxt "Sb4hnT"
@@ -931,17 +931,17 @@ msgstr "「{what}」を示すマス：{total}マス中{count}マス"
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
-msgstr "{count}マス正解（{total, plural, =0 {全#マス} other {#マス中}}）"
+msgstr "{total, plural, =0 {全#マス中} other {全#マス中}}{count}マス正解"
 
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
-msgstr "{count}マス入力済み（{total, plural, =0 {全#マス} other {#マス中}}）"
+msgstr "{total, plural, =0 {全#マス中} other {全#マス中}}{count}マス入力済み"
 
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-msgstr "{dominant}：{dominantCount} / {total} · {recessive}：{recessiveCount} / {total}"
+msgstr "{dominant}：{dominantCount}マス（全{total}マス） · {recessive}：{recessiveCount}マス（全{total}マス）"
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "fewxxc"
@@ -1026,7 +1026,7 @@ msgstr "{label}は釣り鐘型に分布しています。平均は{mean}、標�
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "S22MUG"
 msgid "A flat distribution of {label}, from {min} to {max}."
-msgstr "{label}の分布は{min}から{max}まで均一です。"
+msgstr "{label}は{min}から{max}まで均等に分布しています。"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "ev_E2X"
@@ -1047,7 +1047,7 @@ msgstr "ステップ{number}：{text}"
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "WTHyLQ"
 msgid "Someone asked an AI assistant"
-msgstr "AIアシスタントへの質問"
+msgstr "ある人がAIアシスタントに質問しました"
 
 #. [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors.
 #: src/activities/find-error/find-error-activity.tsx
@@ -1063,7 +1063,7 @@ msgstr "AIの回答です。間違っているステップが1つあります。
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "x9tWpR"
 msgid "The AI assistant's answer"
-msgstr "AIアシスタントの回答"
+msgstr "AIアシスタントの答え"
 
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "_U3GmD"
@@ -1103,7 +1103,7 @@ msgstr "次の条件を加えています：{events}。"
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "0lhPDV"
 msgid "No what ifs switched on."
-msgstr "追加の条件はありません。"
+msgstr "仮定条件はすべてオフです。"
 
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "dC7niS"
@@ -1118,7 +1118,7 @@ msgstr "参考として、{input}のときは{value}です。"
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "b42_4_"
 msgid "What-if events"
-msgstr "条件を変えて試す"
+msgstr "想定する出来事"
 
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "tgvES0"
@@ -1144,7 +1144,7 @@ msgstr "変更前は{value}"
 #: src/activities/formula-model/formula-model-view.ts
 msgctxt "SyTAdx"
 msgid "{change} from the start"
-msgstr "開始時との差：{change}"
+msgstr "開始時から{change}"
 
 #: src/activities/geometry-board/board-corner.tsx
 msgctxt "TNTtw-"
@@ -1291,7 +1291,7 @@ msgstr "CからBまでのピアノの鍵盤です。押している鍵盤：{not
 #: src/activities/keyboard-fretboard/keyboard-fretboard-explain.tsx
 msgctxt "Mvul-E"
 msgid "One way to play the answer"
-msgstr "正解の弾き方の一例"
+msgstr "正解の音を弾く方法の一例"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "0kfXGd"
@@ -1316,7 +1316,7 @@ msgstr "まだ音を選んでいません"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "9aypXL"
 msgid "On the keys: {notes}"
-msgstr "鍵盤の音：{notes}"
+msgstr "鍵盤で鳴る音：{notes}"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "qJkgjx"
@@ -1419,7 +1419,7 @@ msgstr "名前"
 #: src/activities/line-crossing/line-crossing-chart.tsx
 msgctxt "Xup5P8"
 msgid "What happened"
-msgstr "結果"
+msgstr "実際の動き"
 
 #. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
 #: src/activities/line-crossing/line-crossing-parts.tsx
@@ -1516,7 +1516,7 @@ msgstr "{map}。探索できる場所は{count}か所あります：{places}。"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "2p1LR9"
 msgid "This map can't be shown. Continue to the next screen."
-msgstr "この地図を表示できません。次の画面に進んでください。"
+msgstr "この地図は表示できません。次の画面に進んでください。"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -1588,7 +1588,7 @@ msgstr "オスマン帝国"
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "cgoJNF"
 msgid "Parthian Empire"
-msgstr "パルティア王国"
+msgstr "パルティア帝国"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -1697,7 +1697,7 @@ msgstr "大陸を示した世界地図"
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "WhemA8"
 msgid "Borders are simplified."
-msgstr "国境は簡略化して表示しています。"
+msgstr "境界線は簡略化しています。"
 
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "kLw_vQ"
@@ -1752,7 +1752,7 @@ msgstr "何も選択されていません。"
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "ymqUu2"
 msgid "{atom}: {used} of {valence, plural, =0 {# bonds} one {# bond} other {# bonds}}"
-msgstr "{atom}：結合は{used}本です（{valence, plural, =0 {結合できる数は#本です} other {#本まで結合できます}}）"
+msgstr "{atom}：結合{used}本（{valence, plural, =0 {上限#本} other {上限#本}}）"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "thePhu"
@@ -1767,7 +1767,7 @@ msgstr "{formula}を作ってください。"
 #: src/activities/molecule-builder/molecule-example.tsx
 msgctxt "w3g_U0"
 msgid "{count, plural, one {# bond} other {# bonds}} in all, counting a double bond as two."
-msgstr "二重結合は2本と数え、{count, plural, other {結合は全部で#本です}}。"
+msgstr "{count, plural, other {結合は全部で#本です。二重結合は2本と数えます。}}"
 
 #: src/activities/molecule-builder/molecule-example.tsx
 msgctxt "ggyvec"
@@ -1798,7 +1798,7 @@ msgstr "{atom}を取り除く"
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "removeSelectedAtom"
 msgid "Remove"
-msgstr "取り除く"
+msgstr "外す"
 
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "0ktP9z"
@@ -2021,13 +2021,13 @@ msgstr "{model}と{word}の表です。{count, plural, other {埋めるマスが
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "IVxMfR"
 msgid "matches"
-msgstr "一致"
+msgstr "一致します"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "UV4gWf"
 msgid "doesn't match"
-msgstr "不一致"
+msgstr "一致しません"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 msgctxt "tHAGD0"
@@ -2037,7 +2037,7 @@ msgstr "数式を試すための例"
 #: src/activities/pattern-tester/formula-examples.tsx
 msgctxt "BdmAC5"
 msgid "Should give"
-msgstr "正しい結果"
+msgstr "想定される結果"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/sql-playground/sql-result.tsx
@@ -2064,7 +2064,7 @@ msgstr "入力すると結果が表示されます。"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "naQh_0"
 msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-msgstr "{passing, plural, =0 {条件を満たした例は#件です（全{total}件）。} other {#件の例が条件を満たしています（全{total}件）。}}"
+msgstr "{passing, plural, =0 {全{total}例のうち#例が条件を満たしています。} other {全{total}例のうち#例が条件を満たしています。}}"
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "o0JOc-"
@@ -2183,7 +2183,7 @@ msgstr "わる"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "6Av1n3"
 msgid "To the power of"
-msgstr "べき乗"
+msgstr "累乗"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "C6CTRn"
@@ -2223,22 +2223,22 @@ msgstr "正規表現の入力欄です。一致させる例と一致させない
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "PCtXNa"
 msgid "Should match"
-msgstr "一致させる例"
+msgstr "一致するはずの例"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "B71-uC"
 msgid "Should not match"
-msgstr "一致させない例"
+msgstr "一致しないはずの例"
 
 #: src/activities/pattern-tester/pattern-tester-explain.tsx
 msgctxt "5XbPTb"
 msgid "A pattern that works"
-msgstr "条件を満たすパターン"
+msgstr "正しく動くパターン"
 
 #: src/activities/pattern-tester/pattern-tester-explain.tsx
 msgctxt "NuQvZu"
 msgid "A formula that works"
-msgstr "条件を満たす数式"
+msgstr "当てはまる式"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "N5M2Lq"
@@ -2248,7 +2248,7 @@ msgstr "一致なし"
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "69rkma"
 msgid "matched"
-msgstr "一致あり"
+msgstr "一致しました"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "ZZjn6Y"
@@ -2293,7 +2293,7 @@ msgstr "{count, plural, other {#個の手順}}を順番に並べます。"
 #: src/activities/process-order/process-order-explain.tsx
 msgctxt "--Klds"
 msgid "The right order"
-msgstr "正しい順序"
+msgstr "正しい順番"
 
 #: src/activities/process-order/process-order-explain.tsx
 msgctxt "NI6DvQ"
@@ -2304,18 +2304,18 @@ msgstr "回答では{position}番目"
 #: src/activities/random-simulation/chance-charts.tsx
 msgctxt "simulationYes"
 msgid "Yes"
-msgstr "はい"
+msgstr "起きた"
 
 #. [chart-label] Chart label for trials in which the event did not occur.
 #: src/activities/random-simulation/chance-charts.tsx
 msgctxt "simulationNo"
 msgid "No"
-msgstr "いいえ"
+msgstr "起きなかった"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "YuYZWw"
 msgid "{runs} runs of {trial}"
-msgstr "{runs}回の試行（{trial}）"
+msgstr "{runs}回の試行（1回あたり{trial}）"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "k2RxOi"
@@ -2330,7 +2330,7 @@ msgstr "予想を選んでから答え合わせをすると、シミュレーシ
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "0xVUIe"
 msgid "{runs}: {hit} came up in {share} of them."
-msgstr "{runs}：「{hit}」となった割合は{share}でした。"
+msgstr "{runs}：{hit}となったのは全体の{share}でした。"
 
 #: src/activities/random-simulation/random-simulation-explain.tsx
 msgctxt "FwKyO_"
@@ -2340,7 +2340,7 @@ msgstr "計算でわかること"
 #: src/activities/random-simulation/random-simulation-explain.tsx
 msgctxt "FHcnng"
 msgid "From {smallest} to {largest}, the margin shrinks to {share} of its size."
-msgstr "サンプルサイズを{smallest}から{largest}にすると、誤差の幅は元の{share}になります。"
+msgstr "サンプルサイズを{smallest}から{largest}に増やすと、誤差の幅は元の{share}に縮まります。"
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "S9tzzs"
@@ -2360,7 +2360,7 @@ msgstr "サンプルの95%が収まる範囲"
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "tXYVJd"
 msgid "{from} to {to}"
-msgstr "{from}から{to}"
+msgstr "{from}から{to}まで"
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "Dv2Fkx"
@@ -2376,12 +2376,12 @@ msgstr "{size}。サンプルの95%が{margin}以内に収まります。"
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "GvL6oK"
 msgid "{runs} samples of {size}"
-msgstr "{runs}組のサンプル（各{size}）"
+msgstr "{runs}組のサンプル（サイズ：{size}）"
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "-Dxr5R"
 msgid "Running {count} of {runs}…"
-msgstr "実行しています（{count}/{runs}）…"
+msgstr "サンプルを抽出しています（{count}/{runs}）…"
 
 #: src/activities/random-simulation/use-sampling-format.ts
 msgctxt "vUQRu0"
@@ -2421,12 +2421,12 @@ msgstr "クリック音を聞いてください…"
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "uWojAJ"
 msgid "Tap with each click · {click} of {total}"
-msgstr "クリック音に合わせてタップしてください · {click}/{total}"
+msgstr "クリック音に合わせてタップ・{click}/{total}"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "U3WmLU"
 msgid "We couldn't match enough taps to the clicks. Try again, tapping with each one."
-msgstr "クリック音とタップのタイミングを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてみてください。"
+msgstr "クリック音に合うタップを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてください。"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "NNlvmb"
@@ -2441,7 +2441,7 @@ msgstr "「リズムを始める」をタップして、リズムに合わせて
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "sz0O7I"
 msgid "Set up your sound"
-msgstr "音の調整"
+msgstr "音のタイミングを調整"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "Nl2YDQ"
@@ -2463,13 +2463,13 @@ msgstr "今はスキップする"
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
 msgctxt "T0p6Z6"
 msgid "Tap {tap} came {ms} ms early."
-msgstr "{tap}拍目のタップは{ms}ミリ秒早かったです。"
+msgstr "{tap}回目のタップは{ms}ミリ秒早かったです。"
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
 msgctxt "pGYXzO"
 msgid "Tap {tap} came {ms} ms late."
-msgstr "{tap}拍目のタップは{ms}ミリ秒遅かったです。"
+msgstr "{tap}回目のタップは{ms}ミリ秒遅れました。"
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
@@ -2487,7 +2487,7 @@ msgstr "タイミングが合ったタップは{onTime}回でした（{total, pl
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
 msgctxt "73IJ_a"
 msgid "{count, plural, one {# extra tap.} other {# extra taps.}}"
-msgstr "{count, plural, other {タップが#回多かったです。}}"
+msgstr "{count, plural, other {余分なタップが#回ありました。}}"
 
 #: src/activities/rhythm-tapper/rhythm-grid.tsx
 msgctxt "1ozRqb"
@@ -2497,7 +2497,7 @@ msgstr "タップする位置"
 #: src/activities/rhythm-tapper/rhythm-grid.tsx
 msgctxt "dRnOeV"
 msgid "On time"
-msgstr "タイミングどおり"
+msgstr "タイミングが合った"
 
 #: src/activities/rhythm-tapper/rhythm-grid.tsx
 msgctxt "U-8fh8"
@@ -2542,7 +2542,7 @@ msgstr "印を付けた箇所：{passages}。"
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "MqYaoW"
 msgid "Nothing marked yet."
-msgstr "まだ印を付けていません。"
+msgstr "まだ印が付いていません。"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "8bxX7Z"
@@ -2553,7 +2553,7 @@ msgstr "印を付ける箇所"
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "3-2MvO"
 msgid "Missed"
-msgstr "見落とした箇所"
+msgstr "見落とし"
 
 #. Legend entry: a passage the learner marked by mistake.
 #: src/activities/source-comparison/source-comparison-activity.tsx
@@ -2589,7 +2589,7 @@ msgstr "クエリ"
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "fv34i9"
 msgid "SQL words, tables and columns"
-msgstr "SQLのキーワード・テーブル・列"
+msgstr "SQLのキーワード、テーブル名、列名"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "soDqrm"
@@ -2614,7 +2614,7 @@ msgstr "正しい結果が得られるクエリ"
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "4Mvrfh"
 msgid "The query ran but didn't return a table. Use SELECT to get rows."
-msgstr "クエリは実行されましたが、表は返されませんでした。SELECTで行を取得してください。"
+msgstr "クエリは実行されましたが、テーブルが返されませんでした。SELECTを使うと行を取得できます。"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "XjrTx5"
@@ -2624,7 +2624,7 @@ msgstr "{count, plural, =0 {結果にデータがありません} other {結果�
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "BgDPcv"
 msgid "You changed the query. Run it again to see the new result."
-msgstr "クエリを変更しました。新しい結果を見るには、もう一度実行してください。"
+msgstr "クエリを変更しました。もう一度実行して、新しい結果を見てみましょう。"
 
 #: src/activities/sql-playground/sql-table.tsx
 msgctxt "2OzHO9"
@@ -2651,7 +2651,7 @@ msgstr "{name}テーブル"
 #: src/lesson/steps/worked-example-content.tsx
 msgctxt "huCHmk"
 msgid "Steps"
-msgstr "ステップ"
+msgstr "手順"
 
 #: src/activities/step-solver/step-solver-activity.tsx
 msgctxt "VVjt1M"
@@ -2696,7 +2696,7 @@ msgstr "出来事を{count}/{total}件配置済み"
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "nq2tGo"
 msgid "Show the real dates"
-msgstr "実際の年代を表示する"
+msgstr "実際の年を表示する"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "-k74Lp"
@@ -2721,7 +2721,7 @@ msgstr "{count, plural, other {約#年}}"
 #: src/activities/timeline/timeline-gaps.tsx
 msgctxt "f8aQyx"
 msgid "Time between the dates"
-msgstr "日付の間隔"
+msgstr "出来事の間の年数"
 
 #: src/activities/timeline/timeline-gaps.tsx
 msgctxt "aDM2Dn"
@@ -2747,12 +2747,12 @@ msgstr "{event}を年表に配置する"
 #: src/activities/timeline/use-format-year.ts
 msgctxt "QexIf7"
 msgid "{year} BCE"
-msgstr "紀元前{year}"
+msgstr "紀元前 {year}"
 
 #: src/activities/timeline/use-format-year.ts
 msgctxt "1UJq-y"
 msgid "{year} CE"
-msgstr "西暦{year}"
+msgstr "西暦 {year}"
 
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "Btkcyy"
@@ -2778,7 +2778,7 @@ msgstr "問題の角度は{angle}です。このとき、{name} = {value}です�
 #: src/activities/unit-circle/unit-circle-wave.tsx
 msgctxt "eakClH"
 msgid "As the point turns"
-msgstr "点が回転すると"
+msgstr "点が回ると"
 
 #: src/activities/unit-circle/use-unit-circle-format.ts
 msgctxt "dNr7Av"
@@ -2798,7 +2798,7 @@ msgstr "tan"
 #: src/activities/unit-circle/use-unit-circle-format.ts
 msgctxt "sJUY8u"
 msgid "{value} rad"
-msgstr "{value} rad"
+msgstr "{value}ラジアン"
 
 #: src/activities/unit-circle/use-unit-circle-format.ts
 msgctxt "FqMy6J"
@@ -2823,7 +2823,7 @@ msgstr "カタカナ"
 #: src/components/alphabet-step.tsx
 msgctxt "w0J_gv"
 msgid "Alphabet"
-msgstr "アルファベット"
+msgstr "文字"
 
 #. [word-status] Indicates that a word was entered or placed correctly.
 #: src/components/arrange-words-answer-area.tsx
@@ -2853,7 +2853,7 @@ msgstr "{position}番目：{item}。タップで取り除けます。"
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
-msgstr "自分の答え"
+msgstr "答え"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -2931,7 +2931,7 @@ msgstr "訳してください"
 #: src/components/match-columns-step.tsx
 msgctxt "fV1MzK"
 msgid "Match the pairs."
-msgstr "ペアを作ってください。"
+msgstr "ペアになるものを組み合わせてください。"
 
 #. Starts the explanation of why the learner's answer is wrong.
 #: src/components/not-quite-lead.tsx
@@ -2942,7 +2942,7 @@ msgstr "少し違います："
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
-msgstr "回答の選択肢"
+msgstr "選択肢"
 
 #: src/components/prompt-audio-button.tsx
 msgctxt "WGft2H"
@@ -2977,7 +2977,7 @@ msgstr "もう一度再生"
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
 msgid "Which one means this?"
-msgstr "この意味を表すのはどれですか？"
+msgstr "同じ意味のものはどれですか？"
 
 #: src/components/vocabulary-step.tsx
 msgctxt "lqtP-R"
@@ -2987,7 +2987,7 @@ msgstr "語彙"
 #: src/components/word-bank.tsx
 msgctxt "e7WNdK"
 msgid "Word bank"
-msgstr "単語の選択肢"
+msgstr "使える単語"
 
 #: src/lesson/_components/lesson-citation.tsx
 msgctxt "ZpW6Fg"
@@ -2997,7 +2997,7 @@ msgstr "資料より：{source}"
 #: src/lesson/_components/lesson-citation.tsx
 msgctxt "G8bo_b"
 msgid "Not in your material"
-msgstr "資料に記載されていません"
+msgstr "資料にない内容"
 
 #. Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population.
 #: src/lesson/_components/lesson-map.tsx
@@ -3038,7 +3038,7 @@ msgstr "ポイントをタップすると学ぶ内容がわかります"
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
 msgid "You can still review and practice your mistakes."
-msgstr "復習や間違えた問題の練習は引き続きできます。"
+msgstr "引き続き、復習や間違えた問題の練習ができます。"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -3157,13 +3157,13 @@ msgstr "学習計画を作成しています"
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
-msgstr "プランを見る"
+msgstr "学習計画を見る"
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
-msgstr "完了する"
+msgstr "終了"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "zd4MuO"
@@ -3182,7 +3182,7 @@ msgstr "{name}に聞く"
 #: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "c-JYNI"
 msgid "No thanks"
-msgstr "今はやめておく"
+msgstr "見送る"
 
 #. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
 #: src/lesson/controls/didnt-get-it-button.tsx
@@ -3223,7 +3223,7 @@ msgstr "自分の答えの解説を見る"
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "I_NpAB"
 msgid "We couldn't explain it right now. Try again in a moment."
-msgstr "今は解説できません。少し待ってからもう一度試してください。"
+msgstr "解説を作成できませんでした。少し待ってからもう一度試してください。"
 
 #: src/lesson/feedback/lesson-explain.tsx
 msgctxt "VM0Q1f"
@@ -3275,7 +3275,7 @@ msgstr "聞く"
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"
 msgid "Slowly"
-msgstr "ゆっくり聞く"
+msgstr "ゆっくり"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "Jj2ROA"
@@ -3297,12 +3297,12 @@ msgstr "今日はこの問題の答え合わせがすでに何度か行われて
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
-msgstr "この問題はレッスンの最後にもう一度出題されます"
+msgstr "この問題はレッスンの最後にもう一度出てきます"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "HvLGEN"
 msgid "Answer feedback"
-msgstr "答え合わせの結果"
+msgstr "回答へのフィードバック"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
@@ -3350,7 +3350,7 @@ msgstr "再開する"
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
-msgstr "理解度チェック · {current}/{total}"
+msgstr "ミニテスト · {current}/{total}"
 
 #. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
 #: src/lesson/lesson-notice.tsx
@@ -3361,7 +3361,7 @@ msgstr "もう一度"
 #: src/lesson/lesson-notice.tsx
 msgctxt "KC15MC"
 msgid "Your answer here didn't save. Answer it again to finish the lesson."
-msgstr "この問題の回答が保存されませんでした。レッスンを完了するには、もう一度答えてください。"
+msgstr "この問題の答えが保存されていませんでした。レッスンを終えるには、もう一度答えてください。"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "rKXfRV"
@@ -3382,7 +3382,7 @@ msgstr "声に出して答える問題は今日はお休みです。"
 #: src/lesson/lesson-player-header.tsx
 msgctxt "xNSBn4"
 msgid "Keep writing"
-msgstr "書き続ける"
+msgstr "続きを書く"
 
 #: src/lesson/lesson-player-header.tsx
 msgctxt "fnihsY"
@@ -3392,7 +3392,7 @@ msgstr "中断する"
 #: src/lesson/lesson-player-header.tsx
 msgctxt "evHhXy"
 msgid "Your answer hasn't been checked, so it won't be kept."
-msgstr "まだ答え合わせをしていないため、回答は保存されません。"
+msgstr "まだ答え合わせが済んでいないため、答えは保存されません。"
 
 #: src/lesson/lesson-player-header.tsx
 msgctxt "-D1SOt"
@@ -3407,12 +3407,12 @@ msgstr "まだ保存されていません"
 #: src/lesson/lesson-player-header.tsx
 msgctxt "4fcWWV"
 msgid "Some answers aren't saved yet. We'll keep trying while this lesson is open."
-msgstr "まだ保存されていない回答があります。このレッスンを開いている間は、保存を繰り返し試します。"
+msgstr "一部の回答がまだ保存されていません。このレッスンを開いている間は、引き続き保存を試みます。"
 
 #: src/lesson/lesson-player-header.tsx
 msgctxt "dYp90P"
 msgid "Lesson progress"
-msgstr "レッスンの進行状況"
+msgstr "レッスンの進み具合"
 
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "ZHEKO0"
@@ -3432,12 +3432,12 @@ msgstr "効果音"
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
-msgstr "今日は記述式の問題をスキップする"
+msgstr "今日は書いて答える問題をスキップする"
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "JfMPi0"
 msgid "I already know this"
-msgstr "これはもう知っている"
+msgstr "もう知っている"
 
 #. Opens the figures shown at the start of a challenge.
 #: src/lesson/steps/challenge/challenge-conversation.tsx
@@ -3458,12 +3458,12 @@ msgstr "会話"
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "l_-Tz5"
 msgid "Nicely done"
-msgstr "よかった点"
+msgstr "うまくできたこと"
 
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "A4Mc64"
 msgid "To improve"
-msgstr "改善できる点"
+msgstr "改善点"
 
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "uaHswU"
@@ -3478,7 +3478,7 @@ msgstr "チャレンジ完了"
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "3SY66E"
 msgid "What you practiced"
-msgstr "練習した内容"
+msgstr "練習したスキル"
 
 #: src/lesson/steps/challenge/challenge-debrief.tsx
 msgctxt "4B-api"
@@ -3493,7 +3493,7 @@ msgstr "チーム"
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "YTtnhN"
 msgid "What if · {setting}"
-msgstr "もしも · {setting}"
+msgstr "もしも・{setting}"
 
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "KV-6ml"
@@ -3553,13 +3553,13 @@ msgstr "自分："
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
 msgid "Your example"
-msgstr "自分の例文"
+msgstr "身近な例"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "AlhfZ4"
 msgid "Just a guess, it doesn't count"
-msgstr "予想なので、採点されません"
+msgstr "予想なので、スコアには影響しません"
 
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
@@ -3621,7 +3621,7 @@ msgstr "発音のコツ："
 #: src/lesson/steps/worked-example-step.tsx
 msgctxt "RW_YMt"
 msgid "Worked example"
-msgstr "解説付きの例"
+msgstr "解き方の例"
 
 #. Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.
 #: src/lesson/tutor/tutor-quote.tsx
@@ -3690,7 +3690,7 @@ msgstr "次へ"
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "kBuYqz"
 msgid "Map {current, number} of {total, number}"
-msgstr "{total, number}枚中{current, number}枚目のマップ"
+msgstr "全{total, number}件中{current, number}件目のマインドマップ"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "Vxnu0A"
@@ -3726,7 +3726,7 @@ msgstr "サーバーに接続できませんでした。インターネット接
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "WE1JdL"
 msgid "This map isn't available anymore."
-msgstr "このマップはもう利用できません。"
+msgstr "このマップは利用できなくなりました。"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3767,7 +3767,7 @@ msgstr "考えています…"
 #: src/questions/lesson-question-answer.tsx
 msgctxt "plrEVt"
 msgid "Get answer"
-msgstr "答えを見る"
+msgstr "答えを聞く"
 
 #: src/questions/lesson-question-answer.tsx
 msgctxt "TtobyB"
@@ -3827,7 +3827,7 @@ msgstr "この質問を送信できませんでした。もう一度お試しく
 #: src/questions/lesson-question-errors.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
-msgstr "問題が発生しました。もう一度お試しください。"
+msgstr "うまくいきませんでした。もう一度お試しください。"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "BIwI4b"
@@ -3987,7 +3987,7 @@ msgstr "この問題について"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "wfxYSP"
 msgid "Couldn't load earlier messages. Try again."
-msgstr "以前のメッセージを読み込めませんでした。もう一度お試しください。"
+msgstr "以前のメッセージを読み込めませんでした。もう一度試してください。"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "wMoDaY"
@@ -4018,12 +4018,12 @@ msgstr "昨日"
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "0JKnFv"
 msgid "Loading the conversation…"
-msgstr "会話を読み込んでいます…"
+msgstr "チャットを読み込んでいます…"
 
 #: src/questions/tutor-conversation.tsx
 msgctxt "1JvLt0"
 msgid "Create a free account to start the conversation."
-msgstr "無料アカウントを作成すると、会話を始められます。"
+msgstr "チャットを始めるには、無料アカウントを作成してください。"
 
 #: src/questions/tutor-conversation.tsx
 msgctxt "WGAYmP"
@@ -4131,7 +4131,7 @@ msgstr "質問の候補"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "DMPOmk"
 msgid "Walk me through this answer"
-msgstr "この答えを順を追って解説してほしいです"
+msgstr "この答えを順を追って説明してほしいです"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"
@@ -4146,7 +4146,7 @@ msgstr "まず何から練習すればいいですか？"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"
 msgid "Why did I miss these questions?"
-msgstr "なぜこの問題を間違えたのですか？"
+msgstr "なぜこれらの問題を間違えたのですか？"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "pSjxNB"

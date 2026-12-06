@@ -160,7 +160,7 @@ msgstr "Utwórz profil"
 #: src/app/auth/[locale]/setup/page.tsx
 msgctxt "SmuYUd"
 msgid "What should we call you?"
-msgstr "Jak mamy cię nazywać?"
+msgstr "Jak mamy się do ciebie zwracać?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "bz5AYp"

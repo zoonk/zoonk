@@ -115,7 +115,7 @@ msgstr "Troppi tentativi errati. Richiedi un nuovo codice."
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vnORxw"
 msgid "That code isn't right. Try again."
-msgstr "Il codice non è corretto. Riprova."
+msgstr "Questo codice non è valido. Riprova."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "5UeJRL"

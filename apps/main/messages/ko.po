@@ -114,7 +114,7 @@ msgstr "블로그"
 #: src/components/public/public-footer.tsx
 msgctxt "SENRqu"
 msgid "Help"
-msgstr "도움말"
+msgstr "도움 요청"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
@@ -130,7 +130,7 @@ msgstr "내 계정"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "y7pLO8"
 msgid "Mock exam {number}"
-msgstr "모의고사 {number}"
+msgstr "{number}회 모의고사"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "zP4GPk"
@@ -342,7 +342,7 @@ msgstr "프로필"
 #: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
 msgctxt "c2z6MR"
 msgid "About you"
-msgstr "내 소개"
+msgstr "내 정보"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
@@ -373,14 +373,14 @@ msgstr "화면 설정"
 #: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
 msgctxt "PCSt5T"
 msgid "Preferences"
-msgstr "사용 환경"
+msgstr "환경설정"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/reminders/page.tsx
 msgctxt "-vBFap"
 msgid "Reminders"
-msgstr "학습 알림"
+msgstr "알림"
 
 #. [language-label] Label for choosing the app language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
@@ -426,7 +426,7 @@ msgstr "취소"
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
-msgstr "검색 또는 질문…"
+msgstr "검색하거나 물어보기…"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "BSij1a"
@@ -493,7 +493,7 @@ msgstr "챕터 {number} (총 {total}개)"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
 msgctxt "Ethu_P"
 msgid "Keep going with {course}"
-msgstr "{course} 이어서 배우기"
+msgstr "{course} 학습 이어가기"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
 msgctxt "QNnsRX"
@@ -526,7 +526,7 @@ msgstr "배울 내용"
 #: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
 msgctxt "nxKjXi"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {레슨 #개}} · {duration}"
+msgstr "{count, plural, other {레슨 #개}} · {duration}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
@@ -553,7 +553,7 @@ msgstr "이 챕터부터 시작하기"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "NCLSU6"
 msgid "Start today, at your level"
-msgstr "오늘, 내 수준에 맞춰 시작해요"
+msgstr "오늘, 내 수준에 맞춰 시작하기"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "pnV8VJ"
@@ -596,7 +596,7 @@ msgstr "배우고 나면 할 수 있는 것"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/course-fit.tsx
 msgctxt "fIvfRs"
 msgid "Who it's for"
-msgstr "이런 분께 추천해요"
+msgstr "이런 분을 위한 코스예요"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/course-start.tsx
 msgctxt "SFqn9B"
@@ -753,13 +753,13 @@ msgstr "본문으로 바로 가기"
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 msgctxt "l5SUmq"
 msgid "Start with a goal"
-msgstr "목표부터 시작하기"
+msgstr "목표부터 정해 보세요"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "FqgLH3"
 msgid "Tell us what you want to learn, and we'll plan every day until you get there."
-msgstr "배우고 싶은 것을 알려 주세요. 목표에 도달할 때까지 매일 무엇을 공부할지 계획해 드려요."
+msgstr "배우고 싶은 것을 알려 주세요. 목표를 이룰 때까지 하루하루 학습 계획을 세워 드릴게요."
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -843,7 +843,7 @@ msgstr "챕터"
 #: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
 msgctxt "LzFnTo"
 msgid "A chapter of your plan, with its lessons and how far you are."
-msgstr "계획에 있는 챕터의 레슨과 진도를 확인할 수 있어요."
+msgstr "계획에 담긴 챕터의 레슨과 진도를 볼 수 있어요."
 
 #: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
 msgctxt "xkB-8Z"
@@ -853,22 +853,22 @@ msgstr "단원"
 #: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
 msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
-msgstr "언어 학습 계획에 있는 단원의 레슨과 진도를 확인할 수 있어요."
+msgstr "언어 학습 계획에 담긴 단원의 레슨과 진도를 볼 수 있어요."
 
 #: src/app/[lang]/(app)/(learn)/exam/page.tsx
 msgctxt "KixPd0"
 msgid "Your exam's areas, how ready you are for each, and its mock exams."
-msgstr "시험 영역과 영역별 준비도, 모의고사를 볼 수 있어요."
+msgstr "시험 영역과 영역별 준비도, 모의고사를 확인할 수 있어요."
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 msgctxt "JKdNG-"
 msgid "Each chapter's ideas on one map, to review how they connect."
-msgstr "챕터별 개념을 한 장의 지도로 보며 서로 어떻게 연결되는지 복습할 수 있어요."
+msgstr "각 챕터의 내용을 한 장의 마인드맵으로 보며 서로 어떻게 연결되는지 복습할 수 있어요."
 
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
-msgstr "어떤 문제를 왜 틀렸는지 살펴보고, 맞힐 때까지 연습해요."
+msgstr "틀린 문제와 틀린 이유를 살펴보고 맞힐 때까지 연습할 수 있어요."
 
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "SYekLx"
@@ -878,14 +878,14 @@ msgstr "추가 모의고사"
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
-msgstr "실제 시험과 같은 제한 시간으로 보는 모의고사"
+msgstr "실제 시험과 제한 시간이 같은 모의고사"
 
 #: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
 msgctxt "R6T7P_"
 msgid "What you'll study each day until your goal, and what it covers."
-msgstr "목표를 이룰 때까지 매일 무엇을 공부할지, 어떤 내용을 다룰지 확인해요."
+msgstr "목표를 이룰 때까지 매일 공부할 내용과 전체 학습 범위를 볼 수 있어요."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
@@ -930,7 +930,7 @@ msgstr "다시 만나서 반가워요"
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 msgctxt "Iqgfb9"
 msgid "Quick explanation"
-msgstr "간단한 설명"
+msgstr "짧은 설명"
 
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
@@ -979,7 +979,7 @@ msgstr "거의 다 됐어요"
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
-msgstr "{count, plural, other {문제 #개 남음}}"
+msgstr "{count, plural, other {남은 질문 #개}}"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/components/public/course-start-failure.tsx
@@ -1020,7 +1020,7 @@ msgstr "레벨을 확인하고 이미 아는 내용은 건너뛰기"
 #: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
 msgctxt "QZI9sA"
 msgid "Test what you know"
-msgstr "아는 내용 테스트"
+msgstr "아는 내용 확인하기"
 
 #: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
 msgctxt "42QSqg"
@@ -1040,7 +1040,7 @@ msgstr "{count, plural, other {외 챕터 #개}}"
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "IyoCIG"
 msgid "Your plan starts at this chapter and follows the course from there, in the time you have each day."
-msgstr "계획은 이 챕터부터 시작해 매일 공부할 수 있는 시간에 맞춰 코스를 따라 진행돼요."
+msgstr "하루 학습 시간에 맞춰 이 챕터부터 코스 순서대로 배워요."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "8s-b4U"
@@ -1086,7 +1086,7 @@ msgstr "이 코스는 {courseLanguage}로 진행돼요. 레슨은 {language}로 
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
-msgstr "계정 없이 무료로 시작할 수 있어요."
+msgstr "계정 없이 무료로 시작해 보세요."
 
 #: src/app/[lang]/(app)/(onboarding)/start/page.tsx
 msgctxt "j8Jfmw"
@@ -1218,7 +1218,7 @@ msgstr "이 계정의 패스키가 이 기기에 이미 있어요."
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "kaDIbJ"
 msgid "That didn't work. Try again in a moment."
-msgstr "처리하지 못했어요. 잠시 후에 다시 시도해 보세요."
+msgstr "문제가 생겼어요. 잠시 후 다시 시도해 보세요."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 msgctxt "Cuv8_X"
@@ -1375,13 +1375,13 @@ msgstr "계정을 삭제하면 Plus 이용이 바로 종료돼요."
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
 msgctxt "4NWY-o"
 msgid "Deleting your account doesn't cancel Plus from the App Store. Cancel it there."
-msgstr "계정을 삭제해도 App Store의 Plus 구독은 해지되지 않아요. App Store에서 해지해 주세요."
+msgstr "계정을 삭제해도 App Store에서 구독한 Plus는 해지되지 않아요. App Store에서 해지해 주세요."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
 msgctxt "2ZLZD5"
 msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it there."
-msgstr "계정을 삭제해도 Google Play의 Plus 구독은 해지되지 않아요. Google Play에서 해지해 주세요."
+msgstr "계정을 삭제해도 Google Play에서 구독한 Plus는 해지되지 않아요. Google Play에서 해지해 주세요."
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
 msgctxt "tTFZyH"
@@ -1453,7 +1453,7 @@ msgstr "Plus 계속 이용하기"
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 msgctxt "3a5wL8"
 msgid "Active"
-msgstr "구독 중"
+msgstr "이용 중"
 
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 msgctxt "1y_a8B"
@@ -1633,7 +1633,7 @@ msgstr "아직 통계가 없어요"
 #: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
-msgstr "첫 레슨을 마치면 통계가 표시돼요."
+msgstr "첫 레슨을 마치면 볼 수 있어요."
 
 #: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
 msgctxt "o0vS8L"
@@ -1793,7 +1793,7 @@ msgstr "획득 예정"
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "SeonFl"
 msgid "Every belt earned"
-msgstr "모든 띠를 획득했어요"
+msgstr "모든 띠 획득"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1856,7 +1856,7 @@ msgstr "아직 푼 문제가 충분하지 않아요"
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
-msgstr "정답률이 가장 높은 요일"
+msgstr "가장 잘 맞히는 요일"
 
 #. Says what a chart's bars measure and over how long: the share of answers right in the past 90 days.
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
@@ -1872,7 +1872,7 @@ msgstr "요일별"
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
 msgctxt "00_IyC"
 msgid "Night"
-msgstr "밤"
+msgstr "새벽"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
 msgctxt "_kzk_m"
@@ -2031,7 +2031,7 @@ msgstr "답 고르기"
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
-msgstr "뒤로"
+msgstr "돌아가기"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "eUyM74"
@@ -2272,7 +2272,7 @@ msgstr "과목 전체 학습 계획 세우기"
 #: src/app/[lang]/explain/[goalId]/explain-client.tsx
 msgctxt "xuyfqZ"
 msgid "I want to understand {topic} in depth"
-msgstr "{topic}에 대해 깊이 알고 싶어요"
+msgstr "{topic}에 대해 깊이 이해하고 싶어요"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/components/public/start-lesson-button.tsx
@@ -2300,7 +2300,7 @@ msgstr "{count, plural, other {개념 #개 복습하기}}"
 #: src/app/[lang]/learn/[lessonId]/lesson-route-frame.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
-msgstr "레슨 소개"
+msgstr "이 레슨에 대해"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "FxoA1t"
@@ -2321,7 +2321,7 @@ msgstr "챌린지가 준비됐어요"
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "mOFG3K"
 msgid "Start"
-msgstr "시작하기"
+msgstr "시작"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "NEAV17"
@@ -2431,7 +2431,7 @@ msgstr "계획에 담긴 내용"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "TRZ5tN"
 msgid "{held} of {total}"
-msgstr "{held} / {total}"
+msgstr "{held}/{total}"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"
@@ -2505,7 +2505,7 @@ msgstr "학습 알림 관리"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "DxPDlc"
 msgid "That didn't save. Try again."
-msgstr "저장하지 못했어요. 다시 시도해 보세요."
+msgstr "저장되지 않았어요. 다시 시도해 보세요."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "Ih9a17"
@@ -2642,7 +2642,7 @@ msgstr "{course}의 한 챕터"
 #: src/components/catalog/chapter-strip.tsx
 msgctxt "7-fN2b"
 msgid "After this chapter"
-msgstr "이 챕터 다음"
+msgstr "다음 챕터"
 
 #: src/components/catalog/course-exam-date.tsx
 msgctxt "-fjjUM"
@@ -2726,7 +2726,7 @@ msgstr "이미 시작한 레슨이에요. 마지막으로 학습한 곳부터 �
 #: src/components/catalog/try-lesson.tsx
 msgctxt "iHnKCj"
 msgid "Try a lesson · free · {time}"
-msgstr "레슨 체험하기 · 무료 · {time}"
+msgstr "레슨 체험하기 · 무료 · {time}"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "xUnZ3u"
@@ -2751,7 +2751,7 @@ msgstr "계획에 문서가 필요해요"
 #: src/components/learn/upload-request-client.tsx
 msgctxt "osDDWB"
 msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
-msgstr "고마워요. 지금 문서를 읽고 있어요. 몇 분 안에 계획이 업데이트돼요."
+msgstr "고마워요. 지금 문서를 읽고 있어요. 몇 분 후에 계획이 업데이트돼요."
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "p4N05H"
@@ -2923,7 +2923,7 @@ msgstr "무엇을 배우든 계획 하나로 해결해요."
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.asqGnV"
 msgid "Solutions"
-msgstr "목표별 학습"
+msgstr "솔루션"
 
 #: src/components/marketing/marketing-index.tsx
 #: src/components/marketing/marketing-menus.tsx
@@ -3251,7 +3251,7 @@ msgstr "현재 위치"
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.npIkqE"
 msgid "Start free, no account needed."
-msgstr "계정 없이 무료로 시작할 수 있어요."
+msgstr "계정 없이 무료로 시작해 보세요."
 
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.AaFZIp"
@@ -5665,7 +5665,7 @@ msgstr "{days, plural, other {#일 남음}}"
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.cMaydB"
 msgid "Studied"
-msgstr "학습함"
+msgstr "학습한 것"
 
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.VhvAlj"
@@ -5754,7 +5754,7 @@ msgstr "보증금에 관해 묻기"
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.OelCmv"
 msgid "Phrases you can use"
-msgstr "활용할 수 있는 표현"
+msgstr "쓸 수 있는 표현"
 
 #. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/components/marketing/scenes/language-scenes.tsx
@@ -6036,7 +6036,7 @@ msgstr "쉬는 시간"
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mOFG3K"
 msgid "Start"
-msgstr "시작하기"
+msgstr "시작"
 
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.OJHKif"
@@ -6069,7 +6069,7 @@ msgstr "이미 아는 레슨 4개를 건너뛸까요?"
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.KV-O0y"
 msgid "Practice"
-msgstr "연습"
+msgstr "연습하기"
 
 #. {count} is a number of wrong answers saved from a practice exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
@@ -6271,7 +6271,7 @@ msgstr "4% 높음"
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.--l7ni"
 msgid "Not quite"
-msgstr "정답이 아니에요"
+msgstr "정답은 아니에요"
 
 #. [item-status] Says a missed question went into the mistakes notebook.
 #: src/components/marketing/scenes/practice-scenes.tsx
@@ -6302,7 +6302,7 @@ msgstr "함정에 빠짐"
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
-msgstr "함정이 숨어 있어요. 답하기 전에 찾아보세요."
+msgstr "여기에 함정이 숨어 있어요. 답하기 전에 찾아보세요."
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.4h0AdG"
@@ -6327,12 +6327,12 @@ msgstr "직렬 회로 풀기"
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.Wgnnu5"
 msgid "Guessed"
-msgstr "찍어서 고름"
+msgstr "찍음"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.rs59fn"
 msgid "Only answer when you're sure. Saying you're not sure is fine."
-msgstr "확실할 때만 답하세요. 잘 모르겠다고 해도 괜찮아요."
+msgstr "확신이 있을 때만 답하세요. 잘 모르겠다고 해도 괜찮아요."
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.t2mkpL"
@@ -6378,7 +6378,7 @@ msgstr "점수"
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.ny3d0e"
 msgid "By criterion"
-msgstr "평가 기준별 결과"
+msgstr "평가 기준별"
 
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.UptFhO"
@@ -6399,7 +6399,7 @@ msgstr "구성"
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.y1Z3or"
 msgid "Language"
-msgstr "언어"
+msgstr "언어 사용"
 
 #. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
@@ -6472,7 +6472,7 @@ msgstr "표시된 문제 3개"
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.ZT0z9z"
 msgid "Ask"
-msgstr "질문하기"
+msgstr "물어보기"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.Y3kDTK"
@@ -6620,7 +6620,7 @@ msgstr "Plus 추가 혜택"
 #: src/components/pricing/plus-adds.tsx
 msgctxt "QtkJr8"
 msgid "At {minutes, number} minutes a day, {lessons, plural, one {# lesson lasts} other {# lessons last}} {days, plural, =5 {about a week} =10 {about two weeks} one {a day} other {about # days of study}}."
-msgstr "하루 {minutes, number}분씩 공부하면 {lessons, plural, other {레슨 #개는}} {days, plural, =5 {약 일주일} =10 {약 2주} other {약 #일}} 동안 공부할 분량이에요."
+msgstr "하루 {minutes, number}분씩 공부하면 {lessons, plural, =10 {레슨 #개는} =5 {레슨 #개는} other {레슨 #개는}} {days, plural, =5 {약 일주일} =10 {약 2주} other {약 #일}} 동안 공부할 분량이에요."
 
 #: src/components/pricing/plus-adds.tsx
 msgctxt "RYNUZm"
@@ -6661,7 +6661,7 @@ msgstr "마감일까지 매일 이어지는 전체 학습 계획"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "joZG7W"
 msgid "Every goal · every lesson"
-msgstr "모든 목표 · 모든 레슨"
+msgstr "모든 목표 · 모든 레슨"
 
 #. Button for a subscriber: opens the page where they change or cancel Plus.
 #: src/components/pricing/plus-plan.tsx
@@ -6744,12 +6744,12 @@ msgstr "계정 없이 {count, plural, other {레슨 #개}}를 체험할 수 있�
 #: src/components/pricing/plus-questions.tsx
 msgctxt "kiG6Kc"
 msgid "Without Plus, you get:"
-msgstr "Plus 없이도 이용할 수 있어요:"
+msgstr "Plus 없이도 다음을 이용할 수 있어요:"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "Uoc-Co"
 msgid "{count, plural, one {# goal} other {# goals}} at a time"
-msgstr "{count, plural, other {한 번에 목표 #개}}"
+msgstr "{count, plural, other {#개의 목표를 동시에 진행}}"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "m3zLAp"
@@ -6760,7 +6760,7 @@ msgstr "시험 준비를 포함한 모든 목표를 합쳐 한 달에 {month, pl
 #: src/components/pricing/plus-questions.tsx
 msgctxt "9xIjV0"
 msgid "Your own study material: {count, plural, one {# file} other {# files}} a day"
-msgstr "내 학습 자료 추가: {count, plural, other {하루에 파일 #개}}"
+msgstr "{count, plural, other {내 학습 자료: 하루 파일 #개}}"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "jug76X"
@@ -6770,7 +6770,7 @@ msgstr "말하기 연습 대화(Plus보다 적은 횟수)"
 #: src/components/pricing/plus-questions.tsx
 msgctxt "vtGEce"
 msgid "What's free?"
-msgstr "어디까지 무료인가요?"
+msgstr "무엇을 무료로 이용할 수 있나요?"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "zAc0Zf"
@@ -6826,22 +6826,22 @@ msgstr "AI 공부 짝꿍"
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "iB3ixY"
 msgid "You already have Plus through the App Store."
-msgstr "이미 App Store에서 Plus를 구독하고 있어요."
+msgstr "이미 App Store에서 Plus를 구독 중이에요."
 
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "Fwt_t3"
 msgid "You already have Plus through Google Play."
-msgstr "이미 Google Play에서 Plus를 구독하고 있어요."
+msgstr "이미 Google Play에서 Plus를 구독 중이에요."
 
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "okYAd9"
 msgid "You already have Plus through the Zoonk website."
-msgstr "이미 Zoonk 웹사이트에서 Plus를 구독하고 있어요."
+msgstr "이미 Zoonk 웹사이트에서 Plus를 구독 중이에요."
 
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "mtWXkr"
 msgid "You already have Plus."
-msgstr "이미 Plus를 구독하고 있어요."
+msgstr "이미 Plus를 이용 중이에요."
 
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "qQDa8p"
@@ -6873,7 +6873,7 @@ msgstr "6월까지 데이터 분석가 되기"
 #: src/components/public/goal-form.tsx
 msgctxt "lnZvgd"
 msgid "I want to"
-msgstr "내 목표는"
+msgstr "하고 싶은 것"
 
 #: src/components/public/goal-form.tsx
 msgctxt "3GLH-d"

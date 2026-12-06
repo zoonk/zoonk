@@ -75,7 +75,7 @@ msgstr "Ao continuar, você concorda com nossos <terms>Termos de Serviço</terms
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
-msgstr "Continuar com Google"
+msgstr "Continuar com o Google"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "BmecBA"
@@ -85,7 +85,7 @@ msgstr "Continuar com Apple"
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "bWxjFV"
 msgid "We couldn't send a new code. Try again."
-msgstr "Não foi possível enviar um novo código. Tente de novo."
+msgstr "Não conseguimos enviar um novo código. Tente de novo."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "QNbzsf"
@@ -165,7 +165,7 @@ msgstr "Como podemos te chamar?"
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "bz5AYp"
 msgid "We couldn't save your profile. Try again."
-msgstr "Não foi possível salvar seu perfil. Tente de novo."
+msgstr "Não conseguimos salvar seu perfil. Tente de novo."
 
 #. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx

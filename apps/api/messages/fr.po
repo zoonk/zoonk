@@ -115,7 +115,7 @@ msgstr "Trop de codes incorrects. Demande un nouveau code."
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vnORxw"
 msgid "That code isn't right. Try again."
-msgstr "Ce code est incorrect. Réessaie."
+msgstr "Ce code n’est pas valide. Réessaie."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "5UeJRL"
@@ -140,7 +140,7 @@ msgstr "Renvoyer"
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "ChATeO"
 msgid "Change email"
-msgstr "Changer d’adresse e-mail"
+msgstr "Modifier l’adresse e-mail"
 
 #: src/app/auth/[locale]/otp/page.tsx
 msgctxt "xNDAQj"
@@ -160,7 +160,7 @@ msgstr "Crée ton profil"
 #: src/app/auth/[locale]/setup/page.tsx
 msgctxt "SmuYUd"
 msgid "What should we call you?"
-msgstr "Comment doit-on t’appeler ?"
+msgstr "Comment veux-tu qu’on t’appelle ?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "bz5AYp"

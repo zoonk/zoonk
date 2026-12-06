@@ -140,7 +140,7 @@ msgstr "Volver a enviar"
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "ChATeO"
 msgid "Change email"
-msgstr "Cambiar correo electrónico"
+msgstr "Cambiar correo"
 
 #: src/app/auth/[locale]/otp/page.tsx
 msgctxt "xNDAQj"
