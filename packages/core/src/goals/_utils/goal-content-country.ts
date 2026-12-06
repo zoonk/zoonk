@@ -51,6 +51,22 @@ type NewGoalCountry = {
   source: CountrySource;
 };
 
+export function getCountryDetails(country: NewGoalCountry, details: Record<string, unknown>) {
+  const answered = Array.isArray(details.answered)
+    ? details.answered.filter((value): value is string => typeof value === "string")
+    : [];
+
+  return country.countryDependent === null
+    ? {}
+    : {
+        contentCountrySource: country.source,
+        countryDependent: country.countryDependent,
+        ...(country.source !== "default" && {
+          answered: [...new Set([...answered, "contentCountry"])],
+        }),
+      };
+}
+
 function readUnderstoodCountry(understood: unknown) {
   const countryDependent =
     isJsonObject(understood) && typeof understood.countryDependent === "boolean"

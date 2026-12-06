@@ -105,7 +105,7 @@ export type UnderstoodGoal = {
    * A learn goal whose subject belongs to a profession or discipline, so a learner who practices
    * it may get lessons written for practitioners.
    */
-  subjectIsDiscipline?: true;
+  subjectIsDiscipline?: boolean;
   targetCourse?: string;
   targetDate?: string;
   targetLanguage?: string;

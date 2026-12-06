@@ -3,6 +3,7 @@ import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { GOAL_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
+import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { getWorkflowMetadata } from "workflow";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { closeStepStream } from "../_shared/stream-status";
@@ -25,6 +26,7 @@ import { recordGoalRunStep } from "./steps/record-goal-run-step";
 import { loadStoredCurriculumStep } from "./steps/stored-plan-steps";
 
 export type GoalContentInput = {
+  audience?: GoalAudienceChoice;
   followUp?: GoalRebuildFollowUp;
   goalId: string;
   researchId?: string | null;

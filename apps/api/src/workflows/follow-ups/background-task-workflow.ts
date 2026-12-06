@@ -2,6 +2,7 @@ import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
+import { judgeGoalAudience } from "../goals/goal-audience";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
@@ -91,6 +92,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
   switch (task.kind) {
     case "classifyMistakeCause":
       return resolveMistakeCauseStep({ ...task.input, userId });
+    case "judgeGoalAudience":
+      return judgeGoalAudience({ ...task.input, analytics: { distinctId: userId } });
     case "findMistakePattern":
       return checkMistakePatternStep({ ...task.input, userId });
     case "rememberOnboarding":

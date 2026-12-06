@@ -17,7 +17,7 @@ import {
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { type GoalView } from "../../goals/goal-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
-import { settleBackgroundPlacement } from "../../learner/placement/background-placement";
+import { settleExamBackgroundPlacement } from "../../learner/placement/background-placement";
 import { followPlanToday } from "../../plans/_utils/follow-plan-today";
 import { loadPlanAtToken } from "../../plans/_utils/plan-token";
 import { settleNewPlan } from "../../plans/_utils/recommended-bases";
@@ -201,7 +201,7 @@ export async function answerOnboardingQuestion({
   const { goal } = owned;
 
   if (input.question === "skipProfile" || "answer" in input) {
-    return answerProfileOnboardingQuestion({ goalId, input, locale });
+    return answerProfileOnboardingQuestion({ goalId, goalKind: goal.kind, input, locale });
   }
 
   // A stale tab's reason answer follows the exam goal without writing to the archived one,
@@ -241,7 +241,9 @@ export async function answerOnboardingQuestion({
     await saveWorkAnswerFromGoals({ goalIds: [goalId], userId: goal.userId });
   }
 
-  await settleBackgroundPlacement(goalId);
+  if (goal.kind === "exam") {
+    await settleExamBackgroundPlacement(goalId);
+  }
 
   // "Pass a certificate" inside a language goal moves it to an exam goal for that certificate.
   if (isCertificateAnswer(input) && goal.kind === "language") {

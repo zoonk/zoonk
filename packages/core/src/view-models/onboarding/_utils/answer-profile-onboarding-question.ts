@@ -1,6 +1,7 @@
+import { type GoalKind } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { trackOnboardingProgress } from "../../../analytics/track-onboarding-progress";
-import { settleBackgroundPlacement } from "../../../learner/placement/background-placement";
+import { settleExamBackgroundPlacement } from "../../../learner/placement/background-placement";
 import { answerProfileQuestion } from "../../../profile/questions/answer-profile-question";
 import {
   PROFILE_QUESTIONS,
@@ -17,10 +18,12 @@ type ProfileOnboardingInput = Extract<
 
 export async function answerProfileOnboardingQuestion({
   goalId,
+  goalKind,
   input,
   locale,
 }: {
   goalId: string;
+  goalKind: GoalKind;
   input: ProfileOnboardingInput;
   locale: SupportedLocale;
 }): Promise<OnboardingAnswerResult> {
@@ -36,7 +39,10 @@ export async function answerProfileOnboardingQuestion({
       return result;
     }
 
-    await settleBackgroundPlacement(goalId);
+    if (goalKind === "exam") {
+      await settleExamBackgroundPlacement(goalId);
+    }
+
     return { movedTo: null, status: "saved" };
   }
 
@@ -62,6 +68,9 @@ export async function answerProfileOnboardingQuestion({
     return result;
   }
 
-  await settleBackgroundPlacement(goalId);
+  if (goalKind === "exam") {
+    await settleExamBackgroundPlacement(goalId);
+  }
+
   return { movedTo: null, status: "saved" };
 }

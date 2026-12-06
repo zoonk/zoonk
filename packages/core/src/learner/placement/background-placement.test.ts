@@ -37,21 +37,21 @@ function mockVerdict(covers: boolean) {
   });
 }
 
-function draft(details: GoalDraft["details"] = {}): GoalDraft {
+function draft(details: GoalDraft["details"] = {}, kind: "exam" | "learn" = "exam"): GoalDraft {
   return {
     details: { onboardingId: randomUUID(), subject: NARROW_QUESTION, ...details },
-    kind: "learn",
+    kind,
     language: "en",
     prompt: NARROW_QUESTION,
     title: NARROW_QUESTION,
   };
 }
 
-async function startGoal(details: GoalDraft["details"] = {}) {
+async function startGoal(details: GoalDraft["details"] = {}, kind: "exam" | "learn" = "exam") {
   const user = await userFixture();
   mockSession(user.id);
 
-  const result = await createOnboardingGoals({ dailyMinutes: 30, goals: [draft(details)] });
+  const result = await createOnboardingGoals({ dailyMinutes: 30, goals: [draft(details, kind)] });
 
   if (result.status !== "created" || !result.goals[0]) {
     throw new Error(`Goal wasn't created: ${result.status}`);
@@ -99,7 +99,7 @@ async function plannedSteps(goalId: string) {
   return getOnboardingSteps({
     goal: {
       details: goal.details as Record<string, unknown>,
-      kind: "learn",
+      kind: goal.kind,
       planRevealed: false,
       replacesGoalId: null,
       targetDate: null,
@@ -121,7 +121,7 @@ describe("a background in the goal's field", () => {
       expect.objectContaining({
         analytics: expect.objectContaining({ contentScope: "personal", distinctId: user.id }),
         goal: NARROW_QUESTION,
-        goalKind: "learn",
+        goalKind: "exam",
         job: "ICU nurse",
         studies: ["Health: Nursing"],
         workStatus: "work",
@@ -136,6 +136,16 @@ describe("a background in the goal's field", () => {
     await answer(goalId, { buddy: { kind: "otto", name: null }, question: "buddy" });
 
     expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a learn goal at the chosen level without an inline background check", async () => {
+    const { goalId } = await startGoal({}, "learn");
+    await answerAsNurse(goalId);
+
+    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
+    expect(judgeBackgroundPlacement).not.toHaveBeenCalled();
+    expect(isPlacementSkipped(goal)).toBe(true);
   });
 
   it("keeps a true beginner on the beginner's path with no test and no model call", async () => {

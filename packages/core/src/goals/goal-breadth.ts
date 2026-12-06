@@ -16,7 +16,7 @@ export function readBreadth(value: unknown): GoalBreadth | undefined {
  * continues was read. The server keeps the reading, so a client can't send one: a goal from a card
  * it doesn't find stays a field, as goals were before the reading existed.
  */
-export async function resolveNewGoalBreadth({
+export async function resolveNewGoalReading({
   courseStart,
   draft,
   keptBreadth,
@@ -30,15 +30,26 @@ export async function resolveNewGoalBreadth({
   keptBreadth?: GoalBreadth;
   tx: TransactionClient;
   userId: string;
-}): Promise<GoalBreadth | undefined> {
+}): Promise<{ breadth?: GoalBreadth; subjectIsDiscipline?: boolean }> {
   if (courseStart || draft.kind !== "learn") {
-    return undefined;
+    return {};
   }
 
   if (keptBreadth) {
-    return keptBreadth;
+    return { breadth: keptBreadth };
   }
 
   const understood = await readStoredUnderstanding({ draft, tx, userId });
-  return isJsonObject(understood) ? readBreadth(understood.breadth) : undefined;
+
+  if (!isJsonObject(understood)) {
+    return {};
+  }
+
+  return {
+    breadth: readBreadth(understood.breadth),
+    subjectIsDiscipline:
+      typeof understood.subjectIsDiscipline === "boolean"
+        ? understood.subjectIsDiscipline
+        : undefined,
+  };
 }

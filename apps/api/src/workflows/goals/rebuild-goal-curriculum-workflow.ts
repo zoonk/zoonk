@@ -10,9 +10,9 @@ import {
 } from "./goal-content-workflow";
 import {
   finishGoalRebuildStep,
-  isGoalRebuildOwedStep,
   isGoalResearchPendingStep,
   readGoalGraphStateStep,
+  readGoalRebuildWorkStep,
 } from "./steps/goal-build-outcome-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import { recordGoalRunStep } from "./steps/record-goal-run-step";
@@ -75,8 +75,9 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
     await recordGoalRunStep({ clearFailure: false, followUp, generationId, goalId });
     const state = await waitForSavedGraph(goalId);
     await waitForGoalResearch(goalId);
+    const work = await readGoalRebuildWorkStep({ followUp, goalId });
 
-    if (!(await isGoalRebuildOwedStep({ followUp, goalId }))) {
+    if (!work) {
       outcome = "notOwed";
 
       await goalProgressStep(
@@ -87,7 +88,12 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
       return { goalId, speculativeLessonIds: [], status: "ready" as const };
     }
 
-    const result = await goalContentWorkflow({ ...input, rebuild: state === "saved" });
+    const result = await goalContentWorkflow({
+      ...input,
+      audience: work.graphSaved ? undefined : work.audience,
+      rebuild: state === "saved" && !work.graphSaved,
+    });
+
     outcome = "finished";
     return result;
   } finally {

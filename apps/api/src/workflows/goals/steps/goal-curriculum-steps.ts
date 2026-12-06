@@ -64,13 +64,11 @@ export function keepMaterialPrivate({
   return inputs.hasMaterial && !scope.ownerId ? toPrivateScope(inputs.goal) : scope;
 }
 
-export async function decideGoalScopeStep({
+async function classifyGoalScope({
   analytics,
   inputs,
   workflowRunId,
 }: RunScope & { inputs: GoalCurriculumInputs }): Promise<CurriculumScope> {
-  "use step";
-
   const { goal } = inputs;
   const startedCourse = inputs.startedCourse ?? inputs.sourceCourse;
 
@@ -116,6 +114,23 @@ export async function decideGoalScopeStep({
   }
 
   return { ...shared, exams: inputs.exams, generalGoal };
+}
+
+export async function classifyGoalScopeStep(input: RunScope & { inputs: GoalCurriculumInputs }) {
+  "use step";
+
+  return classifyGoalScope(input);
+}
+
+export async function decideGoalScopeStep({
+  classified,
+  ...input
+}: RunScope & { classified?: CurriculumScope; inputs: GoalCurriculumInputs }) {
+  "use step";
+
+  return classified
+    ? { ...classified, audience: input.inputs.goal.audience }
+    : classifyGoalScope(input);
 }
 
 export async function checkGraphCoverageStep({

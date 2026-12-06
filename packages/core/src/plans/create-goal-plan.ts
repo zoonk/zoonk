@@ -2,8 +2,10 @@ import "server-only";
 import { type PlanSetupTask, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
+import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
 import { unpinnedCourseSourceId } from "../goals/course-start-details";
 import { type GoalRebuildFollowUp } from "../goals/goal-rebuild-follow-up";
+import { type AudienceOpening } from "../library/curriculum/opening-graph";
 import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
 import { commitPlan } from "./_utils/commit-plan";
 import { type PlanContext } from "./_utils/plan-context";
@@ -53,8 +55,25 @@ type GraphPlanning = {
   goalId: string;
   graph: PlanGraph;
   provenance: Provenance | null;
+  replacementOpening?: AudienceOpening;
   waitsForNotice: boolean;
 };
+
+function keepsCurrentGraph({
+  computed,
+  context,
+  primaryCourseId,
+  replacementOpening,
+}: Pick<GraphPlanning, "primaryCourseId" | "replacementOpening"> & {
+  computed: ComputedPlan;
+  context: PlanContext;
+}): boolean {
+  return (
+    !replacementOpening &&
+    (!primaryCourseId || primaryCourseId === context.goal.primaryCourseId) &&
+    isPlanUnchanged({ computed, context })
+  );
+}
 
 async function planFromGraph({
   droppedNoticeSkillIds,
@@ -65,6 +84,7 @@ async function planFromGraph({
   goalId,
   graph,
   provenance,
+  replacementOpening,
   waitsForNotice,
 }: GraphPlanning) {
   const context = await loadPlanAtToken(goalId);
@@ -112,11 +132,7 @@ async function planFromGraph({
 
   const computed = isFirst ? await planOnRecommendedBases({ computed: planned, context }) : planned;
 
-  if (
-    !isFirst &&
-    (!primaryCourseId || primaryCourseId === goal.primaryCourseId) &&
-    isPlanUnchanged({ computed, context })
-  ) {
+  if (!isFirst && keepsCurrentGraph({ computed, context, primaryCourseId, replacementOpening })) {
     await prisma.plan.updateMany({ data: membersMark, where: { id: planId, version } });
     return { computed, goal, isFirst, status: "unchanged" as const };
   }
@@ -143,19 +159,14 @@ async function planFromGraph({
     computed,
     context,
     extraWrites: async (tx) => {
-      if (followUp) {
-        const owed = await tx.followUp.findUnique({ where: { id: followUp.id } });
-
-        if (owed?.revision !== followUp.revision) {
-          throw new Error("A newer content-country change replaced this curriculum rebuild.");
-        }
-      }
+      await verifyGoalRebuild({ followUp, goalId, opening: replacementOpening, tx });
 
       await savePlanPrimaryCourse({
         goal,
         graph: computed.state.graph,
         isFirst,
         primaryCourseId,
+        replacementOpening,
         tx,
       });
 
@@ -218,6 +229,7 @@ export async function createGoalPlan({
   graph,
   platform,
   provenance = null,
+  replacementOpening,
   waitsForNotice = false,
 }: {
   droppedNoticeSkillIds?: readonly string[];
@@ -235,6 +247,7 @@ export async function createGoalPlan({
   graph: PlanGraph;
   platform?: AnalyticsPlatform | null;
   provenance?: Provenance | null;
+  replacementOpening?: AudienceOpening;
   /**
    * Built before research read the exam's notice: the new plan reads as waiting for that reading
    * from the write that makes it ready, so no reveal shows it first.
@@ -260,6 +273,7 @@ export async function createGoalPlan({
       membersMark: membersCheckedAt === undefined ? {} : { membersCheckedAt },
       primaryCourseId,
       provenance,
+      replacementOpening,
       waitsForNotice,
     }),
   );

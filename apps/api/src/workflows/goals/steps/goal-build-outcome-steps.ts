@@ -1,7 +1,7 @@
 import {
   findGoalResearch,
   finishGoalRebuild,
-  isGoalRebuildOwed,
+  readGoalRebuildWork,
 } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { recordGoalBuildFailure } from "@zoonk/core/goals/record-goal-generation";
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
@@ -14,10 +14,10 @@ import { prisma } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { isRunActive } from "../../_shared/run-activity";
 
-export async function isGoalRebuildOwedStep(input: Parameters<typeof isGoalRebuildOwed>[0]) {
+export async function readGoalRebuildWorkStep(input: Parameters<typeof readGoalRebuildWork>[0]) {
   "use step";
 
-  return isGoalRebuildOwed(input);
+  return readGoalRebuildWork(input);
 }
 
 export async function finishGoalRebuildStep(

@@ -1,4 +1,4 @@
-import { ContentAudience, CourseLevel } from "@zoonk/db/enums";
+import { ContentAudience, CourseLevel, type GoalAudienceChoice } from "@zoonk/db/enums";
 import { z } from "zod";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
@@ -27,6 +27,11 @@ export const goalOpeningSkillSchema = z.object({
 });
 
 export type GoalOpeningSkill = z.infer<typeof goalOpeningSkillSchema>;
+export type AudienceOpening = {
+  audience: GoalAudienceChoice;
+  lessonId: string;
+  skill: GoalOpeningSkill;
+};
 
 /** The graph with the opening as its start, and the Library ids the opening already saved. */
 export type OpeningGraph = {

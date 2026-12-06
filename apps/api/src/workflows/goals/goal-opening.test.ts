@@ -11,8 +11,11 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
+import { judgePractitionerAudience } from "@zoonk/ai/tasks/profile/practitioner-audience";
 import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
+import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
+import { skipProfileQuestions } from "@zoonk/core/profile/questions/skip-profile-questions";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -25,6 +28,7 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -32,15 +36,20 @@ import { buildChapterIdentityKey } from "@zoonk/utils/identity-key";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
+import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import * as outlineSteps from "../courses/steps/course-outline-steps";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { judgeGoalAudience } from "./goal-audience";
 import { goalContentWorkflow } from "./goal-content-workflow";
+import { rebuildGoalCurriculumWorkflow } from "./rebuild-goal-curriculum-workflow";
 import * as openingSteps from "./steps/goal-opening-steps";
 import * as progressSteps from "./steps/goal-progress-step";
+
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 type SkillGraph = Awaited<ReturnType<typeof generateWholeSkillGraph>>["data"];
 type Opening = Awaited<ReturnType<typeof generateGoalOpening>>["data"];
@@ -89,14 +98,16 @@ function isolated(): { graph: SkillGraph; opening: Opening } {
   return { graph, opening };
 }
 
-async function newGoal() {
+async function newGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}) {
   const user = await userFixture();
 
   const goal = await goalFixture({
     details: { answered: [], level: "basic", purpose: "overview" },
     prompt: "Understand how vaccines train the immune system",
+    subjectIsDiscipline: false,
     title: "How vaccines work",
     userId: user.id,
+    ...attrs,
   });
 
   await prisma.plan.create({
@@ -167,6 +178,205 @@ describe("a learn goal's opening", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("judges the returning learner before the opening, warm-up and graph without an About you wait", async () => {
+    const { goal, user } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
+    mockSession(user.id);
+
+    await answerProfileQuestion({
+      input: {
+        answer: { declined: false, job: "Family doctor", status: "work" },
+        question: "work",
+      },
+      locale: "en",
+    });
+
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(taskResult({ practitioner: true }));
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(judgePractitionerAudience).toHaveBeenCalledOnce();
+
+    const [judged] = vi.mocked(judgePractitionerAudience).mock.invocationCallOrder;
+
+    for (const task of [generateGoalOpening, generateWarmUpCards, generateWholeSkillGraph]) {
+      expect(vi.mocked(task).mock.invocationCallOrder[0]).toBeGreaterThan(judged ?? Infinity);
+      expect(task).toHaveBeenCalledWith(expect.objectContaining({ practitioner: true }));
+    }
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audience: "practitioner",
+      audienceWaitUntil: null,
+    });
+  });
+
+  it("holds all audience-dependent work while the first-time learner answers work and studies", async () => {
+    const { goal, user } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
+    mockSession(user.id);
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(taskResult({ practitioner: true }));
+
+    vi.mocked(sleep)
+      .mockImplementationOnce(async () => {
+        expect(generateGoalOpening).not.toHaveBeenCalled();
+        expect(generateWarmUpCards).not.toHaveBeenCalled();
+        expect(generateWholeSkillGraph).not.toHaveBeenCalled();
+
+        await answerProfileQuestion({
+          input: {
+            answer: { declined: false, job: "Family doctor", status: "work" },
+            question: "work",
+          },
+          locale: "en",
+        });
+      })
+      .mockImplementationOnce(async () => {
+        expect(judgePractitionerAudience).not.toHaveBeenCalled();
+
+        await skipProfileQuestions({ goalId: goal.id, questions: ["studies"] });
+      });
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(judgePractitionerAudience).toHaveBeenCalledOnce();
+
+    expect(generateWholeSkillGraph).toHaveBeenCalledWith(
+      expect.objectContaining({ practitioner: true }),
+    );
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audience: "practitioner",
+      audienceWaitReleasedAt: expect.any(Date),
+    });
+  });
+
+  it.each([false, true])(
+    "builds general when the goal has no background to judge (timed out: %s)",
+    async (timedOut) => {
+      const { goal } = await newGoal({
+        ...(timedOut && { audienceWaitUntil: new Date(0) }),
+        planRevealedAt: null,
+        subjectIsDiscipline: timedOut,
+      });
+
+      await goalContentWorkflow({ goalId: goal.id });
+
+      expect(judgePractitionerAudience).not.toHaveBeenCalled();
+
+      expect(vi.mocked(sleep).mock.calls.some(([duration]) => String(duration) === "3s")).toBe(
+        false,
+      );
+
+      await expect(
+        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      ).resolves.toMatchObject({
+        audience: null,
+        audienceWaitUntil: timedOut ? new Date(0) : null,
+      });
+    },
+  );
+
+  it("keeps the old opening and graph playable until a late verdict's replacement is ready", async () => {
+    const { goal, user } = await newGoal({ planRevealedAt: null });
+    await goalContentWorkflow({ goalId: goal.id });
+
+    const [earlier, oldPlan] = await Promise.all([
+      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+    ]);
+
+    await prisma.lesson.update({
+      data: { contentStatus: "completed" },
+      where: { id: earlier.openingLessonId ?? "" },
+    });
+
+    await memoryFactFixture({
+      category: "background",
+      statement: "Works as a family doctor",
+      userId: user.id,
+    });
+
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(taskResult({ practitioner: true }));
+    await judgeGoalAudience({ goalId: goal.id });
+
+    const followUp = await prisma.followUp.findFirstOrThrow({
+      where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: user.id },
+    });
+
+    expect(followUp.input).toMatchObject({ audience: "practitioner" });
+
+    const replacement = isolated();
+
+    vi.mocked(generateGoalOpening).mockResolvedValue(
+      taskResult({
+        ...replacement.opening,
+        graph: {
+          ...replacement.opening.graph,
+          courses: replacement.opening.graph.courses.map((course) => ({
+            ...course,
+            practitioner: true,
+          })),
+        },
+      }),
+    );
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
+      ...taskResult(replacement.graph),
+      repaired: [],
+    });
+
+    const writing = Promise.withResolvers<string>();
+    const playable = Promise.withResolvers<{ status: "ready" }>();
+
+    getStartMock().mockImplementation(async (workflow, args) => {
+      const [request] = args as [{ lessonId: string; wait?: string }];
+
+      if (workflow === lessonContentWorkflow && request.wait === "learner") {
+        writing.resolve(request.lessonId);
+        return { returnValue: playable.promise, runId: "replacement-lesson" } as never;
+      }
+
+      return { returnValue: Promise.resolve(null), runId: "started-run" } as never;
+    });
+
+    const rebuilt = rebuildGoalCurriculumWorkflow({ followUp, goalId: goal.id });
+
+    const replacementId = await Promise.race([
+      writing.promise,
+      rebuilt.then(() => {
+        throw new Error("The rebuild ended without a replacement opening.");
+      }),
+    ]);
+
+    try {
+      await expect(
+        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      ).resolves.toMatchObject({
+        audience: null,
+        openingLessonId: earlier.openingLessonId,
+        primaryCourseId: earlier.primaryCourseId,
+      });
+
+      await expect(
+        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      ).resolves.toMatchObject({ graph: oldPlan.graph });
+    } finally {
+      await prisma.lesson.update({
+        data: { contentStatus: "completed" },
+        where: { id: replacementId },
+      });
+
+      playable.resolve({ status: "ready" });
+      await rebuilt;
+    }
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audience: "practitioner",
+      openingLessonId: replacementId,
+    });
+
+    await expect(
+      prisma.followUp.findFirst({ where: { key: goal.id, kind: "prepareGoalWarmUp" } }),
+    ).resolves.toMatchObject({ input: { goalId: goal.id } });
   });
 
   it("keeps the saved opening as FIRST_SKILL when an answer rebuilds the curriculum", async () => {

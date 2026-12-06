@@ -69,6 +69,11 @@ model Goal {
   audienceJudgedPractitioner Boolean?               @map("audience_judged_practitioner")
   audienceEvidenceHash       String?                @map("audience_evidence_hash")
   audienceJudgedAt           DateTime?              @map("audience_judged_at")
+  audienceClaimId            String?                @map("audience_claim_id") @db.Uuid
+  audienceWaitUntil          DateTime?              @map("audience_wait_until")
+  audienceWaitReleasedAt     DateTime?              @map("audience_wait_released_at")
+  /// Once opening generation starts, an inferred change needs a replacement curriculum.
+  audienceBuildStartedAt     DateTime?              @map("audience_build_started_at")
   subjectIsDiscipline        Boolean?               @map("subject_is_discipline")
   requestedMock              Json?                  @map("requested_mock")
   contentCountry             String?                @map("content_country") @db.VarChar(2)

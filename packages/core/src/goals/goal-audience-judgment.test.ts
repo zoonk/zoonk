@@ -1,0 +1,301 @@
+import { judgePractitionerAudience } from "@zoonk/ai/tasks/profile/practitioner-audience";
+import { prisma } from "@zoonk/db";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it, vi } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { updateMemorySettings } from "../memory/update-memory-settings";
+import { decidePlanChange } from "../plans/decide-plan-change";
+import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
+import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
+import { skipProfileQuestions } from "../profile/questions/skip-profile-questions";
+import { judgeGoalAudience, saveGoalAudienceVerdict } from "./goal-audience-judgment";
+import { readGoalAudienceWait, startGoalAudienceBuild } from "./goal-audience-wait";
+
+function result(practitioner: boolean): Awaited<ReturnType<typeof judgePractitionerAudience>> {
+  return {
+    data: { practitioner },
+    provenance: {
+      generatedAt: new Date().toISOString(),
+      latencyMs: 1,
+      model: "openai/gpt-6-luna",
+      promptVersion: "test",
+      provider: "test",
+      requestedModel: "openai/gpt-6-luna",
+      runId: crypto.randomUUID(),
+      usage: {},
+    },
+    systemPrompt: "",
+    usage: {} as never,
+    userPrompt: "",
+  };
+}
+
+function replyWithJob(job: string | null) {
+  return answerProfileQuestion({
+    input: { answer: { declined: false, job, status: "work" }, question: "work" },
+    locale: "en",
+  });
+}
+
+async function setupDoctorGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}) {
+  const user = await userFixture();
+  mockSession(user.id);
+
+  const goal = await goalFixture({
+    planRevealedAt: null,
+    prompt: "How do I interpret an aldosterone-renin ratio?",
+    subjectIsDiscipline: true,
+    title: "Interpreting the aldosterone-renin ratio",
+    userId: user.id,
+    ...attrs,
+  });
+
+  return { goal, user };
+}
+
+async function finishJudging(goalId: string) {
+  const verdict = await judgeGoalAudience({ goalId });
+
+  if (verdict) {
+    await saveGoalAudienceVerdict({ goalId, verdict });
+  }
+}
+
+describe("waiting for audience evidence", () => {
+  it("joins the original deadline and waits until both relevant answers are settled", async () => {
+    const { goal } = await setupDoctorGoal();
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("waiting");
+
+    const first = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("waiting");
+
+    await replyWithJob("Family doctor");
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("waiting");
+
+    await expect(
+      skipProfileQuestions({ goalId: goal.id, questions: ["studies"] }),
+    ).resolves.toMatchObject({ status: "saved" });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("ready");
+
+    const released = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    expect(released.audienceWaitUntil).toStrictEqual(first.audienceWaitUntil);
+    expect(released.audienceWaitReleasedAt).toBeInstanceOf(Date);
+  });
+
+  it.each([false, true])("skip-all releases every affected goal (forever: %s)", async (forever) => {
+    const details = { answered: [], onboardingId: crypto.randomUUID() };
+    const { goal, user } = await setupDoctorGoal({ details });
+
+    const second = await goalFixture({
+      details,
+      planRevealedAt: null,
+      subjectIsDiscipline: true,
+      userId: user.id,
+    });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("waiting");
+    await expect(readGoalAudienceWait(second.id)).resolves.toBe("waiting");
+
+    await skipProfileQuestions({ forever, goalId: goal.id, questions: [...PROFILE_QUESTIONS] });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("ready");
+    await expect(readGoalAudienceWait(second.id)).resolves.toBe("ready");
+
+    await expect(
+      prisma.goal.count({ where: { audienceWaitReleasedAt: { not: null }, userId: user.id } }),
+    ).resolves.toBe(2);
+
+    expect(judgePractitionerAudience).not.toHaveBeenCalled();
+  });
+
+  it("turning Memory off releases all the learner's waits and sends none of their background", async () => {
+    const { goal, user } = await setupDoctorGoal();
+    const second = await goalFixture({ planRevealedAt: null, userId: user.id });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("waiting");
+    await expect(readGoalAudienceWait(second.id)).resolves.toBe("waiting");
+
+    await updateMemorySettings({ enabled: false });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("skipped");
+    await expect(readGoalAudienceWait(second.id)).resolves.toBe("skipped");
+
+    await expect(
+      prisma.goal.count({ where: { audienceWaitReleasedAt: { not: null }, userId: user.id } }),
+    ).resolves.toBe(2);
+
+    await finishJudging(goal.id);
+
+    expect(judgePractitionerAudience).not.toHaveBeenCalled();
+  });
+
+  it("builds general if the two answers arrived after the deadline", async () => {
+    const { goal, user } = await setupDoctorGoal({ audienceWaitUntil: new Date(0) });
+    await replyWithJob("Family doctor");
+    await skipProfileQuestions({ goalId: goal.id, questions: ["studies"] });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("timedOut");
+    await expect(startGoalAudienceBuild({ goalId: goal.id, timedOut: true })).resolves.toBeNull();
+    expect(judgePractitionerAudience).not.toHaveBeenCalled();
+
+    await expect(
+      prisma.followUp.count({
+        where: { key: goal.id, kind: "judgeGoalAudience", userId: user.id },
+      }),
+    ).resolves.toBe(1);
+  });
+});
+
+describe("judging the current evidence", () => {
+  it("uses the saved work answer without waiting and sends only recent non-sensitive background", async () => {
+    const { goal, user } = await setupDoctorGoal();
+    await replyWithJob("Family doctor");
+
+    await Promise.all(
+      Array.from({ length: 8 }, (_, index) =>
+        memoryFactFixture({
+          category: "background",
+          createdAt: new Date(2026, 0, index + 1),
+          statement: `Background ${index}`,
+          userId: user.id,
+        }),
+      ),
+    );
+
+    await memoryFactFixture({
+      category: "background",
+      sensitive: true,
+      statement: "Sensitive separate memory",
+      userId: user.id,
+    });
+
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("ready");
+
+    await Promise.all([finishJudging(goal.id), finishJudging(goal.id)]);
+
+    expect(judgePractitionerAudience).toHaveBeenCalledExactlyOnceWith({
+      analytics: { contentScope: "personal", distinctId: user.id, goalId: goal.id },
+      background: [
+        "Background 7",
+        "Background 6",
+        "Background 5",
+        "Background 4",
+        "Background 3",
+        "Background 2",
+      ],
+      goal: `${goal.title}\n${goal.prompt}`,
+      job: "Family doctor",
+      studies: [],
+      workStatus: "work",
+    });
+
+    await expect(startGoalAudienceBuild({ goalId: goal.id, timedOut: false })).resolves.toBe(
+      "practitioner",
+    );
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audience: "practitioner",
+      audienceEvidenceHash: expect.stringMatching(/^[a-f0-9]{64}$/u),
+    });
+  });
+
+  it("keeps the newest verdict even when an older call finishes last", async () => {
+    const { goal } = await setupDoctorGoal();
+    await replyWithJob("Family doctor");
+    const started = Promise.withResolvers<null>();
+    const slow = Promise.withResolvers<ReturnType<typeof result>>();
+
+    vi.mocked(judgePractitionerAudience)
+      .mockImplementationOnce(() => {
+        started.resolve(null);
+        return slow.promise;
+      })
+      .mockResolvedValueOnce(result(false));
+
+    const original = finishJudging(goal.id);
+    await started.promise;
+    await replyWithJob("Accountant");
+    await finishJudging(goal.id);
+    const newer = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    slow.resolve(result(true));
+    await original;
+
+    expect(newer.audienceJudgedPractitioner).toBe(false);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audienceEvidenceHash: newer.audienceEvidenceHash,
+      audienceJudgedAt: newer.audienceJudgedAt,
+      audienceJudgedPractitioner: false,
+    });
+  });
+
+  it("keeps an explicit general choice even when the positive verdict is already in flight", async () => {
+    const { goal } = await setupDoctorGoal();
+    await replyWithJob("Family doctor");
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+    const verdict = await judgeGoalAudience({ goalId: goal.id });
+
+    expect(verdict).not.toBeNull();
+
+    await prisma.goal.update({ data: { audienceChoice: "general" }, where: { id: goal.id } });
+
+    if (verdict) {
+      await saveGoalAudienceVerdict({ goalId: goal.id, verdict });
+    }
+
+    await expect(startGoalAudienceBuild({ goalId: goal.id, timedOut: false })).resolves.toBeNull();
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audience: null,
+      audienceChoice: "general",
+      audienceJudgedPractitioner: null,
+    });
+  });
+
+  it("offers a single change after reveal and never offers the same declined evidence again", async () => {
+    const { goal } = await setupDoctorGoal({ planRevealedAt: new Date(), timezone: "UTC" });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: { skills: plannedSkills([await skillFixture()]) },
+    });
+
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+    await replyWithJob("Family doctor");
+    await finishJudging(goal.id);
+
+    const change = await prisma.planChange.findFirstOrThrow({
+      where: { planId: plan.id, status: "proposed" },
+    });
+
+    expect(change.payload).toMatchObject({
+      audienceDay: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
+      operations: [{ audience: "practitioner", kind: "setAudience" }],
+    });
+
+    await decidePlanChange({ changeId: change.id, goalId: goal.id, input: { status: "declined" } });
+    await finishJudging(goal.id);
+
+    await expect(prisma.planChange.findMany({ where: { planId: plan.id } })).resolves.toMatchObject(
+      [{ id: change.id, status: "declined" }],
+    );
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audience: null,
+      audienceJudgedPractitioner: true,
+    });
+
+    expect(judgePractitionerAudience).toHaveBeenCalledOnce();
+  });
+});

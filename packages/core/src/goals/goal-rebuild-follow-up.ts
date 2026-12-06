@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -7,6 +8,37 @@ import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 
 export type GoalRebuildFollowUp = { id: string; revision: number };
+
+export function getAudienceRebuildTarget(input: unknown): GoalAudienceChoice | undefined {
+  const value = isJsonObject(input) ? input.audience : null;
+  return value === "general" || value === "practitioner" ? value : undefined;
+}
+
+export async function readGoalRebuildWork({
+  followUp,
+  goalId,
+}: {
+  followUp: GoalRebuildFollowUp;
+  goalId: string;
+}) {
+  const row = await prisma.followUp.findFirst({
+    select: { input: true },
+    where: {
+      failedAt: null,
+      id: followUp.id,
+      key: goalId,
+      kind: "rebuildGoalCurriculum",
+      revision: followUp.revision,
+    },
+  });
+
+  return row
+    ? {
+        audience: getAudienceRebuildTarget(row.input),
+        graphSaved: isJsonObject(row.input) && row.input.graphSaved === true,
+      }
+    : null;
+}
 
 /** Internal: generation admission checked this goal's owner. Retries share one active ask. */
 export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowUp | null> {
@@ -27,9 +59,16 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
         return unchanged(owed ? { id: owed.id, revision: owed.revision } : null);
       }
 
+      const audience = getAudienceRebuildTarget(owed.input);
+
       await oweFollowUps({
         db: tx,
-        followUps: [{ input: { goalId: goal.id }, kind: "rebuildGoalCurriculum" }],
+        followUps: [
+          {
+            input: { ...(audience && { audience }), goalId: goal.id },
+            kind: "rebuildGoalCurriculum",
+          },
+        ],
         userId: goal.userId,
       });
 
@@ -70,14 +109,18 @@ export async function isGoalRebuildOwed({
 
 /** A newer ask replaces the input, so only this revision can claim its own saved graph. */
 export async function recordGoalRebuildSaved({
+  audience,
+  db = prisma,
   followUp,
   goalId,
 }: {
+  audience?: GoalAudienceChoice;
+  db?: TransactionClient;
   followUp: GoalRebuildFollowUp;
   goalId: string;
 }): Promise<void> {
-  await prisma.followUp.updateMany({
-    data: { input: { goalId, graphSaved: true } },
+  await db.followUp.updateMany({
+    data: { input: { ...(audience && { audience }), goalId, graphSaved: true } },
     where: {
       id: followUp.id,
       key: goalId,

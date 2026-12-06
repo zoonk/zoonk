@@ -2,6 +2,10 @@ import { type MemoryOrigin, type TransactionClient } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import {
+  changesAudienceAnswers,
+  releaseGoalAudienceWaits,
+} from "../../../goals/_utils/release-goal-audience-waits";
+import {
   PROFILE_QUESTION_VERSIONS,
   type ProfileAnswerInput,
   isBiographyQuestion,
@@ -99,6 +103,10 @@ export async function writeProfileAnswer({
     update: data,
     where: { userId_question: { question: input.question, userId } },
   });
+
+  if (changesAudienceAnswers([input.question])) {
+    await releaseGoalAudienceWaits({ tx, userId });
+  }
 
   await oweProfileTools({ changedQuestions: [input.question], locale, memoryEnabled, tx, userId });
 

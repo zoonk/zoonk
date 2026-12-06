@@ -31,7 +31,7 @@ const understoodGoalFields = {
   reason: z.string().optional(),
   role: z.string().optional(),
   subject: z.string(),
-  subjectIsDiscipline: z.literal(true).optional(),
+  subjectIsDiscipline: z.boolean().optional(),
   targetCourse: z.string().optional(),
   targetDate: z.string().optional(),
   targetLanguage: z.string().optional(),

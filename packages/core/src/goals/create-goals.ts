@@ -13,7 +13,7 @@ import {
 import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage, isRefusedUsage } from "../entitlements/contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { settleBackgroundPlacement } from "../learner/placement/background-placement";
+import { settleExamBackgroundPlacement } from "../learner/placement/background-placement";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
@@ -207,6 +207,7 @@ type CourseGoalCreateResult = GoalCreateResult | { goalId: string; status: "exis
 
 type CreatedGoals = {
   created: string[];
+  exams: string[];
   existingId?: string;
   ids: string[];
   refused: GoalRefusal[];
@@ -269,18 +270,27 @@ export async function createGoals(
       if (decision.status === "existing") {
         return courseStart
           ? { ...state, existingId: decision.goalId }
-          : { ...state, ids: [...state.ids, decision.goalId] };
+          : {
+              ...state,
+              exams: draft.kind === "exam" ? [...state.exams, decision.goalId] : state.exams,
+              ids: [...state.ids, decision.goalId],
+            };
       }
 
       if (decision.status === "allowed") {
-        return { ...state, created: [...state.created, id], ids: [...state.ids, id] };
+        return {
+          ...state,
+          created: [...state.created, id],
+          exams: draft.kind === "exam" ? [...state.exams, id] : state.exams,
+          ids: [...state.ids, id],
+        };
       }
 
       return isRefusedUsage(decision)
         ? { ...state, refused: [...state.refused, { decision, index }] }
         : state;
     },
-    Promise.resolve({ created: [], ids: [], refused: [] }),
+    Promise.resolve({ created: [], exams: [], ids: [], refused: [] }),
   );
 
   if (results.existingId) {
@@ -301,7 +311,7 @@ export async function createGoals(
 
   // A retried confirm finds the goals the first one made, so they settle here too.
   await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
-  await Promise.all(results.ids.map((id) => settleBackgroundPlacement(id)));
+  await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));
 
   const rows = await prisma.goal.findMany({ where: { id: { in: results.ids } } });
   const goals = results.ids.flatMap((id) => rows.find((goal) => goal.id === id) ?? []);

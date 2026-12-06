@@ -474,7 +474,7 @@ describe(normalizeGoalUnderstanding, () => {
     expect(result).toMatchObject({
       goals: [
         { subjectIsDiscipline: true },
-        { subjectIsDiscipline: undefined },
+        { subjectIsDiscipline: false },
         { subjectIsDiscipline: undefined },
       ],
     });
