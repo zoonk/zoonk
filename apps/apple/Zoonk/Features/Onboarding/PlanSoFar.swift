@@ -175,7 +175,7 @@ struct PlanFact: Identifiable, Equatable {
     let field: String? =
       GoalAudience(goal.audience)?.built == .practitioner
       ? String(
-        localized: "You work in this field", table: "Onboarding",
+        localized: "Lessons for someone in the field", table: "Onboarding",
         comment:
           "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor."
       ) : nil
