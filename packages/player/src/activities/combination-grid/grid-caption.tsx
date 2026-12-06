@@ -68,7 +68,7 @@ export function GridCaption({
   const held = [...new Set(room.map((state) => text(state)))];
 
   return (
-    <div className="text-muted-foreground grid text-sm tabular-nums *:col-start-1 *:row-start-1">
+    <div className="text-muted-foreground grid text-sm text-balance tabular-nums *:col-start-1 *:row-start-1">
       {held.map((words) => (
         <p
           aria-hidden="true"
