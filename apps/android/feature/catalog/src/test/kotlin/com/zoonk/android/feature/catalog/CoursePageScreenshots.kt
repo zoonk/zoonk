@@ -76,7 +76,7 @@ class CoursePageScreenshots {
     }
 }
 
-/** The catalog fixture's course with a first day longer than the page shows, in minutes that don't round evenly. */
+/** The catalog fixture's course, its first day holding all three of its lessons. */
 private class PlanCatalogApi(
     private val base: FakeCatalogApi = FakeCatalogApi(),
 ) : CatalogApi by base {
@@ -85,18 +85,17 @@ private class PlanCatalogApi(
         courseId: String,
     ): CourseResource {
         val course = ApiJson.encodeToJsonElement(CourseResource.serializer(), base.course(session, courseId)).jsonObject
+        // The fixture's three lessons fill a 15-minute day, in minutes that don't round evenly.
+        val lessons = base.chapters(session, courseId).flatMap { chapter -> chapter.lessons.map { chapter.id to it } }
         val firstDay =
-            listOf("Inside an atom" to 12.5, "The cloud" to 9.0, "Electrons" to 7.5, "The nucleus" to 6.0).mapIndexed {
-                index,
-                (title, minutes),
-                ->
+            lessons.zip(listOf(6.5, 5.0, 3.5)).map { (lesson, minutes) ->
                 JsonObject(
                     mapOf(
-                        "chapterId" to JsonPrimitive(CHAPTER_ONE),
+                        "chapterId" to JsonPrimitive(lesson.first.toString()),
                         "dayMinutes" to JsonPrimitive(minutes),
                         "estimatedMinutes" to JsonPrimitive(minutes),
-                        "lessonId" to JsonPrimitive("33333333-3333-4333-8333-33333333334$index"),
-                        "title" to JsonPrimitive(title),
+                        "lessonId" to JsonPrimitive(lesson.second.id.toString()),
+                        "title" to JsonPrimitive(lesson.second.title),
                     ),
                 )
             }

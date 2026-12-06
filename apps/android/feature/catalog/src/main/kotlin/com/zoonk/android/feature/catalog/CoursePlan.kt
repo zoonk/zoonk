@@ -30,6 +30,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.roundToTotal
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimate
 import com.zoonk.api.models.CoursePlanEstimateAreas
@@ -166,7 +167,7 @@ private fun FirstDay(
                 pluralStringResource(R.plurals.catalog_plan_more_lessons, folded.size, folded.size) + FACT_SEPARATOR +
                     formatTotalDuration(folded.sumOf { it.minutes }, locale),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
             )
         }
     }
@@ -185,7 +186,7 @@ internal fun FactsRow(
             Text(
                 facts,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
             )
         }
     }
