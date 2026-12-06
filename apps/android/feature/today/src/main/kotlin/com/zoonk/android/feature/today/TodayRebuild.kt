@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.today
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -55,15 +57,30 @@ internal fun TodayRebuildRow(
             },
             modifier = rowModifier,
             supporting = {
-                Text(
-                    stringResource(
-                        when {
-                            failed && viewModel.rebuildRetryFailed -> R.string.suggestion_save_failed
-                            failed -> R.string.country_rebuild_failed_body
-                            else -> R.string.country_rebuild_body
-                        },
-                    ),
-                )
+                // Try again sits under the words, as Plan's notice has it, so a narrow column never squeezes them.
+                Column {
+                    Text(
+                        stringResource(
+                            when {
+                                failed && viewModel.rebuildRetryFailed -> R.string.suggestion_save_failed
+                                failed -> R.string.country_rebuild_failed_body
+                                else -> R.string.country_rebuild_body
+                            },
+                        ),
+                    )
+                    if (failed) {
+                        OutlinedButton(
+                            onClick = { viewModel.retryRebuild(state.read) },
+                            busy = viewModel.isRetryingRebuild,
+                            enabled = !viewModel.isRetryingRebuild,
+                            size = ButtonSize.Small,
+                            leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) {
+                            Text(stringResource(R.string.generation_try_again))
+                        }
+                    }
+                }
             },
             leading = {
                 if (failed) {
@@ -72,22 +89,6 @@ internal fun TodayRebuildRow(
                     CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp)
                 }
             },
-            trailing =
-                if (failed) {
-                    {
-                        OutlinedButton(
-                            onClick = { viewModel.retryRebuild(state.read) },
-                            busy = viewModel.isRetryingRebuild,
-                            enabled = !viewModel.isRetryingRebuild,
-                            size = ButtonSize.Small,
-                            leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
-                        ) {
-                            Text(stringResource(R.string.generation_try_again))
-                        }
-                    }
-                } else {
-                    null
-                },
         )
     }
 }

@@ -14,16 +14,9 @@ struct TodayRebuildRow: View {
   private var failed: Bool { rebuild == .failed && !retried }
 
   var body: some View {
-    ListRow(
-      Text(
-        failed
-          ? String(localized: "Your new plan couldn't be made", table: "Plan")
-          : String(localized: "Getting your new plan ready", table: "Plan")),
-      description: Text(
-        failed
-          ? String(localized: "Your plan is as it was.", table: "Plan")
-          : String(localized: "Keep studying this one until then.", table: "Plan"))
-    ) {
+    // Try again sits under the words, as Plan's notice has it, so a narrow column never squeezes
+    // them.
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
       Group {
         if failed {
           Image(systemName: "exclamationmark.triangle")
@@ -33,18 +26,39 @@ struct TodayRebuildRow: View {
             .controlSize(.small)
         }
       }
+      .markColumn()
       .accessibilityHidden(true)
-    } trailing: {
-      if failed {
-        BusyButton(isBusy: retrying, action: retry) {
-          Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
+
+      VStack(alignment: .leading, spacing: 2) {
+        Text(
+          failed
+            ? String(localized: "Your new plan couldn't be made", table: "Plan")
+            : String(localized: "Getting your new plan ready", table: "Plan")
+        )
+        .typeStyle(.rowTitle)
+        .foregroundStyle(Color(.foreground))
+
+        Text(
+          failed
+            ? String(localized: "Your plan is as it was.", table: "Plan")
+            : String(localized: "Keep studying this one until then.", table: "Plan")
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+
+        if failed {
+          BusyButton(isBusy: retrying, action: retry) {
+            Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
+          }
+          .buttonStyle(.outline)
+          .controlSize(.small)
+          .padding(.top, 8)
         }
-        .buttonStyle(.outline)
-        .controlSize(.small)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
     .paddedAsDividedRow()
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: .contain)
     .onChange(of: rebuild) {
       if rebuild != .failed {
         retried = false
