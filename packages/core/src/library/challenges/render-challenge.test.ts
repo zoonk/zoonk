@@ -68,7 +68,7 @@ describe("challenge review rendering", () => {
         "  Map: Analfabetismo de 15 anos ou mais, 2022",
         "  Até 6%: Centro-Oeste 4.2%, Sudeste 2.9%, Sul 2.8%",
         "  Mais de 6%: Nordeste 11.7%, Norte 6.4%",
-        "  Source: IBGE, Censo 2022",
+        "  Source: IBGE, PNAD Contínua 2022",
       ].join("\n"),
     );
   });

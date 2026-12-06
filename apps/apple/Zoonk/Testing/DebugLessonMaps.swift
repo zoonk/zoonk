@@ -172,7 +172,7 @@
         "baseMapId": "brazil-regions",
         "scale": "ranges",
         "unit": "%",
-        "source": "IBGE, Censo 2022",
+        "source": "IBGE, PNAD Contínua 2022",
         "classes": [
           {"label": "Até 6%", "upTo": 6, "regions": [
             {"id": "BR-CO", "name": "Centro-Oeste", "value": 4.2},

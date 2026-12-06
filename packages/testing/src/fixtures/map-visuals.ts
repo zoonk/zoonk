@@ -25,7 +25,7 @@ export function brazilRegionsMapFixture() {
     ],
     kind: "map" as const,
     scale: "ranges" as const,
-    source: "IBGE, Censo 2022" as string | null,
+    source: "IBGE, PNAD Contínua 2022" as string | null,
     title: "Analfabetismo de 15 anos ou mais, 2022",
     unit: "%" as string | null,
   };

@@ -236,7 +236,7 @@ object MapVisualFixtures {
             baseMapId = "brazil-regions",
             scale = Scale.Ranges,
             unit = "%",
-            source = "IBGE, Censo 2022",
+            source = "IBGE, PNAD Contínua 2022",
             classes =
                 listOf(
                     Class(
