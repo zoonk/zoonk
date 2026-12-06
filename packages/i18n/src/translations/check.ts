@@ -1,3 +1,4 @@
+import { type BranchCopy, branchCopiesOf, branchTranslation, readsLikeBranch } from "./branches.ts";
 import {
   type Catalog,
   type Group,
@@ -16,7 +17,8 @@ type Wording = { text: string; occurrences: Occurrence[] };
 export type Problem =
   | { kind: "wordings"; group: Group; locale: string; wordings: Wording[] }
   | { kind: "unmarked"; english: string; senses: string[]; unmarked: Occurrence[] }
-  | { kind: "two-senses"; address: string; senses: string[] };
+  | { kind: "two-senses"; address: string; senses: string[] }
+  | { kind: "branch"; copy: BranchCopy; locale: string; expected: string };
 
 /** Senses of one English that read alike everywhere. Not a failure: a split can be right before its words differ. */
 export type Notice = { english: string; senses: string[] };
@@ -138,6 +140,21 @@ function notices(groups: Group[]): Notice[] {
   });
 }
 
+/** A native string shown for one branch of a web plural reads as that branch does in each locale. */
+function branchProblems(occurrences: Occurrence[]): Problem[] {
+  return branchCopiesOf(occurrences).flatMap((copy) => {
+    const locales = copy.native.catalog.locales;
+
+    return locales.flatMap((locale): Problem[] => {
+      const expected = branchTranslation({ copy, locale });
+
+      return expected === undefined || readsLikeBranch({ copy, locale })
+        ? []
+        : [{ copy, expected, kind: "branch", locale }];
+    });
+  });
+}
+
 export function checkCatalogs(catalogs: Catalog[]) {
   const occurrences = occurrencesOf(catalogs);
   const groups = groupsOf(catalogs);
@@ -149,6 +166,7 @@ export function checkCatalogs(catalogs: Catalog[]) {
       ...twoSenseProblems(occurrences),
       ...unmarkedProblems(occurrences),
       ...groups.flatMap((group) => wordingProblems(group)),
+      ...branchProblems(occurrences),
     ],
   };
 }

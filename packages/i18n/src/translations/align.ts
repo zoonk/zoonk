@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { readCatalogs } from "./catalogs.ts";
 import { addressOf, groupsOf } from "./groups.ts";
 import { withCatalogLock } from "./lock.ts";
-import { applySpreads, spreadFrom } from "./spread.ts";
+import { applySpreads, spreadBranches, spreadFrom } from "./spread.ts";
 
 const { values } = parseArgs({
   options: { from: { type: "string" }, locale: { multiple: true, type: "string" } },
@@ -35,5 +35,14 @@ await withCatalogLock(async () => {
   const spreads = spreadFrom({ from: match.occurrence, group: match.group, locales });
 
   await applySpreads(spreads);
-  process.stdout.write(`Copied ${from}'s wording to ${spreads.length} other translations\n`);
+
+  const key = match.occurrence.shape.key;
+
+  const branches = await spreadBranches(
+    (copy, locale) => copy.web.shape.key === key && locales.includes(locale),
+  );
+
+  process.stdout.write(
+    `Copied ${from}'s wording to ${spreads.length + branches} other translations\n`,
+  );
 });

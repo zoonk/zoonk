@@ -30,6 +30,12 @@ function describe(problem: Problem) {
     return describeWordings(problem);
   }
 
+  if (problem.kind === "branch") {
+    const { copy, locale, expected } = problem;
+    const actual = copy.native.message.translations[locale] ?? "";
+    return `"${copy.native.message.english}" · ${locale}\n  ${addressOf(copy.native)} reads ${JSON.stringify(actual)}, but the web plural it stands for (${addressOf(copy.web)}) reads ${JSON.stringify(expected)} at ${copy.count}.\n      copy the web's: pnpm i18n:align --from "${addressOf(copy.web)}" --locale ${locale}\n      or, if the app's reads better, change that branch in the web catalog first, then run the same command.`;
+  }
+
   if (problem.kind === "unmarked") {
     const copies = problem.unmarked.map((occurrence) => `  ${addressOf(occurrence)}`);
     return `"${problem.english}" has senses ${problem.senses.map((sense) => `[${sense}]`).join(", ")}, but these copies name none. Start each one's translator comment with one of them:\n${copies.join("\n")}`;

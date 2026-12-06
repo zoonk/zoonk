@@ -1,3 +1,4 @@
+import { type BranchCopy, branchCopiesOf, branchSpreads } from "./branches.ts";
 import { type CatalogWrite, type ReadCatalog, readCatalogs } from "./catalogs.ts";
 import {
   type Group,
@@ -117,4 +118,14 @@ function reads({
     hasTranslation(after, locale) &&
     wordingOf({ locale, occurrence: after }) === wordingOf({ locale, occurrence: expected })
   );
+}
+
+/** Reads the catalogs again and copies each web plural's branch into the native strings that stand for it. */
+export async function spreadBranches(
+  isWanted: (copy: BranchCopy<Occurrence<ReadCatalog>>, locale: string) => boolean,
+) {
+  const occurrences = groupsOf(await readCatalogs()).flatMap((group) => group.occurrences);
+  const spreads = branchSpreads({ copies: branchCopiesOf(occurrences), isWanted });
+  await applySpreads(spreads);
+  return spreads.length;
 }

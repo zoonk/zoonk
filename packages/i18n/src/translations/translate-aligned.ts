@@ -11,7 +11,7 @@ import {
   wordingOf,
 } from "./groups.ts";
 import { withCatalogLock } from "./lock.ts";
-import { type Spread, applySpreads, spreadFrom } from "./spread.ts";
+import { type Spread, applySpreads, spreadBranches, spreadFrom } from "./spread.ts";
 
 type Snapshot = Map<string, Partial<Record<string, string>>>;
 
@@ -89,7 +89,10 @@ function spreadsOfFresh({ group, snapshot }: { group: Group<ReadCatalog>; snapsh
       return { conflict: { fresh, group, locale } satisfies Conflict, spreads: [] };
     }
 
-    return { spreads: spreadFrom({ from, group, locales: [locale] }) };
+    return {
+      spreads: spreadFrom({ from, group, locales: [locale] }),
+      touched: [`${from.shape.key}\u{0}${locale}`],
+    };
   });
 }
 
@@ -118,6 +121,10 @@ if (isHelp) {
     const filled = groupsOf(await readCatalogs()).flatMap((group) => fills(group));
     await applySpreads(filled);
 
+    const filledBranches = await spreadBranches((copy, locale) =>
+      needsFill({ locale, occurrence: copy.native }),
+    );
+
     const snapshot = snapshotOf({ catalogs: await readCatalogs(), packageName });
     execFileSync("eloqnt", ["translate", ...translateArguments], { stdio: "inherit" });
 
@@ -128,8 +135,17 @@ if (isHelp) {
     const spreads = results.flatMap((result) => result.spreads);
     await applySpreads(spreads);
 
+    const touched = new Set(results.flatMap((result) => result.touched ?? []));
+
+    const branches = await spreadBranches(
+      (copy, locale) =>
+        touched.has(`${copy.web.shape.key}\u{0}${locale}`) ||
+        needsFill({ locale, occurrence: copy.native }),
+    );
+
     const conflicts = results.flatMap((result) => (result.conflict ? [result.conflict] : []));
-    process.stdout.write(`Copied ${filled.length + spreads.length} translations to other places\n`);
+    const copied = filled.length + filledBranches + spreads.length + branches;
+    process.stdout.write(`Copied ${copied} translations to other places\n`);
 
     if (conflicts.length > 0) {
       reportConflicts(conflicts);
