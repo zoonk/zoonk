@@ -568,9 +568,7 @@ struct NumericItemView: View {
           Text(unit.symbol).foregroundStyle(.mutedForeground)
         }
 
-        if let mark {
-          FieldMark(isRight: mark == .right)
-        }
+        FieldMark(isRight: mark.map { $0 == .right })
       }
       .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
 
@@ -682,9 +680,7 @@ struct TypedItemView: View {
         }
       }
 
-      if let mark {
-        FieldMark(isRight: mark == .right)
-      }
+      FieldMark(isRight: mark.map { $0 == .right })
     }
     .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
     .onAppear { isFocused = !isLocked }

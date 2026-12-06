@@ -222,9 +222,7 @@ private struct NumericAnswerField: View {
         Text(unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
       }
 
-      if let isRight {
-        FieldMark(isRight: isRight)
-      }
+      FieldMark(isRight: isRight)
     }
     .typeStyle(.reading.monospacedDigit())
     .fieldBorder(isFocused: isFocused, isRight: isRight, minHeight: 44)
