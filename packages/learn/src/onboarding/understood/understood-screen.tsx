@@ -73,6 +73,7 @@ function GoalCard({
       examDates: goal.examDates,
       languageAim: goal.languageAim,
       regionChoices: goal.regionChoices,
+      scriptChoices: goal.scriptChoices,
       suggested: goal.suggested,
     }),
     ...extraRows,
@@ -107,6 +108,7 @@ function LockedGoalCard({ goal, timeZone }: { goal: UnderstoodGoalView; timeZone
     examDates: goal.examDates,
     languageAim: goal.languageAim,
     regionChoices: goal.regionChoices,
+    scriptChoices: goal.scriptChoices,
     suggested: goal.suggested,
   });
 

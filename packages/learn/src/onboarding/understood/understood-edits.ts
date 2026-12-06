@@ -1,7 +1,6 @@
 import { readingScriptSchema } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
-import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
 
 type GoalDraft = UnderstoodGoalView["draft"];
@@ -30,8 +29,7 @@ export function readEditValue({ draft, row }: { draft: GoalDraft; row: Understoo
   }
 
   if (field.key === "readingScript") {
-    const tag = draft.targetLanguage ? splitTargetLanguage(draft.targetLanguage) : null;
-    return draft.readingScript ?? tag?.readingScript ?? "";
+    return draft.readingScript ?? "";
   }
 
   const value = draft.details?.[field.key];
