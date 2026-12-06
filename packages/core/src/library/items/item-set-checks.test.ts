@@ -202,7 +202,7 @@ describe(checkWrittenItemSet, () => {
     }).format(1250);
 
     const map = {
-      baseMapId: "world",
+      baseMapId: "world" as const,
       classes: [
         {
           label: "Até US$ 1.000",
