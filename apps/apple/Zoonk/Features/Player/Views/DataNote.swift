@@ -10,12 +10,12 @@ struct DataNote: View {
         Text("Source: \(name(source, url: url))", tableName: "Player")
       } else {
         Text("Example numbers, not real data", tableName: "Player")
-          .padding(.top, 8)
       }
     }
     .typeStyle(.meta)
     .foregroundStyle(.mutedForeground)
     .tint(.mutedForeground)
+    .padding(.top, 8)
   }
 
   private func name(_ source: String, url: URL) -> AttributedString {

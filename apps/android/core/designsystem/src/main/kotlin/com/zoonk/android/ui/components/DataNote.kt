@@ -23,9 +23,10 @@ fun DataNote(
 ) {
     val style = MaterialTheme.typography.bodySmall
     val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val padded = modifier.padding(top = 4.dp)
 
     if (source == null || url == null) {
-        Text(stringResource(R.string.visual_example_data), modifier.padding(top = 4.dp), color = color, style = style)
+        Text(stringResource(R.string.visual_example_data), padded, color = color, style = style)
         return
     }
 
@@ -41,7 +42,7 @@ fun DataNote(
                 }
                 append(label.substring(start + source.length))
             },
-        modifier = modifier,
+        modifier = padded,
         color = color,
         style = style,
     )
