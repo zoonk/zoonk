@@ -82,6 +82,7 @@ export function fillPromptLanguages({
     language: learnerLanguage,
     region: learnerRegion,
   });
+
   const withLearner = template.replaceAll("{{LEARNER_LANGUAGE}}", () => learnerLanguageName);
 
   if (!targetLanguage) {

@@ -26,6 +26,10 @@ function lineOf(context: string, label: string): string | undefined {
   return context.split("\n").find((line) => line.startsWith(`- ${label}: `));
 }
 
+function register(country: string, language: string) {
+  return lineOf(formatLocalContext({ country, language }), "Register");
+}
+
 describe(resolveContentCountry, () => {
   it("sets content in the language's own country unless it names another", () => {
     expect(resolveContentCountry({ country: null, language: "pt" })).toBe("BR");
@@ -104,18 +108,17 @@ describe(formatLocalContext, () => {
     expect(
       lineOf(formatLocalContext({ country: "US", language: "en" }), "Writing"),
     ).toBeUndefined();
+
     expect(
       lineOf(formatLocalContext({ country: "FR", language: "en" }), "Writing"),
     ).toBeUndefined();
+
     expect(
       lineOf(formatLocalContext({ country: "DE", language: "pt" }), "Writing"),
     ).toBeUndefined();
   });
 
   it("addresses the reader the way the country's variety does", () => {
-    const register = (country: string, language: string) =>
-      lineOf(formatLocalContext({ country, language }), "Register");
-
     expect(register("ES", "es")).toContain('"vosotros"');
     expect(register("AR", "es")).toContain('"vos"');
     expect(register("CO", "es")).toContain("Colombia");
