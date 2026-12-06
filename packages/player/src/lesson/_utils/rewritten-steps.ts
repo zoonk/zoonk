@@ -3,10 +3,40 @@ import {
   type LessonPlayerAnswer,
   type LessonStepResult,
   type PlayableLibraryStep,
+  type SpokenAnswerHeard,
 } from "../lesson-player-types";
 import { omitKeys } from "./records";
 
-type Rewrites = Map<string, string>;
+/**
+ * The texts the screens wrote again, whole, and each word of them. Words are only for the lesson's
+ * own words in feedback: a learner-language line keeps "to" or "a" even where Serbian has them.
+ */
+type Rewrites = { texts: Map<string, string>; words: Map<string, string> };
+
+const WORD_EDGES = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+
+function bareWord(word: string): string {
+  return word.replaceAll(WORD_EDGES, "");
+}
+
+/** A text written again letter for letter keeps its words in place. */
+function collectWordRewrites(before: string, after: string, words: Map<string, string>): void {
+  const beforeWords = before.split(" ");
+  const afterWords = after.split(" ");
+
+  if (beforeWords.length !== afterWords.length) {
+    return;
+  }
+
+  beforeWords.forEach((word, index) => {
+    const bare = bareWord(word);
+    const rewritten = bareWord(afterWords[index] ?? word);
+
+    if (bare && bare !== rewritten && !words.has(bare)) {
+      words.set(bare, rewritten);
+    }
+  });
+}
 
 /** Each text of `before` that reads differently at the same place in `after`. */
 function collectRewrites({
@@ -20,7 +50,8 @@ function collectRewrites({
 }): void {
   if (typeof before === "string" && typeof after === "string") {
     if (before !== after) {
-      rewrites.set(before, after);
+      rewrites.texts.set(before, after);
+      collectWordRewrites(before, after, rewrites.words);
     }
 
     return;
@@ -40,10 +71,25 @@ function collectRewrites({
 /** A text the screens wrote, whole or word by word (a word bank's answer joins its tiles). */
 function rewriteText(text: string, rewrites: Rewrites): string {
   return (
-    rewrites.get(text) ??
+    rewrites.texts.get(text) ??
     text
       .split(" ")
-      .map((word) => rewrites.get(word) ?? word)
+      .map((word) => rewrites.texts.get(word) ?? word)
+      .join(" ")
+  );
+}
+
+/** The lesson's own words quoted in feedback (a correction's right words, a word to practice). */
+function rewriteLessonWords(text: string, rewrites: Rewrites): string {
+  return (
+    rewrites.texts.get(text) ??
+    text
+      .split(" ")
+      .map((word) => {
+        const bare = bareWord(word);
+        const rewritten = rewrites.words.get(bare);
+        return rewritten && bare ? word.replace(bare, rewritten) : word;
+      })
       .join(" ")
   );
 }
@@ -106,12 +152,37 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
   }
 }
 
+/** What we heard keeps its letters; the sentence's words and the ones to practice are the lesson's. */
+function rewriteHeard(
+  heard: SpokenAnswerHeard | null,
+  rewrites: Rewrites,
+): SpokenAnswerHeard | null {
+  if (!heard) {
+    return null;
+  }
+
+  return {
+    ...heard,
+    words: heard.words.map((word) => ({ ...word, text: rewriteLessonWords(word.text, rewrites) })),
+    wordsToPractice: heard.wordsToPractice.map((word) => ({
+      ...word,
+      text: rewriteLessonWords(word.text, rewrites),
+    })),
+  };
+}
+
+/** The learner's own words in a correction keep their letters; the right ones are the lesson's. */
 function rewriteResult(result: LessonStepResult, rewrites: Rewrites): LessonStepResult {
   return {
     ...result,
     answerText: rewriteNullable(result.answerText, rewrites),
     correctAnswer: rewriteNullable(result.correctAnswer, rewrites),
+    corrections: result.corrections.map((correction) => ({
+      ...correction,
+      right: rewriteLessonWords(correction.right, rewrites),
+    })),
     feedback: rewriteNullable(result.feedback, rewrites),
+    heard: rewriteHeard(result.heard, rewrites),
   };
 }
 
@@ -139,7 +210,7 @@ export function rewriteSteps(
     return state;
   }
 
-  const rewrites: Rewrites = new Map();
+  const rewrites: Rewrites = { texts: new Map(), words: new Map() };
 
   changed.forEach((step) => {
     collectRewrites({ after: step, before: state.steps[step.id], rewrites });

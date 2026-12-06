@@ -2023,6 +2023,80 @@ describe(lessonPlayerReducer, () => {
     );
   });
 
+  it("rewrites a checked screen's corrections and words to practice, never what was heard", () => {
+    const answered = play(
+      [blank("hello", { answer: "дан", sentence: "Добар дан." }), explanationStep("next")],
+      [
+        {
+          answer: { kind: "fillBlank", userAnswers: ["дан"] },
+          stepId: "hello",
+          type: "selectAnswer",
+        },
+        {
+          counts: true,
+          result: {
+            ...stepResult(true),
+            corrections: [{ right: "Добар дан", wrong: "добр дан" }],
+            feedback: "Say it to a friend.",
+            heard: {
+              transcript: "добр дан",
+              words: [
+                { heard: "добр", status: "different", text: "Добар" },
+                { heard: null, status: "correct", text: "дан" },
+              ],
+              wordsToPractice: [
+                {
+                  audioUrl: null,
+                  heard: "добр",
+                  respelling: "DOH-bar",
+                  status: "different",
+                  text: "Добар",
+                  tip: null,
+                },
+              ],
+            },
+          },
+          stepId: "hello",
+          type: "checkResolved",
+        },
+      ],
+    );
+
+    const latin = lessonPlayerReducer(answered, {
+      steps: [blank("hello", { answer: "dan", sentence: "Dobar dan." }), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    const result = latin.results.hello;
+
+    expect([
+      result?.corrections,
+      result?.feedback,
+      result?.heard?.transcript,
+      result?.heard?.words.map((word) => [word.text, word.heard]),
+      result?.heard?.wordsToPractice.map((word) => word.text),
+    ]).toStrictEqual([
+      [{ right: "Dobar dan", wrong: "добр дан" }],
+      "Say it to a friend.",
+      "добр дан",
+      [
+        ["Dobar", "добр"],
+        ["dan", null],
+      ],
+      ["Dobar"],
+    ]);
+
+    const back = lessonPlayerReducer(latin, {
+      steps: [blank("hello", { answer: "дан", sentence: "Добар дан." }), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    expect(back.results.hello?.feedback).toBe("Say it to a friend.");
+    expect(back.results.hello?.corrections).toStrictEqual([
+      { right: "Добар дан", wrong: "добр дан" },
+    ]);
+  });
+
   it("rewrites a checked pattern table's picked ending in the new script", () => {
     const answered = play(
       [patternTable("ам"), explanationStep("next")],
