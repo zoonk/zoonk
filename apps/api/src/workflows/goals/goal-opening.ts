@@ -17,6 +17,7 @@ import { type GoalRunContext } from "./goal-run-context";
 import {
   type OpeningLesson,
   type OpeningLessonRequest,
+  findReusableGoalOpeningStep,
   readSavedGoalOpeningStep,
   requestOpeningLessonStep,
   saveGoalOpeningStep,
@@ -235,7 +236,12 @@ export function stageAudienceOpening({
 }): { playable: Promise<AudienceOpening>; skill: Promise<GoalOpeningSkill> } {
   const { userId } = inputs.goal;
 
-  const started = writeOpening({ context, inputs, scope }).then(async (opening) => {
+  const started = findReusableGoalOpeningStep({ inputs, scope }).then(async (existing) => {
+    if (existing) {
+      return existing;
+    }
+
+    const opening = await writeOpening({ context, inputs, scope });
     const openingStart = await findOrWriteOpeningStart({ context, opening, scope, userId });
 
     if (!openingStart) {

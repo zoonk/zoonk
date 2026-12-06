@@ -72,11 +72,13 @@ export function claimAssist(): Promise<UsageDecision> {
  * the allowance tag once it commits.
  */
 export async function claimUsageInWrite({
+  costMicros,
   kind,
   targetId,
   transaction,
   viewer,
 }: {
+  costMicros?: number;
   kind: UsageKind;
   targetId: string;
   transaction: TransactionClient;
@@ -85,6 +87,7 @@ export async function claimUsageInWrite({
   await lockUsageForViewer({ transaction, userId: viewer.userId });
 
   return claimUsageInTransaction({
+    costMicros,
     generated: false,
     kind,
     now: new Date(),

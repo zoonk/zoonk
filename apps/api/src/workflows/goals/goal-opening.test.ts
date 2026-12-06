@@ -14,6 +14,7 @@ import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { judgePractitionerAudience } from "@zoonk/ai/tasks/profile/practitioner-audience";
 import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
+import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { goalOpeningSkillSchema } from "@zoonk/core/library/curriculum/opening-graph";
 import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
 import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
@@ -33,6 +34,7 @@ import {
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { buildChapterIdentityKey } from "@zoonk/utils/identity-key";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -349,6 +351,134 @@ describe("a learn goal's opening", () => {
       });
     },
   );
+
+  it.each(["audience", "country"] as const)(
+    "preserves the published plan when a %s rebuild has no allowance",
+    async (reason) => {
+      const { goal, user } = await newGoal({ planRevealedAt: new Date() });
+      await goalContentWorkflow({ goalId: goal.id });
+      vi.mocked(generateGoalOpening).mockClear();
+      vi.mocked(generateWholeSkillGraph).mockClear();
+
+      const [earlier, oldPlan] = await Promise.all([
+        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        usageRecordsFixture({
+          costMicros: getDailySpendBudgetMicros("free"),
+          count: 1,
+          kind: "upload",
+          userId: user.id,
+        }),
+      ]);
+
+      await prisma.goal.update({
+        data: reason === "audience" ? { audienceChoice: "practitioner" } : { contentCountry: "BR" },
+        where: { id: goal.id },
+      });
+
+      const followUp = await prisma.followUp.create({
+        data: {
+          input: { ...(reason === "audience" && { audience: "practitioner" }), goalId: goal.id },
+          key: goal.id,
+          kind: "rebuildGoalCurriculum",
+          userId: user.id,
+        },
+      });
+
+      await rebuildGoalCurriculumWorkflow({ followUp, goalId: goal.id });
+
+      expect(generateGoalOpening).not.toHaveBeenCalled();
+      expect(generateWholeSkillGraph).not.toHaveBeenCalled();
+
+      await expect(
+        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      ).resolves.toMatchObject({
+        audience: earlier.audience,
+        openingLessonId: earlier.openingLessonId,
+      });
+
+      await expect(
+        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      ).resolves.toMatchObject({ buildFailedAt: null, graph: oldPlan.graph });
+
+      await expect(
+        prisma.followUp.findUniqueOrThrow({ where: { id: followUp.id } }),
+      ).resolves.toMatchObject({ failedAt: expect.any(Date) });
+    },
+  );
+
+  it("uses the existing opening of the matching audience's subject course", async () => {
+    const { goal, user } = await newGoal({ planRevealedAt: new Date() });
+    await goalContentWorkflow({ goalId: goal.id });
+
+    const previous = await prisma.goal.findUniqueOrThrow({
+      include: { primaryCourse: true },
+      where: { id: goal.id },
+    });
+
+    const oldCourse = previous.primaryCourse;
+    const oldOpening = goalOpeningSkillSchema.parse(previous.openingSkill);
+
+    if (!oldCourse) {
+      throw new Error("Expected a primary course.");
+    }
+
+    const [course, chapter, skill, lesson] = await Promise.all([
+      courseFixture({
+        audience: "practitioner",
+        normalizedTitle: oldCourse.normalizedTitle,
+        organizationId: oldCourse.organizationId,
+        title: oldCourse.title,
+      }),
+      libraryChapterFixture({ level: oldOpening.skill.level, outlineStatus: "completed" }),
+      skillFixture({ audience: "practitioner" }),
+      libraryLessonFixture({ contentStatus: "completed" }),
+    ]);
+
+    const [followUp] = await Promise.all([
+      prisma.followUp.create({
+        data: {
+          input: { audience: "practitioner", goalId: goal.id },
+          key: goal.id,
+          kind: "rebuildGoalCurriculum",
+          userId: user.id,
+        },
+      }),
+      chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+      courseChapterFixture({
+        chapterId: chapter.id,
+        courseId: course.id,
+        level: oldOpening.skill.level,
+      }),
+      prisma.goal.update({ data: { audienceChoice: "practitioner" }, where: { id: goal.id } }),
+    ]);
+
+    vi.mocked(generateGoalOpening).mockClear();
+
+    getStartMock().mockImplementation(async (workflow, args) => {
+      const [request] = args as [{ lessonId: string; wait?: string }];
+
+      if (workflow === lessonContentWorkflow && request.wait === "learner") {
+        await prisma.lesson.update({
+          data: { contentStatus: "completed" },
+          where: { id: request.lessonId },
+        });
+      }
+
+      return { returnValue: Promise.resolve({ status: "ready" }), runId: "started-run" } as never;
+    });
+
+    await rebuildGoalCurriculumWorkflow({ followUp, goalId: goal.id });
+
+    expect(generateGoalOpening).not.toHaveBeenCalled();
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audience: "practitioner",
+      openingLessonId: lesson.id,
+      primaryCourseId: course.id,
+    });
+  });
 
   it("keeps the old opening and graph playable until a late verdict's replacement is ready", async () => {
     const { goal, user } = await newGoal({ planRevealedAt: null });

@@ -9,10 +9,10 @@ import {
   goalContentWorkflow,
 } from "./goal-content-workflow";
 import {
+  admitGoalRebuildStep,
   finishGoalRebuildStep,
   isGoalResearchPendingStep,
   readGoalGraphStateStep,
-  readGoalRebuildWorkStep,
 } from "./steps/goal-build-outcome-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import { recordGoalRunStep } from "./steps/record-goal-run-step";
@@ -62,7 +62,7 @@ function waitForGoalResearch(goalId: string): Promise<boolean> {
 
 /**
  * A run can start for an ask that was just done or replaced (a retry that read the row as its run
- * ended), so a run whose ask is no longer owed ends as ready and leaves the ask's row to its owner.
+ * ended). A rebuild whose ask is no longer owed, or whose allowance ran out, leaves the saved plan ready.
  */
 export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculumInput) {
   "use workflow";
@@ -75,7 +75,7 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
     await recordGoalRunStep({ clearFailure: false, followUp, generationId, goalId });
     const state = await waitForSavedGraph(goalId);
     await waitForGoalResearch(goalId);
-    const work = await readGoalRebuildWorkStep({ followUp, goalId });
+    const work = await admitGoalRebuildStep({ followUp, goalId });
 
     if (!work) {
       outcome = "notOwed";

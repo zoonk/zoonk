@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
@@ -10,9 +11,11 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../entitlements/limits";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { getGoalGenerationAccess } from "../lookahead/goal-generation-access";
 import {
+  admitGoalRebuild,
   finishGoalRebuild,
   isGoalRebuildOwed,
   recordGoalRebuildSaved,
@@ -38,6 +41,56 @@ async function savedGoal() {
 }
 
 describe("a goal rebuild's owed work", () => {
+  it("pays for a revision once and checks the budget again for the next revision", async () => {
+    const { goal, user } = await savedGoal();
+
+    const row = await prisma.followUp.create({
+      data: {
+        input: { goalId: goal.id },
+        key: goal.id,
+        kind: "rebuildGoalCurriculum",
+        userId: user.id,
+      },
+    });
+
+    const request = { followUp: row, goalId: goal.id };
+
+    const [first, retry] = await Promise.all([
+      admitGoalRebuild(request),
+      admitGoalRebuild(request),
+    ]);
+
+    expect(first).toMatchObject({ graphSaved: false });
+    expect(retry).toStrictEqual(first);
+
+    await expect(
+      prisma.usageRecord.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([
+      { costMicros: getEstimatedCostMicros({ generated: true, kind: "goal" }), kind: "assist" },
+    ]);
+
+    await usageRecordsFixture({
+      costMicros: getDailySpendBudgetMicros("free"),
+      count: 1,
+      kind: "upload",
+      userId: user.id,
+    });
+
+    await expect(admitGoalRebuild(request)).resolves.toStrictEqual(first);
+
+    const next = await prisma.followUp.update({
+      data: { input: { goalId: goal.id }, revision: { increment: 1 } },
+      where: { id: row.id },
+    });
+
+    await expect(admitGoalRebuild(request)).resolves.toBeNull();
+    await expect(admitGoalRebuild({ ...request, followUp: next })).resolves.toBeNull();
+
+    await expect(prisma.followUp.findUnique({ where: { id: row.id } })).resolves.toMatchObject({
+      failedAt: expect.any(Date),
+    });
+  });
+
   it.each([false, true])(
     "does not owe a graph for a healthy plan (revealed: %s)",
     async (revealed) => {

@@ -14,7 +14,10 @@ import {
 import { getCourseBandContext } from "@zoonk/core/library/curriculum/course-outline-state";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { writeGoalOpening } from "@zoonk/core/library/curriculum/goal-opening";
+import {
+  findReusableGoalOpening,
+  writeGoalOpening,
+} from "@zoonk/core/library/curriculum/goal-opening";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
 import {
   type OutlineChapter,
@@ -54,6 +57,14 @@ export async function writeGoalOpeningStep({
     inputs,
     scope,
   });
+}
+
+export async function findReusableGoalOpeningStep(
+  input: Parameters<typeof findReusableGoalOpening>[0],
+) {
+  "use step";
+
+  return findReusableGoalOpening(input);
 }
 
 export async function findOpeningStartStep(input: {

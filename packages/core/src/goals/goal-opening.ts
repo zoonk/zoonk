@@ -200,7 +200,7 @@ async function findOpeningLesson({
 /** Where a new goal's first lesson is, and the skill its graph starts with. */
 export type OpeningStart = { lessonId: string; opening: GoalOpeningSkill };
 
-async function findBandStart({
+export async function findBandStart({
   opening,
   userId,
 }: {
