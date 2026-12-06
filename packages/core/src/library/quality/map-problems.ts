@@ -134,9 +134,12 @@ function getClassCountProblems(visual: MapVisual): string[] {
 function getLabelProblems(visual: MapVisual): string[] {
   const labels = visual.classes.map((item) => normalizeString(item.label));
 
-  return new Set(labels).size === labels.length
-    ? []
-    : ["Two of the map's classes have the same label: each class's label is its own legend entry."];
+  return [
+    labels.some((label) => label === "") &&
+      "A class of the map has no label: give every class the words its legend entry prints.",
+    new Set(labels).size !== labels.length &&
+      "Two of the map's classes have the same label: each class's label is its own legend entry.",
+  ].filter((problem) => typeof problem === "string");
 }
 
 const AMOUNT_LABEL = /\d\s*%|\d\s*[–-]\s*\d|[<>≤≥]\s*\d/u;

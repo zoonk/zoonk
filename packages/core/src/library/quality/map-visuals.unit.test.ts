@@ -432,6 +432,19 @@ describe(getMapProblems, () => {
     expect(check(sameLabels)).toStrictEqual([
       expect.stringContaining("Two of the map's classes have the same label"),
     ]);
+
+    const blankLabel = regionsMap({
+      classes: [
+        { label: " ", regions: [["BR-S", null]], upTo: null },
+        { label: "Outras", regions: [["BR-SE", null]], upTo: null },
+      ],
+      scale: "categories",
+      unit: null,
+    });
+
+    expect(check(blankLabel)).toStrictEqual([
+      expect.stringContaining("A class of the map has no label"),
+    ]);
   });
 
   it("sends back amounts in order written as categories, and keeps categories that only carry a number", () => {
