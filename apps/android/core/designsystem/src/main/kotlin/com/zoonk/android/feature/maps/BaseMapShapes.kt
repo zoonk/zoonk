@@ -48,7 +48,7 @@ fun DrawScope.drawBaseMap(
     fit: MapFit,
     fill: (MapRegion) -> Color?,
     borderColor: Color,
-    insetColor: Color,
+    insetColor: Color? = null,
     border: Dp = 0.75.dp,
     sea: Color? = null,
     over: DrawScope.(zoom: Float) -> Unit = {},
@@ -68,9 +68,11 @@ fun DrawScope.drawBaseMap(
             drawPath(region.path, borderColor, style = line)
         }
         over(zoom)
-        val frame = Stroke(1.dp.toPx() / zoom)
-        map.drawing.insets.forEach {
-            drawRect(insetColor, Offset(it.x.toFloat(), it.y.toFloat()), Size(it.width.toFloat(), it.height.toFloat()), style = frame)
+        if (insetColor != null) {
+            val frame = Stroke(1.dp.toPx() / zoom)
+            map.drawing.insets.forEach {
+                drawRect(insetColor, Offset(it.x.toFloat(), it.y.toFloat()), Size(it.width.toFloat(), it.height.toFloat()), style = frame)
+            }
         }
     }
 }

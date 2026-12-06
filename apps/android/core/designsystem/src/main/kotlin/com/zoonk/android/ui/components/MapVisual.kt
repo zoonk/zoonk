@@ -279,7 +279,6 @@ internal class MapShapeColors(
     val tones: List<Color>,
     val muted: Color,
     val border: Color,
-    val inset: Color,
     val outline: Color,
 )
 
@@ -290,7 +289,6 @@ internal fun mapShapeColors(visual: LessonVisual.Map) =
         muted = MaterialTheme.colorScheme.surfaceVariant,
         // Borders are thin gaps in the card's color, or lines in the text's with more contrast.
         border = if (LocalMoreContrast.current) MaterialTheme.colorScheme.onSurface else CardDefaults.outlinedCardColors().containerColor,
-        inset = MaterialTheme.colorScheme.outlineVariant,
         outline = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -317,7 +315,6 @@ internal fun DrawScope.drawMapShapes(
             }
         },
         borderColor = colors.border,
-        insetColor = colors.inset,
         over = { zoom ->
             selected?.let { drawPath(it.path, colors.outline, style = Stroke(SELECTED_OUTLINE.toPx() / zoom, join = StrokeJoin.Round)) }
         },
