@@ -145,6 +145,37 @@ class SpokenDisputeTest {
     }
 
     @Test
+    fun theNextAnswerShowsItsVerdictBeforeTheDisputeSettlesButSavesAfterIt() {
+        val gate = CompletableDeferred<Unit>()
+        harness.takesApi.dispute = {
+            gate.await()
+            DisputeAnswer.Disputed(recordingWanted = false)
+        }
+        sayWrong()
+
+        try {
+            tap("I said it right")
+            tap(appString(R.string.player_action_continue))
+            tap("Right")
+            tap(appString(R.string.player_action_check))
+            rule.waitForIdle()
+            assertTrue(state.results.getValue("quiz").isCorrect)
+            assertTrue("The next answer must not count the disputed take", harness.api.checks.isEmpty())
+        } finally {
+            gate.complete(Unit)
+        }
+
+        rule.waitUntil { harness.api.checks.isNotEmpty() }
+        assertEquals(
+            "quiz",
+            harness.api.checks
+                .single()
+                .first,
+        )
+        assertTrue(state.results.getValue("say").disputed)
+    }
+
+    @Test
     fun aTakeDisputedInAnEarlierSittingComesBackNotCountedAndBreaksNoStreak() {
         val first = "00000000-0000-4000-8000-000000000131"
         val second = "00000000-0000-4000-8000-000000000132"

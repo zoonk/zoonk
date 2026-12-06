@@ -22,6 +22,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.savedJson
 import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.PendingTakeDisputes
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -339,7 +340,7 @@ class LessonPlayerViewModel(
 
     /** The spoken take in view while its wrong verdict shows, with its recording: Continue or Previous lets both go. */
     private var heldTake by mutableStateOf<HeldTake?>(null)
-    private var disputing: Job? = null
+    private var disputes = PendingTakeDisputes()
 
     /** "I said it right" for [stepId]'s take, while its verdict is the one in view and the take hasn't counted yet. */
     fun disputeFor(stepId: String): TakeDispute? = heldTake?.takeIf { it.stepId == stepId }?.dispute
@@ -375,7 +376,7 @@ class LessonPlayerViewModel(
         exampleLinesWrite = null
         writingExampleLines = false
         heldTake = null
-        disputing = null
+        disputes = PendingTakeDisputes()
         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
         mutableExplanations.value = emptyMap()
         val reading = day.read(session, work)
@@ -687,6 +688,7 @@ class LessonPlayerViewModel(
         val spoken = step?.content as? StepContent.SpokenAnswer
 
         if (spoken == null || sessions.current != owner) return GradeOutcome.Obsolete
+        val opened = work
         firstAnswer()
         activate()
         dispatch(LessonAction.CheckStarted(stepId))
@@ -694,7 +696,8 @@ class LessonPlayerViewModel(
             dispatch(LessonAction.CheckFailed(stepId))
             return GradeOutcome.Failed
         }
-        if (mutableState.value?.currentStep?.id != stepId) return GradeOutcome.Obsolete
+        disputes.await()
+        if (work !== opened || sessions.current != owner || mutableState.value?.currentStep?.id != stepId) return GradeOutcome.Obsolete
         val outcome =
             withTimeoutOrNull(SPOKEN_TIMEOUT) {
                 cache
@@ -829,11 +832,12 @@ class LessonPlayerViewModel(
     fun disputeTake() {
         val held = heldTake ?: return
         val takes = takes ?: return
-        if (disputing?.isActive == true) return
-        disputing =
-            work.launch {
-                if (held.dispute.dispute(takes) && sessions.current == owner) dispatch(LessonAction.TakeDisputed(held.stepId))
+        val opened = work
+        opened.launch(start = CoroutineStart.UNDISPATCHED) {
+            disputes.dispute(held.dispute, takes) {
+                if (work === opened && sessions.current == owner) dispatch(LessonAction.TakeDisputed(held.stepId))
             }
+        }
     }
 
     /** "Send recording" under "Not counted": the take's own bytes, which Continue never waits for. */
@@ -1087,6 +1091,7 @@ class LessonPlayerViewModel(
     ) {
         dispatch(LessonAction.CheckStarted(step.id))
         work.launch {
+            disputes.await()
             val timeout = if (step.kind == StepKind.SpokenAnswer) SPOKEN_TIMEOUT else TYPED_TIMEOUT
             when (val outcome = withTimeoutOrNull(timeout) { if (saveScreen(step.id)) send(pending) else CheckOutcome.Failed }) {
                 is CheckOutcome.Checked -> {
@@ -1190,6 +1195,7 @@ class LessonPlayerViewModel(
     }
 
     private suspend fun send(pending: PendingCheck): CheckOutcome {
+        disputes.await()
         val result =
             cache.mutate(replacing = { markStarted(recorded = (it as? CheckOutcome.Checked)?.result?.checked == true) }) { session ->
                 if (session != owner) return@mutate CheckOutcome.Failed
@@ -1250,8 +1256,7 @@ class LessonPlayerViewModel(
             return
         }
         checksAwaitingRun.toList().forEach { it.join() }
-        // A take the learner disputed must be taken back before the lesson's end reads its answers.
-        disputing?.join()
+        disputes.await()
         val allSaved = sendUnsent()
         // The run's study time counts up to its clock's latest transition, so that lands first.
         flushClock()

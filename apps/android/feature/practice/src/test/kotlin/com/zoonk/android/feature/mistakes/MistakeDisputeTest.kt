@@ -87,23 +87,57 @@ class MistakeDisputeTest {
                     .run.answers[0],
             )
 
-            viewModel.disputeTake()
-            viewModel.playSecond()
-            advanceUntilIdle()
-            assertNull(viewModel.state.value!!.dispute)
-            viewModel.next(
-                viewModel.state.value!!
-                    .read.questions,
-            )
-            advanceUntilIdle()
-            assertTrue(api.finishes.isEmpty())
+            try {
+                viewModel.disputeTake()
+                viewModel.leave()
+                advanceUntilIdle()
+                assertTrue(api.finishes.isEmpty())
+            } finally {
+                gate.complete(Unit)
+            }
 
-            gate.complete(Unit)
             advanceUntilIdle()
-
             val state = viewModel.state.value!!
             assertEquals(Graded(isCorrect = false, blank = true), state.run.answers[0])
-            assertEquals(MomentScore(1, 1), state.score)
+            assertEquals(MomentScore(0, 0), state.score)
+            assertEquals(listOf(UUID.fromString(TAKE)), api.finishes.single().answerIds)
+        }
+
+    @Test
+    fun theNextAnswerWaitsForTheDispute() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            takes.dispute = {
+                gate.await()
+                DisputeAnswer.Disputed(recordingWanted = false)
+            }
+            val (viewModel, api) = replayed()
+
+            try {
+                viewModel.disputeTake()
+                viewModel.playSecond()
+                advanceUntilIdle()
+                val state = viewModel.state.value!!
+                assertEquals(1, state.run.index)
+                assertNull(state.dispute)
+                assertTrue("The next answer must not count the disputed take", api.rawAnswers.isEmpty())
+            } finally {
+                gate.complete(Unit)
+            }
+
+            advanceUntilIdle()
+            assertEquals(
+                SECOND,
+                api.answers
+                    .single()
+                    .itemId
+                    .toString(),
+            )
+            val state = viewModel.state.value!!
+            assertEquals(setOf(0), state.disputed)
+            viewModel.next(state.read.questions)
+            advanceUntilIdle()
+            assertEquals(MomentScore(1, 1), viewModel.state.value!!.score)
             assertEquals(listOf(TAKE, SECOND_ANSWER).map(UUID::fromString), api.finishes.single().answerIds)
         }
 

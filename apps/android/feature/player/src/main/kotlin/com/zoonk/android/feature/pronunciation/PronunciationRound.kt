@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.PendingTakeDisputes
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceIssue
@@ -21,9 +22,8 @@ import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviews
 import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 sealed interface RoundStep {
@@ -79,8 +79,7 @@ class PronunciationRound(
     var dispute by mutableStateOf<TakeDispute?>(null)
         private set
 
-    /** The end waits for a dispute on its way, which can take a take back. */
-    private val disputes = Mutex()
+    private val disputes = PendingTakeDisputes()
 
     /**
      * As in the lesson, a sentence's takes after a missed start go without the mic's startup, so a slow mic can't ask
@@ -125,12 +124,15 @@ class PronunciationRound(
         val sentence = step as? RoundStep.Sentence ?: return
         if (attempt != this.attempt || sentence.grade != null || pending) return
         val index = sentence.index
+        val reviewId = sentences[index].id
         val started = visit.number
         val sent = if (missedStartAt == index) recording.withoutMicStartup() else recording
         pending = true
         try {
+            // Only a retake of this review can count its held take.
+            disputes.await(reviewId)
             val issue =
-                when (val outcome = answer(sentences[index].id.toString(), roundId, sent)) {
+                when (val outcome = answer(reviewId.toString(), roundId, sent)) {
                     is GradeOutcome.Graded -> {
                         counted++
                         outcomes = outcomes + (index to if (outcome.value.isCorrect) TaskSegment.Right else TaskSegment.Wrong)
@@ -180,8 +182,7 @@ class PronunciationRound(
         val takes = takes ?: return
         val index = (step as? RoundStep.Sentence)?.index ?: return
         val takeAttempt = attempt
-        disputes.withLock {
-            if (!held.dispute(takes)) return@withLock
+        disputes.dispute(held, takes, reviewId = sentences[index].id) {
             counted--
             // Try again on this sentence started another take, whose outcome stays.
             if (markedAttempts[index] == takeAttempt) outcomes = outcomes + (index to TaskSegment.Read)
@@ -228,7 +229,7 @@ class PronunciationRound(
         val started = visit.number
         pending = true
         try {
-            disputes.withLock {}
+            disputes.await()
             if (counted == 0) {
                 ended.send(started, Unit)
                 return
@@ -281,7 +282,7 @@ class PronunciationViewModel(
     }
 
     fun disputeTake() {
-        viewModelScope.launch { round?.disputeTake() }
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { round?.disputeTake() }
     }
 
     fun sendTakeRecording() {

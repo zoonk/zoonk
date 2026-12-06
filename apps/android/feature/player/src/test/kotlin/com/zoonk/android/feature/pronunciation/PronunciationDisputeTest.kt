@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.pronunciation
 
 import com.zoonk.android.data.ANA
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -28,6 +30,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 /**
  * "I said it right" in Say it again is a pure un-count: the take's sentence is neither right nor wrong, a round whose every take
@@ -37,6 +40,7 @@ import org.junit.Test
 class PronunciationDisputeTest {
     private val dispatcher = StandardTestDispatcher()
     private val api = FakeSpokenTakeApi()
+    private val answered = mutableListOf<String>()
     private val finished = mutableListOf<String>()
 
     private fun TestScope.round(vararg grades: PronunciationAnswerGrade): PronunciationRound {
@@ -45,7 +49,10 @@ class PronunciationDisputeTest {
         return PronunciationRound(
             language = "es",
             sentences = listOf(sentence(1, "a"), sentence(2, "b")).take(grades.size.coerceAtLeast(1)),
-            answer = { _, _, _ -> GradeOutcome.Graded(pending.removeAt(0)) },
+            answer = { reviewId, _, _ ->
+                answered += reviewId
+                GradeOutcome.Graded(pending.removeAt(0))
+            },
             complete = { roundId ->
                 finished += roundId
                 MutationResult.Done<PronunciationRoundResult>(RESULT)
@@ -93,32 +100,43 @@ class PronunciationDisputeTest {
         }
 
     @Test
-    fun theEndWaitsForADisputeOnItsWay() =
+    fun theEndWaitsForAllOutstandingDisputes() =
         runTest(dispatcher) {
-            val gate = CompletableDeferred<Unit>()
-            api.dispute = {
-                gate.await()
-                DisputeAnswer.Disputed(recordingWanted = true)
-            }
-            val round = round(grade(isCorrect = false, disputeId = TAKE), grade(isCorrect = true, of = sentence(2, "b")))
+            val first = CompletableDeferred<DisputeAnswer>()
+            val second = CompletableDeferred<DisputeAnswer>()
+            api.dispute = { takeId -> if (takeId.toString() == TAKE) first.await() else second.await() }
+            val round =
+                round(
+                    grade(isCorrect = false, disputeId = TAKE),
+                    grade(isCorrect = false, of = sentence(2, "b"), disputeId = SECOND_TAKE),
+                )
             round.record(round.attempt, RECORDING)
             launch { round.disputeTake() }
             advanceUntilIdle()
             round.next()
             round.record(round.attempt, RECORDING)
+            launch { round.disputeTake() }
+            advanceUntilIdle()
 
             val ending = launch { round.next() }
-            advanceUntilIdle()
-            assertTrue(finished.isEmpty())
+            try {
+                advanceUntilIdle()
+                assertTrue(finished.isEmpty())
+                first.complete(DisputeAnswer.Disputed(recordingWanted = false))
+                advanceUntilIdle()
+                assertTrue(finished.isEmpty())
+            } finally {
+                first.complete(DisputeAnswer.Disputed(recordingWanted = false))
+                second.complete(DisputeAnswer.Counted)
+            }
 
-            gate.complete(Unit)
             ending.join()
-            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Right), round.outcomes)
+            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Wrong), round.outcomes)
             assertEquals(1, finished.size)
         }
 
     @Test
-    fun aDisputeThatLandsAfterTryAgainLeavesTheNewTakeAlone() =
+    fun aDisputeThatSettlesAfterTryAgainLeavesTheNewTakeAlone() =
         runTest(dispatcher) {
             val gate = CompletableDeferred<Unit>()
             api.dispute = {
@@ -131,8 +149,10 @@ class PronunciationDisputeTest {
             advanceUntilIdle()
 
             round.tryAgain()
-            round.record(round.attempt, RECORDING)
+            val recording = launch { round.record(round.attempt, RECORDING) }
+            advanceUntilIdle()
             gate.complete(Unit)
+            recording.join()
             advanceUntilIdle()
 
             assertEquals(mapOf(0 to TaskSegment.Right), round.outcomes)
@@ -140,7 +160,7 @@ class PronunciationDisputeTest {
         }
 
     @Test
-    fun aDisputeThatLandsAfterTheRetakeMovedOnLeavesTheRetakesMark() =
+    fun movingOnAfterADisputedTakeIsRetakenKeepsTheRetakesMark() =
         runTest(dispatcher) {
             val gate = CompletableDeferred<Unit>()
             api.dispute = {
@@ -153,12 +173,91 @@ class PronunciationDisputeTest {
             advanceUntilIdle()
 
             round.tryAgain()
-            round.record(round.attempt, RECORDING)
-            round.next()
+            val recording = launch { round.record(round.attempt, RECORDING) }
+            advanceUntilIdle()
             gate.complete(Unit)
+            recording.join()
+            round.next()
             advanceUntilIdle()
 
             assertEquals(TaskSegment.Right, round.outcomes[0])
+        }
+
+    @Test
+    fun aRetakeWaitsForTheSameSentencesDispute() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            api.dispute = {
+                gate.await()
+                DisputeAnswer.Disputed(recordingWanted = false)
+            }
+            val round = round(grade(isCorrect = false, disputeId = TAKE), grade(isCorrect = true))
+            round.record(round.attempt, RECORDING)
+            launch { round.disputeTake() }
+            advanceUntilIdle()
+
+            try {
+                round.tryAgain()
+                assertNull((round.step as RoundStep.Sentence).grade)
+                launch { round.record(round.attempt, RECORDING) }
+                advanceUntilIdle()
+                assertTrue(round.pending)
+                assertEquals("The retake must not count the disputed take", 1, answered.size)
+            } finally {
+                gate.complete(Unit)
+            }
+
+            advanceUntilIdle()
+            assertEquals(2, answered.size)
+            assertEquals(TaskSegment.Right, round.outcomes[0])
+        }
+
+    @Test
+    fun anotherSentencesDisputeStartsImmediatelyAndADoubleTapDoesNotRetryIt() =
+        runTest(dispatcher) {
+            val first = UUID.fromString(TAKE)
+            val second = UUID.fromString(SECOND_TAKE)
+            val firstResponse = CompletableDeferred<Unit>()
+            val secondResponse = CompletableDeferred<Unit>()
+            api.dispute = { takeId ->
+                if (takeId == first) {
+                    firstResponse.await()
+                    DisputeAnswer.Disputed(recordingWanted = false)
+                } else {
+                    secondResponse.await()
+                    throw ApiException(ApiError.Network)
+                }
+            }
+            val round =
+                round(
+                    grade(isCorrect = false, disputeId = TAKE),
+                    grade(isCorrect = false, of = sentence(2, "b"), disputeId = SECOND_TAKE),
+                )
+            round.record(round.attempt, RECORDING)
+            launch { round.disputeTake() }
+            advanceUntilIdle()
+
+            try {
+                round.next()
+                round.record(round.attempt, RECORDING)
+                launch { round.disputeTake() }
+                launch { round.disputeTake() }
+                advanceUntilIdle()
+                assertEquals(DisputeStep.Asking, round.dispute?.step)
+                assertEquals(listOf(first, second), api.disputes)
+
+                secondResponse.complete(Unit)
+                advanceUntilIdle()
+                assertEquals(DisputeStep.Open, round.dispute?.step)
+                assertEquals(listOf(first, second), api.disputes)
+            } finally {
+                firstResponse.complete(Unit)
+                secondResponse.complete(Unit)
+            }
+
+            advanceUntilIdle()
+            assertEquals(listOf(first, second), api.disputes)
+            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Wrong), round.outcomes)
         }
 
     @Test
@@ -186,5 +285,6 @@ class PronunciationDisputeTest {
 
     private companion object {
         const val TAKE = "00000000-0000-4000-8000-000000000099"
+        const val SECOND_TAKE = "00000000-0000-4000-8000-000000000100"
     }
 }

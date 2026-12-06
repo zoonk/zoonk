@@ -9,6 +9,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.PendingTakeDisputes
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -52,7 +53,7 @@ import com.zoonk.api.models.MistakePracticeFeedback
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.MistakeStatus
 import com.zoonk.api.models.TrueFalseLabels
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -200,7 +201,7 @@ class MistakePracticeViewModel(
     private val attempts = mutableMapOf<Int, UUID>()
     private var lessonSent: Triple<LessonStepAnswer?, Long, UUID>? = null
     private var spokenSent: Triple<ByteArray, Long, UUID>? = null
-    private var disputing: Job? = null
+    private val disputes = PendingTakeDisputes()
 
     override val canRetry: Boolean get() = sent != null
 
@@ -298,6 +299,7 @@ class MistakePracticeViewModel(
         val attemptId = attempts.getOrPut(current.run.index) { UUID.randomUUID() }
 
         viewModelScope.launch {
+            if (!settleDisputesForSession()) return@launch
             val (question, answer, _, duration) = submission
             when (val result = store.answer(key, mistakeId, question.itemId, showing, answer, duration, attemptId, current.answerIds)) {
                 is MutationResult.Done -> {
@@ -383,8 +385,7 @@ class MistakePracticeViewModel(
                 .map(UUID::fromString)
         mutableState.update { it?.copy(finishing = true) }
         viewModelScope.launch {
-            // A take the learner disputed is taken back before the end counts the run's answers.
-            disputing?.join()
+            if (!settleDisputesForSession()) return@launch
             val counts = answerIds.isNotEmpty() || key.blockId != null
             val summary = if (counts) (store.finish(key, answerIds, leftOut) as? MutationResult.Done)?.value else null
             // Each answer was counted as it came, so a count that didn't get through still ends the run, except a
@@ -457,6 +458,7 @@ class MistakePracticeViewModel(
                     ),
             )
         viewModelScope.launch {
+            if (!settleDisputesForSession()) return@launch
             when (val result = store.answerLesson(key, task.mistakeId, task.step.id, input, duration, attemptId, current.answerIds)) {
                 is MutationResult.Done -> lessonAnswered(task, result.value)
                 is MutationResult.Failed -> lessonFailed()
@@ -479,6 +481,7 @@ class MistakePracticeViewModel(
         val held =
             spokenSent?.takeIf { it.first.contentEquals(recording.audio) }
                 ?: Triple(recording.audio, now() - shownAt, UUID.randomUUID()).also { spokenSent = it }
+        if (!settleDisputesForSession()) return GradeOutcome.Obsolete
         val outcome = store.speak(key, task.mistakeId, task.step.id, recording, held.third, current.answerIds, held.second).toGradeOutcome()
         return when (outcome) {
             is GradeOutcome.Graded -> {
@@ -574,12 +577,18 @@ class MistakePracticeViewModel(
         val dispute = current.dispute ?: return
         val takes = takes ?: return
         val task = current.read.tasks.getOrNull(current.run.index) as? MistakePracticeTask.Lesson ?: return
-        if (disputing?.isActive == true) return
         val index = current.run.index
-        disputing =
-            viewModelScope.launch {
-                if (dispute.dispute(takes)) mutableState.update { it?.uncount(index, task.step.id) }
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            disputes.dispute(dispute, takes) {
+                mutableState.update { it?.uncount(index, task.step.id) }
             }
+        }
+    }
+
+    private suspend fun settleDisputesForSession(): Boolean {
+        val session = sessions.current
+        disputes.await()
+        return sessions.current == session
     }
 
     /** "Send recording" under "Not counted": the take's own bytes, which Continue never waits for. */
