@@ -367,11 +367,9 @@ struct PlanMoreSection: View {
 
         if listsPlaces, goal.kind == .exam {
           PageLink(route: .mockChooser) {
-            Label {
-              Text("Mock exams", tableName: "Plan")
-            } icon: {
-              Image(systemName: AppTab.mockExam.systemImage)
-            }
+            PlanPlaceLabel(
+              title: Text("Mock exams", tableName: "Plan"),
+              systemImage: AppTab.mockExam.systemImage)
           }
         }
 
@@ -381,11 +379,9 @@ struct PlanMoreSection: View {
 
         if listsPlaces, goal.kind == .exam {
           PageLink(route: .exam) {
-            Label {
-              Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")
-            } icon: {
-              Image(systemName: "graduationcap")
-            }
+            PlanPlaceLabel(
+              title: Text("About the exam", tableName: "Plan", comment: "Opens the exam's page"),
+              systemImage: "graduationcap")
           }
         }
       } header: {

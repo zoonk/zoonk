@@ -12,7 +12,6 @@ struct PlanDateSection: View {
 
   var body: some View {
     let schedule = plan.schedule
-    let isExam = goal.kind == .exam
     let namedMonth = schedule.targetDateNamedMonth && schedule.targetDate != nil
     let stored = schedule.targetDate.flatMap(PlanDate.date)
     // A named month's first day isn't a day the learner chose, nor is an estimated exam day.
@@ -30,6 +29,7 @@ struct PlanDateSection: View {
           label
         }
         .font(.body)
+        .layoutRow(.listGroup)
       } else {
         Button {
           isPicking = true
@@ -37,6 +37,7 @@ struct PlanDateSection: View {
           LabeledContent {
             if let finishValue {
               Text(finishValue)
+                .layoutPart(.value, text: Text(finishValue))
                 .typeStyle(.data)
                 .foregroundStyle(Color(.foreground))
             }
@@ -44,6 +45,7 @@ struct PlanDateSection: View {
             label.foregroundStyle(.primary)
           }
           .disclosureChevron()
+          .layoutRow(.listGroup)
         }
       }
 
@@ -98,16 +100,20 @@ struct PlanDateSection: View {
 
   /// Main's date row: the goal's flag before its name.
   private var label: some View {
-    Label {
+    let title =
       goal.kind == .exam
-        ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
-        : Text(
-          "Finish", tableName: "Plan",
-          comment:
-            "A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”)."
-        )
+      ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
+      : Text(
+        "Finish", tableName: "Plan",
+        comment:
+          "A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”)."
+      )
+
+    return Label {
+      title.layoutPart(.label, text: title)
     } icon: {
       Image(systemName: "flag")
+        .layoutPart(.mark)
     }
   }
 

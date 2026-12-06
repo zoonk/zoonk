@@ -46,9 +46,12 @@ private struct PlanBasesSection: View {
   let bases: GoalPlan.Bases
 
   var body: some View {
+    let summary = Text(planBasesSummary(bases))
+
     Section {
       VStack(alignment: .leading, spacing: 8) {
-        Text(planBasesSummary(bases))
+        summary
+          .layoutPart(.label, text: summary)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
 
@@ -61,6 +64,7 @@ private struct PlanBasesSection: View {
         .buttonStyle(.outline)
         .controlSize(.small)
       }
+      .layoutRow(.listGroup)
     } header: {
       SectionTitle(
         Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"))
