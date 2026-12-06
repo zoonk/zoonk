@@ -14,9 +14,11 @@ import { type SubjectTopics, type TopicSubject } from "./subject-topics";
 /**
  * Each subject's syllabus is read on its own: a long notice's whole syllabus (787 topics in the
  * TJPB's) and Gemini 3.8 Flash's thinking overran its 65,535 output tokens in one reading (5 Dec
- * 2026). On 8 cases run three times from the documents' text (5 Dec 2026), Gemini 3.8 Flash at low
- * reasoning scored 10.00 at $18.71/1k; Luna at low scored 9.81 at $2.59/1k, leaving out the TI
- * specialties' shared fundamentals and, once, two of the Judiciária specialty's disciplines.
+ * 2026). On 8 cases run three times from the documents' text (6 Dec 2026), Gemini 3.8 Flash at low
+ * reasoning scored 10.00 at $14.63/1k. Luna at low scored 9.81 at $2.59/1k (5 Dec), leaving out the
+ * TI specialties' shared fundamentals and, once, two of the Judiciária specialty's disciplines.
+ * Claude Haiku 5.5 scored 9.73 at $6.34/1k, copying the ENEM matrix's skill statements instead of
+ * its contents in 2 of 3 runs. A topic left out is lost to every learner of the exam, so Flash.
  */
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
