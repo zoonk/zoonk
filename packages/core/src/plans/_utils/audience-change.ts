@@ -1,6 +1,10 @@
 import "server-only";
 import { type Goal, type PlanChange, type TransactionClient } from "@zoonk/db";
-import { findAudienceGoal, readAudienceInputs } from "../../goals/_utils/goal-audience-evidence";
+import {
+  findAudienceGoal,
+  getAudienceVerdictKey,
+  readAudienceInputs,
+} from "../../goals/_utils/goal-audience-evidence";
 import { readGoalRebuildRequest, setGoalRebuildAudience } from "../../goals/goal-rebuild-follow-up";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type PlanOperation } from "../plan-contract";
@@ -13,7 +17,7 @@ import { revalidatePlanTags } from "./replan";
 export const AUDIENCE_SOURCE = "audience";
 
 /**
- * Why an audience switch was offered. A verdict carries the judge's evidence hash, so a new reading
+ * Why an audience switch was offered. A verdict carries an opaque key, so a new reading
  * of the learner's background is new evidence; a behavior offer is made once per goal and audience.
  */
 export type AudienceEvidence = `verdict:${string}` | "goDeeper" | "hardWindow";
@@ -241,7 +245,11 @@ export async function acceptAudience({
       if (evidence?.startsWith("verdict:")) {
         const { hash } = await readAudienceInputs({ goal, tx });
 
-        if (!hash || hash !== goal.audienceEvidenceHash || evidence !== `verdict:${hash}`) {
+        if (
+          !hash ||
+          hash !== goal.audienceEvidenceHash ||
+          evidence !== getAudienceVerdictKey({ goalId: goal.id, hash })
+        ) {
           return unchanged({ status: "conflict" as const });
         }
       }

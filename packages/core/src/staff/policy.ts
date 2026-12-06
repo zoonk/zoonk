@@ -19,7 +19,7 @@ const excludedModels = [
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
   Account: ["accessToken", "refreshToken", "idToken", "password"],
   AnonymousMockAnswer: ["mockKey", "learnerKey"],
-  Goal: ["audienceEvidenceHash"],
+  Goal: ["audienceClaimId", "audienceEvidenceHash"],
   Session: ["token"],
   StudyReminder: ["pushToken"],
   // Google Play stores its purchase token in this shared provider field.

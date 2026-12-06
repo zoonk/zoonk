@@ -547,10 +547,15 @@ describe("judging the current evidence", () => {
       where: { planId: plan.id, status: "proposed" },
     });
 
+    const judged = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(change.payload).toMatchObject({
       audienceDay: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
+      audienceEvidence: expect.stringMatching(/^verdict:/u),
       operations: [{ audience: "practitioner", kind: "setAudience" }],
     });
+
+    expect(JSON.stringify(change.payload)).not.toContain(judged.audienceEvidenceHash);
 
     await decidePlanChange({ changeId: change.id, goalId: goal.id, input: { status: "declined" } });
     await finishJudging(goal.id);

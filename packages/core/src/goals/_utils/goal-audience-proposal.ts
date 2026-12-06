@@ -11,6 +11,7 @@ import {
   writeAudienceProposal,
 } from "../../plans/_utils/audience-change";
 import { addDays, toIsoDate } from "../../plans/planner/plan-calendar";
+import { getAudienceVerdictKey } from "./goal-audience-evidence";
 
 export function retireInferredAudienceProposals({
   planId,
@@ -56,7 +57,7 @@ export async function writeRevealedAudienceProposal({
   return writeAudienceProposal({
     audience,
     day: toIsoDate(day),
-    evidence: `verdict:${hash}`,
+    evidence: getAudienceVerdictKey({ goalId: goal.id, hash }),
     goal,
     onDayTaken: async () => {
       const offerAt = getStartOfLocalDay({ localDate: addDays(day, 1), timeZone }).toISOString();

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { staffCredentialPolicy } from "./policy";
@@ -13,6 +14,22 @@ vi.mock("./get-staff-actor", () => ({
 }));
 
 describe("staff scalar queries", () => {
+  it("keeps the goal's audience judgment internals out of staff records", async () => {
+    const user = await userFixture();
+
+    const goal = await goalFixture({
+      audienceClaimId: "private-claim",
+      audienceEvidenceHash: "private-evidence",
+      userId: user.id,
+    });
+
+    const result = await getStaffRecord({ id: goal.id, model: "Goal" });
+
+    expect(result).toMatchObject({ record: { id: goal.id }, status: "ready" });
+    expect(JSON.stringify(result)).not.toContain("private-claim");
+    expect(JSON.stringify(result)).not.toContain("private-evidence");
+  });
+
   it("refuses every excluded model and every stripped field for filters and ordering", async () => {
     await Promise.all(
       excludedModels.map(async (model) => {
