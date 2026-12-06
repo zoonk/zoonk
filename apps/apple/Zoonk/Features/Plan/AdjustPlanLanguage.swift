@@ -49,10 +49,6 @@ struct AdjustPlanLanguageSections: View {
             comment:
               "Setting: the country a goal's lessons and examples are about, such as Portugal"
           ))
-      } footer: {
-        if let variety = country.lessonVariety {
-          Text(lessonLanguageLine(variety))
-        }
       }
     }
   }
