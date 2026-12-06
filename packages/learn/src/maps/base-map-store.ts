@@ -3,6 +3,7 @@
 import { type BaseMapDrawing } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
 import { loadBaseMap } from "@zoonk/core/library/activities/base-maps/load-base-map";
 import { use, useEffect } from "react";
+import { preloadMapVisual } from "./preload-map-visual";
 
 type Loaded = BaseMapDrawing | null;
 
@@ -33,8 +34,14 @@ function readBaseMap(id: string): Promise<Loaded> {
 
 /** @internal Browser tests load drawings before a lesson renders. */
 export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
+  const maps = [...ids];
+
+  if (maps.length > 0) {
+    void preloadMapVisual().catch(() => null);
+  }
+
   return Promise.all(
-    [...ids].map((id) => {
+    maps.map((id) => {
       if (failed.has(id)) {
         failed.delete(id);
         loads.delete(id);

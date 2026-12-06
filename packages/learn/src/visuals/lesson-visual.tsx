@@ -1,10 +1,13 @@
 "use client";
 
 import { type LessonVisual as LessonVisualData } from "@zoonk/core/library/steps/contract/step-contract";
+import { lazy } from "react";
+import { preloadMapVisual } from "../maps/preload-map-visual";
 import { ChartVisualView } from "./chart-visual";
-import { MapVisualView } from "./map-visual";
 import { PlotVisualView } from "./plot-visual";
 import { TimelineVisualView } from "./timeline-visual";
+
+const MapVisualView = lazy(preloadMapVisual);
 
 export function LessonVisual({
   className,
