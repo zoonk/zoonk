@@ -4,6 +4,7 @@ import { type SeedChapter } from "../types";
 import { foodChainEnergyLesson } from "./lessons/food-chain-energy";
 import { percentDiscountLesson } from "./lessons/percent-discount";
 import { raiseThenDiscountLesson } from "./lessons/raise-then-discount";
+import { readingChartsLesson } from "./lessons/reading-charts";
 
 const MATH = t("Math", "Matemática");
 const SCIENCES = t("Natural Sciences", "Ciências da Natureza");
@@ -227,14 +228,7 @@ export const enemMathChapters: SeedChapter[] = [
         },
         ["central-tendency"],
       ),
-      outlineLesson(
-        "reading-charts",
-        {
-          description: t("Read the axes before the numbers.", "Leia os eixos antes dos números."),
-          title: t("Reading charts", "Leitura de gráficos"),
-        },
-        ["read-charts"],
-      ),
+      readingChartsLesson,
     ],
     level: "intermediate",
     objectives: [t("Summarize and read data", "Resumir e ler dados")],
