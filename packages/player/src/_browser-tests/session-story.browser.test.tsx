@@ -71,10 +71,14 @@ describe("a session lesson's story", () => {
     );
 
     await expect.element(page.getByRole("link", { name: "Take the test" })).toBeVisible();
+
     await page.getByRole("button", { name: "Not now" }).click();
+
     await expect.element(page.getByRole("link", { name: "Take the test" })).not.toBeInTheDocument();
     expect(dismiss).toHaveBeenCalledOnce();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     expect(next).toHaveBeenCalledOnce();
   });
 
@@ -107,8 +111,11 @@ describe("a session lesson's story", () => {
     );
 
     await page.getByRole("button", { name: "Back to rewards" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Orange belt!" })).toBeVisible();
+
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
   });
 });

@@ -87,6 +87,7 @@ describe(findGoalStartLimit, () => {
     mockGuestSession(guest.id);
 
     await expect(findGoalStartLimit()).resolves.toBeNull();
+
     await usageRecordsFixture({ count: 1, kind: "goal", userId: guest.id });
 
     await expect(findGoalStartLimit()).resolves.toMatchObject({ tier: "guest" });

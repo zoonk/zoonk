@@ -1,0 +1,13 @@
+{
+  "caseId": "pt-precisao-sensores",
+  "costUsd": 0,
+  "name": "answer keys",
+  "passed": 4,
+  "problems": [
+    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"P é mais preciso, e Q tem o resultado central mais exato\",\"kind\":\"factualError\",\"workedAnswer\":\"The selection is correct, but the feedback gives P’s central offset as 0.30 V without saying it is rounded. The midpoint is (5.30 + 5.31)/2 = 5.305 V, exactly 0.305 V above the reference.\"}",
+    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"D, que se agrupa em torno de 103,1 g\",\"kind\":\"factualError\",\"workedAnswer\":\"D is correct, but the feedback says every D reading is 3.1 g above the reference. Subtracting 100.0 g from the three readings gives offsets of 3.0, 3.1 and 3.2 g. The 3.1 g offset describes the center, not every reading.\"}"
+  ],
+  "run": 2,
+  "side": "incumbent",
+  "total": 6
+}

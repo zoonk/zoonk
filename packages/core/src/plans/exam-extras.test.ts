@@ -67,6 +67,7 @@ describe("exam strategy", () => {
       changeGoalPlan({ goalId: goal.id, input: { operations: changes } });
 
     const before = await readPlanScreen();
+
     expect(before?.extraOffer).toMatchObject({ canApply: true, lessons: 5, operations });
     await expect(listItems()).resolves.toMatchObject([{ skillId: math!.skillId }]);
 
@@ -119,7 +120,9 @@ describe("exam strategy", () => {
     ).resolves.toMatchObject({ status: "applied" });
 
     await expect(countExtraItems()).resolves.toBe(0);
+
     const tight = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(tight.settings).extras).toStrictEqual(skillIds);
     expect(parsePlanGraph(tight.graph).skills.some((skill) => skill.extra)).toBe(false);
 

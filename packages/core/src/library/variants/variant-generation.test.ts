@@ -30,6 +30,7 @@ describe("variant generation admission", () => {
 
     expect(results.filter((result) => result.status === "reserved")).toHaveLength(8);
     expect(results.filter((result) => result.status === "exhausted")).toHaveLength(4);
+
     const generation = await readGeneration(input);
 
     expect(generation.claimedRunIds.toSorted()).toStrictEqual(
@@ -99,10 +100,12 @@ describe("variant generation admission", () => {
 
       for (const index of Array.from({ length: limit }, (_, i) => i)) {
         const attempt = { ...input, workflowRunId: `run-${index}` };
+
         // oxlint-disable-next-line no-await-in-loop -- Each run follows the preceding rejection.
         await expect(reserveStepVariantGeneration(attempt)).resolves.toMatchObject({
           status: "reserved",
         });
+
         // oxlint-disable-next-line no-await-in-loop -- Concurrent replay writes must append only one draft.
         const drafts = await Promise.all(
           Array.from({ length: 3 }, () => holdBackStepVariantDraft({ ...attempt, ...problem })),
@@ -120,6 +123,7 @@ describe("variant generation admission", () => {
       ).resolves.toMatchObject({ draft: { runId: "run-0" }, status: "heldBack" });
 
       const { heldBackDrafts } = await readGeneration(input);
+
       expect(heldBackDrafts).toHaveLength(limit);
     },
   );

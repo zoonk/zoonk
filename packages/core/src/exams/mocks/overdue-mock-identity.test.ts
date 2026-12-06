@@ -257,6 +257,7 @@ describe("an overdue scheduled mock's canonical identity", () => {
     const { goal, mathQuestions, mock, plan, skipped } = await overduePlan();
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const intro = await getChallenge({ input: { timeZone: "UTC" }, planItemId: mock.id });
+
     expect.soft(intro).toMatchObject({ challenge: { minutes: 150 }, status: "ready" });
 
     await expect(getTodayView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
@@ -282,7 +283,9 @@ describe("an overdue scheduled mock's canonical identity", () => {
     }
 
     expect.soft(block.estimatedMinutes).toBe(150);
+
     const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
     expect(readBlockPayload(saved).planItemId).toBe(mock.id);
 
     expect(readBlockPayload(saved).itemIds).toStrictEqual([]);

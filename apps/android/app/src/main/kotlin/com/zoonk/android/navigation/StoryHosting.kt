@@ -1,11 +1,13 @@
 package com.zoonk.android.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.session.StoryUpNext
 import com.zoonk.android.feature.story.StoryHost
@@ -18,8 +20,9 @@ import kotlinx.coroutines.launch
 fun rememberStoryHost(
     app: AppContainer,
     navigator: AppNavigator,
-): StoryHost =
-    remember(app, navigator) {
+): StoryHost {
+    LaunchedEffect(app.sounds) { app.sounds.preload(storySounds) }
+    return remember(app, navigator) {
         StoryHost(
             chapterMap = { goalId, chapter ->
                 FinishedChapterMoment(FinishedChapter(chapter.chapterId, goalId, chapter.title), app, navigator::open)
@@ -45,3 +48,7 @@ fun rememberStoryHost(
             },
         )
     }
+}
+
+private val storySounds =
+    listOf(SoundCue.Done, SoundCue.Mission, SoundCue.Level, SoundCue.Fanfare, SoundCue.Shatter, SoundCue.Encore, SoundCue.Day)

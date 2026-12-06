@@ -153,6 +153,7 @@ describe("profile tools", () => {
     ).resolves.toMatchObject({ status: "saved" });
 
     const view = await toolsView();
+
     expect(view?.options.some(({ id }) => id === "SAP")).toBe(false);
 
     expect(view?.saved).toMatchObject({
@@ -182,6 +183,7 @@ describe("profile tools", () => {
       });
 
       const fact = await prisma.memoryFact.findFirstOrThrow({ where: { userId } });
+
       expect(fact).toMatchObject({ sensitive, statement });
 
       const followUps = await listFollowUps(userId);
@@ -232,6 +234,7 @@ describe("profile tools", () => {
     });
 
     const statement = `Uses ${new Intl.ListFormat("en").format([...picks, ...favorites])}`;
+
     expect(statement.length).toBeGreaterThan(300);
 
     await expect(prisma.memoryFact.findFirst({ where: { userId } })).resolves.toMatchObject({
@@ -246,12 +249,15 @@ describe("profile tools", () => {
 
     await Promise.all([save(work), save(work)]);
     const [first] = await toolsFollowUps(userId);
+
     expect(first).toMatchObject({ input: { language: "en" }, revision: 0 });
 
     await save({ answer: { declined: true }, question: "studies" });
+
     await expect(toolsFollowUps(userId)).resolves.toMatchObject([{ id: first?.id, revision: 1 }]);
 
     await save({ answer: { studies: [{ field: "health" }] }, question: "studies" });
+
     await expect(toolsFollowUps(userId)).resolves.toMatchObject([{ id: first?.id, revision: 2 }]);
   });
 
@@ -291,6 +297,7 @@ describe("profile tools", () => {
 
     await skipProfileQuestions({ goalId: goal.id, questions: ["work"] });
     await skipProfileQuestions({ forever: true, goalId: goal.id, questions: ["studies"] });
+
     await expect(toolsFollowUps(userId)).resolves.toStrictEqual([]);
   });
 });

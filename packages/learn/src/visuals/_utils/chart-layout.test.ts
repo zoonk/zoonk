@@ -210,6 +210,7 @@ describe(getLayout, () => {
 
     for (const value of change.series[0]?.values ?? []) {
       const edges = valueLabelEdges({ layout, value });
+
       expect(edges.left).toBeGreaterThanOrEqual(0);
       expect(edges.right).toBeLessThanOrEqual(NARROW);
     }

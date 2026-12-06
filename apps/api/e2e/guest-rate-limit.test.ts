@@ -32,6 +32,7 @@ test("the 61st guest attempt is blocked without creating an account", async ({
     });
 
     expect(allowed.status()).toBe(200);
+
     const body = await allowed.json();
 
     try {

@@ -59,6 +59,7 @@ describe(toExamOutline, () => {
 
     const outline = toExamOutline({ name: "Language exam", structure, topicFrequency: [] });
     const formatted = formatExamOutline(outline);
+
     expect(formatted).toContain("Writing | Write a letter | Subjects: French\n");
     expect(formatted).toContain("Writing | Write an argument | Subjects: French / Spanish");
   });

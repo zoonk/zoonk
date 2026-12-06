@@ -96,6 +96,7 @@ async function createExam({
   };
 
   await expect(applyNoticeGraph(reading)).resolves.toBe(true);
+
   const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
   expect(parsePlanGraph(saved.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
@@ -142,6 +143,7 @@ describe("exam strategy after a notice lands", () => {
     ).resolves.toBe(true);
 
     const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanGraph(after.graph).extraSkills).toStrictEqual([strategy]);
     expect(parsePlanSettings(after.settings).extras).toStrictEqual([strategy.skillId]);
 
@@ -163,6 +165,7 @@ describe("exam strategy after a notice lands", () => {
     const { plan, strategy } = await createExam({ dailyMinutes: 5 });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanGraph(saved.graph).extraSkills).toStrictEqual([strategy]);
     await expect(readPlanScreen()).resolves.toMatchObject({ extraOffer: null });
   });

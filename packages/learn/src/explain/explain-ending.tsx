@@ -124,7 +124,14 @@ export function ExplainEnding({
   const wayOn = <DoneLink href={doneHref} saving={saving} />;
 
   return (
-    <ResultStory buddy={buddy} earned={result.earned} exitHref={doneHref} headless wayOn={wayOn}>
+    <ResultStory
+      buddy={buddy}
+      earned={result.earned}
+      exitHref={doneHref}
+      headless
+      openingSound={false}
+      wayOn={wayOn}
+    >
       {(page) => (
         <ExplainPage
           action={page.next ?? wayOn}

@@ -40,8 +40,8 @@ class SourceComparisonTest {
         val first = markAction("The regulars fired on us without any provocation.", "The regulars fired on us")
         val second = markAction("Some of the rebels fired first from behind a wall.", "the rebels fired first")
         compose.runOnIdle {
-            first()
-            second()
+            val _ = first()
+            val _ = second()
         }
 
         assertEquals(listOf(listOf("p1"), listOf("p1", "p2")), selections)

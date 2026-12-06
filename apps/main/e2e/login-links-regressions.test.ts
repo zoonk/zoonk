@@ -38,16 +38,19 @@ test("the sidebar logs in with one document request and returns to Plan", async 
     .click();
 
   const response = await loginResponse;
+
   await expect(page).toHaveURL(/\/auth\/login\?/u);
   expect(loginRequests).toEqual(["document"]);
 
   const authUrl = getRedirectUrl(response);
   const callbackUrl = new URL(authUrl.searchParams.get("redirectTo") ?? "");
+
   expect(callbackUrl.searchParams.get("next")).toBe("/plan");
 
   const user = await createE2EUser(getBaseURL());
   callbackUrl.searchParams.set("token", await generateOneTimeToken(getBaseURL(), user));
   await page.goto(callbackUrl.toString());
+
   await expect(page).toHaveURL(/\/plan$/u);
 });
 
@@ -102,6 +105,7 @@ test("signed-in home resolves browser, saved, and explicit locales in one redire
   });
 
   const browserLocale = await context.request.get("/?from=home", { maxRedirects: 0 });
+
   expect(browserLocale.status()).toBe(307);
   expect(getRedirectUrl(browserLocale).pathname).toBe("/pt/today");
   expect(getRedirectUrl(browserLocale).search).toBe("?from=home");
@@ -115,15 +119,20 @@ test("signed-in home resolves browser, saved, and explicit locales in one redire
 
   await context.addCookies([{ name: LOCALE_COOKIE, url: baseURL, value: "de" }]);
   const savedLocale = await context.request.get("/", { maxRedirects: 0 });
+
   expect(getRedirectUrl(savedLocale).pathname).toBe("/de/today");
 
   const explicitLocale = await context.request.get("/pt", { maxRedirects: 0 });
+
   expect(getRedirectUrl(explicitLocale).pathname).toBe("/pt/today");
 
   const cookies = await context.cookies();
+
   expect(cookies.find((cookie) => cookie.name === LOCALE_COOKIE)?.value).toBe("de");
 
   const explicitEnglish = await context.request.get("/en", { maxRedirects: 0 });
+
   expect(getRedirectUrl(explicitEnglish).pathname).toBe("/today");
+
   await context.close();
 });

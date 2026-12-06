@@ -100,11 +100,16 @@ test("the CLI reports warnings but fails for errors and allows the shared module
     const severity = /[=] "(?:warning|error)";/u;
     writeFileSync(rules, source.replace(severity, '= "warning";'));
     writeFileSync(path.join(temporary, "Zoonk/Screen.swift"), "DateFormatter()");
+
     expect(spawnSync(process.execPath, [checker]).status).toBe(0);
+
     writeFileSync(rules, source.replace(severity, '= "error";'));
+
     expect(spawnSync(process.execPath, [checker]).status).toBe(1);
+
     rmSync(path.join(temporary, "Zoonk/Screen.swift"));
     writeFileSync(path.join(temporary, "Zoonk", FORMATTING_MODULE), "DateFormatter()");
+
     expect(spawnSync(process.execPath, [checker]).status).toBe(0);
   } finally {
     rmSync(temporary, { force: true, recursive: true });
@@ -165,6 +170,7 @@ func number(_ style: FloatingPointFormatStyle<Double>) -> String {
 return String(format: "%02d:%02d", minutes / 60, minutes % 60)`;
 
     const expectedSites = 4;
+
     expect(formattingViolations(source, "Screen.swift")).toHaveLength(expectedSites);
   });
 });

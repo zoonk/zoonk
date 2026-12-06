@@ -259,6 +259,7 @@ describe("a mock mistake's saved stimulus", () => {
       }));
 
       const support = { set: { listening: { audio: { url: audio.url }, transcript } } };
+
       expect(saved.snapshot).toMatchObject(support);
 
       await prisma.item.delete({ where: { id: itemId } });

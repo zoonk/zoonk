@@ -21,6 +21,7 @@ test.describe("Trusted Origin Validation", () => {
     await page.goto(`/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`);
 
     await page.waitForURL(/\/auth\/en\/login\?/u);
+
     expect(new URL(page.url()).searchParams.get("redirectTo")).toBe(redirectTo);
 
     await expect(
@@ -49,6 +50,7 @@ test.describe("Trusted Origin Validation", () => {
     await expect(page.getByRole("heading", { name: "That link didn't work" })).toBeVisible();
 
     const link = page.getByRole("link", { name: "Open Zoonk" });
+
     await expect(link).toHaveAttribute("href", E2E_MAIN_APP_URL);
   });
 
@@ -69,9 +71,11 @@ test.describe("Trusted Origin Validation", () => {
     });
 
     const productResponse = await trustedOriginContext.delete("/v1/sessions/current");
+
     expect(productResponse.status()).toBe(403);
 
     const trustedResponse = await trustedOriginContext.post("/v1/auth/sign-out", { data: {} });
+
     expect(trustedResponse.status()).toBe(200);
 
     await Promise.all([apiContext.dispose(), trustedOriginContext.dispose()]);

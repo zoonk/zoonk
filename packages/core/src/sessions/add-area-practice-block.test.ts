@@ -63,6 +63,7 @@ describe(addAreaPracticeBlock, () => {
     }
 
     const after = await getStudySession({ input: {}, sessionId: extra.sessionId });
+
     expect(after).toMatchObject({ session: { sessionBar: before.session.sessionBar } });
 
     await prisma.studySessionBlock.updateMany({
@@ -82,6 +83,7 @@ describe(addAreaPracticeBlock, () => {
 
     await settleSessionDay({ sessionId: extra.sessionId, timeZone: "UTC", userId: user.id });
     const stored = await prisma.studySession.findUniqueOrThrow({ where: { id: extra.sessionId } });
+
     expect(stored.endedAt).not.toBeNull();
 
     await expect(

@@ -40,6 +40,7 @@ describe("geometry and data activities", () => {
     const degree = page.getByText("°", { exact: true });
     const input = valueInput().element();
     const group = input.closest('[data-slot="input-group"]')!;
+
     await expect.element(valueInput()).toHaveAccessibleDescription("°");
 
     expect(degree.element().getBoundingClientRect().left).toBeLessThan(
@@ -49,6 +50,7 @@ describe("geometry and data activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
     const explain = await openExplain();
+
     await expect.element(explain.getByText("The angles always add to 180°.")).toBeVisible();
   });
 
@@ -96,7 +98,9 @@ describe("geometry and data activities", () => {
   it("unit circle: turning to the check's angle answers it", async () => {
     openActivity({ template: "unitCircle" });
     await pressOnSlider("Point on the circle", "ArrowRight", 6);
+
     await expect.element(valueInput()).toHaveValue("0.5");
+
     await checkActivity();
     await expectVerdict("Correct!");
 
@@ -109,6 +113,7 @@ describe("geometry and data activities", () => {
     await atViewport({ height: 812, width: 375 }, async () => {
       openActivity({ template: "unitCircle" });
       await pressOnSlider("Point on the circle", "ArrowRight", 6);
+
       await expect.element(valueInput()).toHaveValue("0.5");
 
       const dial = document.querySelector("figure svg");
@@ -140,6 +145,7 @@ describe("geometry and data activities", () => {
     await atViewport({ height: 812, width: 375 }, async () => {
       openActivity({ template: "unitCircle" });
       await pressOnSlider("Point on the circle", "ArrowRight", 6);
+
       await expect.element(valueInput()).toHaveValue("0.5");
 
       const point = page.getByRole("slider", { name: "Point on the circle" }).element();
@@ -230,6 +236,7 @@ describe("geometry and data activities", () => {
       openActivity({ template: "unitCircle" });
       await pressOnSlider("Point on the circle", "End", 1);
       await press("ArrowLeft", 3);
+
       await expect.poll(() => dialText((text) => text === "345°")).toBeDefined();
 
       document.documentElement.style.fontSize = "200%";
@@ -263,9 +270,12 @@ describe("geometry and data activities", () => {
     openActivity({ template: "distributionExplorer" });
     await pressOnSlider("Lower handle", "ArrowLeft", 4);
     await pressOnSlider("Upper handle", "ArrowRight", 4);
+
     await expect.element(valueInput()).toHaveValue("95.45");
+
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText("70 to 130: 95.45%")).not.toBeInTheDocument();
   });
 
@@ -274,27 +284,35 @@ describe("geometry and data activities", () => {
     await pressOnSlider("Lower handle", "ArrowLeft", 4);
     await checkActivity();
     await expectVerdict("Not quite");
+
     await expect.element(page.getByText("70 to 130: 95%", { exact: true })).toBeVisible();
   });
 
   it("keeps the target label clear of the mean after a wrong check", async () => {
     openActivity({ template: "distributionExplorer" });
+
     await expect.element(page.getByRole("slider", { name: "Lower handle" })).toBeVisible();
+
     await valueInput().fill("49.5");
     await checkActivity();
     await expectVerdict("Not quite");
 
     const target = page.getByText("70 to 130: 95%", { exact: true });
+
     await expect.element(target).toBeVisible();
+
     const mean = dialText((label) => label === "100");
+
     expect(mean).toBeDefined();
     expect(target.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(mean!.bottom);
   });
 
   it("random simulation by sampling: bigger samples bunch up", async () => {
     openActivity({ content: polls, template: "randomSimulation" });
+
     await expect.element(page.getByText("200 samples of 400", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Example numbers, not real data")).toBeVisible();
+
     await page.getByRole("radio", { name: /Half as big/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
@@ -319,7 +337,9 @@ describe("geometry and data activities", () => {
 
   it("random simulation by sampling: the wrong guess is marked", async () => {
     openActivity({ content: polls, template: "randomSimulation" });
+
     await expect.element(page.getByRole("slider")).toBeVisible();
+
     await page.getByRole("radio", { name: /The same/u }).click();
     await checkActivity();
     await expectVerdict("Not quite");
@@ -357,8 +377,11 @@ describe("geometry and data activities with a keyboard or a pointer", () => {
   it("random simulation by sampling: the size slider switches the runs", async () => {
     openActivity({ content: polls, template: "randomSimulation" });
     await pressOnSlider("People per sample", "ArrowLeft", 1);
+
     await expect.element(page.getByText("200 samples of 100", { exact: true })).toBeVisible();
+
     await page.getByRole("button", { name: "Run again" }).click();
+
     await expect.element(page.getByText("200 samples of 100", { exact: true })).toBeVisible();
   });
 });

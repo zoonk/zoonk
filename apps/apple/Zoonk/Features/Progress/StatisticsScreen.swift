@@ -184,13 +184,16 @@ struct StatRow<Mark: View, Drawing: View>: View {
           .modifier(
             StatsSelection(
               section: section, shape: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-            ))
+            )
+          )
+          .paddedAsDividedRow()
       }
       .buttonStyle(.plain)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(title)
       .accessibilityValue(Text(verbatim: value))
       .accessibilityAddTraits(.isButton)
+      .padsItselfAsDividedRow()
     } else {
       row
         .accessibilityElement(children: .ignore)

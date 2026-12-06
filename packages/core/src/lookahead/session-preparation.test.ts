@@ -348,6 +348,7 @@ describe(listSessionPreparation, () => {
     ]);
 
     const result = await list();
+
     expect(result.lessonIds).toStrictEqual([first.id]);
     expect(result.plannedLessonIds.includes(challenge.id)).toBe(attrs.setAsideAt === undefined);
   });
@@ -427,6 +428,7 @@ describe(listSessionPreparation, () => {
     });
 
     expect(manifest?.targets.map((target) => target.lessonId)).toStrictEqual([first.id]);
+
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
 
     mockGuestSession(user.id);

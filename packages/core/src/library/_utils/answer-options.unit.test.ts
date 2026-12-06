@@ -63,6 +63,7 @@ describe(stripOptionLabels, () => {
 
   it("leaves options without letters as they are", () => {
     const options = optionsOf("Cronograma II", "Cronograma III", "Cronograma I");
+
     expect(stripOptionLabels(options)).toStrictEqual(options);
   });
 });

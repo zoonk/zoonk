@@ -130,6 +130,7 @@ describe("a legacy Focus test's ownership", () => {
       }
 
       const started = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
       expect(readFocusTestRecord(started)?.focus).toStrictEqual(editFocus ? null : areas);
 
       await expect(
@@ -142,6 +143,7 @@ describe("a legacy Focus test's ownership", () => {
 
       const undone = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
       const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
       expect(readFocusTestRecord(undone)?.focus).toStrictEqual(areas);
       expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(areas);
 

@@ -111,6 +111,7 @@ describe(listSitemapLibraryLessons, () => {
 
     const lessons = await listedLessons();
     const found = lessons.find((item) => item.lessonSlug === lesson.slug);
+
     expect(found).toBeUndefined();
   });
 });

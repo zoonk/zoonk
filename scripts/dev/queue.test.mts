@@ -155,6 +155,7 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
     const job = runQueuedJob({ directory, id: 0, log, slots: 1 });
 
     await sleep(WAITING_CHECK_MS);
+
     expect(existsSync(log)).toBe(false);
 
     rmSync(earlier);

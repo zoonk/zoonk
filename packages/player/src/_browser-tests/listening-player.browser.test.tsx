@@ -107,6 +107,7 @@ describe("listening recordings", () => {
     render(<Recording onPlayed={onPlayed} plays={null} url={toneUrl(3)} />);
 
     await expect.element(page.getByText("Listen again as often as you like.")).toBeVisible();
+
     await page.getByRole("button", { name: "Play the recording" }).click();
     await page.getByRole("button", { name: "Pause" }).click();
 
@@ -142,6 +143,7 @@ describe("a set's recording", () => {
     const { unmount } = render(<ListeningStimulus set={view} playsKey={playsKey} />);
 
     await expect.element(page.getByText(view.task)).toBeVisible();
+
     await page.getByRole("button", { name: "Play the recording" }).click();
 
     await expect
@@ -161,6 +163,7 @@ describe("a set's recording", () => {
     const { unmount } = render(<ListeningStimulus set={view} playsKey={`block-1:${view.title}`} />);
 
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
 
     unmount();
@@ -198,6 +201,7 @@ describe("a set's recording", () => {
       .not.toBeInTheDocument();
 
     await list.click();
+
     await expect.element(page.getByText("Which day does Tom book in the end?")).toBeVisible();
   });
 
@@ -215,6 +219,7 @@ describe("a set's recording", () => {
     const { unmount } = render(ui);
 
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
 
     unmount();
@@ -250,7 +255,9 @@ describe("a set's recording", () => {
     const transcript = page.getByRole("region", { name: "Transcript" });
 
     await expect.element(transcript.getByText("Receptionist")).not.toBeInTheDocument();
+
     await transcript.getByRole("button", { name: "Transcript" }).click();
+
     await expect.element(transcript.getByText("Receptionist")).toBeVisible();
 
     expect(transcript.getByText("Tom", { exact: true }).elements()).toHaveLength(1);
@@ -266,14 +273,19 @@ describe("a set's recording", () => {
     render(<ListeningStimulus practice set={setView(toneUrl(3))} playsKey={crypto.randomUUID()} />);
 
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(PLAYING)).toBeVisible();
 
     cutOff();
+
     await expect.element(page.getByText(RESTARTED)).toBeVisible();
+
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(PLAYING)).toBeVisible();
 
     cutOff();
+
     await expect.element(page.getByText(USED_UP)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
   });
@@ -284,6 +296,7 @@ describe("a set's recording", () => {
     const { unmount } = render(<ListeningStimulus practice set={view} playsKey={playsKey} />);
 
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(PLAYING)).toBeVisible();
 
     unmount();
@@ -299,9 +312,11 @@ describe("a set's recording", () => {
     const { unmount } = render(<ListeningStimulus set={view} playsKey={playsKey} />);
 
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(PLAYING)).toBeVisible();
 
     cutOff();
+
     await expect.element(page.getByText(USED_UP)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
 
@@ -318,6 +333,7 @@ describe("a set's recording", () => {
     const { unmount } = render(<ListeningStimulus set={view} playsKey={playsKey} />);
 
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(PLAYING)).toBeVisible();
 
     unmount();
@@ -355,6 +371,7 @@ describe("a set's recording", () => {
     );
 
     await page.getByRole("button", { name: "Play the recording" }).click();
+
     await expect.element(page.getByText(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
     expect(record).toHaveBeenCalledOnce();
   });

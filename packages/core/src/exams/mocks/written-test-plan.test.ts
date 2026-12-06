@@ -109,6 +109,7 @@ describe("written mock options", () => {
     };
 
     const prompts = outlineWrittenPrompts({ day: null, structure });
+
     expect(prompts).toHaveLength(2);
     expect(prompts.map(({ taskKey }) => taskKey)).not.toContain("First");
   });
@@ -187,6 +188,7 @@ describe("written mock options", () => {
     };
 
     const options = listMockOptions({ goalAreas: [], structure });
+
     expect(options.map(({ kind }) => kind)).toStrictEqual(["full", "written", "half"]);
     expect(options[0]).toMatchObject({ minutes: 330, questions: 90, written: ["Essay"] });
 

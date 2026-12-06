@@ -293,6 +293,7 @@ describe("the flag sweep", () => {
     const notice = await noticeFor(law.id);
     const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
     const { drillGroups } = await prepareFlaggedContent({ flagIds: flags.map(({ id }) => id) });
+
     expect(drillGroups).toHaveLength(1);
 
     expect(drillGroups[0]?.itemIds.toSorted()).toStrictEqual(
@@ -326,6 +327,7 @@ describe("the flag sweep", () => {
     ).resolves.toBe(0);
 
     const daily = await prepareFlaggedContent();
+
     expect(daily.drillGroups.flatMap((candidate) => candidate.itemIds)).not.toContain(drill.id);
 
     await expect(
@@ -333,6 +335,7 @@ describe("the flag sweep", () => {
     ).resolves.toMatchObject({ rewriteFailedAt: expect.any(Date), status: "open" });
 
     const manual = await prepareFlaggedContent({ flagIds: [flag.id] });
+
     expect(manual.drillGroups.flatMap((candidate) => candidate.itemIds)).toContain(drill.id);
   });
 

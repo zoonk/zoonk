@@ -1,0 +1,339 @@
+{
+  "screens": [
+    {
+      "kind": "hookText",
+      "text": "A gráfica da Marília recebe um pedido bem maior que o de costume. Para dar conta, ela chama mais gente para ajudar. O pedido empurra o prazo para cima, e a equipe empurra para baixo. Quem ganha essa disputa?",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "explanation",
+      "title": "Para onde o prazo anda",
+      "text": "Com o mesmo pedido, se a equipe dobra, o prazo cai pela metade: uma sobe e a outra desce. Com a mesma equipe, se o pedido dobra, o prazo dobra junto. A relação é **direta** quando as duas sobem juntas e inversa quando vão em sentidos opostos. Esse sentido só vale com o resto fixo, então diga sempre o que não muda.",
+      "exampleLineIdea": "dividir uma tarefa de casa entre mais pessoas, como arrumar tudo para uma festa",
+      "image": {
+        "prompt": "Ilustração simples de uma gráfica em duas cenas lado a lado, marcadas 1 e 2. Cena 1: uma pilha de caixas de etiquetas igual nos dois lados, com 2 pessoas e um calendário de muitos dias de um lado e 4 pessoas e um calendário de poucos dias do outro. Cena 2: sempre 2 pessoas, com uma pilha pequena e poucos dias de um lado e uma pilha grande e muitos dias do outro. Rótulos: 'Mesmo pedido', 'Mesma equipe'.",
+        "alt": "Cena 1: mesmo pedido, e a equipe maior leva menos dias. Cena 2: mesma equipe, e o pedido maior leva mais dias."
+      },
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "check",
+      "context": "Davi dirige o mesmo carro, na mesma estrada, por mais quilômetros. Raíssa enche a mesma piscina com mais torneiras iguais, todas abertas do mesmo jeito.",
+      "question": "Como são as relações entre quilômetros e combustível gasto e entre número de torneiras e tempo para encher?",
+      "options": [
+        {
+          "text": "A do carro é direta e a da piscina é inversa.",
+          "isCorrect": true,
+          "reason": "Mais quilômetros gastam mais combustível, e as duas sobem juntas. Mais torneiras enchem a piscina mais rápido, então o tempo desce.",
+          "picture": null
+        },
+        {
+          "text": "As duas relações são diretas.",
+          "isCorrect": false,
+          "reason": "Nos dois casos aparece a palavra _mais_, e isso engana. Na piscina, mais torneiras levam a menos tempo, então a relação é inversa.",
+          "picture": null
+        },
+        {
+          "text": "A do carro é inversa e a da piscina é direta.",
+          "isCorrect": false,
+          "reason": "Os sentidos estão trocados. Rodar mais aumenta o consumo total, e mais torneiras reduzem o tempo.",
+          "picture": null
+        },
+        {
+          "text": "As duas relações são inversas.",
+          "isCorrect": false,
+          "reason": "Só a piscina tem sentidos opostos. No carro, mais quilômetros significam mais combustível gasto, e as duas sobem juntas.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 2,
+        "quote": "A relação é **direta** quando as duas sobem juntas e inversa quando vão em sentidos opostos."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "explanation",
+      "title": "Três valores, um desconhecido",
+      "text": "No mesmo muro, só mudam a equipe e o tempo. Você sabe a equipe e o prazo de hoje e quer o prazo de uma equipe nova. Esse cálculo é a **regra de três simples**. Aqui a relação é inversa: o dobro de pessoas leva metade do tempo. Numa relação direta, o tempo cresceria na mesma proporção da outra grandeza.",
+      "exampleLineIdea": null,
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "workedExample",
+      "title": "Mais pedreiros no mesmo muro",
+      "problem": "Quatro pedreiros levantam um muro em 6 dias. Quantos dias 8 pedreiros, no mesmo ritmo, levam para fazer o mesmo muro?",
+      "steps": [
+        {
+          "text": "O muro é o mesmo, então só mudam pedreiros e dias. Mais pedreiros terminam antes, então a relação é inversa.",
+          "math": null
+        },
+        {
+          "text": "Na relação inversa, multiplique o tempo pela fração das equipes de cabeça para baixo: a equipe antiga sobre a nova.",
+          "math": "x = 6 \\cdot \\frac{4}{8}"
+        },
+        {
+          "text": "Agora faça a conta.",
+          "math": "x = 6 \\cdot \\frac{1}{2} = 3"
+        }
+      ],
+      "result": "Os 8 pedreiros levam 3 dias: com o dobro de gente, o muro sai na metade do tempo.",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "mathCheck",
+      "context": "Na gráfica da Marília, 2 impressoras iguais fazem {labels1} etiquetas em {hours1} horas.",
+      "question": "Com as mesmas 2 impressoras, quantas horas elas levam para fazer {labels2} etiquetas?",
+      "math": {
+        "variables": [
+          {
+            "name": "labels1",
+            "value": 80,
+            "min": 40,
+            "max": 120,
+            "step": 20,
+            "unit": "etiquetas"
+          },
+          {
+            "name": "hours1",
+            "value": 2,
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "unit": "horas"
+          },
+          {
+            "name": "labels2",
+            "value": 200,
+            "min": 160,
+            "max": 400,
+            "step": 40,
+            "unit": "etiquetas"
+          }
+        ],
+        "solution": "hours1 * labels2 / labels1",
+        "answer": 5,
+        "unit": "horas",
+        "tolerance": {
+          "kind": "absolute",
+          "value": 0.05
+        },
+        "steps": [
+          {
+            "text": "As impressoras não mudam, e mais etiquetas pedem mais tempo. A relação é direta.",
+            "expression": null
+          },
+          {
+            "text": "Multiplique o tempo pela fração das etiquetas, nova sobre antiga: {hours1} × {labels2}/{labels1} = {result} horas.",
+            "expression": "hours1 * labels2 / labels1"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "expression": "hours1 * labels1 / labels2",
+            "misconception": "Inverter a fração das etiquetas",
+            "reason": "Você dividiu a quantidade antiga pela nova, como numa relação inversa. Com mais etiquetas e as mesmas impressoras, o tempo cresce, então a fração é nova sobre antiga."
+          },
+          {
+            "expression": "labels2 / labels1",
+            "misconception": "Usar só a fração, sem o tempo inicial",
+            "reason": "Você achou quantas vezes o pedido cresceu, mas não aplicou isso às horas de partida. Multiplique o tempo inicial por essa fração."
+          }
+        ]
+      },
+      "correctReason": "Com as impressoras fixas, o tempo cresce na mesma proporção das etiquetas: {hours1} × {labels2}/{labels1}.",
+      "image": null,
+      "basis": {
+        "screen": 4,
+        "quote": "Numa relação direta, o tempo cresceria na mesma proporção da outra grandeza."
+      }
+    },
+    {
+      "kind": "explanation",
+      "title": "Duas mudanças de uma vez",
+      "text": "Quando mudam as etiquetas e as impressoras, analise cada uma com a outra fixa. Etiquetas e tempo andam juntos: multiplique por nova sobre antiga. Impressoras e tempo andam ao contrário: multiplique por antiga sobre nova. Isso é a **regra de três composta**.",
+      "exampleLineIdea": null,
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "workedExample",
+      "title": "Pedido maior, equipe maior",
+      "problem": "Na gráfica da Marília, 3 impressoras fazem 240 etiquetas em 4 horas. Quanto tempo 5 impressoras levam para fazer 600 etiquetas?",
+      "steps": [
+        {
+          "text": "Etiquetas: de 240 para 600. Com as impressoras fixas, o tempo cresce junto, então multiplique por nova sobre antiga.",
+          "math": "\\frac{600}{240} = 2{,}5"
+        },
+        {
+          "text": "Impressoras: de 3 para 5. Com as etiquetas fixas, o tempo diminui, então multiplique por antiga sobre nova.",
+          "math": "\\frac{3}{5} = 0{,}6"
+        },
+        {
+          "text": "Aplique os dois efeitos ao tempo inicial de 4 horas.",
+          "math": "x = 4 \\cdot 2{,}5 \\cdot 0{,}6 = 6"
+        }
+      ],
+      "result": "As 5 impressoras levam 6 horas. O pedido cresceu mais do que a equipe, então o prazo aumentou.",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "mathCheck",
+      "context": "Na fábrica do Fábio, {m1} máquinas iguais fazem {p1} peças em {t1} horas.",
+      "question": "Quantas horas {m2} máquinas, no mesmo ritmo, levam para fazer {p2} peças?",
+      "math": {
+        "variables": [
+          {
+            "name": "m1",
+            "value": 2,
+            "min": 2,
+            "max": 4,
+            "step": 1,
+            "unit": "máquinas"
+          },
+          {
+            "name": "p1",
+            "value": 120,
+            "min": 60,
+            "max": 180,
+            "step": 60,
+            "unit": "peças"
+          },
+          {
+            "name": "t1",
+            "value": 3,
+            "min": 2,
+            "max": 5,
+            "step": 1,
+            "unit": "horas"
+          },
+          {
+            "name": "m2",
+            "value": 4,
+            "min": 2,
+            "max": 6,
+            "step": 1,
+            "unit": "máquinas"
+          },
+          {
+            "name": "p2",
+            "value": 320,
+            "min": 160,
+            "max": 480,
+            "step": 40,
+            "unit": "peças"
+          }
+        ],
+        "solution": "t1 * p2 / p1 * m1 / m2",
+        "answer": 4,
+        "unit": "horas",
+        "tolerance": {
+          "kind": "absolute",
+          "value": 0.05
+        },
+        "steps": [
+          {
+            "text": "Peças e tempo andam juntos: multiplique por {p2}/{p1}.",
+            "expression": null
+          },
+          {
+            "text": "Máquinas e tempo andam ao contrário: multiplique por {m1}/{m2}.",
+            "expression": null
+          },
+          {
+            "text": "Aplique os dois efeitos ao tempo inicial: {t1} × {p2}/{p1} × {m1}/{m2} = {result} horas.",
+            "expression": "t1 * p2 / p1 * m1 / m2"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "expression": "t1 * p2 / p1 * m2 / m1",
+            "misconception": "Tratar as máquinas como diretas ao tempo",
+            "reason": "Você multiplicou por nova sobre antiga nas máquinas. Mais máquinas terminam antes, então a fração delas é antiga sobre nova."
+          },
+          {
+            "expression": "t1 * p2 / p1",
+            "misconception": "Ignorar a mudança no número de máquinas",
+            "reason": "Você só levou em conta as peças. As máquinas a mais dividem o trabalho e também mudam o tempo."
+          },
+          {
+            "expression": "t1 * p1 / p2 * m1 / m2",
+            "misconception": "Inverter a fração das peças",
+            "reason": "Você usou peças antigas sobre novas. Mais peças pedem mais tempo, então essa fração é nova sobre antiga."
+          }
+        ]
+      },
+      "correctReason": "Peças e tempo são diretos e máquinas e tempo são inversos, então o tempo é {t1} × {p2}/{p1} × {m1}/{m2}.",
+      "image": null,
+      "basis": {
+        "screen": 7,
+        "quote": "Impressoras e tempo andam ao contrário: multiplique por antiga sobre nova."
+      }
+    },
+    {
+      "kind": "check",
+      "context": "Na padaria da Priscila, em Londrina, 2 fornos iguais assam 120 pães franceses em 3 horas. Para uma encomenda de 300 pães, ela liga 3 fornos às 4h.",
+      "question": "No mesmo ritmo, a que horas os 300 pães ficam prontos?",
+      "options": [
+        {
+          "text": "Às 9h",
+          "isCorrect": true,
+          "reason": "Os pães multiplicam o tempo por 300/120 = 2,5 e os fornos por 2/3. Então 3 × 2,5 × 2/3 = 5 horas, e 4h mais 5 horas dá 9h.",
+          "picture": null
+        },
+        {
+          "text": "Às 11h30",
+          "isCorrect": false,
+          "reason": "Você só contou os pães: 3 × 2,5 = 7,5 horas. O terceiro forno divide o trabalho e reduz esse tempo para 2/3 dele.",
+          "picture": null
+        },
+        {
+          "text": "Às 15h15",
+          "isCorrect": false,
+          "reason": "Você multiplicou por 3/2, como se mais fornos aumentassem o tempo, e chegou a 11h15 de forno. Mais fornos assam mais rápido, então a fração é 2/3.",
+          "picture": null
+        },
+        {
+          "text": "Às 4h48",
+          "isCorrect": false,
+          "reason": "Você inverteu as frações e chegou a 0,8 hora. Mais pães pedem mais tempo, então a fração dos pães é 300/120, não 120/300.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": null,
+      "standsAlone": true
+    }
+  ],
+  "summary": {
+    "ideas": [
+      {
+        "label": "Relação direta ou inversa",
+        "text": "Duas grandezas têm relação direta quando sobem juntas e inversa quando vão em sentidos opostos, sempre com o resto fixo."
+      },
+      {
+        "label": "Regra de três simples",
+        "text": "Na regra de três simples, só duas grandezas mudam e você usa três valores conhecidos para achar o quarto."
+      },
+      {
+        "label": "Fração certa para cada caso",
+        "text": "Na relação direta, o tempo é multiplicado pela fração nova sobre antiga, e na inversa, pela fração antiga sobre nova."
+      },
+      {
+        "label": "Regra de três composta",
+        "text": "Na regra de três composta, você analisa cada grandeza com as outras fixas e multiplica o tempo inicial por uma fração para cada uma."
+      }
+    ],
+    "shape": "hub"
+  }
+}

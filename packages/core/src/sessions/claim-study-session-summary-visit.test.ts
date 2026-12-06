@@ -63,6 +63,7 @@ describe(claimStudySessionSummaryVisit, () => {
     );
 
     const next = await finishedSession({ localDate: NEXT_DAY, userId: user.id });
+
     await expect(claim(next.id)).resolves.toStrictEqual({ first: true, status: "ready" });
   });
 
@@ -93,6 +94,7 @@ describe(claimStudySessionSummaryVisit, () => {
     await prisma.studySession.update({ data: { status: "active" }, where: { id: session.id } });
 
     const after = await getStudySessionSummary({ input: {}, sessionId: session.id });
+
     expect(after).toMatchObject({ status: "ready", summary: { finished: true, status: "active" } });
 
     expect(after.status === "ready" && after.summary.energy).toStrictEqual(
@@ -168,9 +170,13 @@ describe(claimStudySessionSummaryVisit, () => {
 
     await expect(resume()).resolves.toMatchObject({ status: "ready" });
     await expect(claimStop()).resolves.toStrictEqual({ status: "summaryNotReady" });
+
     await stop();
+
     await expect(claimStop()).resolves.toStrictEqual({ first: true, status: "ready" });
+
     await stop();
+
     await expect(claimStop()).resolves.toStrictEqual({ first: false, status: "ready" });
     await expect(resume()).resolves.toMatchObject({ status: "ready" });
 
@@ -180,7 +186,9 @@ describe(claimStudySessionSummaryVisit, () => {
     });
 
     await expect(claimStop()).resolves.toStrictEqual({ status: "summaryNotReady" });
+
     const finished = await Promise.all([claim(session.id), claim(session.id)]);
+
     expect(finished).toContainEqual({ first: true, status: "ready" });
     expect(finished).toContainEqual({ first: false, status: "ready" });
     await expect(claim(session.id)).resolves.toStrictEqual({ first: false, status: "ready" });
@@ -193,6 +201,7 @@ describe(claimStudySessionSummaryVisit, () => {
     mockSession(user.id);
 
     await expect(claim(session.id, visitId)).resolves.toStrictEqual({ status: "summaryNotReady" });
+
     await studySessionBlockFixture({ sessionId: session.id, status: "skipped" });
 
     await expect(claim(session.id, visitId)).resolves.toStrictEqual({
@@ -213,12 +222,15 @@ describe(claimStudySessionSummaryVisit, () => {
     const session = await finishedSession({ userId: owner.id });
 
     mockSession(null);
+
     await expect(claim(session.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(stranger.id);
+
     await expect(claim(session.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(owner.id);
+
     await expect(claim(session.id)).resolves.toStrictEqual({ first: true, status: "ready" });
   });
 });

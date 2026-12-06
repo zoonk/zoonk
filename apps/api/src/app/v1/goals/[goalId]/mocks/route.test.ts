@@ -74,6 +74,7 @@ describe("the written mock API", () => {
     });
 
     const waiting = await startMock(request(goal.id), context(goal.id));
+
     expect(waiting.status).toBe(200);
     await expect(waiting.json()).resolves.toStrictEqual({ id: null, status: "preparing" });
 
@@ -123,6 +124,7 @@ describe("the written mock API", () => {
       mockSession(user.id);
 
       const refused = await startMock(request(goal.id, kind), context(goal.id));
+
       expect(refused.status).toBe(429);
 
       await expect(refused.json()).resolves.toMatchObject({
@@ -183,6 +185,7 @@ describe("the written mock API", () => {
     });
 
     const response = await startMock(request(goal.id), context(goal.id));
+
     expect(response.status).toBe(409);
 
     await expect(response.json()).resolves.toMatchObject({

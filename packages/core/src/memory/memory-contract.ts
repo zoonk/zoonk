@@ -44,7 +44,7 @@ export const memoryFactUpdateSchema = z
   })
   .strict()
   .refine((input) => input.category !== undefined || input.statement !== undefined, {
-    message: "Send a new statement, a new category or both",
+    error: "Send a new statement, a new category or both",
   })
   .meta({ id: "MemoryFactUpdate", override: { minProperties: 1 } });
 
@@ -80,7 +80,7 @@ const memoryChangeReferenceSchema = z
   })
   .strict()
   .refine((change) => change.factId !== null || change.previousFactId !== null, {
-    message: "A change needs factId, previousFactId or both",
+    error: "A change needs factId, previousFactId or both",
   })
   .meta({ id: "MemoryChangeReference" });
 

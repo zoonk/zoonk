@@ -57,6 +57,7 @@ test.describe("Language API", () => {
     });
 
     expect(spoken.status()).toBe(401);
+
     await apiContext.dispose();
   });
 
@@ -102,6 +103,7 @@ test.describe("Language API", () => {
     });
 
     expect(response.status()).toBe(404);
+
     await apiContext.dispose();
   });
 

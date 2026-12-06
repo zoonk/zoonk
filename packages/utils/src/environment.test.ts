@@ -19,6 +19,7 @@ describe(getEnvironment, () => {
     "is $expected with NODE_ENV=$NODE_ENV, VERCEL_ENV=$VERCEL_ENV and E2E_TESTING=$E2E_TESTING",
     ({ expected, ...environment }) => {
       Object.entries(environment).forEach(([name, value]) => vi.stubEnv(name, value));
+
       expect(getEnvironment()).toBe(expected);
     },
   );

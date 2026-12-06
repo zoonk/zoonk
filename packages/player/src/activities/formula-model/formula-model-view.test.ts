@@ -104,6 +104,7 @@ describe(modelView, () => {
 
   it("keeps a readout's float noise out of the change", () => {
     const { distance } = changes(viewAt(simulation, { sliders: { angle: 90, speed: 20 } }));
+
     expect(distance).toBe("\u221235.3");
   });
 

@@ -37,13 +37,16 @@ describe("activity numeric answers", () => {
     await valueInput().fill("251.54");
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(valueInput()).toHaveValue("252");
   });
 
   it("says how to round above the field it explains, where a typing error then shows", async () => {
     openActivity({ content: engineModeFixtures.formulaModel.calculator, template: "formulaModel" });
     const rule = page.getByText("Round to the nearest whole number.", { exact: true });
+
     await expect.element(rule).toBeVisible();
+
     const ruleBottom = rule.element().getBoundingClientRect().bottom;
 
     expect(ruleBottom).toBeLessThanOrEqual(numericGroup().getBoundingClientRect().top);
@@ -51,6 +54,7 @@ describe("activity numeric answers", () => {
     await valueInput().fill("12,,5");
     await userEvent.keyboard("{Enter}");
     const error = page.getByRole("alert");
+
     await expect.element(error).toBeVisible();
 
     expect(error.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
@@ -76,6 +80,7 @@ describe("activity numeric answers", () => {
     await valueInput().fill("251.49301");
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(valueInput()).toHaveValue("251.493");
   });
 
@@ -106,6 +111,7 @@ describe("activity numeric answers", () => {
 
         await valueInput().fill("12,,5");
         await userEvent.keyboard("{Enter}");
+
         await expect.element(page.getByRole("alert")).toBeVisible();
 
         expect(fieldOffsetInForm()).toBe(before);
@@ -122,9 +128,11 @@ describe("activity numeric answers", () => {
     });
 
     await expect.element(valueInput()).toBeVisible();
+
     const top = numericGroup().getBoundingClientRect().top;
     await valueInput().fill("12,,5");
     await userEvent.keyboard("{Enter}");
+
     await expect.element(page.getByRole("alert")).toBeVisible();
 
     expect(numericGroup().getBoundingClientRect().top).toBe(top);
@@ -136,6 +144,7 @@ describe("activity numeric answers", () => {
     await checkActivity();
     await expectVerdict("Not quite");
     const feedback = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(valueInput()).toHaveValue("251.6");
     await expect.element(feedback.getByText("252", { exact: true })).toBeVisible();
   });
@@ -150,8 +159,11 @@ describe("activity numeric answers", () => {
       await valueInput().fill(value);
       await userEvent.keyboard("{Enter}");
       await expectVerdict(verdict);
+
       expect(document.activeElement).toBe(valueInput().element());
+
       const color = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+
       await expect.poll(() => getComputedStyle(numericGroup()).borderTopColor).toBe(color);
     },
   );
@@ -181,6 +193,7 @@ describe("activity numeric answers", () => {
         places === 1 ? "Round to 1 decimal place." : `Round to ${places} decimal places.`;
 
       await expect.element(page.getByText(rule, { exact: true })).toBeVisible();
+
       await valueInput().fill(value);
       await checkActivity();
       await expectVerdict("Correct!");

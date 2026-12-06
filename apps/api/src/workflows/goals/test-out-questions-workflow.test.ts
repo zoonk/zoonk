@@ -119,6 +119,7 @@ describe(testOutQuestionsWorkflow, () => {
     }
 
     const used = first.testOut.questions.map(({ itemId }) => itemId);
+
     expect(used).toHaveLength(4);
 
     await expect(
@@ -153,10 +154,14 @@ describe(testOutQuestionsWorkflow, () => {
     const request = { ...path, skillIds: [skillId] };
     await testOutQuestionsWorkflow(request);
     const retake = await getChapterTestOut(path);
+
     expect(retake).toMatchObject({ testOut: { needsItems: [] } });
+
     const fresh = retake.status === "ready" ? retake.testOut.questions : [];
+
     expect(fresh).toHaveLength(4);
     expect(fresh.every(({ itemId }) => !used.includes(itemId))).toBe(true);
+
     await testOutQuestionsWorkflow(request);
 
     expect(

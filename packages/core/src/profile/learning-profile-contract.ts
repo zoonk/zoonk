@@ -69,7 +69,7 @@ export const learningProfileUpdateSchema = z
       .meta({ description: "Sounds for a right answer and for finishing" }),
   })
   .strict()
-  .refine(hasProfileField, { message: "At least one profile field must be provided" })
+  .refine(hasProfileField, { error: "At least one profile field must be provided" })
   .meta({ id: "LearningProfileUpdate", override: { minProperties: 1 } });
 
 export type LearningProfileUpdateInput = z.infer<typeof learningProfileUpdateSchema>;

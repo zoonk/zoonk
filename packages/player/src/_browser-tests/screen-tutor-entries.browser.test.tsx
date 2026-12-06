@@ -51,21 +51,27 @@ describe("a screen that places the tutor's entry twice", () => {
 
       // The side column's entry, opened before anything was asked.
       await page.getByTestId("row").getByRole("button").click();
+
       await expect.element(sheet().getByRole("textbox", { name: "Ask a question" })).toBeVisible();
+
       await sheet().getByRole("button", { name: "Close questions" }).click();
+
       await expect.element(sheet()).not.toBeInTheDocument();
 
       await page.viewport(PHONE.width, PHONE.height);
       await page.getByTestId("bar").getByRole("button").click();
       await sheet().getByRole("textbox", { name: "Ask a question" }).fill(QUESTION);
       await sheet().getByRole("button", { name: "Send" }).click();
+
       await expect.element(sheet().getByText(TUTOR_ANSWER)).toBeVisible();
 
       await page.viewport(WIDE.width, WIDE.height);
       await sheet().getByRole("button", { name: "Close questions" }).click();
+
       await expect.element(sheet()).not.toBeInTheDocument();
 
       await page.getByTestId("row").getByRole("button").click();
+
       await expect.element(sheet().getByText(QUESTION)).toBeVisible();
       await expect.element(sheet().getByText(TUTOR_ANSWER)).toBeVisible();
     });
@@ -81,6 +87,7 @@ describe("a screen that places the tutor's entry twice", () => {
       await page.getByTestId("bar").getByRole("button").click();
       await sheet().getByRole("textbox", { name: "Ask a question" }).fill(QUESTION);
       await sheet().getByRole("button", { name: "Close questions" }).click();
+
       await expect.element(sheet()).not.toBeInTheDocument();
 
       await page.viewport(WIDE.width, WIDE.height);

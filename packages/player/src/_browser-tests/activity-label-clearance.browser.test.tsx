@@ -39,11 +39,14 @@ describe("activity label clearance", () => {
       });
 
       await expect.element(page.getByText("4x + 15 = 2x + 27", { exact: true })).toBeVisible();
+
       const equation = document.querySelector('[data-slot="balance-symbolic"] > p')!;
       const range = document.createRange();
       range.selectNodeContents(equation);
       const lines = [...range.getClientRects()];
+
       expect(lines.length).toBeGreaterThan(1);
+
       const box = equation.getBoundingClientRect();
 
       for (const line of lines) {
@@ -119,15 +122,20 @@ describe("activity slider contrast", () => {
         });
 
         openActivity({ template: "formulaModel" });
+
         await expect.element(page.getByRole("slider").first()).toBeVisible();
+
         const track = document.querySelector('[data-slot="slider-track"]')!;
         const fill = track.querySelector('[data-slot="slider-indicator"]')!;
         const ground = track.closest("figure")!;
+
         expect(contrast(track, ground)).toBeGreaterThanOrEqual(3);
         expect(contrast(fill, track)).toBeGreaterThanOrEqual(3);
+
         await pressOnSlider("Rate per year", "ArrowRight", 1);
         await checkActivity();
         await expectVerdict("Not quite");
+
         expect(contrast(track, ground)).toBeGreaterThanOrEqual(3);
         expect(contrast(fill, track)).toBeGreaterThanOrEqual(3);
       }),

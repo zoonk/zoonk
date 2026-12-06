@@ -39,6 +39,7 @@ describe("explicit course exam links", () => {
     });
 
     const exam = await loadCourseExam(fixture.course.id);
+
     expect(exam?.blueprint.id).toBe(fixture.blueprint.id);
     expect(exam?.graph.skills).toHaveLength(fixture.graph.skills.length);
 
@@ -87,6 +88,7 @@ describe("explicit course exam links", () => {
     await expect(loadCourseExam(subject.id)).resolves.toBeNull();
 
     const exam = await loadCourseExam(fixture.course.id);
+
     expect(exam?.blueprint.id).toBe(fixture.blueprint.id);
   });
 

@@ -301,7 +301,7 @@ describe(goalUnderstandingWorkflow, () => {
     expect(start).toHaveBeenCalledExactlyOnceWith(
       levelTestBankWorkflow,
       [{ analytics: { distinctId: draft.userId }, pair: { language: "en", targetLanguage: "ja" } }],
-      { experimental_hook: { token: "level-test-bank:en:ja" } },
+      { hook: { token: "level-test-bank:en:ja" } },
     );
 
     expect(getStreamedEvents().at(-1)).toStrictEqual({

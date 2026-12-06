@@ -144,6 +144,7 @@ describe("field challenge admission", () => {
     ).resolves.toMatchObject({ status: "exhausted" });
 
     const generation = await prisma.stepVariantGeneration.findFirstOrThrow({ where: { stepId } });
+
     expect(generation.heldBackDrafts).toHaveLength(3);
     await expect(prisma.stepVariant.count({ where: { stepId } })).resolves.toBe(0);
   });

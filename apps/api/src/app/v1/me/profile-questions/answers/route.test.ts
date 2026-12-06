@@ -39,6 +39,7 @@ describe("POST /v1/me/profile-questions/answers", () => {
 
   it("refuses an answer containing an overlong tool name", async () => {
     const response = await answerTools(["x".repeat(121)]);
+
     expect(response.status).toBe(422);
   });
 });

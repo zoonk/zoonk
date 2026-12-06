@@ -346,6 +346,7 @@ describe("line-crossing numbered axes", () => {
     );
 
     const [first, second] = fields.lines;
+
     expect(first).toBeDefined();
     expect(second).toBeDefined();
 

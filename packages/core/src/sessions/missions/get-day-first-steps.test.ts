@@ -73,6 +73,7 @@ describe(getDayFirstSteps, () => {
     });
 
     const steps = await getDayFirstSteps({ missions: [], session: row, timeZone });
+
     expect(steps).toMatchObject({ completedOn: "2026-10-14", done: 3, total: 3 });
   });
 

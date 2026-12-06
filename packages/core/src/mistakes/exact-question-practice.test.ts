@@ -221,6 +221,7 @@ describe("exact-question practice", () => {
     const { bank, mistake, step } = await setup();
     await prisma.step.delete({ where: { id: step.id } });
     const result = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
+
     expect(result).toMatchObject({ practice: [], status: "ready" });
 
     await expect(
@@ -269,6 +270,7 @@ describe("exact-question practice", () => {
     });
 
     expect(recorded.mistake).not.toBeNull();
+
     const savedId = recorded.mistake!.id;
 
     await prisma.mistake.update({
@@ -363,10 +365,13 @@ describe("exact-question practice", () => {
     const first = answerMistakePractice({ input, mistakeId: mistake.id });
     await entered.promise;
     const simultaneous = await answerMistakePractice({ input, mistakeId: mistake.id });
+
     expect(simultaneous).toStrictEqual({ status: "retryable" });
+
     released.resolve(null);
     const result = await first;
     const retry = await answerMistakePractice({ input, mistakeId: mistake.id });
+
     expect(retry).toMatchObject(result);
 
     expect(retry).toMatchObject({

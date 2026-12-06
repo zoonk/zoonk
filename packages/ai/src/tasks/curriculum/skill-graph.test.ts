@@ -199,6 +199,7 @@ describe(generateSkillGraph, () => {
     // Every call reads the same exam instructions, so the calls share a cached prefix, and the graph
     // records the version a later learner of the same notice reuses it by.
     const instructions = new Set(sentPrompts().map((sent) => sent.instructions));
+
     expect([...instructions]).toStrictEqual(["Write the skill graph.\nExam rules.\n"]);
     expect(provenance.promptVersion).toBe(SKILL_GRAPH_PROMPT_VERSION);
   });
@@ -273,6 +274,7 @@ describe(generateSkillGraph, () => {
     expect(data.skills[0]?.description).toBe("Ler um texto.");
 
     const names = skills(false).map((skill) => skill.name);
+
     expect(named).toStrictEqual([...names, ...names]);
   });
 

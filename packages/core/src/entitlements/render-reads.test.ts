@@ -25,6 +25,7 @@ describe("settings reads", () => {
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
     mockSession(user.id);
     const counts = await countDatabaseStatements(async () => read());
+
     expect(counts.writes).toBe(0);
   });
 });

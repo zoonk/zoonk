@@ -29,6 +29,7 @@ describe(trackOnboardingProgress, () => {
     });
 
     expect(analytics.trackServerEvent).not.toHaveBeenCalled();
+
     await Promise.all(pending.map((work) => (typeof work === "function" ? work() : work)));
 
     expect(analytics.trackServerEvent).toHaveBeenCalledWith(
@@ -88,6 +89,7 @@ describe(trackOnboardingProgress, () => {
     const flush = runDeferredWork();
     trackOnboardingProgress({ at: 1234, goalId: goal.id, stage: "goal_created" });
     await flush();
+
     expect(analytics.trackServerEvent).not.toHaveBeenCalled();
   });
 

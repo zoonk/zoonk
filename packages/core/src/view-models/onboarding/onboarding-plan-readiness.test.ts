@@ -70,6 +70,7 @@ describe("the onboarding view's plan readiness", () => {
   it("holds the old plan's reveal while its rebuild is owed or running", async () => {
     const { goal, library } = await setup();
     await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
+
     await expect(readReadiness(goal.id)).resolves.toStrictEqual({ time: READY, view: READY });
 
     await oweFollowUps({

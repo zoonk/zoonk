@@ -1,0 +1,239 @@
+{
+  "screens": [
+    {
+      "kind": "hookText",
+      "text": "Leah sees a $100 pair of sneakers go on sale for 50% off, then the store raises the sale price by 50%. Where does the price end up?",
+      "image": {
+        "prompt": "Draw a simple price-tag diagram on a plain background. Start with a tag marked $100, then show a downward arrow labeled −50%, then an upward arrow labeled +50% that ends at a tag marked ?. Do not show the middle or final price.",
+        "alt": "A $100 price tag leads to a down arrow labeled −50%, then an up arrow labeled +50% ending at a tag with a question mark."
+      },
+      "visual": null
+    },
+    {
+      "kind": "explanation",
+      "title": "The change in dollars",
+      "text": "A movie ticket goes from $20 to $25. Subtract the old price from the new one to get a $5 change. That’s a bigger jump for a $20 ticket than for a $500 TV.",
+      "exampleLineIdea": null,
+      "image": {
+        "prompt": "Draw two vertical bars on the same baseline. The left bar reaches $20. The right bar reaches $25, with its top $5 segment highlighted in a different color and labeled +$5. Keep the bottom $20 of both bars the same color and height.",
+        "alt": "The $20 and $25 bars line up at the bottom, and the $25 bar has a highlighted $5 section on top."
+      },
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "explanation",
+      "title": "Compare with the start",
+      "text": "For the ticket, ask how many cents it went up for each dollar it cost at first. That’s the **percent change**. Divide the change by the original price, the price before it changed, then multiply by 100.",
+      "exampleLineIdea": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+      "image": {
+        "prompt": "Make a clean annotated formula diagram. Write “Percent change = (new − old) ÷ old × 100” on one line. Point to “(new − old)” with the label “The change,” to the divisor “old” with “The starting value,” and to “× 100” with “Turn into percent.”",
+        "alt": "In the percent change formula, new minus old gives the change, the divisor is the starting value, and multiplying by 100 gives the percent."
+      },
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "workedExample",
+      "title": "The ticket price goes up",
+      "problem": "A movie ticket goes from $20 to $25. What’s the percent increase?",
+      "steps": [
+        {
+          "text": "Subtract the old price from the new price to find how much the ticket went up.",
+          "math": "25-20=5"
+        },
+        {
+          "text": "Divide the $5 change by the starting price of $20, not the new price.",
+          "math": "5\\div20=0.25"
+        },
+        {
+          "text": "Multiply by 100 to get the number you write with a percent sign.",
+          "math": "0.25\\times100=25"
+        }
+      ],
+      "result": "The ticket price went up 25%.",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "mathCheck",
+      "context": "Your monthly salary rose from ${oldPay} to ${newPay}.",
+      "question": "What’s the percent increase, rounded to the nearest whole percent?",
+      "math": {
+        "variables": [
+          {
+            "name": "oldPay",
+            "value": 2000,
+            "min": 2000,
+            "max": 2000,
+            "step": 1,
+            "unit": null
+          },
+          {
+            "name": "newPay",
+            "value": 2300,
+            "min": 2300,
+            "max": 2300,
+            "step": 1,
+            "unit": null
+          }
+        ],
+        "solution": "round((newPay - oldPay) / oldPay * 100, 0)",
+        "answer": 15,
+        "unit": "%",
+        "tolerance": {
+          "kind": "absolute",
+          "value": 0.5
+        },
+        "steps": [
+          {
+            "text": "Subtract ${oldPay} from ${newPay} to find the raise: ${result}.",
+            "expression": "newPay - oldPay"
+          },
+          {
+            "text": "Divide the raise by the starting pay of ${oldPay}, then multiply by 100 and round. The increase is {result}%.",
+            "expression": "round((newPay - oldPay) / oldPay * 100, 0)"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "expression": "round((newPay - oldPay) / newPay * 100, 0)",
+            "misconception": "Divide by the new pay",
+            "reason": "You found the raise, but you compared it with ${newPay}. The raise is measured from the old pay of ${oldPay}."
+          },
+          {
+            "expression": "round(newPay / oldPay * 100, 0)",
+            "misconception": "Compare the whole new salary",
+            "reason": "You found the new salary as a percent of the old one. To find just the increase, subtract the old salary before you divide."
+          }
+        ]
+      },
+      "correctReason": "You found the raise by subtracting ${oldPay} from ${newPay}, then measured that raise against the starting pay of ${oldPay}.",
+      "image": null,
+      "basis": {
+        "screen": 3,
+        "quote": "Divide the change by the original price, the price before it changed, then multiply by 100."
+      }
+    },
+    {
+      "kind": "workedExample",
+      "title": "The jacket price drops",
+      "problem": "A jacket goes from $80 to $60. What’s the percent change?",
+      "steps": [
+        {
+          "text": "Subtract the old price from the new price. This time the result is below zero.",
+          "math": "60-80=-20"
+        },
+        {
+          "text": "Even for a drop, divide the change by the starting price. The jacket started at $80.",
+          "math": "-20\\div80=-0.25"
+        },
+        {
+          "text": "Multiply by 100. The minus sign tells you the price went down.",
+          "math": "-0.25\\times100=-25"
+        }
+      ],
+      "result": "The percent change is −25%. That means the jacket is 25% off.",
+      "image": {
+        "prompt": "Draw one vertical price bar with its full height marked $80. Label the solid bottom section $60. Shade and cross out the top quarter, labeled $20. Add the short caption “$20 out of $80 = 25% off.”",
+        "alt": "An $80 bar has its top $20 crossed out, leaving $60 below; the caption reads $20 out of $80 = 25% off."
+      },
+      "visual": null
+    },
+    {
+      "kind": "check",
+      "context": "A video game goes from $50 to $40. Malik says it dropped 25% because he divided the $10 drop by $40.",
+      "question": "How would you respond to Malik?",
+      "options": [
+        {
+          "text": "It fell 20% because you started at $50.",
+          "isCorrect": true,
+          "reason": "You measure the $10 drop against the $50 price before the game went on sale.",
+          "picture": null
+        },
+        {
+          "text": "It fell 25% because you ended at $40.",
+          "isCorrect": false,
+          "reason": "Dividing by $40 tells you how big the $10 change is compared with the sale price, not compared with the price before the drop.",
+          "picture": null
+        },
+        {
+          "text": "It fell 80% because $40 is 80% of $50.",
+          "isCorrect": false,
+          "reason": "That 80% is the share of the original price that’s left. The discount is the share that went away.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 6,
+        "quote": "Even for a drop, divide the change by the starting price."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "explanation",
+      "title": "The way back up",
+      "text": "A 50% drop takes the sneakers from $100 to $50. A 50% rise from $50 adds just $25, so they end up at $75. To get back to $100, you need to add $50. That’s 100% of $50. The same $50 is a bigger percent when you start lower.",
+      "exampleLineIdea": "Building back up to a usual running distance after cutting it in half.",
+      "image": {
+        "prompt": "Draw two vertical bars of equal full height to show the sneaker price dropping and then recovering. On the bar marked Drop, label the full height $100 and cross out the top $50; label it −50%. On the bar marked Recovery, build from a $50 bottom half by adding an equal top half; label it +100%.",
+        "alt": "The drop bar crosses out half of $100 for a 50% drop; the recovery bar doubles $50 for a 100% rise."
+      },
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "activity",
+      "template": "guessReveal",
+      "content": "{\"template\":\"guessReveal\",\"prompt\":\"Estimate the rise needed to undo a 20% drop in the price of a share of a company, from $100 to $80.\",\"fields\":{\"min\":0,\"max\":50,\"scale\":\"linear\",\"unit\":\"%\",\"comparison\":\"A 20% rise from $80 adds only $16.\",\"takeaway\":\"The rise starts at $80, so the same $20 is a bigger percent on the way back up.\",\"truth\":{\"kind\":\"computed\",\"expression\":\"(100 - 80) / 80 * 100\",\"workings\":[{\"label\":\"Dollars to gain back\",\"expression\":\"100 - 80\"},{\"label\":\"Percent rise from $80\",\"expression\":\"(100 - 80) / 80 * 100\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"What percent rise would bring the price back to $100?\",\"answer\":25,\"unit\":\"%\",\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"explanation\":\"You need to gain $20 from a starting price of $80. Divide 20 by 80 and multiply by 100 to get 25%.\"},\"data\":{\"isExample\":true}}"
+    },
+    {
+      "kind": "check",
+      "context": "After ski season, your monthly pay at a ski rental shop drops 10% from $3,000. Later it rises 10%.",
+      "question": "What happens to your pay, and what raise from the cut pay would fully restore it?",
+      "options": [
+        {
+          "text": "It falls to $2,700, then reaches $2,970, still $30 short. It takes about 11.1% from the cut pay.",
+          "isCorrect": true,
+          "reason": "The cut takes away $300, but 10% of $2,700 adds back only $270. To undo the cut, divide the full $300 by $2,700 and multiply by 100.",
+          "picture": null
+        },
+        {
+          "text": "It falls to $2,700, then reaches $3,000. A 10% raise from the cut pay is enough.",
+          "isCorrect": false,
+          "reason": "That treats both 10% changes as $300. The raise starts at $2,700, so it adds only $270.",
+          "picture": null
+        },
+        {
+          "text": "It falls to $2,700, then reaches $2,970, still $30 short. It takes about 1.1% from the cut pay.",
+          "isCorrect": false,
+          "reason": "The $30 gap is what’s left after the raise. From the cut pay of $2,700, you need to make up the full $300.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": null,
+      "standsAlone": true
+    }
+  ],
+  "summary": {
+    "ideas": [
+      {
+        "label": "Change in dollars",
+        "text": "To find the change in dollars, subtract the old price from the new price."
+      },
+      {
+        "label": "Compare with the start",
+        "text": "To find the percent change, divide the change by the starting price and multiply by 100."
+      },
+      {
+        "label": "The way back up",
+        "text": "After a price drops, the same dollar amount is a bigger percent on the way back up because the rise starts at a lower price."
+      }
+    ],
+    "shape": "hub"
+  }
+}

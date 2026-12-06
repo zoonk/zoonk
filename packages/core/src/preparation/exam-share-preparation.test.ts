@@ -74,6 +74,7 @@ describe(getGoalPreparation, () => {
 
     mockSession(user.id);
     const result = await getGoalPreparation(goal.id);
+
     expect(result.status).toBe("ready");
 
     if (result.status !== "ready") {
@@ -81,6 +82,7 @@ describe(getGoalPreparation, () => {
     }
 
     const { sections, value } = result.preparation;
+
     expect(sections.map(({ weight }) => weight)).toStrictEqual([0.5, 0.5]);
     expect(sections[0]?.preparation).toBeGreaterThan(0);
     expect(sections[1]?.preparation).toBe(0);
@@ -92,6 +94,7 @@ describe(getGoalPreparation, () => {
     });
 
     const language = await getGoalPreparation(goal.id);
+
     expect(language.status).toBe("ready");
 
     if (language.status !== "ready") {
@@ -105,9 +108,12 @@ describe(getGoalPreparation, () => {
     );
 
     mockSession(null);
+
     await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
+
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 });

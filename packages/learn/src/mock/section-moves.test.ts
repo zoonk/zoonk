@@ -42,6 +42,7 @@ describe("mandatory mock answers", () => {
     };
 
     const result = getSectionMoves(input);
+
     expect(result.canOpen(1)).toBe(true);
     expect(result.canOpen(0)).toBe(false);
     expect(result.canOpen(2)).toBe(false);
@@ -49,6 +50,7 @@ describe("mandatory mock answers", () => {
 
   it("a clock timeout may advance past a blank, but only to the immediate next question", () => {
     const result = moves(false);
+
     expect(result.canOpenAfterTimeout(1)).toBe(true);
     expect(result.canOpenAfterTimeout(0)).toBe(false);
     expect(result.canOpenAfterTimeout(2)).toBe(false);

@@ -138,6 +138,7 @@ describe("course estimate chapter work", () => {
       }
 
       const area = estimate.areas.find((row) => row.area === "Math")!;
+
       expect(area.plannedMinutes).toBeGreaterThan(0);
       expect(written ? area.quickLessons : area.unwrittenMinutes).toBeGreaterThan(0);
 
@@ -270,7 +271,9 @@ describe("course estimate chapter work", () => {
     );
 
     expect(last).toBeGreaterThan(first);
+
     const summary = summarizeCourseEstimate({ built, data, today: new Date(TODAY) });
+
     expect(summary.chapters.some((row) => row.week === first + 1)).toBe(false);
 
     expect(

@@ -49,6 +49,7 @@ describe("lessons the learner's own time fits", () => {
     );
 
     const afterAnswer = await readPlanScreen();
+
     expect(afterAnswer?.fitOffer).toStrictEqual(before?.fitOffer);
     expect(afterAnswer?.fitOffer?.canApply).toBe(true);
 
@@ -76,6 +77,7 @@ describe("lessons the learner's own time fits", () => {
     });
 
     await expect(countLessonsLeft(plan.id)).resolves.toBe(0);
+
     const undone = await readPlanScreen();
 
     expect(undone?.fitOffer).toMatchObject({
@@ -105,6 +107,7 @@ describe("lessons the learner's own time fits", () => {
     ).resolves.toStrictEqual(saved);
 
     const after = await readPlanScreen();
+
     expect(after?.fitOffer?.effect.lessonsAdded).toBeGreaterThan(0);
 
     await expect(
@@ -116,6 +119,7 @@ describe("lessons the learner's own time fits", () => {
 
     const applied = await countLessonsLeft(plan.id);
     await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
+
     await expect(countLessonsLeft(plan.id)).resolves.toBe(applied);
   });
 

@@ -121,6 +121,7 @@ describe(drawLessonIcon, () => {
     );
 
     await expect(drawLessonIcon({ iconId, need })).rejects.toThrow("no drawing");
+
     await failLessonIcon(iconId);
 
     await expect(

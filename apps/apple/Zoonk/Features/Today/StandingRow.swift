@@ -92,8 +92,10 @@ struct StandingRow<Content: View>: View {
           rings
         }
         .disclosureChevron()
+        .paddedAsDividedRow()
       }
       .tint(.primary)
+      .padsItselfAsDividedRow()
     } else {
       SheetRow(title: Text(title), isOpen: $isOpen, onDismiss: onDismiss, valuePart: .glyphs) {
         StandingMark(standing: standing)

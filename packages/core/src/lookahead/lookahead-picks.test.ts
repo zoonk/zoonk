@@ -445,6 +445,7 @@ describe(pickPlacementItemSkills, () => {
     await recordPlacementPrepared({ goalId: goal.id, planRunId: saved.runId });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
     expect(plan.placementPreparedAt).toBeInstanceOf(Date);
   });
 

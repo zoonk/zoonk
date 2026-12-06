@@ -712,6 +712,7 @@ describe("Google Play subscriptions", () => {
       });
 
       await pushSubscriptionChange(purchaseToken, NOTIFICATION.inGracePeriod);
+
       await expect(hasPlus(user.id)).resolves.toBe(true);
 
       const heldSince = new Date(Date.now() - MS_PER_DAY);
@@ -1128,6 +1129,7 @@ describe("Google Play subscriptions", () => {
 
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(paidUntil.getTime() + MS_PER_MINUTE);
+
       await expect(hasPlus(user.id)).resolves.toBe(true);
 
       await expect(checkRenewal(purchaseToken)).resolves.toStrictEqual(
@@ -1145,6 +1147,7 @@ describe("Google Play subscriptions", () => {
       });
 
       vi.setSystemTime(paidUntil.getTime() + MS_PER_DAY + MS_PER_MINUTE);
+
       await expect(checkRenewal(purchaseToken)).resolves.toStrictEqual(renewedUntil);
 
       await expect(findGoogleSubscription(purchaseToken)).resolves.toMatchObject({
@@ -1200,8 +1203,11 @@ describe("Google Play subscriptions", () => {
 
       google.failingAcknowledgements = 2;
       mockSession(user.id);
+
       await expect(sync(purchaseToken)).rejects.toMatchObject({ reason: "unavailable" });
+
       const subscriptionId = await findSubscriptionId(purchaseToken);
+
       expect(google.timeline).toStrictEqual([`schedule ${subscriptionId}`]);
 
       vi.useFakeTimers({ toFake: ["Date"] });

@@ -112,8 +112,11 @@ describe("a low-pace course's fixed checkpoint budget", () => {
       });
 
       const block = session.blocks.find((entry) => readBlockPayload(entry).planItemId === boss.id);
+
       expect(block?.estimatedMinutes).toBe(15);
+
       const plannedMinutes = Math.max(dailyMinutes, 15);
+
       expect(today.today.session.minutes.dailyGoal).toBe(dailyMinutes);
       expect(session.plannedMinutes).toBeLessThanOrEqual(plannedMinutes);
 
@@ -210,6 +213,7 @@ describe("a low-pace course's fixed checkpoint budget", () => {
     });
 
     const block = session.blocks.find((entry) => readBlockPayload(entry).planItemId === weekly.id);
+
     expect(block?.estimatedMinutes).toBe(8);
     expect(session.plannedMinutes).toBe(11);
     expect(result.today.session.minutes.dailyGoal).toBe(10);

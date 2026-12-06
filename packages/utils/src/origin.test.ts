@@ -14,11 +14,13 @@ describe(getBaseUrl, () => {
 
   it("returns https URL when NEXT_PUBLIC_APP_DOMAIN is set", () => {
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "api.zoonk.com");
+
     expect(getBaseUrl()).toBe("https://api.zoonk.com");
   });
 
   it("returns http URL for localhost domains", () => {
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "localhost:4000");
+
     expect(getBaseUrl()).toBe("http://localhost:4000");
   });
 
@@ -26,6 +28,7 @@ describe(getBaseUrl, () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "localhost:4000");
     vi.stubEnv("PORTLESS_URL", "http://api.zoonk.localhost:1355");
+
     expect(getBaseUrl()).toBe("http://api.zoonk.localhost:1355");
   });
 
@@ -34,6 +37,7 @@ describe(getBaseUrl, () => {
     vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "api.zoonk.com");
     vi.stubEnv("PORTLESS_URL", "http://api.zoonk.localhost:1355");
+
     expect(getBaseUrl()).toBe("https://api.zoonk.com");
   });
 
@@ -41,6 +45,7 @@ describe(getBaseUrl, () => {
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "api.zoonk.dev");
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("VERCEL_URL", "zoonk-abc123.vercel.app");
+
     expect(getBaseUrl()).toBe("https://api.zoonk.dev");
   });
 
@@ -48,6 +53,7 @@ describe(getBaseUrl, () => {
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "");
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("VERCEL_URL", "zoonk-abc123.vercel.app");
+
     expect(getBaseUrl()).toBe("https://zoonk-abc123.vercel.app");
   });
 
@@ -57,6 +63,7 @@ describe(getBaseUrl, () => {
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "");
     vi.stubEnv("PORTLESS_URL", "");
     vi.stubEnv("PORT", "4000");
+
     expect(getBaseUrl()).toBe("http://localhost:4000");
   });
 
@@ -65,6 +72,7 @@ describe(getBaseUrl, () => {
     vi.stubEnv("NEXT_PUBLIC_APP_DOMAIN", "");
     vi.stubEnv("VERCEL_ENV", "");
     vi.stubEnv("VERCEL_URL", "");
+
     expect(() => getBaseUrl()).toThrow("NEXT_PUBLIC_APP_DOMAIN environment variable is not set");
   });
 });
@@ -81,6 +89,7 @@ describe(getAppProtocol, () => {
   ])("uses the correct protocol in %s with Portless URL %s", (environment, url, expected) => {
     vi.stubEnv("VERCEL_ENV", environment);
     vi.stubEnv("PORTLESS_URL", url);
+
     expect(getAppProtocol()).toBe(expected);
   });
 });
@@ -92,6 +101,7 @@ describe(getAllowedHosts, () => {
 
   it("always includes all zoonk hosts", () => {
     const hosts = getAllowedHosts();
+
     expect(hosts).toContain("zoonk.com");
     expect(hosts).toContain("*.zoonk.com");
     expect(hosts).toContain("zoonk.dev");
@@ -109,6 +119,7 @@ describe(getAllowedHosts, () => {
   it("includes localhost:* in production with E2E_TESTING=true", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("E2E_TESTING", "true");
+
     expect(getAllowedHosts()).toContain("localhost:*");
   });
 
@@ -124,11 +135,13 @@ describe(getAllowedHosts, () => {
 
   it("includes *-zoonk.vercel.app when not Vercel production", () => {
     vi.stubEnv("VERCEL_ENV", "preview");
+
     expect(getAllowedHosts()).toContain("*-zoonk.vercel.app");
   });
 
   it("excludes *-zoonk.vercel.app in Vercel production", () => {
     vi.stubEnv("VERCEL_ENV", "production");
+
     expect(getAllowedHosts()).not.toContain("*-zoonk.vercel.app");
   });
 });
@@ -214,12 +227,14 @@ describe(isCorsAllowedOrigin, () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("VERCEL_ENV", environment);
       vi.stubEnv("E2E_TESTING", "false");
+
       expect(isCorsAllowedOrigin("http://localhost:3000")).toBe(false);
     });
 
     it("allows localhost in production when E2E_TESTING is true", () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("E2E_TESTING", "true");
+
       expect(isCorsAllowedOrigin("http://localhost:3000")).toBe(true);
     });
   });
@@ -244,6 +259,7 @@ describe(isCorsAllowedOrigin, () => {
         vi.stubEnv("NODE_ENV", "production");
         vi.stubEnv("VERCEL_ENV", environment);
         vi.stubEnv("E2E_TESTING", "false");
+
         expect(isCorsAllowedOrigin("http://main.zoonk.localhost:1355")).toBe(false);
         expect(isCorsAllowedOrigin("http://main.zoonk.device.local:1355")).toBe(false);
       },
@@ -267,6 +283,7 @@ describe(isCorsAllowedOrigin, () => {
 
     it("rejects vercel preview deployments in production", () => {
       vi.stubEnv("VERCEL_ENV", "production");
+
       expect(isCorsAllowedOrigin("https://my-branch-zoonk.vercel.app")).toBe(false);
     });
   });

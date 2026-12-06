@@ -18,13 +18,17 @@ function explore(id: string) {
 describe("activities explored on explanation screens", () => {
   it("number line: shows where the jumps land, with no answer of the learner's to move", async () => {
     explore("activity-numberLine");
+
     await expect.element(page.getByText("A number line for", { exact: false })).toBeInTheDocument();
+
     await expectCount(page.getByRole("slider"), 0);
   });
 
   it("cause-effect chain: names the links as the lesson's, not the learner's", async () => {
     explore("activity-causeEffectChain");
+
     await expect.element(page.getByRole("list", { name: "How they connect" })).toBeInTheDocument();
+
     await expectCount(page.getByRole("list", { name: "Your links" }), 0);
   });
 });

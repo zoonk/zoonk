@@ -104,6 +104,7 @@ describe(getChapterMindMapStatus, () => {
     });
 
     const full = await getChapterMindMap({ chapterId, goalId: goal.id });
+
     expect(full.status).toBe("ready");
 
     const result = await getChapterMindMapStatus({ chapterId, goalId: goal.id });

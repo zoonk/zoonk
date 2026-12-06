@@ -47,6 +47,7 @@ test.describe("A plan whose date came with lessons left", () => {
     await expect.poll(() => readTargetDate(goalId)).toBe(fittingDate);
 
     await slot.getByRole("button", { exact: true, name: "Undo" }).click();
+
     await expect(slot.getByRole("button", { exact: true, name: "Find a date" })).toBeVisible();
 
     await expect(readTargetDate(goalId)).resolves.toBe(date);

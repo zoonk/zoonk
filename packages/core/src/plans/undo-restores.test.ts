@@ -105,6 +105,7 @@ describe("undoing a change in the app", () => {
     });
 
     const change = result.status === "applied" ? result.change : null;
+
     await expect(readPlan(plan.id)).resolves.not.toStrictEqual(shown);
 
     await expect(
@@ -209,6 +210,7 @@ describe("undoing a change in the app", () => {
     });
 
     const change = result.status === "applied" ? result.change : null;
+
     await expect(readDaySession(goal.id)).resolves.not.toStrictEqual(day);
 
     await decidePlanChange({
@@ -223,6 +225,7 @@ describe("undoing a change in the app", () => {
   it("announces Undo once and restores the whole original queue, with a no-op replay", async () => {
     const { goal } = await setupDayWithMistake({ dailyMinutes: 15 });
     const original = await readDaySession(goal.id);
+
     expect(original.blocks).toHaveLength(5);
 
     const applied = await changeGoalPlan({
@@ -235,6 +238,7 @@ describe("undoing a change in the app", () => {
     }
 
     const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
     await expect(readDaySession(goal.id)).resolves.not.toStrictEqual(original);
 
     const decision = {
@@ -254,6 +258,7 @@ describe("undoing a change in the app", () => {
     });
 
     const replay = await countDatabaseStatements(() => decidePlanChange(decision));
+
     expect(replay.result).toMatchObject({ status: "conflict" });
     expect(replay.writes).toBe(0);
     await expect(readDaySession(goal.id)).resolves.toStrictEqual(original);
@@ -364,6 +369,7 @@ describe("undoing a change in the app", () => {
     ]);
 
     const funding = parsePlanSettings(saved.settings).mockFunding;
+
     expect(funding.length).toBeGreaterThan(0);
 
     const changed = await changeGoalPlan({
@@ -373,6 +379,7 @@ describe("undoing a change in the app", () => {
 
     const change = changed.status === "applied" ? changed.change : null;
     const reduced = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(reduced.settings).mockFunding).not.toStrictEqual(funding);
 
     await expect(

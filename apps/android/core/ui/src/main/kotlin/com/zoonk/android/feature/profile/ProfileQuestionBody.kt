@@ -382,7 +382,7 @@ private fun TypedTools(
         placeholder = { Text(stringResource(R.string.profile_questions_tools_placeholder)) },
         trailingIcon = {
             TextButton(
-                onClick = { add() },
+                onClick = { val _ = add() },
                 enabled = enabled && canAdd,
                 size = ButtonSize.Small,
             ) { Text(stringResource(R.string.profile_questions_add)) }

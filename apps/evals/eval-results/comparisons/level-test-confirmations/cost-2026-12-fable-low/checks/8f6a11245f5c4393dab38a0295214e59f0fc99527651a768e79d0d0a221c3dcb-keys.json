@@ -1,0 +1,13 @@
+{
+  "caseId": "en-pt-b1",
+  "costUsd": 0.024576,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"confirmations[1]\",\"keyedAnswer\":\"[1, 2, 3]: Eat after the walk, start early, and avoid crowded hours.\",\"kind\":\"factualError\",\"workedAnswer\":\"The guide gives two distinct recommendations: arrive at 8 a.m. and eat lunch after the walk. Avoiding the midday crowds is a reason to arrive early, not a separate piece of advice. Options 2 and 3 count the same timing recommendation twice.\"}",
+    "{\"itemLocator\":\"confirmations[3]\",\"keyedAnswer\":\"[1, 3]: Arriving late made her nervous, and she was turned down for not knowing about the company.\",\"kind\":\"wrongKey\",\"workedAnswer\":\"The friend says the bus was late and she arrived nervous. She never says she arrived late for the interview, as option 1 claims. Option 3 is the only supported choice: she explains the advice to research the company by recounting that she could not answer the question and did not get the job.\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 4
+}

@@ -517,6 +517,7 @@ describe("writing grades", () => {
 
     const provider = vi.mocked(gradeWritingEvidence, { partial: true });
     provider.mockResolvedValueOnce({ data: evidence, provenance });
+
     await expect(gradeWriting(input)).resolves.toMatchObject({ kind: "levels" });
 
     calibration.current = calibrationFixture({
@@ -933,7 +934,9 @@ describe(recordEssayGrade, () => {
     ).resolves.toMatchObject([{ attemptId, grade, text: original }]);
 
     mockSession(intruder.id);
+
     await expect(getWritingAttempt(attemptId)).resolves.toStrictEqual({ status: "notFound" });
+
     mockSession(owner.id);
     const result = await getWritingAttempt(attemptId);
 

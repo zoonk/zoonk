@@ -212,6 +212,7 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     const run = await start(goalUnderstandingWorkflow, [{ draftId: draft.id }]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
 
     expect(understandGoal).toHaveBeenCalledWith(
@@ -307,6 +308,7 @@ describe(goalUnderstandingWorkflow, () => {
       });
 
       const run = await start(goalUnderstandingWorkflow, [{ draftId: draft.id }]);
+
       await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
 
       expect(transcribeMaterial).toHaveBeenCalledTimes(text === null ? 4 : 1);
@@ -319,6 +321,7 @@ describe(goalUnderstandingWorkflow, () => {
       );
 
       const overview = vi.mocked(understandGoal).mock.lastCall?.[0].material?.overview;
+
       expect(overview?.includes(text ?? "") ?? null).toBe(wordless ? null : true);
 
       await expect(
@@ -366,6 +369,7 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     const run = await start(goalUnderstandingWorkflow, [{ draftId: draft.id }]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
 
     expect(findExamDate).toHaveBeenCalledWith(expect.objectContaining({ exam }));
@@ -484,6 +488,7 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     const run = await start(goalUnderstandingWorkflow, [{ draftId: draft.id }]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
 
     const { calls } = vi.mocked(decideExamIdentity).mock;

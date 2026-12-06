@@ -1,0 +1,117 @@
+{
+  "attempt": "placement-flash-low",
+  "costUsd": 0.019588500000000002,
+  "failures": [],
+  "packetId": "8e8df778bda0fb1691843ddc50849203b63b7d8b71462df85e061645e13ab410",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "google",
+    "model": "google/gemini-3.8-flash",
+    "reserve": false
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs are identical.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs are identical.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs are identical.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "Both outputs are completely identical."
+        },
+        "pairId": "262aa65c-72b3-4a4b-b9c3-02ce9a59c612"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both provide clear A2 reading items with appropriate calibration.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both correctly key option 1 as the single right answer.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "A",
+            "reason": "Output A puts the question and options in Brazilian Portuguese (the learner's language), whereas Output B leaves them in English.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The question and options are written in English instead of the learner's language, Brazilian Portuguese.",
+            "criterion": "language",
+            "learnerCost": "A Portuguese speaker learning English at the A2 level is forced to read questions and options in English, violating the expected language setup and potentially confusing the learner.",
+            "location": {
+              "detail": "Question: When are they going to the museum? ... Options: (1) On Tuesday at ten...",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "Output A followed the requirement to place questions and options in the learner's native language (Brazilian Portuguese), whereas Output B wrote everything in English."
+        },
+        "pairId": "4d070380-72f1-465a-b65a-56fd149a2b4b"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "A",
+            "reason": "Output A includes a balanced and gradual progression across all levels with multiple distinct items per level (including 3 items each for B2, C1, and C2), whereas Output B jumps abruptly from 1 C1 item to 4 C2 items.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both sets feature unambiguous questions, plausible distractors, and accurate answer indices.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "A",
+            "reason": "Output A features richer geographic and thematic variety across Brazilian Portuguese contexts (Salvador, Recife, Belo Horizonte, São Paulo) compared to Output B's heavier repetition of bakery and Belo Horizonte contexts.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "There is only one C1 item in the bank followed by four C2 items, creating an uneven and abrupt CEFR level distribution.",
+            "criterion": "calibration",
+            "learnerCost": "The test has an unbalanced calibration curve near the advanced end, testing C1 only once while over-indexing on C2.",
+            "location": {
+              "detail": "Questions 16 to 20",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "Output A provides an even distribution across levels (3 items each for B2, C1, and C2) and richer regional and situational variety across Brazilian Portuguese texts."
+        },
+        "pairId": "f78825d0-64ee-4fda-a995-d4f43cfc210e"
+      }
+    ]
+  }
+}

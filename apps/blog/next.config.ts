@@ -3,7 +3,11 @@ import { tailwindRules } from "@zoonk/ui/turbopack";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  experimental: { turbopackRustReactCompiler: true },
+  experimental: {
+    // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
+    agentUpgrade: false,
+    turbopackRustReactCompiler: true,
+  },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   reactCompiler: true,
   // Pages shared before the image became a static file name it here, and link previews keep that URL.

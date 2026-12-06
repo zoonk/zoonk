@@ -16,7 +16,9 @@ const ABOVE_GROUP_PX = 6;
 
 async function dragWithMouse({ from, to }: { from: Locator; to: Locator }) {
   await expect.element(to).toBeVisible();
+
   to.element().scrollIntoView({ block: "nearest" });
+
   await expect.element(from).toBeInViewport();
 
   // dnd-kit swallows clicks until 50 ms after a drag ends; running its timer lets the next click land, as a person's would.
@@ -70,7 +72,9 @@ describe("dragging activity items with a mouse", () => {
       .toBeVisible();
 
     await expect.element(page.getByText("Rusting iron", { exact: true })).toBeVisible();
+
     await page.getByRole("button", { name: "Undo" }).click();
+
     await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
   });
 
@@ -78,6 +82,7 @@ describe("dragging activity items with a mouse", () => {
     openActivity({ template: "categorize" });
     const card = page.getByText("Melting ice", { exact: true });
     const firstGroup = page.getByRole("button", { name: "New substance" });
+
     await expect.element(firstGroup).toBeVisible();
 
     const grabbed = card.element().getBoundingClientRect();
@@ -105,6 +110,7 @@ describe("dragging activity items with a mouse", () => {
       .toBeVisible();
 
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+
     await checkActivity();
     await expectVerdict("Correct!");
   });

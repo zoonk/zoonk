@@ -38,6 +38,7 @@ describe("the pending-link script", () => {
 
   it("marks a sign-in link as soon as it's tapped, from any part of it", () => {
     click(loginLink().querySelector("span")!);
+
     expect(loginLink().getAttribute("aria-busy")).toBe("true");
   });
 
@@ -62,6 +63,7 @@ describe("the pending-link script", () => {
 
   it("lets a busy link be tapped again, so a navigation the browser stopped can be retried", () => {
     loginLink().focus();
+
     expect(click(loginLink())).toBe(true);
 
     expect(click(loginLink().querySelector("span")!)).toBe(true);
@@ -73,9 +75,11 @@ describe("the pending-link script", () => {
   it("keeps the mark through the page's own load, and clears it when going back restores the page", () => {
     click(loginLink());
     globalThis.dispatchEvent(new PageTransitionEvent("pageshow"));
+
     expect(loginLink().getAttribute("aria-busy")).toBe("true");
 
     globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+
     expect(loginLink().hasAttribute("aria-busy")).toBe(false);
   });
 });

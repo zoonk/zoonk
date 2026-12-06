@@ -20,7 +20,9 @@ test.describe("Today's mandatory notice acknowledgment API", () => {
     const fixture = await mandatoryNoticeDayFixture({ atRisk: true, localDate, userId });
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
     const response = await api.get(`/v1/today?goalId=${fixture.goal.id}&timeZone=UTC`);
+
     expect(response.status(), await response.text()).toBe(200);
+
     const today = todayResponseSchema.parse(await response.json());
 
     expect(today.planChange).toBeNull();
@@ -50,6 +52,7 @@ test.describe("Today's mandatory notice acknowledgment API", () => {
     });
 
     const reading = await api.get(`/v1/today?goalId=${fixture.goal.id}&timeZone=UTC`);
+
     expect(reading.status(), await reading.text()).toBe(200);
 
     expect(todayResponseSchema.parse(await reading.json()).planChange).toMatchObject({
@@ -63,11 +66,16 @@ test.describe("Today's mandatory notice acknowledgment API", () => {
     const input = { changeId: notice.id, kind: "stored" };
 
     const acknowledged = await api.post(PATH, { data: input });
+
     expect(acknowledged.status(), await acknowledged.text()).toBe(200);
+
     const receipt = acknowledgedTodayPlanChangeSchema.parse(await acknowledged.json());
     const saved = await prisma.planChange.findUniqueOrThrow({ where: { id: receipt.changeId } });
+
     expect(saved).toMatchObject({ planId: fixture.plan.id, status: "applied" });
+
     const replay = await api.post(PATH, { data: input });
+
     expect(replay.status()).toBe(200);
     await expect(replay.json()).resolves.toStrictEqual(receipt);
 
@@ -76,8 +84,11 @@ test.describe("Today's mandatory notice acknowledgment API", () => {
     ).resolves.toBe(1);
 
     await expect(prisma.studySession.count({ where: { userId } })).resolves.toBe(0);
+
     const next = await api.get(`/v1/today?goalId=${fixture.goal.id}&timeZone=UTC`);
+
     expect(todayResponseSchema.parse(await next.json()).planChange).toBeNull();
+
     await api.dispose();
   });
 
@@ -89,8 +100,11 @@ test.describe("Today's mandatory notice acknowledgment API", () => {
     });
 
     expect(unauthorized.status()).toBe(401);
+
     const invalid = await api.post(PATH, { data: { changeId: null, kind: "stored" } });
+
     expect(invalid.status()).toBe(400);
+
     await api.dispose();
   });
 });

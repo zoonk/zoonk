@@ -480,6 +480,7 @@ describe(checkItem, () => {
     ]);
 
     const pointed = item.rubric.map((row) => ({ ...row, points: 2 }));
+
     expect(checkItem({ item: { ...item, rubric: pointed }, language: "en" })).toStrictEqual([]);
   });
 

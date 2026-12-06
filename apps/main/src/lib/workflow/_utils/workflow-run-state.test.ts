@@ -270,6 +270,7 @@ describe(workflowRunReducer, () => {
     expect(getRunStatus({ runId: null, state: restarted })).toBe("waiting");
 
     const next = run([{ runId: "new-run", type: "polled" }], restarted);
+
     expect(getFollowedRunId({ generationId: "failed-run", state: next })).toBe("new-run");
   });
 
@@ -371,9 +372,11 @@ describe(getReplacedRunIds, () => {
 
   it("starts over on a newly confirmed run, so the old run's failure doesn't hold it", () => {
     const replaced = getReplacedRunIds({ confirmed: "new-run", previous: null, state: failed });
+
     expect(replaced).toStrictEqual(["old-run"]);
 
     const next = run([{ runIds: replaced ?? [], type: "restart" }], failed);
+
     expect(getFollowedRunId({ generationId: "new-run", state: next })).toBe("new-run");
     expect(getRunStatus({ runId: "new-run", state: next })).toBe("following");
   });

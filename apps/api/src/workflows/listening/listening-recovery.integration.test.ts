@@ -74,6 +74,7 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
     });
 
     const failed = await start(listeningSetsWorkflow, [{ goalId, wait: "learner" }]);
+
     await expect(failed.returnValue).resolves.toStrictEqual({ status: "prepared", voiced: 0 });
 
     await expect(prisma.itemSet.findUniqueOrThrow({ where: { id: setId } })).resolves.toMatchObject(
@@ -108,6 +109,7 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
     vi.mocked(generateSpeech).mockClear().mockResolvedValue(speechResult);
 
     const retry = await start(listeningSetsWorkflow, [{ goalId, wait: "learner" }]);
+
     await expect(retry.returnValue).resolves.toStrictEqual({ status: "prepared", voiced: 1 });
 
     expect(generateSpeech).toHaveBeenCalledExactlyOnceWith(
@@ -140,11 +142,15 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
     await entered.promise;
     const second = await start(listeningSetsWorkflow, [{ goalId: two.goalId, wait: "learner" }]);
     const wait = await waitForSleep(second).finally(() => release.resolve(null));
+
     await expect(first.returnValue).resolves.toMatchObject({ voiced: 1 });
+
     await second.wakeUp({ correlationIds: [wait] });
+
     await expect(second.returnValue).resolves.toMatchObject({ voiced: 1 });
 
     expect(generateSpeech).toHaveBeenCalledTimes(content.script.turns.length);
+
     const sets = await prisma.itemSet.findMany({ where: { id: { in: [one.setId, two.setId] } } });
 
     expect(sets.map(({ mediaAssetId }) => mediaAssetId)).toStrictEqual([

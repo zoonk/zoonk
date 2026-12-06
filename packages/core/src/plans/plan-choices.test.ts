@@ -179,9 +179,11 @@ describe("bases a learner chooses how to study", () => {
     expect(preview).toMatchObject({ preview: { ready: true, unchanged: false }, status: "ready" });
 
     const effect = preview.status === "ready" ? preview.preview.effect : null;
+
     expect(effect?.lessonsAdded).toBeGreaterThan(0);
 
     const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(after.version).toBe(before.version);
 
     await expect(
@@ -237,6 +239,7 @@ describe("bases a learner chooses how to study", () => {
     ]);
 
     const learned = await lessonItems({ planId: plan.id, skillId: living.id });
+
     expect(learned.length).toBeGreaterThan(1);
   });
 
@@ -329,14 +332,17 @@ describe("bases a learner chooses how to study", () => {
     };
 
     const deep = await switchTo("deep");
+
     expect(deep.saved).toMatchObject({ change: { effect: deep.effect, status: "applied" } });
     expect(deep.after).toStrictEqual(deep.expected);
 
     const quick = await switchTo("quick");
+
     expect(quick.saved).toMatchObject({ change: { effect: quick.effect, status: "applied" } });
     expect(quick.after).toStrictEqual(quick.expected);
 
     const core = await switchTo("essential");
+
     expect(core.saved).toMatchObject({ change: { effect: core.effect, status: "applied" } });
     expect(core.after).toStrictEqual(core.expected);
 
@@ -390,6 +396,7 @@ describe("onboarding's last answer", () => {
     });
 
     const viewed = await readPlan(goal.id);
+
     expect(viewed.bases?.items[0]).toMatchObject({ choice: "skip", skillId: living.id });
   });
 });
@@ -412,8 +419,11 @@ describe("studying everything", () => {
     expect(before.feasibility).not.toHaveProperty("fullCourseEndDate");
 
     const switched = await change(goal.id, [{ fullCourse: true, kind: "setFullCourse" }]);
+
     expect(switched).toMatchObject({ status: "applied" });
+
     const endDate = switched.status === "applied" ? switched.change?.effect?.endDateAfter : null;
+
     expect(new Date(endDate ?? 0).getTime()).toBeGreaterThan(day(30).getTime());
 
     const [viewed, after] = await Promise.all([
@@ -501,6 +511,7 @@ describe("studying everything", () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
 
     const dated = await readPlan(goal.id);
+
     expect(dated.feasibility).toMatchObject({ fits: false });
 
     await expect(

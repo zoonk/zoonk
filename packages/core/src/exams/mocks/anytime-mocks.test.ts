@@ -206,6 +206,7 @@ describe("mocks taken any time", () => {
     );
 
     expect(fullDay).toMatchObject({ later: true });
+
     const writes = fullDay?.writes ?? [];
 
     expect(writes.flatMap((write) => write.skillIds).toSorted()).toStrictEqual(
@@ -283,6 +284,7 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ input: { later: true } });
 
     const refill = await listMockPrepWrites({ goalId: goal.id });
+
     expect(refill.papers.map(({ key }) => key)).toContain(mockPaperKey(shape));
     expect(refill.papers.map(({ key }) => key)).not.toContain(scheduledFor.toISOString());
   });
@@ -647,6 +649,7 @@ describe("mocks taken any time", () => {
     await answerSection({ id, rightOn: new Set([first!.id]) });
     await finishMock({ blockId: id, input: { timeZone: UTC } });
     const before = await readMock(id);
+
     expect(before.adapt?.skip?.lessons).toBe(1);
 
     const identity = {
@@ -704,6 +707,7 @@ describe("mocks taken any time", () => {
     });
 
     const after = await readMock(id);
+
     expect(after.adapt?.skip ?? null).toBeNull();
 
     await expect(
@@ -866,8 +870,11 @@ describe("mocks taken any time", () => {
 
     const start = () => startMock({ blockId, input: {} });
     const where = { key: goal.id, kind: "prepareMockSupply" as const, userId: user.id };
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
+
     const first = await prisma.followUp.findFirstOrThrow({ where });
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
 
     await expect(prisma.followUp.findFirstOrThrow({ where })).resolves.toMatchObject({
@@ -875,6 +882,7 @@ describe("mocks taken any time", () => {
     });
 
     await prisma.followUp.deleteMany({ where });
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
     await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
@@ -890,6 +898,7 @@ describe("mocks taken any time", () => {
     });
 
     await prisma.followUp.deleteMany({ where });
+
     await expect(start()).resolves.toStrictEqual({ status: "preparing" });
     await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
@@ -978,6 +987,7 @@ describe("mocks taken any time", () => {
 
     const started = await readMock(await startMath(goal.id));
     const picked = new Set(started.current?.questions.map((question) => question.itemId));
+
     expect(started.reusedQuestions).toBe(6);
     expect(math.filter((item) => picked.has(item.id))).toStrictEqual(math.slice(4));
   });
@@ -1038,6 +1048,7 @@ describe("mocks taken any time", () => {
     });
 
     expect(papers.map((paper) => paper.later)).toStrictEqual([false]);
+
     const writes = papers.flatMap((paper) => paper.writes);
 
     expect(

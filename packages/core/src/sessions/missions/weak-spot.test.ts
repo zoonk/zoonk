@@ -103,6 +103,7 @@ describe("weak-area missions stay inside the existing planned practice", () => {
     });
 
     const missions = await getDayMissions({ session: current, timeZone: "UTC" });
+
     expect(missions).toStrictEqual([]);
   });
 
@@ -125,6 +126,7 @@ describe("weak-area missions stay inside the existing planned practice", () => {
     "omits extra, small or unrelated practice: %j",
     async (options) => {
       const facts = await load(await fixture(), options);
+
       expect(facts.candidates.some((pick) => pick.kind === "weakSpot")).toBe(false);
     },
   );

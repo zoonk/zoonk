@@ -56,13 +56,21 @@ data class DraftsChange(
  * main and Apple keep unsent work, and writes it on [io]. A handle stays bound to the account whose
  * session opened it, so a late save from one learner never reaches the next.
  */
-class DraftStore(
+class DraftStore internal constructor(
     private val directory: File,
     private val scope: CoroutineScope,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
-    private val debounce: Duration = 500.milliseconds,
-    private val serializer: Serializer<LearnerDrafts> = LearnerDraftsSerializer,
+    private val io: CoroutineDispatcher,
+    private val debounce: Duration = DRAFT_DEBOUNCE,
+    private val serializer: Serializer<LearnerDrafts>,
 ) {
+    // Datastore's Serializer stays out of the public constructor: modules that use this one don't see datastore.
+    constructor(
+        directory: File,
+        scope: CoroutineScope,
+        io: CoroutineDispatcher = Dispatchers.IO,
+        debounce: Duration = DRAFT_DEBOUNCE,
+    ) : this(directory, scope, io, debounce, LearnerDraftsSerializer)
+
     private val lock = Mutex()
     private var current: AccountDrafts? = null
 
@@ -245,3 +253,5 @@ class DraftStore(
         val json = Json { ignoreUnknownKeys = true }
     }
 }
+
+private val DRAFT_DEBOUNCE = 500.milliseconds

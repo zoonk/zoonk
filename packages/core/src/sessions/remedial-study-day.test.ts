@@ -152,6 +152,7 @@ describe("adaptive study days", () => {
     const plannedItems = selected?.items;
 
     const opened = await openStudyDay(input);
+
     expect(opened.status).toBe("opened");
 
     if (opened.status !== "opened") {
@@ -167,6 +168,7 @@ describe("adaptive study days", () => {
 
     await mistakeFixture({ createdAt: daysAgo(3), itemId: last.id, skillId: skill.id, userId });
     const again = await openStudyDay(input);
+
     expect(again).toMatchObject({ created: false, sessionId: opened.sessionId, status: "opened" });
 
     const frozen = await prisma.studySessionBlock.findUniqueOrThrow({
@@ -185,6 +187,7 @@ describe("adaptive study days", () => {
     );
 
     const summary = readPlanSummary({ plan: { ...storedPlan, userId }, value: storedPlan.summary });
+
     expect(summary?.selected.coverage).toStrictEqual(selected?.summary?.coverage);
     expect(summary?.selected.endDate).toBe(selected?.summary?.endDate);
 
@@ -222,6 +225,7 @@ describe("adaptive study days", () => {
     await expect(owed()).resolves.toStrictEqual([]);
 
     await Promise.all([openStudyDay(input), openStudyDay(input)]);
+
     await expect(owed()).resolves.toHaveLength(1);
   });
 
@@ -232,10 +236,13 @@ describe("adaptive study days", () => {
     const candidates = await loadDayRemediation({ context, plan: await loadDayPlan(context) });
 
     expect(candidates.teaching).toHaveLength(3);
+
     await Promise.all([openStudyDay(input), openStudyDay(input)]);
+
     await expect(prisma.followUp.count({ where })).resolves.toBe(1);
 
     await prisma.followUp.deleteMany({ where });
+
     await expect(openStudyDay(input)).resolves.toMatchObject({ created: false, status: "opened" });
     await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
@@ -267,6 +274,7 @@ describe("adaptive study days", () => {
     const read = async () => loadDayRemediation({ context, plan: await loadDayPlan(context) });
 
     await getSessionPageView(input);
+
     await expect(owed()).resolves.toStrictEqual([]);
     await expect(openStudyDay(input)).resolves.toMatchObject({ status: "opened" });
     await expect(openStudyDay(input)).resolves.toMatchObject({ created: false, status: "opened" });
@@ -535,6 +543,7 @@ describe("adaptive study days", () => {
       mockSession(user.id);
 
       const started = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
+
       expect(started.status).toBe("started");
 
       if (started.status !== "started") {

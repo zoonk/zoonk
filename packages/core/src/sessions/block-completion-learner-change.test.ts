@@ -164,13 +164,17 @@ describe("block completions before the day finishes", () => {
     async ({ kind, planStatus, status }) => {
       const day = await setup(kind);
       const before = await versions(day);
+
       await expect(finish(day)).resolves.toMatchObject({ status: "ready" });
+
       await assertCompleted({ day, planStatus, status });
 
       const after = { inputVersion: before.inputVersion + 1 };
 
       await expect(versions(day)).resolves.toStrictEqual(after);
+
       await finish(day);
+
       await expect(versions(day)).resolves.toStrictEqual(after);
     },
   );

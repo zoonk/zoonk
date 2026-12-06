@@ -123,6 +123,7 @@ describe(getGoalPreparation, () => {
     }
 
     const { preparation } = result;
+
     expect(preparation.components.coverage.heaviest.value).toBe(0);
     expect(preparation.value).toBeGreaterThan(0.85);
 
@@ -141,6 +142,7 @@ describe(getGoalPreparation, () => {
 
     expect(snapshot.preparation).toBeCloseTo(preparation.value);
     expect(preparation.stage).toBe("growing");
+
     const hard = skills[20]!;
     const recent = new Date(NOW.getTime() - 1000);
 
@@ -176,10 +178,12 @@ describe(getGoalPreparation, () => {
     const { goal } = await setup();
 
     mockSession(null);
+
     await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 
@@ -542,14 +546,12 @@ describe(getGoalPreparation, () => {
     const missed = items.find((item) => item.skillId === skills[0]?.id);
 
     await Promise.all([
-      answerPlacementQuestion({
-        goalId: goal.id,
-        input: {
-          answer: await pickInPlacement({ itemId: missed?.id ?? "", right: false }),
-          durationMs: 4000,
-          itemId: missed?.id ?? "",
-        },
-      }),
+      pickInPlacement({ itemId: missed?.id ?? "", right: false }).then((answer) =>
+        answerPlacementQuestion({
+          goalId: goal.id,
+          input: { answer, durationMs: 4000, itemId: missed?.id ?? "" },
+        }),
+      ),
       attemptFixture({ itemId: leftOutItem.id, skillId: leftOut.id, userId: user.id }),
     ]);
 
@@ -932,9 +934,11 @@ describe(getGoalPreparation, () => {
     const ethics = { area: "Ética", day: null, kind: "area" } as const;
 
     await finishMock({ correct: 7, days: 6, shape: ethics, total: 8 });
+
     await expect(estimate()).resolves.toBeNull();
 
     await finishMock({ correct: 30, days: 4, shape: ethics, total: 40 });
+
     await expect(estimate()).resolves.toBeNull();
 
     await finishMock({

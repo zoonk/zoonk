@@ -106,7 +106,7 @@ internal class TutorViewModelTest : TutorFixture() {
                 })
             // The conversation's screen opens each route it's owed, then says so, as `TutorThreadView` does.
             val routes = mutableListOf<AppRoute>()
-            val act = {
+            val act: () -> Unit = {
                 vm.blockRoute.value?.let {
                     routes += it
                     vm.blockRoute.acted(it)

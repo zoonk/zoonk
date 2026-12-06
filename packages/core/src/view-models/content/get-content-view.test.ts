@@ -21,6 +21,7 @@ describe(getContentView, () => {
     const { goal } = await setup();
 
     mockSession(null);
+
     await expect(getContentView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();

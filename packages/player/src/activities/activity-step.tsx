@@ -5,6 +5,7 @@ import {
   getCheckedAnswerDigits,
 } from "@zoonk/core/library/activities/activity-answers";
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
+import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -19,11 +20,7 @@ import { useEffect, useId, useState } from "react";
 import { InteractiveStepLayout } from "../components/step-layouts";
 import { LessonQuestion } from "../lesson/_components/lesson-step-text";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
-import {
-  PlayerInteractionContext,
-  usePlayerAnswerFeel,
-  usePlayerInteractionState,
-} from "../player-context";
+import { PlayerInteractionContext, usePlayerInteractionState } from "../player-context";
 import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
@@ -153,7 +150,7 @@ export function ActivityStep({
 }: ActivityStepProps) {
   const labelId = useId();
   const interactionState = usePlayerInteractionState();
-  const { arrives } = usePlayerAnswerFeel();
+  const { arrives } = useAnswerFeel();
   const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
   const display = getActivityRoundedAnswer(content);
   const places = display?.places ?? null;

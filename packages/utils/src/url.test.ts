@@ -17,6 +17,7 @@ describe("API_URL", () => {
     vi.stubEnv("VERCEL_URL", "zoonk-main-123-zoonk.vercel.app");
     vi.stubEnv("NEXT_PUBLIC_API_URL", "https://zoonk-api-123-zoonk.vercel.app");
     const { API_URL } = await import("./url");
+
     expect(API_URL).toBe("https://zoonk-api-123-zoonk.vercel.app");
   });
 
@@ -26,6 +27,7 @@ describe("API_URL", () => {
     vi.stubEnv("VERCEL_URL", "zoonk-api-123-zoonk.vercel.app");
     vi.stubEnv("NEXT_PUBLIC_API_URL", "");
     const { API_URL } = await import("./url");
+
     expect(API_URL).toBe("https://zoonk-api-123-zoonk.vercel.app");
   });
 });

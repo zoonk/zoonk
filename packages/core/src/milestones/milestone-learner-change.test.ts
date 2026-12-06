@@ -37,6 +37,7 @@ describe("milestone writes", () => {
     ]);
 
     const changed = { ...before };
+
     await expect(versions(day)).resolves.toStrictEqual(changed);
     await expect(award()).resolves.toStrictEqual([]);
     await expect(versions(day)).resolves.toStrictEqual(changed);
@@ -52,8 +53,11 @@ describe("milestone writes", () => {
     ).resolves.toMatchObject([{ status: "ready" }, { status: "ready" }]);
 
     const shown = await prisma.milestone.findUniqueOrThrow({ where: { id: row.id } });
+
     expect(shown.shownAt).toBeInstanceOf(Date);
+
     const changed = { ...before };
+
     await expect(versions(day)).resolves.toStrictEqual(changed);
     expect(revalidateTag).not.toHaveBeenCalled();
 
@@ -70,6 +74,7 @@ describe("milestone writes", () => {
     const [day, other] = await Promise.all([setup(), userFixture()]);
     const row = await milestoneFixture({ userId: other.id });
     const before = await versions(day);
+
     await expect(markMilestoneShown(row.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(versions(day)).resolves.toStrictEqual(before);
 

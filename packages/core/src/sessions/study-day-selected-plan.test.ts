@@ -91,6 +91,7 @@ describe("a selected plan reaches the day exactly once", () => {
     assertFresh(before, fixture.user.id);
     const builds = vi.spyOn(producer, "buildPlan");
     const preview = await countDatabaseStatements(() => getSessionPageView(fixture.input));
+
     expect(preview.writes).toBe(0);
     expect(builds).toHaveBeenCalledTimes(0);
 
@@ -111,8 +112,10 @@ describe("a selected plan reaches the day exactly once", () => {
     );
 
     const after = await saved(fixture.plan.id);
+
     expect(after.items).toStrictEqual(before.items);
     expect(after.inputVersion).toBe(before.inputVersion + 1);
+
     assertFresh(after, fixture.user.id);
   });
 
@@ -127,16 +130,23 @@ describe("a selected plan reaches the day exactly once", () => {
     const before = await saved(fixture.plan.id);
     const builds = vi.spyOn(producer, "buildPlan");
     const preview = await countDatabaseStatements(() => getSessionPageView(fixture.input));
+
     expect(preview.writes).toBe(0);
     expect(builds).not.toHaveBeenCalled();
     await expect(saved(fixture.plan.id)).resolves.toStrictEqual(before);
+
     const opened = await openStudyDay(fixture.input);
+
     expect(opened.status).toBe("opened");
+
     const produced = builds.mock.calls.length;
+
     expect(produced).toBeGreaterThan(0);
+
     const after = await saved(fixture.plan.id);
     assertFresh(after, fixture.user.id);
     await getSessionPageView(fixture.input);
+
     expect(builds).toHaveBeenCalledTimes(produced);
   });
 
@@ -177,6 +187,7 @@ describe("a selected plan reaches the day exactly once", () => {
 
     expect.soft(opened.session.blocks.map((block) => block.lessonId)).not.toContain(landed.id);
     expect(opened.session.minutes.left).toBe(preview.day.minutes.left);
+
     const savedPlan = await saved(fixture.plan.id);
     const future = savedPlan.items.find((item) => item.lessonId === landed.id);
 

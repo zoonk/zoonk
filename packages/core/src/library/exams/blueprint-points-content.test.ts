@@ -470,6 +470,7 @@ describe("exact point deductions", () => {
     const penalty = row ? getMarkingPenalty(row) : null;
 
     expect(penalty).toBeDefined();
+
     const item = { part: null, points: 3, wrongPenalty: penalty ?? 0 };
 
     const answers = Array.from({ length: 10 }, (_, index) => ({
@@ -560,6 +561,7 @@ describe("stated decimal deductions", () => {
     { points: 10, wrongPoints: 2.45 },
   ])("stores the cited $wrongPoints deduction unchanged for $points point items", (row) => {
     const scoring = readScoring({ scoring: { marking: [{ ...ROW_P1, ...row }] } });
+
     expect(scoring?.marking?.[0]?.wrongPoints).toBe(row.wrongPoints);
   });
 });

@@ -242,6 +242,7 @@ describe("today's session the learner was shown", () => {
     const askedAt = await askForLessons({ goalId: goal.id });
     const saved = await readToday(goal.id);
     const queued = saved.blocks.filter((block) => block.kind === "learn" && block.lessonId);
+
     expect(queued.length).toBeGreaterThan(1);
 
     const [first] = queued;
@@ -315,6 +316,7 @@ describe("today's session the learner was shown", () => {
       }
 
       const waiting = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
+
       expect(waiting.status === "ready" && waiting.today.session.lessonsComing).toBe(true);
 
       vi.setSystemTime(A_MINUTE_LATER);
@@ -531,6 +533,7 @@ describe("today's session the learner was shown", () => {
     ]);
 
     const firstAllocation = readSelectedItemFacts(standIn.facts)?.days?.[0];
+
     expect(firstAllocation?.[0]).toBe("2026-09-30");
     expect(checkpoint.scheduledFor?.getTime()).toBeLessThan(standIn.scheduledFor?.getTime() ?? 0);
 

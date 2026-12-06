@@ -110,10 +110,12 @@ describe(listCurrentUserMilestones, () => {
     });
 
     const after = await listCurrentUserMilestones();
+
     expect(after.status === "ready" && after.milestones.ceremony?.id).toBe(badge.id);
 
     const stranger = await userFixture();
     mockSession(stranger.id);
+
     await expect(markMilestoneShown(badge.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 });
@@ -348,6 +350,7 @@ describe(getBuddyStatus, () => {
     });
 
     const awake = await getBuddyStatus({ timeZone: "UTC" });
+
     expect(awake.status === "ready" && awake.buddy.energy.state).toBe("awake");
   });
 

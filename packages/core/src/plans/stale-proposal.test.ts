@@ -227,6 +227,7 @@ describe("a suggestion answered on a later day than it was priced", () => {
     });
 
     const today = await seenQuote(changeId);
+
     expect(today).not.toBe(shown);
 
     await expect(accept(goal.id, changeId, shown)).resolves.toMatchObject({

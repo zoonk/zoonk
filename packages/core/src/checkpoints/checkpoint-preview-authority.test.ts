@@ -60,6 +60,7 @@ describe("checkpoint previews follow the day Start actually opens", () => {
 
     await layOutPlanFixture(plan.id);
     const saved = await readDay(day.id);
+
     expect(saved.blocks).toHaveLength(0);
 
     await expect(
@@ -130,6 +131,7 @@ describe("checkpoint previews follow the day Start actually opens", () => {
     });
 
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
     const started = await startChallenge({ input: { timeZone: "UTC" }, planItemId: weekly.id });
 
     if (started.status !== "ready") {
@@ -141,6 +143,7 @@ describe("checkpoint previews follow the day Start actually opens", () => {
     });
 
     const payload = readBlockPayload(block);
+
     expect(payload.itemIds).toHaveLength(7);
     expect(payload.checkpoint?.passMark).toBe(5);
     expect(block.estimatedMinutes).toBe(11);

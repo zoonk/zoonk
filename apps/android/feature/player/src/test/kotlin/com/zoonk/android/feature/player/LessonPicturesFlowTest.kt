@@ -95,7 +95,7 @@ class LessonPicturesFlowTest {
 
 private fun SemanticsNode.textLinesInRoot(): List<Rect> {
     val layouts = mutableListOf<TextLayoutResult>()
-    config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+    val _ = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
     val own =
         layouts.flatMap { layout ->
             (0 until layout.lineCount).filter { layout.getLineTop(it) < layout.size.height }.map {

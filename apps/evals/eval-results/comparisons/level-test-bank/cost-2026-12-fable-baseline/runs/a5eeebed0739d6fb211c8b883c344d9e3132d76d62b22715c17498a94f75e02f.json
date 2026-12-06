@@ -1,0 +1,13 @@
+{
+  "caseId": "en-pt-production-check",
+  "challenger": {
+    "costUsd": 2.9677720000000005,
+    "durationMs": 97947.547167,
+    "hash": "9fcdf54f840df2506a77ffa61e860327fc8bf799e8be445b4c8944e326b03718",
+    "systemPromptHash": "8b088227d1a1a41bc41250647d0268362144ea8054ea5d7cc97899d2325e8e41",
+    "userPromptHash": "cd6c4c27f827f0e32b5988e2e26cfd0dfee1ee9bae763d0a2fbbf73439d2f3b6"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

@@ -64,7 +64,9 @@ describe("funding only the exam work the saved plan retains", () => {
     }
 
     expect(result.plan.fundedMocks).toStrictEqual([]);
+
     const today = result.plan.week.days.find((day) => day.date === START);
+
     expect(today).toMatchObject({ minutes: 30, mockFunding: null });
   });
 });

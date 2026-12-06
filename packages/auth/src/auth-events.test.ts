@@ -52,6 +52,7 @@ describe("sign-up events", () => {
     registerAuthEventSink(sink);
 
     const { headers } = await signInAsGuest();
+
     expect(sink).not.toHaveBeenCalled();
 
     const email = createTestEmail();

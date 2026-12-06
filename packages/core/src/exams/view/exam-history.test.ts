@@ -180,6 +180,7 @@ describe("exam screen history", () => {
 
     try {
       const history = await loadExamHistory({ goalId: goal.id, today: SESSION_NOW });
+
       expect(snapshots).toHaveLength(1);
       expect(snapshots[0]).toHaveLength(20);
 

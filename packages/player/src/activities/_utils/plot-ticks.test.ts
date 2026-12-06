@@ -34,6 +34,7 @@ describe(tickLabels, () => {
 
   it("keeps the usual room for short ticks", () => {
     const { room } = tickLabels({ format: dollars, ticks: [0, 50, 100] });
+
     expect(room).toBe(44);
   });
 });

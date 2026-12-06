@@ -113,6 +113,7 @@ describe(getLessonRecap, () => {
     expect(recapOf(written, { checked: true, played: back })).toBe("first");
 
     const explainedFirst = ["hook", "first", "second", "quiz"];
+
     expect(recapOf(written, { played: explainedFirst })).toBeNull();
     expect(recapOf(written, { checked: true, played: explainedFirst })).toBe("first");
   });
@@ -139,6 +140,7 @@ describe(getRecapMark, () => {
 
   it("marks the sentence a question rests on when the recap shows its screen", () => {
     const check = question({ position: 1, quote });
+
     expect(markOf([explanation, check], check)).toBe(quote);
   });
 

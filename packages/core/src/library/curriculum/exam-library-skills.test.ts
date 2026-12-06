@@ -405,6 +405,7 @@ describe("reusing another exam's skills", () => {
     await linkGoalSkillPrerequisites({ idsByKey, skills });
 
     const links = await prisma.skillPrerequisite.findMany({ where: { skillId: placed!.id } });
+
     expect(links.map((link) => link.prerequisiteId)).toStrictEqual([base!.id]);
   });
 

@@ -29,11 +29,13 @@ describe("exact standalone bank mistake practice", () => {
     const answer = vi.fn<Actions["answer"]>().mockResolvedValue(bankFeedback());
 
     openPractice(null, { answer }, question("typed"));
+
     await expect.element(page.getByRole("textbox")).toHaveFocus();
     await expect.element(page.getByText("The earlier answer")).not.toBeInTheDocument();
 
     await page.getByRole("textbox").fill("Mitochondrion");
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     await expect.element(page.getByText("The earlier answer")).not.toBeInTheDocument();
   });
@@ -49,13 +51,18 @@ describe("exact standalone bank mistake practice", () => {
       });
 
     openPractice(null, { answer }, question("numeric"));
+
     await expect.element(page.getByRole("heading", { name: "What is 20% of 40?" })).toBeVisible();
     await expect.element(page.getByRole("textbox")).toHaveFocus();
+
     await page.getByRole("textbox").fill("8");
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("alert")).toBeVisible();
     await expect.element(page.getByRole("textbox")).toHaveValue("8");
+
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     expect(answer.mock.calls[0]?.[0]).toStrictEqual(answer.mock.calls[1]?.[0]);
 
@@ -65,6 +72,7 @@ describe("exact standalone bank mistake practice", () => {
     });
 
     const explain = await openExplain();
+
     await expect.element(explain.getByText("40 × 0.2 = 8")).toBeVisible();
   });
 
@@ -81,7 +89,9 @@ describe("exact standalone bank mistake practice", () => {
       });
 
     openPractice(null, { answer }, question("typed"));
+
     await expect.element(page.getByRole("textbox")).toHaveFocus();
+
     await page.getByRole("textbox").fill("Chloroplast");
     await page.getByRole("button", { name: /^Check/u }).click();
 
@@ -110,14 +120,18 @@ describe("exact standalone bank mistake practice", () => {
       });
 
     openPractice(null, { answer }, question("multipleChoice"));
+
     await expect.element(page.getByRole("radio").first()).toBeVisible();
     expect(document.querySelectorAll("math")).toHaveLength(4);
     await expect.element(page.getByText("costs $5 or $10")).toBeVisible();
 
     await page.getByRole("radio").nth(1).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict()).toBeVisible();
+
     const reason = verdict().element().querySelector("[data-slot='verdict-reason']");
+
     expect(reason?.querySelectorAll("math")).toHaveLength(1);
   });
 
@@ -135,6 +149,7 @@ describe("exact standalone bank mistake practice", () => {
     });
 
     const ideas = page.getByRole("list");
+
     await expect.element(ideas).toBeVisible();
     expect(ideas.element().querySelectorAll("math")).toHaveLength(2);
     expect(ideas.element().querySelector("strong")?.textContent).toBe("A copy");
@@ -163,8 +178,11 @@ describe("exact standalone bank mistake practice", () => {
     await page.getByRole("radio").nth(1).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     const explain = await openExplain();
+
     await expect.element(explain.getByText("The trap:")).toBeVisible();
+
     const trap = explain.getByText("The trap:").element().parentElement;
+
     await expect.poll(() => trap?.querySelectorAll("math").length).toBe(2);
     expect(trap?.textContent).not.toContain("$");
   });
@@ -178,16 +196,24 @@ describe("exact standalone bank mistake practice", () => {
     await focusOn(page.getByRole("button", { name: "Second step" }));
     await press("Space");
     const status = page.getByRole("status").filter({ hasText: "Second step" });
+
     await expect.element(status).toHaveTextContent("Second step is over position 2.");
+
     await press("ArrowUp");
+
     await expect.element(status).toHaveTextContent("Second step is over position 1.");
+
     await press("Space");
+
     await expect.element(status).toHaveTextContent("Second step dropped at position 1.");
     expect(answer).not.toHaveBeenCalled();
+
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     const places = page.getByRole("listitem").filter({ hasText: "Right place" });
+
     await expect.element(places.first()).toHaveTextContent("1Second stepRight place");
     await expect.element(places.last()).toHaveTextContent("2First stepRight place");
     await expect.element(page.getByRole("radio")).not.toBeInTheDocument();
@@ -223,6 +249,7 @@ describe("exact standalone bank mistake practice", () => {
     await page.getByRole("button", { exact: true, name: "Negative charge" }).click();
     await page.getByRole("button", { exact: true, name: "Proton" }).click();
     await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     expect(answer).toHaveBeenCalledWith(
@@ -268,6 +295,7 @@ describe("exact standalone bank mistake practice", () => {
         await page.getByRole("button", { exact: true, name: "Negative charge" }).click();
         await page.getByRole("button", { exact: true, name: "Proton" }).click();
         await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
+
         await expect.element(verdict().getByText("Correct!")).toBeInViewport();
         await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeInViewport();
 
@@ -302,6 +330,7 @@ describe("exact standalone bank mistake practice", () => {
     const electron = page.getByRole("button", { exact: true, name: "Electron" });
     await electron.click();
     await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
+
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
 
     await expect
@@ -309,6 +338,7 @@ describe("exact standalone bank mistake practice", () => {
       .toBeInTheDocument();
 
     await expect.element(electron).toHaveAttribute("aria-pressed", "true");
+
     await page.getByRole("button", { exact: true, name: "Negative charge" }).click();
     await page.getByRole("button", { exact: true, name: "Proton" }).click();
     await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
@@ -324,6 +354,7 @@ describe("exact standalone bank mistake practice", () => {
       .toBeVisible();
 
     await explain.getByRole("button", { name: "Previous screen" }).click();
+
     await expect.element(explain).not.toBeInTheDocument();
 
     await expect
@@ -350,6 +381,7 @@ describe("exact standalone bank mistake practice", () => {
 
     openPractice(null, { answer }, question("matchPairs"));
     await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     await expect
@@ -365,23 +397,28 @@ describe("exact standalone bank mistake practice", () => {
     openPractice(null, { answer }, question("matchPairs"));
     const electron = page.getByRole("button", { exact: true, name: "Electron" });
     const negative = page.getByRole("button", { exact: true, name: "Negative charge" });
+
     await expect.element(electron).toHaveAttribute("aria-keyshortcuts", "1");
     await expect.element(negative).toHaveAttribute("aria-keyshortcuts", "3");
 
     await userEvent.keyboard("1");
+
     await expect.element(electron).toHaveAttribute("aria-pressed", "true");
 
     await userEvent.keyboard("3");
     const matched = page.getByRole("button", { name: "Negative charge, matched with Electron" });
+
     await expect.element(matched).toBeVisible();
     await expect.element(matched).not.toHaveAttribute("aria-keyshortcuts");
 
     await userEvent.keyboard("3");
     await userEvent.keyboard("1");
+
     await expect.element(matched).toBeVisible();
 
     await userEvent.keyboard("2");
     await userEvent.keyboard("4");
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     expect(answer).toHaveBeenCalledWith(

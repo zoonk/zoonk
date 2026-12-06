@@ -58,8 +58,10 @@ describe("output belongs to the editor revision that ran", () => {
       await page.getByRole("button", { exact: true, name: "Run" }).click();
       await page.getByRole("button", { name: "Hide lesson" }).click();
       await page.getByRole("button", { name: "Show lesson" }).click();
+
       await expect.element(editor).toHaveValue(draft);
       await expect.element(page.getByRole("button", { exact: true, name: "Run" })).toBeEnabled();
+
       await page.getByRole("button", { exact: true, name: "Run" }).click();
 
       expect(vi.mocked(runInSandbox).mock.calls[1]?.[0].payload).toMatchObject(
@@ -72,6 +74,7 @@ describe("output belongs to the editor revision that ran", () => {
       });
 
       const run = page.getByRole("button", { exact: true, name: "Run" });
+
       await expect.element(run).toHaveAttribute("aria-busy", "true");
       await expect.element(run).toBeDisabled();
 
@@ -123,7 +126,9 @@ describe("output belongs to the editor revision that ran", () => {
 
       await page.getByRole("button", { exact: true, name: "Run" }).click();
       await pressOnPage("ArrowLeft");
+
       await expect.element(page.getByText(reading.content.text)).toBeVisible();
+
       await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
       if (template === "sqlPlayground") {
@@ -131,6 +136,7 @@ describe("output belongs to the editor revision that ran", () => {
       }
 
       await page.getByRole("button", { exact: true, name: "Run" }).click();
+
       await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
 
       await act(async () => {
@@ -187,6 +193,7 @@ describe("output belongs to the editor revision that ran", () => {
     await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     await page.getByRole("button", { exact: true, name: "Run" }).click();
+
     await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
     expect(vi.mocked(runInSandbox).mock.calls[1]?.[0].payload.code).toBe('console.log("new");');
   });
@@ -223,6 +230,7 @@ describe("output belongs to the editor revision that ran", () => {
       await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
       await page.getByRole("button", { exact: true, name: "Run" }).click();
+
       await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
     },
   );

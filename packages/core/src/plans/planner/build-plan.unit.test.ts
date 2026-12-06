@@ -1067,6 +1067,7 @@ describe("exam plans", () => {
     ]);
 
     const events = plan.items.filter((item) => ["boss", "mock"].includes(item.kind));
+
     expect(events.filter((item) => item.scheduledFor?.getUTCDay() === 0)).toStrictEqual([]);
 
     expect(datesOf({ kind: "review", plan }).filter((date) => date >= "2026-11-02")).toStrictEqual([
@@ -1481,6 +1482,7 @@ describe("language plans", () => {
 
     const outlined = (6 + 5) * 3;
     const standInMinutes = (15 + 17 + 25) * DEFAULT_LESSON_MINUTES;
+
     expect(lessonMinutes(input)).toBeCloseTo((outlined + standInMinutes) / 0.5);
   });
 
@@ -1971,6 +1973,7 @@ describe("big goals of any kind", () => {
     ]);
 
     const keys = plan.items.map((item) => item.key);
+
     expect(keys.indexOf("skill:waves")).toBe(keys.indexOf("lesson:waves-9") + 1);
   });
 
@@ -1997,6 +2000,7 @@ describe("big goals of any kind", () => {
     ).toBe(true);
 
     const keys = plan.items.map((item) => item.key);
+
     expect(keys.indexOf("skill:math")).toBeGreaterThan(keys.indexOf("lesson:math-4"));
 
     const feasibility = getPlanFeasibility({ input });

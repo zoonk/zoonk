@@ -199,20 +199,26 @@ test.describe("An exam's Focus test in onboarding", () => {
     await dropFirstAnswerResponse(page);
 
     await page.goto(`/start/${goal.id}`);
+
     await expect(page.getByRole("radio", { name: /Focus test/u })).toBeChecked();
+
     await page.getByRole("button", { exact: true, name: "Start" }).click();
+
     await expect(question(page, 1)).toBeVisible();
 
     // The answer reached the server and only its reply was lost, so a read finds the test moved on.
     await page.getByRole("button", { name: "I don't know yet" }).click();
+
     await expect(question(page, 2)).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: "didn't go through" })).toBeHidden();
 
     await page.reload();
+
     await expect(question(page, 2)).toBeVisible();
 
     await page.getByRole("radio", { name: "Right answer" }).click();
     await page.getByRole("button", { exact: true, name: "Confirm" }).click();
+
     await expect(question(page, 3)).toBeVisible();
 
     await stopTest(page);
@@ -223,6 +229,7 @@ test.describe("An exam's Focus test in onboarding", () => {
     ).toBeVisible();
 
     const saved = await loadSaved({ goalId: goal.id, userId: noProgressUser.id });
+
     expect(saved.attempts).toHaveLength(2);
     expect(new Set(saved.attempts.map((attempt) => attempt.itemId)).size).toBe(2);
     expect(saved.details).toMatchObject({ answered: expect.arrayContaining(["placement"]) });
@@ -246,6 +253,7 @@ test.describe("An exam's Focus test in onboarding", () => {
     ).toBeVisible();
 
     const saved = await loadSaved({ goalId: goal.id, userId: noProgressUser.id });
+
     expect(saved.attempts).toHaveLength(0);
     expect(saved.details).toMatchObject({ answered: expect.arrayContaining(["placement"]) });
   });
@@ -259,28 +267,38 @@ test("a focus proposed on a plan already seen applies on the learner's tap, and 
 
   await page.goto(`/focus-test?goal=${goal.id}`);
   await page.getByRole("button", { exact: true, name: "Start" }).click();
+
   await expect(question(page, 1)).toBeVisible();
+
   await page.getByRole("button", { name: "I don't know yet" }).click();
+
   await expect(question(page, 2)).toBeVisible();
+
   await stopTest(page);
 
   const update = page.getByRole("button", { name: "Change my plan" });
+
   await expect(page.getByRole("heading", { name: "Give these subjects more time?" })).toBeVisible();
 
   await update.click();
+
   await expect(page.getByText("Your plan now gives these subjects more time.")).toBeVisible();
   expect(await readProposalStatus(goal.id)).toBe("applied");
 
   await expect(page.getByRole("listitem").filter({ hasText: "Not known yet" })).not.toHaveCount(0);
 
   await page.getByRole("button", { name: "Undo" }).click();
+
   await expect(page.getByText("Undone. Your plan is back as it was.")).toBeVisible();
   expect(await readProposalStatus(goal.id)).toBe("undone");
 
   await page.reload();
   await page.getByRole("button", { name: /^Your plan's focus/u }).click();
+
   await expect(page.getByText("Your plan stays as it is.")).toBeVisible();
+
   await page.keyboard.press("Escape");
+
   await expect(update).toBeHidden();
 });
 
@@ -302,6 +320,7 @@ test("a start that doesn't go through once the questions are written offers Try 
   });
 
   await page.goto(`/start/${goal.id}`);
+
   await expect(page.getByRole("heading", { name: "Getting your test ready" })).toBeVisible();
 
   const refused = await refuseStartAfterWait({
@@ -317,6 +336,7 @@ test("a start that doesn't go through once the questions are written offers Try 
   ).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Try again" }).click();
+
   await expect(question(page, 1)).toBeVisible();
 });
 

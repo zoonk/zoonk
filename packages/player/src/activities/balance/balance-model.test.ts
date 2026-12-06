@@ -84,6 +84,7 @@ describe(applyMove, () => {
     });
 
     const empty: BalanceState = { left: { units: 0, x: 0 }, right: { units: 3, x: 1 } };
+
     expect(applyMove(empty, { kind: "takeX", side: "left" })).toStrictEqual(empty);
   });
 
@@ -121,14 +122,17 @@ describe(reachedSteps, () => {
 
   it("counts written steps reached in order, on either side", () => {
     const afterBags: BalanceState = { left: { units: 1, x: 2 }, right: { units: 7, x: 0 } };
+
     expect(reachedSteps({ current: afterBags, history: [start], solution: 3, steps })).toBe(1);
 
     const mirrored: BalanceState = { left: { units: 6, x: 0 }, right: { units: 0, x: 2 } };
+
     expect(reachedSteps({ current: mirrored, history: [afterBags], solution: 3, steps })).toBe(2);
   });
 
   it("counts every step once the answer is reached by another path", () => {
     const solved: BalanceState = { left: { units: 0, x: 1 }, right: { units: 3, x: 0 } };
+
     expect(reachedSteps({ current: solved, history: [], solution: 3, steps })).toBe(3);
   });
 });

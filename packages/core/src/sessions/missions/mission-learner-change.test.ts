@@ -77,7 +77,9 @@ describe("the mission owning transaction", () => {
     const before = await versions(day);
 
     await expect(day.write()).resolves.toMatchObject({ fullMealPaid: false });
+
     const changed = { ...before };
+
     await expect(versions(day)).resolves.toStrictEqual(changed);
 
     await expect(
@@ -96,12 +98,16 @@ describe("the mission owning transaction", () => {
   it("pays and marks new mission progress, while a replay changes neither", async () => {
     const day = await setup();
     const before = await versions(day);
+
     await expect(day.write()).resolves.toMatchObject({ fullMealPaid: true });
+
     await assertMission(day);
     const changed = { ...before };
+
     await expect(versions(day)).resolves.toStrictEqual(changed);
     await expect(day.write()).resolves.toMatchObject({ fullMealPaid: false });
     await expect(versions(day)).resolves.toStrictEqual(changed);
+
     await assertMission(day);
   });
 
@@ -109,7 +115,9 @@ describe("the mission owning transaction", () => {
     const day = await setup();
     const before = await versions(day);
     const results = await Promise.all([day.write(), day.write()]);
+
     expect(results.filter((result) => result.fullMealPaid)).toHaveLength(1);
+
     await assertMission(day);
 
     await expect(versions(day)).resolves.toStrictEqual({ ...before });

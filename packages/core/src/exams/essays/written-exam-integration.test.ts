@@ -194,6 +194,7 @@ describe("CGU written exam preparation", () => {
 
     const { blockId } = created;
     const readSyllabus = () => getSyllabusView({ goalId: goal.id });
+
     expect(scheduled.block).toMatchObject({ title: "Short question", writingTask: short });
 
     await expect(readSyllabus()).resolves.toMatchObject({
@@ -288,6 +289,7 @@ describe("CGU written exam preparation", () => {
 
     const stranger = await userFixture();
     mockSession(stranger.id);
+
     await expect(startWriting({ blockId })).resolves.toStrictEqual({ status: "notFound" });
   });
 
@@ -462,6 +464,7 @@ describe("CGU written exam preparation", () => {
     });
 
     const skillRow = { userSkill: { skillId: writing.id, userId: user.id } };
+
     await expect(prisma.learnerSkill.findUnique({ where: skillRow })).resolves.toBeNull();
 
     const withoutShort = readBlueprintContent(blueprint).structure;
@@ -481,6 +484,7 @@ describe("CGU written exam preparation", () => {
     vi.setSystemTime(new Date(NOW.getTime() + 2 * MS_PER_DAY));
 
     const continued = await openWritingDay(goal.id);
+
     expect(continued.block.id).toBe(block.id);
     expect(continued.sessionId).toBe(sessionId);
 
@@ -528,9 +532,11 @@ describe("CGU written exam preparation", () => {
     });
 
     const first = await prisma.attempt.findFirstOrThrow({ where: { itemId, userId: user.id } });
+
     expect(first).toMatchObject({ cause: null, evidence: null });
     expect(first.score).toBeNull();
     expect(first.answer).toMatchObject({ conditions: { estimatedLines: 22 } });
+
     await expectDraftFlag(false);
 
     const currentTask = { ...shortTask, lines: 1, points: 12 };
@@ -623,6 +629,7 @@ describe("CGU written exam preparation", () => {
 
     expect(result).toMatchObject({ grade: { kind: "levels" }, status: "writingGraded" });
     expect(concurrent).toStrictEqual(result);
+
     await expectSessionDraftFlag(false);
 
     await expect(
@@ -646,6 +653,7 @@ describe("CGU written exam preparation", () => {
 
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
   });
 
@@ -734,6 +742,7 @@ describe("CGU written exam preparation", () => {
     await expect(readCompletion()).resolves.toStrictEqual(before);
 
     await prisma.item.delete({ where: { id: itemId } });
+
     expect.soft(await readCompletion()).toStrictEqual(before);
 
     const structure = structuredClone(CGU);
@@ -745,6 +754,7 @@ describe("CGU written exam preparation", () => {
 
     task.key = "corrected";
     await prisma.examBlueprint.update({ data: { structure }, where: { id: blueprint.id } });
+
     await expect(readCompletion()).resolves.toStrictEqual(before);
   });
 
@@ -792,6 +802,7 @@ describe("CGU written exam preparation", () => {
     }
 
     const [next] = day.session.blocks;
+
     expect(day.session.blocks).toMatchObject([{ title: "Long question" }]);
     expect(day.session.nextBlockId).toBe(next?.id);
     expect(next?.id).not.toBe(block.id);
@@ -878,7 +889,9 @@ describe("CGU written exam preparation", () => {
     }));
 
     const [middle] = pickWrittenTestDays({ sectionMinutes: 210, studyDays, targetDate: TARGET });
+
     expect(middle).toBe("2026-10-14");
+
     const today = new Date(`${middle}T00:00:00Z`);
 
     const { itemId, write } = await writingPromptRunFixture({

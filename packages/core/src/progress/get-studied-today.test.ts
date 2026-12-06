@@ -35,9 +35,11 @@ describe(getStudiedToday, () => {
     ]);
 
     mockSession(studied.id);
+
     await expect(getStudiedToday()).resolves.toBe(true);
 
     mockSession(yesterdayOnly.id);
+
     await expect(getStudiedToday()).resolves.toBe(false);
   });
 });

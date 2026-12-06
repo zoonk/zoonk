@@ -368,7 +368,9 @@ describe("speaking mocks", () => {
     const next = await findNextCallWriting({ conversationId: first, userId: user.id });
 
     expect(next).toStrictEqual({ goalId: goal.id, kind: "speakingMock", userId: user.id });
+
     await writeTestCall(next ?? { goalId: goal.id, kind: "speakingMock", userId: user.id });
+
     expect(generateSpeakingMockScenario).toHaveBeenCalledTimes(2);
 
     const second = await startMock(goal.id);

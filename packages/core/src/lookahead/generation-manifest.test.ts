@@ -33,6 +33,7 @@ async function manifestFixture() {
   await createGoalPlan({ goalId: fixture.goal.id, graph: fixture.graph });
   const lessonIds = fixture.lessons.map((lesson) => lesson.id);
   const manifest = await createPlanGenerationManifest({ goalId: fixture.goal.id, lessonIds });
+
   expect(manifest).not.toBeNull();
 
   if (!manifest) {
@@ -173,10 +174,13 @@ describe("parent-issued generation manifests", () => {
   it("admits newly outlined lessons until placement settles their saved stand-in", async () => {
     const { goal, lessonIds, plan } = await outlinedWaitingGoal();
     const saved = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
+
     expect(saved.every((item) => item.lessonId === null)).toBe(true);
+
     vi.mocked(buildPlan).mockClear();
 
     const manifest = await createPlanGenerationManifest({ goalId: goal.id, lessonIds });
+
     expect(manifest?.targets.map((target) => target.lessonId)).toStrictEqual(lessonIds);
 
     await expect(admitPlanLessons({ goalId: goal.id, lessonIds, manifest })).resolves.toStrictEqual(

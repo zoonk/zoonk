@@ -129,6 +129,7 @@ describe("lesson replay identity vs picture arrival", () => {
       await prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: step.id } });
 
       const after = await servedReplay(step.id, user.id);
+
       expect(after.lesson.step).toMatchObject({ image: { id: asset.id } });
 
       const again = await answer({
@@ -158,6 +159,7 @@ describe("lesson replay identity vs picture arrival", () => {
       expect(right.fixedMistakeIds).toStrictEqual([wrong.mistake!.id]);
 
       const saved = await prisma.mistake.findUniqueOrThrow({ where: { id: wrong.mistake!.id } });
+
       expect(saved.snapshot).toMatchObject({ replay: before });
     },
   );

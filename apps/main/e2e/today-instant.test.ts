@@ -26,6 +26,7 @@ test.describe("Today's instant tab", () => {
 
     await instant(page, async () => {
       await today.click();
+
       await expect(page.getByRole("button", { name: /^Start/u })).toBeVisible();
     });
 
@@ -63,15 +64,21 @@ test.describe("a written lesson's combined start", () => {
 
     await instant(page, async () => {
       await row.click();
+
       await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
     });
 
     await expect.poll(() => sent.length).toBe(1);
     expect(JSON.parse(sent[0] ?? "{}")).toMatchObject({ opening: { target: { kind: "block" } } });
+
     release.resolve(null);
+
     await expect(page).toHaveURL(/\/session\?session=/u);
+
     await page.goBack();
+
     await expect(page).toHaveURL(/\/today$/u);
+
     await page.context().close();
   });
 });

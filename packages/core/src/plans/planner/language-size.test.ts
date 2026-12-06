@@ -363,7 +363,9 @@ describe(sizeLanguageGraph, () => {
       };
 
       const built = buildPlan(input);
+
       expect(built.phases.at(-1)).toMatchObject({ endDate: null, later: true, name: "C1–C2" });
+
       const summary = summarizeSelectedPlan({ built, examSubjects: null, input });
 
       const remaining = (total(planned) + 1500) * DEFAULT_LESSON_MINUTES;

@@ -136,6 +136,7 @@ test.describe("Catalog resource API", () => {
     });
 
     expect(withoutExam.exam).toBeNull();
+
     await apiContext.dispose();
   });
 

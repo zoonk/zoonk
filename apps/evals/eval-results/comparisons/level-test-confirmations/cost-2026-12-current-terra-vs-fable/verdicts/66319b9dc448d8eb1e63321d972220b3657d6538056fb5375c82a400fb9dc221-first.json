@@ -1,0 +1,98 @@
+{
+  "attempt": "first",
+  "costUsd": 0.0014902399999999999,
+  "failureCodes": [
+    "missing_verdicts",
+    "missing_verdicts"
+  ],
+  "failures": [
+    "Unexpected verdict count.",
+    "Missing or repeated pair."
+  ],
+  "packetId": "66319b9dc448d8eb1e63321d972220b3657d6538056fb5375c82a400fb9dc221",
+  "passed": false,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both versions use very common words and ask learners to identify directly stated facts, which fits the stated A1 level.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "B",
+            "reason": "B’s key selects the two statements supported by the message; A incorrectly marks the bus as leaving at nine instead of selecting the café statement.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use an English message and Brazilian Portuguese question and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The key marks option 2 as correct, but the message says the bus leaves at ten; option 3, about the café being next to the shop, is correct.",
+            "criterion": "answers",
+            "learnerCost": "A learner who follows the message would be marked wrong for choosing the supported café statement and right for choosing a false bus statement.",
+            "location": {
+              "detail": "Key: 1 and 2",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B has the correct answer key. A marks a false statement as correct and omits a true one."
+        },
+        "pairId": "7a1cf89b-cbc1-4ea3-aa09-dfc09db41b79"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "A",
+            "reason": "A’s four questions and options match their passages and test implied meaning. B’s final question instead uses options about a hotel, which do not fit its vacation passage.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "A",
+            "reason": "A’s answer sets are supported by their passages. B’s final key selects hotel-related statements that its passage does not support.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both versions use Spanish passages and Brazilian Portuguese questions and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The fourth confirmation’s options and key concern a hotel, but its passage describes a family vacation in Veracruz and says nothing about a hotel or its photos.",
+            "criterion": "answers",
+            "learnerCost": "The learner cannot answer this item from the passage, so the marked answers are unsupported and the question does not assess the intended understanding.",
+            "location": {
+              "detail": "Fourth confirmation: options and answerIndices",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A’s items and answer keys align with their passages. B’s final item is about a hotel unrelated to its passage, making it unanswerable from the text."
+        },
+        "pairId": "a3f7d285-0b9c-4cff-89fa-f69405f57d11"
+      }
+    ]
+  }
+}

@@ -388,6 +388,7 @@ describe("persona command", () => {
     ] as const)("writes $name's goal title in $language", async ({ language, name, title }) => {
       const { userId } = await createPersona({ language, name });
       const goal = getGoal(await loadPersona(userId));
+
       expect(goal).toMatchObject({ displayName: title, language, title });
     });
 

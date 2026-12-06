@@ -46,11 +46,13 @@ describe("lessons that read like stories", () => {
       expect(shownScreen().getAnimations()).toHaveLength(0);
 
       await press("ArrowRight");
+
       await expect.element(page.getByRole("heading", { name: "The frontal lobe" })).toBeVisible();
       expect(shownScreen().dataset.turn).toBe("forward");
       expect(getComputedStyle(shownScreen()).animationName).not.toBe("none");
 
       await press("ArrowLeft");
+
       await expect.element(page.getByRole("heading", { name: LOBES.title })).toBeVisible();
       expect(shownScreen().dataset.turn).toBe("back");
       expect(getComputedStyle(shownScreen()).animationName).not.toBe("none");
@@ -89,10 +91,13 @@ describe("lessons that read like stories", () => {
       renderLessonPlayer({ lesson: buildLesson([long, next]) });
 
       const scroller = page.getByRole("main", { name: "Lesson content" }).element();
+
       await expect.element(page.getByRole("heading", { name: "A long read" })).toBeVisible();
 
       scroller.scrollTo({ top: scroller.scrollHeight });
+
       await expect.poll(() => scroller.scrollTop).toBeGreaterThan(0);
+
       await press("ArrowRight");
 
       await expect.element(page.getByRole("img", { name: LOBES.alt })).toBeInViewport();

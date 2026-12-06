@@ -32,6 +32,7 @@ describe("study session summary visits", () => {
     const url = `http://localhost/v1/study-sessions/${session.id}/summary`;
     const visitId = randomUUID();
     const read = await readSummary(new Request(`${url}?timeZone=UTC`), context);
+
     expect(read.status).toBe(200);
 
     async function visit(id: string) {
@@ -41,6 +42,7 @@ describe("study session summary visits", () => {
       );
 
       expect(response.status).toBe(200);
+
       return studySessionSummaryVisitSchema.parse(await response.json());
     }
 

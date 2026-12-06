@@ -61,6 +61,7 @@ describe("language units", () => {
     expect(unplannedPage.status === "ready" && unplannedPage.unit.unit.position).toBeNull();
 
     const rentingPage = await getLanguageUnitView({ chapterId: renting.id, goalId: goal.id });
+
     expect(rentingPage.status === "ready" && rentingPage.unit.unit.position).toBe(2);
   });
 

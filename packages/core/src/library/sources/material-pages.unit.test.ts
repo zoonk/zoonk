@@ -89,6 +89,7 @@ describe(selectMaterialPages, () => {
 
   it("falls back to the first pages when nothing matches", () => {
     const picked = selectMaterialPages({ maxCharacters: 20, pages, query: "zzzz" });
+
     expect(picked.map((page) => page.ref)).toStrictEqual(["S1:1"]);
   });
 });

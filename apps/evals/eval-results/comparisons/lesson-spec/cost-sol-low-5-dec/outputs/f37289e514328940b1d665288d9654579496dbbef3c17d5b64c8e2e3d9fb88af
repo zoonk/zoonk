@@ -1,0 +1,226 @@
+{
+  "lessons": [
+    {
+      "canDo": "Montar e resolver regras de três simples diretas e inversas",
+      "description": "Resolver problemas com duas grandezas, escolhendo a relação correta antes de calcular.",
+      "estimatedMinutes": 5,
+      "screens": [
+        {
+          "activityTemplate": null,
+          "kind": "hook",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Quatro pessoas terminam a montagem de um estande em seis horas; outras quatro chegam para ajudar desde o início. Com todo mundo no mesmo ritmo, o tempo também dobra?",
+          "skills": []
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "table",
+          "brief": "A regra de três simples encontra um valor desconhecido na relação proporcional entre duas grandezas. Organizar o exemplo em colunas evita misturas: caixas | canetas; 4 | 48; 7 | x, com caixas idênticas.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "guess",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Na montagem do estande, o que acontece com a duração quando a equipe passa de quatro para oito pessoas igualmente produtivas, sem atrapalhar umas às outras? Opções: 3 horas, 6 horas, 12 horas; correta: 3 horas; tentadora: 12 horas.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Para o mesmo trabalho, dobrar a equipe reduz o tempo à metade: a relação é inversa. O trabalho total continua sendo 4 × 6 = 24 horas de uma pessoa, distribuídas entre oito pessoas.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "workedExample",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Resolver as sete caixas de canetas: mais caixas trazem mais canetas na mesma proporção, uma relação direta. Mostrar os passos: fator 7/4; x = 48 × 7/4; x = 84 canetas.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": "stepSolver",
+          "kind": "activity",
+          "visual": null,
+          "visualKind": "template",
+          "brief": "Resolver: 5 m de um tecido custam R$ 90,00, sem taxa fixa; quanto custam 8 m? Escolher os passos x = 90 × 8/5 = 144 reais; incluir 90 × 5/8 como erro de inverter uma relação direta.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "workedExample",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Três bombas idênticas esvaziam um reservatório em 10 h; calcular o tempo com cinco bombas, mantendo a vazão de cada uma. Mostrar: relação inversa; x = 10 × 3/5; x = 6 h, conferindo 3 × 10 = 5 × 6.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": "stepSolver",
+          "kind": "activity",
+          "visual": null,
+          "visualKind": "template",
+          "brief": "Resolver: seis máquinas idênticas concluem um lote em 15 h; quanto levam dez máquinas no mesmo ritmo? Escolher x = 15 × 6/10 = 9 h; incluir 25 h como resultado da aplicação indevida da relação direta.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "A regra só vale quando existe proporcionalidade: uma entrega com taxa fixa de R$ 8,00 mais R$ 3,00 por quilômetro não dobra de preço quando a distância dobra. Crescer junto, por si só, não garante uma relação direta.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": "stepSolver",
+          "kind": "application",
+          "visual": null,
+          "visualKind": "template",
+          "brief": "Uma oficina precisa entregar em 6 h um lote que quatro máquinas idênticas fazem em 9 h, sem perda de produtividade. Escolher a relação inversa, montar x = 4 × 9/6 e obter seis máquinas; com cinco disponíveis, concluir que falta uma.",
+          "skills": [
+            0
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "description": "Encontrar um valor desconhecido entre duas grandezas proporcionais, ajustando o cálculo conforme a relação seja direta ou inversa.",
+          "example": "Três bombas esvaziam um reservatório em 10 h; cinco bombas iguais levam 10 × 3/5 = 6 h.",
+          "hard": true,
+          "name": "Resolver regra de três simples",
+          "topic": "Regra de três simples",
+          "useCase": "Calcular custos por quantidade e dimensionar equipes ou equipamentos para cumprir prazos."
+        }
+      ],
+      "title": "Regra de três simples"
+    },
+    {
+      "canDo": "Resolver regras de três compostas com relações diretas e inversas",
+      "description": "Combinar mudanças em várias grandezas para calcular produção, recursos ou prazos.",
+      "estimatedMinutes": 4,
+      "screens": [
+        {
+          "activityTemplate": null,
+          "kind": "hook",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Uma gráfica recebe uma encomenda duas vezes maior, mas também passa a contar com o dobro de impressoras iguais. Será que a entrega vai demorar mais?",
+          "skills": []
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Para prever o tempo na gráfica, compare uma mudança por vez, imaginando a outra parada. Primeiro pense no efeito da encomenda maior com a mesma quantidade de impressoras.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "guess",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Com o dobro de páginas e o dobro de impressoras, todas no mesmo ritmo constante, como fica a duração? Opções: metade da anterior, igual à anterior, dobro da anterior; correta: igual à anterior; tentadora: dobro da anterior.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Os efeitos se combinam por multiplicação: o dobro de páginas multiplica o tempo por 2; o dobro de impressoras, por 1/2. Assim, 2 × 1/2 = 1: olhar apenas a encomenda maior ignora a compensação.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "workedExample",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "A regra de três composta relaciona três ou mais grandezas: quatro impressoras fazem 720 páginas em 6 h; quanto levam seis para 1.440 páginas? Mostrar: fator das páginas = 1.440/720; fator das impressoras = 4/6; t = 6 × 2 × 4/6 = 8 h.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": "stepSolver",
+          "kind": "activity",
+          "visual": null,
+          "visualKind": "template",
+          "brief": "Resolver: três máquinas produzem 450 peças em 5 h; quanto levam cinco máquinas iguais para produzir 900 peças? Escolher os fatores 900/450 e 3/5, obtendo t = 5 × 2 × 3/5 = 6 h; incluir 5/3 como inversão indevida.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Cada grandeza adicional entra com seu próprio fator: quatro pessoas fazem um serviço em seis dias de 8 h; oito pessoas em jornadas de 6 h levam 6 × 4/8 × 8/6 = 4 dias. Mais horas por dia reduzem o número de dias.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "check",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Uma equipe mantém o mesmo serviço e o mesmo ritmo individual, mas dobra o número de pessoas e reduz a jornada diária à metade: o prazo cai à metade, permanece igual ou dobra? Correta: permanece igual, pois 1/2 × 2 = 1; tentadora: cai à metade.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": "stepSolver",
+          "kind": "application",
+          "visual": null,
+          "visualKind": "template",
+          "brief": "Seis máquinas fazem 1.200 peças em quatro dias de 5 h; um pedido de 2.400 peças terá oito máquinas trabalhando 6 h por dia, com o mesmo rendimento. Montar d = 4 × 2.400/1.200 × 6/8 × 5/6 = 5 dias e decidir se cabe no prazo de quatro dias: não.",
+          "skills": [
+            0
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "description": "Calcular um valor desconhecido combinando os fatores diretos e inversos de várias grandezas proporcionais.",
+          "example": "Quatro impressoras fazem 720 páginas em 6 h; seis fazem 1.440 páginas em 6 × 2 × 4/6 = 8 h.",
+          "hard": true,
+          "name": "Resolver regra de três composta",
+          "topic": "Regra de três composta",
+          "useCase": "Planejar prazos quando mudam simultaneamente a demanda, os recursos e a jornada de trabalho."
+        }
+      ],
+      "title": "Regra de três composta"
+    }
+  ]
+}

@@ -295,6 +295,7 @@ describe("onboarding a new goal", () => {
     ]);
 
     const goalId = goal?.id ?? "";
+
     expect(goal?.title).toBe("Get better at SQL");
     await expect(getCurrentUserMemory()).resolves.toMatchObject({ enabled: true });
 
@@ -689,6 +690,7 @@ describe("onboarding a new goal", () => {
 
     await answerOnboardingQuestion({ goalId, input: { purpose: "work", question: "purpose" } });
     const afterPurpose = await getSteps(goalId);
+
     expect(afterPurpose.slice(0, 2)).toStrictEqual(["level", "role"]);
 
     await answerOnboardingQuestion({ goalId, input: { question: "role", role: null } });

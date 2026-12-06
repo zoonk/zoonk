@@ -111,6 +111,17 @@ extension View {
 /// list draws taller than its content centers it, leaving a little more.
 private let railRowInset = 16.0
 
+/// The line past its row's frame. A row that draws `DividedRows`' padding inside its frame
+/// already reaches that much further, so the line stops where it does on a row padded outside.
+/// Read by the line, not its row's modifier: a modifier on a group of rows reads the group's.
+private struct RailReach: ViewModifier {
+  @Environment(\.dividedRowPadding) private var dividedRowPadding
+
+  func body(content: Content) -> some View {
+    content.padding(.vertical, dividedRowPadding - railRowInset)
+  }
+}
+
 private struct RailNode: ViewModifier {
   let state: RailState?
   let edge: RailEdge?
@@ -132,7 +143,7 @@ private struct RailNode: ViewModifier {
             half(edge == .end ? nil : state == .walked ? .success : .railAhead)
           }
           .frame(width: markWidth)
-          .padding(.vertical, -railRowInset)
+          .modifier(RailReach())
         }
       }
       .listRowSeparator(hidesRowSeparators && state != nil ? .hidden : .automatic)
@@ -161,7 +172,7 @@ private struct RailBeside: ViewModifier {
             .fill(state == .walked ? Color.success : .railAhead)
             .frame(width: 2)
             .frame(width: markWidth)
-            .padding(.vertical, -railRowInset)
+            .modifier(RailReach())
             .offset(x: -(markWidth + MarkColumnMetrics.gap))
         }
       }

@@ -312,6 +312,7 @@ describe("requested lesson redos", () => {
     });
 
     expect(block.payload).toMatchObject({ returning: "asked" });
+
     const opening = { target: { blockId: block.id, kind: "block" as const }, timeZone: TIME_ZONE };
 
     const bound = await startLibraryLesson({
@@ -347,6 +348,7 @@ describe("requested lesson redos", () => {
     });
 
     const results = await Promise.all([complete(bound.run.runId), complete(bound.run.runId)]);
+
     expect(results.map((result) => result.status)).toStrictEqual(["completed", "completed"]);
     await expect(complete(bound.run.runId)).resolves.toMatchObject({ status: "completed" });
 
@@ -429,7 +431,9 @@ describe("requested lesson redos", () => {
     }
 
     await expect(todayRedos(STUDY_DAY)).resolves.toStrictEqual([]);
+
     vi.setSystemTime(daysAgo(-1));
+
     await expect(todayRedos(next)).resolves.toMatchObject([{ payload: { lessonRedoId: redo.id } }]);
   });
 
@@ -548,6 +552,7 @@ describe("requested lesson redos", () => {
       });
 
       const sessionId = await open(date);
+
       await expect(redoBlocks(sessionId)).resolves.toStrictEqual([]);
 
       await expect(

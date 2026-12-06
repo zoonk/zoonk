@@ -179,6 +179,7 @@ describe(alphabetReviewWorkflow, () => {
     );
 
     const run = await start(alphabetReviewWorkflow, [{ lessonId, version: 1 }]);
+
     await expect(run.returnValue).resolves.toBe("republished");
 
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);

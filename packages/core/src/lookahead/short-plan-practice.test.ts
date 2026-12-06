@@ -118,6 +118,7 @@ describe(getShortPlanPracticeNeed, () => {
 
   it("needs nothing for a plan longer than a week", async () => {
     const { goal } = await classTest({ daily: 30, targetDate: "2026-11-20" });
+
     await expect(getShortPlanPracticeNeed(goal.id)).resolves.toBeNull();
   });
 });

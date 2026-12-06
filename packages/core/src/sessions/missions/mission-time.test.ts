@@ -83,6 +83,7 @@ describe("what a mission still asks", () => {
     });
 
     const [done] = await readMissions(session.id);
+
     expect(done).toMatchObject({ done: 2, status: "done" });
     expect(done).not.toHaveProperty("minutes");
   });

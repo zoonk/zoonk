@@ -220,6 +220,7 @@ test.describe("Apple subscription API", () => {
     });
 
     expect(acknowledgedResponse.status()).toBe(204);
+
     await apiContext.dispose();
   });
 });

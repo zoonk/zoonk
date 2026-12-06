@@ -46,6 +46,7 @@ Which sensor has more readings?`),
       await page.getByRole("button", { name: /^Continue/u }).click();
 
       const table = page.getByRole("table");
+
       await expect.element(table.getByRole("columnheader", { name: "Formula" })).toBeVisible();
       await expect.element(table.getByRole("cell", { name: "350,000" })).toBeVisible();
       // Math without server-drawn markup is drawn once KaTeX loads.
@@ -62,6 +63,7 @@ Which sensor has more readings?`),
 
       await page.getByRole("button", { name: /^Check/u }).click();
       await page.getByRole("button", { name: /^Continue/u }).click();
+
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     });
   });

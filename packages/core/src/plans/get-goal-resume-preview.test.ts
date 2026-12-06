@@ -76,9 +76,11 @@ describe(getGoalResumePreview, () => {
     const other = await userFixture();
 
     mockSession(other.id);
+
     await expect(getGoalResumePreview(goal.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(getGoalResumePreview(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({

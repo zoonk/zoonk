@@ -36,6 +36,7 @@ describe("block starts", () => {
     const day = await setup();
     const before = await versions(day);
     const results = await Promise.all([start(day), start(day)]);
+
     expect(results.map((result) => result.status)).toStrictEqual(["ready", "ready"]);
     expect(revalidateTag).not.toHaveBeenCalled();
 
@@ -47,8 +48,11 @@ describe("block starts", () => {
     expect(readBlockPayload(active).timing?.activeAt).toBeTypeOf("string");
 
     const changed = { ...before };
+
     await expect(versions(day)).resolves.toStrictEqual(changed);
+
     vi.setSystemTime(new Date(Date.now() + 60_000));
+
     await expect(start(day)).resolves.toStrictEqual(results[0]);
     await expect(versions(day)).resolves.toStrictEqual(changed);
 
@@ -67,8 +71,11 @@ describe("block starts", () => {
     const day = await setup();
     const other = await studySessionBlockFixture({ position: 1, sessionId: day.session.id });
     const before = await versions(day);
+
     await expect(start(day)).resolves.toMatchObject({ status: "ready" });
+
     vi.setSystemTime(new Date(Date.now() + 60_000));
+
     await expect(start(day, other.id)).resolves.toMatchObject({ status: "ready" });
 
     const paused = await prisma.studySessionBlock.findUniqueOrThrow({

@@ -94,7 +94,9 @@ async function finishLesson({
   last,
 }: Pick<ReturnType<typeof openPictures>, "current" | "last">) {
   await answerCurrent({ current });
+
   await expect.element(page.getByText(last.content.text)).toBeVisible();
+
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 }
 
@@ -104,6 +106,7 @@ async function resyncMissingAnswer({
   state,
 }: Pick<ReturnType<typeof openPictures>, "current" | "last" | "state">) {
   await finishLesson({ current, last });
+
   await expect.poll(() => state()?.notice).toBe("answerNotSaved");
   await expect.element(page.getByText(NOT_SAVED)).toBeVisible();
 }
@@ -117,6 +120,7 @@ describe("picture loss during a lesson", () => {
       .mockResolvedValue([]);
 
     const { picture, state } = openPictures({ getLessonPictures }, WAIT_MS - POLL_MS / 2);
+
     await expect.poll(() => getLessonPictures.mock.calls.length).toBeGreaterThan(0);
 
     getLessonPictures.mockImplementation(async (stepIds) =>
@@ -126,6 +130,7 @@ describe("picture loss during a lesson", () => {
     );
 
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+
     expect(getLessonPictures).toHaveBeenLastCalledWith([picture.id]);
     expect(state()?.queue).toContain(picture.id);
   });
@@ -149,6 +154,7 @@ describe("picture loss during a lesson", () => {
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await page.getByRole("button", { exact: true, name: "Finish" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     expect(adapters.completeLesson).toHaveBeenCalledOnce();
   });
@@ -194,6 +200,7 @@ describe("picture loss during a lesson", () => {
       );
 
       await (resyncFirst ? answerCurrent({ current }) : finishLesson({ current, last }));
+
       await expect.element(page.getByText(picture.content.question)).toBeVisible();
       await expect.element(page.getByText(PICTURE_READY)).toBeVisible();
       await expect.element(page.getByText(NOT_SAVED)).not.toBeInTheDocument();
@@ -204,6 +211,7 @@ describe("picture loss during a lesson", () => {
   it("still requires a newly written numbered screen after 152 seconds", async () => {
     const { picture, state } = openPictures();
     await act(() => vi.advanceTimersByTimeAsync(EARLY_WAIT_MS));
+
     expect(state()?.queue).toContain(picture.id);
   });
 
@@ -224,7 +232,9 @@ describe("picture loss during a lesson", () => {
     });
 
     await expect.element(page.getByText(picture.content.question)).toBeVisible();
+
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS * 2));
+
     await expect.element(page.getByText(last.content.text)).toBeVisible();
   });
 
@@ -233,6 +243,7 @@ describe("picture loss during a lesson", () => {
     await page.getByRole("textbox", { name: current.content.question }).fill(ANSWER);
     const before = state();
     await waitForPictureDeadline();
+
     expect(state()?.queue).not.toContain(picture.id);
     expect(state()?.answers[current.id]).toStrictEqual(before?.answers[current.id]);
     expect(state()?.stepStartedAt).toBe(before?.stepStartedAt);
@@ -283,8 +294,10 @@ describe("picture loss during a lesson", () => {
       }
 
       await expect.poll(() => state()?.phase).toBe(phase);
+
       const before = state();
       await act(() => vi.advanceTimersByTimeAsync(POLL_MS * 3));
+
       expect(state()?.queue).not.toContain(picture.id);
       expect(state()?.phase).toBe(phase);
       expect(state()?.answers[current.id]).toStrictEqual(before?.answers[current.id]);
@@ -296,6 +309,7 @@ describe("picture loss during a lesson", () => {
       }
 
       await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
       await expect.element(page.getByText(last.content.text)).toBeVisible();
     },
   );
@@ -348,6 +362,7 @@ describe("picture loss during a lesson", () => {
     startLesson.mockResolvedValue({ ...run, optionalStepIds: [picture.id] });
 
     await resyncMissingAnswer({ current, last, state });
+
     expect(state()?.queue).not.toContain(picture.id);
 
     await answerCurrent({ current });
@@ -367,14 +382,18 @@ describe("picture loss during a lesson", () => {
     await page.getByRole("textbox", { name: current.content.question }).fill(ANSWER);
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
     await expect.element(page.getByText(last.content.text)).toBeVisible();
+
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
     await expect.poll(() => completeLesson).toHaveBeenCalled();
     await expect.poll(() => state()?.notice).toBe("answerNotSaved");
     await expect.element(page.getByText(NOT_SAVED)).toBeVisible();
     expect(state()?.queue).not.toContain(picture.id);
 
     await answerCurrent({ current });
+
     await expect.poll(() => completeLesson).toHaveBeenCalledTimes(2);
     expect(state()?.queue).not.toContain(picture.id);
   });
@@ -393,6 +412,7 @@ describe("picture loss during a lesson", () => {
 
       const adapters = buildAdapters(lesson, { startLesson: vi.fn(async () => start) });
       renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
+
       await expect.element(page.getByText(picture.content.question)).not.toBeInTheDocument();
       expect(adapters.completeLesson).not.toHaveBeenCalled();
 
@@ -416,6 +436,7 @@ describe("picture loss during a lesson", () => {
     });
 
     renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
+
     await expect.poll(() => adapters.startLesson).toHaveBeenCalledOnce();
     await expect.element(page.getByText(picture.content.question)).toBeVisible();
     expect(adapters.completeLesson).not.toHaveBeenCalled();
@@ -455,6 +476,7 @@ describe("picture loss during a lesson", () => {
     );
 
     await finishLesson({ current, last });
+
     await expect.element(page.getByText(picture.content.question)).toBeVisible();
     await expect.element(page.getByText(PICTURE_READY)).toBeVisible();
     expect(startLesson).toHaveBeenLastCalledWith({ runId: run.runId });

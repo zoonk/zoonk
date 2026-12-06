@@ -37,6 +37,7 @@ describe("plan preview validity", () => {
 
   it("requires both the previewed operations and the same server plan revision", () => {
     const state = resolvePlanPreview({ current: request, preview: unchanged, request });
+
     expect(currentPlanPreview({ operations: [...operations], plan, state })).toBe(state);
 
     expect(currentPlanPreview({ operations, plan: { ...plan }, state })).toBe(state);
@@ -54,6 +55,7 @@ describe("plan preview validity", () => {
   it("drops a late response after cancellation or another preview request", () => {
     const idle = { status: "idle" } as const;
     const newer = { ...request };
+
     expect(resolvePlanPreview({ current: idle, preview: unchanged, request })).toBe(idle);
     expect(resolvePlanPreview({ current: newer, preview: unchanged, request })).toBe(newer);
   });

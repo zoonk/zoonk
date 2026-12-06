@@ -89,6 +89,7 @@ describe("a CGU 2026 specialty, as its notice was read", () => {
 
   it("sizes a full mock the same when the reading lists the objective tests without a count", () => {
     const structure = { ...CGU, mock: UNCOUNTED_SECTION };
+
     expect(countFullMockByTest({ choices: PICKED, structure })).toStrictEqual(whole);
   });
 

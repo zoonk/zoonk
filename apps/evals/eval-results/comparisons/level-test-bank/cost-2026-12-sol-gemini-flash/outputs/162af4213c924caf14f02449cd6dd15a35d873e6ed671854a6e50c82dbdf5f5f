@@ -1,0 +1,316 @@
+{
+  "questions": [
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "R$ 9,00",
+        "R$ 8,00",
+        "R$ 7,00",
+        "R$ 6,00"
+      ],
+      "passage": "Suco de laranja: R$ 8,00\nSuco de uva: R$ 9,00\nSuco de maçã: R$ 7,00\nSuco de abacaxi: R$ 6,00",
+      "question": "How much is the grape juice?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A1",
+      "options": [
+        "In the living room",
+        "In the bedroom",
+        "In the kitchen",
+        "In the bathroom"
+      ],
+      "passage": "Ana, sua mochila está na sala. Seu casaco está no quarto. Sua garrafa está na cozinha.",
+      "question": "Where is Ana's jacket?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A1",
+      "options": [
+        "At three o’clock",
+        "At two o’clock",
+        "At four o’clock",
+        "At five o’clock"
+      ],
+      "passage": "Atenção: o ônibus do centro sai às duas. O ônibus da feira sai às três.",
+      "question": "What time does the bus to downtown leave?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "At the bakery",
+        "At the market",
+        "At the park",
+        "At the movie theater"
+      ],
+      "passage": "Oi, Ana! Hoje eu tô no mercado. Amanhã eu te espero na padaria, tá?",
+      "question": "Where will the speaker wait for Ana tomorrow?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A2",
+      "options": [
+        "Buy bread and eat lunch.",
+        "Eat breakfast and go to the beach.",
+        "Drop off the bags and eat lunch.",
+        "Buy bread and eat breakfast."
+      ],
+      "passage": "Plano de sábado: vamos pegar o ônibus para Paraty depois do café da manhã. Antes do café, vamos comprar pão na padaria. Quando chegarmos a Paraty, deixamos as malas na pousada, almoçamos e vamos à praia.",
+      "question": "Which two things are planned before the bus ride to Paraty?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A2",
+      "options": [
+        "The backyard.",
+        "The street.",
+        "The hallway.",
+        "The garage."
+      ],
+      "passage": "Lucas, o seu quarto é o dos fundos. O quarto da frente dá para a rua, o do meio dá para o corredor e o pequeno dá para a garagem. A janela do quarto dos fundos dá para o quintal.",
+      "question": "What does the window in Lucas's room look out onto?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A2",
+      "options": [
+        "Thursday at eleven",
+        "Tuesday at nine",
+        "Thursday at nine",
+        "Tuesday at eleven"
+      ],
+      "passage": "Oi, Ana! Sua consulta era terça às nove, mas a dentista não vai estar aqui nesse dia. Passei a consulta para quinta. O horário continua o mesmo. Na quinta, a limpeza do Pedro ficou para as onze.",
+      "question": "When is Ana’s dental appointment now?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A2",
+      "options": [
+        "Have lunch, then stop at the bakery.",
+        "Stop at the bakery, then have lunch.",
+        "Take the bus to the park, then have lunch.",
+        "Have lunch, then take the bus to the park."
+      ],
+      "passage": "Oi, Lucas! No sábado, vamos pegar o ônibus até o parque. Quando a gente chegar, vamos andar de bicicleta. O almoço vai ser depois do passeio, e na volta a gente passa na padaria.",
+      "question": "What will Lucas and the speaker do after the bike ride, and in what order?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B1",
+      "options": [
+        "To work when the bakery is less busy.",
+        "To get into the habit of waking up early.",
+        "To fit her schedule around her sister’s babysitting.",
+        "To spend the morning at home with her son."
+      ],
+      "passage": "Comecei a trabalhar numa padaria em Curitiba na semana passada. A gerente me ofereceu o turno da tarde, que costuma ser mais tranquilo. Mesmo assim, pedi para trabalhar de manhã. Minha irmã só pode cuidar do meu filho até o meio-dia. Com o horário da manhã, consigo chegar em casa antes de ela sair para o trabalho. Ainda estou me acostumando a acordar cedo.\n\nAna",
+      "question": "Why did Ana ask to work the morning shift?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B1",
+      "options": [
+        "The writer started by shortening a pair of pants.",
+        "The writer learned to measure and cut fabric.",
+        "The writer finished a skirt without any help.",
+        "The writer gained more skills than expected."
+      ],
+      "passage": "Quando me inscrevi no curso de costura, em Recife, achei que ia aprender só a fazer pequenos consertos. Na primeira aula, fiz a barra de uma calça. Depois, a professora mostrou como tirar as medidas e cortar o tecido. No fim do curso, fiz uma saia inteira sem ajuda. Saí de lá sabendo fazer bem mais do que eu imaginava.",
+      "question": "What is the main point of the writer’s account of the sewing course?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B1",
+      "options": [
+        "She's too tired after the bus breakdown to join them for dinner.",
+        "She doesn't know where the restaurant is yet.",
+        "She thinks she can get something to eat sooner at the inn.",
+        "She might not be able to get into her room later."
+      ],
+      "passage": "Oi, Ana. O ônibus pra Curitiba quebrou, mas já mandaram outro buscar a gente. Tô cansada e morrendo de fome, mas, quando eu chegar, vou direto pra pousada em vez de jantar com vocês. O rapaz da recepção só fica até as dez. Depois que ele sai, não tem ninguém pra entregar a chave do quarto. Me manda o endereço do restaurante mesmo assim?",
+      "question": "Why is the speaker going straight to the inn instead of joining Ana for dinner?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B1",
+      "options": [
+        "It took too long considering how little of the song they covered.",
+        "It was useful mainly for learning to follow the singer nearby.",
+        "It paid off because the speaker could sing without help.",
+        "It would have been worthwhile only if they'd finished the song."
+      ],
+      "passage": "Pedro, fui ao ensaio do coral do bairro ontem. A gente passou quase uma hora na mesma parte da música, e no começo eu achei que não ia aguentar. Só que, na última vez, finalmente consegui cantar sem seguir a voz da moça do meu lado. Pra mim, valeu a pena repetir tanto, mesmo sem chegar ao fim da música.",
+      "question": "What did the speaker think about spending so much of choir practice on one part of the song?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B2",
+      "options": [
+        "The extra check takes enough time to justify going back to the old routine.",
+        "The extra check makes getting orders out quicker than it used to be.",
+        "The extra check makes sense for coworkers' orders but not for the writer's own.",
+        "The extra check is worth keeping despite the time it adds."
+      ],
+      "passage": "Pessoal, na primeira semana em que os pedidos passaram a ser conferidos por outra pessoa antes do envio, saí daqui depois das sete duas vezes. Até deixei aberta a planilha antiga, aquela em que cada um cuidava dos próprios pedidos do começo ao fim. Na sexta, porém, a Camila percebeu que eu tinha trocado os endereços de duas entregas, embora eu já tivesse lido os dois pedidos. Hoje fechei a planilha antiga. Na escala que estou mandando para a próxima semana, deixei um horário de conferência até para os meus pedidos.",
+      "question": "How does the writer feel about having someone else check each order before it goes out?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B2",
+      "options": [
+        "The faster walk shows that making it easier to cross the square was the right priority.",
+        "The faster walk needs to be confirmed by timing the route again at a busier hour.",
+        "The faster walk tells us nothing about what people lost when they could no longer sit there.",
+        "The faster walk matters mainly because it makes bringing deliveries to the market less time-consuming."
+      ],
+      "passage": "No relatório sobre a reforma da praça, a prefeitura comemora que agora se leva menos tempo para ir do ponto de ônibus à feira. Fiz o caminho ontem e, de fato, nem precisei desviar de ninguém. Antes, na sombra do pé de manga, tinha gente esperando a hora da consulta no posto e feirante descansando entre uma entrega e outra. Os bancos dali não voltaram depois da obra. Se alguém da prefeitura quiser cronometrar o caminho de novo, pode ir no mesmo horário: vai encontrar a passagem livre.",
+      "question": "What point is the writer making about the city's report on the square?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B2",
+      "options": [
+        "The stitching looked rough enough to justify asking for a redo.",
+        "The repair held up well enough to outweigh its rough appearance.",
+        "The repair was good enough for dry days but not for rain.",
+        "The work was acceptable for the sole but not for a loose heel."
+      ],
+      "passage": "Sabe aquela sapataria aqui do bairro? Levei minha bota lá depois que a sola abriu no meio da rua. Quando fui buscar, dei de cara com uma costura bem mais grossa que a original. Até guardei o recibo, pensando em voltar lá pra reclamar. Só que, no sábado, peguei chuva com a bota e cheguei em casa de meia seca. Joguei o recibo fora. Já deixei meu outro par, que tá com o salto solto, separado perto da porta.",
+      "question": "How does the speaker end up feeling about the repair?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B2",
+      "options": [
+        "Faster notifications are getting packages into residents' hands sooner than before.",
+        "Follow-up reminders are the feature that makes package pickup more convenient.",
+        "Faster notifications can look like progress without improving pickup for residents.",
+        "The notifications would be more useful if the first alert went out sooner."
+      ],
+      "passage": "Aqui no prédio, a portaria passou a avisar pelo celular quando chega encomenda. Na reunião, mostraram que agora o aviso sai em menos de um minuto. Ontem, o meu chegou quando eu ainda estava no ônibus. Até eu chegar em casa, recebi mais dois, lembrando que o pacote continuava lá. No relatório da portaria, foram três avisos entregues com sucesso. Minha encomenda subiu comigo no mesmo horário de sempre.",
+      "question": "What point is the speaker making about the new package notifications?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "It makes them question their own sense of entitlement to Celina’s private life.",
+        "It makes them piece together what happened from clues the narrator may have overlooked.",
+        "It makes them appreciate how accurately the narrator can read Celina’s habits from everyday details.",
+        "It makes them wonder whether Celina is deliberately keeping her neighbors guessing about her life."
+      ],
+      "passage": "No romance, dona Celina é daquelas vizinhas de quem se sabe a hora de pôr o lixo para fora, mas não o motivo de uma ausência. A narradora, que mora no mesmo andar, anota até o barulho das chaves. Quando aparece uma carta por baixo da porta, a gente se dá por autorizado a abri-la. A carta, porém, some entre um capítulo e outro, sem que o livro faça disso um mistério. Dei por mim, na última página, refazendo mentalmente os horários de Celina. É curioso: a mulher mal abre a boca e, ainda assim, quem acaba se dando a conhecer é quem ficou à espreita.",
+      "question": "According to the review, what does the novel do with readers’ curiosity about Celina?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Keep the time available as long as employees are finding better ways to work.",
+        "Keep the time available without requiring employees to show what came of it.",
+        "Keep the time open mainly for coworkers who have a shared problem to solve.",
+        "Keep the time available, but let employees report individual work instead of group accomplishments."
+      ],
+      "passage": "Na firma, a sexta sem reunião começou como um acerto de corredor: quem tivesse uma manhã livre não precisava arranjar motivo para justificá-la. Na primeira sexta, da conversa ao pé da mesa da Ana saiu um jeito de parar de refazer a mesma planilha. Na segunda, cada um ficou no seu canto. Quando a chefia resolveu oficializar a ideia, batizou o horário de “janela de colaboração” e pediu, no formulário, um exemplo de colaboração por semana. Tomara que a chefia não desista das sextas ao ver o primeiro formulário em branco. Era justamente numa manhã dessas, em que não havia nada para contar, que ninguém precisava sair à cata de assunto.",
+      "question": "What approach to meeting-free Fridays best reflects the columnist’s view?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "It gives visitors a starting point for discoveries that feel like their own.",
+        "It stays out of the way so visitors can rely on what they already know.",
+        "It quietly steers visitors toward the interpretation intended by the people who wrote it.",
+        "It makes the background information memorable enough for visitors to recall after the exhibit."
+      ],
+      "passage": "Olha, quando me dizem que a legenda de uma exposição passou despercebida, eu não sei de saída se isso é elogio. Tem legenda que some porque não deu ao visitante nem por onde começar. Mas outro dia ouvi uma moça dizer, diante de um quadro, que só então tinha reparado na janela. A legenda nem mencionava janela; situava a cena num bairro onde, pelo que ela contou, tinha morado. Eu tinha visto quando ela parou pra ler. Na saída, a moça jurava que nem tinha lido nada. Pois é, tem hora em que eu prefiro não desmentir.",
+      "question": "What does the radio guest value about the exhibit label in the story?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "The departure seems premature because the speaker’s mother still needs help with the baking.",
+        "The departure becomes part of a longer story of learning from each other.",
+        "The departure seems to have begun when the speaker took charge of the bread.",
+        "The departure feels justified now that the speaker can help without returning to work."
+      ],
+      "passage": "Quando eu saí da padaria da família, achei que um dia ia conseguir dizer se tinha feito a escolha certa. Meses depois, minha mãe, que ficou lá, me pediu a receita do pão de milho. Quase falei: “Mas você sabe de cor.” Aí lembrei que, antes de sair, já era eu que acertava o ponto. Passei a receita por áudio e, no fim, me peguei perguntando se ela ainda abria a massa do jeito que tinha me ensinado. Engraçado. Até ali, eu vinha contando essa história como se tivesse começado quando entreguei a chave.",
+      "question": "How does the exchange about the recipe change the way the speaker looks back on leaving the bakery?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C2",
+      "options": [
+        "It shows how repetition plants a clue readers can use to anticipate the division.",
+        "It shows how richly observed household details make up for a plot with few surprises.",
+        "It shows how repetition leads readers to adopt the siblings’ sense of what counts.",
+        "It shows how anticipating the division lets readers see past the siblings’ judgments from the start."
+      ],
+      "passage": "O romance é previsível, como disseram na roda de leitura da biblioteca. Não há grande perspicácia em adivinhar que, no capítulo seguinte, os irmãos voltarão à mesa da cozinha para repartir o que ainda resta da casa. A autora não disfarça a simetria: até a toalha de plástico vem invariavelmente descrita pela queimadura de cigarro num dos cantos. Só na terceira volta se diz de quem era o cigarro. O leitor que vinha pulando a descrição para chegar à partilha terá de voltar duas páginas; não porque ali se esconda uma pista, mas porque o nome é o da tia que, nas contas dos irmãos, não deixou nada naquela casa. A essa altura, a partilha conta com mais um par de mãos.",
+      "question": "What does the reviewer accomplish by conceding that the novel is predictable?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C2",
+      "options": [
+        "A remembered time can be as reliable as a time entered in a written record.",
+        "A truthful account can preserve a mistaken belief that shaped the experience.",
+        "A factual correction earns its place chiefly by clearing someone of misplaced blame.",
+        "A childhood memory is best preserved by leaving later corrections out of the account."
+      ],
+      "passage": "Durante anos, contei que, no dia em que a escola ficou sem luz, meu pai só apareceu às seis. Eu não tinha relógio; às seis, na minha cabeça de menina, fechavam-se os portões. Uma caderneta da portaria, que apareceu na mudança da minha mãe, registra a saída às cinco e vinte. Não vou pleitear quarenta minutos contra a letra miúda do porteiro. A caderneta, aliás, absolve meu pai com uma eficácia que ele, se fosse vivo, provavelmente acharia excessiva. Experimentei contar o episódio com a hora certa: ficou parecendo que eu tinha esperado no pátio sabendo que ainda faltavam quarenta minutos para fecharem o portão. Restituí as seis ao relato, ao lado das cinco e vinte. Minha mãe quis saber qual das duas ia entre parênteses. Deixei as duas na linha.",
+      "question": "What assumption underlies the essayist’s decision to leave both times on the same line?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "The host treats an unofficial gathering spot as something residents were owed back.",
+        "The host treats the benches as the return of a feature in the square’s original design.",
+        "The host treats the benches as compensation for the loss of space to walk through the square.",
+        "The host treats the benches as offering a way to socialize that the old square lacked."
+      ],
+      "passage": "Passa da uma aqui em Belo Horizonte. Antes da próxima música, uma coisinha. A prefeitura anunciou a instalação de bancos na praça e uma ouvinte escreveu que era uma restituição. Fui conferir: banco, ali, não havia. Havia uma mureta onde o pessoal se aboletava no fim da tarde, até que alargaram a calçada e a mureta veio abaixo. No desenho antigo da praça, aquele cantinho constava como área de passagem. No desenho novo, os bancos aparecem sob a rubrica de benfeitorias. Restituição, hein? A palavra chegou aqui sem aspas. Vou deixar assim mesmo. Quem estiver ouvindo da janela, dá pra ver de longe como ficaram os bancos: virados uns pros outros.",
+      "question": "What does the radio host convey by keeping the listener’s word “restitution” without quotation marks?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "She shows how an accurate record can make a narrowly defined vote look like broad agreement.",
+        "She shows how a usually careful secretary can edit the minutes to make a disputed vote look unanimous.",
+        "She shows how letting vendors speak before the vote confirms that the recorded result reflects the neighborhood’s views.",
+        "She shows how the archive index creates the false impression that the vendors were barred from speaking."
+      ],
+      "passage": "— Rafael, como historiadora, eu compro a sua premissa: o secretário da associação não aparava as arestas. Se alguém votasse contra, lá ia o voto, com nome e sobrenome. Agora, repara nessa ata aqui: a mudança da feira foi aprovada por unanimidade. Na linha de cima, a relação dos presentes. Cadê os feirantes?\n— Mas feirante podia falar, Beatriz. Tinha aquela rodada de depoimentos antes da votação.\n— Tinha. E aí o secretário fechava a lista de convidados e abria a dos votantes. Sem pular uma vírgula. Pra quem chega ao arquivo pelo índice de deliberações, que sossego de bairro, né?",
+      "question": "How does Beatriz use her agreement with Rafael about the secretary to make her point?",
+      "skill": "listening"
+    }
+  ]
+}

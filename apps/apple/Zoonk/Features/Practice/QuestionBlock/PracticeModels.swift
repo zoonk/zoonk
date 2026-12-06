@@ -49,7 +49,7 @@ enum AnswerSender: Sendable {
   case check, notSure
 }
 
-enum PracticeAnswer: Hashable, Sendable, Codable {
+enum PracticeAnswer: Hashable, Sendable, Codable, PickableAnswer {
   case choice(Int)
   case choices([Int])
   case dontKnow
@@ -90,6 +90,13 @@ enum PracticeAnswer: Hashable, Sendable, Codable {
     case .choice(let index): [index]
     case .choices(let indexes): indexes
     default: []
+    }
+  }
+
+  var isPick: Bool {
+    switch self {
+    case .choice, .choices, .matches, .order, .trueFalse, .partial, .pairing: true
+    case .dontKnow, .number, .text, .typing: false
     }
   }
 

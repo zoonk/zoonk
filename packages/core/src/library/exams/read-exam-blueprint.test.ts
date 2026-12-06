@@ -31,9 +31,11 @@ describe("shared blueprint reads", () => {
     });
 
     mockSession(other.id);
+
     await expect(getExamBlueprint({ blueprintId: blueprint.id })).resolves.toBeNull();
 
     mockSession(null);
+
     await expect(getExamBlueprint({ blueprintId: blueprint.id })).resolves.toBeNull();
   });
 

@@ -42,6 +42,7 @@ describe(startStudyBlock, () => {
     };
 
     const started = await startStudyBlock(input);
+
     expect(started.status).toBe("ready");
     await expect(startStudyBlock(input)).resolves.toStrictEqual(started);
     await expect(ledgerCount(session.id)).resolves.toBe(1);

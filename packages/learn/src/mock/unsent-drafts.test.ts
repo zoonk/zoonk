@@ -109,6 +109,7 @@ describe("unsent mock drafts", () => {
     // Two tabs answering different questions write independent keys without overwriting each other.
     keepUnsentMockDraft({ blockId: "mock-1", draft: q1v1, keepPlace: false });
     keepUnsentMockDraft({ blockId: "mock-1", draft: q2, keepPlace: false });
+
     expect(globalThis.localStorage.getItem("mock:mock-1:q1")).not.toBeNull();
     expect(globalThis.localStorage.getItem("mock:mock-1:q2")).not.toBeNull();
 
@@ -128,6 +129,7 @@ describe("unsent mock drafts", () => {
 
     dropUnsentMockDraft({ blockId: "mock-1", draft: q1v2 });
     dropUnsentMockDraft({ blockId: "mock-1", draft: q2 });
+
     expect(globalThis.localStorage).toHaveLength(0);
   });
 
@@ -175,9 +177,11 @@ describe("unsent mock drafts", () => {
     expect(restoreUnsentMockDrafts({ blockId: "mock-1", view: section1 })).toStrictEqual([first]);
 
     clearHandedInMockDrafts({ blockId: "mock-1", next: section1, previous: section1 });
+
     expect(restoreUnsentMockDrafts({ blockId: "mock-1", view: section1 })).toStrictEqual([first]);
 
     clearHandedInMockDrafts({ blockId: "mock-1", next: section2, previous: section1 });
+
     expect(globalThis.localStorage.getItem("mock:mock-1:q1")).toBeNull();
     expect(restoreUnsentMockDrafts({ blockId: "mock-1", view: section2 })).toStrictEqual([next]);
 

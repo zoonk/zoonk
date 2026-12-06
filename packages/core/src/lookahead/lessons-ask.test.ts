@@ -185,6 +185,7 @@ describe(endLessonsAsk, () => {
       });
 
       await expect(getDayOutlines(day)).resolves.toBe("awaiting");
+
       await followWrittenLessons(input);
 
       await expect(getDayOutlines(day)).resolves.toBe("idle");
@@ -232,6 +233,7 @@ describe(endLessonsAsk, () => {
     const day = { goal, localDate: new Date("2020-09-28T00:00:00Z") };
 
     await endLessonsAsk(input);
+
     await expect(getDayOutlines(day)).resolves.toBe("awaiting");
 
     await prisma.course.update({
@@ -240,6 +242,7 @@ describe(endLessonsAsk, () => {
     });
 
     await expect(getDayOutlines(day)).resolves.toBe("awaiting");
+
     await endLessonsAsk(input);
 
     await expect(getDayOutlines(day)).resolves.toBe("idle");
@@ -262,9 +265,11 @@ describe(endLessonsAsk, () => {
     const day = { goal: ownedGoal, localDate: new Date("2020-09-28T00:00:00Z") };
 
     await expect(getDayOutlines(day)).resolves.toBe("awaiting");
+
     vi.setSystemTime(new Date(WAITING_START.getTime() + OUTLINE_STALE_AFTER_MS));
 
     await expect(getDayOutlines(day)).resolves.toBe("idle");
+
     await followWrittenLessons({ askedAt, goalId: goal.id });
 
     await expect(

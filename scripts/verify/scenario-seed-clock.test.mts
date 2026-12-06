@@ -12,6 +12,7 @@ describe("scenario rows on the learner's calendar day", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(instant));
     const clock = seedClock("America/New_York");
+
     expect(clock.localDate.toISOString()).toBe(expected);
     expect(clock.now.toISOString()).toBe(new Date(instant).toISOString());
   });

@@ -24,7 +24,7 @@ export const lessonRegenerationRequestSchema = z
   })
   .strict()
   .refine((body) => Boolean(body.model ?? body.promptVersion), {
-    message: "Send a model, a prompt version or both",
+    error: "Send a model, a prompt version or both",
   })
   .meta({ id: "LessonRegenerationRequest" });
 

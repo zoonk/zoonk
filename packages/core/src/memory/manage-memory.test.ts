@@ -144,12 +144,14 @@ describe(updateMemorySettings, () => {
     });
 
     expect(revalidateTag).toHaveBeenCalledWith(getMemoryCacheTag(user.id), { expire: 0 });
+
     const off = await getCurrentUserMemory();
 
     expect(off?.enabled).toBe(false);
     expect(off?.facts).toHaveLength(1);
 
     await updateMemorySettings({ enabled: true });
+
     await expect(getCurrentUserMemory()).resolves.toMatchObject({ enabled: true });
 
     await expect(updateMemorySettings({ enabled: true })).resolves.toStrictEqual({
@@ -174,6 +176,7 @@ describe(updateMemorySettings, () => {
     await updateMemorySettings({ enabled: false });
 
     const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+
     expect(profile?.memoryEnabled).toBe(false);
   });
 });
@@ -295,6 +298,7 @@ describe(updateMemoryFact, () => {
     });
 
     const flagged = await prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } });
+
     expect(flagged).toMatchObject({ sensitive: true, statement: "Has diabetes" });
   });
 
@@ -311,6 +315,7 @@ describe(updateMemoryFact, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     const unchanged = await prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } });
+
     expect(unchanged.statement).toBe("Owner's fact");
   });
 });
@@ -503,6 +508,7 @@ describe(undoMemoryChanges, () => {
     });
 
     const memory = await getCurrentUserMemory();
+
     expect(memory?.facts.map((fact) => fact.statement)).toStrictEqual(["Wants Medicine"]);
   });
 
@@ -524,6 +530,7 @@ describe(undoMemoryChanges, () => {
     ).resolves.toStrictEqual({ status: "conflict" });
 
     const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: added.id } });
+
     expect(untouched.status).toBe("active");
     expect(revalidateTag).not.toHaveBeenCalled();
   });
@@ -537,6 +544,7 @@ describe(undoMemoryChanges, () => {
     ).resolves.toStrictEqual({ status: "conflict" });
 
     const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: theirs.id } });
+
     expect(untouched.status).toBe("active");
     expect(revalidateTag).not.toHaveBeenCalled();
   });
@@ -616,6 +624,7 @@ describe(exportCurrentUserMemory, () => {
 
   it("needs a session", async () => {
     mockSession(null);
+
     await expect(exportCurrentUserMemory()).resolves.toBeNull();
   });
 });

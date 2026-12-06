@@ -29,10 +29,12 @@ describe("staff writing repair authority", () => {
     ]);
 
     sendStaffAuthorization(`Bearer ${ordinary.accessToken}`);
+
     await expect(call(false)).resolves.toMatchObject({ status: 200 });
     await expect(call(true)).resolves.toMatchObject({ status: 403 });
 
     sendStaffAuthorization(`Bearer ${privileged.accessToken}`);
+
     await expect(call(true)).resolves.toMatchObject({ status: 200 });
   });
 });

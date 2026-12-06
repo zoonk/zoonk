@@ -30,9 +30,11 @@ describe(createWritingClock, () => {
     clock.typed({ visible: true });
     vi.advanceTimersByTime(4 * MS_PER_MINUTE);
     vi.setSystemTime(Date.now() - 2 * MS_PER_DAY);
+
     expect(clock.durationMs()).toBe(4 * MS_PER_MINUTE);
 
     vi.setSystemTime(Date.now() + 3 * MS_PER_DAY);
+
     expect(clock.durationMs()).toBe(4 * MS_PER_MINUTE);
   });
 

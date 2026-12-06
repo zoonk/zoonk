@@ -125,6 +125,7 @@ describe(pullLessonsForRegeneration, () => {
     });
 
     mockAdminSession(admin.id);
+
     await expect(pullLessonsForRegeneration({})).resolves.toStrictEqual({ status: "invalid" });
   });
 });

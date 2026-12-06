@@ -227,6 +227,7 @@ describe("a learner who prepares an exam's first phase", () => {
 
   it("weighs every area of the phase by its place in it", () => {
     const shares = listPlanShares(firstPhase);
+
     expect(new Set(shares).size).toBe(1);
   });
 

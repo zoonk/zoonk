@@ -235,6 +235,7 @@ describe(getSyllabusView, () => {
     const { goal } = await signedInExamLearner({ topics: false });
 
     mockSession(null);
+
     await expect(getSyllabusView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();
@@ -561,9 +562,11 @@ describe(getSyllabusView, () => {
       attemptFixture({ answer, isPlacement: true, itemId: item.id, skillId, userId: user.id });
 
     await Promise.all(bank!.slice(0, 3).map((entry) => answerRight(entry)));
+
     await expect(readTopicStatus("Princípios fundamentais")).resolves.toBe("notPlanned");
 
     await answerRight(bank![3]!);
+
     await expect(readTopicStatus("Princípios fundamentais")).resolves.toBe("known");
   });
 

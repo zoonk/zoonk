@@ -100,9 +100,11 @@ describe(requestSkillOutline, () => {
     });
 
     const bands = request.status === "start" ? request.need.bands : [];
+
     expect(bands.flatMap((band) => band.skills.map((skill) => skill.id))).not.toContain(later.id);
 
     await requestSkillOutline({ goalId: goal.id, skillId: first?.id ?? "" });
+
     await expect(countOutlineUses(user.id)).resolves.toBe(1);
   });
 

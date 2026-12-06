@@ -36,6 +36,7 @@ describe(writeCourseDetails, () => {
       });
 
       await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("written");
+
       const stored = await readCourse(course.id);
 
       expect(stored).toMatchObject({

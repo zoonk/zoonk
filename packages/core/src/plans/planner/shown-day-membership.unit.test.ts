@@ -82,6 +82,7 @@ describe("shown-day membership", () => {
     const current = { ...original, items: save(first), todayShown: true };
     const preview = buildPlan(current);
     const opened = buildPlan({ ...current, lessons: [...current.lessons, lesson("b3", "B")] });
+
     expect(onToday(opened)).toStrictEqual(onToday(preview));
 
     expect(
@@ -112,6 +113,7 @@ describe("shown-day membership", () => {
     const next = { ...original, items: save(first), todayShown: true };
     const preview = buildPlan(next);
     const opened = buildPlan({ ...next, lessons: [...next.lessons, lesson("a4", "A")] });
+
     expect(onToday(opened)).toStrictEqual(onToday(preview));
 
     expect(opened.lessonRawMinutes.get("lesson:a1")).toStrictEqual(
@@ -304,7 +306,9 @@ describe("shown-day membership", () => {
     });
 
     const landing = readLanding({ input: next, savedKey });
+
     expect(landing).toMatchObject({ heldSkillsLand: true, landedOnly: true });
+
     const opened = buildPlan({ ...next, ...landing });
     const written = onToday(first).filter((entry) => entry.key.startsWith("lesson:"));
 
@@ -316,6 +320,7 @@ describe("shown-day membership", () => {
 
     const held = new Set(opened.items.map((item) => item.key));
     const lessonsToday = onToday(opened).filter((entry) => held.has(entry.key));
+
     expect(totalMinutes(lessonsToday)).toBeLessThanOrEqual(totalMinutes(onToday(first)));
   });
 });

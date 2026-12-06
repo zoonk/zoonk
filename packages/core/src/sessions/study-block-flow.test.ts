@@ -229,6 +229,7 @@ describe("study session blocks", () => {
     ).resolves.toStrictEqual({ status: "noAnswers" });
 
     const [first] = await answerBlockInOrder({ blockId, sessionId: session.id });
+
     expect(first?.status).toBe("ready");
 
     const detail = await getStudyBlock({ blockId, sessionId: session.id });
@@ -286,6 +287,7 @@ describe("study session blocks", () => {
     });
 
     const answers = await answerBlockInOrder({ blockId, sessionId });
+
     expect(answers[0]).toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
 
     await expect(finishStudyBlock({ blockId, input: {}, sessionId })).resolves.toMatchObject({

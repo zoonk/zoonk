@@ -130,6 +130,7 @@ describe(getOrCreateStepVariant, () => {
     });
 
     expect(summary.claimedRunIds.toSorted()).toStrictEqual(["concurrent-a", "concurrent-b"]);
+
     const ids = results.map((result) => result.status === "ready" && result.variant.id);
 
     expect(new Set(ids).size).toBe(1);
@@ -173,8 +174,10 @@ describe(getOrCreateStepVariant, () => {
 
     const result = await getOrCreateStepVariant({ ...TOOL, stepId: step.id });
     const replay = await getOrCreateStepVariant({ ...TOOL, stepId: step.id });
+
     expect(replay).toStrictEqual(result);
     expect(generateStepVariant).toHaveBeenCalledOnce();
+
     await getOrCreateStepVariant({ ...TOOL, stepId: step.id, workflowRunId: "next-preparation" });
 
     expect(generateStepVariant).toHaveBeenLastCalledWith(

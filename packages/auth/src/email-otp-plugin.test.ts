@@ -96,6 +96,7 @@ describe("email sign-in codes", () => {
     await sendCode(email);
 
     vi.setSystemTime(start + 6 * MS_PER_MINUTE);
+
     await expect(signIn(email, first)).resolves.toMatchObject({ user: { email } });
   });
 });

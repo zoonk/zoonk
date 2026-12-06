@@ -78,6 +78,7 @@ describe(readPageTags, () => {
 
   it("reads a directory page with a hundred thousand links", () => {
     const html = `<ul>${"<li><a href='/x'>x</a></li>".repeat(130_000)}</ul>`;
+
     expect(readHtml(html).links).toStrictEqual(["https://orbit.example/x"]);
   });
 
@@ -97,6 +98,7 @@ describe(readPageTags, () => {
     ["an unterminated script", "<script>const a = \"<a href='https://hidden.example/'>x</a>\";"],
   ])("ignores a link inside %s", (_case, html) => {
     const { links } = readHtml(`<html><body>${html}</body></html>`);
+
     expect(links).not.toContain("https://hidden.example/");
   });
 });

@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-precisao-sensores",
+  "costUsd": 0.069736,
+  "name": "answer keys",
+  "passed": 5,
+  "problems": [
+    "{\"itemLocator\":\"screens[2]\",\"keyedAnswer\":\"No sensor A\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"A is more accurate: its midpoint is 49.9 mm, only 0.1 mm from the reference. B is more precise: its readings span 0.1 mm rather than A’s 0.2 mm. Asking which sensor to “trust more” does not specify which criterion takes priority, so A is defensible for accuracy and B for repeatability.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 6
+}

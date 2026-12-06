@@ -101,6 +101,7 @@ describe("plan changes", () => {
     ).resolves.toStrictEqual({ reason: "alreadyIn", status: "unchanged" });
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(stored.settings).not.toMatchObject({ focusAreas: ["Math"] });
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
   });
@@ -122,6 +123,7 @@ describe("plan changes", () => {
     ).resolves.toStrictEqual({ change: null, status: "applied" });
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(stored.settings).toMatchObject({ focusAreas: [] });
   });
 
@@ -149,6 +151,7 @@ describe("plan changes", () => {
       });
 
       const moved = await lastDate(plan.id);
+
       expect(moved && before && moved > before).toBe(true);
 
       const change = result.status === "applied" ? result.change : null;
@@ -183,6 +186,7 @@ describe("plan changes", () => {
       await expect(lastDate(plan.id)).resolves.toBe(before);
 
       const settings = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
       expect(settings.settings).toMatchObject({ weekdayMinutes: null });
     },
   );
@@ -275,6 +279,7 @@ describe("plan changes", () => {
     expect(items.map((item) => item.skillId)).toContain(extra?.id);
 
     const goalBefore = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(goalBefore.dailyMinutes).toBe(12);
 
     const accepted = await decidePlanChange({
@@ -293,6 +298,7 @@ describe("plan changes", () => {
     });
 
     const goalAfter = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(goalAfter.dailyMinutes).toBe(5);
 
     await expect(

@@ -318,6 +318,7 @@ function mainAction() {
 
 async function press(name: RegExp) {
   await expect.poll(() => mainAction()?.textContent).toMatch(name);
+
   mainAction()?.click();
 }
 
@@ -330,6 +331,7 @@ function isJudged() {
 /** A board judged pair by pair has no Check: with its pairs made, its action waits as Continue. */
 async function check() {
   await press(/^(?:Check|Continue)/u);
+
   await expect.poll(isJudged).toBe(true);
 
   return settledPlaces();
@@ -402,6 +404,7 @@ async function checkHeldAnswer({
   }
 
   await press(/^Try again/u);
+
   await expect.poll(() => mainAction()?.textContent).toMatch(/^Check/u);
 
   return [...moved, ...(await checkOnce({ entry, size }))];

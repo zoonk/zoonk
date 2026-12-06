@@ -182,7 +182,9 @@ describe("an exam goal's Focus test", () => {
     });
 
     const opened = await readRecord(goal.id);
+
     expect(opened?.sitting).toMatchObject({ kind: "first", questions: 6 });
+
     const again = await startSitting(goal.id);
 
     await expect(readRecord(goal.id)).resolves.toMatchObject({
@@ -240,6 +242,7 @@ describe("an exam goal's Focus test", () => {
     await skillPrerequisiteFixture({ prerequisiteId: skills[0]!.id, skillId: skills[1]!.id });
 
     const first = await startSitting(goal.id);
+
     expect(subjectOf(first.next?.skillId)).toBe("Math");
 
     const second = await answer({ given: DONT_KNOW, goalId: goal.id, placement: first });
@@ -321,6 +324,7 @@ describe("an exam goal's Focus test", () => {
 
     const first = await startSitting(goal.id);
     const ended = await answerTimes({ goalId: goal.id, placement: first, times: 4 });
+
     expect(ended).toMatchObject({ next: null, status: "done" });
 
     const continued = await startSitting(goal.id);
@@ -605,6 +609,7 @@ describe("an exam goal's Focus test", () => {
     expect(beforeHint.focusTest?.sitting?.hint).toBeNull();
 
     const hinted = await answer({ given: DONT_KNOW, goalId: goal.id, placement: beforeHint });
+
     expect(hinted.focusTest?.sitting?.hint).toBe("manyUnknown");
     expect(hinted.next).not.toBeNull();
 

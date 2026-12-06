@@ -15,6 +15,7 @@ describe("course cache notifications", () => {
 
     const json = vi.spyOn(request, "json");
     const response = await postCacheTags(request);
+
     expect(response.status).toBe(401);
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(json).not.toHaveBeenCalled();

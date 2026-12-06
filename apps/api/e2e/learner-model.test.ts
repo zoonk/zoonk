@@ -128,6 +128,7 @@ test.describe("Learner model API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
+
     await apiContext.dispose();
   });
 
@@ -146,6 +147,7 @@ test.describe("Learner model API", () => {
 
     expect(hidden.status()).toBe(404);
     expect(invalid.status()).toBe(400);
+
     await apiContext.dispose();
   });
 
@@ -211,7 +213,9 @@ test.describe("Learner model API", () => {
     const begin = () => apiContext.post(`${path}/placement/sittings`, { data: {} });
 
     const opened = await begin();
+
     expect(JSON.stringify(await opened.json())).not.toMatch(/isCorrect|misconception|reason/u);
+
     const { attempt, next } = await readBody({ response: opened, schema: placementResponseSchema });
 
     if (!attempt || !next) {
@@ -224,6 +228,7 @@ test.describe("Learner model API", () => {
       });
 
     const premature = await complete();
+
     expect(premature.status()).toBe(422);
 
     await readBody({
@@ -253,6 +258,7 @@ test.describe("Learner model API", () => {
 
     await readBody({ response: await complete(), schema: onboardingResponseSchema });
     const retake = await readBody({ response: await begin(), schema: placementResponseSchema });
+
     expect(retake.attempt).toMatchObject({ answered: 0, questions: 8 });
     expect(retake.attempt?.id).not.toBe(attempt.id);
 
@@ -274,6 +280,7 @@ test.describe("Learner model API", () => {
     });
 
     const count = SKILLS * (1 + TAPS_PER_SKILL);
+
     expect(testOut.questions).toHaveLength(count);
 
     const requestId = randomUUID();
@@ -296,6 +303,7 @@ test.describe("Learner model API", () => {
     });
 
     const said = { correct: count, lessonsSkipped: SKILLS, passed: true, total: count };
+
     expect(result).toMatchObject(said);
 
     await expect(
@@ -340,6 +348,7 @@ test.describe("Learner model API", () => {
     ).resolves.toBe(1);
 
     const hidden = await other.apiContext.post(path);
+
     expect(hidden.status()).toBe(404);
 
     await Promise.all([apiContext.dispose(), other.apiContext.dispose()]);
