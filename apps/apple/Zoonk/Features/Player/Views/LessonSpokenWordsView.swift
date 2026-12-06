@@ -14,7 +14,7 @@ struct LessonSpokenWordsView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text("What we heard", tableName: "Player", comment: "Above a spoken answer's words as heard")
+      Text("What we heard", tableName: "Player")
         .typeStyle(.meta.weight(.medium))
         .foregroundStyle(.mutedForeground)
 
@@ -82,7 +82,7 @@ struct LessonSpokenWordsView: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
-      Text("How to say \(word.text)", tableName: "Player", comment: "A word to practice saying"))
+      Text("How to say \(word.text)", tableName: "Player"))
   }
 
   private func name(_ word: SpokenHeard.PracticeWord) -> some View {
@@ -97,7 +97,7 @@ struct LessonSpokenWordsView: View {
           play(word, rates: [1])
         } label: {
           Label {
-            Text("Listen", tableName: "Player", comment: "Plays a word to practice")
+            Text("Listen", tableName: "Player")
           } icon: {
             Image(systemName: "speaker.wave.2")
           }
@@ -107,7 +107,7 @@ struct LessonSpokenWordsView: View {
           play(word, rates: [LessonAudio.slowRate])
         } label: {
           Label {
-            Text("Slowly", tableName: "Player", comment: "Plays a word to practice slowly")
+            Text("Slowly", tableName: "Player")
           } icon: {
             SnailIcon()
           }

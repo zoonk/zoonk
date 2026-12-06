@@ -21,7 +21,7 @@
   "feedback_sent": "3431b22f3eb8ac43afec72efeb99d7cdc240c4306f3431fdd48cc4abeea42ec5",
   "feedback_thanks": "568dbe9c715cc5c0a9779e4aa469692e69d9f7017fb30928712eebe535567c66",
   "feedback_topic_idea": "3cdf2b243f5e4905600110d094809be18ae69bfc9031e00f560c60b64bb371b1",
-  "feedback_topic_problem": "cc9d26b102f54b81605fee1ef3bf0da8bb487fe56844895c9ca1868441924e42",
+  "feedback_topic_problem": "91a4c0a82ea48839ca11d40634c80e21bae8d573c2b1c983cfb5e8b2b06dfc00",
   "feedback_topic_question": "a83cd9550b730fc05f38965aed5a55a8a861e171108fc72defa66d897b77cb79",
   "feedback_topics": "d06a27fc11623f90e73df53fd705be98cb156d0298cb7a0f5492f98dbd6f1aaa"
 }
@@ -54,7 +54,7 @@
     <!-- A kind of message on the Help page: a question about Zoonk. -->
     <string name="feedback_topic_question">質問</string>
     <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
-    <string name="feedback_topic_problem">問題</string>
+    <string name="feedback_topic_problem">問題の報告</string>
     <!-- A kind of message on the Help page: an idea for Zoonk. -->
     <string name="feedback_topic_idea">アイデア</string>
     <string name="feedback_placeholder_problem">何が起きましたか？そのとき何をしていましたか？</string>

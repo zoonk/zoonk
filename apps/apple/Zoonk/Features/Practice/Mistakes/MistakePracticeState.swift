@@ -85,6 +85,9 @@ struct MistakePracticeState: Equatable {
   private(set) var reached = PracticeReached.nothing
   let steps: [MistakePracticeStep]
   private(set) var verdicts: [TaskSegment] = []
+  /// Answers "I said it right" took back: still sent with the run's end, which leaves them out.
+  private(set) var notCountedAnswerIds: Set<String> = []
+  private var answerPositions: [String: Int] = [:]
 
   init(entries: [MistakePracticeEntry]) {
     steps = entries.flatMap { entry in
@@ -180,9 +183,19 @@ struct MistakePracticeState: Equatable {
     phase = .lessonFeedback
   }
 
+  /// "I said it right" took a wrong spoken answer back: it counts neither way.
+  mutating func notCounted(_ answerId: String) {
+    guard let position = answerPositions[answerId], verdicts[position] == .wrong else { return }
+    verdicts[position] = .read
+    notCountedAnswerIds.insert(answerId)
+  }
+
   private mutating func record(_ grade: MistakePracticeGrade, verdict: TaskSegment) {
     saveFailures = 0
-    if let answerId = grade.answerId { answerIds.append(answerId) }
+    if let answerId = grade.answerId {
+      answerIds.append(answerId)
+      answerPositions[answerId] = verdicts.count
+    }
 
     reached = reached.merged(with: grade.reached)
     verdicts.append(verdict)
@@ -208,6 +221,11 @@ struct MistakePracticeState: Equatable {
       reached = reached.merged(with: PracticeReached(energy: energy, level: nil))
     }
     phase = .ended(summary)
+  }
+
+  /// The run's answers that count.
+  var countedAnswers: Int {
+    answerIds.count - notCountedAnswerIds.count
   }
 
   /// The run's answers graded right, for its score.

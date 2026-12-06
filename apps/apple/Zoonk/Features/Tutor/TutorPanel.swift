@@ -34,8 +34,7 @@ struct TutorPanel: View {
 
   private var title: Text {
     Text(
-      "Ask \(name)", tableName: "Tutor",
-      comment: "Title of the buddy's panel; the argument is the buddy's name")
+      "Ask \(name)", tableName: "Tutor")
   }
 
   private var thread: some View {
@@ -182,8 +181,7 @@ struct TutorAskLabel: View {
         )
       } else {
         Text(
-          "Ask \(summary.buddyDisplayName)", tableName: "Tutor",
-          comment: "Opens the buddy's panel; the argument is the buddy's name")
+          "Ask \(summary.buddyDisplayName)", tableName: "Tutor")
       }
     } icon: {
       let buddy = summary.summary.value?.buddy ?? BuddyLook()

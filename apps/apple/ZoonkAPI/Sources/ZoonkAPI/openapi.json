@@ -6168,7 +6168,7 @@
     },
     "/steps/{stepId}/spoken-answers": {
       "post": {
-        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. An accent never blocks progress. The audio is only used for grading and never kept.",
+        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. A wrong take is held instead of recorded, with its `disputeId`, until the learner's next step in the lesson counts it (or an hour passes), so `POST /spoken-takes/{takeId}/dispute` can take it back. An accent never blocks progress. The audio is only used for grading, and kept only if the learner disputes the take and sends it.",
         "operationId": "createSpokenAnswer",
         "security": [
           {
@@ -9335,7 +9335,7 @@
         "tags": [
           "Language"
         ],
-        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. The audio is never kept.",
+        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. A wrong take is held, with its `disputeId`, until the word is said again, the round ends or an hour passes, so `POST /spoken-takes/{takeId}/dispute` can take it back. The audio is kept only if the learner disputes the take and sends it.",
         "operationId": "answerPronunciationReview",
         "summary": "Say a review's sentence",
         "parameters": [
@@ -9469,7 +9469,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger. Repeating it returns the same result.",
+        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. Repeating it returns the same result.",
         "operationId": "completePronunciationRound",
         "summary": "Finish a pronunciation round",
         "parameters": [
@@ -9659,6 +9659,184 @@
           },
           "503": {
             "description": "`SPEECH_UNAVAILABLE`: no voice could read the text this time; try again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spoken-takes/{takeId}/dispute": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Language"
+        ],
+        "description": "The learner said a take right that was heard as wrong, in a lesson, a notebook replay or a pronunciation review. Takes the grade's `disputeId`. A disputed take never counts: no answer, notebook mistake, word to practice, language evidence or lower score comes from it. A due pronunciation review moves to the start of the learner's next local day and keeps its stage and last reviewed time. Help used to grade it stays used. A take counts when the learner moves on without disputing it, and a dispute that arrives after that answers `counted` and changes nothing. Repeating it answers the same. `404` for a take that isn't the learner's, was heard as right, or no longer exists.",
+        "operationId": "disputeSpokenTake",
+        "summary": "Dispute a spoken take",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "takeId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The `disputeId` of a graded take"
+            },
+            "required": true,
+            "description": "The `disputeId` of a graded take"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the take counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpokenTakeDispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spoken-takes/{takeId}/recording": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Language"
+        ],
+        "description": "The learner agreed to send a disputed take's recording so our team can listen to it and improve how speech is checked. Only the bytes that were graded are kept, in private storage, for 90 days after the dispute or until the account is deleted, and never to train a model. At most 20 recordings are kept per learner at once. Repeating it answers the same. `INVALID_AUDIO` for a file that isn't a recording or isn't the one graded. `404` for a take that isn't the learner's, isn't disputed or is no longer kept, as when it's deleted while its recording is sent.",
+        "operationId": "shareSpokenTakeRecording",
+        "summary": "Send a disputed take's recording",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "takeId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The `disputeId` of a graded take"
+            },
+            "required": true,
+            "description": "The `disputeId` of a graded take"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SpokenTakeRecordingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Whether the recording was kept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpokenTakeRecording"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
             "content": {
               "application/json": {
                 "schema": {
@@ -29523,6 +29701,20 @@
           "text"
         ]
       },
+      "SpokenTakeRecordingRequest": {
+        "type": "object",
+        "properties": {
+          "audio": {
+            "type": "string",
+            "format": "binary",
+            "contentEncoding": "binary",
+            "description": "The same recording that was graded, byte for byte: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute"
+          }
+        },
+        "required": [
+          "audio"
+        ]
+      },
       "LearningProfileUpdate": {
         "type": "object",
         "properties": {
@@ -33214,6 +33406,46 @@
                   "additionalProperties": {}
                 }
               },
+              "disputedTakes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "deletesAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "description": "When the take and any recording of it are deleted"
+                    },
+                    "disputedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "language": {
+                      "type": "string",
+                      "description": "The language the sentence is in"
+                    },
+                    "recordingUrl": {
+                      "nullable": true,
+                      "description": "The kept recording, which opens with the learner's own session; null when it wasn't sent",
+                      "type": "string"
+                    },
+                    "sentence": {
+                      "type": "string",
+                      "description": "The sentence the learner said"
+                    }
+                  },
+                  "required": [
+                    "deletesAt",
+                    "disputedAt",
+                    "language",
+                    "recordingUrl",
+                    "sentence"
+                  ]
+                },
+                "description": "Spoken takes the learner said were heard wrong"
+              },
               "levels": {
                 "type": "array",
                 "items": {
@@ -33245,12 +33477,13 @@
             },
             "required": [
               "calls",
+              "disputedTakes",
               "levels",
               "mistakePatterns",
               "pronunciationReviews",
               "words"
             ],
-            "description": "Language levels, words, pronunciation reviews, calls and mistake patterns"
+            "description": "Language levels, words, pronunciation reviews, calls, mistake patterns and disputed spoken takes"
           },
           "learnerModel": {
             "type": "object",
@@ -33747,22 +33980,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ]
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -33775,7 +33992,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ]
             }
@@ -35009,22 +35225,6 @@
               "__unknown_api_value__"
             ]
           },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ]
-          },
           "rebuild": {
             "type": "string",
             "enum": [
@@ -35050,7 +35250,6 @@
           "name",
           "editable",
           "kind",
-          "lessonVariety",
           "rebuild",
           "source"
         ]
@@ -39105,22 +39304,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ]
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -39133,7 +39316,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ]
             }
@@ -39448,28 +39630,11 @@
           },
           "name": {
             "type": "string"
-          },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ]
           }
         },
         "required": [
           "code",
-          "name",
-          "lessonVariety"
+          "name"
         ]
       },
       "CurrentUserCourseListResponse": {
@@ -41813,6 +41978,13 @@
             "description": "False when the sentence was corrected after the learner started the lesson: the take wasn't scored or saved and counts neither way. Absent when it was scored",
             "type": "boolean"
           },
+          "disputeId": {
+            "nullable": true,
+            "description": "Set when the take was heard as wrong and hasn't counted yet: `POST /spoken-takes/{disputeId}/dispute` takes it back when the learner said it right. Null for a right take, or one that already counted or wasn't scored",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "explanation": {
             "nullable": true,
             "description": "What we heard and how to say the words that didn't match",
@@ -41854,6 +42026,7 @@
         },
         "required": [
           "attemptId",
+          "disputeId",
           "explanation",
           "isCorrect",
           "score",
@@ -46054,6 +46227,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "disputeId": {
+            "nullable": true,
+            "description": "Set when the take was heard as wrong and hasn't counted yet: `POST /spoken-takes/{disputeId}/dispute` takes it back when the learner said it right. Null for a right take, or one that already counted or wasn't scored",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "isCorrect": {
             "type": "boolean",
             "description": "Every occurrence of the word was heard as expected"
@@ -46068,6 +46248,7 @@
         },
         "required": [
           "attemptId",
+          "disputeId",
           "isCorrect",
           "pieces"
         ]
@@ -46242,6 +46423,50 @@
           "url"
         ],
         "description": "A clip of the text read aloud in its language, shared by everyone who asks for it, or the learner's own when they asked for their own words (`personal`)"
+      },
+      "SpokenTakeDispute": {
+        "type": "object",
+        "properties": {
+          "recording": {
+            "type": "string",
+            "enum": [
+              "wanted",
+              "notWanted",
+              "__unknown_api_value__"
+            ],
+            "description": "`wanted` when the disputed take's recording can be sent with `POST /spoken-takes/{takeId}/recording` for our team to listen to and improve how speech is checked. `notWanted` when the take counted, the learner already has 20 recordings kept, or recordings can't be kept right now"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "disputed",
+              "counted",
+              "__unknown_api_value__"
+            ],
+            "description": "`disputed`: the take doesn't count; no answer, mistake, word to practice or lower score comes from it. `counted`: the take had already counted when the dispute arrived and stays as graded"
+          }
+        },
+        "required": [
+          "recording",
+          "status"
+        ]
+      },
+      "SpokenTakeRecording": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "stored",
+              "notWanted",
+              "__unknown_api_value__"
+            ],
+            "description": "`stored`: the recording is kept for our team, until 90 days after the dispute or until the account is deleted. `notWanted`: it wasn't kept, because the learner already has 20 recordings kept, the take was disputed more than 24 hours ago, or recordings can't be kept right now"
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "AllowanceResponse": {
         "type": "object",
@@ -46946,22 +47171,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ]
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -46974,7 +47183,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ]
             }
@@ -47710,6 +47918,10 @@
             "nullable": true,
             "description": "What the learner's answer reads as: the picked option's text, the typed text or what a recording heard. Null when there's nothing to show",
             "type": "string"
+          },
+          "disputed": {
+            "description": "Set on a spoken take the learner said they said right (`POST /spoken-takes/{takeId}/dispute`): the screen is answered, but the take counts neither way, so it's no miss, mistake or break in a streak. `checked` and `isCorrect` are false. Always true when present; absent on every other answer",
+            "type": "boolean"
           }
         },
         "required": [
@@ -63508,22 +63720,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ]
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -63536,7 +63732,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ]
             }
@@ -63862,22 +64057,6 @@
                     "name": {
                       "type": "string"
                     },
-                    "lessonVariety": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "language": {
-                          "type": "string"
-                        },
-                        "region": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "language",
-                        "region"
-                      ]
-                    },
                     "tag": {
                       "nullable": true,
                       "type": "string",
@@ -63890,7 +64069,6 @@
                   "required": [
                     "code",
                     "name",
-                    "lessonVariety",
                     "tag"
                   ]
                 }
@@ -97220,22 +97398,6 @@
           },
           "languageFlag": {
             "type": "string"
-          },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ]
           }
         },
         "required": [
@@ -97243,8 +97405,7 @@
           "countryName",
           "goalId",
           "kind",
-          "languageFlag",
-          "lessonVariety"
+          "languageFlag"
         ]
       },
       "TutorToolOfferStats": {

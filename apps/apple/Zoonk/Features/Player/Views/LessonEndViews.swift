@@ -182,7 +182,7 @@ struct LessonCompletionView: View {
 
     PracticeMainButton(
       title: LocalizedStringResource(
-        "Continue", table: "Player", comment: "Leaves the finished lesson"),
+        "Continue", table: "Player"),
       isDisabled: isStopping, action: goOn)
   }
 
@@ -259,8 +259,7 @@ struct LessonCompletionView: View {
       SaveFailureNotice(
         failures: completion.saveFailures,
         firstMessage: LocalizedStringResource(
-          "That didn't go through. Your answers are kept.", table: "Player",
-          comment: "Under the title of a finished lesson whose save failed, above Try again"),
+          "That didn't go through. Your answers are kept.", table: "Player"),
         onReport: { showsSaveReport = true })
     case .saved:
       EmptyView()
@@ -285,10 +284,9 @@ struct LessonCompletionView: View {
     case .ready, .saved:
       if completion.testedOut {
         Text(
-          "You already knew this", tableName: "Player",
-          comment: "Title after \"I already know this\" passed every check")
+          "You already knew this", tableName: "Player")
       } else {
-        Text("Lesson complete", tableName: "Player", comment: "Title at the end of a lesson")
+        Text("Lesson complete", tableName: "Player")
       }
     }
   }
@@ -298,15 +296,13 @@ struct LessonCompletionView: View {
   private var finishReady: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(
-        "Nothing left to answer", tableName: "Player",
-        comment: "Title of a lesson opened again with every step answered, before Finish saves it"
+        "Nothing left to answer", tableName: "Player"
       )
       .typeStyle(.section)
       .accessibilityAddTraits(.isHeader)
 
       Text(
-        "Finish to see how it went.", tableName: "Player",
-        comment: "Under the title of a lesson opened again with every step answered"
+        "Finish to see how it went.", tableName: "Player"
       )
       .foregroundStyle(.mutedForeground)
     }
@@ -357,7 +353,7 @@ struct LessonCompletionView: View {
     if let planReveal {
       VStack(alignment: .leading, spacing: 8) {
         SectionLabel(
-          Text("What's next", tableName: "Player", comment: "Header over where a lesson leads"))
+          Text("What's next", tableName: "Player"))
 
         ListRow(planRevealTitle(planReveal), description: Text(planReveal.goalTitle)) {
           if planReveal.planReady {
@@ -374,12 +370,10 @@ struct LessonCompletionView: View {
   private func planRevealTitle(_ planReveal: PlanRevealLead) -> Text {
     if planReveal.planReady {
       Text(
-        "Your plan is ready", tableName: "Player",
-        comment: "At a first lesson's end: the goal's plan was built meanwhile")
+        "Your plan is ready", tableName: "Player")
     } else {
       Text(
-        "Building your plan", tableName: "Player",
-        comment: "At a first lesson's end: the goal's plan is still being built")
+        "Building your plan", tableName: "Player")
     }
   }
 
@@ -416,13 +410,12 @@ struct LessonCompletionView: View {
         case .ready:
           Button(action: finish) {
             Text(
-              "Finish", tableName: "Player",
-              comment: "Saves a lesson answered in an earlier sitting"
+              "Finish", tableName: "Player"
             )
           }
         case .failed:
           Button(action: finish) {
-            Text("Try again", tableName: "Player", comment: "Tries saving the lesson again")
+            Text("Try again", tableName: "Player")
           }
         case .saved where planReveal != nil:
           Button {
@@ -431,8 +424,7 @@ struct LessonCompletionView: View {
             }
           } label: {
             Text(
-              "See plan", tableName: "Player",
-              comment: "Ends a goal's first lesson for the plan the learner hasn't seen yet"
+              "See plan", tableName: "Player"
             )
           }
         case .saving, .saved:
@@ -449,7 +441,7 @@ struct LessonCompletionView: View {
           }
 
           Button(action: goOn) {
-            Text("Continue", tableName: "Player", comment: "Leaves the finished lesson")
+            Text("Continue", tableName: "Player")
           }
           .disabled(completion.status == .saving || isStopping)
         }
@@ -466,8 +458,7 @@ struct LessonCompletionView: View {
       routes.signIn()
     } label: {
       Text(
-        "Create a free account", tableName: "Player",
-        comment: "A guest creates an account at the end of a lesson")
+        "Create a free account", tableName: "Player")
     }
     .buttonStyle(.outline)
 
@@ -478,7 +469,7 @@ struct LessonCompletionView: View {
         routes.startGoal(ending.fit?.course?.title ?? ending.lessonTitle)
       }
     } label: {
-      Text("Build my plan", tableName: "Player", comment: "Starts a plan from a guest's lesson")
+      Text("Build my plan", tableName: "Player")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
@@ -702,12 +693,12 @@ private struct LessonUnavailableBody: View {
       }
     case .failed:
       Button(action: retry) {
-        Text("Try again", tableName: "Player", comment: "Tries opening the lesson again")
+        Text("Try again", tableName: "Player")
       }
     case .slowDown:
       if isNotice {
         Button(action: retry) {
-          Text("Try again", tableName: "Player", comment: "Tries opening the lesson again")
+          Text("Try again", tableName: "Player")
         }
       }
     case .limitReached(tier: .free, _):
@@ -717,15 +708,14 @@ private struct LessonUnavailableBody: View {
         routes.signIn()
       } label: {
         Text(
-          "Create a free account", tableName: "Player",
-          comment: "Opens account creation for a guest")
+          "Create a free account", tableName: "Player")
       }
     case .limitReached(tier: .plus, _), .notFound:
       if !isNotice {
         Button {
           dismiss()
         } label: {
-          Text("Back", tableName: "Player", comment: "Leaves a lesson that can't open")
+          Text("Back", tableName: "Player")
         }
       }
     }
@@ -735,17 +725,17 @@ private struct LessonUnavailableBody: View {
     switch refusal {
     case .failed:
       LocalizedStringResource(
-        "We couldn't open this lesson", table: "Player", comment: "A lesson failed to open")
+        "We couldn't open this lesson", table: "Player")
     case .slowDown:
       LocalizedStringResource(
-        "Take a short break", table: "Player", comment: "Fair use spaces new lessons out")
+        "Take a short break", table: "Player")
     case .notFound:
       LocalizedStringResource(
-        "This lesson isn't available", table: "Player", comment: "The lesson doesn't exist anymore")
+        "This lesson isn't available", table: "Player")
     case .limitReached:
       refusal.limit?.words(.lessons, now: now).title
         ?? LocalizedStringResource(
-          "We couldn't open this lesson", table: "Player", comment: "A lesson failed to open")
+          "We couldn't open this lesson", table: "Player")
     }
   }
 
@@ -769,8 +759,7 @@ private struct LessonUnavailableBody: View {
       return nil
     case .limitReached(.guest, _):
       return String(
-        localized: "Everything you learned comes with you.", table: "Player",
-        comment: "A guest used the lessons they can try; signing up keeps their progress")
+        localized: "Everything you learned comes with you.", table: "Player")
     case .limitReached(.free, _):
       return noticeLine.map { String(localized: $0) }
     case .limitReached:
@@ -842,8 +831,7 @@ private struct LessonGuestEndingView: View {
           }
         } label: {
           Text(
-            "This is part of", tableName: "Player",
-            comment: "Above the course a guest's lesson is in")
+            "This is part of", tableName: "Player")
         }
       }
 
@@ -1016,8 +1004,7 @@ struct LessonWaitingView: View {
       if holding == nil, writing == .notStarted {
         Button(action: write) {
           Text(
-            "Prepare", tableName: "Player",
-            comment: "Starts making a lesson that isn't ready yet; it opens once it's ready")
+            "Prepare", tableName: "Player")
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -1098,19 +1085,16 @@ struct LessonWaitingView: View {
   }
 
   private static let takesMinutes = LocalizedStringResource(
-    "It takes a few minutes, and keeps going if you leave.", table: "Player",
-    comment: "How long making a lesson takes; it goes on when the learner leaves")
+    "It takes a few minutes, and keeps going if you leave.", table: "Player")
 
   private static let startTakesMinutes = LocalizedStringResource(
     "Getting it ready takes a few minutes.", table: "Player")
 
   private static let setAsideTitle = LocalizedStringResource(
-    "This lesson isn't available", table: "Player",
-    comment: "Every draft of a lesson was held back by its quality checks")
+    "This lesson isn't available", table: "Player")
 
   private static let setAsideLine = LocalizedStringResource(
-    "Your plan goes on without it.", table: "Player",
-    comment: "Every draft of a lesson was held back by its quality checks")
+    "Your plan goes on without it.", table: "Player")
 }
 
 /// Main's notice under a lesson's description: what happened in medium words, then its line.
@@ -1148,7 +1132,7 @@ private struct LessonWaitAlternative: View {
       Text(
         "Ready to start now", tableName: "Player",
         comment:
-          "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready"
+          "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready."
       )
       .typeStyle(.label)
       .foregroundStyle(.mutedForeground)
@@ -1241,8 +1225,7 @@ struct LessonGuestGateView: View {
         if startFailed {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn't open this lesson", table: "Player",
-              comment: "A lesson failed to open")
+              "We couldn't open this lesson", table: "Player")
           )
           .typeStyle(.note)
         }
@@ -1250,7 +1233,7 @@ struct LessonGuestGateView: View {
         Button {
           routes.signIn()
         } label: {
-          Text("Log in", tableName: "Player", comment: "A visitor signs in to play a lesson")
+          Text("Log in", tableName: "Player")
         }
         .buttonStyle(.mainAction)
       }

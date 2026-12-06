@@ -43,7 +43,7 @@ struct ExamSpeakingSteps {
           Section {
             PageHeader(
               LocalizedStringResource(
-                "This task has no estimate", table: "Voice", comment: "An ungraded exam task"))
+                "This task has no estimate", table: "Voice"))
           }
         }
       ]
@@ -145,7 +145,7 @@ private struct ExamCriteriaStep: View {
             estimate(grade, isFocus: row.criterion.key == feedback.focus)
           } else {
             let notRated = Text(
-              "Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+              "Not rated", tableName: "Voice")
 
             notRated
               .typeStyle(.body)
@@ -158,8 +158,7 @@ private struct ExamCriteriaStep: View {
     } footer: {
       SectionFooter {
         Text(
-          "An estimate, not an official score.", tableName: "Voice",
-          comment: "An exam task's estimate isn't official")
+          "An estimate, not an official score.", tableName: "Voice")
       }
     }
   }
@@ -175,14 +174,13 @@ private struct ExamCriteriaStep: View {
       notes.append(
         String(
           localized: "You typed your replies, so this estimate leaves out how you sound.",
-          table: "Voice", comment: "A speaking estimate from typed replies"))
+          table: "Voice"))
     }
 
     if feedback.brief {
       notes.append(
         String(
-          localized: "You didn't say much, so this estimate is rough.", table: "Voice",
-          comment: "A speaking estimate from a short answer"))
+          localized: "You didn't say much, so this estimate is rough.", table: "Voice"))
     }
 
     return notes
@@ -200,8 +198,7 @@ private struct ExamCriteriaStep: View {
     }
 
     return String(
-      localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice",
-      comment: "Which band of the exam's scales is its level")
+      localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice")
   }
 
   private func estimate(_ grade: ExamSpeakingSteps.Grade, isFocus: Bool) -> some View {
@@ -218,7 +215,7 @@ private struct ExamCriteriaStep: View {
           .foregroundStyle(grade.standing == .at ? Color.successText : .mutedForeground)
       }
       if isFocus {
-        Text("Focus", tableName: "Voice", comment: "The criterion to work on first").chip()
+        Text("Focus", tableName: "Voice").chip()
       }
     }
   }
@@ -235,14 +232,13 @@ private struct ExamCriteriaStep: View {
       return nil
     case .at:
       return String(
-        localized: "At \(level.rawValue)", table: "Voice", comment: "An estimate at the level")
+        localized: "At \(level.rawValue)", table: "Voice")
     case .near:
       return String(
-        localized: "Near \(level.rawValue)", table: "Voice", comment: "An estimate near the level")
+        localized: "Near \(level.rawValue)", table: "Voice")
     case .below:
       return String(
-        localized: "Below \(level.rawValue)", table: "Voice",
-        comment: "An estimate below the level")
+        localized: "Below \(level.rawValue)", table: "Voice")
     }
   }
 }
@@ -273,10 +269,9 @@ struct SpeakingMockSteps {
           Section {
             PageHeader(
               LocalizedStringResource(
-                "This mock has no score", table: "Voice", comment: "An ungraded speaking mock"),
+                "This mock has no score", table: "Voice"),
               supporting: Text(
-                "Try another one when you're ready.", tableName: "Voice",
-                comment: "Under an ungraded speaking mock"))
+                "Try another one when you're ready.", tableName: "Voice"))
           }
         }
       ]
@@ -337,8 +332,7 @@ struct SpeakingMockSteps {
       (
         (feedback.overall.bandLow, feedback.overall.bandHigh),
         String(
-          localized: "Estimated band, from 0 to 9", table: "Voice",
-          comment: "The IELTS speaking mock's band scale"),
+          localized: "Estimated band, from 0 to 9", table: "Voice"),
         Components.Schemas.LanguageIeltsSpeakingMockFeedback.CriteriaPayloadPayload
           .CriterionPayload.allCases.filter { $0 != .unrecognized }.map(\.rawValue),
         feedback.criteria.map {
@@ -352,8 +346,7 @@ struct SpeakingMockSteps {
       (
         (feedback.overall.bandLow, feedback.overall.bandHigh),
         String(
-          localized: "Estimated band, from 1 to 6", table: "Voice",
-          comment: "The TOEFL speaking mock's band scale"),
+          localized: "Estimated band, from 1 to 6", table: "Voice"),
         Components.Schemas.LanguageToeflSpeakingMockFeedback.CriteriaPayloadPayload
           .CriterionPayload.allCases.filter { $0 != .unrecognized }.map(\.rawValue),
         feedback.criteria.map {
@@ -407,8 +400,7 @@ private struct SpeakingMockBandStep: View {
     } footer: {
       SectionFooter {
         Text(
-          "An estimate from one short mock, not an official score.", tableName: "Voice",
-          comment: "A speaking mock's band isn't official")
+          "An estimate from one short mock, not an official score.", tableName: "Voice")
       }
     }
   }
@@ -428,7 +420,7 @@ private struct SpeakingMockCriteriaStep: View {
         supporting: expected.contains(where: { key in !grades.contains { $0.key == key } })
           ? Text(
             "You typed your replies, so this estimate leaves out how you sound.",
-            tableName: "Voice", comment: "A speaking estimate from typed replies") : nil)
+            tableName: "Voice") : nil)
     }
 
     Section {
@@ -442,7 +434,7 @@ private struct SpeakingMockCriteriaStep: View {
                 .typeWeight(.medium)
                 .monospacedDigit()
             } else {
-              Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+              Text("Not rated", tableName: "Voice")
             }
           }
           .layoutPart(.value)
@@ -453,7 +445,7 @@ private struct SpeakingMockCriteriaStep: View {
               .layoutPart(.label, text: name)
             if key == focus {
               let chip = Text(
-                "Focus", tableName: "Voice", comment: "The criterion to work on first")
+                "Focus", tableName: "Voice")
 
               chip
                 .chip()
@@ -511,10 +503,10 @@ private struct SpeakingFocusStep: View {
 
 private enum SpeakingWords {
   static let byCriterion = LocalizedStringResource(
-    "By criterion", table: "Voice", comment: "A speaking mock's criteria")
+    "By criterion", table: "Voice")
 
   static let workOnThisFirst = LocalizedStringResource(
-    "Work on this first", table: "Voice", comment: "The criterion to work on first")
+    "Work on this first", table: "Voice")
 }
 
 /// Main's `useEstimateText`: the API reads the grade on its scale; this only formats it.
@@ -531,12 +523,12 @@ enum SpeakingEstimateText {
       return String(
         localized:
           "\(span(points.low.formatted(number), points.high.formatted(number))) of \(points.max.formatted(number)) points",
-        table: "Voice", comment: "An estimate in the points its bands give, of the line's most")
+        table: "Voice")
     case .SpeakingBandEstimate(let band):
       return String(
         localized:
           "\(span(band.low.formatted(number), band.high.formatted(number))) of \(band.max.formatted(number))",
-        table: "Voice", comment: "An estimated band of the scale's highest")
+        table: "Voice")
     }
   }
 

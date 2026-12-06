@@ -8,9 +8,12 @@ struct MistakeLessonQuestionView: View {
   let goalId: String?
   let scope: MistakePracticeScope
   let answerIds: [String]
+  let waitForAnswer: @MainActor () async -> Bool
   let checking: () -> Void
   let failed: () -> Void
   let answered: (MistakePracticeGrade) -> Void
+  /// A wrong spoken take "I said it right" can take back, for the run to count out when it does.
+  let disputable: (SpokenTakeDispute) -> Void
   let next: () -> Void
 
   @Environment(PracticeStore.self) private var practice
@@ -38,13 +41,15 @@ struct MistakeLessonQuestionView: View {
   @State private var failures = 0
   @State private var shownAt = Date.now
   @State private var isExplaining = false
+  @State private var dispute: SpokenTakeDispute?
 
   init(
     replay: MistakeLessonReplay, entry: MistakePracticeEntry, segments: [TaskSegment], index: Int,
     goalId: String?, scope: MistakePracticeScope, answerIds: [String],
+    waitForAnswer: @escaping @MainActor () async -> Bool,
     checking: @escaping () -> Void,
     failed: @escaping () -> Void, answered: @escaping (MistakePracticeGrade) -> Void,
-    next: @escaping () -> Void
+    disputable: @escaping (SpokenTakeDispute) -> Void, next: @escaping () -> Void
   ) {
     self.replay = replay
     self.entry = entry
@@ -53,9 +58,11 @@ struct MistakeLessonQuestionView: View {
     self.goalId = goalId
     self.scope = scope
     self.answerIds = answerIds
+    self.waitForAnswer = waitForAnswer
     self.checking = checking
     self.failed = failed
     self.answered = answered
+    self.disputable = disputable
     self.next = next
     _showsIdea = State(initialValue: entry.drill.isIdeaFirst)
     _state = State(initialValue: LessonPlayerState(lessonId: replay.lessonId, steps: [replay.step]))
@@ -89,10 +96,12 @@ struct MistakeLessonQuestionView: View {
   private var band: BarBand? {
     guard let shown = ShownVerdict(state) else { return nil }
 
-    return BarBand(tone: shown.verdict.tone, arrives: true) {
+    let tone = dispute?.tone(otherwise: shown.verdict.tone) ?? shown.verdict.tone
+
+    return BarBand(tone: tone, arrives: true, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: nil,
-        save: grade?.fixedMistakeIds.isEmpty == false ? .fixed : nil,
+        save: grade?.fixedMistakeIds.isEmpty == false ? .fixed : nil, dispute: dispute,
         explain: explains(shown) ? { isExplaining = true } : nil)
     }
   }
@@ -108,6 +117,7 @@ struct MistakeLessonQuestionView: View {
 
   private func goOn() {
     isExplaining = false
+    dispute?.release()
     next()
   }
 
@@ -138,6 +148,11 @@ struct MistakeLessonQuestionView: View {
     result.answerText = verdict.transcript
     result.heard = verdict.heard
     state.showReplayResult(replay.step.id, result: result)
+
+    if let take = verdict.dispute, !result.isCorrect {
+      dispute = take
+      disputable(take)
+    }
   }
 
   private func check() { Task { await send() } }
@@ -151,7 +166,8 @@ struct MistakeLessonQuestionView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      isSpread: !showsIdea, segments: segments, index: index, note: recordInBar.note,
+      isSpread: !showsIdea, segments: segments, index: index,
+      note: recordInBar.note ?? (showsIdea ? nil : dispute?.barNote),
       band: showsIdea ? nil : band, fillsHeight: !showsIdea && replay.step.keepsBankAtBottom()
     ) {
       if showsIdea, let lesson = entry.drill.lesson {
@@ -167,7 +183,7 @@ struct MistakeLessonQuestionView: View {
         content(.turn)
 
         if case .spokenAnswer(let content, _) = replay.step.content,
-          let heard = state.currentResult?.heard
+          let heard = state.currentResult?.heard, dispute?.isDisputed != true
         {
           LessonSpokenWordsView(heard: heard, language: content.language)
         }
@@ -246,11 +262,9 @@ struct MistakeLessonQuestionView: View {
         QuestionDontKnowButton(
           title: entry.drill.kind == .noGuessing
             ? LocalizedStringResource(
-              "I'm not sure", table: "Practice",
-              comment: "Honest way out of a guess in a no-guessing drill.")
+              "I'm not sure", table: "Practice")
             : LocalizedStringResource(
-              "I don't know yet", table: "Practice",
-              comment: "Answers a question as not known yet."),
+              "I don't know yet", table: "Practice"),
           isDisabled: speechChecking || state.phase != .playing
         ) {
           press(.notSure)
@@ -264,7 +278,7 @@ struct MistakeLessonQuestionView: View {
       if grade != nil {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Continue", table: "Practice", comment: "Moves on after a grade."),
+            "Continue", table: "Practice"),
           action: goOn
         )
         .practiceFocus(.next)
@@ -273,7 +287,7 @@ struct MistakeLessonQuestionView: View {
       {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Continue", table: "Practice", comment: "Moves on after a grade."),
+            "Continue", table: "Practice"),
           isDisabled: !challengeCanContinue(challenge)
         ) { state.continueLesson() }
       } else if let record = recordInBar.button, !speechChecking {
@@ -285,9 +299,9 @@ struct MistakeLessonQuestionView: View {
         PracticeMainButton(
           title: replay.step.checksEachPair
             ? LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade.")
+              "Continue", table: "Practice")
             : LocalizedStringResource(
-              "Check", table: "Practice", comment: "Sends the answer to be graded."),
+              "Check", table: "Practice"),
           isBusy: state.phase == .checking || speechChecking,
           isDisabled: !canCheck
         ) {
@@ -314,6 +328,7 @@ struct MistakeLessonQuestionView: View {
     LessonQuestionStepView(
       step: replay.step, state: state, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
+      waitForRun: waitForAnswer,
       mistake: SpokenMistakeTarget(
         mistakeId: entry.mistakeId, attemptId: attemptId,
         goalId: scope.goal(goalId), blockId: scope.blockId, mockId: scope.mockId,
@@ -374,6 +389,7 @@ struct MistakeLessonQuestionView: View {
     if sentDuration == nil { sentDuration = Int(Date.now.timeIntervalSince(shownAt) * 1000) }
     state.startReplayChecking()
     checking()
+    guard await waitForAnswer() else { return }
     switch await practice.write(
       .answered,
       { identity in

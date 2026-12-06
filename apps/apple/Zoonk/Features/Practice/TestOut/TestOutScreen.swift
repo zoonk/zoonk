@@ -106,15 +106,13 @@ struct TestOutScreen: View {
   private func preparing(failure: (any Error)?) -> some View {
     PracticeQuestionsPreparingView(
       title: LocalizedStringResource(
-        "Already know this?", table: "Practice", comment: "Title of a chapter test-out's start."),
+        "Already know this?", table: "Practice"),
       detail: LocalizedStringResource(
         "A few questions on this chapter. Do well, and your plan skips what you already know.",
-        table: "Practice",
-        comment: "What a chapter test-out does."),
+        table: "Practice"),
       writingDetail: LocalizedStringResource(
         "We're writing a few questions on this chapter. The test opens here when they're ready.",
-        table: "Practice",
-        comment: "While a test-out's questions are written."),
+        table: "Practice"),
       isStarting: isStarting, isWriting: isWriting, failure: failure
     ) { Task { await write() } }
   }
@@ -146,7 +144,7 @@ struct TestOutScreen: View {
   private var continueButton: some View {
     PracticeMainButton(
       title: LocalizedStringResource(
-        "Continue", table: "Practice", comment: "Moves on after a grade.")
+        "Continue", table: "Practice")
     ) {
       dismiss()
     }
@@ -159,9 +157,9 @@ struct TestOutScreen: View {
       PracticeResultTitle(
         title: result.passed
           ? LocalizedStringResource(
-            "You passed the test", table: "Practice", comment: "A passed chapter test's result.")
+            "You passed the test", table: "Practice")
           : LocalizedStringResource(
-            "Not yet, and that's fine", table: "Practice", comment: "A failed test-out's result."),
+            "Not yet, and that's fine", table: "Practice"),
         detail: resultDetail(result))
       PracticeResultNumbers(
         facts: [
@@ -207,8 +205,7 @@ struct TestOutScreen: View {
     if !result.passed {
       return LocalizedStringResource(
         "The chapter stays in your plan, and your answers help it start at the right level.",
-        table: "Practice",
-        comment: "A failed test-out keeps the chapter.")
+        table: "Practice")
     }
 
     if undo == .done {

@@ -157,12 +157,10 @@ struct ActivityDataNote: View {
     Group {
       if data?.isExample == true {
         Text(
-          "Example numbers, not real data", tableName: "Player",
-          comment: "An activity's numbers are made up to show the idea")
+          "Example numbers, not real data", tableName: "Player")
       } else if let source = data?.source {
         Text(
-          "Source: \(name(source))", tableName: "Player",
-          comment: "Where a model's numbers come from")
+          "Source: \(name(source))", tableName: "Player")
       }
     }
     .typeStyle(.meta)
@@ -206,7 +204,7 @@ private struct NumericAnswerField: View {
       }
 
       let example = Text(
-        "Your answer", tableName: "Player", comment: "Placeholder of a number answer")
+        "Your answer", tableName: "Player")
       TextField(
         text: Binding(get: { checkedText ?? typed ?? shown }, set: type),
         prompt: example.fieldPrompt()

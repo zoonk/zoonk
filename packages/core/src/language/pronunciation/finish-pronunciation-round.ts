@@ -1,11 +1,12 @@
 import "server-only";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { applySessionProgress } from "../../sessions/_utils/session-progress";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
@@ -14,6 +15,8 @@ import { settleLearnerMissions } from "../../sessions/missions/settle-learner-mi
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import { getSession } from "../../users/get-session";
+import { countHeldReviewTake } from "./_utils/count-held-review-take";
+import { findFinishedPronunciationRound } from "./_utils/finished-round";
 import {
   type PronunciationRoundInput,
   type PronunciationRoundResult,
@@ -24,6 +27,37 @@ export type FinishPronunciationRoundResult =
   | { status: "invalid" | "notFound" | "unauthorized" };
 
 type RoundAnswer = { answeredAt: Date; durationMs: number; isCorrect: boolean };
+type AnswerEvents = Parameters<typeof publishLearnerAnswer>[0]["events"];
+
+type RoundSettlement = {
+  event: LearningEvent | null;
+  events: AnswerEvents | null;
+  progress: Awaited<ReturnType<typeof applySessionProgress>> | null;
+};
+
+async function settleRoundTakes({
+  roundId,
+  tx,
+  userId,
+}: {
+  roundId: string;
+  tx: TransactionClient;
+  userId: string;
+}) {
+  const takes = await tx.spokenTake.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    where: { disputedAt: null, roundId, surface: "review", userId },
+  });
+
+  return takes.reduce<Promise<AnswerEvents | null>>(
+    (previous, take) =>
+      previous.then(async (events) => {
+        const counted = await countHeldReviewTake(tx, take);
+        return counted ? [...(events ?? []), ...counted.events] : events;
+      }),
+    Promise.resolve(null),
+  );
+}
 
 function getRoundSeconds(answers: readonly RoundAnswer[]): number {
   const first = answers[0];
@@ -75,75 +109,86 @@ export async function finishPronunciationRound({
     return owned;
   }
 
-  const answers = await prisma.attempt.findMany({
-    orderBy: { answeredAt: "asc" },
-    select: { answeredAt: true, durationMs: true, isCorrect: true },
-    where: { answer: { equals: roundId, path: ["roundId"] }, userId },
-  });
-
-  if (answers.length === 0) {
-    return { status: "invalid" };
-  }
-
-  const correct = answers.filter((answer) => answer.isCorrect).length;
-  const incorrect = answers.length - correct;
-  const seconds = getRoundSeconds(answers);
-
-  const { brainPower } = scoreAnswers({
-    answers: answers.map((answer) => ({
-      isCorrect: answer.isCorrect,
-      material: "due" as const,
-      priorRightAnswers: 0,
-    })),
-  });
-
   const timeZone = getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone });
 
-  const settled = await writeLearnerChange({ userId }, async (tx) => {
-    const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
+  const settled = await writeLearnerChange<RoundSettlement>(
+    { planInputs: true, userId },
+    async (tx) => {
+      const counted = await findFinishedPronunciationRound({ roundId, tx, userId });
 
-    const counted = await tx.learningEvent.findFirst({
-      where: { contentIds: { equals: roundId, path: ["pronunciationRoundId"] }, userId },
-    });
+      if (counted) {
+        return unchanged({ event: counted, events: null, progress: null });
+      }
 
-    if (counted) {
-      return unchanged({ event: counted, progress: null });
-    }
+      const events = await settleRoundTakes({ roundId, tx, userId });
 
-    const energyDelta = getAnswersEnergyDelta({ correct, incorrect });
+      const answers = await tx.attempt.findMany({
+        orderBy: { answeredAt: "asc" },
+        select: { answeredAt: true, durationMs: true, isCorrect: true },
+        where: { answer: { equals: roundId, path: ["roundId"] }, userId },
+      });
 
-    const progress = await applySessionProgress(tx, {
-      completion: true,
-      delta: {
+      if (answers.length === 0) {
+        const invalid = { event: null, events, progress: null };
+        return events ? invalid : unchanged(invalid);
+      }
+
+      const correct = answers.filter((answer) => answer.isCorrect).length;
+      const incorrect = answers.length - correct;
+      const seconds = getRoundSeconds(answers);
+
+      const { brainPower } = scoreAnswers({
+        answers: answers.map((answer) => ({
+          isCorrect: answer.isCorrect,
+          material: "due" as const,
+          priorRightAnswers: 0,
+        })),
+      });
+
+      const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
+      const energyDelta = getAnswersEnergyDelta({ correct, incorrect });
+
+      const progress = await applySessionProgress(tx, {
+        completion: true,
+        delta: {
+          brainPower,
+          correctAnswers: correct,
+          energyDelta,
+          incorrectAnswers: incorrect,
+          seconds,
+        },
+        lock,
+        userId,
+      });
+
+      const recorded = await recordLearningEvent(tx, {
         brainPower,
+        contentIds: { pronunciationRoundId: roundId },
         correctAnswers: correct,
+        endedAt: lock.completedAt,
         energyDelta,
+        goalId: owned.goal.id,
         incorrectAnswers: incorrect,
+        kind: "review",
+        lessonKind: "pronunciationReview",
         seconds,
-      },
-      lock,
-      userId,
-    });
+        startedAt: answers[0]?.answeredAt ?? lock.completedAt,
+        timeZone,
+        titleSnapshot: null,
+        userId,
+      });
 
-    const recorded = await recordLearningEvent(tx, {
-      brainPower,
-      contentIds: { pronunciationRoundId: roundId },
-      correctAnswers: correct,
-      endedAt: lock.completedAt,
-      energyDelta,
-      goalId: owned.goal.id,
-      incorrectAnswers: incorrect,
-      kind: "review",
-      lessonKind: "pronunciationReview",
-      seconds,
-      startedAt: answers[0]?.answeredAt ?? lock.completedAt,
-      timeZone,
-      titleSnapshot: null,
-      userId,
-    });
+      return { event: recorded, events, progress };
+    },
+  );
 
-    return { event: recorded, progress };
-  });
+  if (settled.events) {
+    publishLearnerAnswer({ events: settled.events, userId });
+  }
+
+  if (!settled.event) {
+    return { status: "invalid" };
+  }
 
   const source = { id: roundId, kind: "pronunciationRound" };
 

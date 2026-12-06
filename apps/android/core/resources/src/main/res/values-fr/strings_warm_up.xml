@@ -4,7 +4,7 @@
   "warm_up_back_to_quiz": "3e91ab00a38c99d0989401d62f702fbfc7cf112b8aa789d49589e3ffb7182a76",
   "warm_up_first_lesson": "0de1f8647b32cab774e009a9a51adb27b4f9ff4d366597bbbf60e53f350a1b01",
   "warm_up_first_lesson_ready": "c415b940abfe471d93c2d55663f3ae61505b31f31cfe83d9bd47f050ee33e432",
-  "warm_up_first_lesson_screens": "80814ac610a2331450c15a3f0abdec4341b50f2b11701d7d4ac31360e65b9a26",
+  "warm_up_first_lesson_screens": "5eb0efc464433fd9c0874edbf2947fdc75a72fc7d64985cd21055e9917fb4ee0",
   "warm_up_first_lesson_writing": "6837fb1749d357a994a701c1f4ca7d3ff76eb610a0cc048b681b18fe19be26a3",
   "warm_up_guess_hint": "a2282c76fdb93b89451d599adab58870a5a39012040df9601616188b4c9de21a",
   "warm_up_next": "7fa09bc6d03e931c84dc0b6475fc00b7464258ff173e8d27e70f3ba654f59d45",
@@ -29,7 +29,6 @@
     <!-- Under the last question's answer: there are no more questions to guess. -->
     <!-- Under a warm-up question: a guess never counts -->
     <string name="warm_up_guess_hint">Juste pour s’amuser. Tes réponses ne comptent pas.</string>
-    <!-- Title of the plan's wait once the plan is ready and the learner is still guessing. -->
     <string name="warm_up_plan_ready">Ton plan est prêt</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
     <string name="warm_up_plan_ready_one_question">Une dernière question avant de le découvrir.</string>
@@ -44,5 +43,5 @@
     <string name="warm_up_start_first_lesson">Commencer</string>
     <string name="warm_up_first_lesson">Ta première leçon</string>
     <string name="warm_up_ready_to_start">Prêt à démarrer</string>
-    <string name="warm_up_first_lesson_screens">Préparation d’environ 5 courts écrans</string>
+    <string name="warm_up_first_lesson_screens">Préparation d’environ 5 écrans courts</string>
 </resources>

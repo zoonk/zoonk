@@ -505,11 +505,10 @@ class TutorScreenshots {
             listOf(
                 """{"kind":"variety","goalId":"$ID","languageFlag":"mx","targetLanguage":"es","targetRegion":"MX","taughtRegion":"ES"}""",
                 """{"kind":"variety","goalId":"$ID","languageFlag":null,"targetLanguage":"pt","targetRegion":"BR","taughtRegion":"PT"}""",
-                """{"kind":"contentCountry","country":"BR","countryName":"Brazil","goalId":"$ID","languageFlag":"br",""" +
-                    """"lessonVariety":{"language":"pt","region":"BR"}}""",
-                """{"kind":"homeCountry","country":"ES","countryName":"Spain","goalId":"$ID","languageFlag":"es-ct","lessonVariety":null}""",
-                """{"kind":"contentCountry","country":"PT","countryName":"Portugal","goalId":"$ID","languageFlag":"pt","lessonVariety":null}""",
-                """{"kind":"homeCountry","country":"MX","countryName":"Mexico","goalId":"$ID","languageFlag":"mx","lessonVariety":null}""",
+                """{"kind":"contentCountry","country":"BR","countryName":"Brazil","goalId":"$ID","languageFlag":"br"}""",
+                """{"kind":"homeCountry","country":"ES","countryName":"Spain","goalId":"$ID","languageFlag":"es-ct"}""",
+                """{"kind":"contentCountry","country":"PT","countryName":"Portugal","goalId":"$ID","languageFlag":"pt"}""",
+                """{"kind":"homeCountry","country":"MX","countryName":"Mexico","goalId":"$ID","languageFlag":"mx"}""",
             )
 
         val OFFERS =

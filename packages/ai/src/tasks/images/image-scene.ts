@@ -1,9 +1,9 @@
 import "server-only";
+import { getLanguageName } from "@zoonk/utils/languages";
 import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
-import { getPromptLanguageName } from "../_utils/prompt-language";
 import { type ImageScene, imageSceneSchema, normalizeImageScene } from "./image-scene-schema";
 import systemPrompt from "./image-scene.prompt.md";
 
@@ -36,7 +36,7 @@ export type ImageSceneParams = ImageSceneInput & {
 
 function buildUserPrompt(input: ImageSceneInput): string {
   return `
-    LANGUAGE: ${getPromptLanguageName({ language: input.language })}
+    LANGUAGE: ${getLanguageName({ targetLanguage: input.language, userLanguage: "en" })}
     TEXT_ALLOWED: ${input.textAllowed ? "yes" : "no"}
     REQUEST: ${input.request}
     ALT: ${input.alt || "none"}

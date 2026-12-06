@@ -111,6 +111,7 @@ const NOT_FIXED: Record<string, string> = {
   SkillOutlineAsk: ONE_LEARNERS,
   SourceRedirect: ONE_LEARNERS,
   SourceUpload: ONE_LEARNERS,
+  SpokenTake: ONE_LEARNERS,
   StaffJob: "A staff command working through many targets; the fixes it drafts are reviewed.",
   StaffJobItem: "A target of a staff command; the fix it drafts is reviewed.",
   "Step: a new picture option": "Every picture option needs a generated picture.",

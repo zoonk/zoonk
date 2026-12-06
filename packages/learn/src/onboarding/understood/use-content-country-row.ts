@@ -2,7 +2,6 @@
 
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
-import { useLessonLanguageLine } from "../../country/use-country-lines";
 import { type UnderstoodRow } from "./use-understood-rows";
 
 /**
@@ -11,7 +10,6 @@ import { type UnderstoodRow } from "./use-understood-rows";
  */
 export function useContentCountryRow() {
   const t = useExtracted();
-  const lessonLanguage = useLessonLanguageLine();
 
   return function toContentCountryRow({
     contentCountry,
@@ -37,7 +35,6 @@ export function useContentCountryRow() {
       }),
       id: "contentCountry",
       label: contentCountry.kind === "exam" ? t("Exam country") : t("Country"),
-      note: lessonLanguage(contentCountry.lessonVariety) ?? undefined,
       value: contentCountry.name,
     };
   };

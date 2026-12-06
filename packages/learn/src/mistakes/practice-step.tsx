@@ -19,6 +19,7 @@ import {
   getQuestionTone,
   useQuestionExplains,
 } from "../session/question-block/question-feedback";
+import { type SpokenDispute, type SpokenTakeRequests } from "../speech/spoken-dispute";
 import { BankPracticeQuestion } from "./bank-practice-question";
 import { DrillAnswerNotes, hasDrillAnswerNotes } from "./drill/drill-answer-notes";
 import { DrillIdeas, DrillLessonLink, DrillNote, DrillStartButton } from "./drill/drill-intro";
@@ -68,6 +69,8 @@ function getMainAction(run: Run, step: Step): React.ComponentProps<typeof Questi
 export type LessonPracticeRenderer = (props: {
   answer: PracticeAnswer | null;
   disabled: boolean;
+  /** A wrong spoken take the learner can still say they said right, or did. */
+  dispute: SpokenDispute | null;
   /** The foot of Explain's sheet on a phone: the notebook's own row of actions. */
   explainBar: React.ReactNode;
   lesson: NonNullable<Step["lesson"]>;
@@ -77,10 +80,12 @@ export type LessonPracticeRenderer = (props: {
   onDontKnow: () => void;
   onCheck: (answer: PracticeAnswer) => void;
   onContinue: () => void;
+  onDispute: () => void;
   result: NonNullable<MistakePracticeFeedback>["lessonResult"];
   spoken: Extract<Run["state"]["phase"], { kind: "feedback" }>["spoken"];
   onRecord: Run["record"];
   recordIssue: Run["recordIssue"];
+  spokenTakes: SpokenTakeRequests | undefined;
   /** What ends the verdict's line when the notebook has a mark for it, such as "Fixed". */
   verdictEnd: React.ReactNode;
 }) => React.ReactNode;
@@ -257,17 +262,20 @@ function ReplayQuestion({
   return renderLesson({
     answer: getPracticeAnswer(run.state),
     disabled: phase.kind === "checking",
+    dispute: graded?.dispute ?? null,
     explainBar: <ExplainBar ask={ask} run={run} />,
     lesson: step.lesson,
     notes: graded && getNotes({ drill: step.entry.drill, graded }),
     onAnswer: run.select,
     onCheck: run.check,
     onContinue: run.next,
+    onDispute: run.dispute,
     onDontKnow: run.notSure,
     onRecord: run.record,
     recordIssue: run.recordIssue,
     result: graded?.feedback.lessonResult ?? null,
     spoken: graded?.spoken,
+    spokenTakes: run.spokenTakes,
     verdictEnd: graded && getVerdictEnd(graded),
   });
 }

@@ -1096,7 +1096,7 @@ class OnboardingScreenshots {
                                             title = "Pass the G1 knowledge test",
                                             details = """{"examDay":"booked","onboardingId":"$DRAFT_ID"}""",
                                             contentCountry =
-                                                """{"code":"CA","name":"Canada","editable":false,"kind":"exam","lessonVariety":null,""" +
+                                                """{"code":"CA","name":"Canada","editable":false,"kind":"exam",""" +
                                                     """"rebuild":"none","source":"said"}""",
                                         ),
                                 )

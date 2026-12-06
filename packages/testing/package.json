@@ -43,6 +43,7 @@
     "./fixtures/recordings": "./src/fixtures/recordings.ts",
     "./fixtures/skills": "./src/fixtures/skills.ts",
     "./fixtures/sources": "./src/fixtures/sources.ts",
+    "./fixtures/spoken-takes": "./src/fixtures/spoken-takes.ts",
     "./fixtures/study-sessions": "./src/fixtures/study-sessions.ts",
     "./fixtures/usage": "./src/fixtures/usage.ts",
     "./fixtures/users": "./src/fixtures/users.ts",

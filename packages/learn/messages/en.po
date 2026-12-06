@@ -84,6 +84,7 @@ msgstr "Skipped"
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -1254,6 +1255,12 @@ msgstr "Good guess!"
 msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "Not quite"
+
+#. Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.
+#: src/_components/verdict-bar.tsx
+msgctxt "jL04fm"
+msgid "Not counted"
+msgstr "Not counted"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -3344,12 +3351,6 @@ msgstr "Suggested"
 msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "Search countries"
-
-#. {variety} is a language with its country, such as “Portuguese (Brazil)”. It always follows the colon, so it never needs an article or a case.
-#: src/country/use-country-lines.ts
-msgctxt "J3aEI6"
-msgid "Lesson language: {variety}"
-msgstr "Lesson language: {variety}"
 
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
@@ -6541,7 +6542,7 @@ msgid "The rule"
 msgstr "The rule"
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/session/question-block/question-feedback.tsx
 #: src/wait/wait-quiz.tsx
 msgctxt "HvLGEN"
@@ -6554,7 +6555,7 @@ msgid "You've got this rule."
 msgstr "You've got this rule."
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "Practice done"
@@ -6711,16 +6712,6 @@ msgid "Words that were hard to say come back here."
 msgstr "Words that were hard to say come back here."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "kA_8QW"
-msgid "We heard “{heard}”"
-msgstr "We heard “{heard}”"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "XYrbkk"
-msgid "Nothing said this time"
-msgstr "Nothing said this time"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "We couldn't hear the whole sentence. Try again."
@@ -6737,19 +6728,25 @@ msgid "Say the sentence after “Speak now”"
 msgstr "Say the sentence after “Speak now”"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "uyl5ga"
-msgid "Continue studying"
-msgstr "Continue studying"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "Sentence {current, number} of {total, number}"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "Say it again"
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "tEkD6s"
-msgid "Sentence {current, number} of {total, number}"
-msgstr "Sentence {current, number} of {total, number}"
+#: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "uyl5ga"
+msgid "Continue studying"
+msgstr "Continue studying"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+msgctxt "kA_8QW"
+msgid "We heard “{heard}”"
+msgstr "We heard “{heard}”"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6757,9 +6754,9 @@ msgid "Listen"
 msgstr "Listen"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "bOkF-3"
-msgid "Listen slowly"
-msgstr "Listen slowly"
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Slowly"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ZuxJ26"
@@ -13189,6 +13186,48 @@ msgstr "The audio didn't play."
 msgctxt "VCI_Bp"
 msgid "Here's what it says:"
 msgstr "Here's what it says:"
+
+#. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
+#: src/speech/spoken-dispute.tsx
+msgctxt "CiCYxA"
+msgid "I said it right"
+msgstr "I said it right"
+
+#. After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4ETOMK"
+msgid "We couldn't take this answer back. Wait a moment and try “{action}” again."
+msgstr "We couldn't take this answer back. Wait a moment and try “{action}” again."
+
+#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.
+#: src/speech/spoken-dispute.tsx
+msgctxt "c4Top6"
+msgid "This answer already counted as a mistake."
+msgstr "This answer already counted as a mistake."
+
+#. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Io44LE"
+msgid "Our team can listen to this recording and fix how we check speech."
+msgstr "Our team can listen to this recording and fix how we check speech."
+
+#. Button that sends the learner's recording to our team again, after the first send failed.
+#: src/speech/spoken-dispute.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Try sending again"
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "Send recording"
+
+#. After the learner sent the recording of their spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Dj9BIG"
+msgid "Recording sent"
+msgstr "Recording sent"
 
 #. Marks a topic that comes up often in the exam.
 #: src/syllabus/frequency-chip.tsx

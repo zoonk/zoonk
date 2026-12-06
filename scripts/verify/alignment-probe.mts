@@ -431,7 +431,7 @@ export function readAlignment({
     return unit;
   }
 
-  const PARTS: Part[] = ["mark", "lead", "label", "note", "value", "end"];
+  const PARTS: Part[] = ["mark", "lead", "label", "note", "value", "end", "band"];
   /** Room held inside `root` by something that draws nothing, named for a finding to point at. */
   function holderElements(
     root: Element,
@@ -546,7 +546,9 @@ export function readAlignment({
           part,
           piece: read.pieceName,
           row: null,
-          ...(part !== "mark" && part !== "end" && ink ? textMetrics(element) : {}),
+          ...(part !== "mark" && part !== "end" && part !== "band" && ink
+            ? textMetrics(element)
+            : {}),
         },
       ];
     });

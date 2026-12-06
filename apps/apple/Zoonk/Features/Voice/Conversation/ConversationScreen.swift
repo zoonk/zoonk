@@ -232,9 +232,9 @@ struct ConversationTitle {
       return switch exam {
       case .unrecognized: Text(verbatim: "")
       case .ielts:
-        Text("IELTS speaking mock", tableName: "Voice", comment: "A speaking mock's name")
+        Text("IELTS speaking mock", tableName: "Voice")
       case .toefl:
-        Text("TOEFL speaking mock", tableName: "Voice", comment: "A speaking mock's name")
+        Text("TOEFL speaking mock", tableName: "Voice")
       }
     }
 
@@ -250,13 +250,13 @@ struct ConversationTitle {
       return Self.checkpoint(weekly: false)
     }
 
-    return Text("Practice call", tableName: "Voice", comment: "A practice call's title")
+    return Text("Practice call", tableName: "Voice")
   }
 
   static func checkpoint(weekly: Bool) -> Text {
     weekly
       ? Text("Conversation", tableName: "Voice", comment: "A weekly practice call's title")
-      : Text("Unit challenge", tableName: "Voice", comment: "A checkpoint call's title")
+      : Text("Unit challenge", tableName: "Voice")
   }
 }
 

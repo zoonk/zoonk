@@ -151,7 +151,7 @@ private struct NotationPlayerCanvas: View {
           .accessibilityLabel(
             tune.title
               ?? String(
-                localized: "Melody", table: "ActivitiesMusic", comment: "A melody without a title")
+                localized: "Melody", table: "ActivitiesMusic")
           )
           .accessibilityValue(outlineText)
           .accessibilityAddTraits(.isImage)
@@ -197,7 +197,7 @@ private struct NotationPlayerCanvas: View {
       Text(
         tune.title
           ?? String(
-            localized: "Melody", table: "ActivitiesMusic", comment: "A melody without a title")
+            localized: "Melody", table: "ActivitiesMusic")
       )
       .typeStyle(.body.weight(.semibold))
 
@@ -220,7 +220,7 @@ private struct NotationPlayerCanvas: View {
         .tag(NotationPlayerFields.View.tab)
     } label: {
       Text(
-        "Show the music as", tableName: "ActivitiesMusic", comment: "Chooses staff or guitar tab")
+        "Show the music as", tableName: "ActivitiesMusic")
     }
     .pickerStyle(.segmented)
     .onChange(of: view) { playback.stop(audio: audio) }
@@ -240,10 +240,9 @@ private struct NotationPlayerCanvas: View {
       } label: {
         Label {
           playback.isPlaying
-            ? Text("Stop", tableName: "ActivitiesMusic", comment: "Stops the melody")
+            ? Text("Stop", tableName: "ActivitiesMusic")
             : Text(
-              "Play the melody", tableName: "ActivitiesMusic",
-              comment: "Plays the melody on the staff")
+              "Play the melody", tableName: "ActivitiesMusic")
         } icon: {
           Image(systemName: playback.isPlaying ? "stop.fill" : "play.fill")
         }
@@ -261,8 +260,7 @@ private struct NotationPlayerCanvas: View {
         Group {
           if let bar {
             Text(
-              "Bar \(bar) of \(bars)", tableName: "ActivitiesMusic",
-              comment: "Which bar of the melody is playing")
+              "Bar \(bar) of \(bars)", tableName: "ActivitiesMusic")
           } else {
             Text(
               "\(bars) bars", tableName: "ActivitiesMusic", comment: "How many bars the melody has")
@@ -280,7 +278,7 @@ private struct NotationPlayerCanvas: View {
           .tag(option)
         }
       } label: {
-        Text("Tempo", tableName: "ActivitiesMusic", comment: "Chooses how fast the melody plays")
+        Text("Tempo", tableName: "ActivitiesMusic")
       }
       .pickerStyle(.menu)
       .fixedSize()
@@ -294,7 +292,7 @@ private struct NotationPlayerCanvas: View {
         separator: ", ")
       return String(
         localized: "Bar \(bar + 1): \(notes).", table: "ActivitiesMusic",
-        locale: .appLanguage, comment: "VoiceOver: the notes of one bar of the melody")
+        locale: .appLanguage)
     }
     .joinedSentences()
   }

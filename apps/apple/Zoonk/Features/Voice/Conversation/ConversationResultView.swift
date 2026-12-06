@@ -122,7 +122,7 @@ struct ConversationResultView: View {
         again.run { await startAgain(input) }
       } label: {
         if conversation.kind == .speakingMock {
-          Text("Try another mock", tableName: "Voice", comment: "Starts a new speaking mock")
+          Text("Try another mock", tableName: "Voice")
         } else {
           Text(
             "Try again", tableName: "Voice",
@@ -178,11 +178,9 @@ struct ConversationResultView: View {
   private var writingAgain: LocalizedStringResource {
     conversation.kind == .speakingMock
       ? LocalizedStringResource(
-        "Your mock opens as soon as it's ready.", table: "Voice",
-        comment: "A speaking mock opens by itself once it's written")
+        "Your mock opens as soon as it's ready.", table: "Voice")
       : LocalizedStringResource(
-        "Your task opens as soon as its card is ready.", table: "Voice",
-        comment: "An exam task opens by itself once its card is written")
+        "Your task opens as soon as its card is ready.", table: "Voice")
   }
 
   /// The paper's next task when this one stands alone: a mock's tasks go back to the mock.
@@ -217,7 +215,7 @@ struct ConversationResultView: View {
     PracticeMainButton(
       title: nextTask != nil
         ? LocalizedStringResource(
-          "Next task", table: "Voice", comment: "Opens the speaking paper's next task")
+          "Next task", table: "Voice")
         : LocalizedStringResource("Continue", table: "Voice", comment: "Leaves a call's result")
     ) {
       if let nextTask {
@@ -238,11 +236,9 @@ struct ConversationResultView: View {
     case .failed:
       return isMock
         ? String(
-          localized: "The mock didn't start. Try again in a moment.", table: "Voice",
-          comment: "Starting the speaking mock failed")
+          localized: "The mock didn't start. Try again in a moment.", table: "Voice")
         : String(
-          localized: "The task didn't start. Try again in a moment.", table: "Voice",
-          comment: "Starting an exam task failed")
+          localized: "The task didn't start. Try again in a moment.", table: "Voice")
     }
   }
 
@@ -327,10 +323,10 @@ private struct CallSteps {
   }
 
   static let wentWellTitle = LocalizedStringResource(
-    "What went well", table: "Voice", comment: "A call result's first part")
+    "What went well", table: "Voice")
 
   static let improveTitle = LocalizedStringResource(
-    "To improve", table: "Voice", comment: "A call result's second part")
+    "To improve", table: "Voice")
 }
 
 /// Main's `StarsStep`: a call's three stars, each over what earned it, then its title and kind;
@@ -362,8 +358,7 @@ private struct CallStarsStep: View {
           } else {
             Label {
               Text(
-                "Rematch next time you study", tableName: "Voice",
-                comment: "A checkpoint call that didn't pass")
+                "Rematch next time you study", tableName: "Voice")
             } icon: {
               Image(systemName: "arrow.counterclockwise")
                 .foregroundStyle(.mutedForeground)
@@ -383,9 +378,10 @@ private struct CallStarsStep: View {
 
     return result.passed
       ? LocalizedStringResource(
-        "Challenge passed", table: "Voice", comment: "A checkpoint call passed")
+        "Challenge passed", table: "Voice",
+        comment: "The learner passed this challenge, not just finished it.")
       : LocalizedStringResource(
-        "Not this time", table: "Voice", comment: "A checkpoint call not passed")
+        "Not this time", table: "Voice")
   }
 
   /// Side by side, each over its words in main's 96pt column; at accessibility sizes, where those
@@ -434,14 +430,12 @@ private struct CallStarsStep: View {
       (
         result.stars > 0,
         String(
-          localized: "Finished", table: "Voice",
-          comment: "Under the star a call earns for finishing.")
+          localized: "Finished", table: "Voice")
       ),
       (
         allMet,
         String(
-          localized: "\(met) of \(total) goals", table: "Voice", locale: .appLanguage,
-          comment: "Under the star a call earns for getting every goal across: goals met of all.")
+          localized: "\(met) of \(total) goals", table: "Voice", locale: .appLanguage)
       ),
       (
         result.stars - 1 - (allMet ? 1 : 0) > 0,
@@ -538,14 +532,14 @@ private struct CallImproveStep: View {
         HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 8) {
             labeled(
-              Text("You said", tableName: "Voice", comment: "What the learner said in the call")
+              Text("You said", tableName: "Voice")
             ) {
               Text(improve.said)
                 .typesettingLanguage(.init(identifier: language))
                 .layoutPart(.label, text: Text(improve.said))
             }
 
-            labeled(Text("Better", tableName: "Voice", comment: "A better way to say it")) {
+            labeled(Text("Better", tableName: "Voice")) {
               Text(improve.better)
                 .typeWeight(.medium)
                 .typesettingLanguage(.init(identifier: language))
@@ -589,7 +583,7 @@ private struct CallImproveStep: View {
                   respelling(item.respelling)
                 }
               }
-              Text(item.tip)
+              LessonRichText(item.tip)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
                 .layoutPart(.note, text: Text(item.tip))
@@ -664,7 +658,7 @@ private struct CallEarnedStep: View {
   var body: some View {
     Stage(
       title: LocalizedStringResource(
-        "Brain Power", table: "Voice", comment: "Points earned label"),
+        "Brain Power", table: "Voice"),
       objectSpeaks: true
     ) {
       EarnedNumber(value: brainPower)
@@ -697,7 +691,7 @@ struct SpeakButton: View {
       }
     } label: {
       Label {
-        Text("Listen", tableName: "Voice", comment: "Plays a phrase aloud")
+        Text("Listen", tableName: "Voice")
       } icon: {
         switch state {
         case .loading:

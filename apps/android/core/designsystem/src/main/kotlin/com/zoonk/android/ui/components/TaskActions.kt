@@ -206,7 +206,8 @@ internal data class BarSlot(
 
 /**
  * The lines of a [TaskActions] row [width] wide, each its buttons' indexes in [slots] and widths. A button joins the line
- * before it while their labels fit [gap] apart, with [BarSlot.wrapWidth] allowed to take less than its full width on a phone.
+ * before it while its label fits on one line [gap] after theirs, as main's flex wrap does; once on a line, a
+ * [BarSlot.wrapWidth] button may take less than its full width on a phone, so a main action that joins after it fits.
  * Where the bar has room ([roomy]), each keeps its own width.
  * On a phone, the main action takes what the others on its line leave, and joins their line only while that leaves it
  * at least as wide as each labeled answer beside it with the glyphs after it (the buddy's ask) still beside it, so it's
@@ -223,7 +224,7 @@ internal fun barLines(
     val needs = { line: List<Int>, index: Int ->
         val slot = slots[index]
         val beside = line.map { slots[it] }.filter { !it.glyph && it.wrapWidth == null }.maxOfOrNull { it.oneLine } ?: 0
-        if (slot.main && !roomy) maxOf(slot.oneLine, beside) + after(index) else slot.wrapWidth ?: slot.oneLine
+        if (slot.main && !roomy) maxOf(slot.oneLine, beside) + after(index) else slot.oneLine
     }
     val lines = mutableListOf<MutableList<Int>>()
     slots.forEachIndexed { index, slot ->

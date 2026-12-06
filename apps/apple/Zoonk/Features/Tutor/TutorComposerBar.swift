@@ -41,8 +41,7 @@ struct TutorComposerBar: View {
             FailureLine(
               message: failure == .failed
                 ? String(
-                  localized: "We couldn't send your last question. Try again.", table: "Tutor",
-                  comment: "Sending a question to the buddy failed")
+                  localized: "We couldn't send your last question. Try again.", table: "Tutor")
                 : failure.message
             )
             .typeStyle(.note)
@@ -63,8 +62,7 @@ struct TutorComposerBar: View {
       MultilineTextField(
         text: $conversation.draft, limit: 2000, prompt: placeholder,
         label: Text(
-          "Message \(buddyName)", tableName: "Tutor",
-          comment: "The buddy's composer for VoiceOver; the argument is the buddy's name")
+          "Message \(buddyName)", tableName: "Tutor")
       )
       .lineLimit(1...6)
       .focused($isFocused)
@@ -83,7 +81,7 @@ struct TutorComposerBar: View {
 
       Button(action: send) {
         Label {
-          Text("Send", tableName: "Tutor", comment: "Sends the question to the buddy")
+          Text("Send", tableName: "Tutor")
         } icon: {
           Image(systemName: "arrow.up")
             .fontWeight(.semibold)
@@ -105,8 +103,7 @@ struct TutorComposerBar: View {
   private var signUpPrompt: some View {
     VStack(alignment: .leading, spacing: 10) {
       Text(
-        "Create a free account to start the conversation.", tableName: "Tutor",
-        comment: "Guests and visitors can't talk to the buddy"
+        "Create a free account to start the conversation.", tableName: "Tutor"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
@@ -195,7 +192,7 @@ struct TutorRemedyButton: View {
       Button {
         places.open(.account)
       } label: {
-        Text("Create a free account", tableName: "Tutor", comment: "Opens sign-up from the buddy")
+        Text("Create a free account", tableName: "Tutor")
       }
       .buttonStyle(.outline)
     case .subscribe:
@@ -205,7 +202,7 @@ struct TutorRemedyButton: View {
       Button {
         places.open(.account)
       } label: {
-        Text("Log in", tableName: "Tutor", comment: "Opens sign-in after the session expired")
+        Text("Log in", tableName: "Tutor")
       }
       .buttonStyle(.outline)
     case .tryAgain:
