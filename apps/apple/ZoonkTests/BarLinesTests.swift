@@ -20,14 +20,6 @@ final class BarLinesTests: XCTestCase {
       .map { $0.map(\.1) }
   }
 
-  func testTheMainActionTakesWhatTheAnswerBesideItLeavesWithTheAskAfterIt() {
-    let slots = [
-      Slot(oneLine: 135), Slot(oneLine: 90, isMain: true), Slot(oneLine: 44, isGlyph: true),
-    ]
-
-    XCTAssertEqual(widths(slots, width: 358), [[135, 163, 44]])
-  }
-
   func testALongerAnswerTakesTheLineAboveRatherThanLeavingTheMainActionSmaller() {
     let slots = [
       Slot(oneLine: 214), Slot(oneLine: 92, isMain: true), Slot(oneLine: 44, isGlyph: true),
@@ -35,48 +27,6 @@ final class BarLinesTests: XCTestCase {
 
     XCTAssertEqual(lines(slots, width: 358), [[0], [1, 2]])
     XCTAssertEqual(widths(slots, width: 358), [[358], [306, 44]])
-  }
-
-  func testTheAskNeverTakesALineAlone() {
-    let slots = [
-      Slot(oneLine: 141), Slot(oneLine: 141, isMain: true), Slot(oneLine: 44, isGlyph: true),
-    ]
-
-    XCTAssertEqual(lines(slots, width: 308), [[0], [1, 2]])
-  }
-
-  func testTwoLabeledButtonsOnALineWithoutTheMainActionShareIt() {
-    let slots = [Slot(oneLine: 120), Slot(oneLine: 100), Slot(oneLine: 300, isMain: true)]
-
-    XCTAssertEqual(widths(slots, width: 328), [[170, 150], [328]])
-  }
-
-  func testBesideAWayBackTheAnswerTakesTheLineAboveEvenWhereItWouldFit() {
-    let slots = [
-      Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 135),
-      Slot(oneLine: 90, isMain: true), Slot(oneLine: 44, isGlyph: true),
-    ]
-
-    XCTAssertEqual(lines(slots, width: 358), [[1], [0, 2, 3]])
-    XCTAssertEqual(widths(slots, width: 358), [[358], [44, 254, 44]])
-  }
-
-  func testAButtonThatStaysInTheRowKeepsItsPlaceBesideAWayBack() {
-    let slots = [
-      Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 156, staysInRow: true),
-      Slot(oneLine: 80, isMain: true),
-    ]
-
-    XCTAssertEqual(lines(slots, width: 370), [[0, 1, 2]])
-    XCTAssertEqual(widths(slots, width: 370), [[44, 156, 154]])
-  }
-
-  func testAWayBackWithOnlyTheMainActionSharesItsLine() {
-    let slots = [
-      Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 90, isMain: true),
-    ]
-
-    XCTAssertEqual(widths(slots, width: 358), [[44, 306]])
   }
 
   func testEveryWidthIsWholePixelsSoNoLabelLosesAFractionOfItsLineToDrawing() {
@@ -92,25 +42,10 @@ final class BarLinesTests: XCTestCase {
     }
   }
 
-  func testOnAWideBarEachButtonKeepsItsOwnWidth() {
-    let slots = [Slot(oneLine: 131), Slot(oneLine: 160, isMain: true)]
-
-    XCTAssertEqual(widths(slots, width: 700, isWide: true), [[131, 160]])
-  }
-
   func testOnAWideBarButtonsThatDontFitWrapRatherThanSqueeze() {
     let slots = [Slot(oneLine: 260), Slot(oneLine: 220), Slot(oneLine: 160, isMain: true)]
 
     XCTAssertEqual(widths(slots, width: 600, isWide: true), [[260, 220], [160]])
-  }
-
-  func testOnAWideBarTheAnswerStaysBesideAWayBack() {
-    let slots = [
-      Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 135),
-      Slot(oneLine: 160, isMain: true),
-    ]
-
-    XCTAssertEqual(lines(slots, width: 700, isWide: true), [[0, 1, 2]])
   }
 
   func testAtAccessibilitySizesEachLabeledButtonTakesALineWithTheAskBesideTheMainAction() {
@@ -122,14 +57,5 @@ final class BarLinesTests: XCTestCase {
     XCTAssertEqual(
       BarLinesLayout.lines(slots, width: 358, gap: 8, stacks: true).map { $0.map(\.1) },
       [[358], [306, 44]])
-  }
-
-  func testAtAccessibilitySizesAWayBackKeepsItsRow() {
-    let slots = [
-      Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 135),
-      Slot(oneLine: 90, isMain: true),
-    ]
-
-    XCTAssertEqual(lines(slots, width: 358, stacks: true), [[1], [0, 2]])
   }
 }

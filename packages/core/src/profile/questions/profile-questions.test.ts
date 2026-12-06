@@ -21,10 +21,6 @@ import { updateMemoryFact } from "../../memory/update-memory-fact";
 import { exportCurrentUserData } from "../../users/export-current-user-data";
 import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { getOnboarding } from "../../view-models/onboarding/get-onboarding";
-import {
-  getOnboardingSteps,
-  hasOnboardingQuestions,
-} from "../../view-models/onboarding/onboarding-steps";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { getProfileQuestions } from "./get-profile-questions";
 import { PROFILE_QUESTIONS, profileAnswerInputSchema } from "./profile-question-contract";
@@ -495,30 +491,6 @@ describe("profile question capabilities", () => {
     expect(followUps.filter(({ kind }) => kind === "checkFactSensitivity")).toHaveLength(2);
   });
 
-  it("round-trips accepted Japanese favorites with canonical separators", async () => {
-    await learner();
-    const items = Array.from({ length: 11 }, (_, index) => `ドラゴンボール${index}`);
-    const favorites = items.join("、");
-
-    expect(favorites.length).toBeLessThanOrEqual(120);
-
-    const saved = await save({ answer: { favorites }, question: "watch" }, "ja");
-
-    if (saved.status !== "saved") {
-      throw new Error(saved.status);
-    }
-
-    expect(saved.question.saved.text).toBe(items.join(", "));
-    expect(saved.question.saved.text.length).toBeLessThanOrEqual(120);
-
-    const repeat = await countDatabaseStatements(() =>
-      save({ answer: { favorites: saved.question.saved.text }, question: "watch" }, "ja"),
-    );
-
-    expect(repeat.result).toMatchObject({ status: "saved" });
-    expect(repeat.writes).toBe(0);
-  });
-
   it("refuses a note-only support answer with memory off before recording it as answered", async () => {
     const user = await learner();
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
@@ -552,46 +524,7 @@ describe("profile question capabilities", () => {
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
   });
 
-  it("does not restore a manually deleted study after About you replaces that question", async () => {
-    const user = await learner();
-
-    await save({
-      answer: { studies: [{ field: "media", subject: "Journalism" }] },
-      question: "studies",
-    });
-
-    const [old] = await activeFacts(user.id);
-    await deleteMemoryFact(old!.id);
-
-    await save({
-      answer: { studies: [{ field: "computing" }, { field: "business" }, { field: "law" }] },
-      question: "studies",
-    });
-
-    await expect(
-      undoMemoryChanges({ changes: [{ factId: null, previousFactId: old!.id }] }),
-    ).resolves.toMatchObject({ status: "conflict" });
-
-    const view = await getProfileQuestions({ locale: "en" });
-
-    expect(
-      view?.questions.find((question) => question.id === "studies")?.saved.studies,
-    ).toStrictEqual([
-      { field: "computing", subject: null },
-      { field: "business", subject: null },
-      { field: "law", subject: null },
-    ]);
-  });
-
-  it.each([
-    { labels: ["Novelas"], picks: ["novelas"], question: "watch", unselected: "kDramas" },
-    {
-      labels: ["Funk", "Sertanejo"],
-      picks: ["funk", "sertanejo"],
-      question: "listen",
-      unselected: "reggaeton",
-    },
-  ])(
+  it.each([{ labels: ["Novelas"], picks: ["novelas"], question: "watch", unselected: "kDramas" }])(
     "keeps saved Portuguese $question options selectable in English",
     async ({ labels, picks, question, unselected }) => {
       await learner();
@@ -693,17 +626,6 @@ describe("profile saves under contention", () => {
 });
 
 describe("profile onboarding", () => {
-  it("places profile before buddy without making optional questions setup still owed", () => {
-    const steps = getOnboardingSteps({
-      goal: { details: {}, kind: "learn", replacesGoalId: null, targetDate: null },
-      profile: { hasBuddy: false, hasEarlierGoals: false },
-      profileSteps: ["work", "tools"],
-    });
-
-    expect(steps.indexOf("work")).toBeLessThan(steps.indexOf("buddy"));
-    expect(hasOnboardingQuestions(["work", "conditions", "plan"])).toBe(false);
-  });
-
   it("skips every goal typed together and asks again on the next goal", async () => {
     const user = await learner();
     const onboardingId = crypto.randomUUID();

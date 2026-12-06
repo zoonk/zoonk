@@ -214,6 +214,36 @@ describe("questioning a diff", () => {
     assert.ok(performance.now() - started < 100);
   });
 
+  it("asks which bug a new test catches, on every platform, and not about helpers", () => {
+    const vitest = ['it("keeps the streak", async () => {', "  const goal = await getGoal();"];
+
+    assert.deepEqual(names([file("packages/core/src/streaks.test.ts", vitest)]), ["New test 1"]);
+    assert.deepEqual(names([file("packages/core/src/streaks.ts", vitest)]), []);
+
+    const setup = [
+      'test.describe("goal", () => {',
+      '  test.step("opens", async () => {',
+      "  test.setTimeout(60_000);",
+    ];
+
+    assert.deepEqual(names([file("apps/main/e2e/goal.test.ts", setup)]), []);
+
+    const native = [
+      file("apps/main/e2e/goal.spec.ts", ['test.each(["en"])("%s", () => {']),
+      file("apps/android/app/src/test/GoalTest.kt", ["  @Test", "  fun keepsGoal() {"]),
+      file("apps/android/app/src/testDebug/kotlin/GoalShots.kt", [
+        "  @Test",
+        "  fun drawsGoal() {",
+      ]),
+      file("apps/apple/ZoonkTests/GoalTests.swift", ["  func testKeepsGoal() {"]),
+      file("apps/apple/ZoonkTests/HostedView.swift", ["  func testDrawsGoal() {"]),
+    ];
+
+    for (const test of native) {
+      assert.deepEqual(names([test]), ["New test 1"], test.path);
+    }
+  });
+
   it("asks whether a migration is safe on production data", () => {
     const migration = file("packages/db/src/prisma/migrations/1_x/migration.sql", [
       'ALTER TABLE "goal" ADD COLUMN "focus" TEXT NOT NULL;',

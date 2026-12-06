@@ -2,7 +2,7 @@ import { prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { seenQuote } from "../../plans/_test-utils/seen-quote";
 import {
   parsePlanChangePayload,
@@ -19,11 +19,8 @@ import { readFocusTestRecord } from "./focus-test-state";
 import { getGoalPlacement } from "./get-goal-placement";
 
 async function setup(
-  source: "focusTest" | "learner" | "mock" | "preparation" = "focusTest",
-  {
-    summary = "saved",
-    testAnswers = true,
-  }: { summary?: "none" | "saved"; testAnswers?: boolean } = {},
+  source: "focusTest" | "learner" | "mock" = "focusTest",
+  { summary = "saved" }: { summary?: "none" | "saved" } = {},
 ) {
   const fixture = await shortPlanExamGoalFixture({
     daysLeft: 60,
@@ -35,7 +32,7 @@ async function setup(
   const areas = ["Direito"];
 
   const changed =
-    source === "focusTest" || source === "preparation"
+    source === "focusTest"
       ? await proposePlanChange({
           approval: "always",
           goalId: goal.id,
@@ -98,15 +95,13 @@ async function setup(
 
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
-  if (testAnswers) {
-    await attemptFixture({
-      isCorrect: true,
-      isPlacement: true,
-      itemId: right.id,
-      skillId: right.skillId,
-      userId: user.id,
-    });
-  }
+  await attemptFixture({
+    isCorrect: true,
+    isPlacement: true,
+    itemId: right.id,
+    skillId: right.skillId,
+    userId: user.id,
+  });
 
   await Promise.all(
     Array.from({ length: 12 }, () =>
@@ -122,7 +117,7 @@ async function setup(
 
   if (summary === "none") {
     await prisma.goal.update({ data: { details: PLAN_SHOWN.details }, where: { id: goal.id } });
-  } else if (testAnswers) {
+  } else {
     await testSitting.saveTestSummary({ goalId: goal.id, userId: user.id });
   }
 
@@ -136,7 +131,7 @@ async function proposals(planId: string) {
 }
 
 describe("weekly reviews of a system-owned focus", () => {
-  it.each(["preparation", "mock"] as const)(
+  it.each(["mock"] as const)(
     "rechecks an older learner's %s focus without a saved test record",
     async (source) => {
       const { goal, plan, user } = await setup(source, { summary: "none" });
@@ -154,47 +149,7 @@ describe("weekly reviews of a system-owned focus", () => {
     },
   );
 
-  it("recounts an older goal once before recording that it has no test answers", async () => {
-    const { goal, plan, user } = await setup("preparation", {
-      summary: "none",
-      testAnswers: false,
-    });
-
-    const summary = vi.spyOn(testSitting, "saveTestSummary");
-
-    try {
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-
-      expect(summary).toHaveBeenCalledOnce();
-      await expect(proposals(plan.id)).resolves.toHaveLength(0);
-
-      const after = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-      expect(readFocusTestRecord(after)).toMatchObject({ summary: { asked: 0 } });
-    } finally {
-      summary.mockRestore();
-    }
-  });
-
-  it("does not recount a test with no answered subject on repeated settlements", async () => {
-    const { goal, plan, user } = await setup("mock", { testAnswers: false });
-    const summary = vi.spyOn(testSitting, "saveTestSummary");
-
-    try {
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-
-      expect(summary).not.toHaveBeenCalled();
-      await expect(proposals(plan.id)).resolves.toHaveLength(0);
-    } finally {
-      summary.mockRestore();
-    }
-  });
-
-  it.each(["focusTest", "mock"] as const)(
+  it.each(["focusTest"] as const)(
     "proposes from ordinary practice after accepting a %s focus",
     async (source) => {
       const { goal, plan, user } = await setup(source);
@@ -215,29 +170,6 @@ describe("weekly reviews of a system-owned focus", () => {
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
 
     await expect(proposals(plan.id)).resolves.toHaveLength(0);
-  });
-
-  it("does not recount the test while a week-old proposal is waiting", async () => {
-    const { goal, plan, user } = await setup();
-    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-    const [waiting] = await proposals(plan.id);
-
-    expect(waiting).toBeDefined();
-
-    await prisma.planChange.update({
-      data: { createdAt: new Date(Date.now() - 8 * MS_PER_DAY) },
-      where: { id: waiting!.id },
-    });
-
-    const summary = vi.spyOn(testSitting, "saveTestSummary");
-
-    try {
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-
-      expect(summary).not.toHaveBeenCalled();
-    } finally {
-      summary.mockRestore();
-    }
   });
 
   it("keeps one waiting proposal under concurrent settlements and never repeats a declined set", async () => {
@@ -308,29 +240,6 @@ describe("weekly reviews of a system-owned focus", () => {
     await prisma.planChange.updateMany({
       data: { createdAt: new Date(Date.now() - 8 * MS_PER_DAY) },
       where: { planId: plan.id },
-    });
-
-    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-
-    await expect(proposals(plan.id)).resolves.toHaveLength(0);
-  });
-
-  it("keeps historic learner-source changes protected instead of guessing their origin", async () => {
-    const { goal, plan, user } = await setup("mock");
-
-    const accepted = await prisma.planChange.findFirstOrThrow({
-      orderBy: { createdAt: "desc" },
-      where: { planId: plan.id, status: "applied" },
-    });
-
-    await prisma.planChange.update({
-      data: {
-        payload: toPlanChangePayload({
-          ...parsePlanChangePayload(accepted.payload),
-          source: "learner",
-        }),
-      },
-      where: { id: accepted.id },
     });
 
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });

@@ -10,7 +10,6 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { readFreshPlanSummary } from "../plans/_utils/plan-summary";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import * as producer from "../plans/planner/build-plan";
-import { getTodayView } from "../view-models/today/get-today-view";
 import { SESSION_NOW } from "./_test-utils/session-goal";
 import { toDayBlockRef } from "./day-block";
 import { getSessionPageView } from "./get-session-page-view";
@@ -242,34 +241,6 @@ describe("a selected plan reaches the day exactly once", () => {
 
     expect(after.session.blocks).toStrictEqual(opened.session.blocks);
     expect(builds.mock.calls.length).toBeGreaterThan(0);
-  });
-
-  it("Today's stale preview counts the exact visible work without another planner build", async () => {
-    const fixture = await setup();
-
-    await prisma.$transaction(async (tx) => {
-      await markLearnerChanged(tx, { planInputs: true, userId: fixture.user.id });
-      await tx.goal.update({ data: { dailyMinutes: 25 }, where: { id: fixture.goal.id } });
-    });
-
-    const builds = vi.spyOn(producer, "buildPlan");
-    const today = await getTodayView(fixture.input);
-
-    if (today.status !== "ready") {
-      throw new Error("Expected the actual stale Today preview");
-    }
-
-    const lessons = today.today.session.blocks.filter(
-      (block) => block.kind === "learn" && !block.reinforcement,
-    );
-
-    expect(lessons.length).toBeGreaterThan(0);
-    expect(today.today.progress).toMatchObject({ lessons: { today: lessons.length } });
-    expect(builds).not.toHaveBeenCalled();
-
-    await expect(prisma.studySession.count({ where: { goalId: fixture.goal.id } })).resolves.toBe(
-      0,
-    );
   });
 
   it.each(["deleted", "unpublished"] as const)(

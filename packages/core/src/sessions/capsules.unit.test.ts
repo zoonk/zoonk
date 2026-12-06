@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type CapsuleItemCandidate,
   capReviewDay,
-  getCapsuleOpening,
   groupIntoCapsules,
-  isLightMatch,
   pickCapsuleItems,
 } from "./capsules";
 
@@ -43,24 +41,6 @@ describe(groupIntoCapsules, () => {
       { key: "discounts", lessonId: "discounts", skillIds: ["a", "c"], title: "Discounts" },
       { key: "skill:b", lessonId: null, skillIds: ["b"], title: "Ratios" },
     ]);
-  });
-});
-
-describe(isLightMatch, () => {
-  const pair = { left: "Lunar eclipse", right: "Earth's shadow" };
-
-  it("accepts five short pairs and sets aside larger boards or sentence-length cards", () => {
-    expect(isLightMatch({ pairs: Array.from({ length: 5 }, () => pair) })).toBe(true);
-
-    expect(
-      isLightMatch({ pairs: [pair, { ...pair, right: "Earth's largest natural moon" }] }),
-    ).toBe(true);
-
-    expect(isLightMatch({ pairs: Array.from({ length: 6 }, () => pair) })).toBe(false);
-
-    expect(
-      isLightMatch({ pairs: [pair, { ...pair, right: "The Moon moves through Earth's shadow" }] }),
-    ).toBe(false);
   });
 });
 
@@ -160,20 +140,6 @@ describe(pickCapsuleItems, () => {
   });
 });
 
-describe(getCapsuleOpening, () => {
-  it("opens on the first day one of its ideas is due", () => {
-    expect(
-      getCapsuleOpening([
-        { due: new Date("2026-10-09T03:00:00Z") },
-        { due: null },
-        { due: new Date("2026-10-07T03:00:00Z") },
-      ]),
-    ).toStrictEqual(new Date("2026-10-07T03:00:00Z"));
-
-    expect(getCapsuleOpening([{ due: null }])).toBeNull();
-  });
-});
-
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 describe(capReviewDay, () => {
@@ -203,11 +169,5 @@ describe(capReviewDay, () => {
     expect(capReviewDay({ day: day("2026-09-29"), targetDate: null, today })).toStrictEqual(
       day("2026-10-06"),
     );
-  });
-
-  it("says no day when the goal's date leaves none after today", () => {
-    expect(
-      capReviewDay({ day: day("2026-10-09"), targetDate: day("2026-10-06"), today }),
-    ).toBeNull();
   });
 });

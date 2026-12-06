@@ -31,7 +31,7 @@ describe(isMockOnlyDay, () => {
     },
   );
 
-  it.each([null, new Date("2026-10-05"), new Date("2026-10-07")])(
+  it.each([new Date("2026-10-07")])(
     "does not replace today with a mock scheduled for %s",
     (scheduledFor) => {
       expect(

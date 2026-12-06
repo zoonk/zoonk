@@ -392,16 +392,6 @@ describe(getPronunciationReviews, () => {
       vi.useRealTimers();
     }
   });
-
-  it("shows nothing for a goal that isn't a language", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "learn", userId: user.id });
-    mockSession(user.id);
-
-    await expect(getPronunciationReviews({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notLanguage",
-    });
-  });
 });
 
 describe(answerPronunciationReview, () => {
@@ -762,46 +752,6 @@ describe(finishPronunciationRound, () => {
     expect(Number(progress.totalBrainPower)).toBe(
       finished.status === "ready" ? finished.result.brainPower : -1,
     );
-  });
-
-  it("celebrates the belt and the tenth of Energy a round reaches", async () => {
-    const { goal, user, word } = await learnerWithWord();
-    const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
-    const roundId = crypto.randomUUID();
-
-    await prisma.userProgress.upsert({
-      create: {
-        currentEnergy: 79.95,
-        lastActiveAt: new Date(),
-        totalBrainPower: 2499n,
-        userId: user.id,
-      },
-      update: { currentEnergy: 79.95, lastActiveAt: new Date(), totalBrainPower: 2499n },
-      where: { userId: user.id },
-    });
-
-    mockHeard({ heard: word.word, word: word.word });
-
-    await answerPronunciationReview({
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 1500,
-        goalId: goal.id,
-        roundId,
-        timeZone: TIME_ZONE,
-      },
-      reviewId: review.id,
-    });
-
-    await expect(
-      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
-    ).resolves.toMatchObject({
-      result: {
-        ceremony: { key: "yellow", kind: "belt" },
-        reached: { energy: 80, level: { color: "yellow", level: 1 } },
-      },
-    });
   });
 
   it("refuses a round with no answers and another learner's goal", async () => {

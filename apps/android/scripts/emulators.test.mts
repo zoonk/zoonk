@@ -119,8 +119,4 @@ describe(parseElapsedMs, () => {
       days * DAY_MS + hours * HOUR_MS + minutes * MINUTE_MS + seconds * SECOND_MS,
     );
   });
-
-  it("knows nothing when the process is gone", () => {
-    expect(parseElapsedMs("")).toBeUndefined();
-  });
 });

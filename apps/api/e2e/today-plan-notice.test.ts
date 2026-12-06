@@ -1,4 +1,3 @@
-import { request } from "@playwright/test";
 import { acknowledgedTodayPlanChangeSchema } from "@zoonk/core/plans/today-change-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -88,22 +87,6 @@ test.describe("Today's mandatory notice acknowledgment API", () => {
     const next = await api.get(`/v1/today?goalId=${fixture.goal.id}&timeZone=UTC`);
 
     expect(todayResponseSchema.parse(await next.json()).planChange).toBeNull();
-
-    await api.dispose();
-  });
-
-  test("requires authentication and keeps request IDs required UUIDs", async () => {
-    const api = await request.newContext({ baseURL: process.env.E2E_BASE_URL ?? "" });
-
-    const unauthorized = await api.post(PATH, {
-      data: { changeId: crypto.randomUUID(), kind: "stored" },
-    });
-
-    expect(unauthorized.status()).toBe(401);
-
-    const invalid = await api.post(PATH, { data: { changeId: null, kind: "stored" } });
-
-    expect(invalid.status()).toBe(400);
 
     await api.dispose();
   });

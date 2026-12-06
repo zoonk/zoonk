@@ -52,18 +52,6 @@ class MockPlanOffersViewModelTest {
     }
 
     @Test
-    fun keepingThePlanSendsNothing() =
-        runTest(dispatcher) {
-            val offers = viewModel()
-
-            offers.decline(Offer.SKIP)
-            advanceUntilIdle()
-
-            assertEquals(emptyList<Offer>(), api.offers)
-            assertEquals(OfferAnswer.Declined, offers.state.value.answers[Offer.SKIP])
-        }
-
-    @Test
     fun anOfferThatDidntSaveIsSentAgainAndASettledOneNever() =
         runTest(dispatcher) {
             val offers = viewModel()

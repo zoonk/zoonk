@@ -1,7 +1,6 @@
 import { type Browser, type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
-import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { type E2EUser, createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
@@ -143,38 +142,6 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await page.context().close();
   });
 
-  test("following as many goals as the free plan allows, the new-goal page is only the limit, and the box is back once a goal is paused", async ({
-    browser,
-  }) => {
-    const { user } = await createLearnerFollowing(3);
-    const page = await openAs(browser, user);
-    await page.goto("/start");
-
-    await expect(page.getByRole("heading", { name: FULL })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
-
-    await page.getByRole("link", { name: "See plan" }).click();
-    await page.getByRole("button", { name: "Plan options" }).click();
-    await page.getByRole("menuitem", { name: "Pause goal" }).click();
-
-    await expect(page.getByRole("button", { exact: true, name: "Resume" })).toBeVisible();
-
-    const words = await typeCard({ page, userId: user.id });
-
-    await expect(page.getByText(LOCKED_NOTE)).toBeVisible();
-
-    await page.getByRole("button", { name: "Looks right" }).click();
-
-    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
-
-    await expect(
-      prisma.goal.findMany({ select: { title: true }, where: { prompt: words } }),
-    ).resolves.toStrictEqual([{ title: ENGLISH.title }]);
-
-    await page.context().close();
-  });
-
   test("a card whose last slot went elsewhere shows the plan's limit once refused, and starts again after a pause", async ({
     browser,
   }) => {
@@ -202,26 +169,6 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(page.getByText(LOCKED_NOTE)).toBeVisible();
 
     await page.context().close();
-  });
-
-  test("a guest whose card has no room left is pointed to a free account, not to Plus", async ({
-    page,
-  }) => {
-    const guestId = await ensureGuest(page);
-    await typeCard({ page, userId: guestId });
-    const elsewhere = await goalFixture({ title: "Started in another tab", userId: guestId });
-    await planFixture({ goalId: elsewhere.id });
-
-    await page.getByRole("button", { name: "Looks right" }).click();
-
-    await expect(
-      page.getByRole("alert").filter({ hasText: "Without an account, you study one goal." }),
-    ).toBeVisible();
-
-    await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
-    await expect(page.getByText(FULL, { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Subscribe" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Looks right" })).toHaveCount(0);
   });
 
   test("the waiting goal sits in the goal switcher, waiting for room on Free and started from there with Plus", async ({

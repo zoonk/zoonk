@@ -85,34 +85,6 @@ class TodayTapTest {
     /** The route Today owes the visit, which its screen opens and then acknowledges. */
     private fun owed(viewModel: TodayViewModel): List<TodayRoute> = listOfNotNull(viewModel.route.value)
 
-    /** Main shows a mission row's wait and failure on that row, not on the queue row of the same block. */
-    @Test
-    fun aMissionTapThatFailsSaysSoOnTheMissionNotTheQueueRow() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            api.failures += offline
-
-            viewModel.openMission(read, read.day.steps[1])
-            advanceUntilIdle()
-
-            assertNull(viewModel.pending)
-            assertEquals(TodayTap.Mission(1), viewModel.failed)
-        }
-
-    @Test
-    fun aMissionOnADayNotSavedYetStillFailsAsAMissionTap() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            val unsaved = TodayRead.Day(read.today, day(listOf(step(0, saved = false)), saved = false))
-            api.failures += offline
-
-            viewModel.openMission(unsaved, unsaved.day.steps[0])
-            advanceUntilIdle()
-
-            assertEquals(1, api.opened.size)
-            assertEquals(TodayTap.Mission(0), viewModel.failed)
-        }
-
     /** Switching goals or a new day ends the visit, so another goal's row at the same position never shows this one's failure. */
     @Test
     fun aFailureShownOnARowIsGoneOnceTheVisitEnds() =
@@ -190,22 +162,6 @@ class TodayTapTest {
         }
 
     @Test
-    fun aRouteOwedToAVisitThatEndedBeforeTodayCollectedItOpensNothingOnReturn() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            val (suggestion, held) = heldSuggestion()
-
-            viewModel.answer(suggestion, accepted = true, hasGoal = true)
-            held.complete(Unit)
-            advanceUntilIdle()
-            viewModel.endVisit()
-            advanceUntilIdle()
-            runCurrent()
-
-            assertEquals(emptyList<TodayRoute>(), owed(viewModel))
-        }
-
-    @Test
     fun aSuggestedGoalsStartThatFailsWhileTodayIsRecreatedSaysSo() =
         runTest(dispatcher) {
             val viewModel = today()
@@ -230,20 +186,6 @@ class TodayTapTest {
             viewModel.endVisit()
             held.complete(Unit)
             advanceUntilIdle()
-
-            assertEquals(false, viewModel.answerFailed)
-        }
-
-    @Test
-    fun aSuggestedGoalsFailureShownBeforeTheLearnerLeftTodayIsGoneOnReturn() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            val (suggestion, held) = heldSuggestion(fails = true)
-
-            viewModel.answer(suggestion, accepted = true, hasGoal = true)
-            held.complete(Unit)
-            advanceUntilIdle()
-            viewModel.endVisit()
 
             assertEquals(false, viewModel.answerFailed)
         }

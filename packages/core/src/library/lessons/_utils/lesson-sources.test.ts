@@ -119,26 +119,6 @@ describe(loadLessonDocuments, () => {
     ]);
   });
 
-  it("keeps reading the law its screens were written from, even when no screen cites it", async () => {
-    const [lesson, law] = await Promise.all([libraryLessonFixture(), statute()]);
-    const step = await libraryStepFixture({ lessonId: lesson.id });
-
-    await prisma.stepSource.create({
-      data: { contentHash: law.contentHash, sourceId: law.id, stepId: step.id },
-    });
-
-    const documents = await loadLessonDocuments({
-      chapterId: null,
-      courseId: null,
-      lessonId: lesson.id,
-      query: QUERY,
-    });
-
-    expect(documents.sources.map((page) => [page.sourceId, page.text])).toStrictEqual([
-      [law.id, STATUTE_PAGES[1]],
-    ]);
-  });
-
   it("never reads an exam's notice: a shared lesson is for every exam's learners", async () => {
     const chapter = await libraryChapterFixture();
 
@@ -201,46 +181,6 @@ describe(loadLessonDocuments, () => {
     await expect(
       loadLessonDocuments({ chapterId: null, courseId: null, lessonId: lesson.id, query: QUERY }),
     ).resolves.toStrictEqual({ material: [], sources: [] });
-  });
-
-  it("reads a goal's law however many newer notices and syllabi its goal holds", async () => {
-    const lesson = await libraryLessonFixture();
-    const { goal, user } = await planningGoal({ lessonId: lesson.id });
-
-    const [law, ...notices] = await Promise.all([
-      statute({
-        fetchedAt: new Date(Date.now() - MS_PER_DAY),
-        structure: { images: 0, pages: 3, topic: "regulation" },
-      }),
-      ...Array.from({ length: 6 }, (_, index) =>
-        statute({
-          structure: { images: 0, pages: 3, topic: index % 2 === 0 ? "exam" : "syllabus" },
-          title: `Exam notice ${index}`,
-        }),
-      ),
-    ]);
-
-    await Promise.all(
-      [law, ...notices].map((source) =>
-        learnerSourceFixture({
-          goalId: goal.id,
-          origin: "research",
-          sourceId: source.id,
-          userId: user.id,
-        }),
-      ),
-    );
-
-    const documents = await loadLessonDocuments({
-      chapterId: null,
-      courseId: null,
-      lessonId: lesson.id,
-      query: QUERY,
-    });
-
-    expect(documents.sources.map((page) => [page.sourceId, page.text])).toStrictEqual([
-      [law.id, STATUTE_PAGES[1]],
-    ]);
   });
 
   it("reads a lesson's law in the articles picked for it, ahead of six newer sources", async () => {

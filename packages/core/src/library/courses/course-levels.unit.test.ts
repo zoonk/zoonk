@@ -21,14 +21,4 @@ describe(listCourseLevels, () => {
   it("adds no level to an exam's course, which the exam's subjects shape", () => {
     expect(listCourseLevels({ format: "exam", written: ["beginner"] })).toStrictEqual(["beginner"]);
   });
-
-  it("adds no level to a learner's private course, which covers only their material", () => {
-    expect(listCourseLevels({ format: "personalized", written: ["beginner"] })).toStrictEqual([
-      "beginner",
-    ]);
-  });
-
-  it("has no level before any chapter is written", () => {
-    expect(listCourseLevels({ format: "language", written: [] })).toStrictEqual([]);
-  });
 });

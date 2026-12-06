@@ -368,9 +368,6 @@ importers:
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:packages/tsconfig
-      fast-check:
-        specifier: 'catalog:'
-        version: 4.11.0
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0)
