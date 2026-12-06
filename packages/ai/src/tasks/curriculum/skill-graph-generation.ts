@@ -73,8 +73,8 @@ async function generateSectionedGraph({ params, tasks }: Generation) {
     return { ...whole, initialPrompt };
   }
 
-  const courses = output.courses.map(({ key, title }) => ({ key, title }));
-  const library = await params.findLibrarySkills?.({ courses, provenance: frame.provenance });
+  const { provenance } = frame;
+  const library = await params.findLibrarySkills?.({ courses: output.courses, provenance });
   const framed = library ? addLibraryCourses({ frame: output, library }) : output;
   const listed = library ? formatLibrarySkills(library.skills) : null;
 
