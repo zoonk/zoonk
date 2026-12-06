@@ -122,7 +122,15 @@ struct TodaySessionSection: View {
         blockButton(next, isNext: true)
           .contentShape(.rect)
 
+        // A tap on the sentence opens the lesson, as main's lets it through to the row's target;
+        // VoiceOver still reads it as its own line after the row.
         NextConnection(block: next, view: view)
+          .contentShape(.rect)
+          .onTapGesture {
+            if opens(next), busy == nil || busy == .block(next.position) {
+              open(next, false)
+            }
+          }
 
         NextBlockLine(block: next, view: view) { chapterID in
           router.open(.testOut(chapterId: chapterID))
@@ -171,9 +179,7 @@ struct TodaySessionSection: View {
       isBusy: busy == .block(block.position), failed: failed == .block(block.position))
 
     rowWithOptions(block) {
-      if block.screen != .unknown && block.waitReason == nil && !block.preparing
-        && !view.cappedPositions.contains(block.position)
-      {
+      if opens(block) {
         Button {
           open(block, false)
         } label: {
@@ -186,6 +192,11 @@ struct TodaySessionSection: View {
         row
       }
     }
+  }
+
+  private func opens(_ block: StudyBlock) -> Bool {
+    block.screen != .unknown && block.waitReason == nil && !block.preparing
+      && !view.cappedPositions.contains(block.position)
   }
 
   private func rowWithOptions<Row: View>(_ block: StudyBlock, @ViewBuilder row: () -> Row)
@@ -529,6 +540,8 @@ extension HorizontalAlignment {
 /// studied.
 struct BlockRow: View {
   @Environment(TodayStore.self) private var today
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   let block: StudyBlock
   let view: TodayView?
@@ -542,11 +555,18 @@ struct BlockRow: View {
     let title = BlockRowTitle(words: block.displayTitle, marks: titleMarks)
     let titleStyle: TypeStyle = isNext ? .nextBlockTitle : .rowTitle
 
+    // The next row is a title, its sentence and its chip line, so its mark keeps to the title's
+    // first line when the title wraps, as main's does (craft E5).
     RowLayout(
-      alignment: failed ? .firstTextBaseline : .center,
+      alignment: failed || isNext ? .firstTextBaseline : .center,
       valuePart: isLocked ? .glyphs : .text(Text(studyDuration(minutes: block.estimatedMinutes)))
     ) {
-      mark
+      if isNext {
+        let capHeight = titleStyle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
+        mark.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
+      } else {
+        mark
+      }
     } words: {
       VStack(alignment: .leading, spacing: 2) {
         title
