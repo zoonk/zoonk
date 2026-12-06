@@ -6541,6 +6541,14 @@ msgid "The rule"
 msgstr "A regra"
 
 #: src/language/pattern/pattern-drill.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Feedback da resposta"
+
+#: src/language/pattern/pattern-drill.tsx
 msgctxt "27c7dl"
 msgid "You've got this rule."
 msgstr "Você aprendeu esta regra."
@@ -6701,14 +6709,6 @@ msgstr "Nenhuma palavra para repetir hoje"
 msgctxt "FHcsbc"
 msgid "Words that were hard to say come back here."
 msgstr "As palavras que foram difíceis de falar aparecem aqui."
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Feedback da resposta"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "kA_8QW"

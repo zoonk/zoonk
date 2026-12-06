@@ -6541,6 +6541,14 @@ msgid "The rule"
 msgstr "규칙"
 
 #: src/language/pattern/pattern-drill.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "답안 피드백"
+
+#: src/language/pattern/pattern-drill.tsx
 msgctxt "27c7dl"
 msgid "You've got this rule."
 msgstr "이 규칙을 잘 익혔어요."
@@ -6701,14 +6709,6 @@ msgstr "오늘 다시 소리 내어 말할 단어가 없어요"
 msgctxt "FHcsbc"
 msgid "Words that were hard to say come back here."
 msgstr "말하기 어려웠던 단어가 여기에 다시 나와요."
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "답안 피드백"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "kA_8QW"
