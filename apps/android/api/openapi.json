@@ -48627,7 +48627,7 @@
           },
           "goalConnection": {
             "nullable": true,
-            "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question, shown in place of `canDo`. Null otherwise",
+            "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
             "type": "string"
           },
           "hasWritingDraft": {
@@ -65419,7 +65419,7 @@
                 },
                 "goalConnection": {
                   "nullable": true,
-                  "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question, shown in place of `canDo`. Null otherwise",
+                  "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
                   "type": "string"
                 },
                 "hasWritingDraft": {

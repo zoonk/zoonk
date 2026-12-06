@@ -95,7 +95,7 @@ export const studyBlockSchema = z
       .nullable()
       .meta({
         description:
-          "On a lesson of a goal that asks one narrow question: what the lesson settles in that question, shown in place of `canDo`. Null otherwise",
+          "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
       }),
     hasWritingDraft: z
       .boolean()
