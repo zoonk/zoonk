@@ -275,8 +275,7 @@
   "plan_fit_time_left": "d61814d06d5ef7faf52d2b030ed2910d9c49240769e68d134b2a91b19850856e",
   "plan_focus_already_in": "d167a5502b0e5d4f3b9f6a6658b1904b82ce7e4ad5da37562bc6a3f4b85fe587",
   "plan_focus_cant_move": "e0816ec249b51972276386281320f24326811e448b5643ec918a1fcff7816bc6",
-  "plan_focus_cant_move_date": "174b24bc126210972856cdb5827ee56574712442be1a764bf2033e51ff2dfdcb",
-  "plan_focus_cant_move_time": "7bfeeac4af42c339ec3a5f1055c4b67c68f620f08778e1f52eff7289d7276b02",
+  "plan_focus_cant_move_date": "d8dee2182648306b960846373ef89ef23f1d5eca519ac68c277ed111c7ac3cba",
   "plan_focus_includes": "0f6abf754838dc8a7a41be5ca8e79c7353af4c8532339640ec4d9d9dfd217b57",
   "plan_focus_move_end_date": "3d52b298ad3eddb6c186042aebf0ec7dba5a8247d621702d037347733020c7b2",
   "plan_focus_only": "80abbba76eb392d599f81283cca6d15a36c739e87e7b9e8be5ca5c91a98bb8a8",
@@ -1078,8 +1077,7 @@
     <string name="plan_focus_only">%1$s만</string>
     <string name="plan_focus_already_in">변경된 내용이 없어요. %1$s 레슨은 모두 이미 계획에 있어요.</string>
     <string name="plan_focus_cant_move">변경된 내용이 없어요. %1$s를 더 포함하려면 매일 더 오래 공부하세요.</string>
-    <string name="plan_focus_cant_move_time">변경된 내용이 없어요. %1$s를 더 포함하려면 하루 학습 시간을 %2$s으로 늘려 보세요.</string>
-    <string name="plan_focus_cant_move_date">변경된 내용이 없어요. %1$s을(를) 더 계획에 넣으려면 종료일을 %2$s로 옮겨 보세요.</string>
+    <string name="plan_focus_cant_move_date">변경된 내용이 없어요. %1$s을(를) 더 넣으려면 종료일을 늦춰 보세요.</string>
     <string name="plan_focus_study_time">하루 %1$s 학습하기</string>
     <string name="plan_focus_move_end_date">종료일을 %1$s로 옮기기</string>
     <string name="plan_effect_fits_at">하루 %1$s 학습으로 가능</string>

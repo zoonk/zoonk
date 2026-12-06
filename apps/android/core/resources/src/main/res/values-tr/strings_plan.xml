@@ -275,8 +275,7 @@
   "plan_fit_time_left": "f2c8a2484b132fa833eebcd03e53e9967ec5200f94571b729203c742c9c50d28",
   "plan_focus_already_in": "bf2c0aefbc875b9f0a32799fc4b9ffa933788278db70e1978eeba6b7036e8651",
   "plan_focus_cant_move": "6194fc4cdcdfd451e59a6cfc0fbb6bb8fd2032e2eb93bf864163decbdb34d884",
-  "plan_focus_cant_move_date": "f014de4da2471318f61b3ec5da01f05617a42c6e09a6026dac94d9cd3c330523",
-  "plan_focus_cant_move_time": "3fc5ba942a129a40a0d2618f092868f12bfdc6e554767dd4132ff991b477524b",
+  "plan_focus_cant_move_date": "815e586d482175ec446b94c982884a0f2ddf6f075a140f11988aec2a72d24bab",
   "plan_focus_includes": "bf38051401a7c4863ac74d0d6822cdcfe9973983393148f3662099b2567dcd34",
   "plan_focus_move_end_date": "710e6820ec78f9b6a6eec2ba0f2d0e8060ed871cdbf65a8e97c9e6d709aa3434",
   "plan_focus_only": "1d8c7a7745d0fbd6fa933eb9befb8d4dac8145e583cd61140ec1623971a30f1c",
@@ -1127,8 +1126,7 @@
     <string name="plan_focus_only">Yalnızca %1$s</string>
     <string name="plan_focus_already_in">Değişiklik yok. %1$s için tüm dersler zaten planında.</string>
     <string name="plan_focus_cant_move">Değişiklik yok. %1$s için daha fazla ders sığdırmak üzere her gün daha uzun çalış.</string>
-    <string name="plan_focus_cant_move_time">Hiçbir şey değişmedi. %1$s için daha fazla yer açmak için günde %2$s çalış.</string>
-    <string name="plan_focus_cant_move_date">Hiçbir şey değişmedi. Daha fazla %1$s çalışabilmek için bitiş tarihini %2$s yap.</string>
+    <string name="plan_focus_cant_move_date">Hiçbir şey değişmedi. Daha fazla %1$s sığdırmak için bitiş tarihini ileri al.</string>
     <string name="plan_focus_study_time">Günde %1$s çalış</string>
     <string name="plan_focus_move_end_date">Bitiş tarihini %1$s yap</string>
     <string name="plan_effect_fits_at">Günde %1$s çalışmayla sığar</string>

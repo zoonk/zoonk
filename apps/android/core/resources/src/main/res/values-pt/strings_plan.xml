@@ -275,8 +275,7 @@
   "plan_fit_time_left": "26c1df6d35d235f05467564b780b50ad6c40bebe2b2f673154bdb81148a16a37",
   "plan_focus_already_in": "0ac459815d8a4147d713a00599fd16a18f2e20bdf3f6d896b8a349ac10dd0d4c",
   "plan_focus_cant_move": "1425d8a1db66657fc8e309de1db11232a3b999dc89a20d83a513fbab5347a970",
-  "plan_focus_cant_move_date": "f59ef933b00f9b815f4ba50f75cc655cc160da71b17e93bc500b1d3413f46376",
-  "plan_focus_cant_move_time": "b142006a51fd1bb5cd5e9a756b8dffef9b56165968c640e2a8069f994c8c12f5",
+  "plan_focus_cant_move_date": "b2a6ce2bc01b9fc9950b87fecc86470c9b1969e665b986405cf3815c1d984360",
   "plan_focus_includes": "d0f022780598b9984f866c7e168346eddf73737d04b3bb59b20599eee5aaf042",
   "plan_focus_move_end_date": "6b7cb3f6c3cc00a9b19c399293aa97be16a6c80208dd6f1c7d2a46168ebf927f",
   "plan_focus_only": "c4a6843a70053fbdb4f90888c6839a44cfba9873ffba17bb0765a599a75c6822",
@@ -1176,8 +1175,7 @@
     <string name="plan_focus_only">Apenas %1$s</string>
     <string name="plan_focus_already_in">Nada mudou. Todas as aulas de %1$s já estão no seu plano.</string>
     <string name="plan_focus_cant_move">Nada mudou. Para incluir mais aulas de %1$s, aumente seu tempo diário.</string>
-    <string name="plan_focus_cant_move_time">Nada mudou. Para incluir mais aulas de %1$s, estude %2$s por dia.</string>
-    <string name="plan_focus_cant_move_date">Nada mudou. Para incluir mais aulas de %1$s, mude a data final para %2$s.</string>
+    <string name="plan_focus_cant_move_date">Nada mudou. Para incluir mais conteúdo de %1$s, adie a data final.</string>
     <string name="plan_focus_study_time">Estude %1$s por dia</string>
     <string name="plan_focus_move_end_date">Mude a data final para %1$s</string>
     <string name="plan_effect_fits_at">Cabe em %1$s por dia</string>

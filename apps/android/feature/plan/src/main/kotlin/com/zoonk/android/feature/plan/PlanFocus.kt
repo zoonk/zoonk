@@ -206,9 +206,6 @@ private fun FocusUnchanged(
     answer: PlanChangeResult,
     areas: String,
 ) {
-    val minutes = answer.minutes
-    val date = answer.date
-
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.medium) {
         Text(
             text =
@@ -217,16 +214,8 @@ private fun FocusUnchanged(
                         stringResource(R.string.plan_focus_already_in, areas)
                     }
 
-                    minutes != null -> {
-                        stringResource(R.string.plan_focus_cant_move_time, areas, formatMinutes(minutes.toInt(), currentLocale()))
-                    }
-
-                    date != null -> {
-                        stringResource(
-                            R.string.plan_focus_cant_move_date,
-                            areas,
-                            formatDate(date.toJavaLocalDate(), currentLocale(), DateStyle.Long),
-                        )
+                    answer.minutes == null && answer.date != null -> {
+                        stringResource(R.string.plan_focus_cant_move_date, areas)
                     }
 
                     else -> {
