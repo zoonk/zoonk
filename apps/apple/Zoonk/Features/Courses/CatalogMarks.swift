@@ -221,7 +221,3 @@ func audienceFact(_ audience: GoalAudience.Audience) -> FactSegments.Fact {
   FactSegments.Fact(
     text: AudienceWords.name(audience), face: .sans, symbol: AudienceWords.symbol(audience))
 }
-
-func forProfessionalsFact() -> FactSegments.Fact {
-  audienceFact(.practitioner)
-}

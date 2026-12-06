@@ -186,23 +186,45 @@ private struct CourseHeroSection: View {
   }
 }
 
-/// "For professionals · Content country: Portugal" on one
-/// line when it fits, else one fact a line, so a value never wraps away from its label.
+/// "For professionals · Content country: Portugal" after its mark, as the plan line under it is
+/// drawn: one mark size and one text edge. On one line when it fits, else one fact a line, so a
+/// value never wraps away from its label.
 private struct ContentCountryFacts: View {
   let country: ContentCountry?
   let forProfessionals: Bool
 
   var body: some View {
-    FactSegments(facts: facts)
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
+    CourseHeroLine(
+      symbol: forProfessionals ? AudienceWords.symbol(.practitioner) : "mappin"
+    ) {
+      FactSegments(facts: facts)
+    }
   }
 
   private var facts: [FactSegments.Fact] {
     [
-      forProfessionals ? forProfessionalsFact() : nil,
+      forProfessionals
+        ? FactSegments.Fact(text: AudienceWords.name(.practitioner), face: .sans) : nil,
       country.map { FactSegments.Fact(text: contentCountryLine($0.name)) },
     ].compactMap(\.self)
+  }
+}
+
+/// A fact under a course's lead, after its mark in the mark column.
+struct CourseHeroLine<Content: View>: View {
+  let symbol: String
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+      Image(systemName: symbol)
+        .markColumn()
+        .accessibilityHidden(true)
+
+      content
+    }
+    .typeStyle(.note)
+    .foregroundStyle(.mutedForeground)
   }
 }
 
@@ -262,11 +284,7 @@ struct PlanLine: View {
   let start: Start
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: "map")
-        .markColumn()
-        .accessibilityHidden(true)
-
+    CourseHeroLine(symbol: "map") {
       switch start {
       case .chapter:
         Text(
@@ -282,8 +300,6 @@ struct PlanLine: View {
           tableName: "Courses")
       }
     }
-    .typeStyle(.note)
-    .foregroundStyle(.mutedForeground)
   }
 }
 
