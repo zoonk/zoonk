@@ -108,11 +108,19 @@ class TutorViewModel internal constructor(
     var scope: TutorScope by mutableStateOf(scope)
         internal set
 
-    /** Main decides a conversation's plan changes for the learner's active goal unless its scope names one. */
+    /**
+     * Main decides a conversation's plan changes for the learner's active goal unless its scope names one; a call's are its
+     * own goal's, or nobody's once that goal is gone.
+     */
     var activeGoalId: String? by mutableStateOf(null)
         internal set
 
-    internal val goalId: String? get() = scope.goalId ?: activeGoalId
+    internal val goalId: String?
+        get() =
+            when (val current = scope) {
+                is TutorScope.Call -> current.goalId
+                else -> current.goalId ?: activeGoalId
+            }
 
     /** Each goal's chosen country, from the learner summary, so a variety card already in effect shows applied. */
     var goalRegions: Map<UUID, String?> by mutableStateOf(emptyMap())

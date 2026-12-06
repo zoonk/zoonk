@@ -387,7 +387,42 @@ private fun tutorSuggestions(
                 suggestion(R.string.tutor_suggest_item_idea),
             )
         }
+
+        is TutorScope.Call -> {
+            callSuggestions(scope.kind)
+        }
     }
+
+/** Main's call suggestions: at most two, the first that apply to what the result shows. */
+@Composable
+private fun callSuggestions(kind: TutorScope.Call.Kind): List<TutorSuggestion> =
+    when (kind) {
+        is TutorScope.Call.Kind.Practice -> {
+            val feedback = kind.feedback
+            if (feedback == null) {
+                listOf(suggestion(R.string.tutor_suggest_call_approach))
+            } else {
+                listOfNotNull(
+                    suggestion(R.string.tutor_suggest_call_goals).takeIf { feedback.missedGoal },
+                    suggestion(R.string.tutor_suggest_call_fix).takeIf { feedback.fix },
+                    feedback.word?.let { TutorSuggestion(stringResource(R.string.tutor_suggest_call_word, it)) },
+                    suggestion(R.string.tutor_suggest_call_next),
+                ).take(CALL_SUGGESTIONS)
+            }
+        }
+
+        is TutorScope.Call.Kind.SpeakingMock -> {
+            estimateSuggestions(kind.graded)
+        }
+
+        is TutorScope.Call.Kind.ExamTask -> {
+            estimateSuggestions(kind.graded)
+        }
+    }
+
+@Composable
+private fun estimateSuggestions(graded: Boolean): List<TutorSuggestion> =
+    listOfNotNull(suggestion(R.string.tutor_suggest_estimate).takeIf { graded }, suggestion(R.string.tutor_suggest_mock_practice))
 
 @Composable
 private fun suggestion(
@@ -402,6 +437,7 @@ fun lessonTutorSuggestions(): List<TutorSuggestion> =
         TutorSuggestion(stringResource(R.string.tutor_suggest_example), LessonTutorSuggestion.Id.EXAMPLE.value),
     )
 
+private const val CALL_SUGGESTIONS = 2
 private const val SHEET_SHARE = 0.7f
 private val SHEET_MIN_HEIGHT = 432.dp
 private val HEADER_AVATAR_SIZE = 28.dp

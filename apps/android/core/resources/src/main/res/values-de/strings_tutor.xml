@@ -2,17 +2,21 @@
 <!-- eloqnt-fingerprints-v1
 {
   "tutor_about_answer": "c95b4cb4660a7e4e848f8d43a2115d7359a44da7cf9232ce99f73ba1b13215b8",
+  "tutor_about_call": "06ade580d8b986a4b46985ba2e3888504a750dee8388a240a3e79f37b6aff9b1",
   "tutor_about_chapter": "aa756c09b5da7d5be0e854b007c4ce423a0d51b671d5b3751b302843d6317b3a",
   "tutor_about_lesson": "e4940e8e3cb3be3d174a1a54fb7d5f586b2454ee0eb1dc4ca5d08c19b100877c",
   "tutor_about_mock": "c9e0cd8b9a717ce449cc4e50029c6474a29b3bff27c8ae05fa5754e03dba822a",
   "tutor_about_module": "f3fb7367e88cc203765bc56c0c15c5049d9219a3bff165730f872aab7300745f",
   "tutor_about_plan": "e056d9e3b841de5a210de0becafcbf934fb1eb8bf3349ce28d589cf088021ba6",
   "tutor_about_question": "cc36f7ffd4b7953ec5d313e3fafbbd531d7132a749e64a6965648527e1ca9c45",
+  "tutor_about_speaking_mock": "bc9ba3a1db408a11f7d7b2cebfe05768e2712b612584f187b9d2f312eec12d0e",
   "tutor_about_step": "00726ea68cc6b62cec6e47de1a81d573d5f6252109a640a295d4fd7ab8d01150",
   "tutor_about_subject": "19314fd258a430bda7cee32cd36a46c9f852bcdbddee06af521f00226e404c45",
+  "tutor_about_task": "87fb63da58fc7bcc70fd422467a9553f360ca521e833c8e8038164da17d31073",
   "tutor_answer_failed": "dfe86faa3bf5fc3965a3a5e1cd281082e8b80fbf4cb5834f8656e60fc94a2f70",
   "tutor_ask": "edc82a240b72e8258056355d5efbd1224bb709d7507fed75b2153e5be81e4851",
   "tutor_ask_answer": "933b9cb1b5c5867cdc2902e8307b63b8be69fe59d90676a2bad48cbe099b8934",
+  "tutor_ask_call": "bf0a006893418e339f08824151157e721ba2a076c8cda553f635401b285a61bc",
   "tutor_ask_chapter": "aa564ce50d82423409fd1acd25022ff5a23668ed3160db6d76cfd29f54f9e8d6",
   "tutor_ask_for_help": "64dc83860b4f9bd817daf2b3af6fcf275c363f3708f5e28e242a35a21299ace7",
   "tutor_ask_mock": "ae908cd0b5f8c9a6559b03a8291870541fbd5939dbcdcb3e5b0b673023739006",
@@ -20,7 +24,9 @@
   "tutor_ask_plan": "a25ccb079e2debeb683640d662445113b379caf5a683253e5a8842e4e29b33c4",
   "tutor_ask_question": "343057fdb09128e80004c8ab5ce0877158c9e0e0ea63f56481fbdcbb96030cf2",
   "tutor_ask_screen": "f70ccf1ffd1b60b7d11cb270dbb6c0b50427ed68f6ec4adba5832834ea12914a",
+  "tutor_ask_speaking_mock": "09ee02b6ebf84b8c991e9c65faf80633c9187b27aa6df6cfb3127fb7ea6f23fb",
   "tutor_ask_subject": "4c236b2d7dda7c88bf1960179e2887f10796f80d42e42a0368dff16a415fabaf",
+  "tutor_ask_task": "7b66930ab92b1db06c804c404ee89acd7b939facf862d816b58ed77808503f68",
   "tutor_check_again": "2d7f8a5b89dc8d94e699d34d71cc64398145d90d1d29e4f74ca09f53756593d4",
   "tutor_close": "f0369ef5cc9a3c0e27f8ae5c94eba49b8b2168154eb3c8669881b7920a4def7a",
   "tutor_deepen_added": "96f6606fbec6755f2b6e958aecc0a30deb01947f4d040accfc445d90bb642382",
@@ -34,14 +40,17 @@
   "tutor_deepen_redo_here": "1fa42f3c73d1f4afc27fc5188fc62541601eaaf6e8a72648fcb3770701c37671",
   "tutor_deepen_written": "00f5f32ced431fb5dbdc6ce21ae42f1166f6cc19a4524a07cebff3ec169c8ded",
   "tutor_description_answer": "d071f0679be74ed0e4bb2b2b1da415106290ce127ecc0724902c4aff934f56ad",
+  "tutor_description_call": "6b1550bdb4b36db0835de46ed41a01f8323763cf0176ed346c189f177358d274",
   "tutor_description_chapter": "dc3f539db9e00995c4aedf70653a1ff6ab6445e5320ba989d412f9a64c96f2b8",
   "tutor_description_item": "5f64cf2d9ef9852551f8276519b591cd64a189baea05739ec3cb46641a579ac7",
   "tutor_description_lesson": "0faf841dbc15699012ceaf2b988a9e177a094efa42a9ff876c0201028e1cfffb",
   "tutor_description_mock": "05d244a7406644aa130fb22ab7a771ac0d9de290b3f56302aee668a198c765e9",
   "tutor_description_module": "c9ad910cb5e7f1b58143b42536f3882233e8487228da32a5f305bf41574f7586",
   "tutor_description_plan": "692963dba03c14bcc09f89a338926bd5ecddf9790ab406faf18fff2dd208090d",
+  "tutor_description_speaking_mock": "85ca36f91bc037fb310e3eaa1464752691eeae19afa6b2e1c65c31d305092a7b",
   "tutor_description_step": "569b08a9245b68f9a89a303246ddc74f787ea49397cbce7ce792772af84dee19",
   "tutor_description_subject": "4fc38dd53501fbfcdeeabe43a4eab54783cd868390823987840fffd59e031417",
+  "tutor_description_task": "72b8887da5b24db166d4d555eccd3ef96c29184f952b4db7fd42c40f307f4c7d",
   "tutor_empty_ai": "692d183dcb10ba9f8fb1855ed28d81cdb5094b684a5c4644b559237a19817070",
   "tutor_error_failed": "d80fc4360b1718820b15b2db6921d8a281db7bd04143d507261a23c5833cb405",
   "tutor_error_gone": "eb619591e2e878dd0adaf51fad199b641b55b868aa600b949e06a5e725b05680",
@@ -117,8 +126,14 @@
   "tutor_sign_in": "58fb123434143d70aaf50ea79bf7c9d9a3b40410ad11cf6cf11e907f1fcd7e78",
   "tutor_step_closed": "3289aa432e0d2c120783cd3b49e0e592216ae052dece6815f1f4e597be696181",
   "tutor_step_open_failed": "50c2e5d2e73842a1f8c663c17b251ada768ccaa9734afc39379a0db8f7bdf8ee",
+  "tutor_suggest_call_approach": "b6470cb8659ff8407124e19561bd8f88c0761fe0676d1d426073693737b22a1d",
+  "tutor_suggest_call_fix": "74f1194fdf71ace9ac1165a01edc6c18879367f13692e45d8906f35cef7724a6",
+  "tutor_suggest_call_goals": "4ee556bfb5243a8b7485ea33105031c69fb42b557381efc43f2e1e45336506cf",
+  "tutor_suggest_call_next": "6582120f2626e408d66eea251f9f4e076da2d22acfed7458e6340d7888439679",
+  "tutor_suggest_call_word": "64d76e443469f22160a517a070afc663b0e3fb103d656656bc3db3c55ea39ad2",
   "tutor_suggest_chapter": "eec3628ff04cf83e4870b783d95d58d9746c3b4538dd899539f3a1a94478ba68",
   "tutor_suggest_deeper": "5c7e722f2edb64ca0dabda7de05da62361cc41d108d622e34ae50b4b9729588d",
+  "tutor_suggest_estimate": "ee49cd6d30081bca08b81b938417001fadb465c38b3fdeb2f6e3b4518c2cfc87",
   "tutor_suggest_example": "22c1c9ca104495166db8d5764f7741bf2cd29e78f97d7f5e838d5544f4311345",
   "tutor_suggest_item_asking": "665ede12670ad81eefa936637bc5b9e03d72c668b0e50842ea30b5cd747b13bd",
   "tutor_suggest_item_idea": "e89461fa92f87800bb111b5ada1029bb39f1dd4af67298eed49ecdb17186ea24",
@@ -151,6 +166,12 @@
     <string name="tutor_ask_answer">Frag %1$s zu deiner Antwort</string>
     <string name="tutor_ask_question">Frag %1$s zu dieser Frage</string>
     <string name="tutor_ask_screen">Frag %1$s zu dieser Seite</string>
+    <!-- A call is a spoken role-play with a character in the language the learner studies, not a phone call. -->
+    <string name="tutor_ask_call">Frag %1$s etwas zu diesem Gespräch</string>
+    <!-- A speaking mock is a short practice of an exam's speaking test, such as IELTS. -->
+    <string name="tutor_ask_speaking_mock">Frag %1$s etwas zu dieser Probeprüfung</string>
+    <!-- A task is one speaking task of a language exam the learner just did. -->
+    <string name="tutor_ask_task">Frag %1$s etwas zu dieser Aufgabe</string>
     <string name="tutor_description_answer">Frag etwas zu deiner Antwort</string>
     <string name="tutor_description_step">Frag zu dieser Seite</string>
     <string name="tutor_description_chapter">Stell Fragen zu diesem Kapitel</string>
@@ -160,6 +181,12 @@
     <string name="tutor_description_subject">Stell Fragen zu diesem Fach</string>
     <string name="tutor_description_module">Stell Fragen zu diesem Modul</string>
     <string name="tutor_description_item">Frag zu dieser Frage</string>
+    <!-- A call is a spoken role-play with a character in the language the learner studies, not a phone call. -->
+    <string name="tutor_description_call">Stell Fragen zu diesem Gespräch</string>
+    <!-- A speaking mock is a short practice of an exam's speaking test, such as IELTS. -->
+    <string name="tutor_description_speaking_mock">Stell Fragen zu dieser Probeprüfung</string>
+    <!-- A task is one speaking task of a language exam the learner just did. -->
+    <string name="tutor_description_task">Stell Fragen zu dieser Aufgabe</string>
     <string name="tutor_close">Fragen schließen</string>
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">Zu „%1$s“</string>
@@ -173,6 +200,11 @@
     <string name="tutor_about_subject">Zu diesem Fach</string>
     <string name="tutor_about_module">Über dieses Modul</string>
     <string name="tutor_about_question">Zu dieser Frage</string>
+    <!-- Over a question the learner asked about a call: a spoken role-play with a character, not a phone call. -->
+    <string name="tutor_about_call">Zu diesem Gespräch</string>
+    <string name="tutor_about_speaking_mock">Zu dieser Probeprüfung</string>
+    <!-- Over a question the learner asked about one speaking task of a language exam. -->
+    <string name="tutor_about_task">Zu dieser Aufgabe</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="tutor_empty_ai">%1$s ist ein KI-Lernbuddy und kann Fehler machen.</string>
     <string name="tutor_guest_title">Erstell ein kostenloses Konto, um Fragen zu stellen</string>
@@ -206,6 +238,17 @@
     <string name="tutor_suggest_subject_cover">Deckt mein Plan das alles ab?</string>
     <string name="tutor_suggest_item_asking">Was wird in dieser Frage gefragt?</string>
     <string name="tutor_suggest_item_idea">Um welches Konzept geht es in dieser Frage?</string>
+    <!-- A question the learner taps to ask the study buddy after a practice call where they didn't say everything the call's goals asked for. -->
+    <string name="tutor_suggest_call_goals">Warum habe ich nicht alle Ziele angesprochen?</string>
+    <!-- A question the learner taps after a call whose result shows one better way to say something they said: it asks for other ways to say it too. -->
+    <string name="tutor_suggest_call_fix">Wie könnte ich es noch sagen?</string>
+    <!-- A question the learner taps after a call. %1$s is a word in the language they study that the result lists to practice saying. -->
+    <string name="tutor_suggest_call_word">Wie sage ich „%1$s“?</string>
+    <string name="tutor_suggest_call_next">Was sollte ich als Nächstes üben?</string>
+    <!-- A question the learner taps after a call that has no feedback: how to handle the call's situation, such as ordering at a café. -->
+    <string name="tutor_suggest_call_approach">Wie könnte ich mit dieser Situation umgehen?</string>
+    <!-- A question the learner taps after a speaking mock or an exam's speaking task: why its estimated score is what it is. -->
+    <string name="tutor_suggest_estimate">Warum wurde meine Punktzahl so geschätzt?</string>
     <string name="tutor_suggest_simpler">Erklär es einfacher</string>
     <string name="tutor_suggest_deeper">Ich möchte tiefer einsteigen</string>
     <string name="tutor_suggest_example">Gib mir ein weiteres Beispiel</string>
