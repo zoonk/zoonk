@@ -14547,6 +14547,11 @@ msgid "Still to work on: {criteria}"
 msgstr "À travailler encore : {criteria}"
 
 #: src/writing/writing-result.tsx
+msgctxt "g9Tg8H"
+msgid "None of these count while the answer breaks the rule above."
+msgstr "Aucun de ces critères ne compte si la réponse enfreint la règle ci-dessus."
+
+#: src/writing/writing-result.tsx
 msgctxt "G_D1yr"
 msgid "The exam notice doesn't say how many points each criterion is worth."
 msgstr "L’avis d’examen ne précise pas le nombre de points attribués à chaque critère."

@@ -14547,6 +14547,11 @@ msgid "Still to work on: {criteria}"
 msgstr "引き続き取り組む項目：{criteria}"
 
 #: src/writing/writing-result.tsx
+msgctxt "g9Tg8H"
+msgid "None of these count while the answer breaks the rule above."
+msgstr "回答が上のルールに反している場合、これらはどれも採点されません。"
+
+#: src/writing/writing-result.tsx
 msgctxt "G_D1yr"
 msgid "The exam notice doesn't say how many points each criterion is worth."
 msgstr "試験要項には、各採点基準の配点が記載されていません。"

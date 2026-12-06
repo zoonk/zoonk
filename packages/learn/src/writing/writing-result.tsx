@@ -127,28 +127,54 @@ function WritingProgress({ grade }: { grade: WritingResult }) {
   );
 }
 
-/** A criterion's points: what's sure in full, what the range leaves open in light. */
-function RowMeter({ max, range }: { max: number; range: { high: number; low: number } }) {
+/**
+ * A criterion's points: what's sure in full, what the range leaves open in light. Muted on a
+ * zeroed answer, where they don't count.
+ */
+function RowMeter({
+  max,
+  muted,
+  range,
+}: {
+  max: number;
+  muted: boolean;
+  range: { high: number; low: number };
+}) {
   const low = Math.min(1, range.low / max);
   const high = Math.min(1, range.high / max);
 
   return (
     <MeterParts className="w-16 shrink-0 sm:w-20">
-      {low > 0 && <MeterPart className="bg-foreground" weight={low} />}
-      {high > low && <MeterPart className="bg-foreground/30" weight={high - low} />}
+      {low > 0 && (
+        <MeterPart className={muted ? "bg-muted-foreground/50" : "bg-foreground"} weight={low} />
+      )}
+      {high > low && (
+        <MeterPart
+          className={muted ? "bg-muted-foreground/20" : "bg-foreground/30"}
+          weight={high - low}
+        />
+      )}
       {high < 1 && <MeterPart weight={1 - high} />}
     </MeterParts>
   );
 }
 
-function LevelCells({ level }: { level: WritingResult["criteria"][number]["level"] }) {
+/** A level's cells, gray on a zeroed answer, where levels don't count. */
+function LevelCells({
+  level,
+  muted,
+}: {
+  level: WritingResult["criteria"][number]["level"];
+  muted: boolean;
+}) {
   return (
     <span aria-hidden="true" className="flex shrink-0 gap-0.5">
       {Array.from({ length: LEVEL_CELL_COUNT }, (_, index) => (
         <span
           className={cn(
             "rounded-meter size-2",
-            index < LEVEL_CELLS[level] ? "bg-success" : "bg-surface-3",
+            index >= LEVEL_CELLS[level] && "bg-surface-3",
+            index < LEVEL_CELLS[level] && (muted ? "bg-muted-foreground/50" : "bg-success"),
           )}
           key={index}
         />
@@ -180,6 +206,10 @@ function CriterionComments({ grade }: { grade: WritingResult }) {
 function useCriteriaFooter(prompt: WritingPrompt, grade: WritingResult): string | null {
   const t = useExtracted();
 
+  if (grade.zeroReason) {
+    return t("None of these count while the answer breaks the rule above.");
+  }
+
   if (grade.kind === "levels" && prompt.criteria.every(({ points }) => points === null)) {
     return t("The exam notice doesn't say how many points each criterion is worth.");
   }
@@ -203,6 +233,7 @@ function WritingCriteria({ grade, prompt }: { grade: WritingResult; prompt: Writ
   const formatPoints = useFormatPointsRange();
   const levelName = useLevelName();
   const footer = useCriteriaFooter(prompt, grade);
+  const zeroed = Boolean(grade.zeroReason);
   const rows = grade.kind === "points" ? grade.rows : [];
 
   const scoreLabel = (row: Points["rows"][number]) => {
@@ -231,10 +262,14 @@ function WritingCriteria({ grade, prompt }: { grade: WritingResult; prompt: Writ
                 <>
                   <RowMeter
                     max={row.max}
+                    muted={zeroed}
                     range={row.range ?? { high: row.earned, low: row.earned }}
                   />
                   <span
-                    className="shrink-0 text-right font-mono text-xs whitespace-nowrap tabular-nums"
+                    className={cn(
+                      "shrink-0 text-right font-mono text-xs whitespace-nowrap tabular-nums",
+                      zeroed && "text-muted-foreground",
+                    )}
                     style={{ minWidth: scoreWidth }}
                   >
                     {scoreLabel(row)}
@@ -242,7 +277,7 @@ function WritingCriteria({ grade, prompt }: { grade: WritingResult; prompt: Writ
                 </>
               ) : (
                 <>
-                  <LevelCells level={criterion.level} />
+                  <LevelCells level={criterion.level} muted={zeroed} />
                   <span className="text-muted-foreground w-16 shrink-0 text-right text-xs">
                     {levelName(criterion.level)}
                   </span>

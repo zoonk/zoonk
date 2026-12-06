@@ -14547,6 +14547,11 @@ msgid "Still to work on: {criteria}"
 msgstr "아직 고칠 점: {criteria}"
 
 #: src/writing/writing-result.tsx
+msgctxt "g9Tg8H"
+msgid "None of these count while the answer breaks the rule above."
+msgstr "답변이 위 규칙을 어기면 이 항목들은 점수에 반영되지 않아요."
+
+#: src/writing/writing-result.tsx
 msgctxt "G_D1yr"
 msgid "The exam notice doesn't say how many points each criterion is worth."
 msgstr "시험 공고에 각 기준의 배점이 나와 있지 않아요."

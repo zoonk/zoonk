@@ -14547,6 +14547,11 @@ msgid "Still to work on: {criteria}"
 msgstr "Üzerinde çalışılacaklar: {criteria}"
 
 #: src/writing/writing-result.tsx
+msgctxt "g9Tg8H"
+msgid "None of these count while the answer breaks the rule above."
+msgstr "Cevap yukarıdaki kuralı ihlal ettiği sürece bunların hiçbiri sayılmaz."
+
+#: src/writing/writing-result.tsx
 msgctxt "G_D1yr"
 msgid "The exam notice doesn't say how many points each criterion is worth."
 msgstr "Sınav ilanında her ölçütün kaç puan değerinde olduğu belirtilmiyor."

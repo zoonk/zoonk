@@ -14547,6 +14547,11 @@ msgid "Still to work on: {criteria}"
 msgstr "Do dalszej pracy: {criteria}"
 
 #: src/writing/writing-result.tsx
+msgctxt "g9Tg8H"
+msgid "None of these count while the answer breaks the rule above."
+msgstr "Żadne z nich się nie liczy, gdy odpowiedź łamie powyższą zasadę."
+
+#: src/writing/writing-result.tsx
 msgctxt "G_D1yr"
 msgid "The exam notice doesn't say how many points each criterion is worth."
 msgstr "Oficjalne ogłoszenie nie podaje, ile punktów jest warte każde kryterium."
