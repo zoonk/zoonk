@@ -43833,6 +43833,63 @@
           }
         }
       }
+    },
+    "Change background" : {
+      "comment" : "Confirms a new background for the goal"
+    },
+    "Change your background?" : {
+      "comment" : "Title of the question before a goal's lessons are written for another reader"
+    },
+    "Done. Keep studying these lessons until the new ones are ready." : {
+      "comment" : "The learner switched whom their lessons are written for; new ones are being written"
+    },
+    "From what you told us about your work." : {
+      "comment" : "Why the app offers lessons for someone in or new to the goal's field"
+    },
+    "I work in this field" : {
+      "comment" : "A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease."
+    },
+    "I'm new to this field" : {
+      "comment" : "A choice about the learner's background: they don't work in the field of the subject they're learning."
+    },
+    "Lessons explain the field's terms as they come up" : {
+      "comment" : "Under the choice of being new to the goal's field"
+    },
+    "Lessons for someone in the field from now on." : {
+      "comment" : "Says the lessons are written for someone who works in the goal's field"
+    },
+    "Lessons for someone in the field?" : {
+      "comment" : "Asks to write the lessons for someone who works in the goal's field"
+    },
+    "Lessons for someone new to the field from now on." : {
+      "comment" : "Says the lessons are written for someone new to the goal's field"
+    },
+    "Lessons for someone new to the field?" : {
+      "comment" : "Asks to write the lessons for someone new to the goal's field"
+    },
+    "Lessons use the field's terms and cases" : {
+      "comment" : "Under the choice of working in the goal's field"
+    },
+    "We'll write your next lessons for someone new to this field. Finished lessons stay done." : {
+      "comment" : "Under the question before switching to lessons for a newcomer"
+    },
+    "We'll write your next lessons for someone who works in this field. Finished lessons stay done." : {
+      "comment" : "Under the question before switching to lessons for someone in the field"
+    },
+    "You asked to go deeper on a few screens." : {
+      "comment" : "Why the app offers lessons for someone who works in the goal's field"
+    },
+    "Your background" : {
+      "comment" : "Title of a choice between working in the field of the goal's subject or being new to it"
+    },
+    "Your first lessons were hard." : {
+      "comment" : "Why the app offers lessons for someone new to the goal's field"
+    },
+    "Your next lessons will explain the field's terms as they come up. Finished lessons stay done." : {
+      "comment" : "What switching to lessons for someone new to the goal's field does"
+    },
+    "Your next lessons will use the field's terms and cases. Finished lessons stay done." : {
+      "comment" : "What switching to lessons for someone who works in the goal's field does"
     }
   },
   "version" : "1.0"

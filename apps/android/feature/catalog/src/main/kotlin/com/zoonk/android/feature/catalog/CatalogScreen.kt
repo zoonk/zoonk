@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +78,7 @@ import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
+import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -427,18 +430,10 @@ private fun CourseCell(
                     )
                 }
 
-                if (course.lessonCount > 0) {
+                val forProfessionals = course.audience?.value == PRACTITIONER
+                if (course.lessonCount > 0 || forProfessionals) {
                     Spacer(Modifier.size(6.dp))
-                    Text(
-                        pluralStringResource(
-                            R.plurals.catalog_course_meta,
-                            course.lessonCount.toInt(),
-                            course.lessonCount.toInt(),
-                            formatTotalDuration(course.estimatedMinutes.toDouble(), locale),
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.zoonkType.data,
-                    )
+                    CourseMeta(course, forProfessionals, locale)
                 }
             }
         }
@@ -458,3 +453,46 @@ internal fun firstSentence(
 }
 
 private const val LOAD_AHEAD = 4
+
+private const val PRACTITIONER = "practitioner"
+
+/**
+ * Main's catalog card line: a course written for people who work in its field says so before its
+ * length, since another course for everyone can share its title.
+ */
+@Composable
+private fun CourseMeta(
+    course: CourseResult,
+    forProfessionals: Boolean,
+    locale: Locale,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        if (forProfessionals) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(painterResource(R.drawable.ic_work), contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
+                Text(stringResource(R.string.catalog_for_professionals), color = muted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (forProfessionals && course.lessonCount > 0) {
+            Text(
+                FACT_SEPARATOR.trim(),
+                color = muted,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+        }
+        if (course.lessonCount > 0) {
+            Text(
+                pluralStringResource(
+                    R.plurals.catalog_course_meta,
+                    course.lessonCount.toInt(),
+                    course.lessonCount.toInt(),
+                    formatTotalDuration(course.estimatedMinutes.toDouble(), locale),
+                ),
+                color = muted,
+                style = MaterialTheme.zoonkType.data,
+            )
+        }
+    }
+}

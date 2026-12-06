@@ -60,6 +60,10 @@ enum PlanChangeEffect {
       return nil
     }
 
+    if let audience = effect.audience {
+      return audienceConsequence(audience)
+    }
+
     let lessons = lessonConsequence(effect, options)
 
     if lessons?.key == "notInPlan" {
@@ -68,6 +72,26 @@ enum PlanChangeEffect {
 
     return endConsequence(effect, options, today: today) ?? lessons
       ?? eventConsequence(effect, today: today)
+  }
+
+  /// Whom the lessons ahead are written for: no count or date moves until they're written.
+  private static func audienceConsequence(_ audience: PlanEffect.AudienceMove)
+    -> PlanChangeConsequence
+  {
+    PlanChangeConsequence(
+      key: "audience",
+      text: audience.after == "practitioner"
+        ? String(
+          localized:
+            "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
+          table: "Plan",
+          comment: "What switching to lessons for someone who works in the goal's field does")
+        : String(
+          localized:
+            "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+          table: "Plan",
+          comment: "What switching to lessons for someone new to the goal's field does"),
+      whole: true)
   }
 
   static func rows(_ effect: PlanEffect?, _ options: PlanChangeOptions = .init(), today: String)

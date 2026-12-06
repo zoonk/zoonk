@@ -110,6 +110,7 @@ internal data class PlanEdits(
     val undo: (PlanChange) -> Unit = {},
     val setRegion: (String?) -> Unit = {},
     val setContentCountry: (String) -> Unit = {},
+    val setAudience: (String) -> Unit = {},
     val retryCountryRebuild: () -> Unit = {},
     val timeToCover: TimeToCoverState = TimeToCoverState.Idle,
     val findTimeToCover: (Plan, TimeAsker?) -> Unit = { _, _ -> },
@@ -376,6 +377,7 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
         CountryFacts(page.goal, Modifier.bleed(LIST_ITEM_INSET))
+        page.goal.audience?.let { audience -> PlanAudienceChoice(audience, edits) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
         PlanWrittenPractice(page, edits)
         PlanTools(page, edits, drafts)

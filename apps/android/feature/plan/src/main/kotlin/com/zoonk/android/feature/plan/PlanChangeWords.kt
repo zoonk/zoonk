@@ -72,7 +72,7 @@ fun planChangeWords(
         return ChangeWords(phaseDates.title, change.reason ?: phaseDates.why)
     }
     val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it, dateKind) }
-    if (own != null) return ChangeWords(own, change.reason)
+    if (own != null) return ChangeWords(own, change.reason ?: audienceWhy(change.effect))
     return ChangeWords(stringResource(R.string.plan_ask_change), change.reason ?: statements().ifEmpty { null }, general = true)
 }
 
@@ -83,14 +83,33 @@ fun planChangeSentence(
     dateKind: GoalDateKind = GoalDateKind.Unknown,
 ): String = planChangeWords(change, dateKind).title
 
-/** Main's `useAppliedLine`: whether today's session took the change. */
+private const val PRACTITIONER = "practitioner"
+
+/** What made the app offer lessons for another reader, in the learner's terms. */
 @Composable
-fun planChangeAppliedLine(todaySession: PlanChange.TodaySession?): String =
+private fun audienceWhy(effect: PlanEffect?): String? =
+    when (effect?.audience?.cause?.value) {
+        "background" -> stringResource(R.string.plan_audience_why_background)
+        "goDeeper" -> stringResource(R.string.plan_audience_why_go_deeper)
+        "hardLessons" -> stringResource(R.string.plan_audience_why_hard_lessons)
+        else -> null
+    }
+
+/**
+ * Main's `useAppliedLine`: whether today's session took the change. New lessons for another reader
+ * are written after the answer, and the current ones stay meanwhile.
+ */
+@Composable
+fun planChangeAppliedLine(
+    todaySession: PlanChange.TodaySession?,
+    effect: PlanEffect? = null,
+): String =
     stringResource(
-        when (todaySession) {
-            PlanChange.TodaySession.CHANGED -> R.string.plan_change_today_changed
-            PlanChange.TodaySession.UNCHANGED -> R.string.plan_change_today_unchanged
-            PlanChange.TodaySession.UNKNOWN_DEFAULT_OPEN_API, null -> R.string.plan_change_from_now_on
+        when {
+            effect?.audience != null -> R.string.plan_change_audience_applied
+            todaySession == PlanChange.TodaySession.CHANGED -> R.string.plan_change_today_changed
+            todaySession == PlanChange.TodaySession.UNCHANGED -> R.string.plan_change_today_unchanged
+            else -> R.string.plan_change_from_now_on
         },
     )
 
@@ -358,6 +377,10 @@ private fun operationQuestion(
             stringResource(R.string.plan_ask_aim, op.aim)
         }
 
+        is PlanOp.Audience -> {
+            stringResource(if (op.audience == PRACTITIONER) R.string.plan_ask_audience_practitioner else R.string.plan_ask_audience_general)
+        }
+
         PlanOp.FitLessons -> {
             stringResource(R.string.plan_ask_fit_lessons)
         }
@@ -406,6 +429,12 @@ private fun operationStatement(
     when (op) {
         is PlanOp.Aim -> {
             stringResource(R.string.plan_change_aim, op.aim)
+        }
+
+        is PlanOp.Audience -> {
+            stringResource(
+                if (op.audience == PRACTITIONER) R.string.plan_change_audience_practitioner else R.string.plan_change_audience_general,
+            )
         }
 
         is PlanOp.DailyMinutes -> {

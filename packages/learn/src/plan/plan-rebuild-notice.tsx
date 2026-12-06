@@ -16,7 +16,7 @@ import {
 } from "../_components/notice-card";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
-import { type PlanContentCountry, usePlanScreen } from "./plan-context";
+import { usePlanScreen } from "./plan-context";
 
 function PreparingNotice() {
   const t = useExtracted();
@@ -39,7 +39,7 @@ function FailedNotice({
   onRetry,
 }: {
   onRetried: () => void;
-  onRetry: PlanContentCountry["onRetry"];
+  onRetry: () => Promise<boolean>;
 }) {
   const t = useExtracted();
   const [retrying, startRetry] = useTransition();
@@ -88,13 +88,15 @@ function FailedNotice({
 }
 
 /**
- * While a new country's plan is prepared, the old one stays fully usable. The line that says it's
+ * While a new country's or audience's plan is prepared, the old one stays fully usable. The line that says it's
  * ready shows only on the visit that saw it being prepared.
  */
 export function PlanRebuildNotice({ className }: { className?: string }) {
   const t = useExtracted();
-  const country = usePlanScreen().goal.contentCountry;
-  const saved = country?.rebuild ?? "none";
+  const { audience, contentCountry } = usePlanScreen().goal;
+  // A new country and a new audience share the goal's one rebuild.
+  const owner = contentCountry ?? audience;
+  const saved = contentCountry?.rebuild ?? audience?.rebuild ?? "none";
   const [retried, setRetried] = useState(false);
 
   // A retry shows as preparing at once, until the goal read again says how it's going.
@@ -114,8 +116,8 @@ export function PlanRebuildNotice({ className }: { className?: string }) {
   return (
     <StatusRegion className={className}>
       {rebuild === "preparing" && <PreparingNotice />}
-      {rebuild === "failed" && country && (
-        <FailedNotice onRetried={() => setRetried(true)} onRetry={country.onRetry} />
+      {rebuild === "failed" && owner && (
+        <FailedNotice onRetried={() => setRetried(true)} onRetry={owner.onRetry} />
       )}
       {ready && <p className="text-muted-foreground text-sm">{t("Your new plan is ready.")}</p>}
     </StatusRegion>

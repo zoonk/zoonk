@@ -134,7 +134,7 @@ internal fun CountryFacts(
     }
 }
 
-/** What the top of the Plan says while a new plan is prepared for a new country, once it's ready, or when it failed. */
+/** What the top of the Plan says while a new plan is prepared for a new country or audience, once it's ready, or when it failed. */
 internal enum class CountryRebuild { Preparing, Ready, Failed }
 
 /**
@@ -146,7 +146,8 @@ internal fun rememberCountryRebuild(
     goal: LearnerSummaryGoal,
     app: AppContainer,
 ): CountryRebuild? {
-    val rebuild = goal.contentCountry?.rebuild
+    // A new country and a new audience share the goal's one rebuild.
+    val rebuild = goal.contentCountry?.rebuild ?: goal.audience?.rebuild?.let { GoalContentCountry.Rebuild.valueOf(it.name) }
     var waited by remember(goal.id) { mutableStateOf(false) }
     var ready by remember(goal.id) { mutableStateOf(false) }
 

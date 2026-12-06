@@ -18,6 +18,7 @@ import { useExtracted } from "next-intl";
 import { RequestScope } from "./layout-shared";
 import { PlanActivities } from "./plan-activities";
 import { PlanAim } from "./plan-aim";
+import { PlanAudienceChoice } from "./plan-audience";
 import { PlanBases } from "./plan-bases";
 import { PlanCountry } from "./plan-country";
 import { PlanEditorChange } from "./plan-editor-change";
@@ -60,6 +61,11 @@ function EditorSections() {
       <div className={SECTION_CLASS} id={getEditorSectionId("country")}>
         <RequestScope name="country">
           <PlanCountry />
+        </RequestScope>
+      </div>
+      <div className={SECTION_CLASS} id={getEditorSectionId("audience")}>
+        <RequestScope name="audience">
+          <PlanAudienceChoice />
         </RequestScope>
       </div>
       <div className={SECTION_CLASS} id={getEditorSectionId("practice")}>

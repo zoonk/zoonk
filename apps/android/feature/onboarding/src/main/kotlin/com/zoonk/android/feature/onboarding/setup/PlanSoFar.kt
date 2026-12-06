@@ -97,7 +97,11 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
 @Composable
 private fun levelFact(goal: Goal): PlanFact? {
     if (goal.kind != Goal.Kind.LANGUAGE) {
-        return setupLevel(goal.details)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it) }
+        // Lessons written for someone in the field say so beside the level, which alone reads as a
+        // beginner's course when the learner knows nothing of this topic yet.
+        val field = stringResource(R.string.onboarding_row_level_field).takeIf { goal.audience?.built?.value == "practitioner" }
+        val level = setupLevel(goal.details)
+        return (level ?: field)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it, note = field.takeIf { level != null }) }
     }
 
     val test = goal.details["levelTest"] as? JsonObject

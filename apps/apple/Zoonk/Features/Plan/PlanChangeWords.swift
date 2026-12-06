@@ -19,6 +19,8 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   let kind: String
   var activities: [String]?
   var aim: String?
+  /// `practitioner` or `general`: whom the lessons are written for.
+  var audience: String?
   var anchorLessonId: String?
   var areas: [String]?
   /// `easier`, `standard`, `harder`, `moreExplanation`, `balanced` or `morePractice`.
@@ -75,8 +77,16 @@ enum PlanChangeWords {
   }
 
   /// The line under a change once it's answered.
-  static func appliedLine(todaySession: String?) -> String {
-    switch todaySession {
+  static func appliedLine(todaySession: String?, switchesAudience: Bool = false) -> String {
+    // New lessons for another reader are written after the answer; the current ones stay meanwhile.
+    if switchesAudience {
+      return String(
+        localized: "Done. Keep studying these lessons until the new ones are ready.", table: "Plan",
+        comment:
+          "The learner switched whom their lessons are written for; new ones are being written")
+    }
+
+    return switch todaySession {
     case "changed":
       String(
         localized: "Done. Today's lessons changed too.", table: "Plan",
@@ -102,7 +112,7 @@ enum PlanChangeWords {
     if let only = operations.first, operations.count == 1,
       let own = question(only, dateKind: dateKind)
     {
-      return Words(title: own, why: reason)
+      return Words(title: own, why: reason ?? audienceWhy(effect))
     }
 
     return Words(
@@ -110,6 +120,26 @@ enum PlanChangeWords {
         localized: "Change your plan?", table: "Plan",
         comment: "Title of a plan change that makes several changes at once"),
       why: reason ?? (operations.isEmpty ? nil : statements(operations, dateKind: dateKind)))
+  }
+
+  /// What made the app offer lessons for another reader, in the learner's terms.
+  private static func audienceWhy(_ effect: PlanEffect?) -> String? {
+    switch effect?.audience?.cause {
+    case "background":
+      String(
+        localized: "From what you told us about your work.", table: "Plan",
+        comment: "Why the app offers lessons for someone in or new to the goal's field")
+    case "goDeeper":
+      String(
+        localized: "You asked to go deeper on a few screens.", table: "Plan",
+        comment: "Why the app offers lessons for someone who works in the goal's field")
+    case "hardLessons":
+      String(
+        localized: "Your first lessons were hard.", table: "Plan",
+        comment: "Why the app offers lessons for someone new to the goal's field")
+    default:
+      nil
+    }
   }
 
   /// A change the plan made by itself says why in one sentence.
@@ -379,6 +409,14 @@ enum PlanChangeWords {
       return String(
         localized: "Change your prerequisites?", table: "Plan",
         comment: "Asks to change how much of the prerequisites the plan studies")
+    case "setAudience":
+      return operation.audience == "practitioner"
+        ? String(
+          localized: "Lessons for someone in the field?", table: "Plan",
+          comment: "Asks to write the lessons for someone who works in the goal's field")
+        : String(
+          localized: "Lessons for someone new to the field?", table: "Plan",
+          comment: "Asks to write the lessons for someone new to the goal's field")
     case "setAim":
       return String(
         localized: "Study up to \(operation.aim ?? "")?", table: "Plan",
@@ -565,6 +603,14 @@ enum PlanChangeWords {
       }
     case "setBaseChoices":
       return planBaseChoicesStatement((operation.choices ?? []).map(\.choice))
+    case "setAudience":
+      return operation.audience == "practitioner"
+        ? String(
+          localized: "Lessons for someone in the field from now on.", table: "Plan",
+          comment: "Says the lessons are written for someone who works in the goal's field")
+        : String(
+          localized: "Lessons for someone new to the field from now on.", table: "Plan",
+          comment: "Says the lessons are written for someone new to the goal's field")
     case "setAim":
       return aimStatement(operation.aim ?? "")
     case "fitLessons":

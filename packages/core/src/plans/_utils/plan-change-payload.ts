@@ -63,6 +63,7 @@ export const planEffectSchema = z.object({
     .object({
       after: z.enum(["general", "practitioner"]),
       before: z.enum(["general", "practitioner"]),
+      cause: z.enum(["background", "goDeeper", "hardLessons"]).optional(),
     })
     .optional(),
   endDateAfter: z.string().nullable(),

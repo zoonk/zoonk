@@ -27,6 +27,7 @@ import { lang } from "next/root-params";
 import { Suspense } from "react";
 import {
   retryGoalRebuildAction,
+  setGoalAudienceAction,
   setGoalContentCountryAction,
   setGoalCountryAction,
 } from "../_components/goal-status-action";
@@ -103,6 +104,16 @@ function getGoalContentCountry(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
+function getGoalAudience(goal: ReturnType<typeof findActiveGoal>) {
+  return goal?.audience
+    ? {
+        ...goal.audience,
+        onChange: setGoalAudienceAction.bind(null, goal.id),
+        onRetry: retryGoalRebuildAction.bind(null, goal.id),
+      }
+    : null;
+}
+
 function getPlanGoal({
   activeGoal,
   goal,
@@ -111,6 +122,7 @@ function getPlanGoal({
   goal: { displayName: string; kind: "exam" | "explain" | "language" | "learn" };
 }) {
   return {
+    audience: getGoalAudience(activeGoal),
     contentCountry: getGoalContentCountry(activeGoal),
     country: getGoalCountry(activeGoal),
     displayName: goal.displayName,

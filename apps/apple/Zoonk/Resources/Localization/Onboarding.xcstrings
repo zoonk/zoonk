@@ -26871,6 +26871,9 @@
           }
         }
       }
+    },
+    "You work in this field" : {
+      "comment" : "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor."
     }
   },
   "version" : "1.0"

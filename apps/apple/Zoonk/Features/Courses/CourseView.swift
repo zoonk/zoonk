@@ -163,8 +163,10 @@ private struct CourseHeroSection: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        if let country = detail.course.contentCountry {
-          ContentCountryFacts(country: country)
+        if detail.course.contentCountry != nil || detail.course.audience == "practitioner" {
+          ContentCountryFacts(
+            country: detail.course.contentCountry,
+            forProfessionals: detail.course.audience == "practitioner")
         }
 
         PlanLine(start: detail.course.isExam ? .examCourse : .course)
@@ -184,10 +186,11 @@ private struct CourseHeroSection: View {
   }
 }
 
-/// "Content country: Portugal · Lesson language: Português (Brasil)" on one line when it fits, else
-/// one fact a line, so a value never wraps away from its label.
+/// "For professionals · Content country: Portugal · Lesson language: Português (Brasil)" on one
+/// line when it fits, else one fact a line, so a value never wraps away from its label.
 private struct ContentCountryFacts: View {
-  let country: ContentCountry
+  let country: ContentCountry?
+  let forProfessionals: Bool
 
   var body: some View {
     FactSegments(facts)
@@ -196,8 +199,11 @@ private struct ContentCountryFacts: View {
   }
 
   private var facts: [String] {
-    [contentCountryLine(country.name)]
-      + [country.lessonVariety.map(lessonLanguageLine)].compactMap(\.self)
+    [
+      forProfessionals ? forProfessionalsText() : nil,
+      country.map { contentCountryLine($0.name) },
+      country?.lessonVariety.map(lessonLanguageLine),
+    ].compactMap(\.self)
   }
 }
 

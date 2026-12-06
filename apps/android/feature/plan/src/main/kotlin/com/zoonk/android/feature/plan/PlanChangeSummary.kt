@@ -57,7 +57,7 @@ fun PlanChangeSummary(
             )
             if (!undone) {
                 PlanEffectDiff(change.effect, byDate = targetDate != null && !fullCourse, dateKind = dateKind)
-                SupportingLine(planChangeAppliedLine(change.todaySession))
+                SupportingLine(planChangeAppliedLine(change.todaySession, change.effect))
             }
         }
     }

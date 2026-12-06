@@ -289,11 +289,23 @@ export function JourneyClient({
     return started;
   };
 
-  const { contentCountry } = props.goal;
+  const { audience, contentCountry } = props.goal;
+
+  const retryThenRead = (onRetry: () => Promise<boolean>) => async () => {
+    const started = await onRetry();
+
+    if (started) {
+      router.refresh();
+    }
+
+    return started;
+  };
 
   return (
     <TopicOutlineProvider value={outlineActions}>
-      {contentCountry?.rebuild === "preparing" && <PlanRebuildFollower goalId={goalId} />}
+      {(contentCountry ?? audience)?.rebuild === "preparing" && (
+        <PlanRebuildFollower goalId={goalId} />
+      )}
 
       <JourneyScreen
         {...props}
@@ -322,17 +334,10 @@ export function JourneyClient({
         }}
         goal={{
           ...props.goal,
+          audience: audience && { ...audience, onRetry: retryThenRead(audience.onRetry) },
           contentCountry: contentCountry && {
             ...contentCountry,
-            onRetry: async () => {
-              const started = await contentCountry.onRetry();
-
-              if (started) {
-                router.refresh();
-              }
-
-              return started;
-            },
+            onRetry: retryThenRead(contentCountry.onRetry),
           },
         }}
         goalStatus={status}

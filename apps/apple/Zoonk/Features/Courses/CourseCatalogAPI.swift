@@ -187,6 +187,7 @@ private func makeCourseSummary(
   _ payload: Components.Schemas.CourseResult
 ) -> CourseSummary {
   CourseSummary(
+    audience: payload.audience?.rawValue,
     description: payload.description,
     estimatedMinutes: payload.estimatedMinutes,
     id: payload.id,
@@ -207,6 +208,7 @@ private func makeCourse(
 ) -> Course {
   Course(
     categories: payload.categories.compactMap { CourseCategory(rawValue: $0.rawValue) },
+    audience: payload.audience?.rawValue,
     contentCountry: ContentCountry(payload.contentCountry),
     description: payload.description,
     supportsEditions: payload.supportsEditions,

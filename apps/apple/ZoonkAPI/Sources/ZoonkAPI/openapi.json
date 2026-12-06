@@ -36430,6 +36430,16 @@
                   "practitioner",
                   "__unknown_api_value__"
                 ]
+              },
+              "cause": {
+                "description": "What an offer to switch came from: what the learner said about their work (`background`), the first lessons going hard (`hardLessons`), or asking the tutor to go deeper on several screens (`goDeeper`); absent for the learner's own choice",
+                "type": "string",
+                "enum": [
+                  "background",
+                  "goDeeper",
+                  "hardLessons",
+                  "__unknown_api_value__"
+                ]
               }
             },
             "required": [
@@ -46759,6 +46769,15 @@
               ]
             }
           },
+          "audience": {
+            "nullable": true,
+            "description": "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalAudience"
+              }
+            ]
+          },
           "courseChapterId": {
             "nullable": true,
             "description": "The chapter of `courseId`'s course that holds the goal's next lesson, so that course's page marks where the learner is; null when `courseId` is null, the goal has no lesson left, or its next lesson isn't written into a chapter yet",
@@ -46887,6 +46906,7 @@
           "examplesCountry",
           "languageCountry",
           "suggested",
+          "audience",
           "courseChapterId",
           "courseId",
           "courseLevel",

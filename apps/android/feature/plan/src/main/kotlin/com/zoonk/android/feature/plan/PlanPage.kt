@@ -263,6 +263,7 @@ internal fun PlanPage(
             undo = viewModel::undo,
             setRegion = viewModel::setRegion,
             setContentCountry = viewModel::setContentCountry,
+            setAudience = viewModel::setAudience,
             retryCountryRebuild = viewModel::retryCountryRebuild,
             timeToCover = timeToCover,
             findTimeToCover = viewModel::findTimeToCover,

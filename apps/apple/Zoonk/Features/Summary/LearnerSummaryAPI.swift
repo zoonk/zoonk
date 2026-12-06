@@ -61,6 +61,13 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   var examplesCountry: CountryChoice? = nil
   /// The countries a picker for this goal offers first.
   var suggestedCountries: [CountryChoice] = []
+  /// Whom a learn goal's lessons are written for; nil for a subject that isn't a field.
+  var audience: GoalAudience? = nil
+
+  /// The goal's one rebuild, whether a new country or a new audience asked for it.
+  var planRebuild: ContentCountry.Rebuild? {
+    contentCountry?.rebuild ?? audience?.rebuild
+  }
 
   func opens(for courseID: String) -> Bool {
     status == .active && kind != .explain
@@ -139,6 +146,8 @@ protocol LearnerSummaryAPIClient {
     -> ContentCountryChange
   /// Only from the learner's tap: runs a failed rebuild again.
   func retryRebuild(token: String, goalID: String) async throws
+  /// The learner's own audience (`practitioner` or `general`); a new one rebuilds the plan.
+  func setAudience(token: String, goalID: String, audience: String) async throws
 }
 
 enum ContentCountryChange: Equatable, Sendable {
@@ -211,6 +220,23 @@ struct LearnerSummaryAPI: LearnerSummaryAPIClient {
     }
   }
 
+  func setAudience(token: String, goalID: String, audience: String) async throws {
+    try await clients.perform(token: token) { client in
+      switch try await client.updateOwnLevel(
+        path: .init(goalId: goalID),
+        body: .json(
+          .init(
+            audience: .init(rawValue: audience),
+            timeZone: TimeZone.current.identifier)))
+      {
+      case .ok: return
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func retryRebuild(token: String, goalID: String) async throws {
     try await clients.perform(token: token) { client in
       switch try await client.createGoalGeneration(path: .init(goalId: goalID)) {
@@ -260,7 +286,8 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
           language: goal.targetLanguage, region: goal.targetRegion, choices: goal.regionChoices),
         contentCountry: ContentCountry(goal.contentCountry),
         examplesCountry: CountryChoice(goal.examplesCountry),
-        suggestedCountries: .init(suggested: goal.suggested))
+        suggestedCountries: .init(suggested: goal.suggested),
+        audience: GoalAudience(goal.audience))
     },
     homeCountry: summary.homeCountry,
     identity: LearnerIdentity(

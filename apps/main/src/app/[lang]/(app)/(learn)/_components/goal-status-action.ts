@@ -4,6 +4,8 @@ import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updateGoal } from "@zoonk/core/goals/update-goal";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { changeOwnLevel } from "@zoonk/core/plans/change-own-level";
+import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import { type GoalStatusOutcome } from "@zoonk/learn/journey/journey-screen";
 import { retryGenerationAction } from "../../(onboarding)/start/onboarding-actions";
@@ -65,6 +67,18 @@ export async function applyGoalContentCountryAction(
   contentCountry: unknown,
 ): Promise<LearnerSummary | null> {
   return (await saveGoalUpdate(goalId, { contentCountry })) ? getLearnerSummary() : null;
+}
+
+/** The learner's own audience: a new one writes the lessons ahead again, the old ones stay meanwhile. */
+export async function setGoalAudienceAction(goalId: string, audience: unknown): Promise<boolean> {
+  const input = ownLevelChangeInputSchema.safeParse({ audience });
+
+  if (!input.success) {
+    return false;
+  }
+
+  const result = await unlessPlanConflict(() => changeOwnLevel({ goalId, input: input.data }));
+  return result?.status === "ready";
 }
 
 /** Starts a failed rebuild again; the old plan stays until the new one saves. */
