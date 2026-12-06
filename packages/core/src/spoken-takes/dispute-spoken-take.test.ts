@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -443,6 +443,32 @@ describe(disputeSpokenTake, () => {
     await expect(prisma.spokenTake.count({ where: { id: held.attemptId } })).resolves.toBe(0);
   });
 
+  it("replays a held 'Say it again' take's verdict when its grade wasn't saved, so the round still ends", async () => {
+    const { goal, review, user, word } = await learnerWithReview();
+    const roundId = crypto.randomUUID();
+    const attemptId = crypto.randomUUID();
+    const take = { attemptId, goalId: goal.id, reviewId: review.id, roundId };
+
+    // The grade's claim runs out once the take is held, so its final grade isn't saved.
+    expireGradeClaimOnceHeld(user.id);
+
+    await expect(sayReview({ ...take, heard: "hent" })).rejects.toThrow("slowDown");
+
+    await prisma.testSubmissionClaim.updateMany({
+      data: { createdAt: new Date(Date.now() - MS_PER_HOUR) },
+      where: { userId: user.id },
+    });
+
+    // The retry hears the same recording as right; the verdict the learner was shown stands.
+    await expect(sayReview({ ...take, heard: word.word })).resolves.toMatchObject({
+      isCorrect: false,
+    });
+
+    await expect(
+      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
+    ).resolves.toMatchObject({ result: { correct: 0, total: 1 }, status: "ready" });
+  });
+
   it("defers a disputed pronunciation review until the next local day without counting it", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-05T01:00:00.000Z"), toFake: ["Date"] });
 
@@ -595,3 +621,33 @@ describe(disputeSpokenTake, () => {
     await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 });
+
+/**
+ * The next answer grade's claim is gone by the time it saves, once the learner holds a take, as a
+ * grade that ran past its claim: the grade isn't saved, and the claim stays until it expires.
+ */
+function expireGradeClaimOnceHeld(userId: string) {
+  const transaction = prisma.$transaction.bind(prisma);
+  let expired = false;
+
+  vi.spyOn(prisma, "$transaction").mockImplementation((async (
+    callback: (tx: TransactionClient) => Promise<unknown>,
+    options: Parameters<typeof prisma.$transaction>[1],
+  ) =>
+    transaction(async (tx) => {
+      if (expired || (await tx.spokenTake.count({ where: { userId } })) === 0) {
+        return callback(tx);
+      }
+
+      expired = true;
+
+      return callback(
+        new Proxy(tx, {
+          get: (target, key, receiver): unknown =>
+            key === "testSubmissionClaim"
+              ? { ...target.testSubmissionClaim, deleteMany: async () => ({ count: 0 }) }
+              : Reflect.get(target, key, receiver),
+        }),
+      );
+    }, options)) as typeof prisma.$transaction);
+}

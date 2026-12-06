@@ -7,8 +7,6 @@ import { type RefusedUsage } from "../../entitlements/contract";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
-import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import {
   type SpokenAudio,
   hearSpokenSentence,
@@ -17,12 +15,10 @@ import {
 import { hasMissedStart } from "../../library/language/spoken-answer-match";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
-import { holdSpokenTake, toGradedRecording } from "../../spoken-takes/_utils/held-takes";
+import { namesGradedRecording, toGradedRecording } from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
-import {
-  type PronunciationAnswer,
-  writePronunciationAnswer,
-} from "./_utils/record-pronunciation-answer";
+import { heardTakeSchema, recordOrHoldTake } from "./_utils/record-or-hold-take";
+import { type PronunciationAnswer } from "./_utils/record-pronunciation-answer";
 import {
   type PronunciationAnswerFields,
   type PronunciationAnswerGrade,
@@ -107,114 +103,6 @@ async function gradeTake({
   return { graded, status: "graded" as const, transcript, words: match.words };
 }
 
-/**
- * The answer, the word's next review and the saved grade commit together, so a retry of the same
- * recording finds the grade and never records or schedules it twice.
- */
-async function recordTake({
-  answer,
-  recordingId,
-  reviewId,
-  take,
-  userId,
-}: {
-  answer: PronunciationAnswer;
-  recordingId: string;
-  reviewId: string;
-  take: { graded: ReturnType<typeof gradeSentencePieces> };
-  userId: string;
-}): Promise<PronunciationAnswerGrade> {
-  const { events, grade } = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const answered = await writePronunciationAnswer(tx, {
-      answer,
-      attemptId: recordingId,
-      reviewId,
-      userId,
-    });
-
-    const saved = {
-      attemptId: answered?.recorded.attempt.id ?? recordingId,
-      disputeId: null,
-      isCorrect: take.graded.isCorrect,
-      pieces: take.graded.pieces,
-    };
-
-    await tx.modelGrade.upsert({
-      create: {
-        id: recordingId,
-        questionId: reviewId,
-        result: { grade: saved, status: "graded" },
-        userId,
-      },
-      update: { result: { grade: saved, status: "graded" } },
-      where: { id: recordingId },
-    });
-
-    return { events: answered?.events ?? [], grade: saved };
-  });
-
-  publishLearnerAnswer({ events, userId });
-
-  return grade;
-}
-
-/** A wrong take is held, so the learner can say they said it right before it counts. */
-async function recordOrHoldTake({
-  audio,
-  fields,
-  recordingId,
-  review,
-  sentence,
-  take,
-  userId,
-}: {
-  audio: SpokenAudio;
-  fields: PronunciationAnswerFields;
-  recordingId: string;
-  review: { id: string; language: string; userLanguage: string; word: { word: string } };
-  sentence: { sentence: string };
-  take: Extract<Awaited<ReturnType<typeof gradeTake>>, { status: "graded" }>;
-  userId: string;
-}): Promise<PronunciationAnswerGrade> {
-  const answer: PronunciationAnswer = {
-    answeredAt: new Date().toISOString(),
-    durationMs: fields.durationMs,
-    isCorrect: take.graded.isCorrect,
-    roundId: fields.roundId,
-    score: take.graded.score,
-    timeZone: await getLearnerTimeZone({ timeZone: fields.timeZone, userId }),
-    transcript: take.transcript,
-  };
-
-  if (take.graded.isCorrect) {
-    return recordTake({ answer, recordingId, reviewId: review.id, take, userId });
-  }
-
-  const held = await holdSpokenTake({
-    context: answer,
-    focusWord: review.word.word,
-    id: recordingId,
-    language: review.language,
-    questionId: review.id,
-    recording: toGradedRecording(audio),
-    roundId: fields.roundId,
-    saidAt: new Date(answer.answeredAt),
-    surface: "review",
-    targetText: sentence.sentence,
-    transcript: take.transcript,
-    userId,
-    userLanguage: review.userLanguage,
-    words: take.words,
-  });
-
-  return {
-    attemptId: recordingId,
-    disputeId: held === "held" ? recordingId : null,
-    isCorrect: false,
-    pieces: take.graded.pieces,
-  };
-}
-
 export async function answerPronunciationReview({
   audio,
   fields,
@@ -280,9 +168,16 @@ export async function answerPronunciationReview({
     return usage;
   }
 
-  const result = await runAnswerGrade({
+  const claim = {
     attemptId: recordingId,
     cacheWithoutModelClaim: true,
+    questionId: review.id,
+    userId,
+  };
+
+  let result = await runAnswerGrade({
+    ...claim,
+    acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
     grade: async (): Promise<JsonObject> => {
       // Saying the word again moves past this review's takes held before it; a replayed grade
       // moved past nothing new.
@@ -302,21 +197,38 @@ export async function answerPronunciationReview({
         return { status: take.status };
       }
 
-      const grade = await recordOrHoldTake({
-        audio,
-        fields,
-        recordingId,
-        review,
-        sentence,
-        take,
-        userId,
-      });
+      const answer: PronunciationAnswer = {
+        answeredAt: new Date().toISOString(),
+        durationMs: fields.durationMs,
+        isCorrect: take.graded.isCorrect,
+        roundId: fields.roundId,
+        score: take.graded.score,
+        timeZone: await getLearnerTimeZone({ timeZone: fields.timeZone, userId }),
+        transcript: take.transcript,
+      };
 
-      return { grade, status: "graded" };
+      return {
+        answer,
+        pieces: take.graded.pieces,
+        recording: toGradedRecording(audio),
+        status: "heard",
+        words: take.words.map((word) => ({ ...word })),
+      };
     },
-    questionId: review.id,
-    userId,
   });
+
+  if (result.status === "ready" && result.result.status === "heard") {
+    const heard = heardTakeSchema.parse(result.result);
+
+    result = await runAnswerGrade({
+      ...claim,
+      acceptsSaved: (saved) => saved.status !== "heard",
+      grade: async () => ({
+        grade: await recordOrHoldTake({ heard, recordingId, review, sentence, userId }),
+        status: "graded",
+      }),
+    });
+  }
 
   if (result.status === "retryable") {
     return { retryAfterSeconds: 1, status: "slowDown" };
