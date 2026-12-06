@@ -150,7 +150,8 @@ private struct ShotsProgress: ProgressAPIClient {
       WeekdayScorePattern(
         performance: ScorePerformance(
           correctAnswers: 10 + index, incorrectAnswers: 6, score: 55 + Double((index * 13) % 30),
-          totalAnswers: 16 + index), weekday: weekday)
+          totalAnswers: weekday == .friday ? 0 : weekday == .saturday ? 3 : 16 + index),
+        weekday: weekday)
     }
     let dayparts = ProgressDaypart.allCases.enumerated().map { index, daypart in
       DaypartScorePattern(
