@@ -59,15 +59,37 @@ function toLatinLetter(text: string, index: number): string {
 
 const CYRILLIC_LETTER = /\p{Script=Cyrillic}/gu;
 
-/** The first `end` characters of `text` in Latin, each cased by the letters around it in `text`. */
-function toSerbianLatinUntil(text: string, end: number): string {
+const URL_START = /[a-z][a-z\d+.-]*:\/\/|www\./iu;
+const WORD_GAP = /\s/u;
+
+/**
+ * Whether `index` falls in a link's address, which names a page and never converts: after a scheme
+ * or `www.` in the same word, or in a Markdown link's destination, `](…)`. Its text still does.
+ */
+function isInLinkAddress(text: string, index: number): boolean {
+  let start = index;
+
+  while (start > 0 && !WORD_GAP.test(text[start - 1] ?? "")) {
+    start -= 1;
+  }
+
+  const word = text.slice(start, index);
+  const destination = word.lastIndexOf("](");
+
+  return URL_START.test(word) || (destination !== -1 && !word.slice(destination).includes(")"));
+}
+
+/** `text` from `start` to `end` in Latin, each letter cased by the ones around it in `text`. */
+function toSerbianLatinBetween(text: string, start: number, end: number): string {
   return text
-    .slice(0, end)
-    .replaceAll(CYRILLIC_LETTER, (_char, index: number) => toLatinLetter(text, index));
+    .slice(start, end)
+    .replaceAll(CYRILLIC_LETTER, (char: string, offset: number) =>
+      isInLinkAddress(text, start + offset) ? char : toLatinLetter(text, start + offset),
+    );
 }
 
 export function toSerbianLatin(text: string): string {
-  return toSerbianLatinUntil(text, text.length);
+  return toSerbianLatinBetween(text, 0, text.length);
 }
 
 /**
@@ -77,8 +99,12 @@ export function toSerbianLatin(text: string): string {
  */
 const CONVERTIBLE_SCRIPTS: Record<
   string,
-  { convert: (text: string, end: number) => string; other: ReadingScript; stored: ReadingScript }
-> = { sr: { convert: toSerbianLatinUntil, other: "Latn", stored: "Cyrl" } };
+  {
+    convert: (text: string, start: number, end: number) => string;
+    other: ReadingScript;
+    stored: ReadingScript;
+  }
+> = { sr: { convert: toSerbianLatinBetween, other: "Latn", stored: "Cyrl" } };
 
 function getBase(language: string): string {
   return language.toLowerCase().split(/[-_]/u)[0] ?? "";
@@ -114,7 +140,7 @@ export function inReadingScript({
     return text;
   }
 
-  return scripts.convert(text, text.length);
+  return scripts.convert(text, 0, text.length);
 }
 
 const ENDS_WITH_CYRILLIC = /\p{Script=Cyrillic}$/u;
@@ -122,7 +148,7 @@ const ENDS_WITH_CYRILLIC = /\p{Script=Cyrillic}$/u;
 /**
  * `inReadingScript` for text that arrives in pieces, such as a streamed reply. A letter waits for
  * the next one, since a capital digraph is written by the letter after it: "Љу" is "Lju", "ЉУ" is
- * "LJU". `end` sends what's left once the text is complete.
+ * "LJU". Each letter converts once, as it settles. `end` sends what's left once the text is complete.
  */
 export function createReadingScriptReplacer({
   language,
@@ -139,12 +165,11 @@ export function createReadingScriptReplacer({
 
   const { convert } = scripts;
   let text = "";
-  let sentLength = 0;
+  let sent = 0;
 
   const send = (settled: number) => {
-    const converted = convert(text, settled);
-    const piece = converted.slice(sentLength);
-    sentLength = converted.length;
+    const piece = convert(text, sent, settled);
+    sent = settled;
     return piece;
   };
 

@@ -30,6 +30,12 @@ describe(toSerbianLatin, () => {
   it("leaves Latin letters, digits and punctuation as they are", () => {
     expect(toSerbianLatin("Здраво, Ana! Имам 3 USB кабла.")).toBe("Zdravo, Ana! Imam 3 USB kabla.");
   });
+
+  it("keeps a link's address as written and converts its text", () => {
+    expect(
+      toSerbianLatin("Види [речник](https://example.org/речник) и https://речник.срб/реч."),
+    ).toBe("Vidi [rečnik](https://example.org/речник) i https://речник.срб/реч.");
+  });
 });
 
 describe(getReadingScripts, () => {
@@ -92,7 +98,7 @@ describe(createReadingScriptReplacer, () => {
   });
 
   it("streams the same text the whole reply converts to", () => {
-    const reply = "Добар дан! ЏЕП, Њујорк, ђак.";
+    const reply = "Добар дан! ЏЕП, Њујорк, ђак. [Речник](https://example.org/речник) www.реч.срб";
     const pieces = reply.split("");
 
     expect(streamed(pieces, "Latn").join("")).toBe(toSerbianLatin(reply));
