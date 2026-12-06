@@ -95,7 +95,11 @@ function useScriptRow() {
       Boolean(choice) && {
         editable: { key: "readingScript", kind: "script" },
         id: "readingScript",
-        label: t("Alphabet"),
+        label: t({
+          description:
+            "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin",
+          message: "Alphabet",
+        }),
         script: { choices, language },
         value: choice?.name ?? "",
       }

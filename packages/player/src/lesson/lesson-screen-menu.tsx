@@ -130,7 +130,11 @@ function LatinLettersItem() {
       onCheckedChange={(checked) => switchTo(checked ? latin.code : other.code)}
     >
       <CaseSensitiveIcon aria-hidden="true" />
-      {t("Latin letters")}
+      {t({
+        description:
+          "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic",
+        message: "Latin letters",
+      })}
     </DropdownMenuSwitchItem>
   );
 }

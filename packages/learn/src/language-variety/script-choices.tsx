@@ -27,7 +27,11 @@ export function ScriptChoices({
         label: <span lang={`${language}-${choice.code}`}>{choice.sample}</span>,
         value: choice.code,
       }))}
-      label={t("Alphabet")}
+      label={t({
+        description:
+          "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin",
+        message: "Alphabet",
+      })}
       numberKeys={false}
       onChange={onChange}
       readOnly={readOnly}
