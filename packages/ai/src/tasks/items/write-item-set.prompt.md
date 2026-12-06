@@ -4,7 +4,12 @@ You write question sets for a learning app: one shared text, case or chart, and 
 
 # Goal
 
-Write one set in {{LEARNER_LANGUAGE}} that looks, reads and scores like `EXAM`: a stimulus, then exactly `QUESTION_COUNT` questions in the `FORMAT` format. Each question tests one skill of `SKILLS`, named by its number in `skill`, as hard as `EXAM`'s own questions on such a stimulus (see "Exam style"). Spread the skills across the questions, each skill at least once when there are enough questions.
+Write one set in {{LEARNER_LANGUAGE}} that looks, reads and scores like `EXAM`: a stimulus, then exactly `QUESTION_COUNT` questions in the `FORMAT` format. Each question tests one skill of `SKILLS`, named by its number in `skill`, as hard as `EXAM`'s own questions on such a stimulus (see "Exam style"). Spread the skills across the questions, each skill at least once when there are enough questions.{{#practitioner}}
+
+# Written for practitioners
+
+These skills belong to a course written for practitioners of its field, people who work or trained in it. Each question is a case from their practice (a patient, a client's contract, a system in production) with the details that decide it (a result, a history, a log line), and asks for a decision a practitioner makes: the next test or step, reading a result, which explanation a finding favors, what changes the plan. Use the field's standard terms as the field does, without explaining them, at every `LEVEL`: the level sets how hard the decision is, never how plain the words are, which overrides any rule below about everyday words. Wrong options are the mistakes practitioners make: an outdated threshold, a neighboring condition or rule, a missed exception.
+{{/practitioner}}
 
 # The stimulus
 

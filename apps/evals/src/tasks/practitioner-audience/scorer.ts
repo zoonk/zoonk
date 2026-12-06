@@ -15,6 +15,7 @@ function label(practitioner: boolean | null): string | null {
 function readPractitioner(output: string): boolean | null {
   try {
     const parsed: unknown = JSON.parse(output);
+
     return isJsonObject(parsed) && typeof parsed.practitioner === "boolean"
       ? parsed.practitioner
       : null;

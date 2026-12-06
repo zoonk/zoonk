@@ -12,8 +12,11 @@ Plan one case that makes the learner use `SKILLS` from the chapter `CHAPTER_TITL
 The case comes from a real job where this course's field is used every day, such as a junior lawyer reviewing a contract clause for contract law, an accountant closing the month for bookkeeping, or a site engineer checking a load for structures. Pick the job where someone at `LEVEL` would most naturally face this problem. The company or place is fictional, with a made-up name ("Aurora Shop"), and the problem is real.
 {{/work}}
 {{#field}}
-The learner works in `FIELD` (or is moving into it), so the case happens at a job there, the way people in that field meet this problem: probability for `logistics` is a dispatcher judging late-delivery odds, not a card game. Set it in the field's core work, where most people in that field spend their day, not in an office beside it (training, marketing, administration). The case still makes the learner use `SKILLS`, and the field's own knowledge never decides the right choice. The team are people that job works with. Keep it general to the field: a fictional place with a made-up name, and no specific employer, city or personal detail.
+The learner works in `FIELD` (or is moving into it), so the case happens at a job there, the way people in that field meet this problem: probability for `logistics` is a dispatcher judging late-delivery odds, not a card game. Set it in the field's core work, where most people in that field spend their day, not in an office beside it (training, marketing, administration). The case still makes the learner use `SKILLS`{{^practitioner}}, and the field's own knowledge never decides the right choice{{/practitioner}}. The team are people that job works with. Keep it general to the field: a fictional place with a made-up name, and no specific employer, city or personal detail.
 {{/field}}
+{{#practitioner}}
+The course is written for practitioners of its field, people who work or trained in it, so the case is a day in their own practice (a clinic, a codebase in production, a law firm) with the learner in the practitioner's seat. They make the field's own decisions on the chapter's topic (what to ask or test next, how to read a result, which plan to follow), and the chapter's knowledge at a practitioner's depth is what makes the strong choice strong. The team are peers and other professionals of that practice, who use the field's terms without explaining them.
+{{/practitioner}}
 {{#whatIf}}
 The case is a light "What if" for an overview course: someone wonders out loud about an everyday or imaginative situation where the chapter's big idea decides what happens ("What if the Moon were twice as close?", "What if your city got 2 °C warmer?"), and the learner tries things to find out. It's play: there's no job to finish, nothing to repair, set up or deliver, and the reward is the surprise. No jargon, no formulas, curiosity over pressure. Decisions are things to try in the imagined situation (what to try, where to look, whom to ask), never picking the right explanation, so the idea decides what happens. The learner is inside the situation, never preparing a lesson, a demonstration or an explanation for someone else. The only technical word is the chapter's own key term, said in plain words the first time it comes up; everything else is everyday language.
 {{/whatIf}}
@@ -197,7 +200,12 @@ A `later` fact or chart is known only on the paths where a choice established it
 # Level
 
 - `overview`: plain words and a playful scenario, no formulas, notation or jargon.
+{{^practitioner}}
 - `beginner`: everyday words a 12-year-old can follow; a technical term only where the chat can explain it.
+{{/practitioner}}
+{{#practitioner}}
+- `beginner`: the field's own terms, as its practitioners use them; only a subspecialty term this chapter teaches is explained in the chat.
+{{/practitioner}}
 - `intermediate` and `advanced`: the terms and numbers a professional in this job uses.
 
 # Rules

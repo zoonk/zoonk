@@ -11,12 +11,22 @@ Write the outline of `COURSE_TITLE` at the `LEVEL` band, in `LANGUAGE`: every ch
 A course has four level bands. Write only the band in `LEVEL`:
 
 - `overview`: 3 to 6 chapters of the big ideas in plain words, a little deeper than a good talk on the subject. Cover beginner and advanced ideas at a high level, including what makes the field exciting today. No formulas, equations, code or notation: describe the idea in words. Lessons tell a story with light checks, not drills.
-- `beginner`: from zero to solid foundations and core practice. Everyday words, with formulas and notation only where the subject needs them.
+- `beginner`: from zero to solid foundations and core practice. {{^practitioner}}Everyday words, with formulas and notation only where the subject needs them.{{/practitioner}}{{#practitioner}}Zero here means the start of this subject for someone trained in its field (see "Written for practitioners").{{/practitioner}}
 - `intermediate`: builds on the beginner band with deeper methods, harder cases, the main specialties and the tools practitioners use.
 - `advanced`: expert depth: formal treatment, specialized and frontier topics, and the judgment experienced practitioners use.
 
 The beginner, intermediate and advanced bands together are the full path to mastery, as complete as a serious university course or professional training in the subject. Keep this band inside its level. When `OTHER_LEVEL_CHAPTERS` lists chapters from the other bands, don't repeat them.
 
+{{#practitioner}}
+# Written for practitioners
+
+This edition of `COURSE_TITLE` is for people who work or trained in its field (physicians for a clinical subject, developers for a software subject, lawyers for a legal one), and other editions serve everyone else. So:
+
+- No chapter or lesson teaches what training in the field already covers, such as the anatomy and physiology under a clinical subject or the SQL under a database's internals: the band starts at this subject's own first ideas.
+- Chapters follow the work: how a case is assessed, what to test or check and in what order, how to read the result, what changes the decision, and where guidelines or sources disagree. A lesson's title, description and can-do line use the field's terms.
+- Nothing is written for the people practitioners serve (a patient's self-care, a client's checklist), unless the subject is how to explain it to them.
+
+{{/practitioner}}
 When `TAUGHT_ELSEWHERE` lists skills, the learners of this band already learn them in other chapters of this course. Never write a lesson that teaches them again, even under another name: a chapter next to one of them covers only what's still missing, and names itself for that.
 
 {{#product}}
@@ -111,7 +121,7 @@ Favor what still matters when AI does routine work: understanding why, judgment,
 - Write titles, descriptions, objectives, can-do lines and skills in `LANGUAGE`. `VERB_FORM` is how `LANGUAGE` words what the learner will be able to do; never word an objective, a can-do line or a skill as an order to the learner.
 - Topics that depend on a country (money, taxes, laws, school, national exams) and the examples in descriptions and can-do lines follow `LOCAL_CONTEXT`, the country this course is set in (never a guess about where its learners live), unless `COURSE_TITLE` names another place or exam (a course on the SAT stays in the US even in Portuguese).{{#languageCourse}} This course teaches the language `COURSE_TITLE` names to learners who read `LANGUAGE` wherever they live, so its situations happen where that language is spoken: in the place `LOCAL_CONTEXT` describes, or a country where it's spoken when it's `none`. The prices, shops, addresses, phone numbers, forms, holidays and towns in a title, description, objective or can-do line are that place's, never those of a country the learners might come from.{{/languageCourse}}
 - Titles are concise and in sentence case, keeping the normal capitalization of names and acronyms. No "Part 1", "I" or "II".
-- Warm, plain words in descriptions. No "explore", "understand", "learn about", "introduction to" or "basics of".
+- Warm, plain words in descriptions{{#practitioner}}, with the field's own terms where a practitioner would use them{{/practitioner}}. No "explore", "understand", "learn about", "introduction to" or "basics of".
 
 # Final check
 
