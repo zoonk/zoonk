@@ -229,7 +229,7 @@ internal fun CountryRebuildNotice(
                         leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
                         modifier = Modifier.padding(top = 8.dp),
                     ) {
-                        Text(stringResource(R.string.generation_try_again))
+                        Text(stringResource(R.string.plan_try_again))
                     }
                 }
             }

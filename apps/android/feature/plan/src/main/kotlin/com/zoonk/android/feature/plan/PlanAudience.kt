@@ -81,7 +81,7 @@ internal fun PlanAudienceChoice(
                 size = ButtonSize.Small,
                 leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
             ) {
-                Text(stringResource(R.string.generation_try_again))
+                Text(stringResource(R.string.plan_try_again))
             }
         }
     }
