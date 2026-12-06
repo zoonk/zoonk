@@ -131,7 +131,7 @@ function getPracticeId({
 
 type PracticeSettlement = {
   held?: SpokenTakeWhereInput;
-  heldScope?: "named";
+  heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
   runAt?: Date;
   userId: string;

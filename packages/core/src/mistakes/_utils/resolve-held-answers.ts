@@ -17,7 +17,7 @@ export async function resolveHeldAnswers({
   userId,
 }: {
   held?: SpokenTakeWhereInput;
-  heldScope?: "named";
+  heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
   userId: string;
 }): Promise<{ answerIds: string[]; uncountedIds: string[] }> {
@@ -26,10 +26,12 @@ export async function resolveHeldAnswers({
   const inBlock =
     input.blockId && heldScope !== "named" ? [{ practiceBlockId: input.blockId }] : [];
 
-  await countHeldTakes({
-    userId,
-    where: { AND: [{ OR: [...named, ...inBlock], surface: "replay" }, held] },
-  });
+  if (heldScope !== "none") {
+    await countHeldTakes({
+      userId,
+      where: { AND: [{ OR: [...named, ...inBlock], surface: "replay" }, held] },
+    });
+  }
 
   if (input.answerIds.length === 0) {
     return { answerIds: [], uncountedIds: [] };

@@ -1,10 +1,14 @@
 import { prisma } from "@zoonk/db";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { assert, describe, expect, it } from "vitest";
 import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
-import { TIME_ZONE, sayInReplay, spokenMistake } from "./_test-utils/spoken-takes";
+import { SENTENCE, TIME_ZONE, sayInReplay, spokenMistake } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { countAbandonedSpokenTakes } from "./spoken-take-sweeps";
 
@@ -81,5 +85,48 @@ describe("held replay takes", () => {
     await expect(
       prisma.learningEvent.findFirst({ where: { lessonKind: "mistakePractice", userId: user.id } }),
     ).resolves.toMatchObject({ incorrectAnswers: 1 });
+  });
+
+  it("retrying a saved block answer leaves a later hold available", async () => {
+    const user = await userFixture();
+
+    const [first, second, session] = await Promise.all([
+      spokenMistake(user.id),
+      spokenMistake(user.id),
+      studySessionFixture({ startedAt: new Date(), status: "active", userId: user.id }),
+    ]);
+
+    const block = await studySessionBlockFixture({
+      kind: "review",
+      payload: { mistakeIds: [first.mistake.id, second.mistake.id] },
+      sessionId: session.id,
+      status: "active",
+    });
+
+    const earlier = {
+      attemptId: crypto.randomUUID(),
+      blockId: block.id,
+      heard: SENTENCE,
+      mistakeId: first.mistake.id,
+      stepId: first.step.id,
+    };
+
+    const saved = await sayInReplay(earlier);
+
+    const held = await sayInReplay({
+      answerIds: [saved.attemptId],
+      blockId: block.id,
+      heard: MISSED,
+      mistakeId: second.mistake.id,
+      stepId: second.step.id,
+    });
+
+    const retry = await sayInReplay(earlier);
+
+    expect(retry.attemptId).toBe(saved.attemptId);
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
   });
 });

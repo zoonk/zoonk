@@ -36,11 +36,13 @@ export async function finishPracticeAnswer({
   feedback,
   input,
   mistakeId,
+  replayed = false,
 }: {
   attempt: Attempt;
   feedback: AnswerFeedback;
   input: PracticeRunInput;
   mistakeId: string;
+  replayed?: boolean;
 }): Promise<MistakePracticeFeedback & { answerId: string }> {
   const fixedMistakeIds = readFixedMistakeIds(attempt.answer);
   const fixed = fixedMistakeIds.includes(mistakeId);
@@ -53,7 +55,12 @@ export async function finishPracticeAnswer({
     fixedMistakeIds,
     isCorrect,
     mistakeStatus: fixed ? "fixed" : "open",
-    reached: await countRunSoFar({ answerId: attempt.id, input, userId: attempt.userId }),
+    reached: await countRunSoFar({
+      answerId: attempt.id,
+      heldScope: replayed ? "none" : undefined,
+      input,
+      userId: attempt.userId,
+    }),
     requiresLaterDay: isCorrect && !fixed,
   };
 }
@@ -78,6 +85,7 @@ export async function recordPracticeAnswerFeedback({
       feedback,
       input,
       mistakeId: recording.mistakeId,
+      replayed: outcome.status === "saved",
     }),
     status: "ready" as const,
   };
@@ -90,7 +98,7 @@ export async function countRunSoFar({
   userId,
 }: {
   answerId?: string;
-  heldScope?: "named";
+  heldScope?: "named" | "none";
   input: PracticeRunInput;
   userId: string;
 }): Promise<Reached> {

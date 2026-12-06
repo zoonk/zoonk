@@ -323,6 +323,7 @@ async function recordSpokenPractice({
     feedback,
     input,
     mistakeId: mistake.id,
+    replayed: outcome.status === "saved",
   });
 
   return graded(practice, null);
