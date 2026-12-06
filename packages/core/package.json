@@ -297,6 +297,11 @@
     "./library/activities/activity-schemas": "./src/library/activities/activity-schemas.ts",
     "./library/activities/activity-templates": "./src/library/activities/activity-templates.ts",
     "./library/activities/base-maps": "./src/library/activities/base-maps.ts",
+    "./library/activities/base-maps/base-map-drawing": "./src/library/activities/base-maps/base-map-drawing.ts",
+    "./library/activities/base-maps/base-map-index": "./src/library/activities/base-maps/base-map-index.ts",
+    "./library/activities/base-maps/base-map-projection": "./src/library/activities/base-maps/base-map-projection.ts",
+    "./library/activities/base-maps/base-map-view": "./src/library/activities/base-maps/base-map-view.ts",
+    "./library/activities/base-maps/load-base-map": "./src/library/activities/base-maps/load-base-map.ts",
     "./library/activities/excerpt-passages": "./src/library/activities/excerpt-passages.ts",
     "./library/activities/expression/evaluate-expression": "./src/library/activities/expression/evaluate-expression.ts",
     "./library/activities/expression/parse-expression": "./src/library/activities/expression/parse-expression.ts",
@@ -862,12 +867,7 @@
     "./view-models/today/get-plan-reveal-today": "./src/view-models/today/get-plan-reveal-today.ts",
     "./view-models/today/get-today-view": "./src/view-models/today/get-today-view.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
-    "./workflows/steps": "./src/workflows/steps.ts",
-    "./library/activities/base-maps/base-map-drawing": "./src/library/activities/base-maps/base-map-drawing.ts",
-    "./library/activities/base-maps/base-map-projection": "./src/library/activities/base-maps/base-map-projection.ts",
-    "./library/activities/base-maps/base-map-view": "./src/library/activities/base-maps/base-map-view.ts",
-    "./library/activities/base-maps/load-base-map": "./src/library/activities/base-maps/load-base-map.ts",
-    "./library/activities/base-maps/base-map-index": "./src/library/activities/base-maps/base-map-index.ts"
+    "./workflows/steps": "./src/workflows/steps.ts"
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",
