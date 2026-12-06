@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 import { t } from "../../../_utils/localize";
 import { option } from "../../content";
 import { type SeedLesson } from "../../types";
