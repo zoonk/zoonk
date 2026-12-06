@@ -22,7 +22,11 @@ import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
 import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
-import { loadPracticeAnswers, loadRecordedBlockPractice } from "./_utils/practice-runs";
+import {
+  loadPracticeAnswers,
+  loadRecordedBlockPractice,
+  practiceRunCutoff,
+} from "./_utils/practice-runs";
 import { resolveHeldAnswers } from "./_utils/resolve-held-answers";
 import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
@@ -125,17 +129,33 @@ function getPracticeId({
   return block?.block.id ?? answers?.[0]?.id ?? uncountedIds[0];
 }
 
-async function loadCompletionScope(
-  input: MistakePracticeFinishInput,
-  userId: string,
-  uncountedIds: readonly string[],
-) {
+type PracticeSettlement = {
+  held?: SpokenTakeWhereInput;
+  input: MistakePracticeFinishInput;
+  runAt?: Date;
+  userId: string;
+};
+
+async function loadCompletionScope({
+  held: heldWhere,
+  input,
+  runAt = new Date(),
+  userId,
+}: PracticeSettlement) {
+  const since = practiceRunCutoff(runAt);
+
+  const held = await resolveHeldAnswers({
+    held: heldWhere ?? { createdAt: { gte: since } },
+    input,
+    userId,
+  });
+
   const { blockId, mockId } = input;
 
   const [block, mock, answers] = await Promise.all([
     blockId ? findPracticeBlock({ blockId, userId }) : null,
     mockId ? findPracticeMock({ mockId, userId }) : null,
-    loadPracticeAnswers({ answerIds: input.answerIds, userId }),
+    loadPracticeAnswers({ answerIds: held.answerIds, since, userId }),
   ]);
 
   if (
@@ -152,7 +172,7 @@ async function loadCompletionScope(
     return { status: "notFound" as const };
   }
 
-  const practiceId = getPracticeId({ answers, block, uncountedIds });
+  const practiceId = getPracticeId({ answers, block, uncountedIds: held.uncountedIds });
 
   if (!answers || !practiceId) {
     return { status: "invalid" as const };
@@ -236,22 +256,11 @@ async function finishPracticeBlock({
  * a notebook run the learner left after that take; the sweep passes `held`, the takes it may count,
  * so a newer take of the same block the learner came back to stays held.
  */
-export async function settleMistakePractice({
-  held: heldWhere,
-  input,
-  userId,
-}: {
-  held?: SpokenTakeWhereInput;
-  input: MistakePracticeFinishInput;
-  userId: string;
-}): Promise<Exclude<FinishMistakePracticeResult, { status: "unauthorized" }>> {
-  const held = await resolveHeldAnswers({ held: heldWhere, input, userId });
-
-  const scope = await loadCompletionScope(
-    { ...input, answerIds: held.answerIds },
-    userId,
-    held.uncountedIds,
-  );
+export async function settleMistakePractice(
+  settlement: PracticeSettlement,
+): Promise<Exclude<FinishMistakePracticeResult, { status: "unauthorized" }>> {
+  const { input, userId } = settlement;
+  const scope = await loadCompletionScope(settlement);
 
   if (scope.status !== "ready") {
     return scope;
