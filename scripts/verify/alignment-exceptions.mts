@@ -38,6 +38,15 @@ function androidExceptions(): AlignmentException[] {
 
 export const EXCEPTIONS: AlignmentException[] = [
   {
+    configuration: "laptop keys",
+    issue: 3775,
+    maxMeasured: 3,
+    piece: "list-group",
+    reason: "The Plan's schedule row stacks its week line 3 px off its label's edge, on main too",
+    relation: "label-start",
+    scenario: "/plan",
+  },
+  {
     configuration: "phone touch en-US",
     issue: 3315,
     maxMeasured: 1489,
