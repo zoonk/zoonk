@@ -6,7 +6,7 @@
   "catalog_audience": "e12e224e3019dc5b691c5c636450cdb67861f7d36689dcf02033885c06591c57",
   "catalog_build_plan": "7880239e86f95a7d573537d41c39b06a9d3a69f0c43c2bbf73ff9366e5f7eaf1",
   "catalog_categories": "bb6b9d1a9e681cfaac348ab6beaf3685f1707aab57a0fe67341e300c3d0dd2ac",
-  "catalog_category_title": "eac9ced4cabf9eed8b002b64fcec38588181ef7688c4667d4e5842daac759818",
+  "catalog_category_title": "1eb49156e4a4372961157135dc803a2bd05c7b424af9418ff47483f158326834",
   "catalog_chapter_closing": "b86636c490d8d191271c1d3837f529fc247b265df313e6ffe479b49e178e2a60",
   "catalog_chapter_closing_steps": "f09fb8c6f9c7ef3ee8b1438d7fd1b3ea586925797340a6a1149052795ae9767f",
   "catalog_chapter_heading": "921a80005ee06e2eefd85b80b005f8ad20d632c71c5e13df873f77082dd1980b",
@@ -39,7 +39,7 @@
   "catalog_ideas": "06f008fa6ae9b9957df90c53ac17b44928212148ab5e9590d5ce7a8a67657980",
   "catalog_keep_going_with": "6d1ac6440565a990767b5a0de8f449441ebbd791e8505813c09ed0a5a8be0b32",
   "catalog_lesson_minutes": "bb03192df8a6c620413d23a9248a3d355e9e3a2c7db542552a43094b2372720d",
-  "catalog_lesson_started": "e07d5ac5ca13b5d9a36cf53b98a60da6792bdb6b4c4b6b859134f2e023e4b930",
+  "catalog_lesson_started": "57df629bd27ce6873d71716d952c4dd4a9581ce0a143738a6288058f698142dc",
   "catalog_lessons": "732d5abda6433336a1cf6bfe8c6cd6130f8e9e3e7d7dad440ae485bdf0322bbd",
   "catalog_level_advanced": "339ff572c0744eb93819ef077a2a48706a182e834ac3d80b68fbe9cc818e84ea",
   "catalog_level_beginner": "6486366063527541d6cf281ca3c653eb41066e05fef95ed84d833e3aead547c8",
@@ -86,7 +86,7 @@
   "catalog_subtitle": "9adb663cf34096458b6f3c2e2cccf64a591706b845cfd2363b3c16add826b80a",
   "catalog_this_chapter": "3fd576b4441f4e979e22e1cc46ec49d7de78ca7eb6f521565f5c006dbd277db5",
   "catalog_title": "344b6ed5d007612532d08bd7e9beeb7f692f8e221079443a4dafe2a02106831d",
-  "catalog_try_lesson": "d770f94f99c9498cb34ae9f1c8e4f7dbd00c647967c0c9602a5183faa24c7090",
+  "catalog_try_lesson": "a012fbd7a4faf2f36cfe4cc78d663a572ac4c0549e432a0af8a8eb9082d6c832",
   "catalog_try_place": "982f98c866d83a9394e227603d63da8a1144d1b625287f7c8589c1178d7995eb",
   "catalog_try_title": "97bbf2765433ba9e8cf75e5f200f307a57c69cb4886c3b2bef3407efeffd3061",
   "catalog_what_you_learn": "f0be53c0f2e7f7ddd30c6c37a18bb9b533f4c53c9085438111f5fa20e4ec89f9",
@@ -111,7 +111,7 @@
     <string name="catalog_subject_society">Gesellschaft</string>
     <string name="catalog_subject_tech">Technologie</string>
     <string name="catalog_title">Kurse entdecken</string>
-    <string name="catalog_category_title">Kurse in %1$s</string>
+    <string name="catalog_category_title">Kurse zu %1$s</string>
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
     <string name="catalog_goal_example">bis Juni Datenanalyst werden</string>
     <string name="catalog_goal_example_enem">mich auf die ENEM-Prüfung im November vorbereiten</string>
@@ -143,7 +143,7 @@
     <string name="catalog_plan_line_exam">Wir erstellen dir einen Lernplan für jeden Tag bis zu deiner Prüfung. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt.</string>
     <string name="catalog_build_plan">Meinen Plan erstellen</string>
     <string name="catalog_continue_plan">Deinen Plan fortsetzen</string>
-    <string name="catalog_try_lesson">Probier eine Lektion aus</string>
+    <string name="catalog_try_lesson">Lektion ausprobieren</string>
     <string name="catalog_start_free">Starte kostenlos, ohne Konto.</string>
     <string name="catalog_try_title">Probier eine Lektion aus · kostenlos · %1$s</string>
     <string name="catalog_try_place">%1$s · Lektion %2$s</string>
@@ -224,7 +224,7 @@
     <string name="catalog_go_to_chapter">Zum Kapitel</string>
     <string name="catalog_keep_going_with">Weiterlernen mit %1$s</string>
     <string name="catalog_continue_lesson">Lektion fortsetzen</string>
-    <string name="catalog_lesson_started">Du hast diese Lektion begonnen. Du machst dort weiter, wo du aufgehört hast.</string>
+    <string name="catalog_lesson_started">Du hast diese Lektion schon begonnen. Du machst dort weiter, wo du aufgehört hast.</string>
     <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
     <string name="catalog_for_professionals">Für Fachkräfte</string>
 </resources>

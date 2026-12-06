@@ -1567,13 +1567,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein paar kurze Fragen, dann kommen dein Plan und deine erste Lektion."
+            "value" : "Ein paar kurze Fragen, dann bekommst du deinen Plan und deine erste Lektion."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unas preguntas rápidas y después, tu plan y tu primera lección."
+            "value" : "Unas preguntas rápidas y luego tu plan y tu primera lección."
           }
         },
         "fr" : {
@@ -1591,7 +1591,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "簡単な質問にいくつか答えると、学習計画ができ、最初のレッスンに進めます。"
+            "value" : "いくつかの簡単な質問に答えると、学習計画と最初のレッスンが用意されます。"
           }
         },
         "ko" : {
@@ -1609,13 +1609,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas perguntas rápidas, depois seu plano e sua primeira aula."
+            "value" : "Responda a algumas perguntas rápidas e receba seu plano e sua primeira aula."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birkaç kısa soru, ardından planın ve ilk dersin."
+            "value" : "Önce birkaç kısa soru, ardından planın ve ilk dersin."
           }
         }
       }
@@ -2171,7 +2171,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画を作る"
+            "value" : "学習計画を作成する"
           }
         },
         "ko" : {
@@ -2189,13 +2189,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montar meu plano"
+            "value" : "Criar meu plano"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planını oluştur"
+            "value" : "Planımı oluştur"
           }
         }
       }
@@ -2802,13 +2802,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setze deinen Plan fort"
+            "value" : "Deinen Plan fortsetzen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguir con tu plan"
+            "value" : "Continuar con tu plan"
           }
         },
         "fr" : {
@@ -2826,25 +2826,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画に戻る"
+            "value" : "学習計画を続ける"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계획 이어서 하기"
+            "value" : "계획 이어가기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wróć do planu"
+            "value" : "Kontynuuj naukę według planu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue seu plano"
+            "value" : "Continuar meu plano"
           }
         },
         "tr" : {
@@ -3853,13 +3853,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odkrywaj kursy"
+            "value" : "Przeglądaj kursy"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explore os cursos"
+            "value" : "Explorar cursos"
           }
         },
         "tr" : {
@@ -6071,13 +6071,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commence gratuitement, sans compte."
+            "value" : "Commence gratuitement, sans créer de compte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia gratis, non serve un account."
+            "value" : "Inizia gratis, senza account."
           }
         },
         "ja" : {
@@ -6089,19 +6089,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정 없이 무료로 시작해 보세요."
+            "value" : "계정 없이 무료로 시작할 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz zacząć za darmo, bez konta."
+            "value" : "Zacznij za darmo, bez konta."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comece grátis, sem precisar de conta."
+            "value" : "Comece grátis, sem precisar de uma conta."
           }
         },
         "tr" : {
@@ -6177,19 +6177,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ab diesem Kapitel starten"
+            "value" : "Mit diesem Kapitel beginnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empezar desde este capítulo"
+            "value" : "Empieza desde este capítulo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer par ce chapitre"
+            "value" : "Commence par ce chapitre"
           }
         },
         "it" : {
@@ -6219,7 +6219,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Começar por este capítulo"
+            "value" : "Comece por este capítulo"
           }
         },
         "tr" : {

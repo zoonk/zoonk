@@ -35,11 +35,11 @@
   "catalog_goal_example": "fc0f1bb0a6639a941548a1bcbb051bae3f98a651f4bca33f6d8ffd8e38a79ffc",
   "catalog_goal_example_enem": "c83c08f7c337e206f2b1157197fa23199d60ac0a39813de708e180fe0189619c",
   "catalog_guess_chip": "26504c6f1f27fb1f1796269e1dc16fde445d9bf281288191d287c9e64cba73a4",
-  "catalog_guess_note": "25c79e71456a361e73f042160e682a39b05c87e2c056ccb36ec86b227c8fe711",
+  "catalog_guess_note": "3c0f609504f3141e0d716c4a4a4bc91402cde7a1d427abdfc7059e08322548ef",
   "catalog_ideas": "bd936f7b72ec5a7505040a3230db07cf454df6ece5e0f9488c0fb11cdeb91023",
   "catalog_keep_going_with": "2c5db1ed37c09564a6cd38ee5bb475a77430794c77abeb534afec811a83da86f",
   "catalog_lesson_minutes": "42a41372c66f85761e2e3987b355f7405610d434902d1076cca5370e69d8c5c5",
-  "catalog_lesson_started": "7ae65e74bfc612bfc49e7a7b15fb000c7abb9def5c0cf0d062afdf3390003763",
+  "catalog_lesson_started": "57d9f3623a044e5a932175d14936d769f19c0d3e392d19ad8f0a2c3a2ec12c47",
   "catalog_lessons": "c520e9cf649e9768100605de82c9d6843ea85755599a3f3bc122648159f28821",
   "catalog_level_advanced": "942cacab06e6a7c4f4e3d158ca2a58e68cd73c72245a3c4a5c58adbc35a042ef",
   "catalog_level_beginner": "41910d1cdf608b93d2e3b5c78e75fe218d0f47a15f48d1b33ce26f2474686c9d",
@@ -153,7 +153,7 @@
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Tente une réponse, ça ne compte pas</string>
     <string name="catalog_quick_question">Petite question</string>
-    <string name="catalog_guess_note">Ta réponse lance la leçon de %1$s min.</string>
+    <string name="catalog_guess_note">Ta réponse lance la leçon de %1$s minutes.</string>
     <string name="catalog_example_plan">Le temps nécessaire</string>
     <plurals name="catalog_plan_weeks">
         <item quantity="one">~%1$s semaine</item>
@@ -236,7 +236,7 @@
     <string name="catalog_go_to_chapter">Aller au chapitre</string>
     <string name="catalog_keep_going_with">Continue avec %1$s</string>
     <string name="catalog_continue_lesson">Continuer la leçon</string>
-    <string name="catalog_lesson_started">Tu as commencé cette leçon. Tu peux reprendre là où tu t’es arrêté.</string>
+    <string name="catalog_lesson_started">Tu as commencé cette leçon. Elle reprend là où tu en étais.</string>
     <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
     <string name="catalog_for_professionals">Pour les professionnels</string>
 </resources>

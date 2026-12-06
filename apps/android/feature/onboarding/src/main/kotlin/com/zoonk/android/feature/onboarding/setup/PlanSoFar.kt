@@ -55,7 +55,7 @@ internal data class PlanFact(
 internal fun planFacts(goal: Goal): List<PlanFact> {
     val locale = currentLocale()
     val details = goal.details
-    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_date_label)
+    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_row_deadline)
     val today = LocalDate.now(goalZone(goal.timezone))
     val date =
         goal.targetDate?.toJavaLocalDate()?.let { day ->
