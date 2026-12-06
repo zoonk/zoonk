@@ -63,7 +63,7 @@ struct TodaySessionSection: View {
       }
     }
     // Main's status line closes the day's list with a hairline, and opens a day with no list.
-    .listSectionSeparator(
+    .sectionSeparator(
       status == nil ? .hidden : .visible, edges: session.blocks.isEmpty ? .all : .bottom
     )
     .onChange(of: skippedPositions) { _, skipped in

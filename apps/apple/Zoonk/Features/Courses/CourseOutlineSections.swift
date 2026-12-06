@@ -126,7 +126,7 @@ struct CourseOutlineSections: View {
       }
       .padding(.top, headsOutline ? listSectionGap : 0)
     }
-    .listSectionSpacing(headsOutline ? 0 : listSectionGap)
+    .sectionSpacing(headsOutline ? 0 : listSectionGap)
 
     if case .byDate(let areas) = estimate?.reach, !chapters.isEmpty {
       CourseAreaOutline(
