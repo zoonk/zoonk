@@ -1,23 +1,15 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
+import { loadChosenExamNotice } from "../../../exams/_utils/load-chosen-exam-notice";
 import { getWrittenTasks } from "../../../exams/_utils/written-tasks";
-import { type ExamPicks, toChosenStructure } from "../../../exams/choices/exam-choices";
-import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
-import { formatExamName } from "../../../exams/exam-name";
+import { type ExamPicks } from "../../../exams/choices/exam-choices";
 import { getGroupLabel } from "../../../library/exams/group-label";
 import { getPassMarks } from "../../../library/exams/pass-marks";
-import {
-  getPastQuestionsSource,
-  getSubjectQuestions,
-} from "../../../library/exams/subject-questions";
+import { getSubjectQuestions } from "../../../library/exams/subject-questions";
 import { listPlanShares } from "../../../library/exams/subject-shares";
 import { getTopicFrequencySource, listTopicLevels } from "../../../library/exams/topic-frequency";
 import { getTopicHeadings } from "../../../library/exams/topic-groups";
-import {
-  type LearnerExamBlueprint,
-  loadLearnerBlueprint,
-  readLearnerExamContent,
-} from "../../../library/exams/words/learner-exam";
+import { type LearnerExamBlueprint } from "../../../library/exams/words/learner-exam";
 import { readCourseWeights } from "../../../plans/planner/course-weights";
 import { type SyllabusView } from "../syllabus-contract";
 import { type NoticeSubject, type SyllabusInput } from "./syllabus-input";
@@ -42,23 +34,13 @@ export async function loadNotice(
   knownBlueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>,
   knownPicks?: ExamPicks,
 ): Promise<SyllabusInput["notice"]> {
-  if (goal.kind !== "exam" || !goal.examBlueprintId) {
+  const notice = await loadChosenExamNotice({ blueprint: knownBlueprint, goal, picks: knownPicks });
+
+  if (!notice) {
     return null;
   }
 
-  const [blueprint, picks] = await Promise.all([
-    knownBlueprint === undefined
-      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
-      : knownBlueprint,
-    knownPicks ?? loadExamPicks(goal.id),
-  ]);
-
-  if (!blueprint) {
-    return null;
-  }
-
-  const { edition, structure: read, topicFrequency } = readLearnerExamContent(blueprint);
-  const structure = toChosenStructure({ picks, structure: read });
+  const { edition, fromMaterial, questionsSource, structure, topicFrequency } = notice;
   const levels = listTopicLevels({ structure, topicFrequency });
   const shares = listPlanShares(structure);
 
@@ -83,9 +65,9 @@ export async function loadNotice(
 
   return {
     courseWeights: toCourseWeights(goal.details),
-    fromMaterial: blueprint.ownerId !== null,
+    fromMaterial,
     passMarks: getPassMarks({ language: goal.language, structure }),
-    questionsSource: getPastQuestionsSource({ examName: formatExamName(blueprint), structure }),
+    questionsSource,
     subjects,
     url: edition.noticeUrl,
   };
