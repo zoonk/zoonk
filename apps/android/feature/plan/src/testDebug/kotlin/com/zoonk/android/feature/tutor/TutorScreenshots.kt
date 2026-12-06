@@ -309,11 +309,21 @@ class TutorScreenshots {
                 "speaking-mock" to TutorScope.Call.Kind.SpeakingMock(graded = true),
                 "exam-task-no-estimate" to TutorScope.Call.Kind.ExamTask(graded = false),
             )
-        val models = calls.map { (_, kind) -> viewModel(emptyList(), scope = TutorScope.Call("call", "goal", kind)) }
+        val scopes = calls.map { (_, kind) -> TutorScope.Call("call", "goal", kind) }
+        val models = scopes.map { viewModel(emptyList(), scope = it) }
+        val identity = TutorIdentity("Zu", BuddyLook())
         var shown by mutableIntStateOf(0)
         compose.setContent {
             ZoonkTheme(darkTheme = dark) {
-                Surface { key(shown) { TutorPanel(models[shown], TutorAccess.Ask, TutorIdentity("Zu", BuddyLook()), ROUTES) } }
+                Surface {
+                    key(shown) {
+                        // The sheet as the learner opens it: its header over the panel.
+                        Column(Modifier.padding(top = 12.dp)) {
+                            TutorSheetHeader(scopes[shown], identity, onClose = {})
+                            TutorPanel(models[shown], TutorAccess.Ask, identity, ROUTES, Modifier.weight(1f))
+                        }
+                    }
+                }
             }
         }
         calls.forEachIndexed { index, (name, _) ->

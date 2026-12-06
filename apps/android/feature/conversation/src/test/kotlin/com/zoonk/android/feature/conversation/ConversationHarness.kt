@@ -3,16 +3,16 @@ package com.zoonk.android.feature.conversation
 import android.Manifest
 import android.app.Application
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiException
@@ -34,6 +34,9 @@ import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.OngoingCalls
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.characters.Buddy
+import com.zoonk.android.ui.characters.BuddyCrop
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.testing.appString
@@ -131,10 +134,11 @@ internal class ConversationHarness {
     }
 }
 
+/** The `:app` module's buddy button as a learner with Zu sees it: the call screens can't depend on the real one. */
 @Composable
 private fun AskStandIn() {
-    OutlinedIconButton(onClick = {}, modifier = Modifier.semantics { contentDescription = "Ask Zu" }) {
-        Icon(painterResource(R.drawable.ic_contact_support), contentDescription = null)
+    OutlinedIconButton(onClick = {}, modifier = Modifier.semantics { contentDescription = "Ask Zu about this call" }) {
+        Buddy(BuddyLook(), Modifier.size(24.dp), crop = BuddyCrop.Face)
     }
 }
 

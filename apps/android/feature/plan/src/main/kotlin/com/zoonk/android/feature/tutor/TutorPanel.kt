@@ -287,6 +287,40 @@ internal class TurnsSeen {
     }
 }
 
+/** The sheet's header: the buddy's face and name, what it's asked about, and the close button, over a divider. */
+@Composable
+internal fun TutorSheetHeader(
+    scope: TutorScope,
+    identity: TutorIdentity,
+    onClose: () -> Unit,
+) {
+    Row(
+        Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TutorAvatar(identity, HEADER_AVATAR_SIZE)
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = identity.name,
+                modifier = Modifier.semantics { heading() },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                descriptionLabel(scope),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        IconButton(onClick = onClose) {
+            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.tutor_close))
+        }
+    }
+    HorizontalDivider()
+}
+
 /** Main's drawer: on every window the conversation opens from the screen it's about. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -333,31 +367,7 @@ internal fun TutorSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.heightIn(min = minHeight).fillMaxHeight(share).semantics { paneTitle = identity.name }) {
-            Row(
-                Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TutorAvatar(identity, HEADER_AVATAR_SIZE)
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = identity.name,
-                        modifier = Modifier.semantics { heading() },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        descriptionLabel(scope),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                IconButton(onClick = close) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.tutor_close))
-                }
-            }
-            HorizontalDivider()
+            TutorSheetHeader(scope, identity, onClose = close)
             quote?.let { TutorQuote(scope, it, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp)) }
             TutorPanel(vm, rememberTutorAccess(app), identity, routes, Modifier.weight(1f), lessonSuggestions)
         }
