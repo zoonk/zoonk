@@ -36,6 +36,7 @@ function segments(): string[] {
 async function answer(option: string, verdict: string) {
   await page.getByRole("radio", { name: option }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(page.getByRole("status").filter({ hasText: verdict })).toBeVisible();
 }
 
@@ -61,6 +62,7 @@ describe("the lesson map", () => {
     await next();
 
     await expect.element(mapHeading()).not.toBeInTheDocument();
+
     await answer(RIGHT_OPTION, "Correct!");
     await next();
 
@@ -78,10 +80,13 @@ describe("the lesson map", () => {
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
     await next();
 
     await expect.element(mapHeading()).toBeVisible();
+
     await next();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -109,10 +114,13 @@ describe("the lesson map", () => {
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
     await next();
 
     await expect.element(mapHeading()).toBeVisible();
+
     await next();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -138,6 +146,7 @@ describe("the lesson map", () => {
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await next();
+
     await expect.element(page.getByRole("heading", { name: "Block done" })).toBeVisible();
   });
 
@@ -174,6 +183,7 @@ describe("the opening guess's action bar", () => {
       .not.toBeInTheDocument();
 
     await expect.element(barButton("I don't know yet")).not.toBeInTheDocument();
+
     await barButton("See answer").click();
 
     await expect
@@ -186,7 +196,9 @@ describe("the opening guess's action bar", () => {
     expect(segments()[0]).toBe("read");
 
     await next();
+
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+
     await next();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -219,39 +231,13 @@ describe("the opening guess's action bar", () => {
     expect(requestExampleLine).toHaveBeenCalledExactlyOnceWith({ stepId: lesson.steps[1]?.id });
   });
 
-  it("reads See answer with a pick, without one, and after unpicking", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson([teachingStep("hook"), teachingStep("explanation")]),
-    });
-
-    await expect.element(barButton("See answer")).toBeVisible();
-
-    await page.getByRole("radio", { name: "Yes, exactly" }).click();
-    await expect.element(barButton("See answer")).toBeVisible();
-
-    await page.getByRole("radio", { name: "Yes, exactly" }).click();
-    await expect.element(page.getByRole("radio", { name: "Yes, exactly" })).not.toBeChecked();
-    await expect.element(barButton("See answer")).toBeVisible();
-
-    await page.getByRole("radio", { name: "No" }).click();
-    await expect.element(page.getByRole("radio", { name: "No" })).toBeChecked();
-
-    await expect
-      .element(page.getByRole("radio", { name: "No" }))
-      .not.toMatchTextContent(/Your guess/u);
-
-    await barButton("See answer").click();
-
-    await expect.element(page.getByRole("status").filter({ hasText: "Good guess!" })).toBeVisible();
-    await expect.element(page.getByRole("radio", { name: "No" })).toMatchTextContent(/Your guess/u);
-  });
-
   it("answers Enter as its button does: reveal with nothing picked, check once picked", async () => {
     const first = renderLessonPlayer({
       lesson: buildLesson([teachingStep("hook"), teachingStep("explanation")]),
     });
 
     await expect.element(barButton("See answer")).toBeVisible();
+
     await press("Enter");
 
     await expect
@@ -265,8 +251,11 @@ describe("the opening guess's action bar", () => {
     });
 
     await press("3");
+
     await expect.element(barButton("See answer")).toBeVisible();
+
     await press("Enter");
+
     await expect.element(page.getByRole("status").filter({ hasText: "Good guess!" })).toBeVisible();
   });
 

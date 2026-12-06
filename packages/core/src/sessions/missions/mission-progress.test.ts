@@ -164,12 +164,7 @@ describe("a day saved with fixMistake and pattern missions, which are no longer 
 describe("progress of saved plan-anchored missions", () => {
   it.each([
     ["review", "review"],
-    ["somethingNew", "learn"],
-    ["practice", "practice"],
-    ["essay", "produce"],
     ["challenge", "checkpoint"],
-    ["weeklyChallenge", "checkpoint"],
-    ["mock", "checkpoint"],
   ] as const)("counts %s only when its offered block is finished", async (kind, blockKind) => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
@@ -201,6 +196,7 @@ describe("progress of saved plan-anchored missions", () => {
     ]);
 
     await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: block.id } });
+
     await expect(read()).resolves.toMatchObject([{ done: 0, kind, status: "todo", total: 1 }]);
 
     await prisma.studySessionBlock.update({

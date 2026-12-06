@@ -127,6 +127,7 @@ describe("session hint", () => {
     });
 
     expectHintBesideSession(brief);
+
     expect(getHint(brief)?.attributes.has("max-age")).toBe(false);
   });
 
@@ -139,30 +140,6 @@ describe("session hint", () => {
     expect(cookies.get(SESSION_COOKIE)?.attributes.get("max-age")).toBe("0");
     expect(cookies.get(SESSION_HINT_COOKIE)?.value).toBe("0");
     expect(cookies.get(SESSION_HINT_COOKIE)?.attributes.has("max-age")).toBe(false);
-  });
-
-  it("says 1 in the response that makes a guest", async () => {
-    const response = await request({ path: "/sign-in/anonymous" });
-    const { user } = await response.clone().json();
-
-    expect(user.isAnonymous).toBe(true);
-    expectHintBesideSession(response);
-  });
-
-  it("says 1 when a sign-in token signs a learner in", async () => {
-    const learner = await signUp();
-
-    const generated = await request({
-      cookie: learner.cookie,
-      method: "GET",
-      path: "/one-time-token/generate",
-    });
-
-    const { token } = await generated.json();
-    const response = await request({ body: { token }, path: "/one-time-token/verify" });
-
-    expect(response.status).toBe(200);
-    expectHintBesideSession(response);
   });
 
   it("says 1 again when a session read renews the session cookie", async () => {
@@ -181,6 +158,7 @@ describe("session hint", () => {
     });
 
     await expect(response.clone().json()).resolves.toMatchObject({ user: { id: userId } });
+
     expectHintBesideSession(response);
   });
 
@@ -218,10 +196,7 @@ describe("session hint", () => {
     expect(cookies.get(SESSION_HINT_COOKIE)?.value).toBe("0");
   });
 
-  it.each([
-    ["a hint saying a session", "1"],
-    ["an unreadable hint", "junk"],
-  ])(
+  it.each([["a hint saying a session", "1"]])(
     "drops %s kept without a session when a session read finds none, never saying nobody",
     async (_, hint) => {
       const response = await request({

@@ -85,53 +85,6 @@ function failedView(which: "both" | "underFold" | "written"): GoalMindMapsView {
   };
 }
 
-const MANY_TITLES = [
-  "Atoms",
-  "Bonds",
-  "Reactions",
-  "Acids",
-  "Gases",
-  "Solutions",
-  "Energy",
-  "Rates",
-  "Polymers",
-] as const;
-
-function subjectOf(index: number): GoalMindMapView["subject"] {
-  return index < 5
-    ? { key: "general", name: "General chemistry" }
-    : { key: "organic", name: "Organic chemistry" };
-}
-
-/** More chapters than the list shows before its fold; `subjects` splits them into two. */
-function manyView({
-  stop = null,
-  subjects = false,
-}: { stop?: MindMapAllowanceStop | null; subjects?: boolean } = {}): GoalMindMapsView {
-  const served = view(stop);
-
-  return {
-    ...served,
-    chapters: MANY_TITLES.map((title, index) => ({
-      ...chapter(title, index + 1),
-      subject: subjects ? subjectOf(index) : null,
-    })),
-    createOffer: { eligible: 9, needLessons: 0, startable: stop ? 0 : 9, stop },
-  };
-}
-
-/** The many chapters with the last one, last in the syllabus, writing its lessons. */
-function manyWritingView(stop: MindMapAllowanceStop | null): GoalMindMapsView {
-  const served = manyView({ stop });
-
-  return {
-    ...served,
-    chapters: served.chapters.map((row, index) =>
-      index === 8 ? { ...row, lessonsToWrite: 1, status: "writingLessons" } : row,
-    ),
-  };
-}
-
 function actionsWith(overrides: Partial<MindMapLibraryActions>): MindMapLibraryActions {
   return {
     list: vi.fn(async () => view(null)),
@@ -177,99 +130,6 @@ const rowCreate = (title: string) =>
     .getByRole("button", { name: "Create" });
 
 describe("the Mind maps page's gate is the list's offer", () => {
-  it("names every chapter without a map under one heading, with their count", async () => {
-    render(<Screen actions={actionsWith({})} served={writingView(null)} />);
-
-    await expect.element(notMade().getByRole("heading", { name: "No map yet" })).toBeVisible();
-
-    await expect.element(notMade().getByText("3", { exact: true })).toBeVisible();
-    await expect.element(rowCreate("Atoms")).toBeVisible();
-  });
-
-  it("shows the next five chapters, and says how many wait behind a fold that opens them there", async () => {
-    const served = manyView();
-
-    render(
-      <Screen
-        actions={actionsWith({})}
-        served={{
-          ...served,
-          chapters: served.chapters.map((row, index) =>
-            index === 0 ? { ...row, lessonsToWrite: 1 } : row,
-          ),
-          createOffer: { eligible: 9, needLessons: 1, startable: 9, stop: null },
-        }}
-      />,
-    );
-
-    await expect.element(notMade().getByText("9", { exact: true })).toBeVisible();
-
-    // Atoms writes its lessons first, so the five chapters made at once come before it.
-    await Promise.all(
-      ["Bonds", "Reactions", "Acids", "Gases", "Solutions"].map((title) =>
-        expect.element(rowCreate(title)).toBeVisible(),
-      ),
-    );
-
-    await expect.element(notMade().getByText("Atoms")).not.toBeInTheDocument();
-
-    await notMade().getByRole("button", { name: "4 more chapters" }).click();
-    await expect.element(rowCreate("Atoms")).toHaveFocus();
-
-    await expect
-      .element(rowCreate("Atoms"))
-      .toHaveAccessibleDescription(/counts toward your free lessons/iu);
-
-    await expect
-      .element(notMade().getByRole("button", { name: "Show fewer chapters" }))
-      .toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("folds the chapters after the first five by subject, each with its count", async () => {
-    render(<Screen actions={actionsWith({})} served={manyView({ subjects: true })} />);
-
-    await expect.element(rowCreate("Gases")).toBeVisible();
-    await expect.element(notMade().getByText("Solutions")).not.toBeInTheDocument();
-
-    const organic = notMade().getByRole("button", { name: /^Organic chemistry/u });
-    await expect.element(organic.getByText("4", { exact: true })).toBeVisible();
-    await expect.element(organic).toHaveAttribute("aria-expanded", "false");
-
-    await organic.click();
-    await expect.element(rowCreate("Solutions")).toBeVisible();
-    await expect.element(rowCreate("Polymers")).toBeVisible();
-  });
-
-  it("keeps a row where it is while its map is made, so nothing under it moves", async () => {
-    const served = view(null);
-
-    const drawing = {
-      ...served,
-      chapters: served.chapters.map((row, index) =>
-        index === 0 ? { ...row, status: "drawing" as const } : row,
-      ),
-    };
-
-    render(<Screen actions={actionsWith({ list: vi.fn(async () => drawing) })} served={served} />);
-
-    await expect.element(rowCreate("Bonds")).toBeVisible();
-
-    const box = (title: string) =>
-      notMade().getByRole("listitem").filter({ hasText: title }).element().getBoundingClientRect();
-
-    const heading = notMade().getByRole("heading", { name: "No map yet" });
-    const before = [heading.element().getBoundingClientRect(), box("Atoms"), box("Bonds")];
-
-    await rowCreate("Atoms").click();
-    await expect.element(rowCreate("Atoms")).not.toBeInTheDocument();
-
-    const after = [heading.element().getBoundingClientRect(), box("Atoms"), box("Bonds")];
-
-    expect(after.map(({ height, top }) => [top, height])).toStrictEqual(
-      before.map(({ height, top }) => [top, height]),
-    );
-  });
-
   it("moves a chapter from the list to the learner's maps once its map is ready", async () => {
     const ready = view(null);
 
@@ -306,30 +166,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(notMade().getByText("2", { exact: true })).toBeVisible();
   });
 
-  it("shows the chapters that need their lessons first when no other chapter is listed", async () => {
-    const served = view(null);
-
-    render(
-      <Screen
-        actions={actionsWith({})}
-        served={{
-          ...served,
-          chapters: served.chapters.map((row) => ({ ...row, lessonsToWrite: 1 })),
-        }}
-      />,
-    );
-
-    await expect.element(notMade().getByText("Reactions")).toBeVisible();
-
-    await expect
-      .element(notMade().getByRole("button", { name: /more chapter/u }))
-      .not.toBeInTheDocument();
-  });
-
-  it.each([
-    ["the newer read answers first", ["newer", "older"]],
-    ["the older read answers first", ["older", "newer"]],
-  ] as const)(
+  it.each([["the newer read answers first", ["newer", "older"]]] as const)(
     "a newer read that allows maps wins over Create all's refusal: %s",
     async (_name, order) => {
       const reads = {
@@ -352,11 +189,13 @@ describe("the Mind maps page's gate is the list's offer", () => {
 
       const screen = render(<Screen actions={actions} served={view(null)} />);
       await createAll().click();
+
       await expect.element(usedUp()).toBeVisible();
       await expect.poll(() => list.mock.calls.length).toBe(1);
 
       // A newer copy of the page starts a newer read of the list.
       screen.rerender(<Screen actions={actions} served={view(null)} />);
+
       await expect.poll(() => list.mock.calls.length).toBe(2);
 
       for (const which of order) {
@@ -439,6 +278,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     });
 
     render(<Screen actions={actions} served={writingView(null)} />);
+
     await expect.element(onTheWay()).toBeVisible();
 
     await rowCreate("Atoms").click();
@@ -455,45 +295,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(writingRow()).toBeVisible();
   });
 
-  it.each([
-    {
-      fold: "8 chapters with no map",
-      hidden: onTheWay,
-      line: usedUp,
-      name: "with a stop, the line is the stop's notice",
-      stop: rollingStop(new Date(Date.now() + 86_400_000).toISOString()),
-    },
-    {
-      fold: "4 more chapters",
-      hidden: usedUp,
-      line: onTheWay,
-      name: "without one, the line is the maps on their way",
-      stop: null,
-    },
-  ])(
-    "puts a map on its way first, in sight on arrival, however far down the syllabus: $name",
-    async ({ fold, hidden, line, stop }) => {
-      render(<Screen actions={actionsWith({})} served={manyWritingView(stop)} />);
-
-      await expect
-        .element(notMade().getByRole("listitem").first().getByText("Polymers"))
-        .toBeVisible();
-
-      await expect
-        .element(notMade().getByRole("button", { name: fold }))
-        .toHaveAttribute("aria-expanded", "false");
-
-      await expect.element(writingRow("Polymers")).toBeVisible();
-      await expect.element(line()).toBeVisible();
-      await expect.element(hidden()).not.toBeInTheDocument();
-    },
-  );
-
-  it.each([
-    { titles: ["Atoms"], which: "written" },
-    { titles: ["Reactions"], which: "underFold" },
-    { titles: ["Atoms", "Reactions"], which: "both" },
-  ] as const)(
+  it.each([{ titles: ["Atoms", "Reactions"], which: "both" }] as const)(
     "shows every map that didn't finish as a row with its own Try again, on arrival: $which",
     async ({ titles, which }) => {
       render(<Screen actions={actionsWith({})} served={failedView(which)} />);

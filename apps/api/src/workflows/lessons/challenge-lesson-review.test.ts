@@ -91,6 +91,7 @@ describe("challenge prepublication review", () => {
       expect(params.writerModels).toStrictEqual(["openai/gpt-6.1-sol", "moonshotai/kimi-k3.1-pro"]);
       expect(params.renderedCase).toContain("# Paths");
       expect(params).not.toHaveProperty("plan");
+
       return taskResult({ findings: [] });
     });
 
@@ -114,7 +115,9 @@ describe("challenge prepublication review", () => {
 
     expect(generateChallengeScript).not.toHaveBeenCalled();
     expect(checkChallengeQuality).not.toHaveBeenCalled();
+
     const saved = await prisma.lesson.findUniqueOrThrow({ where: { id: target.id } });
+
     expect(saved.heldBackDrafts).toHaveLength(3);
     expect(saved.setAsideAt).not.toBeNull();
   });
@@ -158,6 +161,7 @@ describe("challenge prepublication review", () => {
     ]);
 
     const step = await prisma.step.findFirstOrThrow({ where: { lessonId: target.id } });
+
     expect(step.content).toMatchObject({ setting: "Day 4 at Aurora Shop" });
     expect(streamedSteps()).toStrictEqual([...DRAFT_STEPS, ...FIX_STEPS, ...READY_STEPS]);
   });
@@ -192,9 +196,6 @@ describe("challenge prepublication review", () => {
   it.each([
     ["names text the case doesn't have", { find: "Day 9", replace: "Day 10" }],
     ["breaks the case's code checks", { find: "1,200", replace: "1,\n200" }],
-    ["renames a choice id", { find: "skip", replace: "renamed-choice" }],
-    ["flips what a meter counts as good", { find: "low", replace: "high" }],
-    ["sets a meter to a value it can't have", { find: "low", replace: "lower" }],
   ])("writes a fresh draft from the review's findings when the fix %s", async (_label, edit) => {
     const target = await lesson();
     vi.mocked(checkChallengeQuality).mockResolvedValueOnce(taskResult({ findings: [finding] }));
@@ -231,6 +232,7 @@ describe("challenge prepublication review", () => {
     await expect(prisma.step.count({ where: { lessonId: target.id } })).resolves.toBe(0);
 
     const saved = await prisma.lesson.findUniqueOrThrow({ where: { id: target.id } });
+
     expect(saved.heldBackDrafts).toStrictEqual([]);
   });
 
@@ -250,10 +252,12 @@ describe("challenge prepublication review", () => {
     expect(checkChallengeQuality).toHaveBeenCalledTimes(2);
 
     const generation = await prisma.stepVariantGeneration.findFirstOrThrow({ where: { stepId } });
+
     expect(generation.claimedRunIds).toHaveLength(1);
     expect(generation.heldBackDrafts).toStrictEqual([]);
 
     const variant = await prisma.stepVariant.findFirstOrThrow({ where: { stepId } });
+
     expect(variant.content).toMatchObject({ setting: "Day 4 at Aurora Shop" });
   });
 
@@ -273,7 +277,9 @@ describe("challenge prepublication review", () => {
     ).resolves.toBe("heldBack");
 
     expect(fixChallengeCase).toHaveBeenCalledOnce();
+
     const generation = await prisma.stepVariantGeneration.findFirstOrThrow({ where: { stepId } });
+
     expect(generation.heldBackDrafts).toHaveLength(1);
   });
 

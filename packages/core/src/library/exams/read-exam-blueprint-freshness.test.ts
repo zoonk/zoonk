@@ -23,6 +23,7 @@ describe("blueprints changed by another app", () => {
   it("shows the new exam date even while Main retains the previous row", async () => {
     const blueprint = await examBlueprintFixture({ examDate: new Date("2027-01-10") });
     const before = await readExamBlueprint(blueprint.id);
+
     expect(before?.examDate).toStrictEqual(blueprint.examDate);
 
     const updated = await prisma.examBlueprint.update({
@@ -34,6 +35,7 @@ describe("blueprints changed by another app", () => {
     });
 
     const after = await readExamBlueprint(blueprint.id);
+
     expect(after?.examDate).toStrictEqual(updated.examDate);
   });
 });

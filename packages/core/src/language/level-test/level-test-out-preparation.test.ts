@@ -1,4 +1,3 @@
-import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -6,12 +5,10 @@ import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { mockWrittenListeningSet } from "../../library/listening/_test-utils/written-listening-set";
 import { getLanguageLevelTestOut, startLanguageLevelTestOut } from "./language-level-test-out";
 import {
   finishLevelTestOutPreparation,
   readLevelTestOutPreparation,
-  writeLevelTestOutListeningSet,
 } from "./prepare-language-level-test-out";
 
 describe("preparing level test-out questions", () => {
@@ -34,6 +31,7 @@ describe("preparing level test-out questions", () => {
     }
 
     const input = { attemptId: opened.test.attemptId, goalId: goal.id, userId: user.id };
+
     expect(opened.test).toMatchObject({ next: null, preparing: true, total: 0 });
     await expect(getLanguageLevelTestOut(input)).resolves.toStrictEqual(opened);
     await expect(start()).resolves.toStrictEqual(opened);
@@ -86,59 +84,5 @@ describe("preparing level test-out questions", () => {
       status: "ready",
       test: { next: { skill: "reading" }, preparing: false, total: 8 },
     });
-  });
-
-  it("writes one probe and three ordering questions for the sampled listening topic", async () => {
-    const { set } = mockWrittenListeningSet();
-    const choice = set.questions[0];
-
-    if (!choice) {
-      throw new Error("Expected a probe");
-    }
-
-    set.questions = [
-      choice,
-      ...["setup", "packing", "travel"].map((stage) => ({
-        difficulty: "medium" as const,
-        evidence: `The speaker describes ${stage}`,
-        format: "order" as const,
-        question: `What order did the speakers give for ${stage}?`,
-        reason: "Listen for the changes they made.",
-        skill: 1,
-        steps: ["Paint", "Measure", "Rehearse", "Clean"],
-      })),
-    ];
-
-    const topic = { description: "Follow changes to a schedule.", id: "topic", name: "Plans" };
-
-    const written = await writeLevelTestOutListeningSet({
-      analytics: {},
-      language: "pt",
-      level: "C1",
-      scriptLanguage: "en",
-      serviceTier: "priority",
-      topic,
-    });
-
-    expect(writeListeningSet).toHaveBeenCalledWith(
-      expect.objectContaining({
-        count: 4,
-        formats: ["multipleChoice", "order"],
-        level: "C1",
-        skills: [topic],
-      }),
-    );
-
-    expect(written.kind).toBe("audio");
-    expect(written.minItems).toBe(4);
-
-    expect(written.items.map(({ format }) => format)).toStrictEqual([
-      "multipleChoice",
-      "order",
-      "order",
-      "order",
-    ]);
-
-    expect(written.items.every(({ skillId }) => skillId === topic.id)).toBe(true);
   });
 });

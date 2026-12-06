@@ -1,4 +1,5 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { normalizeString } from "@zoonk/utils/string";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import {
   type ExtractionDocument,
@@ -19,10 +20,14 @@ const SCORING_WORDS: Record<Exclude<Mock["scoring"]["method"], "other">, string>
   wrongCancelsRight: "a wrong answer loses points",
 };
 
+// Short answers are written too, so the check needs to hear which tasks are left out.
+const NOT_WRITTEN =
+  ", not counting its written tasks (essays, worked solutions and other long answers)";
+
 /** Boards count true-false "itens"; mocks size objective sittings from it, so written tasks stay out. */
 function describeQuestionTotal({ mock, total }: { mock: Mock; total: number }) {
   const written = mock.sections.some((section) => section.kind === "written");
-  return `The exam has ${total} questions or items in total${written ? ", not counting its written tasks" : ""}`;
+  return `The exam has ${total} questions or items in total${written ? NOT_WRITTEN : ""}`;
 }
 
 function describeScoring(scoring: Mock["scoring"]): string {
@@ -38,7 +43,9 @@ function describeScale(scale: NonNullable<Mock["scoring"]["scale"]>): string {
     : "";
 
   const step = scale.step ? `, in steps of ${scale.step}` : "";
-  return `The result is reported on a scale (${name}from ${scale.min} to ${scale.max}${step})${pass}${conversion}`;
+  // Notices state a scale by its top ("a 100-point scale"), so a zero they leave unsaid isn't claimed.
+  const range = scale.min === 0 ? `up to ${scale.max}` : `from ${scale.min} to ${scale.max}`;
+  return `The result is reported on a scale (${name}${range}${step})${pass}${conversion}`;
 }
 
 function describeNavigation(
@@ -122,6 +129,31 @@ function taskFacts({
   });
 }
 
+/** A written test timed with the objective questions shares their section's name: the sitting's. */
+function listWrittenParts({
+  section,
+  sections,
+}: {
+  section: Mock["sections"][number];
+  sections: Mock["sections"];
+}): Mock["sections"] {
+  return section.kind === "objective"
+    ? sections.filter(
+        (other) =>
+          other.kind === "written" &&
+          other.day === section.day &&
+          normalizeString(other.name) === normalizeString(section.name),
+      )
+    : [];
+}
+
+/** Lines read from other parts of the reading back a claim only when they're in the documents. */
+function keepFound({ found, passages }: { found: Passage[]; passages: Passage[] }): Passage[] {
+  return passages.filter((passage) =>
+    found.some((item) => item.document === passage.document && item.passage === passage.passage),
+  );
+}
+
 /** A day number counts the notice's exam dates, so its claim reads them all. */
 function listExamDayPassages({ extraction, found }: FactSource): Passage[] {
   return found.filter((passage) =>
@@ -150,10 +182,16 @@ function sectionFacts({
     // "Section" reads as a subject area to the check when a notice splits its exam into areas.
     const name = `Timed part of the exam "${section.name}"`;
 
+    const written = listWrittenParts({ section, sections: mock.sections });
+
     const passages = toPartPassages({
       found,
       name: section.name,
-      own: [...section.passages, ...mock.passages],
+      own: [
+        ...section.passages,
+        ...keepFound({ found, passages: written.flatMap((part) => part.passages) }),
+        ...mock.passages,
+      ],
     });
 
     const dayClaims = toFacts({
@@ -176,7 +214,7 @@ function sectionFacts({
         { id, statement: name },
         section.questions !== null && {
           id: `${id}.questions`,
-          statement: `${name} has ${section.questions} questions`,
+          statement: `${name} has ${section.questions} questions${written.length > 0 ? NOT_WRITTEN : ""}`,
         },
         Boolean(section.session) && {
           id: `${id}.session`,
@@ -238,12 +276,23 @@ export function mockFacts({ documents, extraction, found }: FactSource): FactEnt
     ]),
   });
 
-  const conditions = toFacts({
+  // The total adds up the sections' questions, so it reads the lines that count them.
+  const total = toFacts({
     claims: [
       mock.totalQuestions !== null && {
         id: "mock.totalQuestions",
         statement: describeQuestionTotal({ mock, total: mock.totalQuestions }),
       },
+    ],
+    documents,
+    passages: uniquePassages([
+      ...mock.passages,
+      ...keepFound({ found, passages: mock.sections.flatMap((section) => section.passages) }),
+    ]),
+  });
+
+  const conditions = toFacts({
+    claims: [
       mock.timeLimitMinutes !== null && {
         id: "mock.timeLimitMinutes",
         statement: `The exam lasts ${mock.timeLimitMinutes} minutes in total`,
@@ -260,6 +309,7 @@ export function mockFacts({ documents, extraction, found }: FactSource): FactEnt
 
   return [
     ...scoring,
+    ...total,
     ...conditions,
     ...pointsFacts({ documents, found, scoring: mock.scoring }),
     ...sectionFacts({ documents, extraction, found, mock }),

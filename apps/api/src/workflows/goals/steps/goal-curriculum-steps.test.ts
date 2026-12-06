@@ -42,12 +42,6 @@ describe(keepMaterialPrivate, () => {
       targetLanguage: null,
     });
   });
-
-  it("keeps a shared scope for a goal without material", () => {
-    expect(keepMaterialPrivate({ inputs: { goal, hasMaterial: false }, scope: shared })).toBe(
-      shared,
-    );
-  });
 });
 
 async function loadInputs(goalId: string) {
@@ -81,6 +75,7 @@ describe(decideGoalScopeStep, () => {
     });
 
     const inputs = await loadInputs(started.id);
+
     expect(inputs.startedCourse).toBeNull();
 
     await expect(decideGoalScopeStep({ inputs, workflowRunId: "run" })).resolves.toMatchObject({

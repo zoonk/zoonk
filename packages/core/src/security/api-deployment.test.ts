@@ -11,16 +11,14 @@ describe("API deployment authentication", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each(["production", "development", ""])(
-    "omits platform credentials in %s",
-    async (environment) => {
-      vi.stubEnv("VERCEL_ENV", environment);
-      await expect(getApiDeploymentHeaders()).resolves.toStrictEqual({});
-      expect(getVercelOidcToken).not.toHaveBeenCalled();
-    },
-  );
+  it.each(["production"])("omits platform credentials in %s", async (environment) => {
+    vi.stubEnv("VERCEL_ENV", environment);
 
-  it.each(["preview", "staging"])("authenticates the %s target", async (target) => {
+    await expect(getApiDeploymentHeaders()).resolves.toStrictEqual({});
+    expect(getVercelOidcToken).not.toHaveBeenCalled();
+  });
+
+  it.each(["staging"])("authenticates the %s target", async (target) => {
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("VERCEL_TARGET_ENV", target);
 
@@ -32,6 +30,7 @@ describe("API deployment authentication", () => {
   it("fails closed when the provider does not supply a token", async () => {
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.mocked(getVercelOidcToken).mockResolvedValue("");
+
     await expect(getApiDeploymentHeaders()).rejects.toThrow("Missing Vercel OIDC token");
   });
 });

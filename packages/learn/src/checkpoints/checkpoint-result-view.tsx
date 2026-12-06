@@ -81,6 +81,7 @@ function PlainResult() {
       earned={completion ? getEarned(completion) : []}
       exitHref={hrefs.exit}
       moment={completion ?? undefined}
+      openingSound={completion !== null}
       wayOn={wayOn}
     >
       {(page) => (

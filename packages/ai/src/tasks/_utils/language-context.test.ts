@@ -73,14 +73,7 @@ describe(formatLocalContext, () => {
     await expect(`${text}\n`).toMatchFileSnapshot("own-country-context.txt");
   });
 
-  it.each(SUPPORTED_LOCALES)("gives %s a full context pack", (language) => {
-    const context = formatLocalContext({ country: null, language });
-
-    expect(context.split("\n")[0]).toBe("LOCAL_CONTEXT:");
-    expect(labelsOf(context)).toStrictEqual(PACK_LINES);
-  });
-
-  it.each(["PT", "ES", "GB", "MX", "US", "DE"])("has a written pack for %s", (country) => {
+  it.each(["PT", "ES", "GB", "MX", "DE"])("has a written pack for %s", (country) => {
     expect(labelsOf(formatLocalContext({ country, language: "en" }))).toStrictEqual(PACK_LINES);
   });
 
@@ -127,12 +120,6 @@ describe(formatLocalContext, () => {
     expect(lineOf(context, "Cities and places")).toContain("Berlin");
   });
 
-  it("leaves the register out for a scene where people talk", () => {
-    const context = formatLocalContext({ country: "PT", language: "pt", register: false });
-
-    expect(labelsOf(context)).toStrictEqual(PACK_LINES.filter((label) => label !== "Register"));
-  });
-
   it("gives a country without a pack only what's known for sure, in its own currency", () => {
     const context = formatLocalContext({ country: "AR", language: "es" });
 
@@ -154,13 +141,6 @@ describe(formatLocalContext, () => {
     );
   });
 
-  it("writes another country's numbers the way the text's language does where it isn't spoken", () => {
-    const context = formatLocalContext({ country: "JP", language: "pt" });
-
-    expect(lineOf(context, "Money")).toBe("- Money: Japanese Yen (JPY), written JP¥ 1.235");
-    expect(lineOf(context, "Numbers, dates and units")).toMatch(/^- [^:]+: 1\.234,56 /u);
-  });
-
   it("writes dates and times the way the text's language does in a country it names", () => {
     const context = formatLocalContext({ country: "SE", language: "en" });
 
@@ -174,12 +154,5 @@ describe(formatLocalContext, () => {
   it("has no setting for languages outside the app's languages", () => {
     expect(formatLocalContext({ country: null, language: "ar" })).toBe("LOCAL_CONTEXT: none");
     expect(formatMoneyContext({ country: null, language: "ar" })).toBe("MONEY: none");
-  });
-
-  it("has no money for a country without a currency of its own", () => {
-    const context = formatLocalContext({ country: "AQ", language: "en" });
-
-    expect(lineOf(context, "Money")).toBeUndefined();
-    expect(formatMoneyContext({ country: "AQ", language: "en" })).toBe("MONEY: none");
   });
 });

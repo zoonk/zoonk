@@ -1,0 +1,741 @@
+{
+  "model": "openai/gpt-6.2-sol",
+  "learnerLanguage": "en",
+  "targetLanguage": "pt",
+  "level": "C1",
+  "counts": {
+    "reading": {
+      "requested": 12,
+      "generated": 12,
+      "kept": 9
+    },
+    "listening": {
+      "requested": 12,
+      "generated": 12,
+      "kept": 10
+    }
+  },
+  "costUsd": 0.15367999999999998,
+  "limitUsd": 0.5,
+  "batches": [
+    {
+      "part": {
+        "count": 4,
+        "offset": 0,
+        "skill": "reading"
+      },
+      "durationMs": 27591.877417,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 2872,
+            "inputTokens": 3331,
+            "outputTokens": 1703,
+            "reasoningTokens": 346
+          },
+          "costUsd": 0.025128
+        }
+      ],
+      "systemPromptHash": "8b088227d1a1a41bc41250647d0268362144ea8054ea5d7cc97899d2325e8e41",
+      "userPrompt": "\nTARGET_LANGUAGE: Português Brasileiro\nLEARNER_LANGUAGE: US English\nLOCAL_CONTEXT:\n- Place: Brazil\n- Money: Brazilian real, written R$ 1.234,56\n- Numbers, dates and units: 1.234,56 (inside LaTeX math, 1.234{,}56); dates as 27/09/2026; 24-hour clock (14h30); metric units and °C\n- Common first names: Ana, João, Maria, Pedro, Juliana, Lucas, Camila, Gabriel, Beatriz, Rafael\n- Cities and places: São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Brasília, Curitiba, Porto Alegre, Manaus; the padaria, the feira, the supermercado, the ônibus and the metrô\n- Everyday life: Pix and boleto, installments without interest (\"parcelado sem juros\"), 13º salário, CLT jobs and FGTS, CPF, SUS, INSS, the yearly Imposto de Renda return, iFood, Mercado Livre\n- School: educação infantil; ensino fundamental (1st to 9th year, ages 6 to 14); ensino médio (3 years, ages 15 to 17); then faculdade or universidade; grades from 0 to 10; public universities admit through the ENEM (Sisu) or a vestibular\n- National exams: ENEM, vestibulares (Fuvest, Unicamp), concursos públicos (boards such as Cebraspe, FGV, Vunesp and FCC), the OAB exam, CNU, Revalida\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: reading\nWORDS: 90 to 120\nSITUATIONS:\n- 1: a review of a book, film, show or restaurant\n- 2: an opinion column on how people live or work\n- 3: a carefully worded email declining an offer\n- 4: an essay on ambition\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 4,
+        "skill": "reading"
+      },
+      "durationMs": 25029.792791,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3320,
+            "outputTokens": 1788,
+            "reasoningTokens": 134
+          },
+          "costUsd": 0.0190632
+        }
+      ],
+      "systemPromptHash": "8b088227d1a1a41bc41250647d0268362144ea8054ea5d7cc97899d2325e8e41",
+      "userPrompt": "\nTARGET_LANGUAGE: Português Brasileiro\nLEARNER_LANGUAGE: US English\nLOCAL_CONTEXT:\n- Place: Brazil\n- Money: Brazilian real, written R$ 1.234,56\n- Numbers, dates and units: 1.234,56 (inside LaTeX math, 1.234{,}56); dates as 27/09/2026; 24-hour clock (14h30); metric units and °C\n- Common first names: Ana, João, Maria, Pedro, Juliana, Lucas, Camila, Gabriel, Beatriz, Rafael\n- Cities and places: São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Brasília, Curitiba, Porto Alegre, Manaus; the padaria, the feira, the supermercado, the ônibus and the metrô\n- Everyday life: Pix and boleto, installments without interest (\"parcelado sem juros\"), 13º salário, CLT jobs and FGTS, CPF, SUS, INSS, the yearly Imposto de Renda return, iFood, Mercado Livre\n- School: educação infantil; ensino fundamental (1st to 9th year, ages 6 to 14); ensino médio (3 years, ages 15 to 17); then faculdade or universidade; grades from 0 to 10; public universities admit through the ENEM (Sisu) or a vestibular\n- National exams: ENEM, vestibulares (Fuvest, Unicamp), concursos públicos (boards such as Cebraspe, FGV, Vunesp and FCC), the OAB exam, CNU, Revalida\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: reading\nWORDS: 90 to 120\nSITUATIONS:\n- 1: a review of an art exhibition\n- 2: a column on city gardens\n- 3: a letter of resignation\n- 4: a feature on a craft tradition\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 8,
+        "skill": "reading"
+      },
+      "durationMs": 33371.7395,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3324,
+            "outputTokens": 2357,
+            "reasoningTokens": 841
+          },
+          "costUsd": 0.0247612
+        }
+      ],
+      "systemPromptHash": "8b088227d1a1a41bc41250647d0268362144ea8054ea5d7cc97899d2325e8e41",
+      "userPrompt": "\nTARGET_LANGUAGE: Português Brasileiro\nLEARNER_LANGUAGE: US English\nLOCAL_CONTEXT:\n- Place: Brazil\n- Money: Brazilian real, written R$ 1.234,56\n- Numbers, dates and units: 1.234,56 (inside LaTeX math, 1.234{,}56); dates as 27/09/2026; 24-hour clock (14h30); metric units and °C\n- Common first names: Ana, João, Maria, Pedro, Juliana, Lucas, Camila, Gabriel, Beatriz, Rafael\n- Cities and places: São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Brasília, Curitiba, Porto Alegre, Manaus; the padaria, the feira, the supermercado, the ônibus and the metrô\n- Everyday life: Pix and boleto, installments without interest (\"parcelado sem juros\"), 13º salário, CLT jobs and FGTS, CPF, SUS, INSS, the yearly Imposto de Renda return, iFood, Mercado Livre\n- School: educação infantil; ensino fundamental (1st to 9th year, ages 6 to 14); ensino médio (3 years, ages 15 to 17); then faculdade or universidade; grades from 0 to 10; public universities admit through the ENEM (Sisu) or a vestibular\n- National exams: ENEM, vestibulares (Fuvest, Unicamp), concursos públicos (boards such as Cebraspe, FGV, Vunesp and FCC), the OAB exam, CNU, Revalida\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: reading\nWORDS: 90 to 120\nSITUATIONS:\n- 1: an editorial on a school reform\n- 2: a memoir's pages about a first job\n- 3: a critique of a business book\n- 4: a column on parenting advice\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 0,
+        "skill": "listening"
+      },
+      "durationMs": 31720.114499999996,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3329,
+            "outputTokens": 2213,
+            "reasoningTokens": 843
+          },
+          "costUsd": 0.0233312
+        }
+      ],
+      "systemPromptHash": "8b088227d1a1a41bc41250647d0268362144ea8054ea5d7cc97899d2325e8e41",
+      "userPrompt": "\nTARGET_LANGUAGE: Português Brasileiro\nLEARNER_LANGUAGE: US English\nLOCAL_CONTEXT:\n- Place: Brazil\n- Money: Brazilian real, written R$ 1.234,56\n- Numbers, dates and units: 1.234,56 (inside LaTeX math, 1.234{,}56); dates as 27/09/2026; 24-hour clock (14h30); metric units and °C\n- Common first names: Ana, João, Maria, Pedro, Juliana, Lucas, Camila, Gabriel, Beatriz, Rafael\n- Cities and places: São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Brasília, Curitiba, Porto Alegre, Manaus; the padaria, the feira, the supermercado, the ônibus and the metrô\n- Everyday life: Pix and boleto, installments without interest (\"parcelado sem juros\"), 13º salário, CLT jobs and FGTS, CPF, SUS, INSS, the yearly Imposto de Renda return, iFood, Mercado Livre\n- School: educação infantil; ensino fundamental (1st to 9th year, ages 6 to 14); ensino médio (3 years, ages 15 to 17); then faculdade or universidade; grades from 0 to 10; public universities admit through the ENEM (Sisu) or a vestibular\n- National exams: ENEM, vestibulares (Fuvest, Unicamp), concursos públicos (boards such as Cebraspe, FGV, Vunesp and FCC), the OAB exam, CNU, Revalida\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: listening\nWORDS: 75 to 100\nSITUATIONS:\n- 1: a radio guest talking about their field\n- 2: someone looking back on a big decision\n- 3: a panel on a museum's new wing\n- 4: a podcast host on the culture of productivity\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 4,
+        "skill": "listening"
+      },
+      "durationMs": 39238.00662500001,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3320,
+            "outputTokens": 2801,
+            "reasoningTokens": 1278
+          },
+          "costUsd": 0.029193200000000002
+        }
+      ],
+      "systemPromptHash": "8b088227d1a1a41bc41250647d0268362144ea8054ea5d7cc97899d2325e8e41",
+      "userPrompt": "\nTARGET_LANGUAGE: Português Brasileiro\nLEARNER_LANGUAGE: US English\nLOCAL_CONTEXT:\n- Place: Brazil\n- Money: Brazilian real, written R$ 1.234,56\n- Numbers, dates and units: 1.234,56 (inside LaTeX math, 1.234{,}56); dates as 27/09/2026; 24-hour clock (14h30); metric units and °C\n- Common first names: Ana, João, Maria, Pedro, Juliana, Lucas, Camila, Gabriel, Beatriz, Rafael\n- Cities and places: São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Brasília, Curitiba, Porto Alegre, Manaus; the padaria, the feira, the supermercado, the ônibus and the metrô\n- Everyday life: Pix and boleto, installments without interest (\"parcelado sem juros\"), 13º salário, CLT jobs and FGTS, CPF, SUS, INSS, the yearly Imposto de Renda return, iFood, Mercado Livre\n- School: educação infantil; ensino fundamental (1st to 9th year, ages 6 to 14); ensino médio (3 years, ages 15 to 17); then faculdade or universidade; grades from 0 to 10; public universities admit through the ENEM (Sisu) or a vestibular\n- National exams: ENEM, vestibulares (Fuvest, Unicamp), concursos públicos (boards such as Cebraspe, FGV, Vunesp and FCC), the OAB exam, CNU, Revalida\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: listening\nWORDS: 75 to 100\nSITUATIONS:\n- 1: a scientist explaining a disputed finding\n- 2: a chef reflecting on criticism\n- 3: a manager giving guarded feedback\n- 4: an interview with an author\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 8,
+        "skill": "listening"
+      },
+      "durationMs": 29586.489541999996,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3324,
+            "outputTokens": 1850,
+            "reasoningTokens": 487
+          },
+          "costUsd": 0.019691200000000002
+        }
+      ],
+      "systemPromptHash": "8b088227d1a1a41bc41250647d0268362144ea8054ea5d7cc97899d2325e8e41",
+      "userPrompt": "\nTARGET_LANGUAGE: Português Brasileiro\nLEARNER_LANGUAGE: US English\nLOCAL_CONTEXT:\n- Place: Brazil\n- Money: Brazilian real, written R$ 1.234,56\n- Numbers, dates and units: 1.234,56 (inside LaTeX math, 1.234{,}56); dates as 27/09/2026; 24-hour clock (14h30); metric units and °C\n- Common first names: Ana, João, Maria, Pedro, Juliana, Lucas, Camila, Gabriel, Beatriz, Rafael\n- Cities and places: São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Brasília, Curitiba, Porto Alegre, Manaus; the padaria, the feira, the supermercado, the ônibus and the metrô\n- Everyday life: Pix and boleto, installments without interest (\"parcelado sem juros\"), 13º salário, CLT jobs and FGTS, CPF, SUS, INSS, the yearly Imposto de Renda return, iFood, Mercado Livre\n- School: educação infantil; ensino fundamental (1st to 9th year, ages 6 to 14); ensino médio (3 years, ages 15 to 17); then faculdade or universidade; grades from 0 to 10; public universities admit through the ENEM (Sisu) or a vestibular\n- National exams: ENEM, vestibulares (Fuvest, Unicamp), concursos públicos (boards such as Cebraspe, FGV, Vunesp and FCC), the OAB exam, CNU, Revalida\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: listening\nWORDS: 75 to 100\nSITUATIONS:\n- 1: a documentary narrator on a vanishing trade\n- 2: a friend's careful reaction to news\n- 3: a debate on tourist taxes\n- 4: an architect on a controversial building\n",
+      "generated": 4
+    }
+  ],
+  "checker": {
+    "calls": [
+      {
+        "gatewayCharge": {
+          "coversUsage": false,
+          "usd": 0
+        },
+        "modelId": "openai/gpt-6.1-terra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6867,
+          "outputTokens": 1129,
+          "reasoningTokens": 207
+        },
+        "costUsd": 0.012512
+      }
+    ],
+    "systemPromptHash": "a9f96be0f3cd2098fae3c32001731d4ea896f95f66bfc63161a4669ab8288899"
+  },
+  "questions": [
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "It lets the director sidestep a confrontation she cannot pull off.",
+        "It invites viewers to piece together the real explanation from earlier clues.",
+        "It makes viewers question why they feel owed an explanation.",
+        "It allows viewers to share the daughter's relief after the confrontation."
+      ],
+      "passage": "Passei boa parte do filme à espera de que a filha, enfim, pedisse contas à mãe. A diretora sabe armar esse tipo de cena: no almoço de domingo, basta uma colher pousada com força para que a mesa inteira se cale. Quando as duas finalmente se trancam no quarto, porém, a câmera fica no corredor. Por um instante, achei que o filme tivesse amare­lado. Depois me dei conta de que eu vinha tratando cada gesto da mãe como quem recolhe provas. Do outro lado da porta, alguém ri baixinho. Nem sequer dá para saber qual das duas.",
+      "question": "How does the reviewer come to understand the decision to keep the camera in the hallway?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "The reviewer recognizes that they had been treating the mother’s gestures as evidence, raising doubts about their demand for an explanation."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "A favor that starts out voluntary becomes an obligation for the whole team.",
+        "An informal request is documented so the person doing the work gets credit.",
+        "A record that leaves details open gives teammates room to divide the work.",
+        "Work that falls to one person is recorded as a shared responsibility."
+      ],
+      "passage": "No grupo da equipe, quase tudo começa com um “quem puder dá uma olhadinha”. A frase tem lá sua delicadeza: ninguém precisa se justificar por estar na rua ou por já ter fechado o computador. Reparando bem, porém, quem pode costuma ter nome e sobrenome. É a pessoa que sabe onde está a planilha, que lembra o combinado com o cliente e que, se não responder, vai ter de desfazer o nó na manhã seguinte. Na ata, isso vira “a equipe se encarregará dos ajustes”. A ata fica impecável. Na manhã seguinte, a equipe tem nome e sobrenome de novo.",
+      "question": "What does the shift from the team chat to the language of the meeting minutes bring out in the column?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          3
+        ],
+        "work": "The work repeatedly falls to a named individual, while the minutes assign it to the team."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: The work repeatedly falls to a named individual, while the minutes assign it to the team."
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "She accepts the decision and would rather help informally than lead the work.",
+        "She is using the refusal to get the board to reconsider its decision.",
+        "She wants to leave the project behind and let her concerns drop.",
+        "She can still help without lending her name to a decision she questioned."
+      ],
+      "passage": "Camila, obrigada por pensar em mim para coordenar a segunda etapa do projeto. Li com cuidado a minuta do anúncio. Entendo que, para o conselho, mencionar meu parecer junto com a nomeação dê à decisão um ar de continuidade. Ocorre que as ressalvas daquele parecer dizem respeito justamente ao formato que o conselho acaba de aprovar. Seria descabido pedir que vocês reabrissem a discussão como condição para eu aceitar. Prefiro, portanto, não assumir a coordenação. Se for útil, posso conversar com quem assumir e mostrar em que dados me apoiei. Quanto ao anúncio, não há necessidade de mencionar o convite.",
+      "question": "What position is the email writer taking toward the project by declining the role?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0,
+          3
+        ],
+        "work": "She declines to lead without demanding that the board reopen its decision, but offers to help her successor. This also avoids attaching her name to the questioned decision."
+      },
+      "droppedBy": "Keyed \"She can still help without lending her name to a decision she questioned.\", but the checker picked \"She accepts the decision and would rather help informally than lead the work.\", \"She can still help without lending her name to a decision she questioned.\": She declines to lead without demanding that the board reopen its decision, but offers to help her successor. This also avoids attaching her name to the questioned decision."
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "Having published a book, the writer now values time with family over pursuing another.",
+        "The writer now sees ordinary outings as a better source of material than past setbacks.",
+        "Publication has confirmed the writer's belief that even time away from writing was preparation.",
+        "Writing still matters, but other experiences need not earn their place by serving it."
+      ],
+      "passage": "Quando comecei a escrever, guardava as recusas numa pasta que chamei de «Ainda não». Imaginava o dia em que um livro publicado poria ordem naquilo: até os anos em que mal escrevi ganhariam ares de preparação. O livro saiu, e por umas semanas a pasta me pareceu uma espécie de troféu. Voltei a abri-la quando comecei o segundo. Entre duas recusas, achei um bilhete em que minha irmã me chamava para passar a tarde na feira. Fui, lembro bem. Não voltei de lá com uma ideia para um conto. Hoje escrevi duas páginas e fechei o caderno a tempo de ir à feira com ela.",
+      "question": "How has the essay writer's relationship to ambition changed?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          3
+        ],
+        "work": "The writer continues writing but no longer treats an outing as valuable only if it contributes to a story."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "The label still seems inadequate because the reviewer’s main question goes unanswered.",
+        "The label now seems sufficient because the reviewer has settled on an interpretation.",
+        "The label leaves questions open in a way the reviewer now values.",
+        "The label seems less effective now that the reviewer has seen a fuller explanation."
+      ],
+      "passage": "Na primeira sala da exposição, estranhei a parcimônia das legendas: de um retrato, ficamos sabendo apenas que a moça voltou ao ateliê três vezes. Saí dali achando que tinham deixado o serviço pela metade. Na última sala, uma gravura vinha acompanhada de uma explicação tão bem amarrada que voltei à imagem só para conferir se ela obedecia ao texto. Na saída, passei de novo pelo retrato. Na primeira visita, eu tinha tomado a mão apoiada na cadeira por sinal de cansaço; dessa vez, ela me pareceu prestes a puxá-la. Ainda queria saber o que tinha acontecido naquelas três visitas, mas já não tinha tanta pressa.",
+      "question": "How has the reviewer’s view of the portrait’s label changed by the end?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "The reviewer still has questions but appreciates having room to reconsider the portrait."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "An informal agreement would serve neighbors better than either version of the written schedule.",
+        "A standard schedule can help redistribute work by giving each garden the same basic rules.",
+        "A written schedule can help redistribute work if it reflects when neighbors can pitch in.",
+        "A written schedule works best when it records the duties neighbors have already taken on."
+      ],
+      "passage": "Quando a prefeitura de Belo Horizonte anunciou que as hortas comunitárias teriam de apresentar uma escala de rega, houve quem visse ali o fim da conversa de portão. Na horta da minha rua, a conversa nunca faltou; o que faltava era alguém reparar que dona Beatriz vinha abrindo mão do almoço para molhar os canteiros. A primeira escala, copiada de um formulário da prefeitura, deixou o nome dela em três dias seguidos. A segunda, rabiscada no verso da primeira, tinha até espaço para quem só podia aparecer de quinze em quinze dias. É essa folha, cheia de setas, que eu levaria à reunião na prefeitura.",
+      "question": "What is the columnist’s position on putting the watering schedule in writing?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "The revised schedule accommodates different availability and addresses an uneven workload."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "She’s comfortable with the draft’s message, but wants it delivered in fewer words.",
+        "She’s comfortable thanking Camila in private, but wants the announcement to omit personal thanks.",
+        "She’s comfortable expressing gratitude, but not endorsing the draft’s account of her departure.",
+        "She’s comfortable with the draft’s closing, but wants more recognition for building the department."
+      ],
+      "passage": "Prezada Camila, formalizo por esta carta meu pedido de demissão. Deixo encaminhada a passagem das minhas tarefas para o Rafael, conforme conversamos. Você me pediu um parágrafo para o comunicado à equipe. Agradeço a chance de ter montado o setor e faço questão de dizer que, quando precisei de ajuda, soube a que porta bater. Quanto ao fechamento do comunicado, no rascunho consta que encerro meu ciclo com a sensação de dever cumprido. Para a versão que levará meu nome, basta o agradecimento. Meu último dia de trabalho será 28 de agosto. Até lá, sigo à disposição para a transição. Atenciosamente, Juliana.",
+      "question": "What does Juliana’s shift from personal warmth to a more formal tone suggest about the team announcement?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "Juliana allows the gratitude but rejects the proposed characterization of her departure as a duty fulfilled."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "An updated design meant to replace the kind of pot her mother taught her to make.",
+        "The judgment to tell what needs changing and what still needs to work the old way.",
+        "The ability to reproduce her mother’s pots by following the original model as closely as possible.",
+        "The ability to tailor each pot to the features the customer is most likely to notice."
+      ],
+      "passage": "Na oficina de panelas de barro em Vitória, Ana guarda numa prateleira a primeira panela que fez com a mãe. Quando uma freguesa pede outra igual, ela tira a peça de lá, vira de boca para baixo e mostra a rachadura que apareceu no primeiro feijão. A panela que entrega tem o fundo um pouco mais grosso. Já a borda, que a freguesa mal repara, Ana manda o aprendiz refazer: a tampa precisa assentar sem que se procure o lado certo. Foi a mãe quem lhe ensinou a conferir isso de olhos fechados. Antes de embrulhar a encomenda, ela põe a tampa na mão do rapaz, não na panela.",
+      "question": "What does the feature suggest Ana is passing on to the apprentice?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "Ana corrects a flaw in the old pot while preserving and teaching an important standard for the lid."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "That giving useful feedback may take more time than teachers can spare.",
+        "That bringing grades back may undo the progress students made without them.",
+        "That getting useful feedback may depend on when families can reach teachers.",
+        "That signing the form may make families responsible for the school's judgments."
+      ],
+      "passage": "Trocar a nota do primeiro bimestre por um parecer, como propõe a rede municipal, não é propriamente baixar a régua. Um seis tampouco explica a uma criança por onde recomeçar. Mas, na escola que já ensaia a mudança, a expressão “progresso irregular” rendeu a uma mãe uma conversa de meia hora; outra, que só consegue vir à escola no fim do expediente, levou a expressão para casa tal como veio. A nota volta no bimestre seguinte. Até lá, a secretaria promete uma cartilha para os professores. A julgar pelo formulário que já circula, o espaço para a assinatura da família está garantido.",
+      "question": "What is the editorial's underlying concern about replacing the first grading period's grades with written evaluations?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "One parent receives an explanation while another takes the same vague phrase home, suggesting unequal access to useful feedback."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Célia gave her the job once she was sure she could manage without help.",
+        "Célia trusted her with the job while quietly making sure help was available.",
+        "Célia wanted to see whether she would notice problems and ask for help.",
+        "Célia made her feel in charge while keeping the real responsibility for herself."
+      ],
+      "passage": "Na primeira vez em que fechei sozinha a papelaria, aos dezessete anos, achei que dona Célia enfim tinha perdido o medo de me deixar com o caixa. Ela me entregou a chave no meio de uma conversa sobre o almoço, sem solenidade. Só fui reparar, semanas depois, que nos dias em que eu fechava havia sempre troco separado na gaveta e que o telefone de casa dela, até então no caderno de fornecedores, aparecia ao lado da máquina. Guardei por anos a chave que ela me deu quando a loja fechou. Outro dia, ao deixar uma funcionária nova encarregada do caixa, me peguei escrevendo meu número num pedaço de papel.",
+      "question": "Looking back, how does the narrator understand the way Célia first left her in charge of the shop?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          1
+        ],
+        "work": "Célia entrusted her with closing but quietly provided change and a contact number."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: Célia entrusted her with closing but quietly provided change and a contact number."
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "The owner's freedom rests on work the book barely acknowledges.",
+        "The owner's absence gives the manager room to exercise her judgment.",
+        "The owner's breaks help him see which problems can wait.",
+        "The owner's routine makes more sense for managers than for founders."
+      ],
+      "passage": "O livro promete devolver as manhãs a quem abriu uma empresa e acabou sem hora para tomar café. O autor escreve bem, sobretudo quando se esquece de dar conselhos. Há uma passagem em que ele sai para caminhar enquanto a gerente fica de acertar com o fornecedor uma entrega que não veio. A caminhada rende três páginas; o acerto, um parêntese. Mais adiante, ele descobre o prazer de desligar o telefone. Nessa altura, o leitor já sabe de cor quem atende quando o fornecedor liga. As perguntas de fim de capítulo são dirigidas, como convém ao gênero, a quem saiu para caminhar.",
+      "question": "What does the reviewer suggest the book reveals without meaning to?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The manager handles the supplier while the owner walks or switches off his phone, but her work receives little attention."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "She takes her daughter's punctuality as a sign that the warning is doing its job.",
+        "She realizes she needs to explain more clearly why adults sometimes take longer to leave.",
+        "She decides her daughter is ready to judge when to leave without a time limit.",
+        "She starts to hear the warning as a promise her daughter can hold her to."
+      ],
+      "passage": "“Avise com antecedência”, recomenda a orientadora ao falar da hora de sair da praça. Anotei a frase com a aplicação de quem finalmente descobre onde vinha errando. No sábado, dei os dez minutos de praxe e, quando minha filha veio me buscar, pedi mais um instante para terminar uma conversa. Ela se sentou no meio-fio. Eu já ia explicar que, entre adultos, certas despedidas se estendem, quando me ouvi dizer: “Você veio na hora que a gente combinou, né?”. No sábado seguinte, ela dispensou o aviso. Quis saber se os dez minutos eram meus também. A orientadora talvez não reconhecesse a pergunta no verso da minha anotação.",
+      "question": "What does the shift from the counselor's instruction to the mother's “You came at the time we agreed on, right?” show about how the mother comes to understand the advice?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          3
+        ],
+        "work": "The mother recognizes that the agreed time binds her too, not just her daughter."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "It helps establish which telling gives the more accurate timeline.",
+        "It adds another perspective without making the first telling obsolete.",
+        "It confirms that the first telling is the more reliable version.",
+        "It gives the woman a fuller version to use instead."
+      ],
+      "passage": "Quando a gente entrevista alguém pra um acervo de história oral, volta e meia a pessoa liga no dia seguinte: olha, aquilo não foi bem assim. Uma senhora me pediu pra trocar a ordem de duas mudanças de casa. Na hora de gravar de novo, ela acabou contando tudo na ordem antiga e disse: engraçado, na minha cabeça eu já tinha ido embora. Se ela topar, as duas gravações vão pro acervo. Na ficha, em vez de escrever só o ano da mudança, deixei espaço pra data de cada conversa.",
+      "question": "How does the radio guest understand the value of recording the woman's story a second time?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "Keeping both recordings and dating each conversation preserves the differing tellings rather than replacing one."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "Helping out has made them miss having a regular role there.",
+        "João's success makes them feel there's no place for them there.",
+        "They still help out mainly to show their mother they care.",
+        "They can pitch in without feeling they should have stayed."
+      ],
+      "passage": "Quando eu saí da padaria da família, achei que ia passar anos tendo que provar que tinha feito a escolha certa. No primeiro mês, eu ainda acordava no horário de pôr o pão no forno. Hoje, quando minha mãe diz que o João tem mão boa pra massa, já não ouço aquilo como se ela estivesse tirando alguma coisa de mim. Outro dia, passei lá pra tomar café e fiquei até fechar. Na hora de baixar a porta, minha mãe nem precisou pedir: peguei um lado, ela pegou o outro.",
+      "question": "What does the speaker's account suggest about how leaving the family bakery feels now?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          3
+        ],
+        "work": "The speaker no longer hears praise for João as a loss and can help close the bakery comfortably."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "She gives a concrete example of how the layout makes first-time visitors feel welcome right away.",
+        "She shows that what matters about the entrance is how quickly visitors can find the seating.",
+        "She makes the case for setting the floor plan aside and relying on what visitors report.",
+        "She shifts the focus from how easily people enter to whether they feel free to stay."
+      ],
+      "passage": "No parecer sobre a ala nova, eu escrevi que a passagem da calçada pro museu era fluida. E, olhando a planta, é mesmo: você enxerga o pátio já da rua, não tem catraca naquele trecho. Aí, no domingo, minha sobrinha parou na entrada e perguntou: tia, pode sentar aí sem estar esperando ninguém? Olha que ela já tinha visto os bancos. Eu disse que podia e fui sentar com ela. Na próxima reunião, eu levo a planta de novo. Mas vou começar pela pergunta dela.",
+      "question": "What does the panelist accomplish by moving from the formal wording of her report to her niece's everyday question?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          3
+        ],
+        "work": "The niece’s question shifts attention from physical access to whether people feel permitted to occupy the space."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "The habit of overlooking how much more you might get done after a break.",
+        "The habit of judging time away from work by what it does for work.",
+        "The habit of drawing conclusions about how you work from a single good morning.",
+        "The habit of assuming that what worked for you will work for your listeners."
+      ],
+      "passage": "No domingo, deixei o relógio na gaveta. Fui à feira, voltei a pé com a Ana, fiz café. Na segunda, quando me perguntaram se tinha valido a pena, a primeira coisa que me ocorreu foi dizer que eu tinha escrito o dobro naquela manhã. A resposta saiu tão redondinha que eu quase usei isso como dica no episódio de hoje. Tinha até anotado um título. O papel ficou aqui, virado pra baixo, enquanto eu tentava lembrar do que a Ana tinha me contado na volta da feira.",
+      "question": "What is the podcast host questioning by returning to the conversation with Ana at the end?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The host resists making increased productivity the justification for time away from work."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "She wants to keep the original claim while making sure the morning exception is documented.",
+        "She wants to rethink the original claim without treating the rebuttal as the last word.",
+        "She wants to accept the rebuttal as settling the question and organize the findings accordingly.",
+        "She wants to defend the original claim by checking whether the morning measurements were reliable."
+      ],
+      "passage": "Quando a gente apresentou os dados sobre a temperatura nas praças de Recife, saiu que árvore refrescava mais que toldo. Eu mesma deixei o título passar. Aí veio a réplica: nas medições da manhã, dava praticamente na mesma. Tem colega meu querendo pôr esse horário entre parênteses; já o pessoal da réplica acha que dá pra encerrar o assunto por aí. Na próxima rodada, sabe o que vai ganhar uma coluna própria na planilha? O horário. E, se dependesse de mim, era por essa coluna que a gente começava a conversa.",
+      "question": "Where does the scientist ultimately stand on the finding about trees and awnings?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "She treats time of day as central to reconsidering the result, rather than accepting either side as definitive."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "He looks for a presentation that invites diners to help themselves.",
+        "He looks for a presentation that diners can leave intact while serving themselves.",
+        "He looks for a presentation that calls as little attention as possible to his work.",
+        "He looks for a presentation that makes restaurant diners feel as if they’re eating at home."
+      ],
+      "passage": "Uma crítica escreveu que a minha moqueca chegava à mesa pronta até demais. Na hora eu pensei: pronto, agora caprichar virou defeito. Aí, num domingo, sentei no salão com minha irmã. Ela foi pegar o caldo e parou com a colher no ar, procurando um canto por onde começar sem desmontar o prato. Em casa, quando ela faz moqueca, é a primeira a afundar a concha. A louça continua a mesma, viu? Só que agora, quando a gente testa a montagem, eu passo a concha pra quem não viu o prato ser montado e fico de olho na mão da pessoa.",
+      "question": "How has the chef’s idea of taking care with the presentation changed?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The chef now tests whether someone unfamiliar with the presentation feels able to serve from it."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "The praise is sincere, but it leaves out how much the manager and team came to rely on Rafael.",
+        "The praise is a courtesy that softens the manager’s real criticism: Rafael should have let his coworkers make more decisions.",
+        "The praise is understated because the manager wants to recommend Rafael privately for a formal role directing his coworkers’ work.",
+        "The praise gives Rafael individual credit for an effort the manager privately sees as more evenly shared across the team."
+      ],
+      "passage": "No registro da avaliação, Rafael, eu pus que você deu continuidade ao atendimento durante a troca de sistema. E sustento cada palavra. Agora, entre nós: eu perdi a conta de quantas vezes ouvi um ‘vê com o Rafael’ naquela semana. De mim, inclusive. Na segunda, quando você tirou folga, tinha gente com a resposta na tela esperando você voltar pra apertar o botão. Então, quando a diretoria me pediu pra descrever como a equipe tinha se organizado, eu escrevi duas linhas e deixei o resto pra conversar com você.",
+      "question": "What does the manager’s shift from the formal evaluation to speaking privately reveal about the praise for Rafael?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          0
+        ],
+        "work": "The manager affirms the praise but privately describes how heavily the team, including the manager, depended on Rafael."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: The manager affirms the praise but privately describes how heavily the team, including the manager, depended on Rafael."
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "The revision gives the aunt the final word so readers can see where the nephew’s memory failed.",
+        "The revision keeps the nephew’s account in charge but makes the aunt’s interruptions sound less like personal attacks.",
+        "The revision distances the fictional aunt from her real counterpart so readers won’t take the portrayal as retaliation.",
+        "The revision shifts the issue from whose memory wins to who gets to tell the story."
+      ],
+      "passage": "Me perguntam se eu escrevi o romance pra acertar as contas com a minha tia. Olha, no primeiro rascunho, toda vez que o sobrinho lembrava de uma coisa, ela entrava pra corrigir. Era bem a voz da minha tia, até na mania de dizer ‘pois então’. Quando reli, percebi que tinha dado ao sobrinho um privilégio danado: era ele quem contava o que ela supostamente tinha dito. Na versão que saiu, tem uma tarde que aparece duas vezes. E, na segunda, o sobrinho nem tá na sala.",
+      "question": "How does the author’s account of the revision answer the suggestion that the novel settles a score?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          3
+        ],
+        "work": "The revision gives the aunt’s experience space beyond the nephew’s control as narrator."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "How much of the skill involved in using the sharpening stone went unrecorded.",
+        "How the sharpener kept customers coming back by giving them his personal attention.",
+        "How the neighbors relied on the sharpener’s visits instead of replacing their tools.",
+        "How the work made room for company without anyone having to buy anything."
+      ],
+      "passage": "No museu do bairro, em Belo Horizonte, a pedra de amolar do seu Anselmo ganhou uma vitrine e uma plaquinha com a data. Na rua, a passagem dele se anunciava pelo assobio. Tinha gente que descia com uma tesoura embrulhada em jornal; tinha gente que descia de mãos vazias e, quando via, já tinha puxado um caixote pra sentar. Dona Célia guardou o último recibo. Nem é pelo serviço, ela diz, alisando o papel. É que, se a conversa demorasse, ele não ficava logo procurando uma faca pra justificar a parada.",
+      "question": "What does the narrator’s account suggest the display case leaves out?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          3
+        ],
+        "work": "The account emphasizes companionship during the sharpener’s visits, even when no service was purchased."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "They welcome the mother’s enthusiasm but think she should reconsider before leaving the house.",
+        "They support the move because they expect its practical advantages to outweigh any sadness.",
+        "They welcome the move without expecting the mother to feel entirely happy about leaving.",
+        "They think the mother is ready to move but her child needs more time."
+      ],
+      "passage": "Você me contou que a sua mãe vai vender a casa e, antes que eu dissesse qualquer coisa, já emendou que era melhor assim. Olha, quando ela me mostrou o apartamento, fazia tempo que eu não via sua mãe falar de um plano sem baixar a voz. Fiquei contente de ouvir. Mas, se no dia da mudança ela quiser sentar um pouco na cozinha vazia, não precisa sair de lá com uma lista das vantagens do elevador. Se você puder, senta lá com ela. A mudança não atrasa por causa disso.",
+      "question": "How does the friend view the mother’s decision to sell the house?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "The friend welcomes the mother’s excitement while allowing for sadness about leaving the house."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "They are open to the tax as long as residents can review the spending.",
+        "They favor the tax because the beach cleanup matters more than the inns’ costs.",
+        "They are open to the tax but want residents to shape how it’s spent.",
+        "They oppose the tax because the inns are already under too much financial pressure."
+      ],
+      "passage": "Olha, de um lado me trazem a foto da praia na segunda-feira, depois do feriado. Do outro, a conta da pousada, que já anda apertada. Não acho que nenhum dos dois esteja inventando problema. Agora, quando eu pergunto quem vai decidir o destino do dinheiro da taxa, me prometem um relatório no fim do verão. Ótimo, eu leio. Mas, no esboço que chegou aqui, a associação de moradores só aparece na lista de quem recebe o relatório. Até lá, pelo visto, o nosso papel é torcer pra terem entendido a pergunta.",
+      "question": "Where does the speaker stand in the debate over the tourist tax?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "The speaker acknowledges both sides but wants residents involved in deciding how the tax revenue is used."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "The architect now defends the building by showing how it works in daily use.",
+        "The architect now uses plainer language to make the original design easier to appreciate.",
+        "The architect now defends the building’s usefulness rather than its appearance in the model.",
+        "The architect now sees the shoppers’ shortcut as proof that the original layout worked."
+      ],
+      "passage": "Quando saiu a primeira crítica, eu ainda falava em permeabilidade do térreo. Tá lá na gravação da audiência, eu com aquela palavra na boca, apontando pra maquete. Aí a moça da banca me contou que, em dia de chuva, o pessoal atravessava o térreo com as compras, mas tinha de dar a volta pra não passar pelo balcão da portaria. Fui fazer o caminho com ela. O balcão acabou mudando de lugar. Hoje, quando me pedem pra defender o prédio, eu começo por onde dá pra passar com as sacolas.",
+      "question": "What does the architect’s shift from technical language to talk about grocery bags show?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          0
+        ],
+        "work": "The architect changed the layout after walking the route and now defends the building through its everyday use."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: The architect changed the layout after walking the route and now defends the building through its everyday use."
+    }
+  ]
+}

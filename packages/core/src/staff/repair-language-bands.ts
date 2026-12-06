@@ -1,14 +1,12 @@
 import "server-only";
-import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
-import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { loadMissingGraphBands } from "../language/aims/stored-graph-bands";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { parsePlanGraph } from "../plans/planner/plan-state";
-import { getStaffActor } from "./get-staff-actor";
+import { getGoalRepairActor } from "./_utils/goal-repair-actor";
 
 export type LanguageBandsRepairResult =
   | { status: "forbidden" | "missingScope" | "notFound" | "unauthorized" }
@@ -47,19 +45,11 @@ export async function repairLanguageBands({
   apply: boolean;
   goalId: string;
 }): Promise<LanguageBandsRepairResult> {
-  const actor = await getStaffActor(apply ? STAFF_REPAIR_SCOPE : undefined);
-  const identified = "userId" in actor ? actor : null;
-
-  const audit = (fields: object) =>
-    logInfo(
-      JSON.stringify({
-        actorUserId: identified?.userId ?? null,
-        clientId: identified?.clientId ?? null,
-        event: "staff.language-bands-repair",
-        goalId,
-        ...fields,
-      }),
-    );
+  const { actor, audit } = await getGoalRepairActor({
+    apply,
+    event: "staff.language-bands-repair",
+    goalId,
+  });
 
   if (actor.status !== "ready") {
     audit({ status: actor.status });

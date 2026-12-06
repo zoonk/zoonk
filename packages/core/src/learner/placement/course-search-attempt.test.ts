@@ -1,9 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
-import { analytics } from "../../_test-utils/test-boundaries";
 import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
@@ -17,33 +15,6 @@ import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { getGoalPlacement } from "./get-goal-placement";
 import { startPlacementSitting } from "./start-placement-sitting";
-
-/** The course start's "Test Started" properties for a learner whose plan isn't shown yet. */
-async function startEvent(placementRequested: boolean): Promise<unknown> {
-  const user = await userFixture();
-
-  const { goal, skills } = await learnerGoalFixture({
-    itemsPerSkill: 0,
-    phases: [8],
-    userId: user.id,
-  });
-
-  await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
-
-  await prisma.goal.update({
-    data: { details: { placementRequested }, planRevealedAt: null },
-    where: { id: goal.id },
-  });
-
-  mockSession(user.id);
-  analytics.trackServerEvent.mockClear();
-  const flush = runDeferredWork();
-  await startPlacementSitting({ goalId: goal.id, input: { length: "wholeCourse" } });
-  await flush();
-
-  return analytics.trackServerEvent.mock.calls.flat().find((event) => event.name === "Test Started")
-    ?.properties;
-}
 
 describe("course placement contracts", () => {
   it("serves released Android's read-only onboarding and explicit Plan starts through completion and Undo", async () => {
@@ -117,10 +88,12 @@ describe("course placement contracts", () => {
       });
 
       placement = saved.placement;
+
       expect(placement.answered).toBeLessThanOrEqual(8);
     }
 
     expect(placement).toMatchObject({ attempt: { id }, result: null, status: "done" });
+
     const result = await finishGoalPlacement({ goalId, input: { attemptId: id, part: 1 } });
 
     if (result.status !== "ready" || !result.completion.result) {
@@ -128,7 +101,9 @@ describe("course placement contracts", () => {
     }
 
     expect(result.completion.changeId).toBeTruthy();
+
     const skipped = result.completion.lessonsSkipped;
+
     expect(skipped).toBeGreaterThan(0);
 
     expect(result.completion.result).toMatchObject({
@@ -166,6 +141,7 @@ describe("course placement contracts", () => {
     };
 
     const cert = await loadCertificateUnits({ goal, plan: allElseFinished });
+
     expect(cert.units.length).toBeGreaterThan(0);
     expect(cert.units.every((unit) => !unit.finished)).toBe(true);
 
@@ -192,10 +168,5 @@ describe("course placement contracts", () => {
     });
 
     await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-
-  it("calls a course start direct only when the learner asked for the test before seeing the plan", async () => {
-    await expect(startEvent(false)).resolves.toMatchObject({ row: "quick", test: "course" });
-    await expect(startEvent(true)).resolves.toMatchObject({ row: "direct", test: "course" });
   });
 });

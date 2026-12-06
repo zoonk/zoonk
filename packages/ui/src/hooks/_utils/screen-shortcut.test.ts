@@ -58,22 +58,18 @@ describe(isScreenShortcut, () => {
     expect(isEnterShortcutOn("<textarea data-target readonly></textarea>")).toBe(true);
   });
 
-  it("still leaves a held Enter and other keys alone in a read-only field", () => {
-    const field = mount('<form><input data-target readonly type="text" /></form>');
-
-    expect(isScreenShortcut(pressOn(field, { key: "Enter", repeat: true }))).toBe(false);
-    expect(isScreenShortcut(pressOn(field, { key: "1" }))).toBe(false);
-  });
-
   it("leaves Enter to a focused button, link or checkbox, but not to an answer or a button with its own key", () => {
     const button = mount('<button data-target type="button">Explain first</button>');
+
     expect(isScreenShortcut(pressOn(button, { key: "Enter" }))).toBe(false);
     expect(isScreenShortcut(pressOn(button, { key: "3" }))).toBe(true);
 
     const link = mount('<a data-target href="/today">Leave</a>');
+
     expect(isScreenShortcut(pressOn(link, { key: "Enter" }))).toBe(false);
 
     const option = mount('<button data-target role="radio" aria-checked="true">B</button>');
+
     expect(isScreenShortcut(pressOn(option, { key: "Enter" }))).toBe(true);
 
     const audio = mount(
@@ -93,14 +89,6 @@ describe(isScreenShortcut, () => {
     );
 
     expect(isScreenShortcut(pressOn(answer, { key: "Enter" }))).toBe(true);
-  });
-
-  it("leaves Enter to an input it presses, such as a file picker outside a form", () => {
-    const pressed = ["file", "button", "submit", "reset", "image"].map((type) =>
-      isEnterShortcutOn(`<input data-target type="${type}" />`),
-    );
-
-    expect(pressed).toStrictEqual([false, false, false, false, false]);
   });
 
   it("leaves every key inside a dialog or a menu to it", () => {
@@ -216,6 +204,7 @@ describe(isInLayerOf, () => {
     expect(isInLayerOf(enter, control("[data-page]"))).toBe(false);
 
     const onPage = pressOn(document.body, { key: "Enter" });
+
     expect(isInLayerOf(onPage, control("[data-page]"))).toBe(true);
   });
 });

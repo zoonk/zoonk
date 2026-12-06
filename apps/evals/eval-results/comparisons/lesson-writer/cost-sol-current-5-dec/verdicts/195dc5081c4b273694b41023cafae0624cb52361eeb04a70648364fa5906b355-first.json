@@ -1,0 +1,323 @@
+{
+  "attempt": "first",
+  "costUsd": 0.006562739999999999,
+  "failures": [],
+  "packetId": "195dc5081c4b273694b41023cafae0624cb52361eeb04a70648364fa5906b355",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "A e B são idênticos, inclusive nos exemplos, cálculos e respostas.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "Como os textos são iguais, nenhum oferece uma experiência de aprendizagem melhor que o outro.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "As explicações e os checks têm exatamente a mesma clareza nos dois outputs.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "Os dois têm as mesmas atividades e as mesmas lacunas nos checks.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "reason": "Os dois seguem os mesmos contextos e apresentam as mesmas divergências do plano.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Não há um exemplo trabalhado de regra de três simples direta seguido de um check semelhante: o exemplo simples trabalhado é inverso, e o check seguinte usa uma relação direta.",
+            "criterion": "checks",
+            "learnerCost": "O aluno pratica a identificação de uma relação direta, mas não vê como resolver passo a passo um cálculo simples com ela.",
+            "location": {
+              "detail": "Ao longo da lição: exemplo simples do muro e check de etiquetas",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A última tela é um mathCheck, embora o plano peça uma tela de application.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "A atividade deixa de seguir o formato de aplicação planejado para o encerramento da lição.",
+            "location": {
+              "detail": "Última tela, sobre a encomenda de pães",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A última tela tem basis nulo, embora a explicação anterior sobre os dois fatores forneça o método que decide o cálculo.",
+            "criterion": "checks",
+            "learnerCost": "Após uma resposta errada, o aluno não recebe uma referência à explicação que poderia ajudá-lo a rever o método.",
+            "location": {
+              "detail": "Última tela, sobre a encomenda de pães",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "Não há um exemplo trabalhado de regra de três simples direta seguido de um check semelhante: o exemplo simples trabalhado é inverso, e o check seguinte usa uma relação direta.",
+            "criterion": "checks",
+            "learnerCost": "O aluno pratica a identificação de uma relação direta, mas não vê como resolver passo a passo um cálculo simples com ela.",
+            "location": {
+              "detail": "Ao longo da lição: exemplo simples do muro e check de etiquetas",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A última tela é um mathCheck, embora o plano peça uma tela de application.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "A atividade deixa de seguir o formato de aplicação planejado para o encerramento da lição.",
+            "location": {
+              "detail": "Última tela, sobre a encomenda de pães",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A última tela tem basis nulo, embora a explicação anterior sobre os dois fatores forneça o método que decide o cálculo.",
+            "criterion": "checks",
+            "learnerCost": "Após uma resposta errada, o aluno não recebe uma referência à explicação que poderia ajudá-lo a rever o método.",
+            "location": {
+              "detail": "Última tela, sobre a encomenda de pães",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "Os outputs são idênticos e, portanto, têm as mesmas qualidades e os mesmos problemas."
+        },
+        "pairId": "6f852a3c-218e-4e65-acfe-6597fa706cde"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "A diz que a estabilidade chega após dois anos, contrariando a fonte, que exige três anos de efetivo exercício e aprovação na avaliação especial. B traz o prazo correto.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "A contraria a própria informação correta que aparece depois, o que pode abalar a confiança e confundir o leitor; B mantém o prazo consistente.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "A apresenta dois anos na explicação e três anos no check e no resumo; B evita essa contradição.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "Os checks e as justificativas são iguais nos dois outputs; a divergência de prazo está na explicação de A, não nas perguntas em si.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "B",
+            "reason": "B respeita o requisito central de três anos de efetivo exercício e avaliação especial; A informa dois anos na explicação.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "A afirma que o servidor ganha estabilidade depois de dois anos, mas a fonte exige três anos de efetivo exercício e aprovação na avaliação especial.",
+            "criterion": "accuracy",
+            "learnerCost": "O aluno pode memorizar um prazo errado e receber informações contraditórias dentro da mesma lição.",
+            "location": {
+              "detail": "Quem entra por concurso ganha essa garantia depois de **dois anos** (24 meses) trabalhando no cargo",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A explicação apresenta o prazo de dois anos, enquanto o check e o resumo apresentam três anos, criando contradição sobre quando se adquire estabilidade.",
+            "criterion": "clarity",
+            "learnerCost": "Um iniciante que lê cada tela uma vez pode não saber qual prazo deve guardar.",
+            "location": {
+              "detail": "Explicação sobre o prazo, check de Pedro e resumo",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "As duas versões dizem que a perda do cargo ocorre “Por falta ou mau desempenho”, o que pode dar a entender que esses motivos limitam todas as hipóteses listadas; a fonte enumera as formas de perda sem estabelecer essa limitação geral.",
+            "criterion": "accuracy",
+            "learnerCost": "O aluno pode entender incorretamente que as hipóteses de sentença judicial e processo administrativo só se aplicam quando há falta ou mau desempenho.",
+            "location": {
+              "detail": "Por falta ou mau desempenho, o servidor estável pode perder o cargo",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "As duas perguntas de check têm basis nulo, embora explicações anteriores forneçam a informação que decide cada resposta.",
+            "criterion": "checks",
+            "learnerCost": "Depois de errar, o aluno não é encaminhado ao trecho relevante para rever a explicação.",
+            "location": {
+              "detail": "Checks de Pedro e de Lúcia, telas 5 e 6",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "As duas versões dizem que a perda do cargo ocorre “Por falta ou mau desempenho”, o que pode dar a entender que esses motivos limitam todas as hipóteses listadas; a fonte enumera as formas de perda sem estabelecer essa limitação geral.",
+            "criterion": "accuracy",
+            "learnerCost": "O aluno pode entender incorretamente que as hipóteses de sentença judicial e processo administrativo só se aplicam quando há falta ou mau desempenho.",
+            "location": {
+              "detail": "Por falta ou mau desempenho, o servidor estável pode perder o cargo",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "As duas perguntas de check têm basis nulo, embora explicações anteriores forneçam a informação que decide cada resposta.",
+            "criterion": "checks",
+            "learnerCost": "Depois de errar, o aluno não é encaminhado ao trecho relevante para rever a explicação.",
+            "location": {
+              "detail": "Checks de Pedro e de Lúcia, telas 5 e 6",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B informa corretamente o prazo de três anos e mantém a lição coerente nesse ponto. A afirmação errada de dois anos em A é um problema maior que as vantagens que os dois compartilham."
+        },
+        "pairId": "8f4ddd0a-6aff-4afa-a398-a876c9564063"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Os cálculos e respostas apresentados em ambos estão corretos.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B desenvolve melhor o raciocínio passo a passo e termina com uma situação concreta da padaria; A é menos completa e menos envolvente na aplicação final.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "B explicita melhor os efeitos separados das etiquetas e das máquinas e oferece uma aplicação final que pede calcular o horário de início.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "B",
+            "reason": "A última tela de B exige aplicar o cálculo do prazo e depois determinar o horário, com opções e justificativas para erros plausíveis; A termina com uma resposta numérica simples.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "B",
+            "reason": "B usa exemplos mais específicos, incluindo Marília em Goiânia e a padaria de Cíntia em Belém, e aproxima a tela final da aplicação prevista. A também troca o tipo planejado de tela final.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Não há um exemplo trabalhado de regra de três simples direta seguido de um check semelhante: o exemplo simples trabalhado é inverso, e o check seguinte usa uma relação direta.",
+            "criterion": "checks",
+            "learnerCost": "O aluno pratica a identificação de uma relação direta, mas não vê como resolver passo a passo um cálculo simples com ela.",
+            "location": {
+              "detail": "Ao longo da lição: exemplo simples do muro e check de etiquetas",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A tela final é um mathCheck, embora o plano peça uma tela de application.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "A atividade não segue o formato de aplicação planejado para encerrar a lição.",
+            "location": {
+              "detail": "Última tela, com o cálculo do tempo para assar pães",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A tela final tem basis nulo, embora o exemplo trabalhado anterior apresente a relação entre quantidade produzida, máquinas e tempo que decide o cálculo.",
+            "criterion": "checks",
+            "learnerCost": "Depois de errar, o aluno não é encaminhado ao trecho que explica o método relevante.",
+            "location": {
+              "detail": "Última tela, sobre a encomenda de pães",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "Não há um exemplo trabalhado de regra de três simples direta seguido de um check semelhante: o exemplo simples trabalhado é inverso, e o check seguinte usa uma relação direta.",
+            "criterion": "checks",
+            "learnerCost": "O aluno pratica a identificação de uma relação direta, mas não vê como resolver passo a passo um cálculo simples com ela.",
+            "location": {
+              "detail": "Ao longo da lição: exemplo simples do muro e check de etiquetas",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A tela final é um check, embora o plano peça uma tela de application.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "A atividade não segue o formato de aplicação planejado para encerrar a lição.",
+            "location": {
+              "detail": "Última tela, com a padaria de Cíntia em Belém",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A tela final tem basis nulo, embora os exemplos anteriores apresentem a relação entre quantidade produzida, máquinas e tempo que decide o cálculo.",
+            "criterion": "checks",
+            "learnerCost": "Depois de errar, o aluno não é encaminhado ao trecho que explica o método relevante.",
+            "location": {
+              "detail": "Última tela, sobre a encomenda de pães",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B ensina o raciocínio de forma mais clara e termina com uma aplicação concreta e mais exigente, com opções que ajudam a diagnosticar erros. Ambos compartilham a falta de um exemplo simples direto trabalhado e de um basis na última tela."
+        },
+        "pairId": "9e72d7f7-7bf2-4461-ae2e-79121e07edf2"
+      }
+    ]
+  }
+}

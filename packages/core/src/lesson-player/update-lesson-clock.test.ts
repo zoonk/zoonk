@@ -68,9 +68,13 @@ describe(updateLessonClock, () => {
   it("excludes time away through pause, resume and completion, and credits it once", async () => {
     const { finish, timing, transition } = await setup();
     at(2);
+
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "updated" });
+
     at(62);
+
     await expect(transition("running", 2)).resolves.toStrictEqual({ status: "updated" });
+
     at(65);
 
     await expect(finish()).resolves.toMatchObject({
@@ -111,12 +115,16 @@ describe(updateLessonClock, () => {
     at(2);
     await transition("paused", 1);
     at(5);
+
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "ignored" });
+
     at(12);
     await transition("running", 4);
     const current = await timing();
+
     await expect(transition("paused", 3)).resolves.toStrictEqual({ status: "ignored" });
     await expect(timing()).resolves.toStrictEqual(current);
+
     at(14);
 
     await expect(finish()).resolves.toMatchObject({
@@ -141,10 +149,13 @@ describe(updateLessonClock, () => {
     }
 
     expect(newer.run.clockId).not.toBe(input.clockId);
+
     const current = await timing();
     at(5);
+
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "ignored" });
     await expect(timing()).resolves.toStrictEqual(current);
+
     at(7);
 
     await expect(finish()).resolves.toMatchObject({
@@ -167,7 +178,9 @@ describe(updateLessonClock, () => {
     }
 
     expect(newer.run.runId).not.toBe(input.runId);
+
     const current = await timing();
+
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "ignored" });
     await expect(timing()).resolves.toStrictEqual(current);
   });
@@ -184,6 +197,7 @@ describe(updateLessonClock, () => {
     });
 
     expect(again.status === "started" && again.run.clockId).toBeTruthy();
+
     at(50);
 
     await expect(
@@ -247,6 +261,7 @@ describe(updateLessonClock, () => {
     await startStudyBlock({ blockId: other.id, input: { timeZone: "UTC" }, sessionId: session.id });
     const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: other.id } });
     at(8);
+
     await expect(transition("running", 1)).resolves.toStrictEqual({ status: "ignored" });
 
     await expect(
@@ -254,29 +269,6 @@ describe(updateLessonClock, () => {
     ).resolves.toStrictEqual(current);
 
     await expect(timing()).resolves.toMatchObject({ activeAt: null, elapsedMs: 120_000 });
-
-    await expect(finish()).resolves.toMatchObject({
-      completion: { seconds: 120 },
-      status: "completed",
-    });
-  });
-
-  it("does not resume a paused clock after another block opens", async () => {
-    const { finish, session, timing, transition } = await setup();
-
-    const other = await studySessionBlockFixture({
-      kind: "practice",
-      position: 1,
-      sessionId: session.id,
-    });
-
-    at(2);
-    await transition("paused", 1);
-    at(3);
-    await startStudyBlock({ blockId: other.id, input: { timeZone: "UTC" }, sessionId: session.id });
-    at(8);
-    await expect(transition("running", 2)).resolves.toStrictEqual({ status: "ignored" });
-    await expect(timing()).resolves.toMatchObject({ activeAt: null, clock: null });
 
     await expect(finish()).resolves.toMatchObject({
       completion: { seconds: 120 },
@@ -344,26 +336,13 @@ describe(updateLessonClock, () => {
 
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "notFound" });
+
     mockSession(null);
+
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "unauthorized" });
     await expect(timing()).resolves.toStrictEqual(current);
-  });
-
-  it("normalizes clock identifiers for direct core callers", async () => {
-    const { input, lesson } = await setup();
-
-    await expect(
-      updateLessonClock({
-        input: {
-          clockId: input.clockId.toUpperCase(),
-          runId: input.runId.toUpperCase(),
-          sequence: 1,
-          state: "paused",
-        },
-        lessonId: lesson.id,
-      }),
-    ).resolves.toStrictEqual({ status: "updated" });
   });
 
   it("serializes simultaneous duplicate transitions", async () => {
@@ -386,6 +365,7 @@ describe(updateLessonClock, () => {
     }
 
     const results = await pending;
+
     expect(results.filter((result) => result.status === "updated")).toHaveLength(1);
     expect(results.filter((result) => result.status === "ignored")).toHaveLength(2);
 

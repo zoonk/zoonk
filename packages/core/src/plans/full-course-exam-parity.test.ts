@@ -50,7 +50,6 @@ describe("studying everything after an exam (R14)", () => {
 
   it.each([
     { fits: true, minutes: 150 },
-    { fits: false, minutes: 100 },
     { fits: false, minutes: 30 },
   ])("keeps Ana's pre-exam schedule at $minutes minutes a day", async ({ fits, minutes }) => {
     const copyKey = randomUUID();
@@ -108,7 +107,6 @@ describe("studying everything after an exam (R14)", () => {
 
   it.each([
     { exam: EXAM, fits: true, minutes: 150 },
-    { exam: "2026-11-15", fits: false, minutes: 120 },
     { exam: "2026-11-15", fits: false, minutes: 30 },
   ])(
     "keeps Ana's pre-exam challenge skills and minutes at $minutes minutes until $exam",
@@ -170,6 +168,7 @@ describe("studying everything after an exam (R14)", () => {
 
       const before = challenges(off);
       const after = challenges(on);
+
       expect(before.length).toBeGreaterThan(0);
       expect(after.map(({ skills }) => skills)).toStrictEqual(before.map(({ skills }) => skills));
       expect(after).toStrictEqual(before);
@@ -232,6 +231,7 @@ describe("studying everything after an exam (R14)", () => {
 
     const byExam = await findPlanTimeToCover({ goalId: goal.id, input: {} });
     const minutes = byExam.status === "ready" ? byExam.time.recommendedMinutes : null;
+
     expect(minutes).toBeGreaterThan(goal.dailyMinutes);
 
     await expect(

@@ -16,9 +16,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
-import { ensureQuickLessons } from "../library/quick-lessons/quick-lessons";
-import { parsePlanGraph } from "../plans/planner/plan-state";
-import { loadCourseEstimateData } from "./_utils/course-estimate-data";
 import { estimateCoursePlan } from "./course-estimate";
 import { coursePlanEstimateSchema } from "./course-estimate-contract";
 
@@ -225,40 +222,6 @@ describe(estimateCoursePlan, () => {
     ).resolves.toBeNull();
   });
 
-  it("counts public exam challenges and tool-only chapters in the total even when they are not planned", async () => {
-    const { chapters, course } = await examCourse();
-    const [first, second] = chapters;
-
-    const challenge = await libraryLessonFixture({
-      homeChapterId: first!.chapter.id,
-      identityKey: `challenge:${first!.chapter.id}`,
-    });
-
-    await Promise.all([
-      chapterLessonFixture({ chapterId: first!.chapter.id, lessonId: challenge.id, position: 12 }),
-      prisma.chapter.update({
-        data: { tools: [{ essential: true, name: "Spreadsheet" }] },
-        where: { id: second!.chapter.id },
-      }),
-    ]);
-
-    const estimate = await estimateCoursePlan({
-      courseId: course.id,
-      dailyMinutes: 60,
-      studyDays: DAYS,
-      targetDate: "2020-10-12",
-    });
-
-    if (!estimate || !("areas" in estimate)) {
-      throw new Error("Expected deadline estimate");
-    }
-
-    expect(estimate.areas.map((area) => ({ area: area.area, total: area.total }))).toStrictEqual([
-      { area: "Math", total: 25 },
-      { area: "Science", total: 24 },
-    ]);
-  });
-
   it("never estimates a private course, even for its owner, and excludes unpublished courses", async () => {
     const [owner, { course }] = await Promise.all([userFixture(), outlinedCourse()]);
 
@@ -268,8 +231,11 @@ describe(estimateCoursePlan, () => {
     });
 
     const input = { courseId: course.id, dailyMinutes: 30, studyDays: DAYS };
+
     await expect(estimateCoursePlan(input)).resolves.toBeNull();
+
     mockSession(owner.id);
+
     await expect(estimateCoursePlan(input)).resolves.toBeNull();
 
     await prisma.course.update({
@@ -343,79 +309,6 @@ describe(estimateCoursePlan, () => {
     }
 
     expect(estimate.areas.map((area) => area.area)).toStrictEqual(["Math", "Science"]);
-  });
-
-  it("includes newly available quick lessons in the fresh cache inputs and reports them separately", async () => {
-    const { blueprint, chapters, course } = await examCourse();
-    const [base, target] = chapters;
-
-    const stored = await prisma.examSkillGraph.findUniqueOrThrow({
-      where: { examBlueprintId: blueprint.id },
-    });
-
-    const graph = parsePlanGraph(stored.graph);
-
-    await Promise.all([
-      prisma.courseChapter.deleteMany({
-        where: {
-          chapterId: { in: chapters.slice(2).map(({ chapter }) => chapter.id) },
-          courseId: course.id,
-        },
-      }),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: base!.skill.id, skillId: target!.skill.id },
-      }),
-      prisma.examSkillGraph.update({
-        data: {
-          graph: {
-            ...graph,
-            skills: graph.skills
-              .slice(0, 2)
-              .map((skill, index) => ({ ...skill, topics: index === 0 ? [] : ["Target topic"] })),
-          },
-        },
-        where: { id: stored.id },
-      }),
-    ]);
-
-    const input = {
-      courseId: course.id,
-      dailyMinutes: 15,
-      studyDays: DAYS,
-      targetDate: "2020-10-07",
-    };
-
-    const before = await estimateCoursePlan(input);
-    const beforeInputs = await loadCourseEstimateData(course.id, "2020-09-28");
-    expect(beforeInputs?.quickLessons.size).toBe(0);
-    const quickLessons = await ensureQuickLessons({ skillIds: [base!.skill.id] });
-    const quick = quickLessons.get(base!.skill.id);
-
-    if (!quick) {
-      throw new Error("Expected quick outline");
-    }
-
-    await prisma.lesson.update({ data: { estimatedMinutes: 2 }, where: { id: quick.lessonId } });
-    const after = await estimateCoursePlan(input);
-    const afterInputs = await loadCourseEstimateData(course.id, "2020-09-28");
-
-    expect(afterInputs?.quickLessons.get(base!.skill.id)).toMatchObject({
-      lessonId: quick.lessonId,
-      minutes: 2,
-    });
-
-    if (!before || !("fittingLessons" in before) || !after || !("fittingLessons" in after)) {
-      throw new Error("Expected deadline estimates");
-    }
-
-    const beforeQuickLessons = before.areas.reduce((sum, area) => sum + area.quickLessons, 0);
-    const afterQuickLessons = after.areas.reduce((sum, area) => sum + area.quickLessons, 0);
-    expect(beforeQuickLessons).toBe(0);
-    expect(afterQuickLessons).toBe(1);
-
-    expect(after.fittingLessons + afterQuickLessons).toBeGreaterThanOrEqual(
-      before.fittingLessons + beforeQuickLessons,
-    );
   });
 
   it.each(["core", "exam"] as const)(

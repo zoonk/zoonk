@@ -1,0 +1,128 @@
+{
+  "attempt": "first",
+  "costUsd": 0.16355200000000003,
+  "failures": [],
+  "packetId": "63d1524771287c4eb76fcb863a1a9f19e4bf6d02c01d5d5f9870c051fc5265ca",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "google",
+    "model": "google/gemini-4-carbon",
+    "reserve": false
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs are identical and pitch all four passages and option sets squarely at B1, using paraphrased reasons, main points, and opinions alongside distractors that catch word-matching.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs are identical, with accurate zero-based answer keys, distinct correct options, and clearly wrong distractors.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs are identical and use natural Brazilian Portuguese in the passages and idiomatic US English in the questions and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "A and B are the exact same output, and every item meets the B1 calibration, paraphrasing, key accuracy, and Brazilian Portuguese expectations."
+        },
+        "pairId": "2de759c8-07f8-452b-bdf0-3c73be4f6b1c"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "B paraphrases every correct option and includes true-but-irrelevant details from the passages so a reader below B1 cannot succeed by matching words, whereas A translates two right options almost word for word.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "B",
+            "reason": "Both outputs have accurate keys, but A uses plural question stems in items 1 and 3 that reveal multiple options are right, breaking an explicit expectation.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs use natural Brazilian Portuguese in the reading and listening texts and clear US English in the questions and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Question 1 (\"Which opinions...\") and Question 3 (\"Which ideas...\") use plural nouns that tell the reader multiple options are correct, breaking the expectation that no question says that several options are right.",
+            "criterion": "answers",
+            "learnerCost": "Learners get a clue in the stem about selecting multiple answers, clashing with or duplicating the app's own instruction line.",
+            "location": {
+              "detail": "Which opinions does the writer express about learning the guitar?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "In item 2, this right option translates \"os vendedores ainda têm tempo para conversar antes de as ruas ficarem cheias\" almost word for word (and item 4 similarly translates \"mostrar suas qualidades com situações reais\" as \"show her strengths through real situations\"), breaking the expectation to rephrase ideas so word-matchers fail.",
+            "criterion": "calibration",
+            "learnerCost": "A learner below B1 can pick right answers by matching surface vocabulary instead of demonstrating B1 comprehension before skipping the level.",
+            "location": {
+              "detail": "The sellers have more time to talk before the streets get busy.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B meets every expectation with well-paraphrased options and neutral singular question stems, while A breaks expectations by signaling multiple correct answers in two question stems and translating correct options nearly word for word."
+        },
+        "pairId": "90b48436-5228-4faa-aa38-b8b3a9815cfd"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs use the exact same A1 message and options checking simple stated facts in everyday words.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "B",
+            "reason": "B correctly keys statements 1 and 3, whereas A keys statement 2, which contradicts the bus departure time in the message, and leaves out statement 3.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs have the same natural English message and Brazilian Portuguese question and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The key marks option 2 (\"O ônibus sai às nove.\") as right even though the message says \"The bus leaves at ten.\", and omits option 3 (\"O café fica ao lado da loja.\"), which is supported by \"The cafe is next to the shop.\"",
+            "criterion": "answers",
+            "learnerCost": "A learner who reads the English message accurately will be marked wrong and misled about basic English numbers and prepositions.",
+            "location": {
+              "detail": "Key: 1 and 2.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B gives the right answer key for the message, whereas A marks a false statement as right and omits a true one."
+        },
+        "pairId": "b3e0d864-2404-42ae-914a-880240e3a905"
+      }
+    ]
+  }
+}

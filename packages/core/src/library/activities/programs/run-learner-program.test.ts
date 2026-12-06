@@ -68,6 +68,7 @@ describe("learner code run admission", () => {
     );
 
     const result = await finish(winner);
+
     await expect(runLearnerProgram(admitted)).resolves.toStrictEqual({ result, status: "replay" });
     expect(sandboxDriver.fork).toHaveBeenCalledOnce();
   });
@@ -206,14 +207,18 @@ describe("learner code run admission", () => {
         .mockRejectedValueOnce(new Error("Sandbox API is down"));
 
       const completed = await finish(await runLearnerProgram(started));
+
       expect(completed.stop).toBe("done");
       await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
 
       const admission = await runLearnerProgram(unavailable);
+
       await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost + unavailableCost);
+
       vi.setSystemTime(new Date(claimedAt.getTime() + MS_PER_DAY));
 
       const failed = await finish(admission);
+
       expect(failed.stop).toBe("unavailable");
       await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
 
@@ -239,9 +244,11 @@ describe("learner code run admission", () => {
 
       const input = program("java");
       const admission = await runLearnerProgram(input);
+
       expect(admission.status).toBe("start");
 
       const cost = sandboxCostMicros(input.language);
+
       await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(cost);
 
       const forking = Promise.withResolvers<null>();
@@ -263,6 +270,7 @@ describe("learner code run admission", () => {
       }
 
       const result = await settling;
+
       expect(result.stop).toBe("unavailable");
 
       const run = await prisma.codeRun.findUnique({ where: { id: result.runId } });

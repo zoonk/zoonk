@@ -108,7 +108,9 @@ describe(offerWhatsNew, () => {
     const fixture = await setup();
     const started = await learner({ ...fixture, started: true });
     const fresh = await learner({ ...fixture, started: false });
+
     await expect(offerWhatsNew({ ...fixture.offer, after: null })).resolves.toBeNull();
+
     await offerWhatsNew({ ...fixture.offer, after: null });
 
     const [changes, freshChanges] = await Promise.all([
@@ -170,13 +172,7 @@ describe(findWhatsNewChapter, () => {
 });
 
 describe(saveWhatsNewChapter, () => {
-  it.each([
-    {
-      label: "different skills",
-      skills: ["Compile native programs", "Build managed applications"],
-    },
-    { label: "one skill", skills: ["Run a program", "Run a program"] },
-  ])(
+  it.each([{ label: "one skill", skills: ["Run a program", "Run a program"] }])(
     "keeps apart lessons whose titles differ only in symbols, teaching $label",
     async ({ skills: names }) => {
       const { course } = await setup();

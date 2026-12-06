@@ -50,6 +50,7 @@ test.describe("Freshness commands API", () => {
 
     const stopExam = { command: "stop", target: { examBlueprintId: exam.id, kind: "exam" } };
     const unsigned = await api.post(PATH, { data: stopExam });
+
     expect(unsigned.status()).toBe(428);
 
     await expect(

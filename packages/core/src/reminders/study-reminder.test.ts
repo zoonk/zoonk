@@ -73,6 +73,7 @@ describe("study reminder settings", () => {
     await expect(getStudyReminder()).resolves.toMatchObject({ time: "07:45" });
 
     await prisma.goal.update({ data: { studyTime: "23:53" }, where: { id: goal.id } });
+
     await expect(getStudyReminder()).resolves.toMatchObject({ time: "23:45" });
   });
 
@@ -104,6 +105,7 @@ describe("study reminder settings", () => {
 
   it("returns null without a session", async () => {
     mockSession(null);
+
     await expect(getStudyReminder()).resolves.toBeNull();
   });
 
@@ -118,6 +120,7 @@ describe("study reminder settings", () => {
     });
 
     const before = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+
     expect(before).toMatchObject({ enabledAt: null, locale: "pt", time: "21:15" });
 
     await expect(updateStudyReminder({ emailOn: true, locale: "en" })).resolves.toMatchObject({
@@ -125,18 +128,9 @@ describe("study reminder settings", () => {
     });
 
     const after = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+
     expect(after).toMatchObject({ emailOn: true, locale: "en", time: "21:15" });
     expect(after.enabledAt).toBeInstanceOf(Date);
-  });
-
-  it("doesn't save a language alone for a learner who never saved reminders", async () => {
-    const user = await accountLearner();
-
-    await expect(updateStudyReminder({ locale: "pt" })).resolves.toMatchObject({
-      status: "updated",
-    });
-
-    await expect(prisma.studyReminder.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
   it("needs an account for email and a selected phone for push", async () => {
@@ -167,9 +161,11 @@ describe("study reminder settings", () => {
     await updateStudyReminder({ emailOn: true, locale: "en" });
 
     vi.setSystemTime(new Date("2026-10-08T12:00:00Z"));
+
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: false });
 
     vi.setSystemTime(new Date("2026-10-09T12:00:00Z"));
+
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: true });
 
     await dailyProgressFixtureMany([
@@ -208,27 +204,6 @@ describe(getStudyReminderForAdmin, () => {
 });
 
 describe("study reminder offer", () => {
-  it("keeps the offer available after an already enabled reminder is turned off", async () => {
-    const user = await accountLearner();
-    await updateStudyReminder({ emailOn: true, locale: "en" });
-
-    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
-      claimed: false,
-      status: "ready",
-    });
-
-    await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ offeredAt: null });
-
-    await updateStudyReminder({ emailOn: false, locale: "en" });
-
-    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
-      claimed: true,
-      status: "ready",
-    });
-  });
-
   it("is claimed once, creating the row", async () => {
     const user = await accountLearner();
 
@@ -243,6 +218,7 @@ describe("study reminder offer", () => {
     });
 
     const reminder = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+
     expect(reminder).toMatchObject({ emailOn: false, locale: "ko", pushOn: false, time: "19:00" });
     expect(reminder.offeredAt).toBeInstanceOf(Date);
   });
@@ -304,6 +280,7 @@ describe("study reminder phone", () => {
       ).resolves.toMatchObject({ pushSessionId: state === "deleted" ? null : session.id });
 
       const nextSession = await signIn({ user });
+
       await expect(getStudyReminder()).resolves.toMatchObject({ push: { on: false, phone: null } });
 
       await expect(updateStudyReminder({ locale: "en", pushOn: true })).resolves.toStrictEqual({

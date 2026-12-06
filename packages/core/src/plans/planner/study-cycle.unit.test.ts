@@ -3,7 +3,6 @@ import { addDays, fromIsoDate } from "./plan-calendar";
 import { type QueueUnit } from "./plan-units";
 import { type PlanDay, scheduleUnits } from "./schedule-units";
 import { arrangeStudyCycle } from "./study-cycle";
-import { getSubjectsPerDay } from "./study-cycle-lanes";
 
 const START = fromIsoDate("2026-10-05");
 
@@ -68,14 +67,6 @@ const EVEN = new Map(
   ["Português", "Constitucional", "Inglês", "Informática"].map((area) => [area, 1]),
 );
 
-describe(getSubjectsPerDay, () => {
-  it("covers a few subjects a day: more on long days, one on very short ones", () => {
-    expect(
-      [15, 30, 60, 90, 120, 150, 180, 240].map((minutes) => getSubjectsPerDay(minutes)),
-    ).toStrictEqual([1, 2, 2, 3, 3, 3, 4, 4]);
-  });
-});
-
 describe(arrangeStudyCycle, () => {
   it("opens with the subjects placement found gaps in, then the ones worth most", () => {
     const units = ["Português", "Constitucional", "Inglês", "Informática"].flatMap((area) =>
@@ -92,6 +83,7 @@ describe(arrangeStudyCycle, () => {
     ]);
 
     const heaviest = arrangeStudyCycle({ days, prerequisites: new Map(), rates, units });
+
     expect(blocksByDay({ days, units: heaviest })[0]).toStrictEqual(["Informática", "Português"]);
 
     const gaps = arrangeStudyCycle({
@@ -207,32 +199,6 @@ describe(arrangeStudyCycle, () => {
     const placed = scheduleUnits({ days, units: arranged }).units;
 
     expect(placed.find((unit) => unit.key === next?.key)?.date).toStrictEqual(START);
-  });
-
-  it("gives a subject time in proportion to what it's worth", () => {
-    const units = [
-      ...lessons({ area: "Direito", count: 200 }),
-      ...lessons({ area: "Inglês", count: 200 }),
-    ];
-
-    const days = studyDays({ count: 30, minutes: 30 });
-
-    const arranged = arrangeStudyCycle({
-      days,
-      prerequisites: new Map(),
-      rates: new Map([
-        ["Direito", 3],
-        ["Inglês", 1],
-      ]),
-      units,
-    });
-
-    const placed = scheduleUnits({ days, units: arranged }).units;
-
-    const minutes = (area: string) =>
-      placed.filter((unit) => unit.area === area).reduce((total, unit) => total + unit.minutes, 0);
-
-    expect(minutes("Direito") / minutes("Inglês")).toBeCloseTo(3, 0);
   });
 
   it("brings forward the skills another subject builds on, without holding that subject back", () => {

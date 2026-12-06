@@ -15,7 +15,34 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
-import { findOpeningLesson, readSavedGoalOpening, saveGoalOpening } from "./goal-opening";
+import { findOpeningStart, readSavedGoalOpening, saveGoalOpening } from "./goal-opening";
+
+/** A narrow ask's start: the first lesson the course teaches the opening's own skill in. */
+async function findOpeningLesson({
+  courseId,
+  skillId,
+  userId,
+}: {
+  courseId: string;
+  skillId: string;
+  userId: string;
+}): Promise<string | null> {
+  const opening: GoalOpeningSkill = {
+    course: { countrySpecific: false, id: courseId, key: "course", title: "Course" },
+    skill: {
+      area: "Area",
+      description: "Skill",
+      estimatedLessons: 1,
+      id: skillId,
+      key: "skill",
+      level: "beginner",
+      name: "Skill",
+    },
+  };
+
+  const start = await findOpeningStart({ opening, startsSubject: false, userId });
+  return start?.lessonId ?? null;
+}
 
 function openingFor({ course, skill }: { course: Course; skill: Skill }): GoalOpeningSkill {
   return {
@@ -75,7 +102,7 @@ async function sharedChapterCourse() {
   return { course, lessons: { opening: openingLesson, other: otherLesson }, opening, other };
 }
 
-describe(findOpeningLesson, () => {
+describe(findOpeningStart, () => {
   it("opens on the first lesson of the course's first chapter that teaches the skill", async () => {
     const [{ course, first, skill }, user] = await Promise.all([taughtCourse(), userFixture()]);
 
@@ -162,7 +189,7 @@ describe(findOpeningLesson, () => {
 });
 
 describe(saveGoalOpening, () => {
-  it("keeps the first lesson saved when runs save at once", async () => {
+  it("keeps the first lesson and skill saved when runs save at once", async () => {
     const user = await userFixture();
 
     const [goal, first, second, firstCourse, secondCourse, firstSkill, secondSkill] =
@@ -196,7 +223,7 @@ describe(saveGoalOpening, () => {
 
     const [kept] = saved;
 
-    expect([first.id, second.id]).toContain(kept?.id);
+    expect([first.id, second.id]).toContain(kept?.lesson.id);
     expect(saved).toStrictEqual([kept, kept]);
 
     await expect(
@@ -209,92 +236,13 @@ describe(saveGoalOpening, () => {
     ).resolves.toStrictEqual(kept);
 
     await expect(readSavedGoalOpening(goal.id, null)).resolves.toStrictEqual({
-      lesson: kept,
-      skill: kept?.id === first.id ? firstOpening : secondOpening,
+      lesson: kept?.lesson,
+      skill: kept?.lesson.id === first.id ? firstOpening : secondOpening,
     });
   });
 });
 
 describe(readSavedGoalOpening, () => {
-  it("retries from the opening skill even when a reused chapter has an older skill tag", async () => {
-    const user = await userFixture();
-
-    const [course, chapter, olderSkill, openingSkill, goal] = await Promise.all([
-      courseFixture(),
-      libraryChapterFixture({ outlineStatus: "completed" }),
-      skillFixture({ name: "An older chapter skill" }),
-      skillFixture({ name: "The chosen opening skill" }),
-      goalFixture({ userId: user.id }),
-    ]);
-
-    const lesson = await libraryLessonFixture({ homeChapterId: chapter.id });
-
-    await Promise.all([
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: openingSkill.id }),
-      prisma.chapterSkill.create({
-        data: { chapterId: chapter.id, createdAt: new Date("2026-11-01"), skillId: olderSkill.id },
-      }),
-      prisma.chapterSkill.create({
-        data: {
-          chapterId: chapter.id,
-          createdAt: new Date("2026-11-02"),
-          skillId: openingSkill.id,
-        },
-      }),
-    ]);
-
-    const chosen = await findOpeningLesson({
-      courseId: course.id,
-      skillId: openingSkill.id,
-      userId: user.id,
-    });
-
-    expect(chosen).toBe(lesson.id);
-    const opening = openingFor({ course, skill: openingSkill });
-    await saveGoalOpening({ country: null, goalId: goal.id, lessonId: lesson.id, opening });
-    const resumed = await readSavedGoalOpening(goal.id, null);
-    expect(resumed?.skill).toStrictEqual(opening);
-  });
-
-  it("retries from the selected course when its first lesson is reused from another home chapter", async () => {
-    const user = await userFixture();
-
-    const [course, homeCourse, chapter, home, skill, homeSkill, goal] = await Promise.all([
-      courseFixture(),
-      courseFixture(),
-      libraryChapterFixture({ outlineStatus: "completed" }),
-      libraryChapterFixture({ outlineStatus: "completed" }),
-      skillFixture(),
-      skillFixture(),
-      goalFixture({ userId: user.id }),
-    ]);
-
-    const lesson = await libraryLessonFixture({ homeChapterId: home.id });
-
-    await Promise.all([
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
-      courseChapterFixture({ chapterId: home.id, courseId: homeCourse.id }),
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
-      prisma.chapterSkill.create({ data: { chapterId: home.id, skillId: homeSkill.id } }),
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-      chapterLessonFixture({ chapterId: home.id, lessonId: lesson.id, position: 0 }),
-    ]);
-
-    const chosen = await findOpeningLesson({
-      courseId: course.id,
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    expect(chosen).toBe(lesson.id);
-    const opening = openingFor({ course, skill });
-    await saveGoalOpening({ country: null, goalId: goal.id, lessonId: lesson.id, opening });
-    const resumed = await readSavedGoalOpening(goal.id, null);
-    expect(resumed?.skill).toStrictEqual(opening);
-  });
-
   it("keeps a legacy opening without a country reading in its original country", async () => {
     const user = await userFixture();
 

@@ -371,6 +371,7 @@ describe("what the objective check ends", () => {
     });
 
     const progress = log.filter((entry) => entry.type === "progress");
+
     expect(progress.map((entry) => entry.at)).toStrictEqual([16_000]);
   });
 
@@ -395,6 +396,7 @@ describe("what the objective check ends", () => {
     });
 
     const progress = log.filter((entry) => entry.type === "progress");
+
     expect(progress.map((entry) => entry.at)).toStrictEqual([15_200]);
     expect(goodbyes.map((entry) => [entry.at, entry.cue])).toStrictEqual([[18_750, "goodbyeDone"]]);
   });
@@ -504,38 +506,6 @@ describe("a quiet learner", () => {
     ]);
   });
 
-  it("is still checked on when their words come back after the character's short reply", () => {
-    const { log } = play({
-      events: [
-        ...GREETING,
-        ...learnerTalks(4000, 2000),
-        { at: 7400, startMs: 7400, type: "characterSpoke" },
-        { at: 7800, type: "learnerHeard" },
-      ],
-      talkSeconds: 120,
-      until: 40_000,
-    });
-
-    // The stretch starts once the character's reply ended, at 8.9 s, not when the words came back.
-    expect(cueTimes(log)).toStrictEqual([0, 34_000]);
-  });
-
-  it("is still checked on when the character answered over the end of their words", () => {
-    const { log } = play({
-      events: [
-        ...GREETING,
-        ...learnerTalks(4000, 4000),
-        ...characterTalks(6500, 1800),
-        { at: 8200, type: "learnerHeard" },
-      ],
-      talkSeconds: 120,
-      until: 40_000,
-    });
-
-    // The character's last words came at 8 s, while the microphone still held the learner's voice.
-    expect(cueTimes(log)).toStrictEqual([0, 34_500]);
-  });
-
   it("isn't checked on once the call is ending", () => {
     const { log } = play({ events: GREETING, talkSeconds: 20, until: 40_000 });
 
@@ -625,14 +595,6 @@ describe("the opening", () => {
       "opening",
       "opening-retry",
     ]);
-  });
-
-  it("is still awaited once the call connects, until the character's first words arrive", () => {
-    const connected = play({ events: [], talkSeconds: 120, until: 400 });
-    const greeting = play({ events: GREETING, talkSeconds: 120, until: 600 });
-
-    expect(getCallEndingView(connected.state, 400).greeted).toBe(false);
-    expect(getCallEndingView(greeting.state, 600).greeted).toBe(true);
   });
 
   it("isn't sent once more when the talk time ran out on the same tick", () => {

@@ -8,7 +8,9 @@ import { evaluateCapture } from "./alignment.mts";
  * Real page layouts reduced to the markup the probe reads.
  */
 setUpProbeDom();
+
 beforeEach(() => vi.stubGlobal("innerHeight", 900));
+
 afterEach(() => vi.unstubAllGlobals());
 
 function rule(name: string) {

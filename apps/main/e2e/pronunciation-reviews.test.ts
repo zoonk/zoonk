@@ -66,6 +66,7 @@ test.describe("Pronunciation reviews", () => {
       const mission = missions.getByRole("link", { name: /^Practice pronunciation/u });
 
       await expect(mission).toHaveAttribute("href", `/pronunciation?goal=${user.goalId}`);
+
       await mission.click();
 
       await expect(page.getByRole("region", { name: "The sentence to say" })).toContainText(
@@ -81,8 +82,10 @@ test.describe("Pronunciation reviews", () => {
         .getByRole("button", { name: "Hear the sentence again" });
 
       await expect(replay).toBeVisible();
+
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
+
       await expect(verdict).toContainText("Correct!");
       await expect(replay).toBeVisible();
 
@@ -108,6 +111,7 @@ test.describe("Pronunciation reviews", () => {
 
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
+
       await expect(verdict).toContainText("Correct!");
 
       await expect(page.getByRole("region", { name: "The sentence to say" })).toContainText(
@@ -127,6 +131,7 @@ test.describe("Pronunciation reviews", () => {
       await page.getByRole("button", { name: "See result" }).click();
 
       const end = page.getByRole("status").filter({ hasText: "Practice done" });
+
       await expect(end.getByRole("heading", { level: 2, name: "Practice done" })).toBeVisible();
       await expect(end).toContainText("2 of 2 sounded right");
 

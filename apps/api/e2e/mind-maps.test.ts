@@ -114,6 +114,7 @@ test.describe("Mind maps API", () => {
     ]);
 
     expect(hidden.map((response) => response.status())).toStrictEqual([404, 404, 404]);
+
     await Promise.all([anonymous.dispose(), apiContext.dispose()]);
   });
 

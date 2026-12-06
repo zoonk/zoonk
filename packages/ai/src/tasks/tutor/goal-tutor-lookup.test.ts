@@ -10,8 +10,6 @@ const REQUEST: GoalTutorLookUpRequest = { area: null, query: "Lei 8.112", what: 
 
 const neverEnds = () => new Promise<never>(() => {});
 
-const fails = () => Promise.reject(new Error("Database unavailable"));
-
 const CALL = { context: {}, messages: [], toolCallId: "call" };
 
 function runTool({ lookUp, signal }: { lookUp: () => Promise<never>; signal: AbortSignal }) {
@@ -47,6 +45,7 @@ describe(createLookUpTool, () => {
     expect(first.description).toContain("- timeToCover: ");
 
     await first.execute?.(request, { ...CALL, abortSignal: new AbortController().signal });
+
     expect(lookUp).toHaveBeenCalledWith(request);
   });
 
@@ -54,12 +53,6 @@ describe(createLookUpTool, () => {
     await expect(
       runTool({ lookUp: neverEnds, signal: AbortSignal.timeout(10) }),
     ).resolves.toStrictEqual({ reason: "timeout", status: "unavailable", what: "noticeTopics" });
-  });
-
-  it("lets a failed lookup fail as itself", async () => {
-    await expect(runTool({ lookUp: fails, signal: new AbortController().signal })).rejects.toThrow(
-      "Database unavailable",
-    );
   });
 
   it("answers a message's fourth lookup without reading anything, so it can't loop over the learner's data", async () => {

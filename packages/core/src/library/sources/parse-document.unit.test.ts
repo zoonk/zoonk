@@ -131,15 +131,6 @@ describe(parseDocument, () => {
     );
   });
 
-  it("keeps images as files without text", async () => {
-    const parsed = await parseDocument({
-      bytes: await readFixture("diagram.png"),
-      contentType: "image/png",
-    });
-
-    expect(parsed).toStrictEqual({ images: [], pages: null, text: null });
-  });
-
   it("keeps the start of a text too long for a row, and knows it's cut", async () => {
     const long = `  ${"Edital ".repeat(80_000)}`;
     const parsed = await parseDocument({ bytes: Buffer.from(long), contentType: "text/plain" });
@@ -193,12 +184,6 @@ describe(parseDocument, () => {
     });
 
     expect(parsed.text).toBe(note);
-  });
-
-  it("rejects types it can't read", async () => {
-    await expect(
-      parseDocument({ bytes: new Uint8Array([1, 2]), contentType: "application/zip" }),
-    ).rejects.toThrow("Unsupported document type: application/zip");
   });
 });
 

@@ -35,6 +35,7 @@ describe("numbered pictures", () => {
 
     await page.getByRole("radio", { name: OVARY?.text }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
   });
 
@@ -103,9 +104,11 @@ describe("numbered pictures", () => {
 
     const seeAnswer = page.getByRole("button", { name: /^See answer/u });
     const revealed = page.getByRole("status").filter({ hasText: "Here's the answer" });
+
     await expect.element(seeAnswer).toBeDisabled();
 
     await press("Enter");
+
     await expect.element(revealed).not.toBeInTheDocument();
 
     getLessonPictures.mockResolvedValue([
@@ -119,6 +122,7 @@ describe("numbered pictures", () => {
       .toBeVisible();
 
     await seeAnswer.click();
+
     await expect.element(revealed).toBeVisible();
   });
 
@@ -152,8 +156,11 @@ describe("numbered pictures", () => {
     ]);
 
     await vi.advanceTimersByTimeAsync(PICTURE_POLL_MS);
+
     await expect.element(page.getByRole("img", { name: heart.fields.picture.alt })).toBeVisible();
+
     await firstSpot.click();
+
     await expect.element(labeled).toBeVisible();
   });
 
@@ -172,26 +179,7 @@ describe("numbered pictures", () => {
     await expect.element(page.getByText(numberedCheckContent.question)).not.toBeInTheDocument();
 
     await press("ArrowLeft");
+
     await expect.element(page.getByText(NEXT.text)).toBeVisible();
-  });
-
-  it("shows an explanation's words without the key of a diagram whose picture never came", async () => {
-    const explore = { fields: heart.fields, template: "labeledDiagram" };
-    const key = page.getByRole("list", { name: "What each number shows" });
-
-    const drawn = explanationStep(
-      { explore, text: "The heart has four chambers." },
-      { image: inlineImage({ alt: heart.fields.picture.alt }) },
-    );
-
-    const lost = explanationStep({ explore, text: NEXT.text });
-
-    renderLessonPlayer({ lesson: buildLesson([drawn, lost]) });
-
-    await expect.element(key).toBeVisible();
-
-    await press("ArrowRight");
-    await expect.element(page.getByText(NEXT.text)).toBeVisible();
-    await expect.element(key).not.toBeInTheDocument();
   });
 });

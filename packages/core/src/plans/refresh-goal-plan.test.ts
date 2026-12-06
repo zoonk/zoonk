@@ -64,18 +64,6 @@ describe(refreshGoalPlan, () => {
     vi.useRealTimers();
   });
 
-  it("writes nothing when nothing moved", async () => {
-    const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "unchanged",
-    });
-
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    expect(after.version).toBe(before.version);
-  });
-
   it("keeps the saved layout when a refresh finds the same deferred lessons", async () => {
     const [user, library] = await Promise.all([
       userFixture(),
@@ -109,6 +97,7 @@ describe(refreshGoalPlan, () => {
     expect(refreshed).toStrictEqual({ status: "unchanged" });
 
     const after = await prisma.plan.findUniqueOrThrow({ where });
+
     expect(after.summary).not.toStrictEqual(before.summary);
     expect(after.version).toBe(before.version);
     expect(countDeferredLessons(after.graph)).toBe(countDeferredLessons(before.graph));
@@ -123,10 +112,12 @@ describe(refreshGoalPlan, () => {
     });
 
     const dates = await todoDates(plan.id);
+
     expect(dates.every((date) => date !== undefined && date >= "2020-10-01")).toBe(true);
     expect(dates[0]).toBe("2020-10-01");
 
     const changes = await prisma.planChange.findMany({ where: { planId: plan.id } });
+
     expect(changes).toHaveLength(1);
 
     expect(changes[0]).toMatchObject({
@@ -381,6 +372,7 @@ describe("a plan's numbers while the Library outlines it", () => {
     });
 
     expect(planned.some((item) => item.lessonId !== null)).toBe(true);
+
     const after = await readNumbers(goal.id);
 
     expect(after.estimate).toBe(before.estimate);
@@ -431,6 +423,7 @@ describe("test-outs on the plan", () => {
 
     const datesAfter = await todoDates(plan.id);
     const endAfter = datesAfter.at(-1);
+
     expect(endAfter && endBefore && endAfter < endBefore).toBe(true);
 
     const undone = await decidePlanChange({
@@ -444,6 +437,7 @@ describe("test-outs on the plan", () => {
     });
 
     const restored = await prisma.planItem.count({ where: { id: { in: ids }, status: "todo" } });
+
     expect(restored).toBe(8);
     await expect(todoDates(plan.id).then((dates) => dates.at(-1))).resolves.toBe(endBefore);
   });

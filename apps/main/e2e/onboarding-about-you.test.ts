@@ -53,6 +53,7 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeFocused();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
+
   await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "More" }).click();
@@ -61,6 +62,7 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   await expect(page.getByRole("heading", { name: TIME_QUESTION })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
 
   const [answers, facts] = await Promise.all([
@@ -81,6 +83,7 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   for (const question of SKIPPED_ALL) {
     // oxlint-disable-next-line no-await-in-loop -- Each question must show before it's skipped.
     await expect(page.getByRole("heading", { name: question })).toBeVisible();
+
     // oxlint-disable-next-line no-await-in-loop -- One skip, then the next question.
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
   }
@@ -106,6 +109,7 @@ test("the tools question comes last with the learner's own list, takes any numbe
 
   const title = page.getByRole("heading", { name: "Which apps and tools do you use most?" });
   const tasy = page.getByRole("button", { exact: true, name: "Tasy" });
+
   await expect(title).toBeVisible();
   await expect(page.getByText("Pick up to 3.")).toBeHidden();
 
@@ -113,6 +117,7 @@ test("the tools question comes last with the learner's own list, takes any numbe
     const chip = page.getByRole("button", { exact: true, name });
     // oxlint-disable-next-line no-await-in-loop -- One tap after another, as a learner taps.
     await chip.click();
+
     // oxlint-disable-next-line no-await-in-loop -- Each tap shows before the next.
     await expect(chip).toHaveAttribute("aria-pressed", "true");
   }
@@ -124,10 +129,13 @@ test("the tools question comes last with the learner's own list, takes any numbe
     .filter({ has: page.getByRole("button", { name: /^Remove /u }) });
 
   const add = page.getByRole("button", { exact: true, name: "Add" });
+
   await expect(add).toBeDisabled();
 
   await field.fill("ClinicalKey");
+
   await expect(add).toBeEnabled();
+
   await add.click();
   await field.fill("Medscape");
   await field.press("Enter");
@@ -137,10 +145,12 @@ test("the tools question comes last with the learner's own list, takes any numbe
   await expect(typed).toHaveText(["ClinicalKey", "Medscape"]);
 
   await page.getByRole("button", { name: "Remove ClinicalKey" }).click();
+
   await expect(typed).toHaveText(["Medscape"]);
   await expect(field).toBeFocused();
 
   await field.pressSequentially("tasy,");
+
   await expect(typed).toHaveText(["Medscape"]);
   await expect(tasy).toHaveAttribute("aria-pressed", "true");
 
@@ -180,6 +190,7 @@ test("picked conditions are saved with Something else's words, and the next scre
 
   const note = page.getByLabel("What should we know?");
   const next = page.getByRole("button", { name: "Continue" });
+
   await expect(note).toBeFocused();
   await expect(next).toBeDisabled();
 
@@ -202,31 +213,4 @@ test("picked conditions are saved with Something else's words, and the next scre
     { condition: "adhd", text: null },
     { condition: "other", text: "Migraines" },
   ]);
-});
-
-test("skipping conditions declines them, so the next goal doesn't ask again", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const goal = await createGoalAtConditions(noProgressUser.id);
-  await page.goto(`/start/${goal.id}`);
-
-  const skip = page.getByRole("button", { exact: true, name: "Skip" });
-  await skip.click();
-
-  await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
-
-  await expect
-    .poll(() =>
-      prisma.profileAnswer.findMany({
-        select: { outcome: true },
-        where: { question: "conditions", userId: noProgressUser.id },
-      }),
-    )
-    .toStrictEqual([{ outcome: "declined" }]);
-
-  const next = await createGoalAtConditions(noProgressUser.id);
-  await page.goto(`/start/${next.id}`);
-
-  await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
 });

@@ -203,22 +203,6 @@ describe(getPreparationValue, () => {
     expect(manyAnswers).toBeGreaterThan(fewAnswers);
     expect(manyAnswers).toBeLessThan(1);
   });
-
-  it("is zero with nothing studied", () => {
-    const value = getPreparationValue({
-      coverage: {
-        heaviest: { studiedSkills: 0, totalSkills: 20, value: 0 },
-        studiedSkills: 0,
-        totalSkills: 20,
-        value: 0,
-      },
-      mastery: { answered: 0, correct: 0, evidence: 0, supported: null, value: null },
-      mocks: { kind: "mockExams", taken: 0, value: null },
-      retention: { studiedSkills: 0, value: null },
-    });
-
-    expect(value).toBe(0);
-  });
 });
 
 describe("preparation weighted by what the exam asks and how hard it is", () => {

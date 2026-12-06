@@ -86,7 +86,9 @@ describe("blueprint extraction durability", () => {
     vi.mocked(checkCitedFacts).mockRejectedValue(new Error("Fact check unavailable"));
     const blueprint = await examBlueprintFixture({ sourceId: source.id });
     const run = await start(readNoticeAgainWorkflow, [{ examBlueprintId: blueprint.id }]);
+
     await expect(run.returnValue).rejects.toThrow("Fact check unavailable");
+
     const world = await getWorld();
 
     const steps = await world.steps.list({
@@ -110,6 +112,7 @@ describe("blueprint extraction durability", () => {
     });
 
     expect(output).toHaveProperty("documents.0");
+
     const document = (output as { documents: object[] }).documents[0];
 
     expect(Object.keys(document ?? {}).toSorted()).toStrictEqual([

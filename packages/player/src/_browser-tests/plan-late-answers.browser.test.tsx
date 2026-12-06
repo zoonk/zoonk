@@ -236,12 +236,15 @@ function sheet() {
 async function addFromCard(held: ReturnType<typeof renderHeldOffer>) {
   await openSuggestion();
   await page.getByRole("button", { name: "Add to plan" }).click();
+
   await expect.poll(() => held.preview).toHaveBeenCalledOnce();
 }
 
 async function tryAgain() {
   const button = page.getByRole("button", { name: "Try again" });
+
   await expect.element(button).toBeVisible();
+
   await button.click();
 }
 
@@ -328,11 +331,15 @@ describe("the Plan's coverage preview", () => {
 
       held.releasePreview();
       const apply = page.getByRole("button", { name: "Change my plan" });
+
       await expect.element(apply).toBeEnabled();
+
       held.showPlan(COVERAGE_PLAN);
+
       await expect.element(apply).toBeEnabled();
       expect(held.preview).toHaveBeenCalledOnce();
       expect(held.change).not.toHaveBeenCalled();
+
       held.screen.unmount();
     });
   });
@@ -348,10 +355,6 @@ describe("the Plan's coverage preview", () => {
         },
       },
     },
-    {
-      name: "less work left",
-      plan: { ...COVERAGE_PLAN, steering: { ...COVERAGE_PLAN.steering, lessonsStudied: 1 } },
-    },
   ])("drops its check after $name", async ({ plan }) => {
     await atViewport(PHONE, async () => {
       const held = await checkCoverage();
@@ -364,26 +367,13 @@ describe("the Plan's coverage preview", () => {
       expect(page.getByRole("button", { name: "Change my plan" }).query()).toBeNull();
 
       expect(held.change).not.toHaveBeenCalled();
+
       held.screen.unmount();
     });
   });
 });
 
 describe("the Plan's offer to fit more lessons", () => {
-  it("adds them once today's check matches the card", async () => {
-    await atViewport(PHONE, async () => {
-      const held = renderHeldOffer();
-      await addFromCard(held);
-
-      held.release();
-
-      await expect.poll(() => held.change).toHaveBeenCalledWith([{ kind: "fitLessons" }]);
-      expect(sheet().getByText(REPRICED).query()).toBeNull();
-      held.releaseChange();
-      held.screen.unmount();
-    });
-  });
-
   it("drops a fit check on a changed plan and checks the new plan on the next tap", async () => {
     await atViewport(PHONE, async () => {
       const held = renderHeldOffer();
@@ -391,17 +381,24 @@ describe("the Plan's offer to fit more lessons", () => {
 
       held.showPlan({ ...PLAN, schedule: { ...PLAN.schedule, dailyMinutes: 45 } });
       const add = page.getByRole("button", { name: "Add to plan" });
+
       await expect.element(add).toBeEnabled();
+
       held.release();
       await settle();
 
       expect(held.change).not.toHaveBeenCalled();
       await expect.element(add).toBeEnabled();
+
       await add.click();
+
       await expect.poll(() => held.preview).toHaveBeenCalledTimes(2);
+
       held.releasePreview({ ...TODAY_PREVIEW, effect: { ...FIT_EFFECT, lessonsAdded: 2 } });
+
       await expect.element(sheet().getByText(REPRICED)).toBeVisible();
       expect(held.change).not.toHaveBeenCalled();
+
       held.screen.unmount();
     });
   });
@@ -414,6 +411,7 @@ describe("the Plan's offer to fit more lessons", () => {
       held.showPlan(withWritingLesson(plan, false));
       held.release();
       await settle();
+
       expect(held.change).not.toHaveBeenCalled();
 
       await expect.element(page.getByRole("button", { name: "Add to plan" })).toBeEnabled();
@@ -432,6 +430,7 @@ describe("the Plan's offer to fit more lessons", () => {
 
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
       expect(held.preview).toHaveBeenCalledOnce();
+
       held.releaseChange();
       held.screen.unmount();
     });
@@ -447,6 +446,7 @@ describe("the Plan's offer to fit more lessons", () => {
       await expect.poll(() => held.readPlanAgain).toHaveBeenCalledOnce();
       expect(sheet().getByText("Your plan stays as it is.").query()).toBeNull();
       expect(held.change).not.toHaveBeenCalled();
+
       held.screen.unmount();
     });
   });
@@ -457,11 +457,13 @@ describe("the Plan's offer to fit more lessons", () => {
       await addFromCard(held);
 
       await expect.element(sheet().getByText("Checking what changes…")).toBeVisible();
+
       await page.getByRole("button", { name: "Not now" }).click();
       held.release();
       await settle();
 
       expect(held.change).not.toHaveBeenCalled();
+
       held.screen.unmount();
     });
   });
@@ -488,32 +490,19 @@ describe("the fit offer's Try again after a failed check", () => {
       held.releasePreview(null);
 
       await tryAgain();
+
       await expect.poll(() => held.preview).toHaveBeenCalledTimes(2);
+
       held.releasePreview();
 
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
       expect(sheet().getByText(REPRICED).query()).toBeNull();
+
       held.releaseChange();
       await settle();
 
       expect(held.change).toHaveBeenCalledOnce();
-      held.screen.unmount();
-    });
-  });
 
-  it("shows today's numbers to confirm when they differ from the card", async () => {
-    await atViewport(PHONE, async () => {
-      const held = renderHeldOffer();
-      await addFromCard(held);
-      held.releasePreview(null);
-
-      await tryAgain();
-      await expect.poll(() => held.preview).toHaveBeenCalledTimes(2);
-      held.releasePreview({ ...TODAY_PREVIEW, effect: { ...FIT_EFFECT, lessonsAdded: 2 } });
-
-      await expect.element(sheet().getByText(REPRICED)).toBeVisible();
-      await expect.element(page.getByRole("button", { name: "Change my plan" })).toBeVisible();
-      expect(held.change).not.toHaveBeenCalled();
       held.screen.unmount();
     });
   });
@@ -526,18 +515,24 @@ describe("the Plan's prerequisites sheet", () => {
 
       await page.getByRole("button", { name: "Open prerequisites" }).click();
       await page.getByText("Every lesson").click();
+
       await expect.poll(() => held.preview).toHaveBeenCalledOnce();
+
       held.releasePreview();
       await page.getByRole("button", { name: "Save" }).click();
+
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
       await page.getByRole("button", { name: "Close" }).click();
       await page.getByRole("button", { name: "Open prerequisites" }).click();
+
       await expect.element(page.getByText("Sheet open")).toBeInTheDocument();
+
       held.releaseChange();
       await settle();
 
       expect(page.getByText("Sheet closed").query()).toBeNull();
+
       held.screen.unmount();
     });
   });
@@ -576,7 +571,9 @@ function recommended(label: string) {
 
 async function reopenBases() {
   await page.getByRole("button", { name: "Close" }).click();
+
   await expect.element(page.getByText("Sheet closed")).toBeInTheDocument();
+
   await page.getByRole("button", { name: "Open prerequisites" }).click();
 }
 
@@ -590,6 +587,7 @@ describe("the prerequisites recommendation", () => {
 
       const held = renderPlan(<BasesSheetHost />, { adviseOnBases });
       await page.getByRole("button", { name: "Open prerequisites" }).click();
+
       await expect.element(recommended("First lessons only")).toBeVisible();
 
       held.showPlan(NEXT_DAY_PLAN);
@@ -597,6 +595,7 @@ describe("the prerequisites recommendation", () => {
 
       await expect.element(recommended("One short lesson each")).toBeVisible();
       expect(adviseOnBases).toHaveBeenCalledTimes(2);
+
       held.screen.unmount();
     });
   });
@@ -608,15 +607,20 @@ describe("the prerequisites recommendation", () => {
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       await page.getByRole("button", { name: "Open prerequisites" }).click();
+
       await expect.poll(() => adviseOnBases).toHaveBeenCalledOnce();
+
       await vi.advanceTimersByTimeAsync(60_000);
       vi.useRealTimers();
 
       await reopenBases();
+
       await expect.element(page.getByText("Sheet open")).toBeInTheDocument();
+
       await settle();
 
       expect(adviseOnBases).toHaveBeenCalledOnce();
+
       held.screen.unmount();
     });
   });

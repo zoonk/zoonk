@@ -1,0 +1,13 @@
+{
+  "caseId": "en-pt-b1",
+  "challenger": {
+    "costUsd": 0.0169225,
+    "durationMs": 35946.765459,
+    "hash": "9026bb5253a4dfbc64dd6a87c98853f110d77c3bd29c788d4fbfcfedfe1d3a72",
+    "systemPromptHash": "3eae5a3d59bae75529f72082b33e23d377731ec7f88ee1379e1d95148de716c6",
+    "userPromptHash": "e5d237da596336f06a6032f6f7f9509a4245ac3bea7a09f8e2d4097f0e860169"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

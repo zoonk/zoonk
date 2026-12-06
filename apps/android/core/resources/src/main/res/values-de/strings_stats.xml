@@ -29,7 +29,8 @@
   "stats_bp_to_go": "8ae54527d151ec81ea6249ee903807958c8ba613efe97b24bed6daa2649abafd",
   "stats_by_day": "df060530291279e4f6fc0750b8430c4a1ec6b72b717b9665d4e810ebb26b991e",
   "stats_by_time_of_day": "c23a6822c95a949f4ebc80c5f366fa8c74be43895aec29b4bf82d30612af6b65",
-  "stats_calendar_activity_summary": "0114b64d96f0f2e06a99164332b2bf0ea903cbeedcbcb890e340a650c944d6ef",
+  "stats_calendar_activity_summary": "159d23a2675e0cbf3cf069a87052ec7630dc39f9250940e5a17647aac051b4a3",
+  "stats_days_studied": "d128d33fcd91afcd7c7649f88362fdd2229c4da38d8dfda5e9d7a75bd1775678",
   "stats_days_studied_count": "acb2e190e975ac924568294e66c6d95c025df09ca17eb370b6563c6f3febf871",
   "stats_empty_line": "e8f33a15c7cf4de62811a30e0ab1ddeafc41b2088dc730583cf3a0a4a95e80ad",
   "stats_empty_title": "dc3d817c628335a37836eb3f5a7dd5a74e65cf97ad36decac40438398de10c71",
@@ -59,11 +60,8 @@
   "stats_overview": "000999212061caf6368e40fb3058b5656244d5f0981bc122d63e40415b904e3e",
   "stats_part_failed": "1e7e9b8b89e6bf65b34f10aa470b6230cc7d2cc4f15beecbeb81894025c01eb0",
   "stats_past_30_days": "a2aafaf3210d03daf12145f5a3a69090c844b0c7245384519f2082ba87d60073",
-  "stats_past_3_months": "ad4aa1ad30c82ad0ef2fde084198cf1633857fb189f02f01eabc9c57a3b9c8f8",
   "stats_past_6_months": "65add819be97eb1f84fd2d5a48a241aa3811e4a3335daf1085c60a213e97bd02",
-  "stats_past_month": "37595496a4c059d20cca72f7145f345c3733d03ec778253dda25376eeb504e2e",
   "stats_past_year": "dce7d65c57127e48433d6c8dc047ffed43005205d962adeac4b3470d4e231403",
-  "stats_past_year_period": "acba6c83790c544bb03a00673508036663b561be8a09e611ea6103dee0e37aa2",
   "stats_patterns": "7e162b1016577fc1c02154d8c398689db28c7681ce5e15c5d6d1f1133e792e9a",
   "stats_percent_right_90_days": "c737e5f29f71520be516d9a9559b0d919f1785b4ebe4bd01413d33f67ddf3d17",
   "stats_right_in_last_days": "0ab96d8a41cdd44bf99f9066469c7f05b83416e02ffa3eced938b0b252e0a3b9",
@@ -89,6 +87,7 @@
     <string name="stats_go_to_today">Heute</string>
     <string name="stats_not_yet">Noch nicht</string>
     <string name="stats_part_failed">Diesen Teil konnten wir nicht laden.</string>
+    <string name="stats_days_studied">Lerntage</string>
     <string name="stats_best_day">Bester Tag</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Gleich</string>
@@ -136,8 +135,8 @@
     <string name="stats_less">Weniger</string>
     <string name="stats_more">Mehr</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">An %1$s Tag in den letzten 12 Monaten gelernt</item>
-        <item quantity="other">An %1$s Tagen in den letzten 12 Monaten gelernt</item>
+        <item quantity="one">%1$s Tag mit Lernaktivität in den letzten %2$d Monaten</item>
+        <item quantity="other">%1$s Tage mit Lernaktivität in den letzten %2$d Monaten</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Nicht gelernt</string>
@@ -214,10 +213,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Energie nach Tag</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Letzter Monat</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">Letzte 3 Monate</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Letztes Jahr</string>
 </resources>

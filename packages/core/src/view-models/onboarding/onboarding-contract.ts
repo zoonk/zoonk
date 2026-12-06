@@ -75,7 +75,7 @@ export const goalUnderstandingInputSchema = z
   })
   .strict()
   .refine((input) => !input.materialIntent || Boolean(input.sourceIds?.length), {
-    message: "A material intent needs the material in sourceIds",
+    error: "A material intent needs the material in sourceIds",
     path: ["materialIntent"],
   })
   .meta({ id: "GoalUnderstandingInput" });

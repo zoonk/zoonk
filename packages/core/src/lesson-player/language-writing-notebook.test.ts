@@ -85,6 +85,7 @@ async function writeAnswer({
   });
 
   expect(result).toMatchObject({ result: { savedMistake: true }, status: "checked" });
+
   await flush();
   return listCurrentUserMistakes(mistakeListInputSchema.parse({}));
 }
@@ -106,6 +107,7 @@ describe("language writing in the mistakes notebook", () => {
     "does not invent a cause for a %s learner's writing mistake",
     async (state) => {
       const notebook = await writeAnswer({ state });
+
       expect(notebook).toMatchObject({ mistakes: [{ cause: null }] });
       expect(classifyMistakeCause).not.toHaveBeenCalled();
     },
@@ -125,6 +127,7 @@ describe("language writing in the mistakes notebook", () => {
     },
   ])("does not call a sample or an ambiguous correction the right answer: %j", async (grade) => {
     const notebook = await writeAnswer(grade);
+
     expect(notebook).toMatchObject({ mistakes: [{ snapshot: { correctAnswer: null } }] });
   });
 

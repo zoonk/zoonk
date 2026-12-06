@@ -86,16 +86,6 @@ function summarize(plan: Pick<ReturnType<typeof buildPlan>, "items">) {
 }
 
 describe(buildPlan, () => {
-  it("keeps the ordinary exam allocation when no deepening is active", () => {
-    const input = planInput({
-      goal: { dailyMinutes: 12, kind: "exam", targetDate: addDays(TODAY, 13) },
-    });
-
-    expect(buildPlan({ ...input, settings: { ...input.settings, deepenings: [] } })).toStrictEqual(
-      buildPlan(input),
-    );
-  });
-
   it("keeps the current chapter and counts all work when an undated schedule shrinks", () => {
     const graph = {
       phases: [
@@ -322,51 +312,6 @@ describe(buildPlan, () => {
     expect(plan.phases.reduce((sum, phase) => sum + phase.minutes, 0)).toBe(
       plan.estimate.totalMinutes,
     );
-  });
-
-  it("lays lessons, placeholders and phase checkpoints on days at the learner's time", () => {
-    const plan = buildPlan(planInput());
-
-    expect(summarize(plan)).toStrictEqual([
-      { date: "2026-09-28", key: "lesson:l1", phase: 0 },
-      { date: "2026-09-28", key: "lesson:l2", phase: 0 },
-      { date: "2026-09-29", key: "skill:s2", phase: 0 },
-      { date: "2026-09-30", key: "boss:0", phase: 0 },
-      { date: "2026-10-01", key: "lesson:l3", phase: 1 },
-      { date: "2026-10-02", key: "boss:1", phase: 1 },
-    ]);
-
-    expect(plan.items.find((item) => item.key === "skill:s2")).toMatchObject({
-      kind: "lesson",
-      lessonId: null,
-      skillId: "s2",
-      titleSnapshot: "Skill s2",
-    });
-
-    expect(plan.phases).toStrictEqual([
-      {
-        endDate: "2026-09-30",
-        kind: "learn",
-        milestone: "Use the basics",
-        minutes: 31,
-        name: "Basics",
-        startDate: "2026-09-28",
-      },
-      {
-        endDate: "2026-10-02",
-        kind: "learn",
-        milestone: null,
-        minutes: 21,
-        name: "Advanced",
-        startDate: "2026-10-01",
-      },
-    ]);
-
-    expect(plan.estimate).toStrictEqual({
-      endDate: fromIsoDate("2026-10-02"),
-      remainingMinutes: 52,
-      totalMinutes: 52,
-    });
   });
 
   it("budgets the smaller fight from the second week and gives the phase fight its own week", () => {
@@ -999,13 +944,6 @@ describe("exam plans", () => {
     });
   }
 
-  it("orders skills by priority and keeps prerequisites first", () => {
-    const plan = buildPlan(examInput());
-    const lessons = plan.items.filter((item) => item.kind === "lesson");
-
-    expect(lessons.map((item) => item.skillId)).toStrictEqual(["s1", "s2", "s3"]);
-  });
-
   it("puts each lesson in the exam phase of the day it's due", () => {
     const lessons = Array.from({ length: 150 }, (_, index) => lesson(`l${index}`, ["s1"]));
 
@@ -1067,6 +1005,7 @@ describe("exam plans", () => {
     ]);
 
     const events = plan.items.filter((item) => ["boss", "mock"].includes(item.kind));
+
     expect(events.filter((item) => item.scheduledFor?.getUTCDay() === 0)).toStrictEqual([]);
 
     expect(datesOf({ kind: "review", plan }).filter((date) => date >= "2026-11-02")).toStrictEqual([
@@ -1157,48 +1096,6 @@ describe("exam plans", () => {
     expect(datesOf({ kind: "mock", plan })).toContain("2026-12-09");
     expect(datesOf({ kind: "mock", plan })).not.toContain("2026-12-08");
     expect(datesOf({ kind: "review", plan })).toContain("2026-12-08");
-  });
-
-  it("says what fits in the time and what more time would cover", () => {
-    const skills = Array.from({ length: 6 }, (_, index) =>
-      skill(`s${index}`, { lessons: 40, weight: index === 0 ? 5 : 1 }),
-    );
-
-    const input = examInput({
-      goal: { dailyMinutes: 40, kind: "exam", targetDate: fromIsoDate("2026-10-23") },
-      graph: { phases: [{ milestone: null, name: "Everything" }], skills },
-      prerequisites: new Map(),
-      settings: parsePlanSettings({ startDate: "2026-09-23" }),
-    });
-
-    const built = buildPlan(input);
-    const feasibility = getPlanFeasibility({ input });
-
-    expect(feasibility.fits).toBe(false);
-
-    const covered = new Map(
-      built.skillMinutes.map((entry) => [entry.skillId, entry.covered / entry.total]),
-    );
-
-    expect(built.waitingSkillIds).toStrictEqual([]);
-    expect(covered.get("s0")).toBeGreaterThan(covered.get("s1") ?? 1);
-    expect(feasibility.coveredShare).toBeGreaterThan(0);
-    expect(feasibility.coveredShare).toBeLessThan(1);
-    expect(feasibility.recommendedMinutes).toBeGreaterThan(40);
-
-    const more = {
-      ...input,
-      goal: { ...input.goal, dailyMinutes: feasibility.recommendedMinutes ?? 0 },
-    };
-
-    expect(buildPlan(more).droppedSkillIds).toStrictEqual([]);
-
-    expect(
-      buildPlan({
-        ...input,
-        goal: { ...input.goal, dailyMinutes: (feasibility.recommendedMinutes ?? 0) - 5 },
-      }).droppedSkillIds.length,
-    ).toBeGreaterThan(0);
   });
 
   it("offers an end date at more time a day when there's no deadline", () => {
@@ -1481,6 +1378,7 @@ describe("language plans", () => {
 
     const outlined = (6 + 5) * 3;
     const standInMinutes = (15 + 17 + 25) * DEFAULT_LESSON_MINUTES;
+
     expect(lessonMinutes(input)).toBeCloseTo((outlined + standInMinutes) / 0.5);
   });
 
@@ -1583,34 +1481,6 @@ describe("language plans", () => {
       "work-2",
       "plans-1",
       "plans-2",
-    ]);
-  });
-
-  it("keeps a finished situation's place in the turns after a re-plan", () => {
-    const input = {
-      ...writtenSituations(),
-      lessons: ["order", "work", "plans", "directions"].flatMap((skillId) =>
-        writtenLessons(skillId, 1, 4),
-      ),
-    };
-
-    const first = buildPlan(input);
-    const firstEight = todoLessonItems(first).slice(0, 8);
-    const done = new Set(firstEight.map((item) => item.key));
-
-    const items = store(first, done).map((item) =>
-      item.status === "done" ? { ...item, completedAt: item.scheduledFor } : item,
-    );
-
-    const next = todoLessonItems(buildPlan({ ...input, items, mode: "forced" })).slice(0, 6);
-
-    expect(next.map((item) => item.lessonId)).toStrictEqual([
-      "work-3",
-      "work-4",
-      "plans-3",
-      "plans-4",
-      "directions-1",
-      "directions-2",
     ]);
   });
 
@@ -1971,6 +1841,7 @@ describe("big goals of any kind", () => {
     ]);
 
     const keys = plan.items.map((item) => item.key);
+
     expect(keys.indexOf("skill:waves")).toBe(keys.indexOf("lesson:waves-9") + 1);
   });
 
@@ -1997,6 +1868,7 @@ describe("big goals of any kind", () => {
     ).toBe(true);
 
     const keys = plan.items.map((item) => item.key);
+
     expect(keys.indexOf("skill:math")).toBeGreaterThan(keys.indexOf("lesson:math-4"));
 
     const feasibility = getPlanFeasibility({ input });

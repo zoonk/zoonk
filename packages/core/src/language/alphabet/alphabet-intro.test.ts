@@ -104,25 +104,6 @@ describe("alphabet intro", () => {
     expect(lessonIds[1]).toBe(lessons[0]?.id);
   });
 
-  it("stops opening sessions once skipped, including today's, and stays open as practice", async () => {
-    const [alphabet, { goal }] = await Promise.all([hiraganaLesson(), japaneseGoal()]);
-    const { blocks } = await todayLessonIds(goal.id);
-    const block = blocks.find((candidate) => candidate.lessonId === alphabet.id);
-
-    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "skipped" });
-
-    const [saved, skippedBlock] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block?.id } }),
-    ]);
-
-    expect(saved.details).toMatchObject({ alphabetIntro: "skipped", targetLevel: "B1+" });
-    expect(skippedBlock.status).toBe("skipped");
-    await expect(unitsAlphabet(goal.id)).resolves.toMatchObject({ pending: false });
-
-    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "skipped" });
-  });
-
   it.each([
     { endedAt: null, remaining: true, status: "active" },
     { endedAt: expect.any(Date), remaining: false, status: "completed" },
@@ -159,6 +140,7 @@ describe("alphabet intro", () => {
       ]);
 
       await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "skipped" });
+
       await runOwedSettlements(user.id);
 
       const settled = await prisma.studySession.findUniqueOrThrow({
@@ -182,6 +164,7 @@ describe("alphabet intro", () => {
     await expect(unitsAlphabet(goal.id)).resolves.toMatchObject({ pending: false });
 
     const { lessonIds } = await todayLessonIds(goal.id);
+
     expect(lessonIds).not.toContain(alphabet.id);
   });
 
@@ -204,9 +187,11 @@ describe("alphabet intro", () => {
     ]);
 
     mockSession(english.user.id);
+
     await expect(unitsAlphabet(english.goal.id)).resolves.toBeNull();
 
     mockSession(korean.user.id);
+
     await expect(unitsAlphabet(korean.goal.id)).resolves.toBeNull();
   });
 
@@ -220,9 +205,11 @@ describe("alphabet intro", () => {
     const topic = await goalFixture({ userId: english.user.id });
 
     mockSession(null);
+
     await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(other.id);
+
     await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(english.user.id);

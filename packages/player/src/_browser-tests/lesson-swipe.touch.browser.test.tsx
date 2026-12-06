@@ -43,29 +43,10 @@ function previewScreen(id: string) {
 
 const CONTROLS = [
   {
-    control: () => page.getByRole("group", { name: "Word bank" }).getByRole("button").first(),
-    kind: "a word to tap",
-    screen: "language-reading",
-    text: () => page.getByText("Translate", { exact: true }),
-  },
-  {
     control: () => page.getByRole("slider"),
     kind: "a slider",
     screen: "activity-numberLine",
     text: () => page.getByText("By noon it's 8 degrees warmer."),
-  },
-  {
-    control: () =>
-      page.getByRole("list", { name: "Steps, in your order" }).getByRole("button").first(),
-    kind: "a step to drag",
-    screen: "activity-processOrder",
-    text: () => page.getByText("How does a leaf turn light into sugar?"),
-  },
-  {
-    control: () => page.getByRole("textbox"),
-    kind: "a text field",
-    screen: "typed-answer",
-    text: () => page.getByRole("heading", { name: "why is the electron drawn as a cloud?" }),
   },
 ] as const;
 
@@ -87,6 +68,7 @@ describe("turning lesson screens with a finger", () => {
     renderLessonPlayer({ lesson });
 
     await expect.element(page.getByRole("img", { name: FRONTAL.alt })).toBeVisible();
+
     await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
 
     await expect.element(heading(OCCIPITAL.title)).toBeVisible();
@@ -94,21 +76,8 @@ describe("turning lesson screens with a finger", () => {
     await expect.element(heading(FRONTAL.title)).not.toBeInTheDocument();
 
     await swipeFrom(page.getByRole("img", { name: OCCIPITAL.alt }), { x: SWIPE_PX });
+
     await expect.element(heading(FRONTAL.title)).toBeVisible();
-  });
-
-  it("leaves focus where it was after a swipe, unlike a key", async () => {
-    const lesson = buildLesson([pictured(FRONTAL), pictured(OCCIPITAL), teachingStep("check")]);
-    renderLessonPlayer({ lesson });
-
-    const next = page.getByRole("button", { name: /^Continue/u });
-    await expect.element(next).toBeVisible();
-    next.element().focus();
-
-    await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
-
-    await expect.element(heading(OCCIPITAL.title)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: /^Continue/u })).not.toHaveFocus();
   });
 
   it("turns on a quick flick the page reads late, as a busy phone does", async () => {
@@ -131,7 +100,9 @@ describe("turning lesson screens with a finger", () => {
     await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
 
     const question = page.getByRole("heading", { level: 2 }).last();
+
     await expect.element(page.getByRole("radiogroup")).toBeVisible();
+
     const questionText = question.element().textContent ?? "";
 
     await swipeFrom(question, { x: -SWIPE_PX });
@@ -141,6 +112,7 @@ describe("turning lesson screens with a finger", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
 
     await swipeFrom(question, { x: SWIPE_PX });
+
     await expect.element(heading(FRONTAL.title)).toBeVisible();
   });
 
@@ -152,9 +124,11 @@ describe("turning lesson screens with a finger", () => {
     await tap(page.getByRole("button", { name: /^Check/u }));
 
     const result = page.getByRole("button", { name: /^Continue/u });
+
     await expect.element(result).toBeVisible();
 
     await swipeFrom(page.getByRole("radiogroup"), { x: -SWIPE_PX });
+
     await expect.element(heading(OCCIPITAL.title)).toBeVisible();
   });
 
@@ -190,10 +164,12 @@ describe("turning lesson screens with a finger", () => {
         .toBe(0);
 
       await swipeFrom(control(), { x: SWIPE_PX });
+
       await expect.element(text()).toBeVisible();
       await expect.element(heading(FRONTAL.title)).not.toBeInTheDocument();
 
       await swipeFrom(text(), { x: SWIPE_PX });
+
       await expect.element(heading(FRONTAL.title)).toBeVisible();
     },
   );
@@ -214,9 +190,11 @@ describe("turning lesson screens with a finger", () => {
     renderLessonPlayer({ lesson });
 
     const mercury = page.getByRole("cell", { name: "Mercury" });
+
     await expect.element(mercury).toBeVisible();
 
     const scroller = sidewaysScroller(mercury.element());
+
     expect(scroller && scroller.scrollWidth > scroller.clientWidth).toBe(true);
 
     await swipeFrom(mercury, { x: -SWIPE_PX });

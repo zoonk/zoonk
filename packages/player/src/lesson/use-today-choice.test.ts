@@ -40,6 +40,7 @@ describe("today choices with readable storage", () => {
 
   it("keeps a cleared choice in this tab when removal is rejected", () => {
     stored.set(KEY, TODAY);
+
     expect(isChosenToday(KEY)).toBe(true);
 
     storage.removeItem.mockImplementationOnce(() => {
@@ -64,14 +65,17 @@ describe("today choices with readable storage", () => {
     expect(isChosenToday(KEY)).toBe(true);
 
     stored.delete(KEY);
+
     expect(isChosenToday(KEY)).toBe(false);
 
     setChosenToday(KEY, true);
     setChosenToday(KEY, false);
+
     expect(storage.getItem(KEY)).toBeNull();
     expect(isChosenToday(KEY)).toBe(false);
 
     stored.set(KEY, TODAY);
+
     expect(isChosenToday(KEY)).toBe(true);
   });
 });

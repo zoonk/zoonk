@@ -290,6 +290,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
       });
 
     await expect.soft(practiceItems()).resolves.toStrictEqual([]);
+
     await submitMockSection({ blockId: id, input: { timeZone: UTC }, section: 0 });
     await endMockBreak({ blockId: id });
     await finishMock({ blockId: id, input: { timeZone: UTC } });

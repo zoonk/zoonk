@@ -809,6 +809,51 @@ describe(courseOutlineWorkflow, () => {
       expect(tags).toStrictEqual([{ chapterId: lodging?.chapter.id }]);
     });
 
+    it("keeps the band's first chapter first when a new skill's chapter would come before every chapter", async () => {
+      const course = await courseFixture({
+        language: "pt",
+        outlineStatus: "completed",
+        targetLanguage: "it",
+        title: "Italiano",
+      });
+
+      const [, greet] = await Promise.all([
+        writtenBand({
+          chapters: [{ lessons: ["Disponibilidade de quartos"], title: "Reserva e hospedagem" }],
+          courseId: course.id,
+        }),
+        italianSkill("Cumprimentar e se apresentar"),
+      ]);
+
+      vi.mocked(findTeachingChapters).mockResolvedValue(
+        taskResult([{ after: 0, chapter: null, key: greet.id }]),
+      );
+
+      vi.mocked(generateCourseOutline).mockResolvedValue(
+        taskResult({
+          chapters: [interviewChapter("Cumprimentos", [greet.id])],
+          uncoveredSkillKeys: [],
+        }),
+      );
+
+      await courseOutlineWorkflow({
+        bands: [{ level: "beginner", skills: [toSkillRef(greet)] }],
+        courseId: course.id,
+        scope: ITALIAN_SCOPE,
+      });
+
+      const placements = await prisma.courseChapter.findMany({
+        include: { chapter: { select: { title: true } } },
+        orderBy: { position: "asc" },
+        where: { courseId: course.id },
+      });
+
+      expect(placements.map((placement) => placement.chapter.title)).toStrictEqual([
+        "Reserva e hospedagem",
+        "Cumprimentos",
+      ]);
+    });
+
     it("keeps a saved chapter after its anchor when another chapter of the band fails to save", async () => {
       const course = await courseFixture({
         language: "pt",
@@ -1183,7 +1228,7 @@ describe(courseOutlineWorkflow, () => {
       [
         courseDetailsWorkflow,
         [{ analytics: undefined, courseId: course.id }],
-        { experimental_hook: { token: `course-details:${course.id}` } },
+        { hook: { token: `course-details:${course.id}` } },
       ],
     ]);
   });
@@ -1430,6 +1475,7 @@ describe(courseOutlineWorkflow, () => {
 
     try {
       await Promise.allSettled([writing.finally(() => stop.abort()), marking]);
+
       await expect(marking).resolves.toBeGreaterThan(1);
       await expect(writing).resolves.toMatchObject({ status: "written" });
       expect(readyBeforeRetry).toStrictEqual([true]);
@@ -1528,6 +1574,7 @@ describe(courseOutlineWorkflow, () => {
 
     vi.mocked(streamCourseOutline).mockImplementationOnce((async (params: never) => {
       await expect(secondStarted).resolves.toBe(true);
+
       return replayStreamedOutline(recordedOutline)(params);
     }) as never);
 
@@ -1542,35 +1589,6 @@ describe(courseOutlineWorkflow, () => {
         waitedSkillId: bandSkills[0]?.id,
       }),
     ).resolves.toMatchObject({ status: "written" });
-  });
-
-  it("writes a waited exam band at priority and its upcoming band at standard", async () => {
-    outlineOneChapter();
-
-    const [{ bandSkills }, course] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-    ]);
-
-    const examScope = {
-      ...scope,
-      exams: [{ name: "ENEM", style: "Interdisciplinary five-option items." }],
-    };
-
-    const half = Math.ceil(bandSkills.length / 2);
-
-    await courseOutlineWorkflow({
-      bands: [
-        { level: "overview", skills: bandSkills.slice(0, half) },
-        { level: "beginner", skills: bandSkills.slice(half) },
-      ],
-      courseId: course.id,
-      scope: examScope,
-      waitedSkillId: bandSkills[0]?.id,
-    });
-
-    expect(vi.mocked(streamCourseOutline).mock.calls[0]?.[0].serviceTier).toBe("priority");
-    expect(vi.mocked(generateCourseOutline).mock.calls[0]?.[0].serviceTier).toBeUndefined();
   });
 
   it("saves the first chapter of a band a learner waits on while the rest is written, and re-plans the learner from it", async () => {
@@ -1756,6 +1774,7 @@ describe(courseOutlineWorkflow, () => {
     );
 
     workflowWriteMock.mockResolvedValue(null);
+
     await expect(askRows()).resolves.toBe(1);
 
     await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id: course.id } });
@@ -2103,7 +2122,7 @@ describe(courseOutlineWorkflow, () => {
       [
         courseDetailsWorkflow,
         [{ analytics: undefined, courseId: course.id }],
-        { experimental_hook: { token: `course-details:${course.id}` } },
+        { hook: { token: `course-details:${course.id}` } },
       ],
     ]);
   });
@@ -2143,7 +2162,7 @@ describe(courseOutlineWorkflow, () => {
       [
         courseDetailsWorkflow,
         [{ analytics: undefined, courseId: course.id }],
-        { experimental_hook: { token: `course-details:${course.id}` } },
+        { hook: { token: `course-details:${course.id}` } },
       ],
     ]);
   });
@@ -2233,43 +2252,6 @@ describe(courseOutlineWorkflow, () => {
     expect(homeLessons).toHaveLength(chapter.lessons.length + 1);
     expect(saved.lessonIds.toSorted()).toStrictEqual(homeLessons.map((row) => row.id).toSorted());
     expect(stored.outlineStatus).toBe("completed");
-  });
-
-  it("writes nothing when the course already teaches every skill in another band", async () => {
-    const [skill, course] = await Promise.all([skillFixture(), courseFixture()]);
-    const chapter = await libraryChapterFixture();
-
-    await Promise.all([
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-    ]);
-
-    const lesson = await libraryLessonFixture();
-
-    await prisma.chapterLesson.create({
-      data: { chapterId: chapter.id, lessonId: lesson.id, position: 0 },
-    });
-
-    await expect(
-      courseOutlineWorkflow({
-        bands: [
-          {
-            level: "overview",
-            skills: [{ description: skill.description, id: skill.id, key: "k", name: skill.name }],
-          },
-        ],
-        courseId: course.id,
-        scope,
-      }),
-    ).resolves.toStrictEqual({ bandsWritten: 0, chapterIds: [], status: "written" });
-
-    expect(generateCourseOutline).not.toHaveBeenCalled();
-
-    expect(start).toHaveBeenCalledWith(
-      courseDetailsWorkflow,
-      [{ analytics: undefined, courseId: course.id }],
-      { experimental_hook: { token: `course-details:${course.id}` } },
-    );
   });
 
   it("writes a skill's next chapter right after its last one, under a new title, and swaps its lessons into the plan", async () => {

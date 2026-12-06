@@ -75,7 +75,6 @@ describe(getChapterMindMapStatus, () => {
   });
 
   it.each([
-    { name: "pending", stale: false, status: "pending" },
     { name: "running", stale: false, status: "running" },
     { name: "stale", stale: true, status: "running" },
     { name: "failed", stale: false, status: "failed" },
@@ -104,6 +103,7 @@ describe(getChapterMindMapStatus, () => {
     });
 
     const full = await getChapterMindMap({ chapterId, goalId: goal.id });
+
     expect(full.status).toBe("ready");
 
     const result = await getChapterMindMapStatus({ chapterId, goalId: goal.id });

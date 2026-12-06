@@ -101,6 +101,7 @@ describe("an exam plan with official domain shares", () => {
     );
 
     const total = teaching.advanced + teaching.algebra;
+
     expect(total).toBeGreaterThan(0);
     expect(Math.abs(teaching.algebra - total * 0.65)).toBeLessThanOrEqual(DEFAULT_LESSON_MINUTES);
     expect(Math.abs(teaching.advanced - total * 0.35)).toBeLessThanOrEqual(DEFAULT_LESSON_MINUTES);
@@ -117,9 +118,11 @@ describe("an exam plan with official domain shares", () => {
 
   it("leaves estimates alone when a heading is missing a share or has no graph skills", () => {
     const partial = getExamDomainGroups([groups[0]!, { name: ADVANCED, topics: advancedTopics }]);
+
     expect(partial).toStrictEqual([]);
 
     const incomplete = { ...graph, skills: graph.skills.slice(0, 3) };
+
     expect(sizeExamDomains({ ...sizing, graph: incomplete })).toStrictEqual(incomplete);
   });
 

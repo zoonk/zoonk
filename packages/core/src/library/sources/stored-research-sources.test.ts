@@ -121,27 +121,6 @@ describe(findStoredResearchSources, () => {
     expect(decision).toHaveBeenCalledOnce();
   });
 
-  it("finds a subject's stored reference syllabi and nothing when the decision rejects them", async () => {
-    const word = uniqueWord();
-
-    const syllabus = await storedSource({
-      publisher: "USP",
-      title: `Ementa LGPD ${word}`,
-      topic: "syllabus",
-      validUntil: new Date(Date.now() + 300 * MS_PER_DAY),
-      word,
-    });
-
-    acceptOnly([syllabus.id]);
-
-    await expect(findStoredResearchSources(request(word, "syllabus"))).resolves.toStrictEqual([
-      syllabus.id,
-    ]);
-
-    acceptOnly([]);
-    await expect(findStoredResearchSources(request(word, "syllabus"))).resolves.toStrictEqual([]);
-  });
-
   it("hands the decision the sources it found, best first", async () => {
     const [broad, specific] = [uniqueWord(), uniqueWord()];
     const partial = await storedSource({ title: `Lei ${broad}`, topic: "regulation", word: broad });

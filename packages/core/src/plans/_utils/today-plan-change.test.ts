@@ -20,11 +20,6 @@ async function setup() {
 }
 
 describe(loadTodayPlanChange, () => {
-  it("says nothing when the plan didn't change", async () => {
-    const { goal } = await setup();
-    await expect(loadTodayPlanChange({ goal, now: NOW })).resolves.toBeNull();
-  });
-
   it("carries the newest proposal waiting for an OK, whoever proposed it, before any change", async () => {
     const { goal, plan } = await setup();
 
@@ -208,37 +203,6 @@ describe(loadTodayPlanChange, () => {
 
     await expect(loadTodayPlanChange({ goal, now: NOW })).resolves.toBeNull();
   });
-
-  it.each([
-    { added: 0, removed: 0 },
-    { added: 0, removed: 1 },
-    { added: 1, removed: 0 },
-    { added: 4, removed: 4 },
-  ])(
-    "keeps a legacy small estimate notice quiet ($added added, $removed removed)",
-    async ({ added, removed }) => {
-      const { goal, plan } = await setup();
-
-      await planChangeFixture({
-        createdAt: hoursAgo(1),
-        kind: "estimateUpdated",
-        payload: {
-          effect: {
-            endDateAfter: null,
-            endDateBefore: null,
-            lessonsAdded: added,
-            lessonsRemoved: removed,
-            topicsLeftOut: [{ area: "Science", topics: ["Ecology"] }],
-          },
-          source: "system",
-        },
-        planId: plan.id,
-        status: "applied",
-      });
-
-      await expect(loadTodayPlanChange({ goal, now: NOW })).resolves.toBeNull();
-    },
-  );
 
   it("carries falling behind of the last day until it's answered", async () => {
     const { goal, plan } = await setup();

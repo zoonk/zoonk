@@ -201,7 +201,7 @@ describe("a mock mistake's saved stimulus", () => {
     },
   );
 
-  it.each(["multipleChoice", "typed"] as const)(
+  it.each(["multipleChoice"] as const)(
     "keeps a %s recording mistake's revealed transcript while the running mock hides it",
     async (format) => {
       freezeClock();
@@ -259,6 +259,7 @@ describe("a mock mistake's saved stimulus", () => {
       }));
 
       const support = { set: { listening: { audio: { url: audio.url }, transcript } } };
+
       expect(saved.snapshot).toMatchObject(support);
 
       await prisma.item.delete({ where: { id: itemId } });

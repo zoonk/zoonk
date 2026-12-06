@@ -4,7 +4,6 @@ import {
   placementsAnswer,
   sortCard,
   takeBackLastCard,
-  unplacedItems,
 } from "./categorize-placements";
 
 const items = [{ id: "ice" }, { id: "wood" }, { id: "rust" }, { id: "sugar" }];
@@ -24,16 +23,6 @@ describe(placementsAnswer, () => {
       kind: "assignment",
       pairs: { ice: "physical", rust: "chemical", sugar: "chemical", wood: "chemical" },
     });
-  });
-});
-
-describe(unplacedItems, () => {
-  it("keeps the list order", () => {
-    expect(unplacedItems(items, { wood: "chemical" }).map((item) => item.id)).toStrictEqual([
-      "ice",
-      "rust",
-      "sugar",
-    ]);
   });
 });
 
@@ -68,10 +57,5 @@ describe(takeBackLastCard, () => {
       history: [],
       placements: {},
     });
-  });
-
-  it("leaves a sort with nothing to take back as it is", () => {
-    const sorted = { history: [], placements: { ice: "physical" } };
-    expect(takeBackLastCard(sorted)).toBe(sorted);
   });
 });

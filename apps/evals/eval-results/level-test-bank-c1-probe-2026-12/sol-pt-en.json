@@ -1,0 +1,740 @@
+{
+  "model": "openai/gpt-6.2-sol",
+  "learnerLanguage": "pt",
+  "targetLanguage": "en",
+  "level": "C1",
+  "counts": {
+    "reading": {
+      "requested": 12,
+      "generated": 12,
+      "kept": 11
+    },
+    "listening": {
+      "requested": 12,
+      "generated": 12,
+      "kept": 9
+    }
+  },
+  "costUsd": 0.172872,
+  "limitUsd": 0.5,
+  "batches": [
+    {
+      "part": {
+        "count": 4,
+        "offset": 0,
+        "skill": "reading"
+      },
+      "durationMs": 48539.914459,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 2872,
+            "inputTokens": 3336,
+            "outputTokens": 3056,
+            "reasoningTokens": 1492
+          },
+          "costUsd": 0.03866800000000001
+        }
+      ],
+      "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+      "userPrompt": "\nTARGET_LANGUAGE: US English\nLEARNER_LANGUAGE: Português Brasileiro\nLOCAL_CONTEXT:\n- Place: the United States\n- Money: US dollars, written $1,234.56\n- Numbers, dates and units: 1,234.56; dates as September 27, 2026 or 9/27/2026; 12-hour clock (3:30 p.m.); miles, pounds, gallons and °F in daily life, metric in science\n- Common first names: Emma, Liam, Olivia, Noah, Ava, Ethan, Sophia, Jamal, Priya, Diego\n- Cities and places: New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, Seattle, Atlanta, Miami, Denver; a grocery store, a diner, a gas station, the mall\n- Everyday life: Venmo and Zelle, credit cards and credit scores, sales tax added at the register, tips of 15 to 20 percent, federal and state income tax withheld from paychecks, Tax Day in April, 401(k) and IRA, Social Security, health insurance through an employer, ZIP codes, the DMV\n- School: elementary school (kindergarten to 5th grade), middle school (6th to 8th), high school (9th to 12th grade: freshman, sophomore, junior, senior), then community college or a four-year college; letter grades A to F and a GPA out of 4.0\n- National exams: SAT and ACT for college admission, AP exams, GED, GRE, GMAT, LSAT, MCAT, the bar exam, NCLEX, USMLE\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: reading\nWORDS: 90 to 120\nSITUATIONS:\n- 1: a review of a book, film, show or restaurant\n- 2: an opinion column on how people live or work\n- 3: a carefully worded email declining an offer\n- 4: an essay on ambition\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 4,
+        "skill": "reading"
+      },
+      "durationMs": 53017.416417,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3325,
+            "outputTokens": 3308,
+            "reasoningTokens": 1848
+          },
+          "costUsd": 0.034273200000000004
+        }
+      ],
+      "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+      "userPrompt": "\nTARGET_LANGUAGE: US English\nLEARNER_LANGUAGE: Português Brasileiro\nLOCAL_CONTEXT:\n- Place: the United States\n- Money: US dollars, written $1,234.56\n- Numbers, dates and units: 1,234.56; dates as September 27, 2026 or 9/27/2026; 12-hour clock (3:30 p.m.); miles, pounds, gallons and °F in daily life, metric in science\n- Common first names: Emma, Liam, Olivia, Noah, Ava, Ethan, Sophia, Jamal, Priya, Diego\n- Cities and places: New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, Seattle, Atlanta, Miami, Denver; a grocery store, a diner, a gas station, the mall\n- Everyday life: Venmo and Zelle, credit cards and credit scores, sales tax added at the register, tips of 15 to 20 percent, federal and state income tax withheld from paychecks, Tax Day in April, 401(k) and IRA, Social Security, health insurance through an employer, ZIP codes, the DMV\n- School: elementary school (kindergarten to 5th grade), middle school (6th to 8th), high school (9th to 12th grade: freshman, sophomore, junior, senior), then community college or a four-year college; letter grades A to F and a GPA out of 4.0\n- National exams: SAT and ACT for college admission, AP exams, GED, GRE, GMAT, LSAT, MCAT, the bar exam, NCLEX, USMLE\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: reading\nWORDS: 90 to 120\nSITUATIONS:\n- 1: a review of an art exhibition\n- 2: a column on city gardens\n- 3: a letter of resignation\n- 4: a feature on a craft tradition\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 8,
+        "skill": "reading"
+      },
+      "durationMs": 43365.84637500001,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3329,
+            "outputTokens": 2787,
+            "reasoningTokens": 1264
+          },
+          "costUsd": 0.029071200000000002
+        }
+      ],
+      "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+      "userPrompt": "\nTARGET_LANGUAGE: US English\nLEARNER_LANGUAGE: Português Brasileiro\nLOCAL_CONTEXT:\n- Place: the United States\n- Money: US dollars, written $1,234.56\n- Numbers, dates and units: 1,234.56; dates as September 27, 2026 or 9/27/2026; 12-hour clock (3:30 p.m.); miles, pounds, gallons and °F in daily life, metric in science\n- Common first names: Emma, Liam, Olivia, Noah, Ava, Ethan, Sophia, Jamal, Priya, Diego\n- Cities and places: New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, Seattle, Atlanta, Miami, Denver; a grocery store, a diner, a gas station, the mall\n- Everyday life: Venmo and Zelle, credit cards and credit scores, sales tax added at the register, tips of 15 to 20 percent, federal and state income tax withheld from paychecks, Tax Day in April, 401(k) and IRA, Social Security, health insurance through an employer, ZIP codes, the DMV\n- School: elementary school (kindergarten to 5th grade), middle school (6th to 8th), high school (9th to 12th grade: freshman, sophomore, junior, senior), then community college or a four-year college; letter grades A to F and a GPA out of 4.0\n- National exams: SAT and ACT for college admission, AP exams, GED, GRE, GMAT, LSAT, MCAT, the bar exam, NCLEX, USMLE\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: reading\nWORDS: 90 to 120\nSITUATIONS:\n- 1: an editorial on a school reform\n- 2: a memoir's pages about a first job\n- 3: a critique of a business book\n- 4: a column on parenting advice\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 0,
+        "skill": "listening"
+      },
+      "durationMs": 26822.374749999988,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3334,
+            "outputTokens": 1545,
+            "reasoningTokens": 190
+          },
+          "costUsd": 0.0166612
+        }
+      ],
+      "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+      "userPrompt": "\nTARGET_LANGUAGE: US English\nLEARNER_LANGUAGE: Português Brasileiro\nLOCAL_CONTEXT:\n- Place: the United States\n- Money: US dollars, written $1,234.56\n- Numbers, dates and units: 1,234.56; dates as September 27, 2026 or 9/27/2026; 12-hour clock (3:30 p.m.); miles, pounds, gallons and °F in daily life, metric in science\n- Common first names: Emma, Liam, Olivia, Noah, Ava, Ethan, Sophia, Jamal, Priya, Diego\n- Cities and places: New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, Seattle, Atlanta, Miami, Denver; a grocery store, a diner, a gas station, the mall\n- Everyday life: Venmo and Zelle, credit cards and credit scores, sales tax added at the register, tips of 15 to 20 percent, federal and state income tax withheld from paychecks, Tax Day in April, 401(k) and IRA, Social Security, health insurance through an employer, ZIP codes, the DMV\n- School: elementary school (kindergarten to 5th grade), middle school (6th to 8th), high school (9th to 12th grade: freshman, sophomore, junior, senior), then community college or a four-year college; letter grades A to F and a GPA out of 4.0\n- National exams: SAT and ACT for college admission, AP exams, GED, GRE, GMAT, LSAT, MCAT, the bar exam, NCLEX, USMLE\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: listening\nWORDS: 75 to 100\nSITUATIONS:\n- 1: a radio guest talking about their field\n- 2: someone looking back on a big decision\n- 3: a panel on a museum's new wing\n- 4: a podcast host on the culture of productivity\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 4,
+        "skill": "listening"
+      },
+      "durationMs": 37306.618625,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3325,
+            "outputTokens": 2332,
+            "reasoningTokens": 964
+          },
+          "costUsd": 0.0245132
+        }
+      ],
+      "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+      "userPrompt": "\nTARGET_LANGUAGE: US English\nLEARNER_LANGUAGE: Português Brasileiro\nLOCAL_CONTEXT:\n- Place: the United States\n- Money: US dollars, written $1,234.56\n- Numbers, dates and units: 1,234.56; dates as September 27, 2026 or 9/27/2026; 12-hour clock (3:30 p.m.); miles, pounds, gallons and °F in daily life, metric in science\n- Common first names: Emma, Liam, Olivia, Noah, Ava, Ethan, Sophia, Jamal, Priya, Diego\n- Cities and places: New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, Seattle, Atlanta, Miami, Denver; a grocery store, a diner, a gas station, the mall\n- Everyday life: Venmo and Zelle, credit cards and credit scores, sales tax added at the register, tips of 15 to 20 percent, federal and state income tax withheld from paychecks, Tax Day in April, 401(k) and IRA, Social Security, health insurance through an employer, ZIP codes, the DMV\n- School: elementary school (kindergarten to 5th grade), middle school (6th to 8th), high school (9th to 12th grade: freshman, sophomore, junior, senior), then community college or a four-year college; letter grades A to F and a GPA out of 4.0\n- National exams: SAT and ACT for college admission, AP exams, GED, GRE, GMAT, LSAT, MCAT, the bar exam, NCLEX, USMLE\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: listening\nWORDS: 75 to 100\nSITUATIONS:\n- 1: a scientist explaining a disputed finding\n- 2: a chef reflecting on criticism\n- 3: a manager giving guarded feedback\n- 4: an interview with an author\n",
+      "generated": 4
+    },
+    {
+      "part": {
+        "count": 4,
+        "offset": 8,
+        "skill": "listening"
+      },
+      "durationMs": 29888.50108399999,
+      "calls": [
+        {
+          "gatewayCharge": {
+            "coversUsage": false,
+            "usd": 0
+          },
+          "modelId": "openai/gpt-6.2-sol",
+          "usage": {
+            "cacheReadTokens": 2872,
+            "cacheWriteTokens": 0,
+            "inputTokens": 3329,
+            "outputTokens": 1677,
+            "reasoningTokens": 236
+          },
+          "costUsd": 0.0179712
+        }
+      ],
+      "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+      "userPrompt": "\nTARGET_LANGUAGE: US English\nLEARNER_LANGUAGE: Português Brasileiro\nLOCAL_CONTEXT:\n- Place: the United States\n- Money: US dollars, written $1,234.56\n- Numbers, dates and units: 1,234.56; dates as September 27, 2026 or 9/27/2026; 12-hour clock (3:30 p.m.); miles, pounds, gallons and °F in daily life, metric in science\n- Common first names: Emma, Liam, Olivia, Noah, Ava, Ethan, Sophia, Jamal, Priya, Diego\n- Cities and places: New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, Seattle, Atlanta, Miami, Denver; a grocery store, a diner, a gas station, the mall\n- Everyday life: Venmo and Zelle, credit cards and credit scores, sales tax added at the register, tips of 15 to 20 percent, federal and state income tax withheld from paychecks, Tax Day in April, 401(k) and IRA, Social Security, health insurance through an employer, ZIP codes, the DMV\n- School: elementary school (kindergarten to 5th grade), middle school (6th to 8th), high school (9th to 12th grade: freshman, sophomore, junior, senior), then community college or a four-year college; letter grades A to F and a GPA out of 4.0\n- National exams: SAT and ACT for college admission, AP exams, GED, GRE, GMAT, LSAT, MCAT, the bar exam, NCLEX, USMLE\n- Brands: real companies and brands, the ones above included, appear only in their ordinary use; a failure, a bug, a complaint or a mistake happens at a made-up company with a made-up name\nLEVEL: C1\nSKILL: listening\nWORDS: 75 to 100\nSITUATIONS:\n- 1: a documentary narrator on a vanishing trade\n- 2: a friend's careful reaction to news\n- 3: a debate on tourist taxes\n- 4: an architect on a controversial building\n",
+      "generated": 4
+    }
+  ],
+  "checker": {
+    "calls": [
+      {
+        "gatewayCharge": {
+          "coversUsage": false,
+          "usd": 0
+        },
+        "modelId": "openai/gpt-6.1-terra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6884,
+          "outputTokens": 966,
+          "reasoningTokens": 103
+        },
+        "costUsd": 0.011713999999999999
+      }
+    ],
+    "systemPromptHash": "135abd6f344bc774f3cbed633532eaf94405b54c7eacb55e5a4fa5e1775e0cad"
+  },
+  "questions": [
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "As pequenas variações nas cenas repetidas fazem o crítico sentir a perda daquela rotina familiar.",
+        "A venda da casa comove o crítico apesar das cenas repetidas, que pouco contribuem para esse efeito.",
+        "A repetição prende a atenção do crítico por preparar uma revelação sobre a relação entre os irmãos.",
+        "A rotina aproxima o crítico dos irmãos, mas é a imagem final que primeiro dá importância à varanda."
+      ],
+      "passage": "The first time the brothers carry the kitchen table out onto the porch, I checked how much of the movie was left. By the third, I caught myself waiting to see whether Ray would take the heavy end without being asked. There isn't much to tell you about this family that a plot summary wouldn't make sound like a clerical error. The mother calls; somebody comes over; the rain starts. Yet when the house finally sells, the shot of the empty porch is the one I wanted back. I'd have sworn an hour earlier that there was nothing there to miss.",
+      "question": "Como a reação do crítico às cenas que se repetem ajuda a explicar o impacto da imagem final da varanda?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The repetitions draw the critic into the family's routine, making the empty porch feel like a loss."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "A empresa conta como tempo devolvido uma liberdade que, na prática, depende da posição dos funcionários na equipe.",
+        "A empresa oferece o mesmo tempo livre a todos, mas os novatos ainda preferem acompanhar as reuniões de perto.",
+        "O levantamento registra uma economia real de tempo, mas deixa de mostrar em quais grupos ela se concentra.",
+        "O levantamento identifica as reuniões que podem ser dispensadas, mas não revela quanto tempo os veteranos gastam se atualizando."
+      ],
+      "passage": "When our Denver office started putting a little leaf next to meetings you could skip, I thought the leaf was rather sweet. Then I noticed who actually skipped. The people who had been around long enough to say 'Catch me up later' were also the ones who could wander over to somebody's desk and get the unabridged version. New hires dutifully collected leaves on their calendars and attended anyway. Last week a manager showed me a chart of all the hours we'd given back to staff. I recognized the number. It was the sum of the hours with leaves next to them.",
+      "question": "O que o colunista põe em dúvida ao explicar, no fim, de onde saiu o número apresentado pelo gerente?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The reported total counts every optional meeting, though the freedom to skip varies in practice."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "A pessoa aceita contribuir com o trabalho anterior sem que isso seja tomado como aval ao rumo atual.",
+        "A pessoa aceita que o relatório seja usado, desde que seu nome não fique associado ao trabalho já feito.",
+        "A pessoa aceita apoiar publicamente a reabertura, mas deixa a cargo de Priya a responsabilidade pelos dados do teste.",
+        "A pessoa aceita orientar as próximas decisões do comitê, desde que essa participação fique restrita aos bastidores da reabertura."
+      ],
+      "passage": "Thank you for asking me to chair the library's reopening committee. I was glad to see the Saturday reading room back in the plans. I won't be taking the chair. Please do circulate my signed report on our trial run, including the attendance figures; Priya can speak to how we gathered them. The sentence in the announcement about my 'return to see the project through' is probably best left out. The report was written before the board decided who would be able to book the room. I've kept next Thursday free if the committee would like to go over the numbers.",
+      "question": "Que distinção a pessoa que escreve estabelece ao pedir que o relatório circule, mas que a frase seja retirada do anúncio?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The signed report can be shared, but the proposed announcement would imply ongoing endorsement or involvement."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Ele abandona a ideia de trabalhar em condições melhores ao perceber que consegue produzir obras de que gosta na garagem.",
+        "Ele continua querendo condições melhores, mas deixa de fazer delas um requisito para começar e avaliar o próprio trabalho.",
+        "Ele passa a ver a experiência na garagem como prova de que precisa de um espaço próprio para se dedicar à pintura.",
+        "Ele aceita pintar num espaço improvisado, mas prefere adiar qualquer julgamento sobre o próprio trabalho até conseguir a iluminação desejada."
+      ],
+      "passage": "For years I wanted a studio of my own. I could describe the light in it down to the hour. The year I could finally afford one, I started talking about needing higher ceilings. A friend offered me a corner of her garage that winter, and I took it, mostly to put an end to a conversation we'd been having since June. The first painting I finished there looked worse on the wall than it had in my head. By spring there were six more, and I knew which two were worth keeping. I still want better light. I also have something to move closer to the window.",
+      "question": "Que mudança o ensaísta sugere na relação com a própria ambição?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The writer still wants better light but has begun making and judging paintings without it."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "A distância vira um gesto de respeito, mas já não fica claro a quem.",
+        "A distância vira um sinal de que a montagem não consegue conciliar seus estilos.",
+        "A distância vira uma formalidade do museu que a exposição acaba mostrando ser dispensável.",
+        "A distância vira uma forma de admirar os retratos sem se distrair com anotações pessoais."
+      ],
+      "passage": "The first room of this Chicago exhibition gives family snapshots the hush usually reserved for oil paintings. In the next, the same faces turn up on a kitchen table, in facsimiles you can pick up and turn over. I caught myself wishing the curator had settled on a register. Then I found a portrait I'd admired from a distance, with “Don't send this one” scrawled across the back. Upstairs, where the frames return, the hush feels altogether different. I still stood back from the portraits, though by then I was less sure whose wishes I was respecting.",
+      "question": "Como a experiência na exposição muda o sentido que a pessoa que escreve a resenha atribui ao gesto de manter distância dos retratos?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The inscription complicates the reviewer's sense of whose wishes the respectful distance honors."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "Quem cuida da horta passa a falar em nome de quem toma as decisões.",
+        "Quem cuida da horta passa a definir o horário que a prefeitura divulga aos visitantes.",
+        "Quem cuida da horta passa a deixar o atendimento aos visitantes a cargo da prefeitura.",
+        "Quem cuida da horta passa a abrir o portão conforme combina com cada visitante."
+      ],
+      "passage": "When Seattle started listing neighborhood gardens on its parks map, I clipped out the notice. After years of telling people to look for the gap in the fence, it was nice to have an address. This spring our plot acquired opening hours, which I learned about from a woman who'd come across town to find the gate locked. I let her in. Last Saturday I heard myself tell another visitor, “We open at nine.” I'd spent the previous evening trying to find out who'd decided that. The parks department has since sent us a fresh stack of maps.",
+      "question": "Que mudança no papel de quem cuida da horta a coluna sugere com a fala sobre o horário de abertura?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The gardener conveys an opening time despite not knowing who decided it."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "A ausência de erros é um bom resultado, mas depende de manter a conferência.",
+        "A ausência de erros indica que a conferência dos pedidos já pode ser deixada de lado.",
+        "A ausência de erros com os pedidos faz do fechamento da porta a única pendência.",
+        "A ausência de erros mostra que Noah deve assumir a conferência dos pedidos após a saída dela."
+      ],
+      "passage": "Dear Priya,\n\nI'm writing to confirm that my last day will be June 14. I've attached the handover notes and signed off on everything except the entry for duplicate orders. The form asks whether the issue is resolved. We haven't sent a duplicate since February, which is a result I'd be happy to put my name to. The back door hasn't been left open since February either. Noah gives it a tug on his way out. I've put both his name and the evening order check on the handover sheet, in the same column.\n\nBest,\nEmma",
+      "question": "O que a comparação com a porta dos fundos esclarece sobre a avaliação que Emma faz dos pedidos duplicados?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "Like the closed door, the absence of duplicates depends on an ongoing check."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "A falta de semelhança mostra que o cesto antigo serviu de referência apenas no início.",
+        "O cesto da garrafa térmica recupera um detalhe do formato antigo que os demais abandonaram.",
+        "A continuidade está no modo de avaliar os cestos, não na semelhança entre eles.",
+        "Os novos usos dos cestos tornam desnecessário o tipo de avaliação que Ava fazia do cesto antigo."
+      ],
+      "passage": "At a basketmaking workshop in Maine, Ava brought out a market basket her grandfather had made. The rim dipped on one side, and a student asked if we ought to copy that too. Ava lifted the basket without looking down, then set it aside and asked us to bring in something we actually carried. The next morning there were lunch containers, gardening gloves, and a thermos that wouldn't stand up in anybody's bag. By Friday the baskets on the bench bore no family resemblance. Ava picked up the one made for the thermos and tested its balance without looking down.",
+      "question": "Que ligação a reportagem estabelece entre o cesto do avô de Ava e os cestos feitos na oficina?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "Ava tests both baskets in the same way, while the new baskets differ in appearance."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "A mudança torna as notas imparciais ao substituir o julgamento de quem avalia por critérios objetivos.",
+        "A mudança enfraquece a avaliação ao impedir que o cumprimento dos prazos tenha consequências para o aluno.",
+        "A mudança serve principalmente para dar mais peso à pontualidade na avaliação do desempenho em química.",
+        "A mudança deixa mais claro o que está sendo avaliado, sem eliminar as decisões de quem avalia."
+      ],
+      "passage": "The district’s new report card gives deadlines their own column. A late lab report can now earn an A in chemistry and a mark against punctuality. At Tuesday’s hearing, one parent called that a retreat from judgment; another said grades would finally be objective. I wouldn’t put much stock in either account. Someone still has to decide which deadlines matter, and what to do when a student misses one. But those choices used to disappear into a letter that looked as though it had been handed down by chemistry itself. Next fall, when a parent asks about a mark, at least we’ll know which conversation we’re having.",
+      "question": "Como o editorial avalia a mudança no boletim escolar?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          3
+        ],
+        "work": "Separate marks clarify what is being assessed, although people still make decisions about deadlines."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: Separate marks clarify what is being assessed, although people still make decisions about deadlines."
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "Ainda vê a insistência de Marlene como o lado engraçado da cena, mas já não precisa exagerar para mostrá-lo.",
+        "Hoje prefere lembrar como tomou a iniciativa de resolver o problema, em vez de destacar a reação de Marlene.",
+        "Ainda se ressente de Marlene por ter desconfiado de sua honestidade, mas prefere não dramatizar isso ao contar a história.",
+        "Hoje vê, no que antes rendia risadas, a consideração de Marlene ao não deixar que assumisse o prejuízo."
+      ],
+      "passage": "For years, when I told people about my first job at a diner in Denver, I did the bit about Marlene making me count the till twice. It got a reliable laugh, especially if I did her voice. What I left out was that the first time the drawer came up short, I reached for my own wallet. Marlene slid it back toward me. “We haven't counted it twice,” she said. The money turned up under a stack of singles. I still hear her saying it, though these days I leave the voice alone.",
+      "question": "O que o fato de a pessoa que narra já não imitar a voz de Marlene revela sobre como vê a cena hoje?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          3
+        ],
+        "work": "The narrator now sees Marlene's consideration where the anecdote once mainly got laughs."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "Porque transformam os casos narrados em exercícios que o leitor pode levar para reuniões.",
+        "Porque recuperam detalhes que a narrativa deixou em segundo plano e os colocam no centro da discussão.",
+        "Porque revelam o que o livro deixa de lado ao formular os problemas.",
+        "Porque ajudam a descobrir em que ponto a comunicação das equipes começou a falhar."
+      ],
+      "passage": "The author of this new book on decision making likes to end a chapter with a question the reader can take to a meeting. After a story about a warehouse crew that stopped reporting delays, he offers this one: “How can we get better information sooner?” The crew, we learn in passing, had been losing its shift bonuses whenever it reported a delay. By the last chapter I was looking forward to those little questions. I’d read each one, then go back through the chapter to see what had to drop out of the story for the question to sound like the natural thing to ask.",
+      "question": "Por que as perguntas no fim dos capítulos passam a interessar a quem escreve a resenha?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          2
+        ],
+        "work": "The questions interest the reviewer as clues to what the book omits when framing problems."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Prolongar a conversa até entender o que a filha quis dizer com uma resposta tão breve.",
+        "Pedir desculpas sem esperar que a filha também tranquilize quem se desculpou.",
+        "Explicar por que perdeu a paciência, em vez de encerrar o pedido logo depois de admitir o erro.",
+        "Dar mais tempo à filha antes de voltar ao assunto para confirmar que as duas partes fizeram as pazes."
+      ],
+      "passage": "My daughter was eight when I tried out the advice about apologizing without a “but.” I’d snapped at her for leaving a wet towel on the couch. That evening, I said I shouldn’t have raised my voice, and stopped there. She said, “Okay,” and went back to sorting her markers. I’d pictured something a little warmer; apparently I’d even made room for it in the timing of my speech. A week later, when I asked whether we were good, she said, “I thought we were done with that.” The advice column had been very clear about where to put the period. It had less to say about leaving it there.",
+      "question": "Que aprendizado sobre pedir desculpas a pessoa que escreve a coluna tira da conversa com a filha?",
+      "skill": "reading",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The writer learns to let the apology stand without seeking reassurance from the daughter."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "É dar à pessoa entrevistada tempo para conseguir concluir o relato que começou a contar.",
+        "É dar à pessoa entrevistada espaço para decidir se a pausa faz parte do relato.",
+        "É tomar o silêncio da pessoa entrevistada como sinal de que o assunto deve ficar encerrado.",
+        "É usar as pausas para identificar quais lembranças teriam mais valor para a família da pessoa entrevistada."
+      ],
+      "passage": "In oral history, there's a temptation to call it a good interview if you come away with a neat story. I used to take pride in that. Now, if somebody stops halfway through a memory, I might let it sit for a while. I don't necessarily leave it there, though. At the end I'll ask whether they'd like to hear that bit played back. Sometimes they pick up right where they left off; sometimes they tell me the pause is the part they want their grandkids to hear.",
+      "question": "O que a maneira de lidar com as pausas revela sobre a ideia de uma boa entrevista para a pessoa convidada?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          1
+        ],
+        "work": "Interviewees can decide whether to continue the memory or keep the pause as part of it."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: Interviewees can decide whether to continue the memory or keep the pause as part of it."
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Vê no trabalho da amiga a confirmação de que teria sido melhor aceitar a promoção.",
+        "Reconhece o que perdeu sem exigir que a vida que escolheu compense essa perda.",
+        "Conclui que as noites com a filha acabaram compensando as oportunidades profissionais de que abriu mão.",
+        "Percebe que montar uma equipe já não tem o mesmo apelo que tinha na época."
+      ],
+      "passage": "When I turned down the promotion in Atlanta, I kept a running tally of the evenings I'd have lost if I'd taken it. As if Tuesday dinner could settle the matter. Then a friend got the job and told me about a team she'd put together. I knew exactly how much fun that would've been. These days, I can let her tell me about work without coming home and checking the books, so to speak. And when my daughter cancels dinner, I don't feel as though she's let down the whole enterprise.",
+      "question": "Como a pessoa que fala encara hoje a decisão de recusar a promoção em Atlanta?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The speaker recognizes the lost opportunity without requiring the chosen life to balance the books."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "Distingue a obra concluída da ala que ainda toma forma com o uso.",
+        "Ilustra com uma cena do cotidiano o sucesso já celebrado pela placa na inauguração.",
+        "Põe em dúvida a conclusão da obra ao destacar um problema de espaço para conversar.",
+        "Mostra que a equipe já havia previsto formas de convivência além das visitas guiadas."
+      ],
+      "passage": "Well, the plaque says the new wing was completed in May, and as far as the contractor's concerned, it was. Last Saturday, three people dragged chairs out of the reading room so they could keep talking after a tour. Our first instinct was to put them back. By closing time, we'd brought out two more. I suppose that's not the sort of thing you put on a plaque. Still, when the board asks how the building is coming along, that's the story I've been telling.",
+      "question": "Que efeito tem a passagem do tom oficial da placa para o relato sobre as cadeiras?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The completed construction contrasts with a space whose use continues to develop."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "Percebe em si o hábito de cobrar um resultado até dos momentos de descanso.",
+        "Acha que o descanso vale mais quando é reservado de propósito na rotina do dia.",
+        "Entende que o problema está em seguir metas rígidas para atividades que já dão prazer.",
+        "Passa a valorizar menos a praticidade doméstica por sentir falta de preparar o jantar."
+      ],
+      "passage": "I bought a rice cooker with a timer, and the first night I used it, I sat on the porch while dinner pretty much made itself. By Thursday I'd started putting that stretch on my calendar as reading time. Then I caught myself wondering whether a mystery novel counted. Now, I happen to like getting things done, and I'm keeping the rice cooker. But the other night I sat out there until the porch light came on, and if you're waiting to hear what I got out of it, so was I.",
+      "question": "O que o comentário final revela sobre a relação de quem apresenta o programa com a produtividade?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The final remark exposes the speaker's expectation of getting something productive from sitting outside."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Indica que os pontos sombreados dariam uma base mais confiável para o mapa meteorológico.",
+        "Indica que as duas equipes mediram condições térmicas em locais com usos diferentes.",
+        "Indica que a concentração de passageiros perto de um sensor alterou as leituras.",
+        "Indica que a área sombreada era pequena demais para influenciar a temperatura no ponto."
+      ],
+      "passage": "So, we put temperature sensors at bus stops around Phoenix, and the shaded stops came out cooler. Another team says their readings barely budged. I don't have a quarrel with their instruments. If I were drawing a weather map, I'd put mine where they put theirs, well clear of anything that might cast a shadow. But when I went back at five, there wasn't a soul by their sensor. The line for the bus had folded itself into a strip of shade about as wide as my desk.",
+      "question": "O que a descrição da fila acrescenta à explicação sobre a divergência entre as medições?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          1
+        ],
+        "work": "The other team's sensor was in the open, while passengers waited in the shade."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: The other team's sensor was in the open, while passengers waited in the shade."
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "Percebeu que acrescentar algo podia dar aparência de acabamento sem tornar a sopa mais saborosa.",
+        "Concluiu que a crítica não se sustentava e retomou a receita antiga com o acabamento de sempre.",
+        "Concluiu que faltava intensidade à sopa, mas que a manteiga e o vinagre escondiam o sabor principal.",
+        "Percebeu que o creme disfarçava o sabor que procurava realçar com a manteiga e o vinagre."
+      ],
+      "passage": "A reviewer said our squash soup tasted like a first draft. I took that as a cue to make it louder, so we tried smoked butter, then a hit of vinegar. Funny thing was, every time I tasted the soup before putting those in, I went back for another spoonful. With them in, I put the spoon down and made notes. We went back to the old recipe, more or less. I left off that little swirl of cream I'd always added, as if the bowl needed a signature.",
+      "question": "Como a pessoa responsável pela sopa acabou revendo a ideia de que o prato parecia inacabado?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The additions made the soup seem more finished but did not make the cook enjoy it more."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Que questione mais abertamente as decisões que Jamal já tomou.",
+        "Que tome decisões sem precisar esperar pelo aval de Jamal.",
+        "Que registre com mais clareza quais decisões cabem a Jamal.",
+        "Que siga o critério de Jamal ao decidir na ausência dele."
+      ],
+      "passage": "Jamal, the launch would have gone sideways if you hadn't stepped in. I made sure that went into my notes. I also sat in on the next planning meeting while you were out. People had the numbers and knew where things stood, but every time a choice came up, somebody wrote your name next to it. For the next launch, I'd love to hear someone say, 'Jamal would've done it differently,' and then tell me what they went ahead and did.",
+      "question": "No próximo lançamento, o que a pessoa que dá o retorno a Jamal gostaria de ver na equipe?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": true,
+        "picks": [
+          1
+        ],
+        "work": "The speaker wants team members to act on decisions rather than assign every choice to Jamal."
+      },
+      "droppedBy": "A face-value reading answers this C1 question: The speaker wants team members to act on decisions rather than assign every choice to Jamal."
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Contrasta a omissão dos vizinhos com a tentativa de quem conta a história de tomar posição.",
+        "Estende a crítica a quem conta a história, que também se esquivou de assumir responsabilidade.",
+        "Atribui ao modo de falar dos políticos a atitude que os vizinhos adotam diante do fechamento.",
+        "Desloca a crítica dos vizinhos para as autoridades que deixaram o comércio do bairro desaparecer."
+      ],
+      "passage": "Well, people ask why I let the neighbors in the novel say the theater 'was allowed to close.' That's the phrase I remember from my own block. Lovely bit of grammar, isn't it? The theater closes and somehow nobody has to be there when it happens. I was going to give that line to the councilman. Then I found an old letter I'd written about the grocery store on our corner. 'It would be a shame if it were lost,' I'd written. I hadn't even bothered to sign it.",
+      "question": "Que efeito tem a lembrança da carta no comentário sobre a fala dos vizinhos do romance?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The unsigned letter shows the narrator also used language that obscured responsibility."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "Valoriza o discernimento do sapateiro sem idealizar a rotina do ofício.",
+        "Retrata o sapateiro como alguém que já não via valor no próprio ofício.",
+        "Sugere que os objetos expostos bastam para mostrar o saber do sapateiro.",
+        "Apresenta a dedicação do sapateiro como a disposição de consertar qualquer par."
+      ],
+      "passage": "The last shoe repair shop on this block closed in April. By June, the library had put Mr. Bell's tools behind glass, along with a pair of boots he'd resoled. He used to say there was nothing noble about spending a Saturday bent over somebody else's shoes. In the footage we took last winter, he turns a boot over once and sets it aside. It's the only pair he doesn't touch. Later, when the owner comes in, you hear him explain why a new sole would be money down the drain.",
+      "question": "Que visão do ofício de Mr. Bell o narrador constrói ao escolher essa cena para o documentário?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          0
+        ],
+        "work": "The scene values Bell's judgment about when not to repair, without romanticizing his work."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "A conquista confirma que o gerente fez bem em dar tempo a Emma.",
+        "A conquista merece festa sem que o gerente leve o crédito.",
+        "A conquista mostra que Emma exagerava ao pensar que não aguentaria ficar.",
+        "A conquista é motivo para Emma reconsiderar se vale a pena ficar."
+      ],
+      "passage": "Hey, Emma. A promotion! I'm grinning like an idiot over here. You remember that diner off the highway, the night you were trying to work out how many more months you could hang on? I remember the check sitting between us while you kept doing the math on a napkin. Anyway, when your manager says he knew you'd come into your own if he just gave you time, I'm sure that makes for a tidy little speech. Friday, same booth? This time let me get the check.",
+      "question": "O que a amiga de Emma dá a entender ao retomar a lembrança da lanchonete?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The friend celebrates Emma while questioning the manager's neat account of her success."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Admite a cobrança e acha vantajoso que os hóspedes não tenham influência na votação sobre o orçamento.",
+        "Admite a cobrança para custear serviços, mas não a defende com base na pouca voz de quem paga.",
+        "Admite a cobrança só se o dinheiro for revertido em melhorias que beneficiem diretamente os próprios hóspedes.",
+        "Admite que há despesas a cobrir, mas considera injusto cobrar de quem não participa da votação sobre o orçamento."
+      ],
+      "passage": "Look, I don't begrudge the hotel guest a clean beach. And I'm not going to pretend the people who empty those trash cans on Monday are doing it for the sea air. A lodging tax is an easy enough sell when the city shows you a truck that actually got bought with it. But at last night's hearing, a council member said the beauty of the tax was that the people paying it would be back in Ohio by the time the budget came up for a vote. That's the part I'd have left out of the sales pitch.",
+      "question": "Que posição o debatedor assume sobre a cobrança de uma taxa de hospedagem?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The speaker accepts the tax's practical purpose but rejects low taxpayer influence as a selling point."
+      },
+      "droppedBy": null
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Tolera o apelido no dia a dia, mas considera que só a descrição técnica capta a função do espaço.",
+        "Assume a autoria do projeto sem se julgar dono do significado que o espaço ganha no uso diário.",
+        "Vê no apelido uma forma mais simples de comunicar um uso que já havia previsto nos desenhos.",
+        "Adota o apelido para admitir que os críticos tinham razão sobre a aparência do prédio desde o início."
+      ],
+      "passage": "At the hearing I called the library steps a civic threshold. That's what it says on the drawing, too, if you can find the drawing under the letters calling the place a concrete wedding cake. Last Tuesday I saw two kids doing homework on the bottom step. They'd found a spot out of the wind that, between you and me, wasn't on any of my sun and wind diagrams. The custodian calls that step the kitchen table now. I still sign the drawings. I don't correct the custodian.",
+      "question": "O que a passagem do termo técnico para o apelido dado pelo zelador revela sobre a postura do arquiteto?",
+      "skill": "listening",
+      "check": {
+        "leaks": [],
+        "literal": false,
+        "picks": [
+          1
+        ],
+        "work": "The architect retains authorship while accepting a meaning created by the space's users."
+      },
+      "droppedBy": null
+    }
+  ]
+}

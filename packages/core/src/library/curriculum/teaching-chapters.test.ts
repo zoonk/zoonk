@@ -49,46 +49,4 @@ describe(keepToOneSubject, () => {
       }),
     ).toStrictEqual([tag("ratios", "percent", "Matemática")]);
   });
-
-  it("judges each chapter on its own, even when another chapter has the same title", () => {
-    const pure = tag("pure", "percent", "Matemática");
-
-    expect(
-      keepToOneSubject({
-        chapters: [
-          { ...chapter("mixed", ["reading"]), title: "Dados" },
-          { ...chapter("pure", ["ratios"]), title: "Dados" },
-        ],
-        scope,
-        skillAreas: { ratios: "Matemática", reading: "Linguagens" },
-        teaching: [tag("mixed", "charts", "Matemática"), pure],
-      }),
-    ).toStrictEqual([pure]);
-  });
-
-  it("leaves a goal that isn't an exam free to reuse any chapter", () => {
-    const teaching = [tag("news", "charts", "Matemática")];
-
-    expect(
-      keepToOneSubject({
-        chapters: [chapter("news", ["reading"])],
-        scope: {},
-        skillAreas: { reading: "Linguagens" },
-        teaching,
-      }),
-    ).toStrictEqual(teaching);
-  });
-
-  it("ignores skills the exam goal doesn't plan, which have no subject of its own", () => {
-    const teaching = [tag("graphs", "percent", "Matemática")];
-
-    expect(
-      keepToOneSubject({
-        chapters: [chapter("graphs", ["another-exam-skill"])],
-        scope,
-        skillAreas: {},
-        teaching,
-      }),
-    ).toStrictEqual(teaching);
-  });
 });

@@ -1,0 +1,72 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        1,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "Practicing alone is no longer useful.",
+        "Playing with others helps maintain motivation.",
+        "Mistakes make playing with others discouraging.",
+        "Long weekend sessions are the most effective practice.",
+        "Short daily practice sessions produce better results."
+      ],
+      "passage": "Comecei a aprender violão no ano passado e achava que precisava estudar durante horas no fim de semana. Agora prefiro praticar um pouco todos os dias: para mim, isso traz mais resultado. Também gosto de tocar com outras pessoas. Mesmo quando erro, a companhia me dá ânimo para continuar. Os exercícios sozinha ainda são úteis, mas não quero fazer só isso.",
+      "question": "What does the writer think about learning the guitar?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "Plan a visit mainly around eating near the square.",
+        "Focus a short visit on the area's famous buildings.",
+        "Take a bus to get the fullest experience of the area.",
+        "Explore on foot to discover everyday life in the area.",
+        "Take time to experience the area beyond its famous buildings."
+      ],
+      "passage": "O centro do Recife merece mais do que uma visita apressada aos seus prédios famosos. Caminhe pelas ruas, entre numa igreja ou num museu e, quando sentir fome, pare para almoçar perto da praça. Conversar com quem trabalha por ali também ajuda a conhecer o bairro de hoje. Um passeio de ônibus mostra as fachadas, mas a pé é mais fácil descobrir a vida que existe entre elas.",
+      "question": "What is the main message of this travel guide page about the center of Recife?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "The goalkeeper's saves are the main lesson from the match.",
+        "The team's progress means it needs no changes in training.",
+        "The loss shows that the team stopped trying before the end.",
+        "The team kept fighting but needs to handle pressure better.",
+        "The loss reveals work to do without canceling the team's progress."
+      ],
+      "passage": "A gente não saiu com a vitória hoje, mas o time correu até o fim e mostrou que não desiste fácil. Nosso goleiro fez boas defesas. Por outro lado, perdemos a bola muitas vezes quando o adversário apertou a marcação. Esse é um ponto para trabalhar nos treinos. A derrota não apaga o que já melhoramos.",
+      "question": "What is the coach's main message after the match?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        0,
+        3
+      ],
+      "level": "B1",
+      "options": [
+        "It helps her notice when her account is unclear.",
+        "It helps her memorize complete answers to questions.",
+        "It helps her avoid giving examples from her previous work.",
+        "It helps her find words that sound natural in conversation.",
+        "It helps her replace a natural conversation with a prepared speech."
+      ],
+      "passage": "Ana, antes da entrevista, experimente ensaiar em voz alta, mas não tente decorar respostas inteiras. Quando você fala, percebe onde a história fica confusa. Além disso, consegue encontrar palavras que usaria numa conversa de verdade. Eu faria isso com dois exemplos do seu trabalho anterior, porque eles mostram o que você sabe fazer. Depois, descanse um pouco.",
+      "question": "Why does the speaker recommend that Ana practice aloud?",
+      "skill": "listening"
+    }
+  ]
+}

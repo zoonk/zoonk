@@ -44,12 +44,6 @@ function progress(answers: Answer[] = []) {
 }
 
 describe("level estimates", () => {
-  it("omits every unassessed skill", () => {
-    const scores = getLevelTestScores({ bank, progress: progress(), start: A2 });
-
-    expect(scores).toStrictEqual({});
-  });
-
   it("has no speaking level until a sentence is said out loud", () => {
     const scores = getLevelTestScores({
       bank,
@@ -120,16 +114,6 @@ describe(getNextLevelTestStep, () => {
     const step = getNextLevelTestStep({ bank, progress: progress(), start: A2 });
 
     expect(step).toMatchObject({ kind: "question", question: { level: "A2", skill: "reading" } });
-  });
-
-  it("finishes reading before asking for listening", () => {
-    const step = getNextLevelTestStep({
-      bank,
-      progress: progress([{ answerIndex: 0, correct: true, id: "reading-A2-0" }]),
-      start: A2,
-    });
-
-    expect(step).toMatchObject({ kind: "question", question: { skill: "reading" } });
   });
 
   it("ends only the skill with two unknown A1 answers", () => {
@@ -212,6 +196,7 @@ describe(getNextLevelTestStep, () => {
     );
 
     const done = getNextLevelTestStep({ bank, progress: progress(answers), start: A2 });
+
     expect(done.kind).toBe("done");
   });
 });

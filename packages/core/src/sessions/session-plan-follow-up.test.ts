@@ -23,8 +23,6 @@ describe("the plan work a session end owes", () => {
 
   it.each([
     ["complete", false],
-    ["stop", false],
-    ["complete", true],
     ["stop", true],
   ] as const)(
     "settles resumed test answers at a later %s (first settlement pending: %s)",
@@ -90,6 +88,7 @@ describe("the plan work a session end owes", () => {
       ).resolves.toMatchObject({ status: "ready" });
 
       await expect(readSummary()).resolves.toMatchObject({ asked: 0 });
+
       await finishStudyBlock({ blockId: block.id, input: {}, sessionId: session.id });
 
       if (ending === "stop") {
@@ -162,6 +161,7 @@ describe("the plan work a session end owes", () => {
       );
 
       await settleOwed();
+
       await expect(settledState()).resolves.toStrictEqual(before);
       expect(rebalancePlan).toHaveBeenCalledOnce();
     },

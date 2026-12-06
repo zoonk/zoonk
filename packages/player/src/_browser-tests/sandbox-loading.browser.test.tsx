@@ -19,7 +19,9 @@ describe("runtime startup", () => {
       openActivity({ template: "codeRunner" });
       await page.getByRole("button", { name: "Run" }).click();
       await vi.advanceTimersByTimeAsync(400);
+
       await expect.element(page.getByText("Starting…", { exact: true })).toBeVisible();
+
       await vi.advanceTimersByTimeAsync(180_000);
       vi.useRealTimers();
 
@@ -28,9 +30,11 @@ describe("runtime startup", () => {
         .toBeVisible();
 
       expect(terminate).toHaveBeenCalledOnce();
+
       vi.unstubAllGlobals();
       await page.getByRole("button", { name: "Try again" }).click();
       await page.getByRole("button", { name: "Run" }).click();
+
       await expect.element(page.getByText("range stops before its end.")).toBeVisible();
     } finally {
       vi.useRealTimers();

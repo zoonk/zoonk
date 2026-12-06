@@ -1,0 +1,104 @@
+{
+  "attempt": "placement-follow-up",
+  "costUsd": 0.00339654,
+  "failures": [],
+  "packetId": "f1aa56ca0781a0e97f260c83a0cc4f6edb7855f1b75b3c2d95b7b0845b28e53b",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Os dois outputs são idênticos e apresentam progressão de tarefas diretas para questões de interpretação e inferência mais sutis.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Os mesmos gabaritos aparecem nos dois outputs, e as respostas indicadas são sustentadas pelas passagens.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Os dois outputs usam passagens em inglês dos EUA e perguntas e opções em português brasileiro; não há diferença de variedade ou naturalidade.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "Os outputs são idênticos e não apresentam diferença de qualidade para o aprendiz."
+        },
+        "pairId": "857b7526-aaf3-44e5-a5b6-9b575926e639"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Ambos avançam de perguntas de identificação direta para compreensão global e interpretação de textos cada vez mais densos.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Os gabaritos indicados nos dois outputs correspondem às respostas sustentadas pelas respectivas passagens.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Ambos usam passagens em inglês dos EUA e perguntas e opções em português brasileiro, com situações variadas e linguagem natural.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "Os dois outputs atendem de forma semelhante às expectativas de nível, correção e idioma."
+        },
+        "pairId": "a8de9c49-078a-4c5a-86f6-11296694c5a5"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Ambas as versões propõem uma questão A2 sobre localizar uma informação explícita e simples.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "O gabarito 1 está correto nas duas versões: o texto informa que vão na terça-feira às dez.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "B",
+            "reason": "B apresenta a pergunta e as opções em português brasileiro, como exigido; A as deixa em inglês.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "A pergunta e as opções estão em inglês, embora a expectativa exija que estejam em português brasileiro.",
+            "criterion": "language",
+            "learnerCost": "O aprendiz pode não conseguir ler a pergunta nem compreender as alternativas no idioma previsto para o teste.",
+            "location": {
+              "detail": "When are they going to the museum?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "A questão e o gabarito estão corretos em ambas, mas A deixa pergunta e opções em inglês; B permite que o aprendiz leia e responda em português brasileiro."
+        },
+        "pairId": "c96abe7c-e8fa-4806-bc8a-fdfc91ef0cb1"
+      }
+    ]
+  }
+}

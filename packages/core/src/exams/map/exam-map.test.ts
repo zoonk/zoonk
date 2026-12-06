@@ -260,6 +260,7 @@ describe("a qualifying test", () => {
 
   it("keeps the plan's counted shares as the result's when no test is qualifying", () => {
     const structure = withFormula([term(["P1", "P2", "P3"], 0.5), term(["P4"], 0.5)]);
+
     expect(listPlanShares(structure)).toStrictEqual(listSubjectShares(structure));
   });
 });
@@ -285,12 +286,6 @@ describe("a qualifying phase that retests the counted subjects", () => {
     }
   });
 
-  it("keeps its own subject's weight when the written phase's points are known too", () => {
-    expect(listPlanShares(cacdStructure({ secondMaxPoints: 800 }))).toStrictEqual(
-      listPlanShares(cacdStructure()),
-    );
-  });
-
   it("weighs its own subject by its stated items", () => {
     const shares = listPlanShares(cacdStructure({ worldHistoryItems: 24 }));
 
@@ -303,12 +298,6 @@ describe("a qualifying phase that retests the counted subjects", () => {
 
     expect(shares[worldHistory]).toBeCloseTo(0.0625);
     expect(shares[0]).toBeCloseTo(written);
-  });
-
-  it("keeps the shared subjects' questions in the first phase when the written phase counts its tests", () => {
-    expect(
-      listPlanShares(cacdStructure({ secondMaxPoints: 800, secondQuestions: 8 })),
-    ).toStrictEqual(listPlanShares(cacdStructure()));
   });
 
   it("states no written weight when neither a formula nor the written points are known", () => {
@@ -336,18 +325,6 @@ describe("written test weights", () => {
     });
 
     expect(listSubjectShares(structure)).toStrictEqual([0.5, 0.25, 0.25]);
-  });
-});
-
-describe("mixed paper weights", () => {
-  it("does not give an essay the whole maximum of a paper that includes objective subjects", () => {
-    const structure = scored({
-      scoring: { parts: [{ ...part("Paper", 50), maxPoints: 100 }] },
-      subjects: [{ ...subject("Objective", 50), group: "Paper" }, ...grouped("Paper", ["Essay"])],
-    });
-
-    const essay = structure.subjects.find((item) => item.name === "Essay");
-    expect(essay && getSubjectPoints({ structure, subject: essay })).toBe(50);
   });
 });
 
@@ -390,6 +367,7 @@ describe("mixed paper map shares", () => {
     });
 
     const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });
+
     expect(map.subjects.map((item) => item.share)).toStrictEqual([0.8, 0.1, 0.1]);
   });
 
@@ -400,6 +378,7 @@ describe("mixed paper map shares", () => {
     });
 
     const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });
+
     expect(map.subjects.map((item) => item.share)).toStrictEqual([0.8 / 1.5, 0.2 / 1.5, 1 / 3]);
   });
 

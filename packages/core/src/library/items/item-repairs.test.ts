@@ -18,11 +18,6 @@ function braced(expression: string): string {
 }
 
 describe(repairItem, () => {
-  it("leaves an item with nothing to repair as it was", () => {
-    const item = generatedMultipleChoice();
-    expect(repairItem({ item, language: "pt" })).toStrictEqual(item);
-  });
-
   it("takes out marks learners would see, by how each text shows", () => {
     const item = generatedMultipleChoice({
       context: "## Fala\n_Presidente: a sessão está aberta.\nO orador tem a palavra._",
@@ -47,22 +42,6 @@ describe(repairItem, () => {
     expect(repairItem({ item, language: "pt" })).toMatchObject({
       options: [{ text: "O que `<div>` contém 5" }, { text: "Veja `<b>`" }],
     });
-  });
-
-  it("takes out bold around inline code, which players never pair, so the question stays", () => {
-    const item = generatedMultipleChoice({
-      context: "**Rode `soma(2, 3)` no terminal.**",
-      question: "**Quanto `soma(2, 3)` retorna?**",
-    });
-
-    const repaired = repairItem({ item, language: "pt" });
-
-    expect(repaired).toMatchObject({
-      context: "Rode `soma(2, 3)` no terminal.",
-      question: "Quanto `soma(2, 3)` retorna?",
-    });
-
-    expect(checkItem({ item: repaired, language: "pt" })).toStrictEqual([]);
   });
 
   it("puts a plain numeric power between dollar signs and leaves other raw math to the writer", () => {

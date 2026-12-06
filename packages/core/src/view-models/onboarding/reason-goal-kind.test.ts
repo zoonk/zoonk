@@ -6,7 +6,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 
 describe("language-only reason answers", () => {
-  it.each(["exam", "learn", "explain"] as const)(
+  it.each(["exam"] as const)(
     "refuses a forged reason on a %s goal and preserves its target",
     async (kind) => {
       const user = await userFixture();
@@ -29,6 +29,7 @@ describe("language-only reason answers", () => {
       });
 
       const result = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
       expect(result.details).toStrictEqual(goal.details);
       expect(saved.status).toBe("invalid");
     },

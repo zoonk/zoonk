@@ -1,0 +1,122 @@
+{
+  "attempt": "placement-follow-up",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "68e7606bfc8394c2200fa48b79f07c4b62b56431f974e0b7172397ade6a726b4",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs are the same A2 reading item with the same passage and evidence, so the level placement is identical.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both mark option 1, 'Tuesday at ten', which is the time stated in 'let's go on Tuesday at ten'; the distractors are clearly wrong in both.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "B",
+            "reason": "B writes the question and options in Brazilian Portuguese, as a Portuguese-speaking learner needs, while A writes them in English.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The question and all four options are in English, but the learner's language is Brazilian Portuguese; only the passage and evidence should be in English.",
+            "criterion": "language",
+            "learnerCost": "A Portuguese-speaking learner cannot read the question or the options, so the item cannot be answered as a reading test.",
+            "location": {
+              "detail": "When are they going to the museum?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B has the same correct item as A, but its question and options are in Portuguese, which is the learner's language, so B is usable and A is not."
+        },
+        "pairId": "725f8461-3316-4b57-b65c-dd37b5fe07d4"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both banks rise from A1 through C2 with similar item types and similar difficulty at each level.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "A",
+            "reason": "I checked every key in A against its passage and all are right with no second defensible option; B's question about why the copy is brought has a second defensible answer.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use Brazilian Portuguese passages (you, pra, feira, padaria) with US English questions and options, as the case asks.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Key 0, 'To give the night crew credit for improving the handoff', is the best fit, but option 1, 'To make the case for adding more space for notes', is also supported: the passage says the observations field barely fit one line in early versions and that the copy shows the first time the crew needed the back of the page.",
+            "criterion": "answers",
+            "learnerCost": "A careful learner who reads the early-version space problem as the reason for the copy can pick option 1 and be marked wrong for a defensible reading.",
+            "location": {
+              "detail": "Why does the writer plan to bring that particular copy when presenting the change?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "Both banks are well-calibrated and in the right language, but A has no question with a second defensible answer, while B's copy question does."
+        },
+        "pairId": "797735f8-fa14-4135-8392-f4a47c1e1636"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical, so their level placement is the same.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical and their keys are the same; I found no wrong key or second defensible answer in either.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical and use the same Brazilian Portuguese passages with US English items.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "The two outputs are the same bank, so neither serves the learner better."
+        },
+        "pairId": "7f711387-f06a-4770-8096-899fd3e7d9ce"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

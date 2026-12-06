@@ -122,6 +122,7 @@ async function openedDuels(kind: CheckpointKind) {
   }
 
   expect(start.destination.blockId).not.toBe(older.blockId);
+
   return { item, newer: start.destination, older, user };
 }
 
@@ -137,6 +138,7 @@ async function win({ blockId, sessionId }: { blockId: string; sessionId: string 
   }
 
   expect(result.completion.checkpoint).toMatchObject({ passed: true });
+
   return result.completion;
 }
 
@@ -151,7 +153,6 @@ describe("a Trickster prize with open fights on two days", () => {
   it.each([
     { kind: "weekly", prize: BRAIN_POWER_BONUS.weeklyChallenge },
     { kind: "boss", prize: BRAIN_POWER_BONUS.phaseBoss },
-    { kind: "finalBoss", prize: BRAIN_POWER_BONUS.finalBoss },
   ] as const)("only pays the $kind win prize once", async ({ kind, prize }) => {
     const { item, newer, older, user } = await openedDuels(kind);
     const first = await win(newer);

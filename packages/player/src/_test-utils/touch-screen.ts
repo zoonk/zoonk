@@ -64,6 +64,7 @@ function moveFinger({
 /** Rests a finger on the locator for as long as a drag takes to lift; it stays down until `liftFinger`. */
 export async function holdFinger(on: Locator) {
   await expect.element(on).toBeInViewport();
+
   const point = centerOf(on);
 
   await commands.touch([
@@ -86,6 +87,7 @@ export async function liftFinger() {
 
 export async function holdAndDrag({ from, to }: { from: Locator; to: Locator }) {
   await expect.element(to).toBeVisible();
+
   to.element().scrollIntoView({ block: "center" });
   await slideFinger(await holdFinger(from), to);
   await liftFinger();
@@ -96,6 +98,7 @@ export async function swipeFrom(
   { liftReadAfterMs = 0, x = 0, y = 0 }: { liftReadAfterMs?: number; x?: number; y?: number },
 ) {
   await expect.element(from).toBeVisible();
+
   const start = centerOf(from);
   const startedAt = Date.now();
   const at = (step: number) => startedAt + (FLICK_MS * step) / (SWIPE_MOVES + 1);
@@ -113,5 +116,6 @@ export function swipeUpFrom(from: Locator, distance: number) {
 
 export async function tap(locator: Locator) {
   await expect.element(locator).toBeVisible();
+
   await commands.tap(centerOf(locator));
 }

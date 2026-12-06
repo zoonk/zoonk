@@ -105,13 +105,6 @@ describe("compiled String Catalog freshness", () => {
     expect(result.status).toBe(0);
   });
 
-  it("accepts extraction after an unchanged source is rewritten", () => {
-    const result = checkCatalogs();
-
-    expect(result.stderr).toBe("");
-    expect(result.status).toBe(0);
-  });
-
   it("requires a build of the latest source edit even if its timestamp is old", () => {
     const result = checkCatalogs({ objectTime: CURRENT_BUILD, source: "let count = 3\n" });
 

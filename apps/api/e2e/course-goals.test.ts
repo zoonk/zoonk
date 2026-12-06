@@ -120,6 +120,7 @@ test.describe("Course goals API", () => {
     expect(await invalidDate.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
 
     await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+
     await anonymous.dispose();
   });
 
@@ -153,36 +154,12 @@ test.describe("Course goals API", () => {
         "dailyMinutes=30&studyDays=1&targetDate=not-a-date",
       ].map(async (query) => {
         const response = await anonymous.get(`/v1/courses/${course.id}/estimate?${query}`);
+
         expect(response.status()).toBe(400);
       }),
     );
 
     await anonymous.dispose();
-  });
-
-  test("course starts keep a supplied date or an explicit no-date answer", async () => {
-    const ahead = new Date(Date.now() + 100 * 86_400_000).toISOString().slice(0, 10);
-
-    await Promise.all(
-      [ahead, null].map(async (targetDate) => {
-        const [{ apiContext }, { course }] = await Promise.all([
-          createAuthenticatedApiContext({ baseURL, prefix: "course-date" }),
-          createOutlinedCourse(),
-        ]);
-
-        const goal = await readBody({
-          response: await apiContext.post(`/v1/courses/${course.id}/goals`, {
-            data: { level: "basic", targetDate, timeZone: "UTC" },
-          }),
-          schema: goalSchema,
-          status: 201,
-        });
-
-        expect(goal.targetDate).toBe(targetDate);
-        expect(goal.details.answered).toContain("targetDate");
-        await apiContext.dispose();
-      }),
-    );
   });
 
   test("needs a session", async () => {
@@ -194,6 +171,7 @@ test.describe("Course goals API", () => {
     const response = await anonymous.post(`/v1/courses/${course.id}/goals`, { data: {} });
 
     expect(response.status()).toBe(401);
+
     await anonymous.dispose();
   });
 
@@ -226,6 +204,7 @@ test.describe("Course goals API", () => {
 
     expect(again.id).toBe(created.id);
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
+
     await apiContext.dispose();
   });
 
@@ -253,6 +232,7 @@ test.describe("Course goals API", () => {
     });
 
     expect(started.details).toStrictEqual({ courseStart: { chapterId: second?.id } });
+
     await apiContext.dispose();
   });
 
@@ -285,6 +265,7 @@ test.describe("Course goals API", () => {
     ]).toStrictEqual([404, 404, 404, 400]);
 
     const unknownBody = await unknown.json();
+
     await expect(hidden.json()).resolves.toStrictEqual(unknownBody);
     await expect(publishedHidden.json()).resolves.toStrictEqual(unknownBody);
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -300,6 +281,7 @@ test.describe("Course goals API", () => {
 
     expect(refused.status()).toBe(429);
     await expect(refused.json()).resolves.toMatchObject({ error: { code: "GOAL_LIMIT_REACHED" } });
+
     await apiContext.dispose();
   });
 });

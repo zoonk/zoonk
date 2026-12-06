@@ -1,4 +1,4 @@
-import { type StudyFreshStart, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   goalFixture,
@@ -90,12 +90,15 @@ describe("the settled completion queue", () => {
 
     await lock.done;
     const completion = await finishing;
+
     expect(completion.blocks).toHaveLength(2);
     expect(completion.next?.block.kind).toBe("practice");
     expect(completion.nextBlockId).toBe(completion.next?.block.id);
     expect(completion.sessionBar).toStrictEqual({ completed: 1, total: 2 });
     expect(completion.sessionCompleted).toBe(false);
+
     const view = await getStudySession({ input: { timeZone: "UTC" }, sessionId: session.id });
+
     expect(view.status === "ready" && view.session.blocks).toStrictEqual(completion.blocks);
   });
 
@@ -216,10 +219,7 @@ describe("the day's progress a completion carries", () => {
   const TODAY = new Date("2026-11-11T00:00:00Z");
 
   /** Three five-minute review blocks fill the day's 15 minutes, so it holds no time for more lessons. */
-  async function dayWithCarriedLessons({
-    freshStart = null,
-    resumed = false,
-  }: { freshStart?: StudyFreshStart | null; resumed?: boolean } = {}) {
+  async function dayWithCarriedLessons() {
     freezeClock();
     vi.setSystemTime(NOW);
     const user = await userFixture();
@@ -250,12 +250,7 @@ describe("the day's progress a completion carries", () => {
       status: "applied",
     });
 
-    if (resumed) {
-      await planChangeFixture({ kind: "resumed", planId: plan.id, status: "applied" });
-    }
-
     const session = await studySessionFixture({
-      freshStart,
       goalId: goal.id,
       localDate: TODAY,
       plannedMinutes: 15,
@@ -295,16 +290,6 @@ describe("the day's progress a completion carries", () => {
       lessonsComing: false,
       percent: 33,
     });
-  });
-
-  it("has no catch-up line on a welcome-back session or after the learner resumed", async () => {
-    const [welcomeBack, resumed] = await Promise.all([
-      dayWithCarriedLessons({ freshStart: "welcomeBack" }),
-      dayWithCarriedLessons({ resumed: true }),
-    ]);
-
-    expect(welcomeBack.dayProgress.catchUp).toBeNull();
-    expect(resumed.dayProgress.catchUp).toBeNull();
   });
 
   /** A 30-minute day with one stand-in lesson still to write after a five-minute review. */

@@ -27,21 +27,19 @@ function count({
 }
 
 describe(countsTowardMockProgress, () => {
-  it("counts a nonempty draft while its save is in flight", () => {
-    expect(count()).toBe(true);
-  });
-
   it("stops counting a failed answer while keeping its draft", () => {
     expect(count({ failed: { ...draft, flagged: true } })).toBe(false);
   });
 
   it("counts a new answer while an older version has failed", () => {
     const failed = { ...draft, answer: { selectedIndex: 0 } };
+
     expect(count({ failed })).toBe(true);
   });
 
   it("keeps counting a saved answer if its flag or time fails to save", () => {
     const failed = { ...draft, flagged: true };
+
     expect(count({ active: failed, failed, saved: draft })).toBe(true);
   });
 

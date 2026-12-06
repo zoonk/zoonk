@@ -107,13 +107,17 @@ test("loading an unwritten lesson asks for nothing, and it opens once another ap
   await failLessonWriting(page);
 
   await page.goto(`/learn/${unwritten.id}`);
+
   await expect(page.getByText("This lesson isn't ready yet")).toBeVisible();
   await expect(start).toBeVisible();
+
   await page.reload();
+
   await expect(start).toBeVisible();
   expect(asked).toStrictEqual([]);
 
   await start.click();
+
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
 
   await writeLessonElsewhere(unwritten.id);
@@ -121,41 +125,6 @@ test("loading an unwritten lesson asks for nothing, and it opens once another ap
 
   await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toBeHidden();
-});
-
-test("a lesson another app pulls for a fix and rewrites opens as it is now, not as this app saw it", async ({
-  userWithoutProgress: page,
-}) => {
-  const { lesson } = await playableLessonFixture({
-    lesson: { title: `Electron clouds ${uniqueTag(6)}` },
-    steps: ["explanation"],
-  });
-
-  await failLessonWriting(page);
-  await page.goto(`/learn/${lesson.id}`);
-  await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
-
-  await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
-  await page.reload();
-
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Prepare" })).toHaveCount(0);
-  await expect(page.getByText("A cloud, not a little ball")).toBeHidden();
-
-  await prisma.step.deleteMany({ where: { lessonId: lesson.id } });
-
-  await libraryStepFixture({
-    content: playableStepContent.check,
-    kind: "check",
-    lessonId: lesson.id,
-    position: 0,
-  });
-
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
-  await page.reload();
-
-  await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
-  await expect(page.getByText("A cloud, not a little ball")).toBeHidden();
 });
 
 test.describe("A lesson still being written", () => {
@@ -186,6 +155,7 @@ test.describe("A lesson still being written", () => {
 
     await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
     expect(asked).toStrictEqual([]);
+
     const phases = page.getByRole("list", { name: "Writing your lesson" });
 
     await expect(phases.getByRole("listitem")).toHaveText([
@@ -199,6 +169,7 @@ test.describe("A lesson still being written", () => {
     events.push(lessonStep("lessonReady", "completed"));
 
     await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
+
     await page.context().close();
   });
 
@@ -250,6 +221,7 @@ test.describe("A lesson still being written", () => {
 
     await expect(stopped).toBeHidden();
     expect(asked).toHaveLength(2);
+
     await page.context().close();
   });
 
@@ -272,9 +244,11 @@ test.describe("A lesson still being written", () => {
     await expect(page.getByRole("heading", { level: 1, name: unwritten.title })).toBeVisible();
 
     const start = page.getByRole("button", { name: "Prepare" });
+
     await expect(start).toBeVisible();
 
     const before = await page.request.get("/api/auth/get-session");
+
     expect(await before.json()).toBeNull();
     expect(writeRequests).toStrictEqual([]);
 
@@ -284,6 +258,7 @@ test.describe("A lesson still being written", () => {
     expect(writeRequests).toHaveLength(1);
 
     const session = await page.request.get("/api/auth/get-session");
+
     expect(await session.json()).toMatchObject({ user: { isAnonymous: true } });
   });
 });

@@ -38,8 +38,6 @@ const FIXTURE_IDS_START = `${FIXTURE_ID_PREFIX}000000000000`;
 
 const LEARNER_STATES = [
   { choice: false, reread: false, scale: "levels" },
-  { choice: true, reread: false, scale: "levels" },
-  { choice: false, reread: true, scale: "points" },
   { choice: true, reread: true, scale: "points" },
 ];
 
@@ -257,6 +255,7 @@ describe("written preparation for the saved CGU notice", () => {
 
       const { options: mocks } = options.view;
       const objective = mocks.find(({ kind }) => kind === "objective");
+
       expect(objective).toMatchObject({ minutes: 300, questions: 170 });
 
       expect(

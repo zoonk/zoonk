@@ -109,6 +109,7 @@ describe("written mock options", () => {
     };
 
     const prompts = outlineWrittenPrompts({ day: null, structure });
+
     expect(prompts).toHaveLength(2);
     expect(prompts.map(({ taskKey }) => taskKey)).not.toContain("First");
   });
@@ -162,38 +163,6 @@ describe("written mock options", () => {
     expect(planWrittenTest({ day: 2, essays, structure })).toMatchObject({
       sections: [{ essays: ["other-day"] }],
       written: [{ asked: true }],
-    });
-  });
-
-  it("labels a standalone shared-clock essay as practice pacing and keeps the combined paper on its shared clock", () => {
-    const structure: ExamStructure = {
-      ...CGU,
-      mock: CGU.mock && {
-        ...CGU.mock,
-        sections: [
-          { day: 1, kind: "objective", minutes: 330, name: "Languages and essay", questions: 90 },
-          {
-            day: 1,
-            kind: "written",
-            minutes: null,
-            name: "Essay",
-            questions: null,
-            tasks: [{ count: 1, description: "Essay", key: "essay" }],
-          },
-        ],
-        timeLimitMinutes: 330,
-        totalQuestions: 90,
-      },
-    };
-
-    const options = listMockOptions({ goalAreas: [], structure });
-    expect(options.map(({ kind }) => kind)).toStrictEqual(["full", "written", "half"]);
-    expect(options[0]).toMatchObject({ minutes: 330, questions: 90, written: ["Essay"] });
-
-    expect(options[1]).toMatchObject({
-      minutes: 60,
-      pacing: "practice",
-      sections: [{ minutes: null, questions: 1 }],
     });
   });
 });

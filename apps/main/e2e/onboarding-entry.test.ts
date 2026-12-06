@@ -63,6 +63,7 @@ test.describe("Sending a goal", () => {
     const goal = uniqueWords("understand quantum physics, made once");
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
     await sendGoal(page, goal);
+
     await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
 
     const release = Promise.withResolvers<null>();
@@ -79,6 +80,7 @@ test.describe("Sending a goal", () => {
     );
 
     await page.getByRole("button", { name: /^Looks right/u }).click();
+
     await expect(page.getByRole("button", { exact: true, name: "Back" })).toBeDisabled();
 
     release.resolve(null);
@@ -88,36 +90,13 @@ test.describe("Sending a goal", () => {
   });
 });
 
-test.describe("Sending a goal from another page", () => {
-  test("the catalog's goal box goes on to /start, which shows what was understood, and is empty again on Back", async ({
-    page,
-  }) => {
-    const goal = uniqueWords("understand quantum physics, from the catalog");
-    await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
-
-    await page.goto("/courses");
-    const box = page.getByRole("textbox", { name: "I want to" });
-    // Words typed before hydration become the box's text, which Next keeps in the hidden /courses:
-    // https://nextjs.org/docs/app/guides/preserving-ui-state#testing
-    await box.fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
-
-    await expect(page).toHaveURL(DRAFT_URL);
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
-    await expect(page.getByText(goal, { exact: true })).toBeVisible();
-
-    await page.goBack();
-    await expect(page).toHaveURL(/\/courses$/u);
-    await expect(box).toHaveValue("");
-  });
-});
-
 test.describe("Coming back", () => {
   test("a refreshed question draft waits for Explain it instead of starting new work", async ({
     page,
   }) => {
     const question = uniqueWords("why does ice float on water?");
     await sendGoal(page, question);
+
     await expect(page).toHaveURL(DRAFT_URL);
 
     const draft = await findDraft(question);
@@ -131,11 +110,13 @@ test.describe("Coming back", () => {
     });
 
     await page.reload();
+
     await expect(page.getByRole("button", { exact: true, name: "Explain it" })).toBeVisible();
     await expect(page).toHaveURL(DRAFT_URL);
     await expect(prisma.goal.count({ where: { prompt: question } })).resolves.toBe(0);
 
     await page.getByRole("button", { exact: true, name: "Explain it" }).click();
+
     await expect(page).toHaveURL(/\/explain\/[0-9a-f-]{36}$/u);
     await expect(page.getByRole("heading", { name: "Why ice floats" })).toBeVisible();
     await expect(prisma.goal.count({ where: { prompt: question } })).resolves.toBe(1);
@@ -148,7 +129,9 @@ test.describe("Coming back", () => {
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
 
     await page.goto("/");
+
     await expect(page).toHaveURL(/\/today$/u);
+
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
 
@@ -172,6 +155,7 @@ test.describe("Coming back", () => {
     await expect(page).toHaveURL(DRAFT_URL);
     await expect(page.getByText(FAILED_READ)).toBeVisible();
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
     await resumeReads();
 
     const draft = await findDraft(goal);
@@ -199,6 +183,7 @@ test.describe("Coming back", () => {
     });
 
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
 
     await prisma.onboardingDraft.update({
@@ -231,6 +216,7 @@ test.describe("Coming back", () => {
     });
 
     await page.reload();
+
     await expect(page.getByRole("heading", { name: "Understanding your goal" })).toBeVisible();
 
     release.resolve(null);

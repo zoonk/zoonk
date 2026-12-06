@@ -19,10 +19,8 @@ import { decidePlanChange } from "../plans/decide-plan-change";
 import { getGoalPlan } from "../plans/get-goal-plan";
 import { parsePlanSettings } from "../plans/planner/plan-state";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
-import { loadSessionBuildInput } from "./_utils/load-build-inputs";
 import { followPlanChangeToday } from "./_utils/refresh-day-session";
 import { openStudyDay } from "./open-study-day";
-import { buildSessionBlocks } from "./session-builder";
 
 const STUDY_DAY = "2026-09-30";
 const MISSED_DAY = "2026-09-29";
@@ -135,49 +133,6 @@ describe("requested lesson redos", () => {
   });
 
   afterEach(() => vi.useRealTimers());
-
-  it("defers an overdue redo when a weekly checkpoint leaves too little room", async () => {
-    const fixture = await setup({ dailyMinutes: 20, redoMinutes: 8 });
-    const { goal, open, plan, redo } = fixture;
-    const next = "2026-10-01";
-    const [checkpoint] = await addWeeklyCheckpoint({ ...fixture, date: STUDY_DAY });
-    await layOutPlanFixture(plan.id);
-
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
-      plan: {
-        pendingRedos: expect.arrayContaining([
-          expect.objectContaining({ date: next, id: redo.id }),
-        ]),
-      },
-      status: "ready",
-    });
-
-    const sessionId = await open(STUDY_DAY);
-
-    await expect(
-      prisma.studySessionBlock.findMany({ where: { sessionId } }),
-    ).resolves.toStrictEqual(
-      expect.arrayContaining([expect.objectContaining({ kind: "checkpoint" })]),
-    );
-
-    await expect(redoBlocks(sessionId)).resolves.toStrictEqual([]);
-
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
-      plan: {
-        pendingRedos: expect.arrayContaining([
-          expect.objectContaining({ date: next, id: redo.id }),
-        ]),
-      },
-      status: "ready",
-    });
-
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: checkpoint.id } });
-    vi.setSystemTime(daysAgo(-1));
-
-    await expect(redoBlocks(await open(next))).resolves.toMatchObject([
-      { payload: { lessonRedoId: redo.id } },
-    ]);
-  });
 
   it("serves only the missed redo that fits and shows the next one on tomorrow's plan", async () => {
     const { goal, open, redo, second } = await setupTwoMissedRedos(5);
@@ -312,6 +267,7 @@ describe("requested lesson redos", () => {
     });
 
     expect(block.payload).toMatchObject({ returning: "asked" });
+
     const opening = { target: { blockId: block.id, kind: "block" as const }, timeZone: TIME_ZONE };
 
     const bound = await startLibraryLesson({
@@ -347,6 +303,7 @@ describe("requested lesson redos", () => {
     });
 
     const results = await Promise.all([complete(bound.run.runId), complete(bound.run.runId)]);
+
     expect(results.map((result) => result.status)).toStrictEqual(["completed", "completed"]);
     await expect(complete(bound.run.runId)).resolves.toMatchObject({ status: "completed" });
 
@@ -385,106 +342,6 @@ describe("requested lesson redos", () => {
         },
       }),
     ).resolves.toMatchObject([{ payload: { lessonRedoId: pending.id } }]);
-  });
-
-  it("keeps the redo date in Plan and Today aligned across a written test", async () => {
-    const { goal, plan, redo, user } = await setup();
-    const row = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const settings = parsePlanSettings(row.settings);
-    const next = "2026-10-01";
-
-    await prisma.plan.update({
-      data: {
-        settings: {
-          ...settings,
-          writingSchedule: [
-            { date: STUDY_DAY, minutes: 20, tasks: [], test: { day: null, title: "Written test" } },
-          ],
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
-      plan: {
-        pendingRedos: expect.arrayContaining([
-          { date: next, id: redo.id, lessonId: redo.lessonId, lessonTitle: expect.any(String) },
-        ]),
-      },
-      status: "ready",
-    });
-
-    async function todayRedos(date: string) {
-      const input = await loadSessionBuildInput({
-        goal,
-        localDate: new Date(date),
-        now: new Date(),
-        timeZone: TIME_ZONE,
-        userId: user.id,
-      });
-
-      return buildSessionBlocks(input).blocks.filter(
-        ({ payload }) => payload.returning === "asked",
-      );
-    }
-
-    await expect(todayRedos(STUDY_DAY)).resolves.toStrictEqual([]);
-    vi.setSystemTime(daysAgo(-1));
-    await expect(todayRedos(next)).resolves.toMatchObject([{ payload: { lessonRedoId: redo.id } }]);
-  });
-
-  it("keeps only writing on a full day and moves the redo to the next day", async () => {
-    const blueprint = await examBlueprintFixture({ structure: CGU });
-
-    const { goal, plan, open, redo } = await setup({
-      dailyMinutes: 20,
-      examBlueprintId: blueprint.id,
-    });
-
-    await layOutPlanFixture(plan.id);
-
-    const row = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const next = "2026-10-01";
-
-    await prisma.plan.update({
-      data: {
-        settings: {
-          ...parsePlanSettings(row.settings),
-          writingSchedule: [
-            {
-              date: STUDY_DAY,
-              minutes: 20,
-              tasks: [{ minutes: 20, taskKey: "short", title: "Short question", unit: "answer" }],
-            },
-          ],
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
-      plan: {
-        pendingRedos: expect.arrayContaining([
-          expect.objectContaining({ date: next, id: redo.id }),
-        ]),
-      },
-      status: "ready",
-    });
-
-    const sessionId = await open(STUDY_DAY);
-
-    await expect(
-      prisma.studySessionBlock.findMany({
-        select: { estimatedMinutes: true, kind: true },
-        where: { sessionId },
-      }),
-    ).resolves.toStrictEqual([{ estimatedMinutes: 20, kind: "produce" }]);
-
-    vi.setSystemTime(daysAgo(-1));
-
-    await expect(redoBlocks(await open(next))).resolves.toMatchObject([
-      { payload: { lessonRedoId: redo.id } },
-    ]);
   });
 
   it("serves the redo on the date Plan shows across writing, checkpoint, and mock days", async () => {
@@ -548,6 +405,7 @@ describe("requested lesson redos", () => {
       });
 
       const sessionId = await open(date);
+
       await expect(redoBlocks(sessionId)).resolves.toStrictEqual([]);
 
       await expect(

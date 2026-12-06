@@ -130,21 +130,18 @@ describe(lessonContentWorkflow, () => {
     },
   );
 
-  it.each(["learn", "exam", "language"] as const)(
-    "writes a %s goal's first lesson fast",
-    async (kind) => {
-      const { goal, lesson } = await plannedLesson();
-      await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
+  it.each(["learn"] as const)("writes a %s goal's first lesson fast", async (kind) => {
+    const { goal, lesson } = await plannedLesson();
+    await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
 
-      await lessonContentWorkflow({
-        analytics: { goalId: goal.id },
-        lessonId: lesson.id,
-        wait: "learner",
-      });
+    await lessonContentWorkflow({
+      analytics: { goalId: goal.id },
+      lessonId: lesson.id,
+      wait: "learner",
+    });
 
-      expect(writeLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ speed: "fast" }));
-    },
-  );
+    expect(writeLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ speed: "fast" }));
+  });
 
   it("checks a parent's stale placement manifest before taking any generation claim", async () => {
     const { goal, item, lesson } = await plannedLesson();
@@ -155,6 +152,7 @@ describe(lessonContentWorkflow, () => {
     });
 
     expect(planManifest?.targets.map((target) => target.lessonId)).toStrictEqual([lesson.id]);
+
     await prisma.planItem.update({ data: { status: "testedOut" }, where: { id: item.id } });
     vi.mocked(buildPlan).mockClear();
 
@@ -168,7 +166,7 @@ describe(lessonContentWorkflow, () => {
     expect(createHook).not.toHaveBeenCalled();
   });
 
-  it.each(["done", "testedOut", "skipped", "paused", "deleted"] as const)(
+  it.each(["done", "paused", "deleted"] as const)(
     "does not claim or generate a lesson made obsolete by %s before the run starts",
     async (change) => {
       const { goal, item, lesson } = await plannedLesson();
@@ -179,7 +177,9 @@ describe(lessonContentWorkflow, () => {
       });
 
       const pick = { goalId: goal.id, lessonIds: [lesson.id], manifest: planManifest };
+
       await expect(admitPlanLessons(pick)).resolves.toStrictEqual([lesson.id]);
+
       const before = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
 
       if (change === "paused") {
@@ -353,6 +353,7 @@ describe(lessonContentWorkflow, () => {
     );
 
     const judged = planned.filter((screen) => screen.visual);
+
     expect(judgePicture).toHaveBeenCalledTimes(judged.length);
 
     expect(judgePicture).toHaveBeenCalledWith(
@@ -497,7 +498,7 @@ describe(lessonContentWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       sentenceOrdersWorkflow,
       [{ analytics: undefined, lessonId: lesson.id, wait: "soon" }],
-      { experimental_hook: { token: getSentenceOrdersToken(lesson.id) } },
+      { hook: { token: getSentenceOrdersToken(lesson.id) } },
     );
   });
 

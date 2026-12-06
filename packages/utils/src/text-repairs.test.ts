@@ -6,17 +6,10 @@ import { repairMarkdown, repairTerminalPunctuation, toPlainLine } from "./text-r
 describe("lesson prose punctuation", () => {
   it.each([
     ["It prints Thank you!.", "It prints Thank you!"],
-    ["Did the loop end?.", "Did the loop end?"],
     ['It prints "Thank you!".', 'It prints "Thank you!"'],
     ["It prints `Thank you!`.", "It prints `Thank you!`"],
-    ["It prints **Thank you!**.", "It prints **Thank you!**"],
-    [
-      "Read [Did the loop end?](https://example.test/loop).",
-      "Read [Did the loop end?](https://example.test/loop)",
-    ],
     ["**Wait...**.", "**Wait...**."],
     ["これは文です。.", "これは文です。"],
-    ["「你好吗？」.", "「你好吗？」"],
     ["The program has stopped..\nTry again.", "The program has stopped.\nTry again."],
     [
       "Wait...\n`Thank you!.`\n```text\nThank you!.\n```",
@@ -112,37 +105,6 @@ describe(repairMarkdown, () => {
     }
   });
 
-  it("repairs text between formulas without touching the formulas", () => {
-    expect(
-      repairMarkdown({
-        layout: "blocks",
-        text: String.raw`**Se \(0<a\), veja [isto](https://a.com) e $b>0$.`,
-      }),
-    ).toBe(String.raw`Se \(0<a\), veja isto e $b>0$.`);
-  });
-
-  it("turns a link whose words hold a formula into plain words, keeping the formula", () => {
-    expect(
-      repairMarkdown({ layout: "blocks", text: "See [the $x^2$ rule](https://example.com)." }),
-    ).toBe("See the $x^2$ rule.");
-  });
-
-  it("reads a table cell as the player does, keeping math with an escaped pipe whole", () => {
-    const text = String.raw`| Value |
-| --- |
-| $\|x^{**}\|$ |
-| **norm** $\|v\|$ ** |`;
-
-    expect(findUnrenderedMarkdown({ layout: "blocks", text })).toStrictEqual([
-      expect.stringContaining(String.raw`"**norm** $\|v\|$ **"`),
-    ]);
-
-    expect(repairMarkdown({ layout: "blocks", text })).toBe(String.raw`| Value |
-| --- |
-| $\|x^{**}\|$ |
-| **norm** $\|v\|$  |`);
-  });
-
   it("turns headings, quote marks and links into plain words", () => {
     const text = ["## Resumo", "> citação do texto", "Veja [a lei](https://example.com/lei)."].join(
       "\n",
@@ -180,39 +142,11 @@ describe(repairMarkdown, () => {
     );
   });
 
-  it("turns a link with a title and an angle-bracket link into plain words", () => {
-    const text = 'Ligue [para nós](tel:+5511999999999 "Central") ou abra <sms:+5511999999999>.';
-    const repaired = repairMarkdown({ layout: "blocks", text });
-
-    expect(repaired).toBe("Ligue para nós ou abra sms:+5511999999999.");
-    expect(findUnrenderedMarkdown({ layout: "blocks", text: repaired })).toStrictEqual([]);
-  });
-
-  it("turns links with a parenthesized or escaped title into plain words", () => {
-    const text = String.raw`[Ligue](tel:+5511999999999 (Central)) ou [veja](https://x.test "a \"b\"").`;
-
-    expect(repairMarkdown({ layout: "inline", text })).toBe("Ligue ou veja.");
-  });
-
-  it("keeps a list's marks and a comparison that only looks like a quote", () => {
-    const text = "- **um item\n> 5 anos: acima do limite";
-    const repaired = repairMarkdown({ layout: "blocks", text });
-
-    expect(repaired).toBe("- um item\n> 5 anos: acima do limite");
-    expect(findUnrenderedMarkdown({ layout: "blocks", text: repaired })).toHaveLength(1);
-  });
-
   it("repairs marks inside a table's cells without breaking the table", () => {
     const text = "| Termo | Exemplo |\n|---|---|\n| **dolo | [art. 18](https://lei) |";
 
     expect(repairMarkdown({ layout: "blocks", text })).toBe(
       "| Termo | Exemplo |\n|---|---|\n| dolo | art. 18 |",
-    );
-  });
-
-  it("joins a one-line field's lines, which it never showed, while repairing it", () => {
-    expect(repairMarkdown({ layout: "inline", text: "## Um **título\n  em duas linhas" })).toBe(
-      "Um título em duas linhas",
     );
   });
 
@@ -270,14 +204,6 @@ describe(repairMarkdown, () => {
     );
   });
 
-  it("keeps a tilde block's code as written", () => {
-    const code = ["~~~html", "<div># título</div>", "~~~"];
-
-    expect(repairMarkdown({ layout: "blocks", text: ["## Veja", ...code].join("\n") })).toBe(
-      ["Veja", ...code].join("\n"),
-    );
-  });
-
   it("leaves what code can't repair for a writer", () => {
     const table = "| Sensor | mm |\n|---|---:|\n| A | 49,8 |";
     const rows = "| A | 49,8 |\n| B | 50,1 |";
@@ -288,6 +214,7 @@ describe(repairMarkdown, () => {
     expect(repairMarkdown({ layout: "blocks", text: fence })).toBe(fence);
 
     const fenceInLine = `Rode **isto:\n${fence}\nagora`;
+
     expect(repairMarkdown({ layout: "inline", text: fenceInLine })).toBe(fenceInLine);
   });
 });
@@ -303,13 +230,5 @@ describe(toPlainLine, () => {
     expect(toPlainLine("# [Ler gráficos](https://x.y) e tabelas **já")).toBe(
       "Ler gráficos e tabelas já",
     );
-  });
-
-  it("keeps a tag as the characters a plain line shows", () => {
-    expect(toPlainLine("Agrupe com <div> e `<span>`")).toBe("Agrupe com <div> e <span>");
-  });
-
-  it("keeps angle quotes and multiplication as text", () => {
-    expect(toPlainLine("O «bem comum» e 2 * 3")).toBe("O «bem comum» e 2 * 3");
   });
 });

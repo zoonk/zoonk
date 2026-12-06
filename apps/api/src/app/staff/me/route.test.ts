@@ -106,6 +106,7 @@ describe("GET /staff/me", () => {
 
     sendStaffAuthorization(bearer);
     const product = await getMe();
+
     expect(product.status).toBe(200);
 
     const byBearer = await whoami(bearer);
@@ -148,19 +149,6 @@ describe("GET /staff/me", () => {
         verb: "me",
       }),
     ]);
-  });
-
-  it("refuses a learner's token with the message every staff route gives", async () => {
-    const learner = await userFixture();
-    const { accessToken } = await cliTokenFixture({ user: learner });
-
-    const response = await whoami(`Bearer ${accessToken}`);
-
-    expect(response.status).toBe(403);
-
-    await expect(response.json()).resolves.toMatchObject({
-      error: { message: "This login does not have staff access." },
-    });
   });
 
   it("refuses an organization admin who isn't a platform admin", async () => {

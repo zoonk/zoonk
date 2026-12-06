@@ -110,7 +110,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledWith(
       chapterMindMapWorkflow,
       [{ chapterId: chapter.id, redraw: true }],
-      { experimental_hook: { token: `mind-map:${chapter.id}` } },
+      { hook: { token: `mind-map:${chapter.id}` } },
     );
   });
 
@@ -237,7 +237,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
       lessonContentWorkflow,
       [{ analytics: undefined, forExam: true, lessonId: unwritten.id, wait: "learner" }],
-      { experimental_hook: { token: `lesson-content:${unwritten.id}` } },
+      { hook: { token: `lesson-content:${unwritten.id}` } },
     );
 
     expect(sleep).toHaveBeenCalledOnce();
@@ -341,6 +341,7 @@ describe(chapterMindMapWorkflow, () => {
       ).resolves.toMatchObject({ imageUrl: expect.any(String), status: "completed" });
 
       expect(image.data.byteLength).toBeGreaterThan(0);
+
       return passedMapCheck;
     });
 
@@ -383,6 +384,7 @@ describe(chapterMindMapWorkflow, () => {
     });
 
     const [first, second] = shown;
+
     expect(second).not.toBe(first);
 
     await expect(

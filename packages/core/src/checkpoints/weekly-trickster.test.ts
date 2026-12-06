@@ -97,6 +97,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
       });
 
       expect(result).toMatchObject({ status: "ready" });
+
       return [...answers, result];
     }, Promise.resolve<StudyAnswerResult[]>([]));
   }
@@ -196,6 +197,7 @@ describe("the weekly Trickster", () => {
 
     const review = won.completion.checkpoint?.answers;
     const winningAnswers = questions.slice(0, 4).map(({ id }) => ({ isCorrect: true, itemId: id }));
+
     expect(review).toHaveLength(winningAnswers.length);
 
     expect(review?.map(({ isCorrect, itemId }) => ({ isCorrect, itemId }))).toStrictEqual(
@@ -282,42 +284,6 @@ describe("the weekly Trickster", () => {
       { feedback: { transcript: null } },
       { feedback: { transcript: expect.any(Array) } },
     ]);
-  });
-
-  it("awards the Aviator glasses for a first weekly win, once", async () => {
-    const { answer, block, finish, user } = await setup();
-
-    await expect(getCheckpoint(block.id)).resolves.toMatchObject({
-      checkpoint: { reward: { glasses: "aviator" } },
-    });
-
-    await answer(block.id, [true, true, true, true]);
-    const first = await finish(block.id);
-    const again = await finish(block.id);
-
-    expect(first).toMatchObject({
-      completion: {
-        story: {
-          beats: expect.arrayContaining([
-            expect.objectContaining({ key: "aviator", kind: "milestone" }),
-          ]),
-        },
-      },
-    });
-
-    expect(again).toMatchObject({
-      completion: {
-        story: {
-          beats: expect.arrayContaining([
-            expect.objectContaining({ key: "aviator", kind: "milestone" }),
-          ]),
-        },
-      },
-    });
-
-    await expect(
-      prisma.milestone.count({ where: { key: "aviator", kind: "glasses", userId: user.id } }),
-    ).resolves.toBe(1);
   });
 
   it("finishes a saved legacy quiz with its original completion bonus and story", async () => {

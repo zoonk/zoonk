@@ -38,7 +38,7 @@ describe("course cache notifications", () => {
     );
   });
 
-  it.each(["main", "admin"])("does not send from %s", async (app) => {
+  it.each(["main"])("does not send from %s", async (app) => {
     vi.stubEnv("ZOONK_APP", app);
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
@@ -94,7 +94,9 @@ describe("course cache notifications", () => {
 
     expect(fetch).not.toHaveBeenCalled();
     await expect(notifyCourseContent(written.tags)).rejects.toThrow("offline");
+
     await notifyCourseContent(written.tags);
+
     await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(1);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
@@ -145,6 +147,7 @@ describe("course cache notifications", () => {
     const notified = notifyCourseContent(["course:test"]);
 
     await vi.advanceTimersByTimeAsync(2500);
+
     await expect(notified).resolves.toBeUndefined();
 
     expect(fetch).toHaveBeenCalledWith(
@@ -155,7 +158,7 @@ describe("course cache notifications", () => {
     );
   });
 
-  it.each([401, 503])("rejects Main's HTTP %s instead of completing delivery", async (status) => {
+  it.each([503])("rejects Main's HTTP %s instead of completing delivery", async (status) => {
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status })));
 

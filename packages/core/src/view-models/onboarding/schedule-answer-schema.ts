@@ -5,7 +5,7 @@ import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 
 export const timeZoneSchema = z
   .string()
-  .refine(isValidTimeZone, { message: "Invalid timezone" })
+  .refine(isValidTimeZone, { error: "Invalid timezone" })
   .optional()
   .meta({ description: "The learner's IANA timezone, for relative dates; UTC when left out" });
 

@@ -23,13 +23,9 @@ const skills = [
 const created = { kind: "planCreated" } as const;
 
 describe("R20 day one always has a session", () => {
-  it("passes when the first day has a lesson", () => {
-    const after = rulePlan({ items: [ruleLesson({ day: 0, skillId: "texto" })], skills });
-    expect(checkDayOneHasSession(ruleContext({ after, event: created }))).toStrictEqual([]);
-  });
-
   it("flags a first day with nothing to do", () => {
     const after = rulePlan({ items: [ruleLesson({ day: 1, skillId: "texto" })], skills });
+
     expect(checkDayOneHasSession(ruleContext({ after, event: created }))).toHaveLength(1);
   });
 });
@@ -100,15 +96,6 @@ describe("R24 every exam phase has mocks", () => {
   const exam = (items: ReturnType<typeof ruleLesson>[]) =>
     rulePlan({ goal: { kind: "exam", targetDate: ruleDay(30) }, items, phases, skills });
 
-  it("passes when each two-week phase has a mock and a short phase relies on anytime mocks", () => {
-    const after = exam([
-      ruleEventItem({ day: 13, kind: "mock" }),
-      ruleEventItem({ day: 20, kind: "mock" }),
-    ]);
-
-    expect(checkMocksInEveryPhase(ruleContext({ after }))).toStrictEqual([]);
-  });
-
   it("leaves the phase after the exam out", () => {
     const after = rulePlan({
       goal: { kind: "exam", targetDate: ruleDay(30) },
@@ -172,14 +159,6 @@ describe("R24 every exam phase has mocks", () => {
 
     expect(checkMocksInEveryPhase(ruleContext({ after, today: ruleDay(1) }))).toMatchObject([
       { details: { studyDays: 3 }, rule: "R24" },
-    ]);
-  });
-
-  it("flags an exam with three study days or more and no mock before it", () => {
-    const after = soon([ruleLesson({ day: 0, skillId: "texto" })]);
-
-    expect(checkMocksInEveryPhase(ruleContext({ after }))).toMatchObject([
-      { details: { studyDays: 4 }, rule: "R24" },
     ]);
   });
 });

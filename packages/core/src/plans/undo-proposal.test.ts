@@ -89,6 +89,7 @@ describe("undoing an applied suggestion", () => {
     });
 
     const changeId = "changeId" in proposal ? proposal.changeId : "";
+
     expect(proposal).toMatchObject({ status: "proposed" });
 
     await expect(decide(goal.id, changeId, "applied")).resolves.toMatchObject({
@@ -203,6 +204,7 @@ describe("undoing an applied suggestion", () => {
     });
 
     expect(applied).toMatchObject({ status: "applied" });
+
     const changeId = "changeId" in applied ? applied.changeId : "";
     const lessonIds = await outlineSkill(skill);
     await replanWaitingGoal(goal.id);

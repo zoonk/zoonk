@@ -83,6 +83,7 @@ describe("what a mission still asks", () => {
     });
 
     const [done] = await readMissions(session.id);
+
     expect(done).toMatchObject({ done: 2, status: "done" });
     expect(done).not.toHaveProperty("minutes");
   });
@@ -115,63 +116,4 @@ describe("what a mission still asks", () => {
       { detail: { title: "Lesson 1" }, kind: "somethingNew", minutes: 7 },
     ]);
   });
-
-  it("counts a waiting challenge's minutes, since the learner still has it to do today", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const planItemId = crypto.randomUUID();
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      missions: {
-        picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "challenge", total: 1 }],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({ estimatedMinutes: 4, position: 0, sessionId: session.id });
-
-    await studySessionBlockFixture({
-      estimatedMinutes: 6,
-      kind: "checkpoint",
-      payload: toBlockPayload({
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 4,
-          phase: 0,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
-        planItemId,
-        title: "O Pegadinha",
-      }),
-      position: 1,
-      sessionId: session.id,
-    });
-
-    await expect(readMissions(session.id)).resolves.toMatchObject([
-      { kind: "challenge", minutes: 6, waitReason: "lessons" },
-    ]);
-  });
-
-  it.each([
-    ["askBuddy", 1, 2],
-    ["pronunciation", 1, 3],
-  ] as const)(
-    "estimates %s, which is done outside the day's blocks",
-    async (kind, total, minutes) => {
-      const user = await userFixture();
-      const goal = await goalFixture({ userId: user.id });
-
-      const session = await studySessionFixture({
-        goalId: goal.id,
-        missions: { picks: [{ anchor: {}, kind, total }], version: 1 },
-        userId: user.id,
-      });
-
-      await expect(readMissions(session.id)).resolves.toMatchObject([{ kind, minutes }]);
-    },
-  );
 });

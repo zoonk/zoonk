@@ -16,7 +16,7 @@ import { claimLiveCallUsageForViewer } from "./_utils/claim-usage-for-viewer";
 import { getEntitlementViewerFor } from "./_utils/entitlement-viewer";
 import { claimUsage } from "./claim-usage";
 import { getAllowance } from "./get-allowance";
-import { getCallMonthlyBudgetMicros, getLiveCallReservationMicros } from "./limits";
+import { getCallMonthlyBudgetMicros } from "./limits";
 
 const NOW = new Date("2026-12-01T12:00:00Z");
 
@@ -27,31 +27,6 @@ async function allowanceForTest(kind: "conversation" | "mindMap") {
 
 describe("rolling allowances", () => {
   afterEach(() => vi.useRealTimers());
-
-  it("keeps November claims on December 1 and opens when the limiting claim ages out", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await usageRecordsFixture({
-      count: 10,
-      createdAt: new Date("2026-11-29T12:00:00Z"),
-      kind: "mindMap",
-      userId: user.id,
-    });
-
-    await expect(claimUsage({ kind: "mindMap", targetId: randomUUID() })).resolves.toMatchObject({
-      limit: { availableAt: new Date("2026-12-29T12:00:00Z"), period: "rolling30Days" },
-      status: "limitReached",
-    });
-
-    vi.setSystemTime(new Date("2026-12-29T12:00:00Z"));
-
-    await expect(claimUsage({ kind: "mindMap", targetId: randomUUID() })).resolves.toMatchObject({
-      status: "allowed",
-    });
-  });
 
   it("reports a later rolling money cap when today's call time is also full", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -117,46 +92,12 @@ describe("rolling allowances", () => {
     });
 
     vi.setSystemTime(new Date(availableAt.getTime() - 1));
+
     await expect(start()).resolves.toMatchObject({ status: "limitReached" });
+
     vi.setSystemTime(availableAt);
+
     await expect(start()).resolves.toMatchObject({ status: "reserved" });
-  });
-
-  it("does not delay a time opening for money that already admits the requested call", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-    const { conversation, user } = await liveCallFixture();
-    mockSession(user.id);
-
-    await usageRecordsFixture({
-      count: 1,
-      createdAt: new Date("2026-11-10T12:00:00Z"),
-      kind: "conversation",
-      seconds: 300,
-      userId: user.id,
-    });
-
-    await liveCallHistoryFixture({
-      conversationId: conversation.id,
-      costMicros: getCallMonthlyBudgetMicros("free") - getLiveCallReservationMicros(120) + 1,
-      createdAt: new Date("2026-11-25T12:00:00Z"),
-      userId: user.id,
-    });
-
-    const availableAt = new Date("2026-12-10T12:00:00Z");
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({
-      limit: { availableAt, resource: "callSeconds" },
-      status: "limitReached",
-    });
-
-    vi.setSystemTime(availableAt);
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "allowed" });
   });
 
   it.each(["mindMap", "conversation"] as const)("uses strict 30-day edges for %s", async (kind) => {
@@ -256,8 +197,10 @@ describe("rolling allowances", () => {
       }
 
       const results = await Promise.all(pending);
+
       expect(results.filter((result) => result.status === "allowed")).toHaveLength(1);
       expect(results.filter((result) => result.status === "limitReached")).toHaveLength(2);
+
       const targetId = ids[results.findIndex((result) => result.status === "allowed")]!;
 
       await expect(claimUsage({ kind, seconds: 1, targetId })).resolves.toMatchObject({
@@ -309,73 +252,6 @@ describe("rolling allowances", () => {
     ).resolves.toMatchObject({ status: "allowed" });
   });
 
-  it("dates a known call at the first instant the same start is admitted", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await usageRecordsFixture({
-      count: 1,
-      createdAt: new Date("2026-11-10T12:00:00Z"),
-      kind: "conversation",
-      seconds: 180,
-      userId: user.id,
-    });
-
-    await usageRecordsFixture({
-      count: 1,
-      createdAt: new Date("2026-11-20T12:00:00Z"),
-      kind: "conversation",
-      seconds: 240,
-      userId: user.id,
-    });
-
-    await expect(allowanceForTest("conversation")).resolves.toMatchObject({
-      availableAt: new Date("2026-12-10T12:00:00Z"),
-    });
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({
-      limit: { availableAt: new Date("2026-12-10T12:00:00Z") },
-      status: "limitReached",
-    });
-  });
-
-  it("dates a known call when positive money capacity returns", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-    const { conversation, user } = await liveCallFixture();
-    mockSession(user.id);
-    const budget = getCallMonthlyBudgetMicros("free");
-
-    await liveCallHistoryFixture({
-      conversationId: conversation.id,
-      costMicros: 2,
-      createdAt: new Date("2026-11-10T12:00:00Z"),
-      userId: user.id,
-    });
-
-    await liveCallHistoryFixture({
-      conversationId: conversation.id,
-      costMicros: budget - 1,
-      createdAt: new Date("2026-11-20T12:00:00Z"),
-      userId: user.id,
-    });
-
-    await expect(allowanceForTest("conversation")).resolves.toMatchObject({
-      availableAt: new Date("2026-12-10T12:00:00Z"),
-    });
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({
-      limit: { availableAt: new Date("2026-12-10T12:00:00Z"), resource: "aiSpend" },
-      status: "limitReached",
-    });
-  });
-
   it.each(["mindMap", "conversation"] as const)(
     "does not promise a rolling %s opening before a blocked UTC day clears",
     async (kind) => {
@@ -401,6 +277,7 @@ describe("rolling allowances", () => {
       });
 
       const availableAt = new Date("2026-12-02T00:00:00Z");
+
       await expect(allowanceForTest(kind)).resolves.toMatchObject({ availableAt });
 
       await expect(

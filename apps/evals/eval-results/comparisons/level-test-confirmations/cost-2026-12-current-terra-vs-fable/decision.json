@@ -1,0 +1,618 @@
+{
+  "cases": [
+    {
+      "caseId": "en-pt-b1",
+      "language": "en",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "incumbent",
+        "openai": "challenger",
+        "google": "split"
+      }
+    },
+    {
+      "caseId": "pt-es-b2",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "challenger",
+        "openai": "incumbent",
+        "google": "incumbent"
+      }
+    }
+  ],
+  "outcome": "insufficient evidence",
+  "preferences": [
+    {
+      "families": [
+        {
+          "challenger": 2,
+          "incumbent": 1,
+          "tie": 1,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 1,
+          "incumbent": 3,
+          "tie": 0,
+          "family": "google"
+        },
+        {
+          "challenger": 2,
+          "incumbent": 1,
+          "tie": 0,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 5,
+        "incumbent": 5,
+        "tie": 1
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 1,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 2,
+              "incumbent": 0,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 3,
+            "incumbent": 2,
+            "tie": 1
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 0,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 2,
+            "incumbent": 3,
+            "tie": 0
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": null,
+      "label": "Overall"
+    },
+    {
+      "families": [
+        {
+          "challenger": 0,
+          "incumbent": 0,
+          "tie": 4,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 1,
+          "incumbent": 3,
+          "tie": 0,
+          "family": "google"
+        },
+        {
+          "challenger": 1,
+          "incumbent": 1,
+          "tie": 1,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 2,
+        "incumbent": 4,
+        "tie": 5
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 2,
+            "incumbent": 1,
+            "tie": 3
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 3,
+            "tie": 2
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "calibration",
+      "label": "Confirms the level"
+    },
+    {
+      "families": [
+        {
+          "challenger": 2,
+          "incumbent": 0,
+          "tie": 2,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 1,
+          "incumbent": 2,
+          "tie": 1,
+          "family": "google"
+        },
+        {
+          "challenger": 2,
+          "incumbent": 0,
+          "tie": 1,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 5,
+        "incumbent": 2,
+        "tie": 4
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 2,
+            "incumbent": 1,
+            "tie": 3
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 0,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 1,
+              "family": "google"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 3,
+            "incumbent": 1,
+            "tie": 1
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "answers",
+      "label": "One clearly right set"
+    },
+    {
+      "families": [
+        {
+          "challenger": 0,
+          "incumbent": 2,
+          "tie": 2,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 0,
+          "incumbent": 3,
+          "tie": 1,
+          "family": "google"
+        },
+        {
+          "challenger": 0,
+          "incumbent": 1,
+          "tie": 2,
+          "family": "openai"
+        }
+      ],
+      "lean": "incumbent",
+      "total": {
+        "challenger": 0,
+        "incumbent": 6,
+        "tie": 5
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 1,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 3,
+            "tie": 3
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 3,
+            "tie": 2
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "language",
+      "label": "Languages"
+    }
+  ],
+  "readers": [
+    {
+      "failedPackets": 0,
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "ownOpportunities": 4,
+      "ownWins": 1,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 1,
+      "family": "openai",
+      "model": "openai/gpt-6-luna",
+      "ownOpportunities": 3,
+      "ownWins": 2,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "owner",
+      "model": "owner",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "google",
+      "model": "google/gemini-4-carbon",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    }
+  ],
+  "reason": "Your blind read can settle the unresolved cases.",
+  "reasonCode": "owner_blind_read_required",
+  "rows": [
+    {
+      "attempted": 2,
+      "casesByLanguage": {
+        "en": 1,
+        "pt": 1
+      },
+      "costPer1000": 483.32020000000006,
+      "date": "2026-12-05T12:33:48.350Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 393.16300000000007,
+          "p50": 92.075660417,
+          "p95": 92.075660417,
+          "successful": 1
+        },
+        "pt": {
+          "costPer1000": 573.4774,
+          "p50": 129.493229917,
+          "p95": 129.493229917,
+          "successful": 1
+        }
+      },
+      "losses": 0,
+      "missingMatches": 0,
+      "p50": 92.075660417,
+      "p95": 129.493229917,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "calibration",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-pt-b1",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "criterion": "answers",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "language",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "calibration",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-es-b2",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "criterion": "answers",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "language",
+          "language": "pt",
+          "weight": 1
+        }
+      ],
+      "side": "incumbent",
+      "status": "eligible",
+      "succeeded": 2,
+      "ties": 0,
+      "unresolved": 2,
+      "weightedMajorsByLanguage": {
+        "en": 3,
+        "pt": 3
+      },
+      "wins": 0
+    },
+    {
+      "attempted": 2,
+      "casesByLanguage": {
+        "en": 1,
+        "pt": 1
+      },
+      "costPer1000": 15.938,
+      "date": "2026-12-05T12:33:48.350Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 16.9225,
+          "p50": 35.946765459000005,
+          "p95": 35.946765459000005,
+          "successful": 1
+        },
+        "pt": {
+          "costPer1000": 14.953500000000002,
+          "p50": 30.141183833000003,
+          "p95": 30.141183833000003,
+          "successful": 1
+        }
+      },
+      "losses": 0,
+      "missingMatches": 0,
+      "p50": 30.141183833000003,
+      "p95": 35.946765459000005,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "calibration",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "answers",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-pt-b1",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "criterion": "language",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-es-b2",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "criterion": "calibration",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "answers",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-es-b2",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "criterion": "language",
+          "language": "pt",
+          "weight": 1
+        }
+      ],
+      "side": "challenger",
+      "status": "eligible",
+      "succeeded": 2,
+      "ties": 0,
+      "unresolved": 2,
+      "weightedMajorsByLanguage": {
+        "en": 1,
+        "pt": 1
+      },
+      "wins": 0
+    }
+  ]
+}

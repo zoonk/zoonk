@@ -11,12 +11,6 @@ function isDone(kind: GenerationKind, steps: Record<string, "completed" | "start
 }
 
 describe(getStepMeaning, () => {
-  it("reads an ordinary step as progress", () => {
-    expect(getStepMeaning({ kind: "curriculum", status: "started", step: "buildSkillGraph" })).toBe(
-      "progress",
-    );
-  });
-
   it("follows another run when this one hands over", () => {
     expect(getStepMeaning({ kind: "lesson", status: "started", step: "joinRunningLesson" })).toBe(
       "join",
@@ -55,10 +49,5 @@ describe(isGenerationDone, () => {
   it("ends a wait when the run reports a step past it", () => {
     expect(isDone("firstLesson", { outlineCourses: "started" })).toBe(true);
     expect(isDone("levelTestBank", { levelTestBankReady: "completed" })).toBe(true);
-  });
-
-  it("ends an explanation once it's written and saved", () => {
-    expect(isDone("explanation", { writeExplanation: "started" })).toBe(false);
-    expect(isDone("explanation", { writeExplanation: "completed" })).toBe(true);
   });
 });

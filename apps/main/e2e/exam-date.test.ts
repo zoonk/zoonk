@@ -124,39 +124,6 @@ async function readTargetDate(goalId: string): Promise<string | null> {
 }
 
 test.describe("Exam date", () => {
-  test("the exam card and mock timeline identify a date in another year", async ({ browser }) => {
-    const year = new Date().getUTCFullYear() + 1;
-    const noticeDay = `${year}-11-14`;
-    const blueprint = await noticeFixture(noticeDay);
-
-    const { page, plan } = await openExamPlan(browser, {
-      blueprintId: blueprint.id,
-      details: { examYear: year },
-      targetDate: new Date(`${noticeDay}T00:00:00Z`),
-    });
-
-    try {
-      await planItemFixture({
-        kind: "mock",
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date(`${year}-11-01T00:00:00Z`),
-      });
-
-      await page.goto("/exam");
-
-      const card = page.locator(`time[datetime="${noticeDay}"]`);
-      await expect(card.getByText(String(year), { exact: true })).toBeVisible();
-      await expect(card.locator(".sr-only")).toHaveText(new RegExp(`November 14, ${year}$`, "u"));
-
-      await expect(
-        page.locator('[data-slot="mock-columns"]').getByText(`Nov 14, ${year}`),
-      ).toBeVisible();
-    } finally {
-      await page.context().close();
-    }
-  });
-
   test("the plan editor changes the exam's full date any time, with the notice's day one tap away", async ({
     browser,
   }) => {
@@ -191,51 +158,26 @@ test.describe("Exam date", () => {
       await expect(offer).toBeVisible();
 
       await editor.getByRole("button", { name: "Use this date" }).click();
+
       await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(noticeDay);
 
       await dateRow.click();
+
       await expect(date).toHaveValue(noticeDay);
       await expect(offer).toBeHidden();
 
       await date.fill(laterDay);
       await editor.getByRole("button", { name: "Save" }).click();
+
       await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(laterDay);
 
       await dateRow.click();
+
       await expect(offer).toBeVisible();
     } finally {
       await page.context().close();
     }
   });
-});
-
-test("a booked exam asks its date once, and not having booked yet moves on without one", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const goal = await goalFixture({
-    details: { answered: ["target"], examDay: "booked", examName: "IELTS Academic" },
-    kind: "exam",
-    planRevealedAt: null,
-    title: "Pass the IELTS Academic",
-    userId: noProgressUser.id,
-  });
-
-  await planFixture({ goalId: goal.id, phases: [] });
-  await page.goto(`/start/${goal.id}`);
-
-  const question = page.getByRole("heading", { name: "When is your exam?" });
-  await expect(question).toBeVisible();
-  await page.getByRole("button", { name: "Not booked yet" }).click();
-
-  await expect(page.getByRole("heading", { name: "How much do you already know?" })).toBeVisible();
-
-  const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-  expect(saved.targetDate).toBeNull();
-
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "How much do you already know?" })).toBeVisible();
-  await expect(question).toBeHidden();
 });

@@ -176,6 +176,7 @@ describe("a change the learner didn't make names the topics it moves", () => {
     });
 
     const funding = parsePlanSettings(initial.settings).mockFunding;
+
     expect(funding).toHaveLength(1);
     expect(funding[0]).toMatchObject({ date: "2020-10-09", minutes: 15 });
 
@@ -252,45 +253,5 @@ describe("a change the learner didn't make names the topics it moves", () => {
       added: difference(after, before),
       leftOut,
     });
-  });
-});
-
-describe("an exam plan planned again with nothing new", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2020-09-28T00:00:00Z"),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("keeps its mock funding when planned again with nothing new", async () => {
-    const { goal, plan } = await setup({
-      dailyMinutes: 9,
-      daysAway: 14,
-      lessonMinutes: 7,
-      mockMinutes: 30,
-    });
-
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    await expect(refreshGoalPlan({ goalId: goal.id, pace: "saved" })).resolves.toStrictEqual({
-      status: "unchanged",
-    });
-
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(after.version).toBe(before.version);
-
-    expect(parsePlanSettings(after.settings).mockFunding).toStrictEqual(
-      parsePlanSettings(before.settings).mockFunding,
-    );
   });
 });

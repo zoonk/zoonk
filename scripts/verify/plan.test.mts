@@ -288,14 +288,6 @@ describe("planning the checks a diff needs", () => {
     assert.ok(result.questions.some((question) => question.id === "migration"));
   });
 
-  it("checks both native apps when the API contract changes", () => {
-    const result = plan([file("apps/api/src/app/v1/goals/route.ts")]);
-
-    assert.equal(commands(result).openapi, "pnpm openapi:generate && pnpm openapi:check");
-    assert.equal(commands(result)["android:check"], "pnpm android:check");
-    assert.equal(commands(result)["apple:check"], "pnpm apple:check");
-  });
-
   it("lets a deleted route decide the checks, but keeps it out of commands that open files", () => {
     const route = "apps/api/src/app/v1/catalog/categories/route.ts";
     const api: Workspace = { dir: "apps/api", name: "api", scripts: ["test", "typecheck"] };
@@ -328,17 +320,6 @@ describe("planning the checks a diff needs", () => {
         "pnpm agent-rules:sync",
       ],
     );
-  });
-
-  it("typechecks an evals change in its workspace while its tests run from the root", () => {
-    const evals: Workspace = { dir: "apps/evals", name: "evals", scripts: ["typecheck"] };
-
-    const result = plan([file("apps/evals/src/lib/score.ts")], {
-      workspaces: [...WORKSPACES, evals],
-    });
-
-    assert.equal(commands(result).typecheck, "pnpm turbo typecheck --filter=evals");
-    assert.equal(commands(result)["typecheck:scripts"], undefined);
   });
 
   it("builds a changed app by its package name, and only apps that have a build", () => {

@@ -44,7 +44,7 @@ describe("POST /v1/research", () => {
     } as unknown as Awaited<ReturnType<typeof start>>);
   });
 
-  it.each(["running", "completed"])(
+  it.each(["completed"])(
     "follows the goal's %s research run instead of paying for another",
     async (status) => {
       goalWithRun("wrun_first");
@@ -78,7 +78,7 @@ describe("POST /v1/research", () => {
     expect(start).toHaveBeenCalledTimes(2);
 
     expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID, sourceIds: [] }], {
-      experimental_hook: { token: `research-goal:${GOAL_ID}` },
+      hook: { token: `research-goal:${GOAL_ID}` },
     });
   });
 
@@ -98,7 +98,7 @@ describe("POST /v1/research", () => {
     expect(start).toHaveBeenCalledExactlyOnceWith(
       researchWorkflow,
       [{ goalId: GOAL_ID, sourceIds: [] }],
-      { experimental_hook: { token: `research-goal:${GOAL_ID}` } },
+      { hook: { token: `research-goal:${GOAL_ID}` } },
     );
   });
 

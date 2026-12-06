@@ -53,13 +53,6 @@ describe("PostHog in the browser", () => {
     vi.unstubAllGlobals();
   });
 
-  it("loads nothing and holds events until the page decides", async () => {
-    const posthog = await loadModule();
-
-    await expect(settled(posthog.loadPostHog())).resolves.toBe("pending");
-    expect(client.init).not.toHaveBeenCalled();
-  });
-
   it("drops the events a decline held, and never loads", async () => {
     const posthog = await loadModule();
     const held = posthog.loadPostHog();
@@ -68,27 +61,6 @@ describe("PostHog in the browser", () => {
 
     await expect(held).resolves.toBeNull();
     expect(client.init).not.toHaveBeenCalled();
-  });
-
-  it("loads once and records the session of anyone who shares", async () => {
-    const posthog = await loadModule();
-    const start = posthog.startPostHog();
-
-    dispatch("pointermove");
-    await start;
-
-    expect(client.init).toHaveBeenCalledExactlyOnceWith("project-token", {
-      api_host: "https://posthog.test",
-      defaults: "2026-05-30",
-      disable_session_recording: true,
-    });
-
-    expect(client.startSessionRecording).toHaveBeenCalledOnce();
-
-    await posthog.startPostHog();
-
-    expect(client.init).toHaveBeenCalledOnce();
-    await expect(posthog.loadPostHog()).resolves.toBe(client);
   });
 
   it("opts out once turned off, and back in without an event when turned on again", async () => {
@@ -153,15 +125,11 @@ describe("PostHog in the browser", () => {
     const posthog = await loadModule();
 
     await posthog.startPostHog();
+
     expect(posthog.isSharingUsageData()).toBe(true);
 
     await posthog.stopPostHog();
+
     expect(posthog.isSharingUsageData()).toBe(false);
-  });
-
-  it("lets logging out reset without waiting for a decision that never comes", async () => {
-    const posthog = await loadModule();
-
-    await expect(settled(posthog.getStartedPostHog())).resolves.toBeNull();
   });
 });

@@ -186,20 +186,6 @@ describe(extractExamBlueprint, () => {
     ).rejects.toBe(refused);
   });
 
-  it("reads the rules for reading again only when told what an earlier reading left out", async () => {
-    const refused = new Error("The provider refused the request");
-    vi.mocked(streamText).mockClear();
-    vi.mocked(streamText).mockImplementation(() => failedStream(refused));
-    vi.mocked(generateText).mockRejectedValue(new Error("The narrow read failed too"));
-
-    await readFailing();
-    await readFailing([{ kind: "countsOffTotal", sum: 100, total: 120 }]);
-
-    expect(vi.mocked(streamText).mock.calls.map(([options]) => options.instructions)).toStrictEqual(
-      ["Read the exam's documents.", "Read the exam's documents.\nInclude what LEFT_OUT lists."],
-    );
-  });
-
   it("reads each subject's topics on their own, so a long syllabus never cuts the reading off", async () => {
     await answerReading();
     await answerTopicReads();

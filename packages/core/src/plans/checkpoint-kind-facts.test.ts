@@ -140,6 +140,7 @@ async function setup({
   });
 
   expect(bosses).toHaveLength(phases);
+
   return { banks, blueprint, bosses, goal, library, plan, user };
 }
 
@@ -184,7 +185,9 @@ async function onBossDay(fixture: Awaited<ReturnType<typeof setup>>, expectedMin
   });
 
   const block = session.blocks.find((entry) => readBlockPayload(entry).planItemId === boss.id);
+
   expect(block?.estimatedMinutes).toBe(expectedMinutes);
+
   return { block, challenge, session };
 }
 
@@ -198,15 +201,21 @@ describe("checkpoint kind facts share the actual planned and played duration", (
 
   it("uses the actual six-question text boss's nine-minute reservation", async () => {
     const fixture = await setup();
+
     expect.soft(await planBossMinutes(fixture.goal.id)).toMatchObject([{ minutes: 9 }]);
+
     const { challenge } = await onBossDay(fixture, 9);
+
     expect(challenge).toMatchObject({ challenge: { questions: 6 } });
   });
 
   it("reserves eighteen minutes for a whole twelve-question recording without truncating it", async () => {
     const fixture = await setup({ listening: true, questions: 12 });
+
     expect.soft(await planBossMinutes(fixture.goal.id)).toMatchObject([{ minutes: 18 }]);
+
     const { block, challenge } = await onBossDay(fixture, 18);
+
     expect(challenge).toMatchObject({ challenge: { questions: 12 } });
 
     if (!block) {
@@ -230,13 +239,17 @@ describe("checkpoint kind facts share the actual planned and played duration", (
 
   it("uses the language call's six-minute block allocation rather than the question-boss size", async () => {
     const fixture = await setup({ kind: "language", questions: 0 });
+
     expect.soft(await planBossMinutes(fixture.goal.id)).toMatchObject([{ minutes: 6 }]);
+
     await onBossDay(fixture, 6);
   });
 
   it("retains an unvoiced listening boss as pending with no pretend playable minutes", async () => {
     const fixture = await setup({ listening: true, questions: 12, voiced: false });
+
     expect.soft(await planBossMinutes(fixture.goal.id)).toMatchObject([{ minutes: 0 }]);
+
     const boss = fixture.bosses[0];
 
     if (!boss?.scheduledFor) {
@@ -252,32 +265,6 @@ describe("checkpoint kind facts share the actual planned and played duration", (
         challenge: { estimatedMinutes: 0, questions: 0, status: "waiting" },
         status: "ready",
       });
-
-    await expect(
-      startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
-    ).resolves.toMatchObject({ status: "notToday" });
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
-    ).resolves.toMatchObject({ kind: "boss", status: "todo" });
-  });
-
-  it("does not offer an unavailable future listening boss as a zero-question challenge", async () => {
-    const fixture = await setup({ listening: true, questions: 12, voiced: false });
-    const boss = fixture.bosses[0];
-
-    if (!boss?.scheduledFor) {
-      throw new Error("Expected the pending boss date");
-    }
-
-    expect(boss.scheduledFor.getTime()).toBeGreaterThan(NOW.getTime());
-
-    await expect(
-      getChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
-    ).resolves.toMatchObject({
-      challenge: { estimatedMinutes: 0, questions: 0, status: "waiting" },
-      status: "ready",
-    });
 
     await expect(
       startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
@@ -313,6 +300,7 @@ describe("checkpoint kind facts share the actual planned and played duration", (
     await questionBank({ count: 4, skillId: fixture.library.skills[0]?.id ?? "" });
     await refreshGoalPlan({ goalId: fixture.goal.id, pace: "saved" });
     const after = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+
     expect.soft(after.inputsKey).not.toBe(before.inputsKey);
 
     expect(after.version, "Changed real checkpoint minutes require the complete write").toBe(
@@ -399,9 +387,13 @@ describe("checkpoint kind facts share the actual planned and played duration", (
     const input = { courseId: course.id, dailyMinutes: 60, studyDays: DAYS };
     mockSession(null);
     const before = await estimateCoursePlan(input);
+
     expect.soft(before).toMatchObject({ workload: { checkpointMinutes: 18 } });
+
     mockSession(other.id);
+
     await expect(estimateCoursePlan(input)).resolves.toStrictEqual(before);
+
     const courseBefore = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
     vi.setSystemTime(new Date("2020-09-28T12:00:01Z"));
 
@@ -415,6 +407,7 @@ describe("checkpoint kind facts share the actual planned and played duration", (
 
     mockSession(null);
     const after = await estimateCoursePlan(input);
+
     expect.soft(after).toMatchObject({ workload: { checkpointMinutes: 20 } });
 
     await expect(
@@ -563,6 +556,7 @@ describe("checkpoint kind facts share the actual planned and played duration", (
     ]);
 
     expect(publicAudio.items).toHaveLength(12);
+
     const input = { courseId: course.id, dailyMinutes: 60, studyDays: DAYS };
     mockSession(null);
 

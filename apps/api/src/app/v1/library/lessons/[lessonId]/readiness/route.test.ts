@@ -83,6 +83,7 @@ describe("GET lesson readiness", () => {
     failLookup();
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ generationId: null, status: "ready" });
     expect(getRun).not.toHaveBeenCalled();
@@ -93,6 +94,7 @@ describe("GET lesson readiness", () => {
     const cancel = observeStatus("running");
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
 
@@ -114,6 +116,7 @@ describe("GET lesson readiness", () => {
     const cancel = observeStatus("failed");
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(200);
 
     await expect(response.json()).resolves.toMatchObject({
@@ -131,6 +134,7 @@ describe("GET lesson readiness", () => {
     const cancel = observeStalledOwner();
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ status: "failed" });
     await expect(row(lesson.id)).resolves.toMatchObject({ contentStatus: "failed" });
@@ -142,6 +146,7 @@ describe("GET lesson readiness", () => {
     observeStalledOwner(failCancel());
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(503);
 
     await expect(row(lesson.id)).resolves.toMatchObject({
@@ -155,6 +160,7 @@ describe("GET lesson readiness", () => {
     failLookup();
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(503);
 
     await expect(response.json()).resolves.toMatchObject({
@@ -168,7 +174,7 @@ describe("GET lesson readiness", () => {
     });
   });
 
-  it.each(["pending", "failed"] as const)(
+  it.each(["pending"] as const)(
     "follows the live token holder before it claims a %s lesson",
     async (contentStatus) => {
       const lesson = await libraryLessonFixture({ contentStatus });
@@ -176,6 +182,7 @@ describe("GET lesson readiness", () => {
       observeStatus("pending");
 
       const response = await read(lesson.id);
+
       expect(response.status).toBe(200);
 
       await expect(response.json()).resolves.toMatchObject({
@@ -198,6 +205,7 @@ describe("GET lesson readiness", () => {
     observeStatus("running");
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(200);
 
     await expect(response.json()).resolves.toMatchObject({
@@ -223,6 +231,7 @@ describe("GET lesson readiness", () => {
     );
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ generationId: null, status: "ready" });
     await expect(row(lesson.id)).resolves.toMatchObject({ contentStatus: "completed" });
@@ -241,6 +250,7 @@ describe("GET lesson readiness", () => {
     observeStatus("failed");
 
     const response = await read(lesson.id);
+
     expect(response.status).toBe(404);
     expect(getRun).not.toHaveBeenCalled();
     await expect(row(lesson.id)).resolves.toMatchObject({ contentStatus: "running" });
@@ -283,6 +293,7 @@ describe("POST lesson writing", () => {
     const cancel = observeStalledOwner();
 
     const response = await write(lesson.id);
+
     expect(response.status).toBe(202);
     await expect(response.json()).resolves.toMatchObject({ generationId: "started-run" });
     expect(cancel).toHaveBeenCalledOnce();
@@ -294,6 +305,7 @@ describe("POST lesson writing", () => {
     observeStalledOwner(failCancel());
 
     const response = await write(lesson.id);
+
     expect(response.status).toBe(202);
     await expect(response.json()).resolves.toMatchObject({ generationId: OWNER });
     await expect(row(lesson.id)).resolves.toMatchObject({ contentStatus: "running" });

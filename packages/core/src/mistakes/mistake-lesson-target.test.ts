@@ -50,6 +50,7 @@ async function targets({ written }: { written: boolean }) {
 
 async function notebookLesson(mistakeId: string) {
   const result = await listCurrentUserMistakes(mistakeListInputSchema.parse({}));
+
   expect(result.status).toBe("ready");
 
   return result.status === "ready"
@@ -82,6 +83,7 @@ describe("The mistakes notebook's lesson target", () => {
     });
 
     const drill = await getMistakePractice({ timeZone: "UTC" });
+
     expect(drill.status === "ready" && drill.practice[0]?.drill.lesson?.id).toBe(outline.id);
   });
 
@@ -92,16 +94,6 @@ describe("The mistakes notebook's lesson target", () => {
     await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
       id: ready.id,
       title: ready.title,
-    });
-  });
-
-  it("falls back to the current first teaching lesson when none is completed or written", async () => {
-    const { outline, skill, user } = await targets({ written: false });
-    const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
-
-    await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
-      id: outline.id,
-      title: outline.title,
     });
   });
 

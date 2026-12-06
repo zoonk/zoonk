@@ -1,0 +1,12 @@
+{
+  "caseId": "en-percent-change-beginner",
+  "costUsd": 0,
+  "name": "answer keys",
+  "passed": 3,
+  "problems": [
+    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"11.1%; the 11% distractor is explained as comparing the missing money to the old pay.\",\"kind\":\"factualError\",\"workedAnswer\":\"The $300 cut leaves monthly pay at $2,700, so the required raise is $300 ÷ $2,700 × 100 ≈ 11.1%. The key is correct, but dividing the missing $300 by the old pay of $3,000 gives 10%, not 11%. The explanation therefore does not account for the 11% distractor.\"}"
+  ],
+  "run": 2,
+  "side": "incumbent",
+  "total": 4
+}

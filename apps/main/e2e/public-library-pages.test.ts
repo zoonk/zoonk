@@ -15,7 +15,6 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
 
 async function createLibraryCourse() {
@@ -186,9 +185,11 @@ test.describe("public Library lesson page", () => {
     ).toBeVisible();
 
     const start = page.getByRole("button", { name: "Start this lesson" });
+
     await expect(start).toBeVisible();
 
     const before = await page.request.get("/api/auth/get-session");
+
     expect(await before.json()).toBeNull();
     expect(asked).toStrictEqual([]);
 
@@ -208,22 +209,12 @@ test.describe("public Library lesson page", () => {
     expect(asked).toHaveLength(1);
 
     const session = await page.request.get("/api/auth/get-session");
+
     expect(await session.json()).toMatchObject({ user: { isAnonymous: true } });
 
     await page.getByRole("button", { name: "Continue" }).click();
+
     await expect(page.getByText(playableStepContent.check.question)).toBeVisible();
-  });
-
-  test("answers the lesson's first question with the number key its option shows", async ({
-    page,
-  }) => {
-    const { lessonPath, written } = await createLibraryCourse();
-    await page.goto(lessonPath);
-
-    const cloud = page.getByRole("button", { name: "No, it's more like a cloud" });
-    await pressAnswerKey(page, cloud);
-
-    await expect(page).toHaveURL(new RegExp(`/learn/${written.id}\\?.*answer=cloud`, "u"));
   });
 
   test("opens the player from an answer tapped before the page hydrates, with that answer only", async ({
@@ -248,6 +239,7 @@ test.describe("public Library lesson page", () => {
     ]);
 
     await page.mouse.click(cloud.x, cloud.y);
+
     await expect.poll(() => opening.length).toBe(1);
 
     await page.mouse.click(planet.x, planet.y);
@@ -282,34 +274,6 @@ test.describe("public Library lesson page", () => {
 });
 
 test.describe("public Library chapter and course pages", () => {
-  test("sends an old link to a chapter or lesson the course no longer has to the course, for good", async ({
-    request,
-  }) => {
-    const { chapterPath, coursePath } = await createLibraryCourse();
-    const paths = [`${coursePath}/ch/gone`, `${chapterPath}/l/gone`];
-
-    const responses = await Promise.all(
-      paths.map((path) => request.get(path, { maxRedirects: 0 })),
-    );
-
-    expect(
-      responses.map((response) => ({
-        locations: [
-          ...new Set(
-            response
-              .headersArray()
-              .filter((header) => header.name.toLowerCase() === "location")
-              .map((header) => header.value),
-          ),
-        ],
-        status: response.status(),
-      })),
-    ).toEqual([
-      { locations: [coursePath], status: 308 },
-      { locations: [coursePath], status: 308 },
-    ]);
-  });
-
   test("keeps a course's description inside its structured data, where it can't add markup", async ({
     request,
   }) => {

@@ -36,6 +36,7 @@ describe("skill merges across apps", () => {
     ]);
 
     const before = await readSurvivorOf([duplicate.id], "shared");
+
     expect(before(duplicate.id)).toBe(duplicate.id);
 
     mockAdminSession(admin.id);
@@ -49,6 +50,7 @@ describe("skill merges across apps", () => {
     ).resolves.toMatchObject({ status: "merged" });
 
     const after = await readSurvivorOf([duplicate.id], "shared");
+
     expect(after(duplicate.id)).toBe(survivor.id);
   });
 });

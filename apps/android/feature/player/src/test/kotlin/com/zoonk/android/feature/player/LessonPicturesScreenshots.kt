@@ -157,7 +157,7 @@ class LessonPicturesScreenshots {
     fun phoneQuestionAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         capture("pending-question-phone-font200", questionDrawing())
-        rule.onAllNodes(hasScrollAction()).onLast().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 1000f) }
+        rule.onAllNodes(hasScrollAction()).onLast().performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, 1000f) }
         rule.waitForIdle()
         save("pending-question-phone-font200-scrolled")
     }

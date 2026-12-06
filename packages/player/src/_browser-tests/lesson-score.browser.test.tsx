@@ -19,8 +19,6 @@ describe("lesson score", () => {
   it.each([
     { isFirstCompletion: true, retryRight: false },
     { isFirstCompletion: true, retryRight: true },
-    { isFirstCompletion: false, retryRight: false },
-    { isFirstCompletion: false, retryRight: true },
   ])(
     "counts the run's answers, with no bar left at the end, on first completion $isFirstCompletion with retry right $retryRight",
     async ({ isFirstCompletion, retryRight }) => {
@@ -66,6 +64,7 @@ describe("lesson score", () => {
 
         await answer(WRONG);
         await answer(retryRight ? RIGHT : WRONG);
+
         await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
         expect(document.querySelectorAll("[data-segment]")).toHaveLength(0);

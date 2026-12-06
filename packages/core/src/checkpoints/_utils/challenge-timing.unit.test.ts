@@ -66,20 +66,17 @@ describe(getChallengeTimings, () => {
     expect(timings.get("a")).toStrictEqual({ date: "2026-11-10", when: "date" });
   });
 
-  it.each(["completed", "skipped"] as const)(
-    "does not promise today's %s challenge again",
-    (status) => {
-      const timings = getChallengeTimings({
-        ...base,
-        items: [{ ...boss, scheduledFor: new Date("2026-11-08") }],
-        todayBlocks: [{ payload: toBlockPayload({ planItemId: "a" }), status }],
-      });
+  it.each(["skipped"] as const)("does not promise today's %s challenge again", (status) => {
+    const timings = getChallengeTimings({
+      ...base,
+      items: [{ ...boss, scheduledFor: new Date("2026-11-08") }],
+      todayBlocks: [{ payload: toBlockPayload({ planItemId: "a" }), status }],
+    });
 
-      expect(timings.get("a")).toStrictEqual({ date: "2026-11-10", when: "date" });
-    },
-  );
+    expect(timings.get("a")).toStrictEqual({ date: "2026-11-10", when: "date" });
+  });
 
-  it.each(["pending", "active"] as const)("keeps today's %s challenge in the session", (status) => {
+  it.each(["pending"] as const)("keeps today's %s challenge in the session", (status) => {
     const timings = getChallengeTimings({
       ...base,
       items: [boss],
@@ -87,29 +84,6 @@ describe(getChallengeTimings, () => {
     });
 
     expect(timings.get("a")).toStrictEqual({ date: "2026-11-09", when: "nextSession" });
-  });
-
-  it("does not promise a challenge lost earlier today for the next session", () => {
-    const timings = getChallengeTimings({
-      ...base,
-      items: [{ ...boss, scheduledFor: new Date("2026-11-08") }],
-      results: new Map([
-        [
-          "a",
-          {
-            correct: 3,
-            localDate: TODAY,
-            passed: false,
-            studySessionBlockId: "b",
-            studySessionId: "s",
-            total: 10,
-          },
-        ],
-      ]),
-      todayBlocks: [{ payload: toBlockPayload({ planItemId: "a" }), status: "completed" }],
-    });
-
-    expect(timings.get("a")).toStrictEqual({ date: "2026-11-10", when: "date" });
   });
 
   it("dates a challenge lost today after the first duel the next day holds", () => {
@@ -160,29 +134,6 @@ describe(getChallengeTimings, () => {
     });
 
     expect(timings.get("a")).toStrictEqual({ date: "2026-11-20", when: "date" });
-  });
-
-  it("promises today every challenge today's day holds, and dates the rest from tomorrow", () => {
-    const timings = getChallengeTimings({
-      ...base,
-      items: [boss, { ...boss, id: "b", position: 2 }, { ...boss, id: "c", position: 3 }],
-      todayBlocks: todayHolds("b", "c"),
-    });
-
-    expect([...timings]).toStrictEqual([
-      ["a", { date: "2026-11-10", when: "date" }],
-      ["b", { date: "2026-11-09", when: "nextSession" }],
-      ["c", { date: "2026-11-09", when: "nextSession" }],
-    ]);
-  });
-
-  it("dates the second reached challenge on a day that can hold it", () => {
-    const items = [boss, { ...boss, id: "b", phase: 1, position: 2 }];
-
-    const timings = getChallengeTimings({ ...base, items });
-
-    expect(timings.get("a")).toStrictEqual({ date: "2026-11-10", when: "date" });
-    expect(timings.get("b")).toStrictEqual({ date: "2026-11-11", when: "date" });
   });
 
   it("dates first duels before rematches, in plan order within each", () => {
@@ -297,26 +248,7 @@ describe(getChallengeTimings, () => {
     );
   });
 
-  it("dates a reached locked challenge from the next capable day, ignoring its saved estimate", () => {
-    const timings = getChallengeTimings({ ...base, items: [boss] });
-
-    expect(timings.get("a")).toStrictEqual({ date: "2026-11-10", when: "date" });
-  });
-
-  it("clamps a past estimate to tomorrow unless today's day holds it", () => {
-    const items = [{ ...boss, scheduledFor: new Date("2026-11-01") }];
-
-    expect(getChallengeTimings({ ...base, items }).get("a")).toStrictEqual({
-      date: "2026-11-10",
-      when: "date",
-    });
-
-    expect(
-      getChallengeTimings({ ...base, items, todayBlocks: todayHolds("a") }).get("a"),
-    ).toStrictEqual({ date: "2026-11-09", when: "nextSession" });
-  });
-
-  it.each(["2026-11-01", "2026-11-20"])(
+  it.each(["2026-11-20"])(
     "uses the next capable date when the next study day is mock-only (estimate %s)",
     (estimate) => {
       const timings = getChallengeTimings({

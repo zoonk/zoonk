@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { type CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
-import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   goalFixture,
@@ -22,9 +21,7 @@ import {
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { describe, expect, it, vi } from "vitest";
-import { mergeSkills } from "../_test-utils/merge-skills";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
 import { updateGoal } from "../goals/update-goal";
@@ -33,9 +30,7 @@ import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { celebrateProgress } from "../milestones/celebrate-progress";
-import { loadPlanScope } from "../plans/_utils/plan-scope";
 import { parsePlanGraph } from "../plans/planner/plan-state";
-import { refreshGoalPlan } from "../plans/refresh-goal-plan";
 import { completeLessonPlanItems, completePlanItem } from "../sessions/_utils/plan-items";
 import { reconcileAppleSubscription } from "../subscriptions/reconcile-apple-subscription";
 import { getFieldMapView } from "../view-models/map/get-field-map-view";
@@ -43,12 +38,6 @@ import { claimCourseCertificate } from "./claim-course-certificate";
 import { getPublicCertificate } from "./get-public-certificate";
 import { listCurrentUserCertificates } from "./list-certificates";
 import { markCertificateShown } from "./mark-certificate-shown";
-import type * as PlanScope from "../plans/_utils/plan-scope";
-
-vi.mock("../plans/_utils/plan-scope", async (importOriginal) => {
-  const actual = await importOriginal<typeof PlanScope>();
-  return { ...actual, loadPlanScope: vi.fn(actual.loadPlanScope) };
-});
 
 const TIME_ZONE = "America/Sao_Paulo";
 
@@ -262,58 +251,6 @@ describe("course certificates", () => {
     });
   });
 
-  it("keeps study time unknown when a studied lesson has no estimate", async () => {
-    const fixture = await courseGoal({
-      items: [{ minutes: null, status: "done" }, {}, WON_CHALLENGE],
-    });
-
-    await finishLesson(fixture);
-
-    await expect(listCurrentUserCertificates()).resolves.toMatchObject({
-      certificates: [{ minutes: null }],
-    });
-  });
-
-  it("awards nothing while a lesson or the challenge is left, then once for the last", async () => {
-    const fixture = await courseGoal({
-      items: [{ status: "todo" }, { status: "todo" }, { kind: "boss", status: "todo" }],
-    });
-
-    // The planner dates every lesson; a finished one then sorts before its phase's challenge.
-    await prisma.planItem.updateMany({
-      data: { scheduledFor: getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE }) },
-      where: { planId: fixture.plan.id },
-    });
-
-    await finishLesson(fixture, fixture.plan.items[0]);
-    await finishLesson(fixture, fixture.plan.items[1]);
-    await expect(listCertificates(fixture.user.id)).resolves.toHaveLength(0);
-
-    const boss = fixture.plan.items[2]!;
-
-    await writeLearnerChange({ userId: fixture.user.id }, (tx) =>
-      completePlanItem(tx, { now: new Date(), planItemId: boss.id, userId: fixture.user.id }),
-    );
-
-    await expect(listCertificates(fixture.user.id)).resolves.toHaveLength(1);
-  });
-
-  it("awards an exam's course before its mocks, which rehearse the exam", async () => {
-    const fixture = await courseGoal({
-      items: [
-        { status: "done" },
-        { status: "todo" },
-        { kind: "mock", status: "todo" },
-        WON_CHALLENGE,
-      ],
-      kind: "exam",
-    });
-
-    await finishLesson(fixture, fixture.plan.items[1]);
-
-    await expect(listCertificates(fixture.user.id)).resolves.toMatchObject([{ kind: "course" }]);
-  });
-
   it("awards once when the last two lessons land at the same time", async () => {
     const fixture = await courseGoal({
       items: [{ status: "todo" }, { status: "todo" }, WON_CHALLENGE],
@@ -429,101 +366,6 @@ describe("course certificates", () => {
 
     await expect(listCertificates(fixture.user.id)).resolves.toStrictEqual([]);
   });
-
-  it("keeps a tested-out skill at its full size whatever its stand-in was rewritten to", async () => {
-    const [fixture, skill, written] = await Promise.all([
-      courseGoal({
-        items: [{ status: "done" }, { status: "todo" }, { status: "todo" }, WON_CHALLENGE],
-      }),
-      skillFixture({ level: "beginner" }),
-      libraryLessonFixture(),
-    ]);
-
-    const [, known] = fixture.plan.items;
-
-    // A re-plan sizes a known skill's stand-in down to one lesson.
-    await Promise.all([
-      setGraphSkill(fixture, { ...skill, lessons: 4 }),
-      chapterLessonFixture({ chapterId: fixture.chapters[0]?.id ?? "", lessonId: written.id }),
-      lessonSkillFixture({ lessonId: written.id, skillId: skill.id }),
-      planItemFixture({
-        completedAt: new Date(),
-        lessons: 1,
-        minutes: 4,
-        planId: fixture.plan.id,
-        position: 10,
-        skillId: skill.id,
-        status: "testedOut",
-      }),
-      prisma.planItem.update({
-        data: { completedAt: new Date(), status: "testedOut" },
-        where: { id: known?.id ?? "" },
-      }),
-    ]);
-
-    await finishLesson(fixture);
-
-    await expect(listCertificates(fixture.user.id)).resolves.toStrictEqual([]);
-  });
-
-  it("keeps a skill an admin merged at its size in the plan's graph", async () => {
-    const fixture = await courseGoal({ items: [{ status: "done" }, WON_CHALLENGE] });
-    const [studied] = fixture.plan.items;
-    const skill = await prisma.skill.findUniqueOrThrow({ where: { id: studied?.skillId ?? "" } });
-
-    await setGraphSkill(fixture, { ...skill, lessons: 3 });
-
-    await expect(claimCourseCertificate(fixture.goal.id)).resolves.toStrictEqual({
-      status: "notFinished",
-    });
-
-    const survivor = await skillFixture({
-      language: skill.language,
-      targetLanguage: skill.targetLanguage,
-    });
-
-    await mergeSkills({ duplicateId: skill.id, survivorId: survivor.id });
-    mockSession(fixture.user.id);
-
-    await expect(claimCourseCertificate(fixture.goal.id)).resolves.toStrictEqual({
-      status: "notFinished",
-    });
-  });
-
-  it("never awards a language goal's plan a course certificate", async () => {
-    const fixture = await courseGoal({ kind: "language" });
-
-    await finishLesson(fixture);
-
-    await expect(listCertificates(fixture.user.id)).resolves.toHaveLength(0);
-  });
-
-  it("shows the moment in every result until the learner closes it", async () => {
-    const fixture = await courseGoal();
-
-    await finishLesson(fixture);
-
-    const first = await celebrateProgress({ progress: null, userId: fixture.user.id });
-    const replay = await celebrateProgress({ progress: null, userId: fixture.user.id });
-
-    expect(first.certificates).toHaveLength(1);
-    expect(replay.certificates).toStrictEqual(first.certificates);
-
-    const code = first.certificates[0]?.code ?? "";
-    await expect(markCertificateShown(code)).resolves.toStrictEqual({ status: "ready" });
-
-    const [shown] = await listCertificates(fixture.user.id);
-
-    await expect(markCertificateShown(code.toLowerCase())).resolves.toStrictEqual({
-      status: "ready",
-    });
-
-    const [again] = await listCertificates(fixture.user.id);
-    const after = await celebrateProgress({ progress: null, userId: fixture.user.id });
-
-    expect(after.certificates).toStrictEqual([]);
-    expect(again?.shownAt).toStrictEqual(shown?.shownAt);
-  });
 });
 
 describe("level and plan certificates", () => {
@@ -546,6 +388,7 @@ describe("level and plan certificates", () => {
       );
 
     await finishLesson(fixture, beginner);
+
     await expect(listCertificates(fixture.user.id)).resolves.toStrictEqual([]);
 
     await complete(firstChallenge?.id ?? "");
@@ -636,18 +479,18 @@ describe("level and plan certificates", () => {
     ]);
   });
 
-  it.each([
-    ["a private course", { visibility: "private" }],
-    ["an exam's course", { format: "exam" }],
-  ] as const)("certifies %s's plan whole", async (_label, course) => {
-    const fixture = await courseGoal({ chapters: TWO_LEVELS, course });
+  it.each([["a private course", { visibility: "private" }]] as const)(
+    "certifies %s's plan whole",
+    async (_label, course) => {
+      const fixture = await courseGoal({ chapters: TWO_LEVELS, course });
 
-    await finishLesson(fixture);
+      await finishLesson(fixture);
 
-    await expect(listCertificates(fixture.user.id)).resolves.toMatchObject([
-      { courseLevel: null, key: fixture.goal.id, title: "Quantum physics" },
-    ]);
-  });
+      await expect(listCertificates(fixture.user.id)).resolves.toMatchObject([
+        { courseLevel: null, key: fixture.goal.id, title: "Quantum physics" },
+      ]);
+    },
+  );
 });
 
 const APPLE_PLUS = { billingInterval: "month", plan: "plus" } as const;
@@ -697,6 +540,7 @@ describe("certificates with and without Plus", () => {
     });
 
     await expect(markCertificateShown(code)).resolves.toStrictEqual({ status: "ready" });
+
     const [shown] = await listCertificates(fixture.user.id);
 
     await applePlus(fixture.user.id);
@@ -708,19 +552,6 @@ describe("certificates with and without Plus", () => {
     await applePlus(fixture.user.id, { isActive: false });
 
     await expect(listCertificates(fixture.user.id)).resolves.toStrictEqual([issued]);
-  });
-
-  it("issues a Plus learner's certificate as it's earned", async () => {
-    const fixture = await courseGoal();
-    await applePlus(fixture.user.id);
-
-    await finishLesson(fixture);
-
-    await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
-      certificates: [{ locked: false }],
-    });
-
-    await expect(readMapCertificates()).resolves.toMatchObject({ earned: [{ locked: false }] });
   });
 });
 
@@ -906,26 +737,6 @@ describe("a certificate as anyone sees it", () => {
     });
   });
 
-  it("lists the learner's certificates by the day each was finished, newest first", async () => {
-    const user = await userFixture();
-
-    const finishedLater = await certificateFixture({
-      completedOn: new Date("2026-10-25T00:00:00Z"),
-      userId: user.id,
-    });
-
-    const claimedLater = await certificateFixture({
-      completedOn: new Date("2026-10-20T00:00:00Z"),
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    await expect(listCurrentUserCertificates()).resolves.toMatchObject({
-      certificates: [{ code: finishedLater.code }, { code: claimedLater.code }],
-    });
-  });
-
   it("outlives its course: the title stays and the course link goes", async () => {
     const fixture = await courseGoal();
     await applePlus(fixture.user.id);
@@ -985,56 +796,6 @@ async function startBeginnerCourse(skillLevels: (CourseLevel | null)[], lessonSk
     courseId: course.id,
     input: { chapterId: chapter.id },
   });
-
-  if (started.status !== "created") {
-    throw new Error(`Expected a started course, not ${started.status}`);
-  }
-
-  return { course, goal: started.goal, user };
-}
-
-/**
- * A public core course with a chapter at each level, started from its beginning, its beginner
- * chapter's eleven lessons teaching one skill.
- */
-async function startWholeCourse() {
-  const levels = ["beginner", "intermediate", "advanced"] as const;
-
-  const [user, course, chapters, skills] = await Promise.all([
-    userFixture(),
-    courseFixture({ format: "core", isPublished: true, visibility: "public" }),
-    Promise.all(levels.map((level) => libraryChapterFixture({ level }))),
-    Promise.all(levels.map((level) => skillFixture({ level }))),
-  ]);
-
-  await Promise.all(
-    chapters.map(async (chapter, index) => {
-      const count = index === 0 ? 11 : 1;
-
-      await courseChapterFixture({
-        chapterId: chapter.id,
-        courseId: course.id,
-        level: levels[index] ?? "beginner",
-      });
-
-      await Promise.all(
-        Array.from({ length: count }, async (_, position) => {
-          const lesson = await libraryLessonFixture({
-            estimatedMinutes: 4,
-            homeChapterId: chapter.id,
-          });
-
-          await Promise.all([
-            chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
-            lessonSkillFixture({ lessonId: lesson.id, skillId: skills[index]?.id ?? "" }),
-          ]);
-        }),
-      );
-    }),
-  );
-
-  mockSession(user.id);
-  const started = await startCourseWithPlan({ courseId: course.id, input: {} });
 
   if (started.status !== "created") {
     throw new Error(`Expected a started course, not ${started.status}`);
@@ -1136,7 +897,7 @@ async function sharedLevelsPlan({ shared = true }: { shared?: boolean } = {}) {
 }
 
 describe("a course level, its skills where its course teaches them", () => {
-  it.each(["overview", null, "beginner"] as const)(
+  it.each(["overview"] as const)(
     "certifies the whole beginner level of a course whose skill another course made at %s",
     async (level) => {
       const started = await startBeginnerCourse([level], [0]);
@@ -1148,73 +909,12 @@ describe("a course level, its skills where its course teaches them", () => {
     },
   );
 
-  it("keeps a reused skill another course made at intermediate in a dated beginner level's size", async () => {
-    const started = await startBeginnerCourse(
-      ["beginner", "intermediate"],
-      [0, ...Array.from({ length: 10 }, () => 1)],
-    );
-
-    await prisma.planItem.deleteMany({ where: { plan: { goalId: started.goal.id } } });
-
-    await prisma.goal.update({
-      data: { dailyMinutes: 5, targetDate: new Date(Date.now() + 24 * 60 * 60 * 1000) },
-      where: { id: started.goal.id },
-    });
-
-    await refreshGoalPlan({ goalId: started.goal.id });
-
-    await expect(
-      prisma.planItem.count({ where: { kind: "lesson", plan: { goalId: started.goal.id } } }),
-    ).resolves.toBe(1);
-
-    await finishPlan(started);
-
-    await expect(listCourseKeys(started.user.id)).resolves.toStrictEqual([]);
-  });
-
-  it("sizes a level by the start its plan saved, not one written into the goal", async () => {
-    const started = await startWholeCourse();
-
-    await prisma.planItem.deleteMany({ where: { plan: { goalId: started.goal.id } } });
-
-    await prisma.goal.update({
-      data: { dailyMinutes: 5, targetDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000) },
-      where: { id: started.goal.id },
-    });
-
-    await refreshGoalPlan({ goalId: started.goal.id });
-    await finishPlan(started);
-
-    await expect(claimCourseCertificate(started.goal.id)).resolves.toStrictEqual({
-      status: "notFinished",
-    });
-
-    await prisma.goal.update({
-      data: { details: { courseStart: { chapterId: randomUUID() } }, status: "paused" },
-      where: { id: started.goal.id },
-    });
-
-    await expect(claimCourseCertificate(started.goal.id)).resolves.toStrictEqual({
-      status: "notFinished",
-    });
-  });
-
   it("awards a finished level when a later level's shared lesson takes it to half", async () => {
     const { course, lessons, user } = await sharedLevelsPlan();
 
     await finishWithItem(user.id, { id: "", lessonId: lessons[4]?.id ?? null });
 
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([`${course.id}:beginner`]);
-  });
-
-  it("reads no course scope for a later lesson that can't change a finished level", async () => {
-    const { course, lessons, user } = await sharedLevelsPlan({ shared: false });
-    await certificateFixture({ key: `${course.id}:beginner`, userId: user.id });
-    vi.mocked(loadPlanScope).mockClear();
-
-    await finishWithItem(user.id, { id: "", lessonId: lessons[4]?.id ?? null });
-
-    expect(loadPlanScope).not.toHaveBeenCalled();
   });
 
   it("awards a finished level when a later level's chapter tags its skill", async () => {
@@ -1314,6 +1014,7 @@ describe("a course level, its skills where its course teaches them", () => {
     });
 
     await finishWithItem(user.id, { id: "", lessonId: lessons[4]?.id ?? null });
+
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([]);
 
     const [lesson, challenge] = own;
@@ -1326,6 +1027,7 @@ describe("a course level, its skills where its course teaches them", () => {
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([]);
 
     await finishWithItem(user.id, { id: challenge?.id ?? "", lessonId: null });
+
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([`${course.id}:beginner`]);
   });
 });

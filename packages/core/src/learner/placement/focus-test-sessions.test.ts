@@ -99,6 +99,7 @@ describe("the Focus test's questions inside sessions", () => {
         ?.summary ?? null;
 
     await settleFocusTestAfterSession({ goalId: goal.id, sessionId: plain.id, userId: user.id });
+
     await expect(readSummary()).resolves.toBeNull();
 
     await attemptFixture({

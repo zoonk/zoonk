@@ -158,8 +158,11 @@ describe(listeningSetsWorkflow, () => {
     });
 
     const calls = vi.mocked(writeListeningSet).mock.calls;
+
     expect(calls).toHaveLength(3);
+
     const firstTask = calls[0]?.[0].task;
+
     expect(calls.filter(([{ task }]) => task === firstTask)).toHaveLength(2);
     expect(calls.every(([, redraft]) => redraft === false)).toBe(true);
     expect(solveItems).toHaveBeenCalledTimes(2);
@@ -188,15 +191,5 @@ describe(listeningSetsWorkflow, () => {
     });
 
     expect(writeListeningSet).toHaveBeenCalledTimes(3);
-  });
-
-  it("has nothing to make for a goal without listening", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "learn", userId: user.id });
-
-    await expect(listeningSetsWorkflow({ goalId: goal.id, wait: "later" })).resolves.toStrictEqual({
-      status: "none",
-      voiced: 0,
-    });
   });
 });

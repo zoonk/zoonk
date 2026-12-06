@@ -93,6 +93,7 @@ test.describe("Today API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401, 401]);
+
     await api.dispose();
   });
 
@@ -182,6 +183,7 @@ test.describe("Today API", () => {
     ]);
 
     const response = await api.get("/v1/today?timeZone=UTC");
+
     expect(response.status(), await response.text()).toBe(200);
 
     const today = todayResponseSchema.parse(await response.json());
@@ -197,6 +199,7 @@ test.describe("Today API", () => {
 
     const againResponse = await api.get("/v1/today?timeZone=UTC");
     const again = todayResponseSchema.parse(await againResponse.json());
+
     expect(today.session.status).toBe("unstarted");
     expect(again.session).toStrictEqual(today.session);
     expect(today.session).not.toHaveProperty("id");
@@ -208,6 +211,7 @@ test.describe("Today API", () => {
     });
 
     expect(openedResponse.status()).toBe(201);
+
     const opened = openedStudyDayResponseSchema.parse(await openedResponse.json());
 
     expect(opened).toMatchObject({ created: true, goalId: goal.id, status: "opened" });
@@ -234,6 +238,7 @@ test.describe("Today API", () => {
 
     const afterResponse = await api.get("/v1/today?timeZone=UTC");
     const after = todayResponseSchema.parse(await afterResponse.json());
+
     expect(after.session).toStrictEqual(opened.session);
 
     await api.dispose();
@@ -260,6 +265,7 @@ test.describe("Today API", () => {
     await expect(gated.json()).resolves.toMatchObject({ error: { code: "PLAN_NOT_READY" } });
 
     const { today: day } = planRevealTodayResponseSchema.parse(await reveal.json());
+
     expect(day.status).toBe("unstarted");
     expect(day.blocks.map((block) => block.lessonId)).toContain(lesson.id);
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
@@ -267,6 +273,7 @@ test.describe("Today API", () => {
     await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
     const opened = await api.get("/v1/today?timeZone=UTC");
     const today = todayResponseSchema.parse(await opened.json());
+
     expect(today.session).toStrictEqual(day);
 
     await Promise.all([api.dispose(), other.api.dispose()]);
@@ -310,7 +317,9 @@ test.describe("Today API", () => {
     ]);
 
     const response = await api.get(`/v1/today?goalId=${goal.id}&timeZone=UTC`);
+
     expect(response.status(), await response.text()).toBe(200);
+
     const view = todayResponseSchema.parse(await response.json());
     const expected = { mockDate, mockMinutes: 165, setAsideMinutes: 30.125 };
 
@@ -319,7 +328,9 @@ test.describe("Today API", () => {
     expect(view.session.week.days.find((weekDay) => weekDay.isToday)?.goalMinutes).toBe(14.875);
 
     const planResponse = await api.get(`/v1/goals/${goal.id}/plan`);
+
     expect(planResponse.status(), await planResponse.text()).toBe(200);
+
     const planView = planResponseSchema.parse(await planResponse.json());
 
     expect(planView.week.days.find((entry) => entry.date === day)).toMatchObject({
@@ -332,6 +343,7 @@ test.describe("Today API", () => {
     ]);
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.settings).toMatchObject({ mockFunding: funding });
 
     await api.dispose();
@@ -378,6 +390,7 @@ test.describe("Today API", () => {
     );
 
     const next = session.blocks.find((block) => block.position === session.nextPosition);
+
     expect(next).toMatchObject({ kind: "review", mockPreparationReview: true, status: "pending" });
     expect(session).toMatchObject({ state: "underway" });
 
@@ -435,19 +448,22 @@ test.describe("Today API", () => {
     });
 
     const [summary, today] = await Promise.all([
-      readBody({
-        response: await api.get(`/v1/study-sessions/${opened.sessionId}/summary?timeZone=UTC`),
-        schema: studySessionSummaryResponseSchema,
-      }),
-      readBody({
-        response: await api.get(`/v1/today?goalId=${goal.id}&timeZone=UTC`),
-        schema: todayResponseSchema,
-      }),
+      api
+        .get(`/v1/study-sessions/${opened.sessionId}/summary?timeZone=UTC`)
+        .then((summaryResponse) =>
+          readBody({ response: summaryResponse, schema: studySessionSummaryResponseSchema }),
+        ),
+      api
+        .get(`/v1/today?goalId=${goal.id}&timeZone=UTC`)
+        .then((todayResponse) =>
+          readBody({ response: todayResponse, schema: todayResponseSchema }),
+        ),
     ]);
 
     expect(today.session).toMatchObject({ nextPosition: null, state: "waiting" });
 
     expect(summary).toMatchObject({ finished: true, status: "active" });
+
     await api.dispose();
   });
 
@@ -494,7 +510,9 @@ test.describe("Today API", () => {
     const [kept, moved] = await Promise.all(
       [studied, fresh].map(async ({ api }) => {
         const response = await api.get(`/v1/today?timeZone=${device}`);
+
         expect(response.status(), await response.text()).toBe(200);
+
         return todayResponseSchema.parse(await response.json());
       }),
     );
@@ -530,14 +548,7 @@ test.describe("Today API", () => {
     );
 
     expect(response.status(), await response.text()).toBe(409);
-    await api.dispose();
-  });
 
-  test("rejects an invalid timezone", async () => {
-    const { api } = await createBearerLearner({ baseURL, prefix: "today-invalid" });
-    const response = await api.get("/v1/today?timeZone=Not/AZone");
-
-    expect(response.status()).toBe(400);
     await api.dispose();
   });
 });

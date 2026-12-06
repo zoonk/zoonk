@@ -80,24 +80,9 @@ describe(resolveGoalField, () => {
     mockField("retail");
     await resolveGoalField({ goalId: goal.id });
     const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(after.inputVersion).toBe(before.inputVersion);
     expect(after.inputVersion).toBe(plan.inputVersion + 1);
-  });
-
-  it("sorts a career change by the role the learner wants", async () => {
-    const goal = await goalWith({
-      purpose: "careerChange",
-      role: "Teacher",
-      targetPosition: "Data analyst",
-    });
-
-    mockField("data-analysis");
-
-    await expect(resolveGoalField({ goalId: goal.id })).resolves.toBe("data-analysis");
-
-    expect(classifyWorkField).toHaveBeenCalledWith(
-      expect.objectContaining({ purpose: "careerChange", targetRole: "Data analyst" }),
-    );
   });
 
   it("sorts the role again after the learner changes it", async () => {

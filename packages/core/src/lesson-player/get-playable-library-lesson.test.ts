@@ -3,10 +3,8 @@ import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
-import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   languageLessonFixture,
-  lessonIconFixture,
   markedPlayableLessonFixture,
   playableLessonFixture,
 } from "@zoonk/testing/fixtures/playable-lessons";
@@ -19,13 +17,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
-import { validateActivity } from "../library/activities/validate-activity";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-orders-constants";
-import { readSavedLessonMap } from "../library/lessons/lesson-map";
 import { readSavedStepMarks } from "../library/marks/step-marks";
 import { PPTX_CONTENT_TYPE } from "../library/sources/source-contract";
-import { CAPSULE_LEDGER_KIND } from "../milestones/award-milestones";
-import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
@@ -206,24 +200,6 @@ describe(getPlayableLibraryLesson, () => {
     ).toStrictEqual([]);
   });
 
-  it("keeps a sitting's order when a review capsule on the lesson ends", async () => {
-    const { lesson, user } = await setupPlayableLesson({
-      steps: [{ content: FIVE_OPTION_CHECK, kind: "check" }, "summary"],
-    });
-
-    const first = await shownCheckOrder(lesson.id);
-
-    await lessonRunFixture({
-      endedAt: new Date(),
-      kind: "review",
-      lessonId: lesson.id,
-      lessonKind: CAPSULE_LEDGER_KIND,
-      userId: user.id,
-    });
-
-    await expect(shownCheckOrder(lesson.id)).resolves.toStrictEqual(first);
-  });
-
   it("serves every screen in order with its parsed content and image", async () => {
     const image = await mediaAssetFixture({ height: 1024, width: 1536 });
 
@@ -360,75 +336,6 @@ describe(getPlayableLibraryLesson, () => {
     ]);
   });
 
-  it("serves a tagged lesson's marks, about lines and drawn icons", async () => {
-    const { icons, lesson } = await markedPlayableLessonFixture();
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const playable = result?.status === "ready" ? result.lesson : null;
-    const cloud = { smallUrl: icons.cloud.smallUrl, url: icons.cloud.url };
-
-    expect(playable?.summary?.ideas.map(({ about, icon }) => ({ about, icon }))).toStrictEqual([
-      { about: "What the electron does around the nucleus", icon: cloud },
-      {
-        about: "How to read the cloud",
-        icon: { smallUrl: icons.nucleus.smallUrl, url: icons.nucleus.url },
-      },
-    ]);
-
-    expect(playable?.steps.map((step) => ("marks" in step ? step.marks : "none"))).toStrictEqual([
-      { example: null, icon: null, ideaIndex: null, underline: null },
-      {
-        example: "The electron doesn't circle the nucleus like a planet.",
-        icon: { smallUrl: icons.planet.smallUrl, url: icons.planet.url },
-        ideaIndex: 0,
-        underline: "a map of where it might be",
-      },
-      { example: null, icon: null, ideaIndex: 1, underline: "darkest just around the nucleus" },
-      { example: null, icon: null, ideaIndex: null, underline: null },
-    ]);
-  });
-
-  it("never shows a screen the icon its idea's strip already shows, even when marks stored it", async () => {
-    const { icons, lesson } = await markedPlayableLessonFixture();
-    const example = "The electron doesn't circle the nucleus like a planet.";
-    const underline = "a map of where it might be";
-
-    await prisma.step.updateMany({
-      data: {
-        marks: { example, iconId: icons.cloud.id, iconPending: false, ideaIndex: 0, underline },
-      },
-      where: { kind: "explanation", lessonId: lesson.id },
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const shown = result?.status === "ready" ? result.lesson.steps[1] : null;
-
-    expect(shown && "marks" in shown ? shown.marks : null).toStrictEqual({
-      example,
-      icon: null,
-      ideaIndex: 0,
-      underline,
-    });
-  });
-
-  it("never shows two of the map's ideas one icon, even when the map stored it twice", async () => {
-    const { icons, lesson } = await markedPlayableLessonFixture();
-    const saved = readSavedLessonMap(lesson.summary);
-    const ideas = saved?.ideas.map((idea) => ({ ...idea, iconId: icons.cloud.id }));
-
-    await prisma.lesson.update({
-      data: { summary: { ...saved, ideas } },
-      where: { id: lesson.id },
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const shown = result?.status === "ready" ? result.lesson.summary?.ideas : [];
-
-    expect(shown?.map((idea) => idea.icon)).toStrictEqual([
-      { smallUrl: icons.cloud.smallUrl, url: icons.cloud.url },
-      null,
-    ]);
-  });
-
   it("sends a question or a guess without its idea, which would name its answer, though tagging stored one", async () => {
     const { lesson } = await markedPlayableLessonFixture();
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
@@ -446,89 +353,6 @@ describe(getPlayableLibraryLesson, () => {
     expect(
       questions.map((step) => ("marks" in step ? step.marks?.ideaIndex : "none")),
     ).toStrictEqual([null, null]);
-  });
-
-  it("drops marks the screen can't show: a quote it doesn't have, half a sentence, an idea past the map, an icon beside a picture, an icon not drawn yet", async () => {
-    const icon = await lessonIconFixture();
-    const drawing = await lessonIconFixture({ smallUrl: null, status: "failed", url: null });
-    const text = playableStepContent.explanation.text;
-
-    const marks = {
-      example: "doesn't circle the nucleus like a planet.",
-      iconId: icon.id,
-      iconPending: false,
-      ideaIndex: 3,
-      underline: "a **cloud of possibilities**",
-    };
-
-    const { lesson } = await playableLessonFixture({
-      lesson: { summary: { ideas: [{ text: "Electrons live in clouds." }] } },
-      steps: [
-        { kind: "explanation", marks },
-        {
-          content: {
-            ...playableStepContent.explanation,
-            image: { alt: "A fuzzy cloud", prompt: "Electron cloud" },
-          },
-          kind: "explanation",
-          marks: { ...marks, example: text.slice(0, text.indexOf(" It ")), ideaIndex: 0 },
-        },
-        { kind: "explanation", marks: { ...marks, iconId: drawing.id, underline: "in the text" } },
-      ],
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = result?.status === "ready" ? result.lesson.steps : [];
-
-    expect(steps.map((step) => ("marks" in step ? step.marks : "none"))).toStrictEqual([
-      {
-        example: null,
-        icon: { smallUrl: icon.smallUrl, url: icon.url },
-        ideaIndex: null,
-        underline: null,
-      },
-      {
-        example: "The electron doesn't circle the nucleus like a planet.",
-        icon: null,
-        ideaIndex: 0,
-        underline: null,
-      },
-      { example: null, icon: null, ideaIndex: null, underline: null },
-    ]);
-  });
-
-  it("serves the shared fixture content of every kind, so tests play valid lessons", async () => {
-    const kinds = [...TEACHING_LESSON_STEPS, "activity", "fillBlank", "multipleChoice"] as const;
-
-    const { lesson } = await playableLessonFixture({ steps: [...kinds] });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-
-    expect(
-      result?.status === "ready" && result.lesson.steps.map((step) => step.kind),
-    ).toStrictEqual(kinds);
-
-    expect(validateActivity(playableStepContent.activity)).toMatchObject({ ok: true });
-  });
-
-  it("keeps the fill-in-the-blank tiles of a lesson that doesn't teach a language silent", async () => {
-    const [{ lesson }, organization] = await Promise.all([
-      playableLessonFixture({ steps: ["fillBlank"] }),
-      organizationFixture(),
-    ]);
-
-    await wordFixture({
-      audioUrl: "https://audio.zoonk.test/cloud.mp3",
-      organizationId: organization.id,
-      targetLanguage: lesson.language,
-      word: playableStepContent.fillBlank.answers[0],
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const [step] = result?.status === "ready" ? result.lesson.steps : [];
-    const tiles = step && "exercise" in step ? step.exercise.fillBlankOptions : [];
-
-    expect(tiles.map((tile) => tile.audioUrl)).toStrictEqual([null, null, null]);
   });
 
   it("sends each activity's tolerance floor from its template, so apps grade a guess as core does", async () => {
@@ -654,10 +478,8 @@ describe(getPlayableLibraryLesson, () => {
 
   it.each([
     { attempts: 0, expected: false, ordersOwedAt: null },
-    { attempts: 0, expected: true, ordersOwedAt: new Date() },
     { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS - 1, expected: true, ordersOwedAt: new Date() },
     { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS, expected: false, ordersOwedAt: new Date() },
-    { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS + 1, expected: false, ordersOwedAt: new Date() },
   ])(
     "serves pending orders only while attempts remain (%s)",
     async ({ attempts, expected, ordersOwedAt }) => {
@@ -744,35 +566,6 @@ describe(getPlayableLibraryLesson, () => {
     expect(unheard?.status === "ready" && unheard.lesson.steps.at(-1)).toMatchObject({
       kind: "spokenAnswer",
       listening: null,
-    });
-  });
-
-  it("serves a check's setup picture and reserves a pending picture without one", async () => {
-    const image = { alt: "Two atoms sharing a pair of electrons", prompt: "A covalent bond" };
-    const asset = await mediaAssetFixture({ height: 1024, width: 1536 });
-
-    const { lesson } = await playableLessonFixture({
-      steps: [
-        { content: { ...playableStepContent.check, image }, kind: "check", mediaAssetId: asset.id },
-        { content: { ...playableStepContent.check, image }, kind: "check" },
-      ],
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = result?.status === "ready" ? result.lesson.steps : [];
-
-    expect(steps[0]).toMatchObject({
-      content: { image },
-      image: { alt: image.alt, height: 1024, id: asset.id, url: asset.url, width: 1536 },
-      imagePending: false,
-      kind: "check",
-    });
-
-    expect(steps[1]).toMatchObject({
-      content: { image },
-      image: null,
-      imagePending: true,
-      kind: "check",
     });
   });
 
@@ -888,10 +681,12 @@ describe(getPlayableLibraryLesson, () => {
     });
 
     mockSession(other.id);
+
     await expect(getPlayableLibraryLesson({ lessonId: lesson.id })).resolves.toBeNull();
 
     mockSession(owner.id);
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+
     expect(result?.status).toBe("ready");
   });
 

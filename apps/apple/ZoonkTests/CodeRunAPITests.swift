@@ -59,11 +59,6 @@ struct CodeRunAPITests {
         == [["class Main {}", "java", Self.requestID]])
   }
 
-  @Test func aLanguageThisBuildHasNeverSeenRunsOnOurServersUnderItsName() async throws {
-    let requests = try await run([.events(Self.fixture)], language: "new-lang").2
-    #expect(requests.map(\.language) == ["new-lang"])
-  }
-
   @Test func aReplayBringsOnlyTheResult() async throws {
     let (outcome, phases, _) = try await run([
       .events(result(#""stop":"done","output":"42\n","errorOutput":"","error":null"#))

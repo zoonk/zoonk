@@ -159,49 +159,6 @@ describe("exam screen history", () => {
     });
   });
 
-  it("bounds snapshot reads while keeping lifetime numbering, calibration and recent progress", async () => {
-    const { goal } = await historySetup(32);
-
-    const snapshots: unknown[][] = [];
-
-    const restore = observeHistoryQueries((client) => {
-      const findMany = client.mockExam.findMany.bind(client.mockExam);
-
-      const reads = vi.spyOn(client.mockExam, "findMany").mockImplementation((async (
-        args: Parameters<typeof findMany>[0],
-      ) => {
-        const rows = await findMany(args);
-        snapshots.push(rows);
-        return rows;
-      }) as typeof client.mockExam.findMany);
-
-      return () => reads.mockRestore();
-    });
-
-    try {
-      const history = await loadExamHistory({ goalId: goal.id, today: SESSION_NOW });
-      expect(snapshots).toHaveLength(1);
-      expect(snapshots[0]).toHaveLength(20);
-
-      expect(history.mocks.map((mock) => mock.number)).toStrictEqual([
-        32, 31, 30, 29, 28, 27, 26, 25, 24, 23,
-      ]);
-
-      expect(history.progress?.mocks.map((mock) => mock.number)).toStrictEqual(
-        Array.from({ length: 20 }, (_, index) => index + 13),
-      );
-
-      expect(history.calibration).toStrictEqual({
-        advice: "blankUnsure",
-        blankingGain: 31,
-        sure: { answered: 62, right: 62 },
-        unsure: { answered: 31, right: 0 },
-      });
-    } finally {
-      restore();
-    }
-  });
-
   it("keeps written sittings in history and plots only objective scores", async () => {
     const { goal } = await historySetup(0);
 

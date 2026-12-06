@@ -70,12 +70,15 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
+    // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
+    agentUpgrade: false,
     authInterrupts: true,
     exposeTestingApiInProductionBuild: isE2E,
     // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
     globalNotFound: true,
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
+    requestInsights: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

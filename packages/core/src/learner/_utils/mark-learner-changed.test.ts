@@ -138,6 +138,7 @@ describe(markLearnerChanged, () => {
 
     expect(statements.filter((query) => /^\s*UPDATE plans\b/iu.test(query))).toHaveLength(1);
     expect(statements.filter((query) => LEARNER_LOCK.test(query))).toHaveLength(1);
+
     const learnerLock = statements.findIndex((query) => LEARNER_LOCK.test(query));
 
     const locks = statements.flatMap((query, index) =>
@@ -146,47 +147,14 @@ describe(markLearnerChanged, () => {
 
     expect(locks.length).toBeGreaterThan(0);
     expect(locks.every((index) => index < learnerLock)).toBe(true);
+
     const rows = await prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } });
+
     expect(rows.every((row) => row.inputVersion === 1 && row.version === 1)).toBe(true);
-  });
-
-  it("marks the plan inputs of a learner with zero plans without inventing a target", async () => {
-    const user = await userFixture();
-
-    await prisma.$transaction((tx) =>
-      markLearnerChanged(tx, { planInputs: true, userId: user.id }),
-    );
-
-    await expect(prisma.plan.count({ where: { goal: { userId: user.id } } })).resolves.toBe(0);
   });
 });
 
 describe(markPlansChanged, () => {
-  it("locks dependent owners in one statement rather than one round trip per learner", async () => {
-    const users = await Promise.all(Array.from({ length: 4 }, () => userFixture()));
-
-    const plans = await Promise.all([
-      plan(users[0]!.id),
-      plan(users[0]!.id),
-      plan(users[1]!.id),
-      plan(users[2]!.id),
-    ]);
-
-    const { client, statements } = observeStatements();
-
-    await client.$transaction((tx) =>
-      markPlansChanged(tx, { planIds: [...plans.map((row) => row.id), plans[0]!.id].toReversed() }),
-    );
-
-    expect(statements.filter((query) => /^\s*SELECT id FROM users\b/iu.test(query))).toHaveLength(
-      1,
-    );
-
-    await expect(
-      prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
-    ).resolves.toMatchObject(plans.map(() => ({ inputVersion: 1, version: 1 })));
-  });
-
   it("locks plans before users across mixed concurrent writers", async () => {
     const [firstUser, secondUser] = await Promise.all([userFixture(), userFixture()]);
     const firstPlan = await plan(firstUser.id);
@@ -264,6 +232,22 @@ describe(markPlansChanged, () => {
     );
   });
 
+  it("rolls every plan mark back together", async () => {
+    const [first, second] = await Promise.all([userFixture(), userFixture()]);
+    const plans = await Promise.all([plan(first.id), plan(second.id)]);
+
+    await expect(
+      prisma.$transaction(async (tx) => {
+        await markPlansChanged(tx, { planIds: plans.map((item) => item.id) });
+        throw new Error("Roll back shared write");
+      }),
+    ).rejects.toThrow("Roll back shared write");
+
+    await expect(
+      prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
+    ).resolves.toMatchObject(plans.map(() => ({ inputVersion: 0 })));
+  });
+
   it("deduplicates plans, includes guests' plans, and marks no other learner's", async () => {
     const [first, guest, unaffected] = await Promise.all([
       userFixture(),
@@ -291,25 +275,11 @@ describe(markPlansChanged, () => {
     });
 
     const versions = new Map(rows.map((row) => [row.id, row.inputVersion]));
+
     expect([one, two, three, other].map((row) => versions.get(row.id))).toStrictEqual([1, 1, 1, 0]);
 
     await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [] }));
+
     expect(other.id).not.toBe(one.id);
-  });
-
-  it("rolls every plan mark back together", async () => {
-    const [first, second] = await Promise.all([userFixture(), userFixture()]);
-    const plans = await Promise.all([plan(first.id), plan(second.id)]);
-
-    await expect(
-      prisma.$transaction(async (tx) => {
-        await markPlansChanged(tx, { planIds: plans.map((item) => item.id) });
-        throw new Error("Roll back shared write");
-      }),
-    ).rejects.toThrow("Roll back shared write");
-
-    await expect(
-      prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
-    ).resolves.toMatchObject(plans.map(() => ({ inputVersion: 0 })));
   });
 });

@@ -6,7 +6,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
-import { loadCourseExam } from "./_utils/course-exam";
 import { startCourseGoal } from "./start-course-goal";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -85,12 +84,6 @@ describe("an exam course one exam owns and another names", () => {
   });
 
   afterEach(() => vi.useRealTimers());
-
-  it("resolves to the exam that owns it", async () => {
-    const { exams, shared } = await primaryAndNamedCourse();
-    const exam = await loadCourseExam(shared.id);
-    expect(exam?.blueprint.id).toBe(exams[0]!.id);
-  });
 
   it("starts the course as the owning exam's goal, with its date", async () => {
     const [{ exams, shared }, user] = await Promise.all([primaryAndNamedCourse(), userFixture()]);

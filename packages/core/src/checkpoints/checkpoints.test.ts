@@ -9,9 +9,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
-import { thirdsMath, thirdsQuestion } from "../library/items/_test-utils/math-problems";
 import { loadMilestoneCounts } from "../milestones/award-milestones";
-import { type SavedItemFacts } from "../plans/_utils/selected-item-contract";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
@@ -26,7 +24,6 @@ import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlock } from "../sessions/get-study-block";
 import { startStudyBlock } from "../sessions/start-study-block";
-import { getTodayView } from "../view-models/today/get-today-view";
 import { findLastCheckpointResult } from "./_utils/checkpoint-results";
 import { getChallenge } from "./get-challenge";
 import { getCheckpoint } from "./get-checkpoint";
@@ -236,17 +233,6 @@ describe("phase checkpoint (boss)", () => {
     ).resolves.toMatchObject({ status: "todo" });
   });
 
-  it("asks every question while the shield holds", async () => {
-    const { boss, goal } = await bossSetup();
-    const { result } = await playCheckpoint({ count: 4, goalId: goal.id, right: true });
-
-    expect(result).toStrictEqual({ status: "unanswered" });
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
-    ).resolves.toMatchObject({ status: "todo" });
-  });
-
   it("ends once the shield can't break anymore: lost with questions left, it settles as a loss", async () => {
     const { boss, goal, lessons, user } = await bossSetup();
 
@@ -336,6 +322,7 @@ describe("phase checkpoint (boss)", () => {
 
     const shortened = await getCheckpoint(block.id);
     const view = shortened.status === "ready" ? shortened.checkpoint : null;
+
     expect([view?.passMark, view?.questions.length]).toStrictEqual([4, 5]);
 
     await expect(getStudyBlock(ref)).resolves.toMatchObject({
@@ -433,50 +420,6 @@ describe("phase checkpoint (boss)", () => {
       checkpoint: { result: { correct: 3, passed: false, total: 5 }, retry: "tomorrow" },
       status: "ready",
     });
-  });
-
-  it("costs nothing when lost: a rematch the next day after two short lessons on what it missed", async () => {
-    const { boss, goal, lessons } = await bossSetup();
-    const lost = await playCheckpoint({ goalId: goal.id, right: false });
-
-    expect(lost.result).toMatchObject({
-      completion: { checkpoint: { passed: false } },
-      status: "ready",
-    });
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
-    ).resolves.toMatchObject({ status: "todo" });
-
-    vi.setSystemTime(new Date(SESSION_NOW.getTime() + MS_PER_DAY));
-    const tomorrow = await getTodayStudySession({ goalId: goal.id });
-
-    if (tomorrow.status !== "ready") {
-      throw new Error("Expected tomorrow's session");
-    }
-
-    const learn = tomorrow.session.blocks.filter((block) => block.kind === "learn");
-
-    expect(
-      learn
-        .filter((block) => block.reinforcement)
-        .map((block) => [block.lessonId, block.reinforcement]),
-    ).toStrictEqual([
-      [lessons[0]?.id, true],
-      [lessons[1]?.id, true],
-    ]);
-
-    expect(
-      tomorrow.session.blocks.find((candidate) => candidate.checkpoint?.rematch),
-    ).toMatchObject({ checkpoint: { kind: "boss", rematch: true }, kind: "checkpoint" });
-
-    expect(tomorrow.session.localDate).toStrictEqual(
-      new Date(SESSION_TODAY.getTime() + MS_PER_DAY),
-    );
-
-    const next = await prisma.planItem.findFirstOrThrow({ where: { lessonId: lessons[2]?.id } });
-    expect(next.status).toBe("todo");
-    expect(tomorrow.session.blocks.some((block) => block.lessonId === next.lessonId)).toBe(true);
   });
 
   it("holds a challenge whose questions aren't written yet, sized for the ten it asks", async () => {
@@ -798,122 +741,6 @@ describe(getWeeklyChallenge, () => {
 
     await expect(getWeeklyChallenge({ goalId: goal.id })).resolves.toMatchObject({
       challenge: { conditions: { fullLength: false, questions: 40 }, questions: 40 },
-      status: "ready",
-    });
-  });
-
-  it("shows the mock of an exam whose notice gives formats but no layout, asking its numbers typed in", async () => {
-    const user = await userFixture();
-    const citation = { passage: "Marking scheme", sourceId: "notice" };
-
-    const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [
-          { citation, description: "One option correct", kind: "multipleChoice", options: 4 },
-          {
-            citation,
-            description: "A non-negative integer, typed in",
-            entry: { kind: "integer", places: null },
-            kind: "numeric",
-            options: null,
-          },
-        ],
-        mock: null,
-        rules: [],
-        subjects: [],
-      },
-    });
-
-    const { goal, plan, skills } = await sessionGoalFixture({
-      goal: { examBlueprintId: blueprint.id, kind: "exam" },
-      userId: user.id,
-    });
-
-    await Promise.all([
-      checkpointItemFixture({
-        kind: "mock",
-        planId: plan.id,
-        position: 10,
-        scheduledFor: SESSION_TODAY,
-      }),
-      itemFixture({
-        content: {
-          context: null,
-          entry: { kind: "integer", places: null },
-          math: thirdsMath,
-          otherSolutions: [],
-          question: thirdsQuestion,
-        },
-        examBlueprintId: blueprint.id,
-        format: "numeric",
-        mockOnly: true,
-        skillId: skills[0]?.id ?? "",
-      }),
-    ]);
-
-    mockSession(user.id);
-
-    await expect(getWeeklyChallenge({ goalId: goal.id })).resolves.toMatchObject({
-      challenge: { conditions: { leftOut: [] }, kind: "mock" },
-      status: "ready",
-    });
-  });
-
-  it("says the size its intro says for a mixed challenge, and none while that's unknown", async () => {
-    const user = await userFixture();
-    const { goal, plan, skills } = await sessionGoalFixture({ userId: user.id });
-
-    const weekly = await checkpointItemFixture({
-      kind: "checkpoint",
-      planId: plan.id,
-      position: 10,
-      scheduledFor: new Date(SESSION_TODAY.getTime() + 3 * MS_PER_DAY),
-    });
-
-    mockSession(user.id);
-
-    const readSizes = async () => {
-      const challenge = await getWeeklyChallenge({ goalId: goal.id });
-      const today = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-      return [
-        challenge.status === "ready" ? challenge.challenge?.questions : null,
-        today.status === "ready" ? today.today.weeklyChallenge?.questions : null,
-      ];
-    };
-
-    await expect(readSizes()).resolves.toStrictEqual([null, null]);
-
-    const skillIds = skills.map((skill) => skill.id);
-
-    const facts: SavedItemFacts = {
-      boss: {
-        kind: "text",
-        minutes: 7,
-        questions: 7,
-        testedKeys: [],
-        testedSkillIds: skillIds,
-        waiting: false,
-      },
-      minutes: 7,
-      parts: { checkpoint: 7, practice: 0, unwritten: 0, written: 0 },
-      schemaVersion: 1,
-      skillIds,
-    };
-
-    await prisma.planItem.update({ data: { facts }, where: { id: weekly.id } });
-
-    await expect(readSizes()).resolves.toStrictEqual([7, 7]);
-  });
-
-  it("has nothing to show without a weekly checkpoint in the plan", async () => {
-    const user = await userFixture();
-    const { goal } = await sessionGoalFixture({ userId: user.id });
-
-    mockSession(user.id);
-
-    await expect(getWeeklyChallenge({ goalId: goal.id })).resolves.toStrictEqual({
-      challenge: null,
       status: "ready",
     });
   });

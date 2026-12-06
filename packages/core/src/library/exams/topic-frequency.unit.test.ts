@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure, type TopicFrequency } from "./blueprint-contract";
-import { getTopicFrequencySource, listTopicLevels, needsTopicFrequency } from "./topic-frequency";
+import { listTopicLevels, needsTopicFrequency } from "./topic-frequency";
 
 const citation = { passage: "…", sourceId: "notice" };
 const NOW = new Date("2026-10-07T12:00:00.000Z");
@@ -147,23 +147,5 @@ describe(needsTopicFrequency, () => {
     };
 
     expect(needsTopicFrequency({ now: NOW, structure: small, topicFrequency: [] })).toBe(false);
-  });
-});
-
-describe(getTopicFrequencySource, () => {
-  it("says where a subject's topic frequency came from, and nothing for a subject without one", () => {
-    const [natureza, humanas] = looked.subjects;
-
-    expect(
-      getTopicFrequencySource({ structure: looked, subject: natureza ?? { name: "" } }),
-    ).toStrictEqual({
-      basis: "questões de 2009 a 2024",
-      title: "Assuntos que mais caem",
-      url: "https://example.com/enem-natureza",
-    });
-
-    expect(
-      getTopicFrequencySource({ structure: looked, subject: humanas ?? { name: "" } }),
-    ).toBeNull();
   });
 });

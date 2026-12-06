@@ -223,6 +223,7 @@ describe(normalizeLessonMarks, () => {
       };
 
       const second = '```js\nconsole.log("a  b");\n```';
+
       expect(exampleFor({ example: second, screen: spaced })).toBe(second);
     });
 
@@ -238,6 +239,7 @@ describe(normalizeLessonMarks, () => {
       const started = performance.now();
 
       exampleFor({ example: reversed, screen: repeated });
+
       expect(performance.now() - started).toBeLessThan(500);
     });
 
@@ -357,6 +359,7 @@ describe(normalizeLessonMarks, () => {
 
     it("never takes the bold rest of a sentence for a sentence", () => {
       const text = "She whispered “Go.” **and left**. Another time she stayed.";
+
       expect(exampleOf({ example: "and left.", text })).toBeNull();
     });
 

@@ -24,15 +24,15 @@ export const examResultInputSchema = z
   })
   .strict()
   .refine((input) => input.score !== null || input.passed !== null, {
-    message: "Give a score, whether you passed, or both",
+    error: "Give a score, whether you passed, or both",
   })
   .refine((input) => input.score === null || input.scale !== null, {
-    message: "A score needs its scale",
+    error: "A score needs its scale",
     path: ["scale"],
   })
   .refine(
     ({ scale, score }) => score === null || !isExamScale(scale) || isOnExamScale({ scale, score }),
-    { message: "That score isn't on the exam's scale", path: ["score"] },
+    { error: "That score isn't on the exam's scale", path: ["score"] },
   )
   .meta({ id: "ExamResultInput" });
 

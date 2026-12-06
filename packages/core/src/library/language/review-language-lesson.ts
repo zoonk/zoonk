@@ -21,8 +21,6 @@ type Analytics = Parameters<typeof checkLanguageLesson>[0]["analytics"];
 /** `screen` indexes the screens learners see, or is null for the whole lesson. */
 export type LessonProblem = FixLanguageLessonParams["problems"][number];
 
-type EarlierReview = NonNullable<Parameters<typeof checkLanguageLesson>[0]["earlierReview"]>;
-
 type ReviewContext = {
   analytics?: Analytics;
   draft: LanguageLessonDraft;
@@ -62,14 +60,13 @@ function findDigitTiles({ inputs, lesson }: LanguageLessonDraft): LessonProblem[
 
 /** Internal workflow bridge: the errors in a written lesson, before anyone sees it. */
 export async function reviewLanguageLessonDraft(
-  context: ReviewContext & { earlierReview?: EarlierReview; lessonId?: string },
+  context: ReviewContext & { lessonId?: string },
 ): Promise<LessonProblem[]> {
   const { draft } = context;
 
   const { data, provenance } = await checkLanguageLesson({
     ...draft.inputs.writerInput,
     analytics: context.analytics,
-    earlierReview: context.earlierReview,
     screens: listScreens(draft),
     serviceTier: context.serviceTier,
     writerModel: draft.provenance.model,
@@ -94,8 +91,29 @@ export async function reviewLanguageLessonDraft(
 }
 
 /**
+ * A recap that still quotes a sentence the fix replaced tells the learner they practiced something
+ * the lesson no longer has.
+ */
+function quotesReplacedSentence({
+  after,
+  before,
+}: {
+  after: LanguageLessonContent;
+  before: LanguageLessonContent;
+}): boolean {
+  const kept = after.sentences.flatMap(({ sentence, translation }) => [sentence, translation]);
+
+  const replaced = before.sentences
+    .flatMap(({ sentence, translation }) => [sentence, translation])
+    .filter((text) => text && !kept.some((current) => current.includes(text)));
+
+  return after.summary.some((line) => replaced.some((text) => line.includes(text)));
+}
+
+/**
  * Internal workflow bridge: the lesson's writer fixes what `problems` name. It may leave the lesson
- * unchanged when it finds them wrong; its answer is final.
+ * unchanged when it finds them wrong; its answer is final. A fix code can't use, or one whose recap
+ * quotes a sentence it replaced, is `unfixed`.
  */
 export async function fixLanguageLessonDraft({
   problems,
@@ -117,7 +135,7 @@ export async function fixLanguageLessonDraft({
 
   const lesson = cleanWrittenLanguageLesson({ content: data, inputs: draft.inputs });
 
-  if (!lesson) {
+  if (!lesson || quotesReplacedSentence({ after: lesson, before: draft.lesson })) {
     return { status: "unfixed" };
   }
 
@@ -126,41 +144,7 @@ export async function fixLanguageLessonDraft({
     : { draft: { ...draft, lesson, provenance }, status: "fixed" };
 }
 
-/**
- * Internal workflow bridge: what still blocks the fixed lesson. The fix's review sees the earlier
- * findings and judges only the screens the fix changed: a screen it left as it was already passed
- * review, or the writer weighed its finding and kept it. Two reviews of one respelling often
- * disagree, so judging it again could only undo the fix. A lesson-wide finding always blocks. A
- * digit in a tile sentence only makes the exercise easier, so its automatic check asks the writer
- * once and never holds a lesson back.
- */
-export async function reviewLanguageLessonFix({
-  fixed,
-  problems: earlier,
-  ...context
-}: ReviewContext & { fixed: LanguageLessonDraft; problems: LessonProblem[] }): Promise<
-  LessonProblem[]
-> {
-  const before = listScreens(context.draft);
-  const after = listScreens(fixed);
-
-  const changedScreens = after.flatMap((screen, index) =>
-    isDeepStrictEqual(before[index], screen) ? [] : [index],
-  );
-
-  const problems = await reviewLanguageLessonDraft({
-    ...context,
-    draft: fixed,
-    earlierReview: { changedScreens, problems: earlier },
-  });
-
-  return problems.filter(
-    ({ screen, source }) =>
-      source !== "check" && (screen === null || changedScreens.includes(screen)),
-  );
-}
-
-/** Internal workflow bridge: keeps a lesson its fix couldn't clear from learners, for a redraft. */
+/** Internal workflow bridge: holds back a lesson whose fix came back unusable, for a redraft. */
 export async function holdBackLanguageLessonDraft({
   draft,
   lessonId,

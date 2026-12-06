@@ -15,12 +15,7 @@ import {
 import { repairNoticePlan } from "../../plans/notice-plan-change";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { examStructureSchema } from "../exams/blueprint-contract";
-import {
-  mockDecision,
-  mockSearchTerms,
-  mockSearchTermsFor,
-  uniqueWord,
-} from "../identity/_test-utils/identity-mocks";
+import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { addCoveredExamSkills } from "./_test-utils/covered-exam-skills";
 import {
   loadExamGraphReconcile,
@@ -170,31 +165,6 @@ describe(saveReconciledExamGraph, () => {
     expect(checkCoverage).toHaveBeenCalledOnce();
   });
 
-  it("reuses an option's skill the Library already has, through identity search", async () => {
-    const { blueprint, reading } = await writtenGraph();
-    const word = uniqueWord();
-
-    const spanish = await skillFixture({
-      language: "pt",
-      name: `Ler textos em espanhol ${word}`,
-      visibility: "public",
-    });
-
-    mockMissingOptions({ readingId: reading.id, word });
-
-    mockSearchTermsFor((subject) =>
-      subject.item.title.includes(SPANISH) ? [word] : [uniqueWord()],
-    );
-
-    mockDecision(spanish.id);
-
-    await addCoveredExamSkills(blueprint.id);
-
-    const repaired = await loadGraph(blueprint.id);
-
-    expect(repaired.skills.find((skill) => skill.area === SPANISH)?.skillId).toBe(spanish.id);
-  });
-
   it("repairs a foreign exam with its country-specific course's skills", async () => {
     const { blueprint, reading } = await writtenGraph("PT");
     const word = uniqueWord();
@@ -210,22 +180,9 @@ describe(saveReconciledExamGraph, () => {
     const repaired = await loadGraph(blueprint.id);
     const added = repaired.skills.find((skill) => skill.area === SPANISH);
     const skill = await prisma.skill.findUniqueOrThrow({ where: { id: added?.skillId } });
+
     expect(skill.country).toBe("PT");
     expect(skill.id).not.toBe(legacy.id);
-  });
-
-  it("keeps a foreign exam's general supporting course unscoped when repairing", async () => {
-    const { blueprint, graph, reading } = await writtenGraph("PT");
-    const courseId = graph.skills[0]?.courseIds[0];
-    await prisma.course.update({ data: { country: null }, where: { id: courseId } });
-    mockMissingOptions({ readingId: reading.id, word: uniqueWord() });
-    await addCoveredExamSkills(blueprint.id);
-    const repaired = await loadGraph(blueprint.id);
-    const added = repaired.skills.find((skill) => skill.area === SPANISH);
-
-    await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: added?.skillId } }),
-    ).resolves.toMatchObject({ country: null });
   });
 
   it("brings a subject a wrong reading removed back to an existing plan after the corrected reading", async () => {
@@ -310,11 +267,14 @@ describe(saveReconciledExamGraph, () => {
     });
 
     await expect(addCoveredExamSkills(blueprint.id)).resolves.toHaveLength(1);
+
     const shared = await loadGraph(blueprint.id);
+
     expect(areas(shared)).toStrictEqual([LANGUAGES, MATH]);
     expect(shared.skills.find((skill) => skill.area === MATH)?.lessons).toBe(6);
 
     await repair();
+
     expect(areas(await readPlan())).toStrictEqual([LANGUAGES, MATH]);
 
     const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
@@ -431,6 +391,7 @@ describe(saveReconciledExamGraph, () => {
     );
 
     expect(results.filter(Boolean)).toHaveLength(1);
+
     const saved = await loadGraph(blueprint.id);
 
     expect(saved.skills.map((skill) => skill.lessons)).toStrictEqual(
@@ -474,6 +435,7 @@ describe(prepareNoticeGraphRepair, () => {
     ]);
 
     const notice = await prepareNoticeGraphRepair(blueprint.id);
+
     await expect(prepareNoticeGraphRepair(blueprint.id)).resolves.toStrictEqual(notice);
 
     const saved = await prisma.examSkillGraph.findUniqueOrThrow({

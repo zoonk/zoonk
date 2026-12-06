@@ -1,9 +1,9 @@
 "use client";
 
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { usePlayerAnswerFeel } from "../player-context";
 import { placeKeepingFocus } from "./_utils/word-bank-focus";
 import { WORD_BANK_AT_BOTTOM_CLASS } from "./step-layouts";
 import { WordBankOptionButton } from "./word-bank-option-content";
@@ -23,7 +23,7 @@ export function WordBank<Tile extends WordBankTile>({
   tiles: Tile[];
 }) {
   const t = useExtracted();
-  const { onPick } = usePlayerAnswerFeel();
+  const { onPick } = useAnswerFeel();
 
   return (
     <div

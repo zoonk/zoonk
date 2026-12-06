@@ -43,6 +43,11 @@
             "message": "Use useAppLocale from @zoonk/learn/_utils/locale for routing and content. next-intl's locale is for formatting."
           },
           {
+            "name": "lucide-react",
+            "importNames": ["LucideSend", "Send", "SendIcon"],
+            "message": "Use SendIcon from @zoonk/ui/components/send-icon: it centers Lucide's paper plane, which sits half a unit low in its box."
+          },
+          {
             "name": "next-intl/server",
             "importNames": ["getLocale"],
             "allowTypeImports": true,
@@ -197,11 +202,10 @@
       "rules": { "eslint/no-restricted-imports": "off" }
     },
     {
-      "files": ["apps/evals/**/*.ts", "apps/evals/**/*.tsx"],
+      "files": ["apps/evals/**/*.ts"],
       "rules": {
         "eslint/max-lines": "off",
         "eslint/no-magic-numbers": "off",
-        "react/jsx-no-literals": "off",
         "typescript/no-unsafe-type-assertion": "off"
       }
     },

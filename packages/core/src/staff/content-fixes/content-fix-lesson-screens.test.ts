@@ -12,7 +12,6 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { libraryIds } from "../../../../db/src/prisma/seed/library/library-ids";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
@@ -70,40 +69,6 @@ async function apply(changes: object[]) {
 }
 
 describe("publishing one reviewed lesson screen version", () => {
-  it("can check the seeded rent lesson without changing its screens or vocabulary", async () => {
-    const lessonId = libraryIds.lesson("english", "how-much-is-the-rent", "pt");
-
-    const screens = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      select: { id: true, version: true },
-      where: { lessonId, ...CURRENT_STEPS },
-    });
-
-    const [first] = screens;
-
-    if (!first) {
-      throw new Error("Missing the seeded rent lesson screens");
-    }
-
-    await signInProposer();
-
-    await expect(
-      proposeContentFix(
-        {
-          changes: [
-            change(
-              lessonId,
-              screens.map(({ id }) => ({ id })),
-              { version: first.version },
-            ),
-          ],
-          reason,
-        },
-        { check: true },
-      ),
-    ).resolves.toStrictEqual({ fixes: expect.any(Array), status: "checked" });
-  });
-
   it("checks a lesson whose kept word gets its recording while the check reads it", async () => {
     const { lesson, steps, word } = await skilledLanguageLesson();
     const read = vocabulary.resolveVocabulary;
@@ -164,6 +129,7 @@ describe("publishing one reviewed lesson screen version", () => {
     ]);
 
     const next = await current(lesson.id);
+
     expect(next).toHaveLength(4);
 
     expect(
@@ -219,11 +185,14 @@ describe("publishing one reviewed lesson screen version", () => {
     });
 
     const calls = await prisma.aiCall.count({ where: { runId: { in: [fix.id, inverse.fix.id] } } });
+
     expect(calls).toBe(0);
     expect(generateLanguageAudio).not.toHaveBeenCalled();
     expect(generateLessonImage).not.toHaveBeenCalled();
     expect(generateLessonIconImage).not.toHaveBeenCalled();
+
     const restored = await current(lesson.id);
+
     expect(restored.map((screen) => screen.content)).toStrictEqual([intro, question, intro, intro]);
     expect(restored[0]?.variants).toMatchObject([variantProvenance]);
 
@@ -299,6 +268,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const screens = await current(lesson.id);
     const restored = screens.find(({ kind }) => kind === "check");
+
     expect(restored).toMatchObject({ answerExplanations: [], version: 3 });
   });
 
@@ -559,8 +529,11 @@ describe("publishing one reviewed lesson screen version", () => {
     }
 
     await recordFixClip({ fixId: fix.id, need: first });
+
     await expect(optionsFor(fix.id)).resolves.toMatchObject({ status: "changed" });
+
     await recordFixClip({ fixId: fix.id, need: second });
+
     expect(generateLanguageAudio).toHaveBeenCalledTimes(2);
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
@@ -678,7 +651,9 @@ describe("publishing one reviewed lesson screen version", () => {
     } as never);
 
     const result = await produceFixIdeaIcon({ fixId: fix.id, media });
+
     expect(result).toMatchObject({ kind: "ideaIcon" });
+
     await recordFixMedia({ fixId: fix.id, key: media.key, result });
     const { key } = await signInApprover();
 
@@ -700,6 +675,7 @@ describe("publishing one reviewed lesson screen version", () => {
     expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
     const next = await current(lesson.id);
+
     expect(next[0]?.marks).toMatchObject({ ideaIndex: 0 });
     expect(next[1]?.content).toStrictEqual({ ideas: [ideas[2], { text: "Four apples." }] });
   });
@@ -854,6 +830,7 @@ describe("publishing one reviewed lesson screen version", () => {
     });
 
     await expect(version()).resolves.toBe(plan.sourceVersion + 1);
+
     const inverse = await revertInAdmin({ fixId: fix.id, reason: "Restore the original practice" });
 
     if (inverse.status !== "proposed") {

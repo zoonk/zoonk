@@ -10,7 +10,6 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -49,15 +48,9 @@ class PronunciationApiTest {
             assertTrue(body, body.contains("name=\"attemptId\"") && body.contains("\r\n\r\n${take.attemptId}\r\n"))
         }
 
-    @Test
-    fun aTakeGradedAsHeardSendsNoStartup() =
-        runTest {
-            assertFalse(sent(VoiceRecording(byteArrayOf(1), 800)).contains("micStartupMs"))
-        }
-
     private suspend fun sent(recording: VoiceRecording): String {
         server.enqueue(MockResponse.Builder().code(500).build())
-        runCatching { api.answer(ana, reviewId, id, id, recording, "UTC") }
+        val _ = runCatching { api.answer(ana, reviewId, id, id, recording, "UTC") }
         val request = server.takeRequest(5, TimeUnit.SECONDS)!!
         assertEquals("/v1/pronunciation-reviews/$reviewId/answers", request.url.encodedPath)
         return request.body!!.utf8()

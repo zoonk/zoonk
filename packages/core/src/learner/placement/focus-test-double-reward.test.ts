@@ -129,6 +129,7 @@ describe("a Focus test closed after a plan edit", () => {
     ).resolves.toMatchObject({ status: "applied" });
 
     const remaining = await loadPlacementPlan(goal.id);
+
     expect(remaining.skills.some((skill) => skill.id === answered.skillId)).toBe(false);
 
     await expect(finishGoalPlacement({ goalId: goal.id, input: {} })).resolves.toMatchObject({

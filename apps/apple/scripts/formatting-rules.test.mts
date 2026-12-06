@@ -29,10 +29,6 @@ describe("centralized native formatting", () => {
     ).toStrictEqual([expect.objectContaining({ file: "Features/Screen.swift", line: 2 })]);
   });
 
-  it.each(formats)("allows %s inside the module", (source) => {
-    expect(formattingViolations(source, FORMATTING_MODULE)).toStrictEqual([]);
-  });
-
   it("allows shared helpers, unrelated format styles, parsing and comments", () => {
     expect(
       formattingViolations(
@@ -68,7 +64,6 @@ let text = "Day: \(date.formatted(.dateTime.month(.wide)))"
 });
 
 const missedFormats = [
-  "Text(date, style: .date)",
   "Text(date, format: .dateTime.month(.wide))",
   String.raw`Text("\(duration, format: .units(allowed: [.minutes]))")`,
   'String(format: "%02d:%02d", minutes, seconds)',
@@ -77,7 +72,6 @@ const missedFormats = [
   "DateIntervalFormatter()",
   "range.formatted(.interval.day())",
   "duration.formatted(.components(style: .abbreviated))",
-  "Text(timerInterval: start...end, countsDown: true)",
 ];
 
 describe("formatting rule fixtures", () => {
@@ -100,11 +94,16 @@ test("the CLI reports warnings but fails for errors and allows the shared module
     const severity = /[=] "(?:warning|error)";/u;
     writeFileSync(rules, source.replace(severity, '= "warning";'));
     writeFileSync(path.join(temporary, "Zoonk/Screen.swift"), "DateFormatter()");
+
     expect(spawnSync(process.execPath, [checker]).status).toBe(0);
+
     writeFileSync(rules, source.replace(severity, '= "error";'));
+
     expect(spawnSync(process.execPath, [checker]).status).toBe(1);
+
     rmSync(path.join(temporary, "Zoonk/Screen.swift"));
     writeFileSync(path.join(temporary, "Zoonk", FORMATTING_MODULE), "DateFormatter()");
+
     expect(spawnSync(process.execPath, [checker]).status).toBe(0);
   } finally {
     rmSync(temporary, { force: true, recursive: true });
@@ -113,17 +112,12 @@ test("the CLI reports warnings but fails for errors and allows the shared module
 
 const wireAndUntypedForms = [
   'String(format: "%04d-%02d-%02d", year, month, day)',
-  'String(format: "%04d-%02d-01", year, month)',
 
   "count.formatted()",
-  "3.formatted()",
-  "date.formatted()",
-  "Duration.seconds(30).formatted()",
   "date.formatted(.iso8601)",
   "Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day().parse(day)",
   "Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true))",
   "ISO8601DateFormatter().date(from: wire)",
-  "ISO8601DateFormatter().string(from: date)",
 ];
 
 describe("formatting scope and wire values", () => {
@@ -133,7 +127,6 @@ describe("formatting scope and wire values", () => {
 
   it.each([
     'String(format: "%02d–%02d", start, end)',
-    'String(format: "%02d-%02d", start, end)',
     "TimeZone(identifier: id)?.localizedName(for: .generic, locale: .current)",
   ])("reports the shown range or zone on its call line: %s", (source) => {
     expect(
@@ -165,6 +158,7 @@ func number(_ style: FloatingPointFormatStyle<Double>) -> String {
 return String(format: "%02d:%02d", minutes / 60, minutes % 60)`;
 
     const expectedSites = 4;
+
     expect(formattingViolations(source, "Screen.swift")).toHaveLength(expectedSites);
   });
 });

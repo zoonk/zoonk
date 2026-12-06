@@ -31,6 +31,7 @@ describe(getLessonWriterSpeed, () => {
     ).resolves.toBeUndefined();
 
     await expect(getLessonWriterSpeed({ lessonId: first.id })).resolves.toBeUndefined();
+
     await prisma.planItem.update({ data: { status: "done" }, where: { id: firstItem.id } });
 
     await expect(

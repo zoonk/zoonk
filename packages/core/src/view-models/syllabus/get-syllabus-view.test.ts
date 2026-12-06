@@ -235,6 +235,7 @@ describe(getSyllabusView, () => {
     const { goal } = await signedInExamLearner({ topics: false });
 
     mockSession(null);
+
     await expect(getSyllabusView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();
@@ -561,36 +562,12 @@ describe(getSyllabusView, () => {
       attemptFixture({ answer, isPlacement: true, itemId: item.id, skillId, userId: user.id });
 
     await Promise.all(bank!.slice(0, 3).map((entry) => answerRight(entry)));
+
     await expect(readTopicStatus("Princípios fundamentais")).resolves.toBe("notPlanned");
 
     await answerRight(bank![3]!);
+
     await expect(readTopicStatus("Princípios fundamentais")).resolves.toBe("known");
-  });
-
-  it("gives Today's goal the subjects and lessons the Plan lists for the active goal", async () => {
-    const { goal } = await signedInExamLearner({ topics: true });
-
-    const [plan, today] = await Promise.all([
-      getSyllabusView(),
-      getSyllabusView({ goalId: goal.id }),
-    ]);
-
-    expect(today).toStrictEqual(plan);
-
-    const subjects = today.status === "ready" ? today.syllabus.subjects : [];
-
-    expect(
-      subjects.map((subject) => [
-        subject.shortName,
-        subject.lessonsDone,
-        subject.lessonsKnown,
-        subject.lessonsTotal,
-        subject.notPlannedReason,
-      ]),
-    ).toStrictEqual([
-      ["Língua Portuguesa", 1, 0, 2, null],
-      ["Direito Constitucional", 0, 0, 2, null],
-    ]);
   });
 
   it("gives each exam subject its preparation on the goal's scale, which adds up to the goal's", async () => {

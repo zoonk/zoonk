@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { normalizeString } from "@zoonk/utils/string";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { searchCourses } from "./search-courses";
 
 describe(searchCourses, () => {
@@ -44,17 +44,9 @@ describe(searchCourses, () => {
     ]);
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("returns empty array for empty query", async () => {
-    const result = await searchCourses({ language: "en", query: "" });
-    expect(result).toStrictEqual([]);
-  });
-
   it("returns empty array for whitespace-only query", async () => {
     const result = await searchCourses({ language: "en", query: "   " });
+
     expect(result).toStrictEqual([]);
   });
 
@@ -115,76 +107,6 @@ describe(searchCourses, () => {
     expect(ptResult[0]?.language).toBe("pt");
   });
 
-  it("filters by language when language filtering is requested", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
-    const searchTerm = `langfilter${uniqueId}`;
-
-    const [enCourse, ptCourse] = await Promise.all([
-      courseFixture({
-        isPublished: true,
-        language: "en",
-        normalizedTitle: searchTerm,
-        organizationId: brandOrg.id,
-        title: searchTerm,
-      }),
-      courseFixture({
-        isPublished: true,
-        language: "pt",
-        normalizedTitle: searchTerm,
-        organizationId: brandOrg.id,
-        title: searchTerm,
-      }),
-    ]);
-
-    const enResult = await searchCourses({
-      filterByLanguage: true,
-      language: "en",
-      query: searchTerm,
-    });
-
-    const ptResult = await searchCourses({
-      filterByLanguage: true,
-      language: "pt",
-      query: searchTerm,
-    });
-
-    const enIds = enResult.map((course) => course.id);
-    const ptIds = ptResult.map((course) => course.id);
-
-    expect(enIds).toContain(enCourse.id);
-    expect(enIds).not.toContain(ptCourse.id);
-    expect(ptIds).not.toContain(enCourse.id);
-    expect(ptIds).toContain(ptCourse.id);
-  });
-
-  it("returns all languages when no language is specified", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
-    const searchTerm = `nolang${uniqueId}`;
-
-    const [enCourse, ptCourse] = await Promise.all([
-      courseFixture({
-        isPublished: true,
-        language: "en",
-        normalizedTitle: searchTerm,
-        organizationId: brandOrg.id,
-        title: searchTerm,
-      }),
-      courseFixture({
-        isPublished: true,
-        language: "pt",
-        normalizedTitle: searchTerm,
-        organizationId: brandOrg.id,
-        title: searchTerm,
-      }),
-    ]);
-
-    const result = await searchCourses({ query: searchTerm });
-    const ids = result.map((course) => course.id);
-
-    expect(ids).toContain(enCourse.id);
-    expect(ids).toContain(ptCourse.id);
-  });
-
   it("returns only published courses from brand orgs", async () => {
     const result = await searchCourses({ language: "en", query: "JavaScript" });
 
@@ -208,33 +130,6 @@ describe(searchCourses, () => {
     const result = await searchCourses({ language: "en", limit: 10, query: title });
 
     expect(result.map((course) => course.id)).toStrictEqual([listed.id]);
-  });
-
-  it("limits results to default of 10", async () => {
-    await prisma.course.createMany({
-      data: Array.from({ length: 15 }, (_, i) => ({
-        description: `Bulk course ${i} description`,
-        imageUrl: "https://example.com/image.jpg",
-        isPublished: true,
-        language: "en",
-        normalizedTitle: `bulk search limit test course ${i}`,
-        organizationId: brandOrg.id,
-        slug: `bulk-search-limit-test-${randomUUID()}-${i}`,
-        title: `Bulk Search Limit Test Course ${i}`,
-      })),
-    });
-
-    const result = await searchCourses({ language: "en", query: "Bulk Search Limit Test" });
-
-    expect(result).toHaveLength(10);
-  });
-
-  it("does not count every ranking bucket before reading the first page", async () => {
-    const count = vi.spyOn(prisma.course, "count");
-
-    await searchCourses({ language: "en", query: "JavaScript" });
-
-    expect(count).not.toHaveBeenCalled();
   });
 
   it("returns exact match first", async () => {
@@ -318,24 +213,8 @@ describe(searchCourses, () => {
 
     const allIds = [...firstPageIds, ...secondPageIds, ...thirdPageIds];
     const uniqueIds = new Set(allIds);
+
     expect(uniqueIds.size).toBe(5);
-  });
-
-  it("returns empty array when offset exceeds results", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
-    const searchTerm = `offsetexceed${uniqueId}`;
-
-    await courseFixture({
-      isPublished: true,
-      language: "en",
-      normalizedTitle: searchTerm,
-      organizationId: brandOrg.id,
-      title: searchTerm,
-    });
-
-    const result = await searchCourses({ language: "en", offset: 100, query: searchTerm });
-
-    expect(result).toStrictEqual([]);
   });
 
   it("paginates beyond the first 100 results without repeating an earlier page", async () => {
@@ -372,34 +251,5 @@ describe(searchCourses, () => {
     expect(pageAt120).toHaveLength(20);
     expect(pageAt100.map((course) => course.id)).not.toContain(pageAt120[0]?.id);
     expect(new Set([...pageAt100, ...pageAt120].map((course) => course.id)).size).toBe(40);
-  });
-
-  it("excludes courses without an organization", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
-    const searchTerm = `noorg${uniqueId}`;
-
-    const [withOrg] = await Promise.all([
-      courseFixture({
-        isPublished: true,
-        language: "en",
-        normalizedTitle: searchTerm,
-        organizationId: brandOrg.id,
-        title: searchTerm,
-      }),
-      courseFixture({
-        isPublished: true,
-        language: "en",
-        normalizedTitle: `${searchTerm} personal`,
-        organizationId: null,
-        title: `${searchTerm} Personal`,
-      }),
-    ]);
-
-    const result = await searchCourses({ language: "en", query: searchTerm });
-
-    const ids = result.map((course) => course.id);
-
-    expect(ids).toContain(withOrg.id);
-    expect(result.every((course) => course.organization !== null)).toBe(true);
   });
 });

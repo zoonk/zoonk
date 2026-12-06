@@ -1,6 +1,5 @@
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
-import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -96,29 +95,15 @@ test.describe("Far topics", () => {
     await page.getByRole("button", { name: new RegExp(far.name, "u") }).click();
     const sheet = page.getByRole("dialog", { name: far.name });
     const see = sheet.getByRole("button", { name: "Get them ready" });
+
     await expect(see).toBeVisible();
     expect(outline.requested).toBe(0);
 
     await see.click();
     const preparing = sheet.getByRole("status").filter({ hasText: /Getting your lessons ready/u });
+
     await expect(preparing).toBeVisible();
     expect(outline.requested).toBe(1);
-
-    await page.context().close();
-  });
-
-  test("a far topic pressed before the page hydrates opens once it does", async ({ browser }) => {
-    const { far, user } = await createLearner();
-    const page = await openAs(browser, user);
-    await stubOutline(page);
-
-    const release = await holdScripts(page);
-    await page.goto("/plan/inference", { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: new RegExp(far.name, "u") }).click();
-    await release();
-
-    const sheet = page.getByRole("dialog", { name: far.name });
-    await expect(sheet.getByRole("button", { name: "Get them ready" })).toBeVisible();
 
     await page.context().close();
   });

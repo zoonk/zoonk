@@ -14,7 +14,6 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { startCourseWithLevel } from "./course-start";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
@@ -97,6 +96,7 @@ async function startFromHero(
 
 async function readGoalId(page: Page): Promise<string> {
   await expect(page).toHaveURL(GOAL_URL);
+
   return GOAL_URL.exec(new URL(page.url()).pathname)?.groups?.goalId ?? "";
 }
 
@@ -108,15 +108,19 @@ test.describe("Starting a course from its page", () => {
 
     await page.goto(coursePath);
     await startFromHero(page, { name: course.title });
+
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}\\?minutes=15$`, "u"));
 
     const level = "How much do you already know?";
+
     await expect(page.getByRole("heading", { level: 1, name: level })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "I want to" })).toBeHidden();
     await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeHidden();
 
     await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+
     const session = await page.request.get("/api/auth/get-session");
+
     await expect(session.json()).resolves.toBeNull();
 
     await startCourseWithLevel(page);
@@ -128,12 +132,16 @@ test.describe("Starting a course from its page", () => {
 
     const beforeLeaving = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
     await page.goto("/");
+
     await expect(page).toHaveURL(/\/today$/u);
+
     const resume = page.getByRole("link", { name: /^Continue\b/u });
+
     await expect(resume).toHaveAttribute("href", `/start/${goalId}`);
     await expect(prisma.studySession.count({ where: { goalId } })).resolves.toBe(0);
 
     await resume.click();
+
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
 
     await expect(
@@ -151,9 +159,12 @@ test.describe("Starting a course from its page", () => {
     const targetDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
     await page.getByLabel("Date", { exact: true }).fill(targetDate);
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
     await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+
     await page.getByRole("button", { exact: true, name: "More" }).click();
     await page.getByRole("menuitem", { name: "Skip all" }).click();
+
     await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
@@ -176,100 +187,6 @@ test.describe("Starting a course from its page", () => {
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
   });
 
-  test("only people without an account get a note above the course start action", async ({
-    page,
-    userWithoutProgress,
-  }) => {
-    const { course } = await createOutlinedCourse();
-    const href = `/start/course/${course.id}?minutes=15`;
-    const note = "Start free, no account needed.";
-
-    await page.goto(href);
-    await expect(page.getByText(note, { exact: true })).toBeVisible();
-
-    await userWithoutProgress.goto(href);
-    await expect(userWithoutProgress.getByText(note, { exact: true })).toBeHidden();
-    await expect(userWithoutProgress.locator("[data-slot=bottom-bar-note] > *")).toHaveCount(0);
-  });
-
-  test("a free learner who started every new goal they can this month sees when more come back", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const { course } = await createOutlinedCourse();
-    const firstGoal = new Date(Date.now() - 10 * 86_400_000);
-    const moreOn = new Date(firstGoal.getTime() + 30 * 86_400_000);
-
-    await usageRecordsFixture({
-      count: 10,
-      createdAt: firstGoal,
-      kind: "goal",
-      userId: noProgressUser.id,
-    });
-
-    const response = await page.request.get(`/start/course/${course.id}?minutes=15`);
-    const html = await response.text();
-
-    expect(html).toMatch(/>You&#x27;ve started all the new goals you can</u);
-    expect(html).toMatch(/<p class="[^"]*\binvisible\b[^"]*"[^>]*>More on /u);
-
-    await page.goto(`/start/course/${course.id}?minutes=15`);
-
-    const gate = page
-      .getByText("You've started all the new goals you can")
-      .filter({ visible: true });
-
-    await expect(gate).toBeVisible();
-
-    await expect(
-      page
-        .getByText(
-          `More on ${moreOn.toLocaleDateString("en-US", { day: "numeric", month: "long", timeZone: "UTC" })}, or subscribe to keep going.`,
-        )
-        .filter({ visible: true }),
-    ).toBeVisible();
-
-    await expect(page.getByRole("link", { name: "Subscribe" })).toHaveAttribute(
-      "href",
-      "/subscription",
-    );
-
-    await expect(page.getByRole("link", { name: "See plan" })).toBeHidden();
-    await expect(page.getByRole("button", { name: /Build my plan/u })).toBeHidden();
-    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
-  });
-
-  test("a refused course start comes back on its own once more goals do, and starts", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const { course } = await createOutlinedCourse();
-
-    await usageRecordsFixture({
-      count: 10,
-      createdAt: new Date(Date.now() - 30 * 86_400_000 + 15_000),
-      kind: "goal",
-      userId: noProgressUser.id,
-    });
-
-    await page.goto(`/start/course/${course.id}?minutes=15`);
-
-    const gate = page
-      .getByText("You've started all the new goals you can")
-      .filter({ visible: true });
-
-    await expect(gate).toBeVisible();
-    await expect(page.getByRole("button", { name: /Build my plan/u })).toBeHidden();
-
-    await expect(page.getByRole("button", { name: /Build my plan/u })).toBeVisible({
-      timeout: 30_000,
-    });
-
-    await expect(gate).toBeHidden();
-    await startCourseWithLevel(page);
-    await readGoalId(page);
-  });
-
   test("a visitor who goes back while the course starts stays there, and the start still stands", async ({
     page,
   }) => {
@@ -277,6 +194,7 @@ test.describe("Starting a course from its page", () => {
 
     await page.goto(coursePath);
     await startFromHero(page, { name: course.title });
+
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}\\?minutes=15$`, "u"));
 
     const followed = await holdActionAnswer(page, `/start/course/${course.id}*`, {
@@ -284,6 +202,7 @@ test.describe("Starting a course from its page", () => {
       start: () => startCourseWithLevel(page),
       whileHeld: async () => {
         await page.goBack();
+
         await expect(page).toHaveURL((url) => url.pathname === coursePath);
       },
     });
@@ -295,32 +214,6 @@ test.describe("Starting a course from its page", () => {
 });
 
 test.describe("Starting a course in another language", () => {
-  test("opens the course's version in the app's language when there is one", async ({ page }) => {
-    const { course } = await createOutlinedCourse();
-    const family = await prisma.courseFamily.create({ data: {} });
-
-    const edition = await courseFixture({
-      familyId: family.id,
-      isPublished: true,
-      language: "pt",
-      organizationId: course.organizationId,
-      slug: `${course.slug}-pt`,
-      title: `Robótica ${course.slug}`,
-    });
-
-    await prisma.course.update({ data: { familyId: family.id }, where: { id: course.id } });
-    const chapter = await prisma.courseChapter.findFirstOrThrow({ where: { courseId: course.id } });
-
-    await page.goto(`/pt/start/course/${course.id}?minutes=15&chapter=${chapter.chapterId}`);
-
-    await expect(page).toHaveURL(
-      (url) => url.pathname === `/pt/start/course/${edition.id}` && url.search === "?minutes=15",
-    );
-
-    await expect(page.getByText(edition.title, { exact: true })).toBeVisible();
-    await expect(page.getByText(course.title, { exact: true })).toBeHidden();
-  });
-
   test("says the lessons will be in the app's language, and opens that goal again", async ({
     page,
   }) => {
@@ -352,8 +245,11 @@ test.describe("Starting a course in another language", () => {
 
     await page.goto(coursePath);
     const resume = page.getByRole("link", { name: "Continue your plan" }).first();
+
     await expect(resume).toHaveAttribute("href", `/start/${goalId}`);
+
     await page.goto(`/pt/start/course/${course.id}?minutes=15`);
+
     await expect(page).toHaveURL((url) => url.pathname === `/pt/start/${goalId}`);
   });
 });

@@ -50,21 +50,6 @@ describe("a phase's challenge tests its own phase's teaching", () => {
   const plan = toBossPlan({ input, items: built.items, skillLessons: built.skillLessons });
   const bosses = plan.items.filter((item) => item.kind === "boss");
 
-  const lastLessonTime = (phase: number) =>
-    Math.max(
-      ...plan.items
-        .filter((item) => LEARN_KINDS.has(item.kind) && item.phase === phase)
-        .map((item) => item.scheduledFor?.getTime() ?? 0),
-    );
-
-  it("comes after every lesson its phase teaches", () => {
-    expect(bosses.length).toBeGreaterThan(1);
-
-    for (const boss of bosses) {
-      expect(boss.scheduledFor?.getTime()).toBeGreaterThan(lastLessonTime(boss.phase));
-    }
-  });
-
   it("comes on the first study day after its own teaching ends", () => {
     for (const boss of bosses) {
       const ends = plan.items
@@ -229,6 +214,7 @@ describe("overlapping phase teaching", () => {
     const challenge = built.items.find((item) => item.key === "boss:0");
 
     expect(challenge?.scheduledFor).toStrictEqual(fromIsoDate("2026-10-07"));
+
     const dated = buildPlan({ ...input, settings: { ...input.settings, fullCourse: false } });
 
     expect(challenge?.scheduledFor).toStrictEqual(

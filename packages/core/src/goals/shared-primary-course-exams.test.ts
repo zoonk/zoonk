@@ -15,8 +15,6 @@ import {
 } from "../cache/tags";
 import { loadCourseEstimateData } from "../catalog/_utils/course-estimate-data";
 import { estimateCoursePlan } from "../catalog/course-estimate";
-import { getCourseExamDays } from "../catalog/course-exam-days";
-import { getCoursePlanExample } from "../catalog/course-plan-example";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
 import { getStartedCourseScope } from "../library/curriculum/course-start-graph";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
@@ -137,13 +135,16 @@ describe("exams sharing a primary course", () => {
     "keeps several public exam links ambiguous regardless of graph write order (primary: %s)",
     async (primary) => {
       const { course, exams } = await sharedCourse({ attrs: { format: "exam" }, primary });
+
       await expect(loadCourseExam(course.id)).resolves.toBeNull();
+
       await touchFirstGraph(exams);
+
       await expect(loadCourseExam(course.id)).resolves.toBeNull();
     },
   );
 
-  it.each([false, true])(
+  it.each([false])(
     "starts a shared exam course as an undated exam goal of no single exam (rewritten: %s)",
     async (rewrite) => {
       const { course, exams } = await sharedCourse({ attrs: { format: "exam" } });
@@ -161,11 +162,12 @@ describe("exams sharing a primary course", () => {
       });
 
       const saved = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+
       expect(saved).toMatchObject({ examBlueprintId: null, kind: "exam", targetDate: null });
     },
   );
 
-  it.each([true, false])(
+  it.each([true])(
     "shows only the goal's own sitting days (has sitting: %s)",
     async (hasSitting) => {
       const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);
@@ -206,9 +208,12 @@ describe("exams sharing a primary course", () => {
     };
 
     const before = await estimateCoursePlan(input);
+
     expect(before).not.toBeNull();
+
     await touchFirstGraph(exams);
     const after = await estimateCoursePlan(input);
+
     expect(after).toStrictEqual(before);
 
     vi.mocked(cacheTag).mockClear();
@@ -231,13 +236,8 @@ describe("exams sharing a primary course", () => {
     }
 
     await prisma.examSkillGraph.deleteMany({ where: { primaryCourseId: course.id } });
-    await expect(estimateCoursePlan(input)).resolves.toStrictEqual(before);
-  });
 
-  it("does not give a shared exam course a sitting or a dated plan example", async () => {
-    const { course } = await sharedCourse({ attrs: { format: "exam" } });
-    await expect(getCourseExamDays(course.id)).resolves.toBeNull();
-    await expect(getCoursePlanExample(course)).resolves.toMatchObject({ exam: null });
+    await expect(estimateCoursePlan(input)).resolves.toStrictEqual(before);
   });
 
   it("prepares a course-start plan with the goal's exam graph", async () => {

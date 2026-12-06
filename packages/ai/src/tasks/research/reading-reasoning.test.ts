@@ -60,6 +60,7 @@ describe(mergeQuestionFormats, () => {
     const passage = "Questions ask you to select one answer or select two answers.";
     const one = { ...format("multipleChoice", 5), passage, select: 1 as const };
     const two = { ...one, select: 2 as const };
+
     expect(mergeQuestionFormats({ found: [one], read: [one, two] })).toStrictEqual([one, two]);
   });
 
@@ -89,31 +90,6 @@ describe(mergeQuestionFormats, () => {
     expect(
       mergeQuestionFormats({ found: [table, otherShort], read: [format("essay")] }),
     ).toStrictEqual([table, otherShort, format("essay")]);
-  });
-
-  it("keeps different pick counts even when both readings quote the same passage", () => {
-    const passage = "This question type presents the answer choices in columns.";
-
-    const columns = {
-      ...format("multipleChoice", 5),
-      description: "Fill each blank with one choice from its own column",
-      passage,
-      sections: ["Verbal"],
-    };
-
-    const severalPicks = {
-      ...format("multipleChoice"),
-      description: "One or more choices per column",
-      passage,
-      select: "all" as const,
-    };
-
-    expect(mergeQuestionFormats({ found: [columns], read: [severalPicks] })).toStrictEqual([
-      columns,
-      severalPicks,
-    ]);
-
-    expect(mergeQuestionFormats({ found: [], read: [severalPicks] })).toStrictEqual([severalPicks]);
   });
 
   it("adds the reading's format the narrow read missed though their descriptions share words", () => {

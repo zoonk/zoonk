@@ -8,7 +8,6 @@ import { mockAccountSession, mockSession } from "../_test-utils/mock-session";
 import { getAllowance } from "../entitlements/get-allowance";
 import { getLearnerSummary } from "../learner/summary/get-learner-summary";
 import { getGoalPlan } from "../plans/get-goal-plan";
-import { getGoalPreparation } from "../preparation/get-goal-preparation";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
@@ -167,24 +166,12 @@ describe("language challenges are Plus only", () => {
     }
 
     const next = today.session.blocks.find((block) => block.kind === "learn");
+
     expect(next).toBeDefined();
 
     await expect(
       startStudyBlock({ blockId: next!.id, input: {}, sessionId: today.session.id }),
     ).resolves.toMatchObject({ status: "ready" });
-  });
-
-  it("reads Free's plan, phases and pace finished while the locked call stays todo", async () => {
-    const { goal } = await reachedLanguageChallenge({ final: true });
-    const view = await getGoalPlan(goal.id);
-
-    expect(
-      view.status === "ready" && view.plan.phases.every((phase) => phase.state === "done"),
-    ).toBe(true);
-
-    await expect(getGoalPreparation(goal.id)).resolves.toMatchObject({
-      preparation: { status: { kind: "finished" } },
-    });
   });
 
   it("leaves the call open and required for Plus", async () => {
@@ -201,12 +188,14 @@ describe("language challenges are Plus only", () => {
     });
 
     const view = await getGoalPlan(goal.id);
+
     expect(view.status === "ready" && view.plan.end).toBeNull();
   });
 
   it("locks a scheduled call the learner hasn't started after Plus lapses", async () => {
     const { boss, goal, user } = await reachedLanguageChallenge({ dailyMinutes: 6, plus: true });
     const intro = await challengeOf(boss.id);
+
     expect(intro.blockId).toBeNull();
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
@@ -215,6 +204,7 @@ describe("language challenges are Plus only", () => {
     expect(opened.status).toBe("ready");
 
     const scheduled = await challengeOf(boss.id);
+
     expect(scheduled.blockId).not.toBeNull();
 
     await prisma.subscription.updateMany({

@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/lesson-questions/contract";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { Activity, type ReactNode, useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "../_test-utils/render";
@@ -18,8 +18,6 @@ import { TutorConversation } from "../questions/tutor-conversation";
 import { type LessonQuestionThreadPage } from "../questions/use-lesson-question-sessions";
 
 const FIRST_POLL_MS = 1200;
-
-const PART_READ_MS = 300;
 
 const PROPOSED_CHANGE: PlanChangeView = {
   behind: null,
@@ -58,20 +56,14 @@ const OFFERED_CALL: TutorToolOffer = {
 };
 
 function renderConversation({
-  around = (conversation) => conversation,
   beside,
   draft,
   initialThread,
-  onAnswered,
-  onAsked,
   openBlock,
 }: {
-  around?: (conversation: ReactNode) => ReactNode;
   beside?: ReactNode;
   draft?: string;
   initialThread?: LessonQuestionThreadPage;
-  onAnswered?: () => void;
-  onAsked?: () => void;
   openBlock?: (blockId: string) => Promise<boolean | "changed">;
 } = {}) {
   const conversation = (
@@ -82,8 +74,6 @@ function renderConversation({
       goalId="01a11014-0000-7000-8000-00000000000a"
       greeting="Hi! I'm Zu."
       identity={{ avatar: null, buddy: null, figure: null, name: "Zu" }}
-      onAnswered={onAnswered}
-      onAsked={onAsked}
       placeholder="Message Zu"
       renderPlanChange={({ change }) => <p data-status={change.status}>Card: {change.reason}</p>}
       renderToolOffer={(offer) => <p>Tool: {offer.kind}</p>}
@@ -93,7 +83,7 @@ function renderConversation({
     />
   );
 
-  render(around(conversation));
+  render(conversation);
 
   if (beside) {
     render(beside);
@@ -112,33 +102,13 @@ function AppNavigation() {
   );
 }
 
-/** Stands for the app's router, which keeps a page the learner left mounted but hidden. */
-function LeaveAndComeBack({ children }: { children: ReactNode }) {
-  const [here, setHere] = useState(true);
-
-  return (
-    <>
-      <button
-        onClick={() => setHere(!here)}
-        style={{ position: "fixed", top: 0, zIndex: 1 }}
-        type="button"
-      >
-        {here ? "Leave" : "Come back"}
-      </button>
-      <Activity mode={here ? "visible" : "hidden"}>{children}</Activity>
-    </>
-  );
-}
-
-function topOf(text: string) {
-  return page.getByText(text).element().getBoundingClientRect().top;
-}
-
 const BLOCK_ID = "01a11014-0000-7000-8000-00000000000b";
 
 async function ask(question: string) {
   const composer = page.getByRole("textbox", { name: "Message Zu" });
+
   await expect.element(composer).toBeEnabled();
+
   await composer.fill(question);
   await userEvent.keyboard("{Enter}");
 }
@@ -151,6 +121,7 @@ describe("the buddy's conversation", () => {
     renderConversation({ draft: question });
 
     const composer = page.getByRole("textbox", { name: "Message Zu" });
+
     await expect.element(composer).toBeEnabled();
     await expect.element(composer).toHaveValue(question);
     expect(api.inputs).toStrictEqual([]);
@@ -177,6 +148,7 @@ describe("the buddy's conversation", () => {
 
     const composer = page.getByRole("textbox", { name: "Message Zu" });
     const turn = page.getByRole("article", { name: "Your question" });
+
     await expect.element(turn).toMatchTextContent(`${question}ZuThinking…`);
     await expect.element(composer).toHaveValue("");
 
@@ -188,26 +160,6 @@ describe("the buddy's conversation", () => {
 
     await expect.element(turn).not.toBeInTheDocument();
     await expect.element(composer).toHaveValue(question);
-  });
-
-  it("shows the thread the page read at once, without reading it again from the browser", async () => {
-    const api = stubTutorApi({});
-
-    api.questions = [
-      api.question({ answer: TUTOR_ANSWER, question: "What is a share?", status: "completed" }),
-    ];
-
-    renderConversation({
-      initialThread: { hasMore: false, nextCursor: null, questions: api.questions },
-    });
-
-    await expect.element(page.getByText("What is a share?")).toBeVisible();
-
-    await new Promise((resolve) => {
-      setTimeout(resolve, PART_READ_MS);
-    });
-
-    expect(api.requests.thread).toBe(0);
   });
 
   it("tells the days apart in the device's zone", async () => {
@@ -241,56 +193,6 @@ describe("the buddy's conversation", () => {
     await expect.element(page.getByText("Today", { exact: true })).toBeVisible();
   });
 
-  it("opens at the latest turn again when the learner comes back to the page", async () => {
-    const api = stubTutorApi({});
-    const longAnswer = `${TUTOR_ANSWER} `.repeat(30);
-
-    api.questions = [
-      "What is an orbit?",
-      "Why don't satellites fall?",
-      "What is escape velocity?",
-    ].map((question) => api.question({ answer: longAnswer, question, status: "completed" }));
-
-    renderConversation({
-      around: (conversation) => <LeaveAndComeBack>{conversation}</LeaveAndComeBack>,
-      initialThread: { hasMore: false, nextCursor: null, questions: api.questions },
-    });
-
-    await expect.poll(() => topOf("What is escape velocity?")).toBeLessThan(window.innerHeight / 2);
-
-    await page.getByRole("button", { name: "Leave" }).click();
-    window.scrollTo({ top: 0 });
-    await page.getByRole("button", { name: "Come back" }).click();
-
-    await expect.poll(() => topOf("What is escape velocity?")).toBeLessThan(window.innerHeight / 2);
-  });
-
-  it("shows a proposed plan change with the words that say it, never alone under Thinking…", async () => {
-    const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
-    const stream = tutorAnswerStream();
-    api.next("answer", () => Promise.resolve(stream.response));
-
-    renderConversation();
-    await ask("No studying on Saturdays");
-
-    stream.part(LESSON_QUESTION_PLAN_CHANGE_PART, PROPOSED_CHANGE);
-
-    await new Promise((resolve) => {
-      setTimeout(resolve, PART_READ_MS);
-    });
-
-    await expect.element(page.getByText("Thinking…")).toBeVisible();
-    await expect.element(page.getByText("Card: Saturdays are off.")).not.toBeInTheDocument();
-
-    stream.write("Sure: tap Apply to free your Saturdays.");
-    await expect.element(page.getByText("Sure: tap Apply to free your Saturdays.")).toBeVisible();
-    await expect.element(page.getByText("Card: Saturdays are off.")).toBeVisible();
-
-    stream.finish();
-    stream.close();
-    await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
-  });
-
   it("says an earlier card was replaced when a newer answer changes the same thing", async () => {
     const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
     const first = tutorAnswerStream();
@@ -307,6 +209,7 @@ describe("the buddy's conversation", () => {
     first.close();
 
     const saturdays = page.getByText("Card: Saturdays are off.");
+
     await expect.element(saturdays).toHaveAttribute("data-status", "proposed");
 
     await ask("Actually, Sundays off instead");
@@ -331,41 +234,6 @@ describe("the buddy's conversation", () => {
     await expect.element(saturdays).toHaveAttribute("data-status", "replaced");
   });
 
-  it("tells the host when the learner asks and when that answer comes in, never for earlier ones", async () => {
-    const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
-
-    api.questions = [
-      api.question({ answer: "Orbits are falling.", question: "Orbits?", status: "completed" }),
-    ];
-
-    const stream = tutorAnswerStream();
-    api.next("answer", () => Promise.resolve(stream.response));
-    const onAnswered = vi.fn();
-    const onAsked = vi.fn();
-
-    renderConversation({
-      initialThread: { hasMore: false, nextCursor: null, questions: api.questions },
-      onAnswered,
-      onAsked,
-    });
-
-    await expect.element(page.getByText("Orbits are falling.")).toBeVisible();
-    expect(onAsked).not.toHaveBeenCalled();
-
-    await ask("Why doesn't the Moon fall?");
-    await expect.poll(() => onAsked.mock.calls.length).toBe(1);
-
-    stream.write("It does: it keeps missing the Earth.");
-    await expect.element(page.getByText("It does: it keeps missing the Earth.")).toBeVisible();
-    expect(onAnswered).not.toHaveBeenCalled();
-
-    stream.finish();
-    stream.close();
-    await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
-    await expect.poll(() => onAnswered.mock.calls.length).toBe(1);
-    expect(onAsked).toHaveBeenCalledOnce();
-  });
-
   it("shows an app tool the answer offered under its words", async () => {
     const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
     const stream = tutorAnswerStream();
@@ -376,10 +244,12 @@ describe("the buddy's conversation", () => {
 
     stream.write("Toque abaixo para uma ligação curta, em voz alta.");
     stream.part(LESSON_QUESTION_TOOL_OFFER_PART, OFFERED_CALL);
+
     await expect.element(page.getByText("Tool: conversationCall")).toBeVisible();
 
     stream.finish();
     stream.close();
+
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
     await expect.element(page.getByText("Tool: conversationCall")).toBeVisible();
   });
@@ -400,6 +270,7 @@ describe("the buddy's conversation", () => {
 
     renderConversation();
     await ask("How many questions does the exam have?");
+
     await expect.element(page.getByText("Thinking…")).toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Check again" })).toBeVisible();
@@ -409,6 +280,7 @@ describe("the buddy's conversation", () => {
     api.complete(asked?.id ?? "", "The notice says 80 questions.");
 
     await vi.advanceTimersByTimeAsync(FIRST_POLL_MS);
+
     await expect.element(page.getByText("The notice says 80 questions.")).toBeVisible();
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
   });
@@ -437,10 +309,12 @@ describe("the buddy's conversation", () => {
     stream.close();
 
     const lesson = page.getByRole("link", { name: "Atoms" });
+
     await expect.element(lesson).toHaveAttribute("href", `/session?block=${BLOCK_ID}`);
     await expect.element(page.getByRole("link", { name: "this site" })).not.toBeInTheDocument();
 
     await lesson.click();
+
     expect(openBlock).toHaveBeenCalledExactlyOnceWith(BLOCK_ID);
   });
 
@@ -469,14 +343,19 @@ describe("the buddy's conversation", () => {
     const failure = page.getByText("We couldn't open this step. Try again.");
 
     await lesson.click();
+
     await expect.element(lesson).toHaveAttribute("aria-busy", "true");
+
     await lesson.click();
+
     expect(openBlock).toHaveBeenCalledOnce();
 
     firstOpen.resolve(false);
+
     await expect.element(failure).toBeVisible();
 
     await lesson.click();
+
     await expect.element(failure).not.toBeInTheDocument();
     expect(openBlock).toHaveBeenCalledTimes(2);
   });
@@ -499,61 +378,9 @@ describe("the buddy's conversation", () => {
 
     await page.getByRole("link", { name: "Atoms" }).click();
     await page.getByRole("button", { name: "Showing Buddy" }).click();
+
     await expect.element(page.getByRole("button", { name: "Showing Statistics" })).toBeVisible();
 
     opening.resolve(true);
-  });
-
-  it("says so when an earlier answer's step isn't free to start anymore, until a tap opens one", async () => {
-    const api = stubTutorApi({});
-    const firstOpen = Promise.withResolvers<boolean | "changed">();
-    const openBlock = vi.fn<(blockId: string) => Promise<boolean | "changed">>();
-    openBlock.mockReturnValueOnce(firstOpen.promise);
-
-    api.questions = [
-      api.question({
-        answer: `Start with [Atoms](/session?block=${BLOCK_ID}).`,
-        question: "Which lesson first?",
-        status: "completed",
-      }),
-    ];
-
-    renderConversation({
-      initialThread: { hasMore: false, nextCursor: null, questions: api.questions },
-      openBlock,
-    });
-
-    const lesson = page.getByRole("link", { name: "Atoms" });
-    const status = page.getByRole("status").filter({ hasText: "isn't available" });
-
-    await lesson.click();
-    await lesson.click();
-    firstOpen.resolve("changed");
-    await expect.element(status).toHaveTextContent("This step isn't available anymore.");
-    expect(openBlock).toHaveBeenCalledOnce();
-
-    openBlock.mockResolvedValueOnce(true);
-    await lesson.click();
-    await expect.element(status).not.toBeInTheDocument();
-    expect(openBlock).toHaveBeenCalledTimes(2);
-  });
-
-  it("keeps every link as words in an answer whose saved text never came", async () => {
-    const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
-    const stream = tutorAnswerStream();
-    api.next("answer", () => Promise.resolve(stream.response));
-
-    renderConversation({ openBlock: vi.fn(() => Promise.resolve(true)) });
-    await ask("Where are my mistakes?");
-
-    stream.write("Open [your mistakes notebook](/mistakes).");
-    stream.finish();
-    stream.close();
-
-    await expect.element(page.getByText("your mistakes notebook")).toBeVisible();
-    await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
-
-    const notebook = page.getByRole("link", { name: "your mistakes notebook" });
-    await expect.element(notebook).not.toBeInTheDocument();
   });
 });

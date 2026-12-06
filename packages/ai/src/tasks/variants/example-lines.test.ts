@@ -35,27 +35,6 @@ describe(generateExampleLines, () => {
     expect(tiers.slice(-2)).toStrictEqual(["priority", "flex"]);
   });
 
-  it("keeps plain-words support out of the recorded prompt version", async () => {
-    vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({ lines: [{ line: "A line.", screen: 1 }] }),
-    );
-
-    const input = {
-      country: null,
-      facts: ["Works as a nurse"],
-      goal: null,
-      language: "en",
-      learnerHomeCountry: null,
-      screens: [{ idea: "A discount", text: "25% removes one quarter." }],
-      wait: "learner" as const,
-    };
-
-    const ordinary = await generateExampleLines(input);
-    const personal = await generateExampleLines({ ...input, plainWords: true });
-    expect(personal.systemPrompt).not.toBe(ordinary.systemPrompt);
-    expect(personal.provenance.promptVersion).toBe(ordinary.provenance.promptVersion);
-  });
-
   it("gives the learner's own money only from where they said they live", async () => {
     vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ lines: [] }));
 

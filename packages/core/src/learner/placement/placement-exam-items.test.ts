@@ -189,9 +189,11 @@ describe("placement questions for an exam goal", () => {
     });
 
     const exam = await examItemFixture({ blueprintId: blueprint.id, skillId: skill.id });
+
     await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: general.id } });
 
     await prisma.item.delete({ where: { id: general.id } });
+
     await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: exam.id } });
   });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type PollStatus } from "../../_utils/use-poll";
 import { type GenerationRun } from "../../generation/generation-run";
-import { WAITING_RUN, getFirstLesson, getNoticeStop, getPlanWait, getRevealWait } from "./wait-run";
+import { WAITING_RUN, getFirstLesson, getNoticeStop, getPlanWait } from "./wait-run";
 
 function restart() {
   return null;
@@ -12,22 +12,16 @@ function retry() {
 }
 
 describe(getNoticeStop, () => {
-  it.each<PollStatus>(["idle", "polling"])(
-    "keeps a healthy notice wait open while %s",
-    (status) => {
-      expect(getNoticeStop({ poll: { restart, status }, run: WAITING_RUN })).toBeNull();
-    },
-  );
+  it.each<PollStatus>(["polling"])("keeps a healthy notice wait open while %s", (status) => {
+    expect(getNoticeStop({ poll: { restart, status }, run: WAITING_RUN })).toBeNull();
+  });
 
-  it.each<PollStatus>(["failed", "timedOut"])(
-    "offers to reconnect when the poll is %s",
-    (status) => {
-      expect(getNoticeStop({ poll: { restart, status }, run: WAITING_RUN })).toStrictEqual({
-        failure: "connection",
-        retry: restart,
-      });
-    },
-  );
+  it.each<PollStatus>(["timedOut"])("offers to reconnect when the poll is %s", (status) => {
+    expect(getNoticeStop({ poll: { restart, status }, run: WAITING_RUN })).toStrictEqual({
+      failure: "connection",
+      retry: restart,
+    });
+  });
 
   it("offers to try again when the run stopped, but not when only its updates did", () => {
     const poll = { restart, status: "polling" as const };
@@ -73,28 +67,20 @@ describe(getPlanWait, () => {
 
   it("asks once the plan's run is done, even while the plan says it isn't ready", () => {
     const gate = { last: building, status: "polling" as const };
+
     expect(getPlanWait({ gate, opened: building, run: done })).toBeNull();
   });
 
   it("waits while the exam's notice is read, even once the run is done", () => {
     const gate = { last: reading, status: "polling" as const };
+
     expect(getPlanWait({ gate, opened: ready, run: done })).toBe("notice");
   });
 
   it("stays on the notice's wait when asking about its reading stopped", () => {
     const gate = { last: reading, status: "failed" as const };
+
     expect(getPlanWait({ gate, opened: reading, run: following })).toBe("notice");
-  });
-});
-
-describe(getRevealWait, () => {
-  const read = { notice: "usual" as const, ready: true };
-  const reading = { notice: "reading" as const, ready: true };
-
-  it("waits for the plan, then for its exam's notice, then shows it", () => {
-    expect(getRevealWait(null)).toBe("building");
-    expect(getRevealWait(reading)).toBe("notice");
-    expect(getRevealWait(read)).toBeNull();
   });
 });
 
@@ -147,6 +133,7 @@ describe(getFirstLesson, () => {
   it("resets a stopped read only when the followed run changes", () => {
     const read = { ...writing, status: "stopped" as const };
     const old = { ...WAITING_RUN, firstLesson: writing, id: "old" };
+
     expect(getFirstLesson({ read, readGenerationId: "old", run: old })?.status).toBe("stopped");
 
     expect(

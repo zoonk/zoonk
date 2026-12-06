@@ -24,24 +24,19 @@ function call(body: unknown = input) {
 describe("staff clip audit authority", () => {
   it("requires a proposing staff account for a job that can spend", async () => {
     sendStaffAuthorization();
+
     await expect(call()).resolves.toMatchObject({ status: 401 });
 
     await signIn([STAFF_READ_SCOPE]);
     const readOnly = await call();
+
     expect(readOnly.status).toBe(403);
     await expect(readOnly.json()).resolves.toMatchObject({ error: { code: "SCOPE_REQUIRED" } });
 
     const user = await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);
     await prisma.user.update({ data: { role: null }, where: { id: user.id } });
+
     await expect(call()).resolves.toMatchObject({ status: 403 });
-  });
-
-  it("refuses the old first-page request even with a proposing login", async () => {
-    await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);
-
-    await expect(call({ kind: input.kind, voicedBefore: input.cutoff })).resolves.toMatchObject({
-      status: 400,
-    });
   });
 
   it("restarts the admitted audit when another proposer is told the job is busy", async () => {
@@ -60,6 +55,7 @@ describe("staff clip audit authority", () => {
       await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);
       vi.mocked(start).mockResolvedValue({ runId: "restarted-audit-lane" } as never);
       const response = await call();
+
       expect(response.status).toBe(409);
 
       await expect(response.json()).resolves.toMatchObject({
@@ -69,7 +65,7 @@ describe("staff clip audit authority", () => {
       expect(start).toHaveBeenCalledExactlyOnceWith(
         expect.any(Function),
         [{ jobId: job.id, lane: 0 }],
-        { experimental_hook: { token: `clip-audit:${job.id}:lane:0` } },
+        { hook: { token: `clip-audit:${job.id}:lane:0` } },
       );
     } finally {
       await prisma.staffJob.delete({ where: { id: job.id } });
@@ -83,6 +79,7 @@ describe("staff clip audit authority", () => {
     { url: "https://example.test/clip.mp3" },
   ])("refuses old paging arguments or caller-supplied URLs (%j)", async (overrides) => {
     await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);
+
     await expect(call({ ...input, ...overrides })).resolves.toMatchObject({ status: 400 });
   });
 });

@@ -215,6 +215,7 @@ describe("checkpoint answer recording", () => {
     });
 
     const completed = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
+
     expect(completed.startSnapshot).toMatchObject({ masteryRewards: { [skill.id]: "mastered" } });
   });
 
@@ -481,6 +482,7 @@ describe("checkpoint answer recording", () => {
 
   it("still records the same practice item again in a later session", async () => {
     const { block, item, submit, user } = await setup("practice");
+
     await expect(submit(false)).resolves.toMatchObject({ status: "ready" });
 
     const retrySession = await studySessionFixture({

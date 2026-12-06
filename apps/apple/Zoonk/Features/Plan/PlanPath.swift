@@ -474,7 +474,9 @@ struct PlanChapterRow: View {
       } label: {
         content(isMuted: false)
           .disclosureChevron()
+          .paddedAsDividedRow()
       }
+      .padsItselfAsDividedRow()
     } else {
       content(isMuted: true)
     }

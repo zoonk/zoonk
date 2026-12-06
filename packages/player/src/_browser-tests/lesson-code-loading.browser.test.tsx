@@ -55,8 +55,11 @@ describe("a lesson's code", () => {
     renderLessonPlayer({ lesson: buildLesson([check("Which cloud fits?"), check("And now?")]) });
 
     await answerAndContinue();
+
     await expect.element(page.getByRole("heading", { name: "And now?" })).toBeVisible();
+
     await answerAndContinue();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     expect(loaded(/\/lesson-step-view\.tsx/u)).toBe(true);
@@ -79,6 +82,7 @@ describe("a lesson's code", () => {
       .toBe(true);
 
     await answerAndContinue();
+
     await expect.element(page.getByRole("heading", { name: /At what speed/u })).toBeVisible();
     expect(document.querySelectorAll("math")).toHaveLength(1);
   });
@@ -111,10 +115,12 @@ describe("a lesson's code", () => {
 
     await answerAndContinue();
     const explanation = page.getByRole("paragraph").filter({ hasText: "Split it." });
+
     await expect.element(explanation).toBeVisible();
     expect(drawnCanvas("activity-explore")).not.toBeNull();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: /^At 7 am/u })).toBeVisible();
     expect(drawnCanvas("activity-step")).not.toBeNull();
     expect(skeletonShown()).toBe(false);

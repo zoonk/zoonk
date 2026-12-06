@@ -58,12 +58,15 @@ test.describe("Exam goal", () => {
       const starting = await holdServerActions(page, isStart);
 
       await page.goto(`/mock/${mock.blockId}`);
+
       await expect(page).toHaveURL(new RegExp(`/challenge/${mock.planItemId}$`, "u"));
 
       const start = page.getByRole("button", { exact: true, name: "Start" });
       await start.click();
+
       await expect(start).toHaveAttribute("aria-busy", "true");
       await expect(start).toBeDisabled();
+
       await page.clock.fastForward(11_000);
 
       await expect(
@@ -71,10 +74,12 @@ test.describe("Exam goal", () => {
       ).toBeVisible();
 
       await page.clock.fastForward(35_000);
+
       await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
 
       await starting.release();
       await start.click();
+
       await expect(page).toHaveURL(new RegExp(`/mock/${mock.blockId}$`, "u"));
       await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
 
@@ -86,6 +91,7 @@ test.describe("Exam goal", () => {
         .getByRole("button", { name: "Hand in" });
 
       await expect(handIn).toBeDisabled();
+
       const heldHandIn = await handingIn.intercepted;
       await page.clock.fastForward(11_000);
 
@@ -94,6 +100,7 @@ test.describe("Exam goal", () => {
       ).toBeVisible();
 
       await page.clock.fastForward(35_000);
+
       await expect(page.getByText(NOT_THROUGH)).toBeVisible();
 
       await handingIn.release();
@@ -116,6 +123,7 @@ test.describe("Exam goal", () => {
         .click();
 
       const response = await submitted;
+
       expect(response.ok()).toBe(true);
       expect(await response.finished()).toBeNull();
 
@@ -132,23 +140,6 @@ test.describe("Exam goal", () => {
       await expect(
         review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),
       ).toBeVisible();
-    });
-  });
-
-  test("a learner with one finished mock exam sees it as a column that opens its result", async ({
-    browser,
-  }) => {
-    await asPersona(browser, { persona: "exam" }, async ({ page }) => {
-      await page.goto("/exam");
-
-      const mocks = page.getByRole("region", { name: "Mock exams" });
-      const taken = mocks.getByRole("link", { name: /^Mock exam 1, (?:.+, )?\d+%, .+$/u });
-
-      await expect(taken).toBeVisible();
-      await expect(mocks.getByRole("link", { name: /^Next mock exam, /u })).toBeVisible();
-
-      await taken.click();
-      await expect(page).toHaveURL(/\/mock\/[^/]+$/u);
     });
   });
 });

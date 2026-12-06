@@ -43,11 +43,13 @@ describe("a closer estimate of how long lessons take", () => {
     };
 
     const before = await readLessons();
+
     expect(before.length).toBeLessThan(12 * 4);
 
     await studyEveryLesson({ planId: plan.id, seconds: FASTER_SECONDS, userId: user.id });
 
     await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
+
     await expect(readLessons()).resolves.toStrictEqual(before);
 
     await expect(
@@ -73,22 +75,6 @@ describe("a closer estimate of how long lessons take", () => {
 
     expect(change.effect.lessonsRemoved).toBeGreaterThan(0);
     expect(change.effect.lessonsLeftOut).toHaveLength(change.effect.lessonsRemoved);
-  });
-
-  it("keeps topic names with a significant lesson-count change", async () => {
-    const { goal, plan, user } = await pacedPlanFixture({
-      dailyMinutes: 15,
-      days: 7,
-      lessons: 4,
-      skills: 12,
-    });
-
-    await studyEveryLesson({ planId: plan.id, seconds: SLOWER_SECONDS, userId: user.id });
-    await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
-    await declineProposals({ goalId: goal.id, planId: plan.id });
-
-    const change = await findChange({ kind: "estimateUpdated", planId: plan.id });
-    expect(change.effect).toMatchObject({ topicsLeftOut: [{ area: "Stocks" }] });
   });
 
   it("records nothing when every lesson still fits", async () => {

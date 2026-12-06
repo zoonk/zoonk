@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.today
 
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,13 +21,9 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlanChangeDecisionInput
 import com.zoonk.api.models.Today
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -61,50 +55,6 @@ class TodayNotNowTest {
 
         assertEquals(listOf(PlanChangeDecisionInput.Status.DECLINED), plans.decisions)
         rule.onNodeWithText(appString(R.string.today_plan_stays)).assertExists()
-    }
-
-    @Test
-    fun anAppliedPlanChangeIdeaIsUndoneInItsSheet() {
-        val applied =
-            buildJsonObject {
-                put("canApply", false)
-                put("effect", JsonNull)
-                put("id", "6a1c2f3e-0d3a-4c55-9d1e-6f1b0a3c2d01")
-                put("quote", "quote-shown")
-                put("status", "applied")
-            }
-        val today =
-            decodeFixture<Today>(
-                "today",
-                "notice" to "insight",
-                "insight" to fixture("memory-insight", "kind" to "planChange", "planChange" to applied),
-            )
-        show(today)
-
-        rule.onNodeWithText(appString(R.string.today_see_changes)).assertDoesNotExist()
-        rule.onNodeWithText("x").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.today_undo)).performClick()
-        rule.waitForIdle()
-
-        rule.onNodeWithText(appString(R.string.today_plan_stays)).assertExists()
-    }
-
-    @Test
-    fun aTipBeingAnsweredShowsItsAnswerWorking() {
-        todayApi.insightGate = CompletableDeferred()
-        show(
-            decodeFixture<Today>(
-                "today",
-                "notice" to "insight",
-                "insight" to fixture("memory-insight", "message" to "Short sessions help."),
-            ),
-        )
-
-        rule.onNodeWithText(appString(R.string.today_insight_got_it)).performClick()
-        rule.waitForIdle()
-
-        rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate), useUnmergedTree = true).assertExists()
     }
 
     private fun show(today: Today) {

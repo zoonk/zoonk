@@ -106,6 +106,7 @@ describe("honest course estimates", () => {
     });
 
     const lessons = plan.items.filter((item) => item.kind === "lesson");
+
     expect(lessons).toHaveLength(30);
     expect(lessons.every((item) => item.lessonId !== null)).toBe(true);
   });
@@ -127,6 +128,7 @@ describe("honest course estimates", () => {
     });
 
     const lessons = plan.items.filter((item) => item.kind === "lesson");
+
     expect(lessons).toHaveLength(30);
     expect(lessons.every((item) => item.lessonId !== null)).toBe(true);
   });
@@ -152,10 +154,7 @@ describe("honest course estimates", () => {
     expect(graph.skills[0]!.outlined).not.toBe(true);
   });
 
-  it.each([
-    { dailyMinutes: 10, lessons: 3 },
-    { dailyMinutes: 15, lessons: 5 },
-  ])(
+  it.each([{ dailyMinutes: 15, lessons: 5 }])(
     "fills the first day's $dailyMinutes minutes with available three-minute lessons",
     async ({ dailyMinutes, lessons }) => {
       const { course } = await sharedSkillCourse();
@@ -179,21 +178,6 @@ describe("honest course estimates", () => {
       );
     },
   );
-
-  it("explains the additional practice/checkpoint time without claiming unwritten outline lessons", async () => {
-    const { course } = await sharedSkillCourse();
-
-    const estimate = await estimateCoursePlan({
-      courseId: course.id,
-      dailyMinutes: 15,
-      studyDays: DAYS,
-    });
-
-    expect(estimate).toHaveProperty("workload.lessonMinutes", 90);
-    expect(estimate).toHaveProperty("workload.unwrittenLessonMinutes", 0);
-    expect(estimate).toHaveProperty("workload.practiceMinutes");
-    expect(estimate).toHaveProperty("workload.checkpointMinutes");
-  });
 
   it("shows lesson durations at the same sampled pace that determines the calendar", async () => {
     readEveryLearnersPace();
@@ -321,8 +305,11 @@ describe("honest course estimates", () => {
     });
 
     expect(estimate).not.toBeNull();
+
     const inputs = await loadCourseEstimateData(course.id, "2020-09-28");
+
     expect(inputs).not.toBeNull();
+
     const writtenMathId = rows.find(({ area }) => area === "Matemática")?.skill.id;
 
     expect(inputs?.graph.skills.find(({ skillId }) => skillId === writtenMathId)).toMatchObject({

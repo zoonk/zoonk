@@ -49,6 +49,7 @@ describe("a goal rebuild's owed work", () => {
       });
 
       await getGoalGenerationAccess({ goalId: goal.id });
+
       await expect(listOwed(user.id)).resolves.toStrictEqual([]);
     },
   );
@@ -83,6 +84,7 @@ describe("a goal rebuild's owed work", () => {
     }
 
     const [first, second] = await requests;
+
     expect(first).toStrictEqual(second);
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([
@@ -123,6 +125,7 @@ describe("a goal rebuild's owed work", () => {
 
       const row = await prisma.followUp.findUnique({ where: { id: owed.id } });
       const failedRow = expect.objectContaining({ failedAt: expect.any(Date) });
+
       expect(row).toStrictEqual(state === "saved" ? null : failedRow);
     },
   );
@@ -160,12 +163,15 @@ describe("a goal rebuild's owed work", () => {
     });
 
     const input = { followUp: { id: old.id, revision: old.revision }, goalId: goal.id };
+
     await expect(isGoalRebuildOwed(input)).resolves.toBe(false);
+
     await recordGoalRebuildSaved(input);
 
     await finishGoalRebuild({ ...input, failed: true, generationId: "current-run" });
 
     const newer = await prisma.followUp.findUniqueOrThrow({ where: { id: old.id } });
+
     expect(newer.revision).toBe(1);
     expect(newer.input).toStrictEqual({ goalId: goal.id });
 

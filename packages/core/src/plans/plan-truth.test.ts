@@ -104,6 +104,7 @@ async function readTruth(goalId: string) {
 
 async function change(goalId: string, operations: LearnerPlanOperation[]) {
   const result = await changeGoalPlan({ goalId, input: { operations } });
+
   expect(result.status).toBe("applied");
 }
 
@@ -127,15 +128,19 @@ describe("a plan's headline and its topics tell one truth", () => {
     const { goal } = await setup({ dailyMinutes: 30 });
 
     const first = await readTruth(goal.id);
+
     expect(first).toMatchObject({ coreFits: true, outForTime: [] });
 
     await change(goal.id, [{ areas: ["Inglês"], kind: "focusAreas" }]);
+
     await expect(readTruth(goal.id)).resolves.toMatchObject({ coreFits: true, outForTime: [] });
 
     await change(goal.id, [{ bias: "harder", kind: "setDifficultyBias" }]);
+
     await expect(readTruth(goal.id)).resolves.toMatchObject({ coreFits: true, outForTime: [] });
 
     await change(goal.id, [{ kind: "setDailyMinutes", minutes: 60 }]);
+
     await expect(readTruth(goal.id)).resolves.toMatchObject({ coreFits: true, outForTime: [] });
   });
 

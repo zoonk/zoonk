@@ -342,6 +342,7 @@ describe("deepening the topic in a lesson thread", () => {
     }
 
     const redoDay = accepted.change?.deepen?.incoming.find(({ kind }) => kind === "redo")?.day;
+
     expect(redoDay).toStrictEqual(expect.any(String));
     expect(accepted.change?.status).toBe("applied");
 
@@ -551,7 +552,9 @@ describe("deepening the topic in a lesson thread", () => {
     }
 
     expect(proposal.change.deepen?.incoming.map(({ kind }) => kind)).toStrictEqual(["redo", "new"]);
+
     const input = { changeId: proposal.change.id, goalId: goal.id, userId: user.id };
+
     await expect(prepareDeepeningLesson(input)).resolves.toBeNull();
 
     await expect(
@@ -596,6 +599,7 @@ describe("deepening the topic in a lesson thread", () => {
       prisma.planItem.findFirstOrThrow({ where: { lessonId: anchor.id, planId: plan.id } });
 
     await expect(anchorItem()).resolves.toMatchObject({ status: "todo" });
+
     mockDeepening();
 
     const proposal = await proposeTutorPlanChange(
@@ -620,7 +624,9 @@ describe("deepening the topic in a lesson thread", () => {
     ).resolves.toMatchObject({ change: { status: "applied" } });
 
     await expect(anchorItem()).resolves.toMatchObject({ status: "todo" });
+
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(stored.settings).lessonRedos ?? []).toStrictEqual([]);
   });
 });

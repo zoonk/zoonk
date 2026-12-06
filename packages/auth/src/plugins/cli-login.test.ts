@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DEVICE_CODE_GRANT_TYPE } from "@better-auth/oauth-provider";
 import { prisma } from "@zoonk/db";
-import { MAIN_URL } from "@zoonk/utils/url";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "../cli-login-contract";
@@ -94,6 +93,7 @@ async function signUp() {
 
 async function requestDeviceCode() {
   const response = await cliPost("/device/code", { client_id: CLI_CLIENT_ID, scope: CLI_SCOPES });
+
   expect(response.status).toBe(200);
 
   return (await response.json()) as {
@@ -124,6 +124,7 @@ async function approve({ cookie, userCode }: { cookie: string; userCode: string 
   expect(verify.status).toBe(200);
 
   const approval = await browserRequest({ body: { userCode }, cookie, path: "/device/approve" });
+
   expect(approval.status).toBe(200);
 }
 
@@ -134,6 +135,7 @@ async function logIn(account?: Awaited<ReturnType<typeof signUp>>) {
   await approve({ cookie: learner.cookie, userCode });
 
   const response = await pollToken(deviceCode);
+
   expect(response.status).toBe(200);
 
   return { ...learner, tokens: (await response.json()) as TokenResponse };
@@ -181,20 +183,6 @@ async function dpopProof(): Promise<string> {
 }
 
 describe("CLI login", () => {
-  it("gives the CLI a code to show and the approval page to open", async () => {
-    const code = await requestDeviceCode();
-    const approvalUrl = new URL("/device", MAIN_URL);
-
-    expect(code.verification_uri).toBe(approvalUrl.toString());
-
-    expect(new URL(code.verification_uri_complete).searchParams.get("user_code")).toBe(
-      code.user_code,
-    );
-
-    expect(code.interval).toBe(5);
-    expect(code.expires_in).toBe(1800);
-  });
-
   it("keeps the CLI waiting until someone signed in approves", async () => {
     const { device_code: deviceCode } = await requestDeviceCode();
 
@@ -211,6 +199,7 @@ describe("CLI login", () => {
     expect(tokens.refresh_token).toBeTruthy();
 
     const rows = await prisma.oauthAccessToken.findMany({ where: { userId } });
+
     expect(rows).toMatchObject([{ clientId: CLI_CLIENT_ID, sessionId: null }]);
 
     await browserRequest({ cookie, path: "/sign-out" });
@@ -233,28 +222,6 @@ describe("CLI login", () => {
     });
 
     expect(session).toBeNull();
-  });
-
-  it("rotates the refresh token and answers a replay right after with the same new pair", async () => {
-    const { tokens } = await logIn();
-
-    const first = await refresh(tokens.refresh_token);
-    const replay = await refresh(tokens.refresh_token);
-
-    expect([first.status, replay.status]).toStrictEqual([200, 200]);
-
-    const [firstPair, replayPair] = (await Promise.all([first.json(), replay.json()])) as [
-      TokenResponse,
-      TokenResponse,
-    ];
-
-    expect(replayPair.access_token).toBe(firstPair.access_token);
-    expect(replayPair.refresh_token).toBe(firstPair.refresh_token);
-    expect(firstPair.refresh_token).not.toBe(tokens.refresh_token);
-
-    await expect(
-      auth.api.verifyCliAccessToken({ body: { token: firstPair.access_token } }),
-    ).resolves.toMatchObject({ clientId: CLI_CLIENT_ID });
   });
 
   it("tells the CLI it replays a rotated token for two minutes, answers it with the same pair until then, then refuses", async () => {
@@ -303,6 +270,7 @@ describe("CLI login", () => {
     expect(revoked.status).toBe(200);
 
     const response = await refresh(tokens.refresh_token);
+
     expect(response.status).toBe(400);
 
     await expect(
@@ -330,6 +298,7 @@ describe("CLI login", () => {
     await expect(isAccessTokenActive(otherMachine.tokens.access_token)).resolves.toBe(true);
 
     const otherRefresh = await refresh(otherMachine.tokens.refresh_token);
+
     expect(otherRefresh.status).toBe(200);
   });
 

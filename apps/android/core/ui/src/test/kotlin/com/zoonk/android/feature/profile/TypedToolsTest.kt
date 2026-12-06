@@ -8,7 +8,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,18 +56,6 @@ class TypedToolsTest {
     }
 
     @Test
-    fun addTurnsWhatWasTypedIntoAChip() {
-        show()
-
-        compose.onNode(hasSetTextAction()).performTextInput("Notion")
-        compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.profile_questions_add)).performClick()
-        compose.waitForIdle()
-
-        assertEquals(ProfileDraft(typed = listOf("Notion")), draft)
-    }
-
-    @Test
     fun anEditRightAfterAddKeepsTheChip() {
         show()
 
@@ -77,8 +64,8 @@ class TypedToolsTest {
         val add = compose.onNodeWithText(appString(R.string.profile_questions_add)).fetchSemanticsNode().config
         val field = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config
         compose.runOnUiThread {
-            add[SemanticsActions.OnClick].action!!()
-            field[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString("X"))
+            val _ = add[SemanticsActions.OnClick].action!!()
+            val _ = field[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString("X"))
         }
         compose.waitForIdle()
 

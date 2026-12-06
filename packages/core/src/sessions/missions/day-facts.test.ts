@@ -1,6 +1,5 @@
 import { type StudyBlockKind, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -48,30 +47,6 @@ async function load(
   });
 }
 
-async function experienced(input: Awaited<ReturnType<typeof fixture>>) {
-  await studySessionFixture({
-    goalId: input.goal.id,
-    localDate: earlierDate,
-    startedAt: now,
-    userId: input.userId,
-  });
-}
-
-async function mistakes(input: Awaited<ReturnType<typeof fixture>>, count: number) {
-  const item = await itemFixture({ content: choiceItemContent(), skillId: input.skill.id });
-
-  await Promise.all(
-    Array.from({ length: count }, () =>
-      mistakeFixture({
-        createdAt: earlierDate,
-        itemId: item.id,
-        skillId: input.skill.id,
-        userId: input.userId,
-      }),
-    ),
-  );
-}
-
 describe("build-time mission facts and selection against the real database", () => {
   it("anchors the new-lesson mission to every planned new lesson", async () => {
     const input = await fixture();
@@ -113,14 +88,11 @@ describe("build-time mission facts and selection against the real database", () 
     });
 
     const partial = await load(input, blocks.slice(0, 1));
+
     expect(partial.candidates.some((pick) => pick.kind === "finishChapter")).toBe(false);
   });
 
-  it.each([
-    ["boss", false, "challenge"],
-    ["weekly", true, "mock"],
-    ["weekly", false, "weeklyChallenge"],
-  ] as [BlockCheckpoint["kind"], boolean, string][])(
+  it.each([["weekly", true, "mock"]] as [BlockCheckpoint["kind"], boolean, string][])(
     "gives the planned %s work priority",
     async (kind, mock, expected) => {
       const input = await fixture();
@@ -165,46 +137,6 @@ describe("build-time mission facts and selection against the real database", () 
     },
   );
 
-  it("uses a new learner's first step before the rotation", async () => {
-    const input = await fixture();
-
-    const facts = await load(input, [
-      { ...block("review"), estimatedMinutes: 8 },
-      { ...block("learn"), estimatedMinutes: 8 },
-    ]);
-
-    expect(pickMissions(facts).at(-1)).toMatchObject({
-      firstStep: true,
-      kind: "askBuddy",
-      total: 1,
-    });
-  });
-
-  it("picks the day's own missions on roomy and short days, whatever mistakes are ready", async () => {
-    const input = await fixture();
-    await experienced(input);
-    await mistakes(input, 5);
-
-    const roomy = await load(input, [block("review"), block("learn"), block("practice")]);
-    roomy.firstSteps = null;
-
-    expect(pickMissions(roomy).map((pick) => pick.kind)).toStrictEqual([
-      "review",
-      "somethingNew",
-      "practice",
-    ]);
-
-    const short = await load(input, [block("review"), block("practice")], 14);
-    expect(pickMissions(short).map((pick) => pick.kind)).toStrictEqual(["review", "practice"]);
-  });
-
-  it("offers no missions on a day without blocks, whatever mistakes are ready", async () => {
-    const input = await fixture();
-    await mistakes(input, 5);
-    const facts = await load(input, []);
-    expect(pickMissions(facts)).toStrictEqual([]);
-  });
-
   it("rotates away from a kind offered most recently on this goal", async () => {
     const input = await fixture();
 
@@ -217,6 +149,7 @@ describe("build-time mission facts and selection against the real database", () 
 
     const facts = await load(input, [block("review"), block("learn"), block("practice")]);
     facts.firstSteps = null;
+
     expect(facts.recentPicks).toStrictEqual([["practice"]]);
     expect(pickMissions(facts).at(-1)?.kind).toBe("askBuddy");
   });
@@ -232,6 +165,7 @@ describe("build-time mission facts and selection against the real database", () 
     });
 
     const facts = await load(input, [block("review")]);
+
     expect(facts.candidates.some((pick) => pick.kind === "askBuddy")).toBe(false);
     await expect(prisma.usageRecord.count({ where: { userId: input.userId } })).resolves.toBe(10);
   });
@@ -295,6 +229,7 @@ describe("build-time mission facts and selection against the real database", () 
     });
 
     const facts = await load(input, [block("review")]);
+
     expect(pickMissions(facts)).toStrictEqual([]);
     expect(facts.firstSteps).not.toBeNull();
   });

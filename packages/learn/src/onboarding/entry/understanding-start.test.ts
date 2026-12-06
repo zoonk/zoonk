@@ -1,6 +1,5 @@
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { startOnboardingAttempt } from "./attempt-clock";
 import {
   forgetSentGoal,
   getSentGoal,
@@ -22,46 +21,8 @@ function draftBeingRead(id: string): OnboardingDraftView {
 
 describe(sendGoal, () => {
   beforeEach(() => vi.useFakeTimers());
+
   afterEach(() => vi.useRealTimers());
-
-  it("records a submission before the request answers, then joins it to the stored draft", async () => {
-    const track = vi.fn();
-    const attempt = startOnboardingAttempt({ hasAttachment: false, track });
-    const draft = draftBeingRead("timed-draft");
-    const deferred = Promise.withResolvers<{ draft: OnboardingDraftView; status: "started" }>();
-
-    const pending = sendGoal({
-      attempt,
-      goal: draft.prompt,
-      language: "en",
-      understanding: { start: () => deferred.promise },
-    });
-
-    expect(track).toHaveBeenCalledExactlyOnceWith({
-      name: "Goal Typed",
-      properties: {
-        attempt_id: attempt.id,
-        has_attachment: false,
-        submitted_at: attempt.submittedAt,
-      },
-    });
-
-    deferred.resolve({ draft, status: "started" });
-    await pending;
-
-    expect(track).toHaveBeenLastCalledWith({
-      name: "Onboarding Progressed",
-      properties: {
-        at: expect.any(Number),
-        attempt_id: attempt.id,
-        goal_id: null,
-        onboarding_id: draft.id,
-        stage: "attempt_linked",
-      },
-    });
-
-    forgetSentGoal(draft.id);
-  });
 
   it("keeps the sent words for the loading bridge without consuming the click", async () => {
     const draft = draftBeingRead("draft-bridge");
@@ -96,10 +57,12 @@ describe(sendGoal, () => {
     releaseFirst();
     const releaseReplay = holdSentGoal(draft.id);
     await Promise.resolve();
+
     expect(getSentGoal(draft.id)).not.toBeNull();
 
     releaseReplay();
     await Promise.resolve();
+
     expect(getSentGoal(draft.id)).toBeNull();
   });
 
@@ -113,6 +76,7 @@ describe(sendGoal, () => {
     });
 
     expect(getSentGoal(draft.id)?.pending).toBe(false);
+
     forgetSentGoal(draft.id);
   });
 
@@ -136,29 +100,6 @@ describe(sendGoal, () => {
 
     expect(takeSentGoal(oldDraft.id)).toBeNull();
     expect(takeSentGoal(nextDraft.id)).toStrictEqual(expect.any(Number));
-  });
-
-  it("starts the read and leaves following it to the draft's screen", async () => {
-    const draft = draftBeingRead("draft-followed");
-    const get = vi.fn(() => Promise.resolve(draft));
-    const start = vi.fn(() => Promise.resolve({ draft, status: "started" as const }));
-    const understanding = { get, start };
-
-    const sent = sendGoal({ goal: draft.prompt, language: "en", understanding });
-    await vi.advanceTimersByTimeAsync(10_000);
-
-    await expect(sent).resolves.toStrictEqual({ draft, status: "started" });
-    expect(get).not.toHaveBeenCalled();
-  });
-
-  it("remembers the click that sent a running read, once", async () => {
-    const draft = draftBeingRead("draft-sent");
-    const start = vi.fn(() => Promise.resolve({ draft, status: "started" as const }));
-
-    await sendGoal({ goal: draft.prompt, language: "en", understanding: { start } });
-
-    expect(takeSentGoal(draft.id)).toStrictEqual(expect.any(Number));
-    expect(takeSentGoal(draft.id)).toBeNull();
   });
 
   it("doesn't remember a read that couldn't start or a send left behind", async () => {

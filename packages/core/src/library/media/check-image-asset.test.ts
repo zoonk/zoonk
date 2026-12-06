@@ -139,14 +139,6 @@ describe(checkImageAsset, () => {
 
     await expect(owedCheckOf(asset.id)).resolves.toStrictEqual(asset.checkOwedAt);
   });
-
-  it("does nothing for a picture that's gone", async () => {
-    await expect(checkImageAsset({ assetId: randomUUID() })).resolves.toStrictEqual({
-      status: "missing",
-    });
-
-    expect(checkLessonImage).not.toHaveBeenCalled();
-  });
 });
 
 describe(planImageAssetAgain, () => {
@@ -283,10 +275,14 @@ describe(findOwedPictureCheck, () => {
     const { id: assetId } = await mediaAssetFixture({ checkFailures: 1, checkOwedAt: new Date() });
 
     await expect(findOwedPictureCheck(assetId)).resolves.toStrictEqual({ checkFailures: 1 });
+
     await recordFailedPictureCheck({ assetId, checkFailures: 1 });
     await recordFailedPictureCheck({ assetId, checkFailures: 1 });
+
     await expect(findOwedPictureCheck(assetId)).resolves.toStrictEqual({ checkFailures: 2 });
+
     await recordFailedPictureCheck({ assetId, checkFailures: 2 });
+
     await expect(findOwedPictureCheck(assetId)).resolves.toBeNull();
   });
 

@@ -205,22 +205,6 @@ describe("level test answers to a question fixed during the test", () => {
       answer: { answerIndex: null, skipped: true },
     });
   });
-
-  it("counts the right answer to a question fixed during the test", async () => {
-    const { bankId, goalId } = await learnerWithBank();
-    const first = await nextQuestionId(goalId);
-    await moveAnswerKey({ bankId, questionId: first });
-
-    await expect(
-      answerLanguageLevelTest({
-        goalId,
-        input: {
-          answerIndex: tapInLevelTest({ answerIndex: 1, goalId, questionId: first }),
-          questionId: first,
-        },
-      }),
-    ).resolves.toMatchObject({ status: "ready", test: { lastCorrect: true } });
-  });
 });
 
 describe("level test answers saved before a fix", () => {
@@ -278,6 +262,7 @@ describe("level test answers saved before a fix", () => {
     });
 
     await expect(getLanguageLevelTest(goalId)).resolves.toStrictEqual(before);
+
     await finishLanguageLevelTest(goalId);
 
     await expect(

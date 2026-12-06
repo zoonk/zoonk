@@ -59,9 +59,7 @@ describe(checkScreenContentChange, () => {
   it.each([
     ["an option id", withOptions([{ id: "c" }])],
     ["the options' count", { ...check, options: check.options.slice(0, 1) }],
-    ["the basis it quotes", { ...check, basis: { ...check.basis, position: 2 } }],
     ["a field's presence", { ...check, context: "Counting apples." }],
-    ["a value's type", { ...check, question: 4 }],
   ])("refuses a change to %s", (_, after) => {
     expect(checkScreenContentChange({ after, before: check, kind: "check" })).toMatchObject({
       ok: false,

@@ -107,4 +107,16 @@ describe(withWrittenTestSubjects, () => {
 
     expect(withWrittenTestSubjects(read)).toBe(read);
   });
+
+  it("leaves out a written test timed with the objective questions, named for the paper they share", () => {
+    const read = reading({
+      sections: [
+        section("Экзаменационная работа", "objective"),
+        section("Экзаменационная работа", "written"),
+      ],
+      subjects: [subject("Механика", null)],
+    });
+
+    expect(withWrittenTestSubjects(read)).toBe(read);
+  });
 });

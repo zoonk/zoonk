@@ -174,6 +174,7 @@ describe("completion reduces posted coverage without planning", () => {
     });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.summary).toStrictEqual(summary);
     expect(JSON.stringify(saved.summary)).toBe(JSON.stringify(posted.summary));
   });

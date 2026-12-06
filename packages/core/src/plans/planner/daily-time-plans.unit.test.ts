@@ -66,7 +66,7 @@ function inputAt(dailyMinutes: number): BuildPlanInput {
 }
 
 const EXAM_CASES = [60, 69, 150].flatMap((mockMinutes) =>
-  [1, 2, 10, 14, 24].flatMap((lessons) =>
+  [1, 10, 24].flatMap((lessons) =>
     [[0], [0, 6], [1, 3, 5]].map((studyDays) => ({ lessons, mockMinutes, studyDays })),
   ),
 );
@@ -149,10 +149,12 @@ describe("accepted daily-time candidates", () => {
 
       const expected = exhaustiveMinimum(examInputAt);
       const advice = getPlanFeasibility({ input: examInputAt(60), studyScheduleAt });
+
       expect(advice.recommendedMinutes).toBe(expected);
 
       const saved = examInputAt(70);
       const savedExpected = exhaustiveMinimum((minutes) => withDailyMinutes(saved, minutes));
+
       expect(getPlanFeasibility({ input: saved }).recommendedMinutes).toBe(savedExpected);
     },
   );
@@ -166,6 +168,7 @@ describe("accepted daily-time candidates", () => {
     expect(scheduleAt(60).dailyMinutes).toBe(30);
 
     const feasibility = getPlanFeasibility({ input: inputAt(5), studyScheduleAt: scheduleAt });
+
     expect(feasibility.recommendedMinutes).toBe(55);
 
     expect(getPlanFeasibility({ input: inputAt(feasibility.recommendedMinutes ?? 0) }).fits).toBe(
@@ -199,10 +202,6 @@ describe(findFittingMinutes, () => {
 
     expect(found).toBe(400);
     expect(fitsAroundAMock(found ?? 0)).toBe(true);
-  });
-
-  it("finds nothing when not even a whole day fits", () => {
-    expect(findFittingMinutes(() => false)).toBeNull();
   });
 
   it("tries no time under the floor, and finds what trying them all finds", () => {

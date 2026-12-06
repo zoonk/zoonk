@@ -1,11 +1,11 @@
 "use client";
 
+import { AnswerFeelContext } from "@zoonk/learn/_components/answer-feel";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
 import { SCREEN_TURN_CLASS, type ScreenTurn } from "../components/screen-turn";
 import { FILL_SCREEN_CLASS, PlayerContentFrame } from "../components/step-layouts";
-import { PlayerAnswerFeelContext } from "../player-context";
 import { LessonCitation } from "./_components/lesson-citation";
 import { UpcomingPictures } from "./_components/lesson-pictures";
 import { OrientationStrip } from "./_components/orientation-strip";
@@ -97,9 +97,9 @@ export function LessonStage({
       {isShown && <LessonNotice />}
 
       <LessonScreenFrame turn={turn}>
-        <PlayerAnswerFeelContext value={feel}>
+        <AnswerFeelContext value={feel}>
           <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
-        </PlayerAnswerFeelContext>
+        </AnswerFeelContext>
       </LessonScreenFrame>
 
       {result?.heard && step.kind === "spokenAnswer" && (

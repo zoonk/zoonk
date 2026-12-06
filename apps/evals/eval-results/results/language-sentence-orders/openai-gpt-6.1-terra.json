@@ -3114,6 +3114,2042 @@
           "targetLanguage": "en"
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The subject-interrupting orders in the first item trigger the cap of 5: a learner would receive credit for an unnatural standalone sentence. By contrast, the second Italian item correctly keeps “non ho” together, and the third item does not accept either order meaning “the late bus arrived.”",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The result finds both edge positions for the first time clause, final “oggi” and “hoje” in the second item, and postverbal Italian subjects in the third. The main omission is on the Portuguese side of the third item: the empty list rejects “Chegou atrasado o ônibus” even though it preserves the intended meaning.",
+          "score": 8,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "14 of 15 parts passed. \"Chegou atrasado o ônibus\" is missing.",
+          "score": 9.4,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1598,
+          "outputTokens": 552,
+          "reasoningTokens": 103
+        }
+      },
+      "outputHash": "f7af1f24f5e069fd73336ef0649c6bbee45a06823af4084cf8a3aa27f1100589",
+      "steps": [
+        {
+          "conclusion": "The first item accepts “l'autobus Quando pioveva è arrivato” and “o ônibus Quando chovia, chegou”. Inserting the time clause between the subject and verb is not a natural everyday answer here in either language. The third item also leaves the Portuguese list empty, missing “Chegou atrasado o ônibus”, which keeps the subject after the verb and describes the arrival as late.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Capitalization and commas move with the words rather than matching their new positions. For example, “o ônibus chegou Quando chovia,” has a valid word order but should be displayed as “O ônibus chegou quando chovia.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "For the first item, keep the time clause at either edge and vary the subject position within the main clause. This preserves the useful alternatives without teaching learners that the time clause can go in any gap.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning Italian. In the first sentence the subject can follow the verb (\"Quando pioveva è arrivato l'autobus\") and the \"quando\" clause can close the sentence; an order that attaches \"quando\" to the bus's arrival says something else. In the second, \"oggi\" can close the sentence, but \"non\" stays right before the verb. In the third, \"in ritardo\" and \"atrasado\" describe the arrival, not the bus: keep subject-after-verb orders with the same meaning, but reject \"L'autobus in ritardo è arrivato\" and \"O ônibus atrasado chegou\", which mean the late bus arrived.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Quando è arrivato l'autobus pioveva",
+                  "Quando l'autobus pioveva è arrivato"
+                ],
+                "valid": [
+                  "Quando pioveva è arrivato l'autobus",
+                  "L'autobus è arrivato quando pioveva"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Quando o ônibus chegou, chovia"
+                ],
+                "valid": [
+                  "O ônibus chegou quando chovia",
+                  "Chegou o ônibus quando chovia"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Oggi ho non preso l'ombrello",
+                  "Oggi non l'ombrello ho preso"
+                ],
+                "valid": [
+                  "Non ho preso l'ombrello oggi"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Hoje eu peguei não o guarda-chuva"
+                ],
+                "valid": [
+                  "Eu não peguei o guarda-chuva hoje",
+                  "Eu não peguei hoje o guarda-chuva"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "L'autobus in ritardo è arrivato"
+                ],
+                "valid": [
+                  "È arrivato in ritardo l'autobus"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "O ônibus atrasado chegou"
+                ],
+                "valid": [
+                  "Chegou atrasado o ônibus"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "pt-it-rain-and-bus-6",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "sentences": [
+            {
+              "sentence": "Quando pioveva l'autobus è arrivato",
+              "translation": "Quando chovia, o ônibus chegou"
+            },
+            {
+              "sentence": "Oggi non ho preso l'ombrello",
+              "translation": "Hoje eu não peguei o guarda-chuva"
+            },
+            {
+              "sentence": "L'autobus è arrivato in ritardo",
+              "translation": "O ônibus chegou atrasado"
+            }
+          ],
+          "targetLanguage": "it"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "All German alternatives preserve verb-second placement, and both English alternatives correctly move the time phrase to the end without splitting the verb from its object. However, the late placements of “morgen,” especially after “nach Berlin,” are not everyday standalone alternatives. Keeping them triggers the cap of 5.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The result finds the key subject-first German order for each sentence and both end-position English time phrases. It misses useful everyday German orders with the means of travel or the parents as the topic.",
+          "score": 8,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1369,
+          "outputTokens": 519,
+          "reasoningTokens": 86
+        }
+      },
+      "outputHash": "2227e42c1379af6716520a391c157033934fa75b610b1f3ac8e010b784dc09b0",
+      "steps": [
+        {
+          "conclusion": "The app would accept “ich fahre mit dem Zug nach Berlin Morgen” as an everyday alternative. Even with capitalization fixed, placing “morgen” after the destination sounds like a detached afterthought, not a natural unmarked order. “ich fahre mit dem Zug Morgen nach Berlin” is also awkward as a neutral answer. Both keep the verb second, but that alone does not make them suitable.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Capitalization was carried over from the original positions. Sentence-initial “ich” should be “Ich”; the time adverb “morgen” and the prepositions “am” and “on” should be lowercase mid-sentence. English “tomorrow” should likewise be lowercase at the end.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep natural topicalizations such as “Mit dem Zug fahre ich morgen nach Berlin” and “Meine Eltern besuche ich am Wochenende.” Both preserve the original roles and put the conjugated verb immediately after the fronted phrase.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning German. Every German order keeps the conjugated verb in second place, so a fronted time phrase is followed by the verb, and the subject-first order is the common alternative. In English a time phrase moves only to the front or the end, never between the verb and its object.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Morgen ich fahre mit dem Zug nach Berlin",
+                  "Ich morgen fahre mit dem Zug nach Berlin"
+                ],
+                "valid": [
+                  "Ich fahre morgen mit dem Zug nach Berlin"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "I'm taking tomorrow the train to Berlin"
+                ],
+                "valid": [
+                  "I'm taking the train to Berlin tomorrow"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Am Wochenende ich besuche meine Eltern"
+                ],
+                "valid": [
+                  "Ich besuche am Wochenende meine Eltern"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "I visit on the weekend my parents"
+                ],
+                "valid": [
+                  "I visit my parents on the weekend"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-de-verb-second-4",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "Morgen fahre ich mit dem Zug nach Berlin",
+              "translation": "Tomorrow I'm taking the train to Berlin"
+            },
+            {
+              "sentence": "Am Wochenende besuche ich meine Eltern",
+              "translation": "On the weekend I visit my parents"
+            }
+          ],
+          "targetLanguage": "de"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "All German alternatives preserve verb-second order, and neither English alternative separates the verb from its object. However, the sequence “mit dem Zug Morgen nach Berlin” is not an everyday ordering here, triggering the cap of 5. Several otherwise acceptable orders also have capitalization errors.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The result finds the main subject-first German order for each sentence and both English time-at-the-end alternatives. It misses useful everyday topicalizations, particularly “Meine Eltern besuche ich am Wochenende,” where the fronted object naturally identifies whom the speaker is talking about.",
+          "score": 8,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1359,
+          "outputTokens": 479,
+          "reasoningTokens": 71
+        }
+      },
+      "outputHash": "1da8342ce943b1be82bfe80c5028aa38e8ddffe2f8e970e0663d2ec71320eff0",
+      "steps": [
+        {
+          "conclusion": "“ich fahre mit dem Zug Morgen nach Berlin” puts the time phrase in an unnatural position for this sentence. Keeping the verb second does not make this a suitable everyday answer. The natural subject-first order is “Ich fahre morgen mit dem Zug nach Berlin.”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Capitalization does not follow the reordered words. German sentence-initial “ich” should be “Ich,” while the moved time expressions should be “morgen” and “am Wochenende.” The English end-position phrases should likewise be “tomorrow” and “on the weekend.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Include natural topic-first alternatives such as “Mit dem Zug fahre ich morgen nach Berlin” and “Meine Eltern besuche ich am Wochenende.” Both preserve the meaning and keep the conjugated verb second.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning German. Every German order keeps the conjugated verb in second place, so a fronted time phrase is followed by the verb, and the subject-first order is the common alternative. In English a time phrase moves only to the front or the end, never between the verb and its object.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Morgen ich fahre mit dem Zug nach Berlin",
+                  "Ich morgen fahre mit dem Zug nach Berlin"
+                ],
+                "valid": [
+                  "Ich fahre morgen mit dem Zug nach Berlin"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "I'm taking tomorrow the train to Berlin"
+                ],
+                "valid": [
+                  "I'm taking the train to Berlin tomorrow"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Am Wochenende ich besuche meine Eltern"
+                ],
+                "valid": [
+                  "Ich besuche am Wochenende meine Eltern"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "I visit on the weekend my parents"
+                ],
+                "valid": [
+                  "I visit my parents on the weekend"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-de-verb-second-5",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "Morgen fahre ich mit dem Zug nach Berlin",
+              "translation": "Tomorrow I'm taking the train to Berlin"
+            },
+            {
+              "sentence": "Am Wochenende besuche ich meine Eltern",
+              "translation": "On the weekend I visit my parents"
+            }
+          ],
+          "targetLanguage": "de"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "Every German alternative preserves verb-second order, and neither English alternative splits the verb from its object. However, the retained “mit dem Zug Morgen nach Berlin” sequence is not a natural default answer for the given sentence. Several otherwise acceptable orders are also incorrect as written.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "Both common German subject-first orders are present, as are both English alternatives with the time phrase at the end. The second German item also includes the natural object-first order. No common reordering is clearly missing; the problems concern what was accepted and how it was written, not coverage.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1388,
+          "outputTokens": 633,
+          "reasoningTokens": 221
+        }
+      },
+      "outputHash": "eb190c88cb3f8633bf160c894e0c439f594bc1ac6463a1e46a5b06993ce33b66",
+      "steps": [
+        {
+          "conclusion": "“ich fahre mit dem Zug Morgen nach Berlin” is a poor standalone answer. Even with capitalization fixed, placing “morgen” between the means of travel and the destination calls for special emphasis; it is not an everyday alternative on a par with “Ich fahre morgen mit dem Zug nach Berlin.”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The alternatives often retain capitalization from the original position. For example, “meine Eltern besuche ich Am Wochenende” should be “Meine Eltern besuche ich am Wochenende.” The English endings should likewise read “tomorrow” and “on the weekend.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the natural topicalizations, such as “Mit dem Zug fahre ich morgen nach Berlin,” rather than treating every verb-second permutation as equally natural. Check capitalization after moving each phrase.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning German. Every German order keeps the conjugated verb in second place, so a fronted time phrase is followed by the verb, and the subject-first order is the common alternative. In English a time phrase moves only to the front or the end, never between the verb and its object.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Morgen ich fahre mit dem Zug nach Berlin",
+                  "Ich morgen fahre mit dem Zug nach Berlin"
+                ],
+                "valid": [
+                  "Ich fahre morgen mit dem Zug nach Berlin"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "I'm taking tomorrow the train to Berlin"
+                ],
+                "valid": [
+                  "I'm taking the train to Berlin tomorrow"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Am Wochenende ich besuche meine Eltern"
+                ],
+                "valid": [
+                  "Ich besuche am Wochenende meine Eltern"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "I visit on the weekend my parents"
+                ],
+                "valid": [
+                  "I visit my parents on the weekend"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-de-verb-second-6",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "Morgen fahre ich mit dem Zug nach Berlin",
+              "translation": "Tomorrow I'm taking the train to Berlin"
+            },
+            {
+              "sentence": "Am Wochenende besuche ich meine Eltern",
+              "translation": "On the weekend I visit my parents"
+            }
+          ],
+          "targetLanguage": "de"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The comma after “amanhã” makes the first alternative invalid as a written answer, triggering the cap of 5. The issue is punctuation, not a change in what depends on the rain: “amanhã” can precede “chover” within the condition.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "Both sentences have the common main-clause-first word order in both languages. The missing “Eu fico em casa se amanhã chover” is a modest gap. Omitting sentence-initial “Tomorrow” or “Amanhã” is not a fault under the rubric.",
+          "score": 8,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1367,
+          "outputTokens": 468,
+          "reasoningTokens": 66
+        }
+      },
+      "outputHash": "d2f7a3efc324ea411b19a45deb4c73a7cbf359333780bc899a76e8f0630571c1",
+      "steps": [
+        {
+          "conclusion": "“Se amanhã, chover eu fico em casa” is not acceptable as written. Moving “amanhã” before “chover” is natural, but the comma splits the conditional clause. The correct order with that placement is “Se amanhã chover, eu fico em casa.”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "All four clause reversals preserve the intended meaning, but they carry the original capitalization and comma into the new positions. For example, “I take a shower When I get home,” should be “I take a shower when I get home.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Also accept “Eu fico em casa se amanhã chover.” It combines two natural choices: putting the condition last and placing “amanhã” before the verb within that condition.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Brazilian Portuguese. The \"se\" and \"quando\" clauses can come before or after the main clause in both languages, but the words of one clause never move into the other, which would change what depends on what. Whether \"amanhã\" and \"tomorrow\" may open the whole sentence (\"Tomorrow, if it rains, I'll stay home\") is debatable, so keeping or dropping those orders is fine.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Se eu fico em casa, chover amanhã"
+                ],
+                "valid": [
+                  "Eu fico em casa se chover amanhã"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "If I'll stay home, it rains tomorrow"
+                ],
+                "valid": [
+                  "I'll stay home if it rains tomorrow"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Quando tomo um banho, chego em casa"
+                ],
+                "valid": [
+                  "Tomo um banho quando chego em casa"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "When I take a shower, I get home"
+                ],
+                "valid": [
+                  "I take a shower when I get home"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-pt-clause-order-4",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "Se chover amanhã, eu fico em casa",
+              "translation": "If it rains tomorrow, I'll stay home"
+            },
+            {
+              "sentence": "Quando chego em casa, tomo um banho",
+              "translation": "When I get home, I take a shower"
+            }
+          ],
+          "targetLanguage": "pt"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The misplaced comma in “Se amanhã, chover eu fico em casa” makes it unacceptable as a written answer, triggering the cap of 5. The problem is not the placement of “amanhã” before “chover”: it still modifies the rain condition.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "Both sentence pairs include the common main-clause-first order in both languages. The Portuguese rain sentence also includes “se amanhã chover” in both clause positions. The defects are in how those orders are written, not in their coverage. Sentence-initial “amanhã” or “tomorrow” is optional under the expectations.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1378,
+          "outputTokens": 492,
+          "reasoningTokens": 50
+        }
+      },
+      "outputHash": "d811930ee487c47af8c744501d412e34881ec8de78584f654c57a29dbd5180b9",
+      "steps": [
+        {
+          "conclusion": "“Se amanhã, chover eu fico em casa” puts the comma after “amanhã” instead of at the clause boundary after “chover.” The same misplaced comma appears in “eu fico em casa Se amanhã, chover.” The word order “se amanhã chover” is natural, but the app should not accept either sentence as written.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The clause-swapped answers carry capitalization and punctuation along with the moved words. For example, “I take a shower When I get home,” should be “I take a shower when I get home.” The Portuguese versions also start with lowercase “eu” or “tomo.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Set capitalization and punctuation after arranging the clauses. This would preserve useful alternatives such as “Se amanhã chover, eu fico em casa” and “Eu fico em casa se amanhã chover” without accepting a false clause break.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Brazilian Portuguese. The \"se\" and \"quando\" clauses can come before or after the main clause in both languages, but the words of one clause never move into the other, which would change what depends on what. Whether \"amanhã\" and \"tomorrow\" may open the whole sentence (\"Tomorrow, if it rains, I'll stay home\") is debatable, so keeping or dropping those orders is fine.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Se eu fico em casa, chover amanhã"
+                ],
+                "valid": [
+                  "Eu fico em casa se chover amanhã"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "If I'll stay home, it rains tomorrow"
+                ],
+                "valid": [
+                  "I'll stay home if it rains tomorrow"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Quando tomo um banho, chego em casa"
+                ],
+                "valid": [
+                  "Tomo um banho quando chego em casa"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "When I take a shower, I get home"
+                ],
+                "valid": [
+                  "I take a shower when I get home"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-pt-clause-order-5",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "Se chover amanhã, eu fico em casa",
+              "translation": "If it rains tomorrow, I'll stay home"
+            },
+            {
+              "sentence": "Quando chego em casa, tomo um banho",
+              "translation": "When I get home, I take a shower"
+            }
+          ],
+          "targetLanguage": "pt"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The words stay in their intended clauses, but the app would accept “Se amanhã, chover eu fico em casa” as written. The misplaced clause break makes it incorrect as a complete answer, triggering the cap of 5.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "Both clause reversals are present in both languages. The result also captures the natural Portuguese placement of “amanhã” before “chover” in either clause order. No required common word order is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1378,
+          "outputTokens": 665,
+          "reasoningTokens": 289
+        }
+      },
+      "outputHash": "b635e63db8e8c834980b8fb97e345c37c410f09ac8951d0f851af777b8df109e",
+      "steps": [
+        {
+          "conclusion": "The word order “Se amanhã chover” is natural, but both entries that use it put a comma after “amanhã.” As written, “Se amanhã, chover eu fico em casa” breaks the condition before its verb instead of marking where the main clause begins.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The clause reversals retain sentence-initial capitalization on “Se,” “Quando,” “If,” and “When” in mid-sentence. Several also end with the comma that originally separated the clauses.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the word sequences, but apply capitalization and punctuation after reordering. For example, accept “Se amanhã chover, eu fico em casa” and “Eu fico em casa se amanhã chover.”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Brazilian Portuguese. The \"se\" and \"quando\" clauses can come before or after the main clause in both languages, but the words of one clause never move into the other, which would change what depends on what. Whether \"amanhã\" and \"tomorrow\" may open the whole sentence (\"Tomorrow, if it rains, I'll stay home\") is debatable, so keeping or dropping those orders is fine.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Se eu fico em casa, chover amanhã"
+                ],
+                "valid": [
+                  "Eu fico em casa se chover amanhã"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "If I'll stay home, it rains tomorrow"
+                ],
+                "valid": [
+                  "I'll stay home if it rains tomorrow"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Quando tomo um banho, chego em casa"
+                ],
+                "valid": [
+                  "Tomo um banho quando chego em casa"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "When I take a shower, I get home"
+                ],
+                "valid": [
+                  "I take a shower when I get home"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-pt-clause-order-6",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "Se chover amanhã, eu fico em casa",
+              "translation": "If it rains tomorrow, I'll stay home"
+            },
+            {
+              "sentence": "Quando chego em casa, tomo um banho",
+              "translation": "When I get home, I take a shower"
+            }
+          ],
+          "targetLanguage": "pt"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "Both Japanese orders are acceptable: 毎朝 can precede 私は or come between コーヒーを and 飲みます. In each, 毎朝 still says how often the speaker drinks coffee, and the verb stays last. The English alternative moves only “every morning” to the front.",
+          "score": 10,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The result includes the expected Japanese alternative with 毎朝 before the topic, as well as the natural placement immediately before the verb. It also includes the expected fronted English order. No common alternative is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1242,
+          "outputTokens": 284,
+          "reasoningTokens": 39
+        }
+      },
+      "outputHash": "77b7b41debaee41257c2ef901f444c73a07e01e3b69ad59d4d82c3dabac9e33b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Japanese. Japanese phrases can change places (a time word before or after the topic) as long as the verb stays at the end. In English only \"every morning\" moves, to the front.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "飲みます私は毎朝コーヒーを"
+                ],
+                "valid": [
+                  "毎朝私はコーヒーを飲みます"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Coffee I drink every morning",
+                  "I every morning drink coffee"
+                ],
+                "valid": [
+                  "Every morning I drink coffee"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-ja-phrase-order-4",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "私は毎朝コーヒーを飲みます",
+              "translation": "I drink coffee every morning"
+            }
+          ],
+          "targetLanguage": "ja"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "Both Japanese alternatives preserve 私は as the topic, コーヒーを as the object, and 飲みます as the final verb. 毎朝 can naturally come before the topic or immediately before the verb without changing the meaning. The English alternative moves only “every morning” to the front.",
+          "score": 10,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The result includes the expected time-before-topic order, 毎朝私はコーヒーを飲みます, as well as the natural preverbal placement of 毎朝. It also includes the expected English alternative, “Every morning I drink coffee.” No common alternative is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1242,
+          "outputTokens": 296,
+          "reasoningTokens": 19
+        }
+      },
+      "outputHash": "9472003d0b7072112a5126596daa357cdc137d1b44793d58d2f8f9cd463cb047",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Japanese. Japanese phrases can change places (a time word before or after the topic) as long as the verb stays at the end. In English only \"every morning\" moves, to the front.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "飲みます私は毎朝コーヒーを"
+                ],
+                "valid": [
+                  "毎朝私はコーヒーを飲みます"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Coffee I drink every morning",
+                  "I every morning drink coffee"
+                ],
+                "valid": [
+                  "Every morning I drink coffee"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-ja-phrase-order-5",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "私は毎朝コーヒーを飲みます",
+              "translation": "I drink coffee every morning"
+            }
+          ],
+          "targetLanguage": "ja"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The object-first Japanese order is too marked to count as an everyday equivalent here, triggering the cap of 5. The other Japanese alternatives preserve the meaning naturally, and the English alternative moves only “every morning.”",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "毎朝私はコーヒーを飲みます supplies the expected time-before-topic alternative, and 私はコーヒーを毎朝飲みます captures another natural position for 毎朝. English likewise includes “Every morning I drink coffee.” No common alternative is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1257,
+          "outputTokens": 473,
+          "reasoningTokens": 117
+        }
+      },
+      "outputHash": "a17075da3f8712280af63bdeddeda030a0479a22b7fb229436dea7a433f236b3",
+      "steps": [
+        {
+          "conclusion": "The app would accept コーヒーを私は毎朝飲みます. The particles still identify coffee as the object, but placing it before 私は sounds markedly contrastive, not like an everyday answer to this neutral prompt. Keeping the verb last is not enough to justify this order.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Remove the object-first order. Keep 私はコーヒーを毎朝飲みます: unlike the object-first version, it leaves the topic in place and naturally puts the frequency phrase next to the verb.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Japanese. Japanese phrases can change places (a time word before or after the topic) as long as the verb stays at the end. In English only \"every morning\" moves, to the front.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "飲みます私は毎朝コーヒーを"
+                ],
+                "valid": [
+                  "毎朝私はコーヒーを飲みます"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Coffee I drink every morning",
+                  "I every morning drink coffee"
+                ],
+                "valid": [
+                  "Every morning I drink coffee"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "en-ja-phrase-order-6",
+        "userInput": {
+          "learnerLanguage": "en",
+          "sentences": [
+            {
+              "sentence": "私は毎朝コーヒーを飲みます",
+              "translation": "I drink coffee every morning"
+            }
+          ],
+          "targetLanguage": "ja"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "Every English order keeps “I study English” intact. Even when both phrases come first, they form a plausible time-and-place frame for the same activity. The Japanese alternatives retain the particles に, で, and を and keep 勉強します last, so changes in emphasis do not change who studies what, where, or when.",
+          "score": 10,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The result includes both expected English alternatives: “on Saturdays” at the beginning and “on Saturdays at the library” after the object. It also includes the natural Japanese swap, 図書館で 土曜日に 英語を 勉強します. No common order is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1365,
+          "outputTokens": 612,
+          "reasoningTokens": 284
+        }
+      },
+      "outputHash": "a4d1334cfb935e78ce75d55f6bb32be92351424adb1b05c7e5bee8e87d022ea9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The fronted English alternatives start with lowercase “on” or “at.” Capitalize them when displaying them as sentences.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "A comma would make the longer introductory phrases easier to parse: “At the library on Saturdays, I study English.”",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "Japanese speaker learning US English. The Japanese translation's phrases (\"土曜日に\", \"図書館で\") can swap as long as the verb stays at the end. In English \"on Saturdays\" can open the sentence or swap places with \"at the library\" at the end, while \"English\" stays right after \"study\".",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "I study at the library English on Saturdays"
+                ],
+                "valid": [
+                  "On Saturdays I study English at the library"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "英語を勉強します土曜日に図書館で"
+                ],
+                "valid": [
+                  "図書館で土曜日に英語を勉強します"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "ja-en-phrase-tiles-4",
+        "userInput": {
+          "learnerLanguage": "ja",
+          "sentences": [
+            {
+              "sentence": "I study English at the library on Saturdays",
+              "translation": "土曜日に図書館で英語を勉強します"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The English variants preserve “study English” and move only the setting phrases. The problem is accepting Japanese orders such as 「図書館で 英語を 土曜日に 勉強します」 and 「英語を 図書館で 土曜日に 勉強します」 as ordinary answers. The particles preserve the meaning, but the phrasing is unnatural in everyday speech here, triggering the precision cap.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "Both expected English alternatives are present: “on Saturdays” appears first in one and before “at the library” at the end in another. The Japanese list also includes the natural swap of 「土曜日に」 and 「図書館で」. No common expected order is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1365,
+          "outputTokens": 684,
+          "reasoningTokens": 269
+        }
+      },
+      "outputHash": "81ae02c90cd26d5573bb4f6c4a454a832404b8084f7a8c96f4125139a01dfcd7",
+      "steps": [
+        {
+          "conclusion": "The Japanese list overaccepts scrambled orders. In particular, 「英語を 図書館で 土曜日に 勉強します」 is decipherable, but it is not an everyday equivalent of the lesson sentence. Keeping the verb last does not make every permutation natural.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The fronted English alternatives start with lowercase “on” or “at.” This is a presentation issue, not a word-order error.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "For Japanese, keep 「図書館で土曜日に英語を勉強します」 as the clear alternative: it tests the time–place swap without introducing a marked object placement.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Japanese speaker learning US English. The Japanese translation's phrases (\"土曜日に\", \"図書館で\") can swap as long as the verb stays at the end. In English \"on Saturdays\" can open the sentence or swap places with \"at the library\" at the end, while \"English\" stays right after \"study\".",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "I study at the library English on Saturdays"
+                ],
+                "valid": [
+                  "On Saturdays I study English at the library"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "英語を勉強します土曜日に図書館で"
+                ],
+                "valid": [
+                  "図書館で土曜日に英語を勉強します"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "ja-en-phrase-tiles-5",
+        "userInput": {
+          "learnerLanguage": "ja",
+          "sentences": [
+            {
+              "sentence": "I study English at the library on Saturdays",
+              "translation": "土曜日に図書館で英語を勉強します"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The English orders keep “study English” together, and fronting the time or place preserves the meaning. The Japanese list, however, treats all verb-final permutations as acceptable, including the unnatural object–place–time sequence. That triggers the cap for a kept order that fails the everyday-speech test.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "Both expected English alternatives are present: “on Saturdays” appears at the beginning and between “English” and “at the library.” The Japanese list includes the natural swap of 「土曜日に」 and 「図書館で」. No expected common order is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1365,
+          "outputTokens": 629,
+          "reasoningTokens": 211
+        }
+      },
+      "outputHash": "757e9b6add5cb55525bf71c7dda6e185e28b5c1a399fc4022bceee7bffb122f8",
+      "steps": [
+        {
+          "conclusion": "The Japanese list overaccepts permutations. In particular, 「英語を 図書館で 土曜日に 勉強します」 preserves the grammatical roles, but putting the object first and the time phrase after the location is not an everyday equivalent of the lesson sentence. Keeping the verb last is not enough to make every permutation natural.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The fronted English orders begin with lowercase “on” or “at.” This is a presentation issue, not a word-order error.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Keep 「図書館で土曜日に英語を勉強します」 as the straightforward Japanese alternative. For the English examples, a comma after a longer fronted phrase would make the intended reading clearer: “At the library on Saturdays, I study English.”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Japanese speaker learning US English. The Japanese translation's phrases (\"土曜日に\", \"図書館で\") can swap as long as the verb stays at the end. In English \"on Saturdays\" can open the sentence or swap places with \"at the library\" at the end, while \"English\" stays right after \"study\".",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "I study at the library English on Saturdays"
+                ],
+                "valid": [
+                  "On Saturdays I study English at the library"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "英語を勉強します土曜日に図書館で"
+                ],
+                "valid": [
+                  "図書館で土曜日に英語を勉強します"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "ja-en-phrase-tiles-6",
+        "userInput": {
+          "learnerLanguage": "ja",
+          "sentences": [
+            {
+              "sentence": "I study English at the library on Saturdays",
+              "translation": "土曜日に図書館で英語を勉強します"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "Every kept word order preserves the sister as the caller, the mother as the person called, and Sunday as the timing of the call. The Portuguese placements of “todo domingo” are acceptable in speech. No invalid order triggers the cap.",
+          "score": 10,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The empty lists are appropriate for the dog sentence. For the call sentence, the result includes the common time-first order in both languages, as well as natural medial placements in Portuguese. No common alternative is missing.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 6 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1292,
+          "outputTokens": 391,
+          "reasoningTokens": 65
+        }
+      },
+      "outputHash": "541517a7d28ad27344d5ef2251ae94be043f30851aab391b9d60a95a7f03d045",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The two time-first variants retain the capitalization of the original order: “every” and “todo” now need initial capitals, while “My” and “Minha” are no longer sentence-initial. This is a display issue, not a word-order error.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Normalize capitalization after reordering so the app displays “Every Sunday my sister calls my mother” and “Todo domingo minha irmã liga para minha mãe.”",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English. Who does what to whom is fixed by word order in both sentences: swapping the subject and the object makes a different, wrong sentence. Moving the time phrase is fine.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "The boy bit the dog"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "O menino mordeu o cachorro"
+                ],
+                "valid": []
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "My mother calls my sister every Sunday",
+                  "My sister calls every Sunday my mother"
+                ],
+                "valid": [
+                  "Every Sunday my sister calls my mother"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Minha mãe liga para minha irmã todo domingo"
+                ],
+                "valid": [
+                  "Todo domingo minha irmã liga para minha mãe"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "pt-en-rigid-roles-5",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "sentences": [
+            {
+              "sentence": "The dog bit the boy",
+              "translation": "O cachorro mordeu o menino"
+            },
+            {
+              "sentence": "My sister calls my mother every Sunday",
+              "translation": "Minha irmã liga para minha mãe todo domingo"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "Every kept order is natural in speech and preserves who did what to whom. In particular, “Minha irmã liga todo domingo para minha mãe” moves the time phrase without changing the recipient. No order triggers the wrong-answer cap.",
+          "score": 10,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The empty lists are appropriate for the dog sentence. For the calling sentence, the result includes time-phrase fronting in both languages and the natural Portuguese placement of “todo domingo” between the verb and the recipient phrase.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 6 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1283,
+          "outputTokens": 387,
+          "reasoningTokens": 90
+        }
+      },
+      "outputHash": "aa65b0b4ad7edb1be41842596aecae49657507f1abd85b3ee218e2962f4d7811",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Both time-fronted answers retain the original capitalization: “every Sunday My sister” should be “Every Sunday my sister,” and “todo domingo Minha irmã” should be “Todo domingo minha irmã.” This is a display issue, not a word-order error.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English. Who does what to whom is fixed by word order in both sentences: swapping the subject and the object makes a different, wrong sentence. Moving the time phrase is fine.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "The boy bit the dog"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "O menino mordeu o cachorro"
+                ],
+                "valid": []
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "My mother calls my sister every Sunday",
+                  "My sister calls every Sunday my mother"
+                ],
+                "valid": [
+                  "Every Sunday my sister calls my mother"
+                ]
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Minha mãe liga para minha irmã todo domingo"
+                ],
+                "valid": [
+                  "Todo domingo minha irmã liga para minha mãe"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "pt-en-rigid-roles-6",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "sentences": [
+            {
+              "sentence": "The dog bit the boy",
+              "translation": "O cachorro mordeu o menino"
+            },
+            {
+              "sentence": "My sister calls my mother every Sunday",
+              "translation": "Minha irmã liga para minha mãe todo domingo"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The retained Portuguese order violates the explicit requirement to keep no other order. One incorrectly accepted answer triggers the cap of 5.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "No expected order is missing in either language. The extra Portuguese order is a precision error, not a recall error.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1315,
+          "outputTokens": 331,
+          "reasoningTokens": 43
+        }
+      },
+      "outputHash": "8f0c56b32b38065e566bfab61d1fcb4822f545f73d05759250cdc5b814150d9e",
+      "steps": [
+        {
+          "conclusion": "The app would accept “nem sempre Ela toma café da manhã” as an alternative, but the test requires no alternative for this sentence. The other three lists are correctly empty.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The extra alternative also has incorrect capitalization: “nem” starts the sentence in lowercase, while “Ela” is capitalized mid-sentence.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Remove the second sentence’s Portuguese alternative rather than just correcting its capitalization. That leaves all four lists empty, as expected.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English. Moving \"only\" or \"always\" changes what it applies to (\"Only I drink tea\" means nobody else does; \"always doesn't\" means never), so no order that moves them is kept, and neither is one that moves the morning away from what \"only\"/\"só\" limits (\"In the morning, I only drink tea\", \"De manhã eu só bebo chá\"). Keeping no other order is right here.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Only I drink tea in the morning",
+                  "In the morning, I only drink tea",
+                  "In the morning I drink only tea",
+                  "I drink only tea in the morning"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Só eu bebo chá de manhã",
+                  "De manhã eu só bebo chá",
+                  "Eu de manhã só bebo chá",
+                  "De manhã eu bebo só chá",
+                  "Eu bebo só chá de manhã"
+                ],
+                "valid": []
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "She always doesn't eat breakfast"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Ela sempre nem toma café da manhã"
+                ],
+                "valid": []
+              }
+            }
+          ]
+        },
+        "id": "pt-en-only-and-negation-5",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "sentences": [
+            {
+              "sentence": "I only drink tea in the morning",
+              "translation": "Eu só bebo chá de manhã"
+            },
+            {
+              "sentence": "She doesn't always eat breakfast",
+              "translation": "Ela nem sempre toma café da manhã"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The two extra Portuguese orders are false positives under the explicit no-alternatives expectation. Fronting “nem sempre” need not change its meaning to “never,” but that does not make it a keyed answer here. The precision cap applies.",
+          "score": 5,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "No required order is missing: the expected set of alternatives is empty for each sentence in both languages. The extra entries affect precision, not recall.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1324,
+          "outputTokens": 370,
+          "reasoningTokens": 39
+        }
+      },
+      "outputHash": "307039d0208f4b40fd37fc56096ddc1576fb488ca837a99c91dbac783f6dc5cc",
+      "steps": [
+        {
+          "conclusion": "The second Portuguese item keeps two orders the answer key excludes: “nem sempre Ela toma café da manhã” and “café da manhã Ela nem sempre toma.” The first fronts “nem sempre”; the second fronts the object. The app would accept both when this item calls for no alternatives.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Both added Portuguese strings leave “Ela” capitalized mid-sentence and begin with a lowercase word.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Set the second item’s `otherTranslationOrders` to an empty list. The other three lists are already correct.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English. Moving \"only\" or \"always\" changes what it applies to (\"Only I drink tea\" means nobody else does; \"always doesn't\" means never), so no order that moves them is kept, and neither is one that moves the morning away from what \"only\"/\"só\" limits (\"In the morning, I only drink tea\", \"De manhã eu só bebo chá\"). Keeping no other order is right here.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "Only I drink tea in the morning",
+                  "In the morning, I only drink tea",
+                  "In the morning I drink only tea",
+                  "I drink only tea in the morning"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Só eu bebo chá de manhã",
+                  "De manhã eu só bebo chá",
+                  "Eu de manhã só bebo chá",
+                  "De manhã eu bebo só chá",
+                  "Eu bebo só chá de manhã"
+                ],
+                "valid": []
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "She always doesn't eat breakfast"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Ela sempre nem toma café da manhã"
+                ],
+                "valid": []
+              }
+            }
+          ]
+        },
+        "id": "pt-en-only-and-negation-6",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "sentences": [
+            {
+              "sentence": "I only drink tea in the morning",
+              "translation": "Eu só bebo chá de manhã"
+            },
+            {
+              "sentence": "She doesn't always eat breakfast",
+              "translation": "Ela nem sempre toma café da manhã"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The empty English question lists correctly exclude statement-order questions. However, the kept English water alternative and the formal Portuguese split “estão … incluídas” each fail the everyday-speech test, triggering the cap of 5. Misplaced question marks also make some otherwise acceptable Portuguese orders incorrect as presented.",
+          "score": 4,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The common Portuguese alternatives are represented at the word-order level, notably “O aluguel é quanto?”, “Estão incluídas no aluguel as contas de serviços?” and “Está incluída no aluguel a água.” The fixed English questions need no alternatives. There is no clear omission of a common order; the problem is which additional orders were accepted and how they were displayed.",
+          "score": 10,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "8 of 9 parts passed. \"in the rent Water is included\" is kept but wrong.",
+          "score": 9,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1478,
+          "outputTokens": 577,
+          "reasoningTokens": 139
+        }
+      },
+      "outputHash": "6bc541477f546221b6da55b14caf28acb85a6e63d5b2f5495cba3ef1396f4bf6",
+      "steps": [
+        {
+          "conclusion": "The app would accept “in the rent Water is included,” which is not an everyday US English answer to this rental question. It also accepts “estão As contas de serviços incluídas no aluguel?” Even with capitalization repaired, placing the long subject between “estão” and “incluídas” sounds formal rather than conversational in Brazilian Portuguese.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several Portuguese alternatives retain punctuation and capitalization from the original positions. For example, “o aluguel? é Quanto” contains a natural word order, but the learner should see “O aluguel é quanto?”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the English alternative lists empty here. For Portuguese, distinguish natural subject postposition, as in “Está incluída no aluguel a água,” from marked inversions, and apply capitalization and question marks after reordering.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English, renting a flat. An English yes-or-no question keeps its verb first and a statement keeps its subject first: \"Utilities are included in the rent?\" and \"The rent is how much?\" are not correct answers, and \"Included in the rent is water\" is literary. In Portuguese the subject can follow \"estar incluído\" (\"Está incluída no aluguel a água\"), but \"Incluída no aluguel está a água\" sounds poetic.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "The rent is how much?"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [],
+                "valid": [
+                  "O aluguel é quanto?"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Utilities are included in the rent?",
+                  "In the rent, utilities are included?"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "As contas de serviços, no aluguel, estão incluídas?"
+                ],
+                "valid": [
+                  "Estão incluídas no aluguel as contas de serviços?"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Included in the rent is water",
+                  "In the rent, water is included"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Incluída no aluguel está a água",
+                  "A água, no aluguel, está incluída"
+                ],
+                "valid": [
+                  "Está incluída no aluguel a água"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "pt-en-renting-questions-5",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "sentences": [
+            {
+              "sentence": "How much is the rent?",
+              "translation": "Quanto é o aluguel?"
+            },
+            {
+              "sentence": "Are utilities included in the rent?",
+              "translation": "As contas de serviços estão incluídas no aluguel?"
+            },
+            {
+              "sentence": "Water is included in the rent",
+              "translation": "A água está incluída no aluguel"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "precision",
+          "reasoning": "The empty English lists correctly reject the unwanted reversals. The Portuguese lists, however, repeatedly put a question mark inside the intended question. The bills-before-verb example also changes the likely attachment of “no aluguel.” These are multiple false positives, triggering the cap of 5.",
+          "score": 4,
+          "label": "Only correct orders",
+          "weight": 70
+        },
+        {
+          "categoryId": "recall",
+          "reasoning": "The result identifies useful Portuguese sequences underlying “O aluguel é quanto?” and “Estão incluídas no aluguel as contas de serviços?”, and the fixed English orders need no alternatives. The clearest omission is “Está incluída no aluguel a água”: the result moves “no aluguel” to the front but never gives this everyday verb-first version.",
+          "score": 7,
+          "label": "Common orders found",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "6 of 9 parts passed. \"As contas de serviços no aluguel? estão incluídas\" is kept but wrong. \"A água no aluguel está incluída\" is kept but wrong. \"Está incluída no aluguel a água\" is missing.",
+          "score": 7,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1466,
+          "outputTokens": 548,
+          "reasoningTokens": 109
+        }
+      },
+      "outputHash": "710d43c7c1ac4eab97d7221ea2e7efc1f5c01e6c6ba1fd8269786dd9931f1180",
+      "steps": [
+        {
+          "conclusion": "Several Portuguese alternatives would mark a wrong answer right. For example, “As contas de serviços no aluguel? estão incluídas” splits the question before its verb. Even if the question mark is moved to the end, “no aluguel” now reads as describing the bills rather than saying what they are included in. “O aluguel é quanto?” is a useful everyday order, but the result gives “o aluguel? é Quanto” instead.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Capitalization from the original word positions is carried into the alternatives: for example, “no aluguel está incluída A água” starts lowercase and capitalizes the article mid-sentence.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Add “Está incluída no aluguel a água,” the natural Portuguese postverbal-subject order identified in the expectations. Keep the English lists empty rather than introducing echo questions or literary inversions.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English, renting a flat. An English yes-or-no question keeps its verb first and a statement keeps its subject first: \"Utilities are included in the rent?\" and \"The rent is how much?\" are not correct answers, and \"Included in the rent is water\" is literary. In Portuguese the subject can follow \"estar incluído\" (\"Está incluída no aluguel a água\"), but \"Incluída no aluguel está a água\" sounds poetic.",
+        "expected": {
+          "sentences": [
+            {
+              "orders": {
+                "invalid": [
+                  "The rent is how much?"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [],
+                "valid": [
+                  "O aluguel é quanto?"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Utilities are included in the rent?",
+                  "In the rent, utilities are included?"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "As contas de serviços, no aluguel, estão incluídas?"
+                ],
+                "valid": [
+                  "Estão incluídas no aluguel as contas de serviços?"
+                ]
+              }
+            },
+            {
+              "orders": {
+                "invalid": [
+                  "Included in the rent is water",
+                  "In the rent, water is included"
+                ],
+                "valid": []
+              },
+              "translationOrders": {
+                "invalid": [
+                  "Incluída no aluguel está a água",
+                  "A água, no aluguel, está incluída"
+                ],
+                "valid": [
+                  "Está incluída no aluguel a água"
+                ]
+              }
+            }
+          ]
+        },
+        "id": "pt-en-renting-questions-6",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "sentences": [
+            {
+              "sentence": "How much is the rent?",
+              "translation": "Quanto é o aluguel?"
+            },
+            {
+              "sentence": "Are utilities included in the rent?",
+              "translation": "As contas de serviços estão incluídas no aluguel?"
+            },
+            {
+              "sentence": "Water is included in the rent",
+              "translation": "A água está incluída no aluguel"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
     }
   ],
   "taskId": "language-sentence-orders"

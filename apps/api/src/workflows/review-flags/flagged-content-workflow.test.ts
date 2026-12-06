@@ -102,7 +102,7 @@ describe(flaggedContentWorkflow, () => {
     });
 
     expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [{ lessonId: lesson.id }], {
-      experimental_hook: { token: `lesson-content:${lesson.id}` },
+      hook: { token: `lesson-content:${lesson.id}` },
     });
 
     expect(vi.mocked(generateStatuteDrills).mock.calls[0]?.[0]).toMatchObject({

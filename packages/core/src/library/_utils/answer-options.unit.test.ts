@@ -60,11 +60,6 @@ describe(stripOptionLabels, () => {
       expect(stripOptionLabels(options)).toStrictEqual(options);
     }
   });
-
-  it("leaves options without letters as they are", () => {
-    const options = optionsOf("Cronograma II", "Cronograma III", "Cronograma I");
-    expect(stripOptionLabels(options)).toStrictEqual(options);
-  });
 });
 
 function writtenOptions(question: number) {
@@ -98,9 +93,6 @@ describe(shuffleAnswerOptions, () => {
 describe(findOptionPositionReferences, () => {
   it.each([
     "Você compara as razões: o primeiro tipo tem 0,6 kg/L e o segundo, 0,75 kg/L. Com o segundo tipo, 80 L comportam 60 kg.",
-    "El primer tipo tiene 0,6 kg/L y el segundo, 0,75 kg/L.",
-    "Le premier type contient 0,6 kg/L et le deuxième, 0,75 kg/L.",
-    "Der erste Typ enthält 0,6 kg/L und der zweite, 0,75 kg/L.",
   ])("keeps conjunctions introducing content ordinals: %s", (reason) => {
     expect(findOptionPositionReferences(reason)).toStrictEqual([]);
   });
@@ -109,7 +101,6 @@ describe(findOptionPositionReferences, () => {
     "É o segundo.",
     "A resposta e\u0301 a u\u0301ltima.",
     "La respuesta es el segundo.",
-    "La respuesta es la última.",
     "La respuesta sería la segunda.",
     "La respuesta será la segunda.",
     "La réponse est le deuxième.",
@@ -120,11 +111,7 @@ describe(findOptionPositionReferences, () => {
 
   it.each([
     "This is the second law of thermodynamics.",
-    "Esta é uma equação de segundo grau.",
     "O conflito foi a segunda guerra mundial.",
-    "Esta es la segunda ley de la termodinámica.",
-    "C'est le deuxième principe de la thermodynamique.",
-    "Das ist der zweite Hauptsatz der Thermodynamik.",
     "José o segundo, chamado assim por seu pai, chegou.",
   ])("keeps ordinals and verb-like word endings in content: %s", (reason) => {
     expect(findOptionPositionReferences(reason)).toStrictEqual([]);

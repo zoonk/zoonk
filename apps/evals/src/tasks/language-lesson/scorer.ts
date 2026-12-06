@@ -81,7 +81,6 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
     content: lesson,
     inputs: {
       learnerLanguage: input.learnerLanguage,
-      skillId: null,
       targetLanguage: input.targetLanguage,
       writerInput: input,
     },

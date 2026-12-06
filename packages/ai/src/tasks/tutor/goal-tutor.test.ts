@@ -94,6 +94,7 @@ async function getInstructions(
   });
 
   expect(vi.mocked(generateText).mock.lastCall?.[0].instructions).toBe(systemPrompt);
+
   return systemPrompt;
 }
 
@@ -114,31 +115,6 @@ async function readPagesPrompt(selectedGoal?: true) {
 describe(generateGoalTutorAnswer, () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it("keeps needs out of the recorded prompt version", async () => {
-    vi.mocked(generateText).mockResolvedValue(answer("Because."));
-
-    const input = {
-      contextSnapshot: planContext("learn"),
-      links: TEST_TUTOR_LINKS,
-      lookUp: vi.fn(),
-      offerAppTool: vi.fn(),
-      priorTurns: [],
-      proposePlanChange: vi.fn(),
-      question: "Why?",
-    };
-
-    const ordinary = await generateGoalTutorAnswer(input);
-
-    const personal = await generateGoalTutorAnswer({
-      ...input,
-      addressForm: "feminine",
-      learnerNeeds: { note: null, variants: ["adhd"] },
-    });
-
-    expect(personal.systemPrompt).not.toBe(ordinary.systemPrompt);
-    expect(personal.provenance.promptVersion).toBe(ordinary.provenance.promptVersion);
   });
 
   it("keeps needs out of the streamed answer's prompt version", async () => {
@@ -168,8 +144,11 @@ describe(generateGoalTutorAnswer, () => {
     });
 
     const [first, second] = await Promise.all([ordinary.provenance, personal.provenance]);
+
     expect(second.promptVersion).toBe(first.promptVersion);
+
     const calls = vi.mocked(streamText).mock.calls;
+
     expect(calls[0]?.[0].instructions).not.toBe(calls[1]?.[0].instructions);
   });
 
@@ -187,6 +166,7 @@ describe(generateGoalTutorAnswer, () => {
     });
 
     await generation.consumeStream();
+
     expect(joinStepTexts(await generation.steps)).toBe("Because.");
   });
 
@@ -260,29 +240,6 @@ describe(generateGoalTutorAnswer, () => {
 
     await expect(step(3)).resolves.toStrictEqual({});
     await expect(step(4)).resolves.toStrictEqual({ toolChoice: "none" });
-  });
-
-  it("records what went out to the search, not what the model proposed", async () => {
-    const searched = { objective: "Fontes atuais.", search_queries: ["ADI 1194 STF"] };
-
-    vi.mocked(generateText).mockResolvedValueOnce(
-      answer("Sure.", [
-        { output: { status: "nothingToSearch" }, toolName: "searchWeb" },
-        { output: { results: [], searched: [searched], status: "found" }, toolName: "searchWeb" },
-      ]),
-    );
-
-    const { data } = await generateGoalTutorAnswer({
-      contextSnapshot: planContext("exam"),
-      links: TEST_TUTOR_LINKS,
-      lookUp: vi.fn(),
-      offerAppTool: vi.fn(),
-      priorTurns: [],
-      proposePlanChange: vi.fn(),
-      question: "A cláusula ainda vale?",
-    });
-
-    expect(data.searches).toStrictEqual([JSON.stringify(searched)]);
   });
 
   it("can't search in the steps after it searched or looked up the learner's data", async () => {

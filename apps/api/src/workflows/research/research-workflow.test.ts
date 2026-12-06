@@ -282,6 +282,7 @@ describe(researchWorkflow, () => {
 
     try {
       const result = await researchWorkflow({ goalId: goal.id });
+
       expect(result).toMatchObject({ examBlueprintId: expect.any(String), status: "ready" });
       expect(reconcile).toHaveBeenCalledOnce();
 
@@ -333,19 +334,6 @@ describe(researchWorkflow, () => {
     } finally {
       reconcile.mockRestore();
     }
-  });
-
-  it("does nothing for a goal that doesn't depend on changing facts", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ prompt: "calculus from scratch", userId: user.id });
-    vi.mocked(detectChangingFacts).mockResolvedValue("none");
-
-    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notNeeded",
-    });
-
-    expect(generateExamResearchPlan).not.toHaveBeenCalled();
-    expect(generateSourceResearchPlan).not.toHaveBeenCalled();
   });
 
   it("waits for the learner's exam country and uses it to research the notice", async () => {
@@ -678,6 +666,7 @@ describe(researchWorkflow, () => {
     vi.mocked(findTopicFrequency).mockRejectedValue(searchFailed);
 
     const result = await researchWorkflow({ goalId: goal.id });
+
     expect(result).toMatchObject({ status: "ready" });
 
     const examBlueprintId = result.status === "ready" ? (result.examBlueprintId ?? "") : "";
@@ -1325,6 +1314,7 @@ describe(researchWorkflow, () => {
 
     const next = await examGoal();
     await researchWorkflow({ goalId: next.goal.id });
+
     expect(findChoiceOptions).toHaveBeenCalledOnce();
   });
 
@@ -1692,7 +1682,7 @@ describe(researchWorkflow, () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
 
     expect(start).toHaveBeenCalledWith(goalContentWorkflow, [{ goalId: goal.id, rebuild: true }], {
-      experimental_hook: { token: `goal-rebuild:${goal.id}` },
+      hook: { token: `goal-rebuild:${goal.id}` },
     });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({

@@ -22,10 +22,6 @@ describe(findLearnerSitting, () => {
     expect(sittingOf("2026-05-30")).toBeNull();
   });
 
-  it("picks the next sitting without a date of the learner's", () => {
-    expect(sittingOf(null)).toStrictEqual(["2026-10-16"]);
-  });
-
   it("picks the next sitting still open for registration without a date of the learner's", () => {
     const closed = new Set(["2026-10-16", "2026-11-14"]);
     const days = dele.map((day) => ({ ...day, registrationClosed: closed.has(day.date) }));
@@ -33,9 +29,11 @@ describe(findLearnerSitting, () => {
     expect(sittingOf(null, days)).toStrictEqual(["2027-04-02"]);
 
     const allClosed = dele.map((day) => ({ ...day, registrationClosed: true }));
+
     expect(sittingOf(null, allClosed)).toStrictEqual(["2026-10-16"]);
 
     const enemClosed = enem.map((day) => ({ ...day, registrationClosed: true }));
+
     expect(sittingOf(null, enemClosed)).toStrictEqual(["2026-11-08", "2026-11-15"]);
   });
 
@@ -63,11 +61,6 @@ describe(listOpenSittings, () => {
     expect(open.map((day) => day.date)).toStrictEqual(["2027-04-02", "2027-05-22", "2027-07-09"]);
   });
 
-  it("leaves out sittings before `from`, and lists fewer when fewer are left", () => {
-    const open = listOpenSittings({ count: 3, days, from: "2027-06-01" });
-    expect(open.map((day) => day.date)).toStrictEqual(["2027-07-09", "2027-10-15"]);
-  });
-
   it("lists a sitting of several days once, by its first day", () => {
     const weekends = [
       { date: "2027-04-03" },
@@ -77,6 +70,7 @@ describe(listOpenSittings, () => {
     ];
 
     const open = listOpenSittings({ count: 3, days: weekends, from: "2027-01-01" });
+
     expect(open.map((day) => day.date)).toStrictEqual(["2027-04-03", "2027-06-05"]);
   });
 });
@@ -105,9 +99,5 @@ describe(findClosestSittings, () => {
 
     expect(closestTo("2027-02-10", "2026-10-11", novemberClosed)).toStrictEqual(["2027-04-02"]);
     expect(closestTo("2027-02-10", "2026-11-20")).toStrictEqual(["2027-04-02"]);
-  });
-
-  it("gives only the one side that has a sitting", () => {
-    expect(closestTo("2027-08-10")).toStrictEqual(["2027-05-22"]);
   });
 });

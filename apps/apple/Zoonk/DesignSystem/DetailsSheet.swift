@@ -89,8 +89,10 @@ struct SheetRow<Leading: View, Trailing: View, Content: View, Footer: View>: Vie
         trailing
       }
       .disclosureChevron()
+      .paddedAsDividedRow()
     }
     .tint(.primary)
+    .padsItselfAsDividedRow()
     .sheet(isPresented: $isOpen, onDismiss: onDismiss) {
       DetailsSheet(title: title) {
         content

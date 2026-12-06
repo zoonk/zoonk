@@ -87,11 +87,34 @@ async function expectRightArrow({ readsOn }: { readsOn: boolean }) {
   await expect.element(heading(AFTER.title)).not.toBeInTheDocument();
 }
 
-const cases = previewEntries.flatMap((entry) =>
-  entry.states
-    .filter((state) => state !== "checked")
-    .map((state) => [`${entry.id} (${state})`, entry, state] as const),
-);
+/** Variants that take the same keys and touches as another entry here. */
+const SAME_INPUT_AS_ANOTHER = new Set([
+  "activity-combinationGrid-timesTable",
+  "activity-formulaModel-calculator",
+  "activity-formulaModel-simulation",
+  "activity-guessReveal-cited",
+  "activity-guessReveal-money",
+  "activity-guessReveal-moneyMillions",
+  "activity-lineCrossing-breakEven",
+  "activity-patternTester-spreadsheet",
+  "challenge-chart",
+  "explanation-limits",
+  "explanation-wide-names",
+  "language-listening",
+  "language-listening-sound",
+  "picture-options-missing",
+  "picture-options-pending",
+  "picture-pending",
+]);
+
+/** A missed screen is built the same as the one being answered. */
+const cases = previewEntries
+  .filter((entry) => !SAME_INPUT_AS_ANOTHER.has(entry.id))
+  .flatMap((entry) =>
+    entry.states
+      .filter((state) => state !== "checked" && state !== "missed")
+      .map((state) => [`${entry.id} (${state})`, entry, state] as const),
+  );
 
 describe("turning every screen", () => {
   it.each(cases)("%s", async (_name, entry, state) => {
@@ -102,15 +125,19 @@ describe("turning every screen", () => {
     });
 
     await expect.element(heading(BEFORE.title)).toBeVisible();
+
     await pressOnPage("ArrowRight");
+
     await expect.element(heading(BEFORE.title)).not.toBeInTheDocument();
 
     await swipeBack();
     await pressOnPage("ArrowRight");
+
     await expect.element(heading(BEFORE.title)).not.toBeInTheDocument();
 
     await expectRightArrow({ readsOn: isReadStep(screen) });
     await pressOnPage("ArrowLeft");
+
     await expect.element(heading(BEFORE.title)).toBeVisible();
   });
 });

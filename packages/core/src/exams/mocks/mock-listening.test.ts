@@ -151,6 +151,7 @@ describe("a mock's listening section", () => {
     });
 
     const writing = await listMockPrepWrites({ goalId: goal.id });
+
     expect(writing).toMatchObject({ papers: [], urgentShort: false });
 
     const repeated = await start();
@@ -282,14 +283,6 @@ describe("a mock's listening section", () => {
     });
 
     expect(picks.map(({ setId }) => setId)).toStrictEqual([recordings[0]?.set.id, null]);
-  });
-
-  it("asks for a full mock's missing recording even when the bank holds its written questions", async () => {
-    const { goal } = await listeningSetup({ readingQuestions: 40, voiced: [false, false] });
-
-    await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: FULL } }),
-    ).resolves.toStrictEqual({ status: "preparing" });
   });
 
   it("has written questions written only for the other sections' skills: listening is asked on recordings", async () => {

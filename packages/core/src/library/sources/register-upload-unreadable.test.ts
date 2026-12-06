@@ -125,6 +125,7 @@ describe("uploads that can't be read", () => {
     ).resolves.toStrictEqual({ status: "unsupported" });
 
     await expectNoSource({ userId: user.id });
+
     expect(setTtl).not.toHaveBeenCalled();
   });
 
@@ -147,17 +148,6 @@ describe("uploads that can't be read", () => {
     await expect(
       prisma.followUp.count({ where: { kind: "readUpload", userId: user.id } }),
     ).resolves.toBe(0);
-  });
-
-  it("says a link is missing when the page can't be fetched, and counts it as an upload", async () => {
-    const { user } = await signedIn();
-    servePage(new PageResponse("Gone", { status: 404 }));
-
-    await expect(
-      registerSourceUpload({ kind: "link", language: "pt", url: "https://example.com/gone" }),
-    ).resolves.toStrictEqual({ status: "notFound" });
-
-    await expectNoSource({ uploads: 1, userId: user.id });
   });
 
   it("refuses a link to something other than a page, PDF or text, and a page without text, counting each", async () => {

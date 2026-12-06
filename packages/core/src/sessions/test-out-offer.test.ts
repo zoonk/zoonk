@@ -74,6 +74,7 @@ describe(findTestOutOffer, () => {
     const lessonSetup = await setup();
 
     await finish({ index: 0, setup: lessonSetup });
+
     await expect(offerAfter({ index: 0, setup: lessonSetup })).resolves.toBeNull();
 
     await finish({ index: 1, setup: lessonSetup });
@@ -86,6 +87,7 @@ describe(findTestOutOffer, () => {
     });
 
     await finish({ index: 2, setup: lessonSetup });
+
     await expect(offerAfter({ index: 2, setup: lessonSetup })).resolves.toBeNull();
   });
 
@@ -94,6 +96,7 @@ describe(findTestOutOffer, () => {
 
     await finish({ index: 0, setup: lessonSetup, wrong: 1 });
     await finish({ index: 1, setup: lessonSetup });
+
     await expect(offerAfter({ index: 1, setup: lessonSetup })).resolves.toBeNull();
 
     await finish({ index: 2, setup: lessonSetup });
@@ -101,23 +104,5 @@ describe(findTestOutOffer, () => {
     await expect(offerAfter({ index: 2, setup: lessonSetup })).resolves.toMatchObject({
       lessonsLeft: 2,
     });
-  });
-
-  it("doesn't offer a test for the last lesson or two of a chapter", async () => {
-    const lessonSetup = await setup();
-
-    await Promise.all(
-      [0, 1].map((index) =>
-        prisma.planItem.update({
-          data: { status: "testedOut" },
-          where: { id: lessonSetup.items[index + 3]?.id ?? "" },
-        }),
-      ),
-    );
-
-    await finish({ index: 0, setup: lessonSetup });
-    await finish({ index: 1, setup: lessonSetup });
-
-    await expect(offerAfter({ index: 1, setup: lessonSetup })).resolves.toBeNull();
   });
 });

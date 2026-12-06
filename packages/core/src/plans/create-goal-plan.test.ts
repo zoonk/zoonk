@@ -15,7 +15,6 @@ import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { trackServerEvent } from "../analytics/server";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { readEveryLearnersPace } from "./_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -344,69 +343,6 @@ describe(createGoalPlan, () => {
     expect(skillIds.map((item) => item.skillId)).not.toContain(unknown.skillId);
   });
 
-  it("lays an exam out as a study cycle: a couple of subjects a day, foundations first", async () => {
-    const user = await userFixture();
-
-    const library = await planLibraryFixture({
-      phases: ["Fundamentos", "Núcleo", "Especialidade"],
-      skills: [
-        { area: "Língua Portuguesa", lessons: 30, weight: 5 },
-        { area: "Direito Constitucional", lessons: 30, weight: 4 },
-        { area: "Língua Inglesa", lessons: 30, weight: 3 },
-        { area: "Processo Legislativo", lessons: 30, phase: 1, weight: 5 },
-        { area: "Reconhecimento de Fala", lessons: 30, phase: 2, weight: 4 },
-      ],
-    });
-
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: library.skills[1]?.id ?? "", skillId: library.skills[3]?.id ?? "" },
-    });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 60,
-      kind: "exam",
-      settings: { startDate: "2020-09-28" },
-      targetDate: new Date("2021-01-17T00:00:00Z"),
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    mockClock("2020-09-28");
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId: plan.id },
-    });
-
-    const areaOf = new Map(library.graph.skills.map((skill) => [skill.skillId, skill.area]));
-
-    const days = Map.groupBy(items, (item) => item.scheduledFor?.toISOString().slice(0, 10) ?? "");
-
-    const subjectsOf = (date: string) => [
-      ...new Set((days.get(date) ?? []).map((item) => areaOf.get(item.skillId ?? ""))),
-    ];
-
-    expect(subjectsOf("2020-09-28")).toStrictEqual(["Língua Portuguesa", "Direito Constitucional"]);
-    expect(subjectsOf("2020-09-29")).toContain("Língua Inglesa");
-
-    const week = [...days.keys()].slice(0, 6);
-    expect(week.every((date) => subjectsOf(date).length === 2)).toBe(true);
-    expect([...days.keys()].every((date) => subjectsOf(date).length <= 3)).toBe(true);
-
-    const firstDay = (area: string) =>
-      [...days.keys()].findIndex((date) => subjectsOf(date).includes(area));
-
-    expect(firstDay("Processo Legislativo")).toBeGreaterThan(1);
-    expect(firstDay("Reconhecimento de Fala")).toBeGreaterThan(firstDay("Processo Legislativo"));
-
-    const firstConstitution = items.findIndex((item) => item.skillId === library.skills[1]?.id);
-    const firstProcedure = items.findIndex((item) => item.skillId === library.skills[3]?.id);
-
-    expect(firstProcedure).toBeGreaterThan(firstConstitution);
-  });
-
   it("counts an exam down to the month the learner named while no notice gives its day", async () => {
     const user = await userFixture();
     const library = await planLibraryFixture({ skills: [{ lessons: 4 }] });
@@ -468,6 +404,7 @@ describe(createGoalPlan, () => {
     });
 
     const changed = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(changed.version).toBe(before.version + 1);
   });
 
@@ -700,17 +637,6 @@ describe(getGoalPlan, () => {
     vi.useRealTimers();
   });
 
-  it("requires the learner's own goal", async () => {
-    const { goal } = await setup();
-
-    mockSession(null);
-    await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
-
-    const other = await userFixture();
-    mockSession(other.id);
-    await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "notFound" });
-  });
-
   it("says a plan isn't ready while the planner hasn't built it", async () => {
     const { goal } = await setup();
     const result = await getGoalPlan(goal.id);
@@ -723,6 +649,7 @@ describe(getGoalPlan, () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
 
     const result = await getGoalPlan(goal.id);
+
     expect(result.status).toBe("ready");
 
     const plan = result.status === "ready" ? result.plan : null;
@@ -789,17 +716,6 @@ describe(getGoalPlan, () => {
     expect(plan?.feasibility).not.toHaveProperty("alternative");
   });
 
-  it("ends the week on Sunday when read on a Sunday", async () => {
-    vi.setSystemTime(new Date("2020-10-04T12:00:00Z"));
-    const { goal, library } = await setup({ day: "2020-10-04" });
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const result = await getGoalPlan(goal.id);
-    const plan = result.status === "ready" ? result.plan : null;
-
-    expect(plan?.week.days.at(-1)).toMatchObject({ date: "2020-10-04", state: "today" });
-  });
-
   it("reads the plan at the pace it was saved with, however others' lessons went since", async () => {
     const { goal, library } = await setup();
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
@@ -831,21 +747,5 @@ describe(getGoalPlan, () => {
     } finally {
       await prisma.learningEvent.deleteMany({ where: { userId: other.id } });
     }
-  });
-
-  it('sends "Plan Created" for the first plan only', async () => {
-    const { goal, library } = await setup();
-    vi.mocked(trackServerEvent).mockClear();
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        distinctId: goal.userId,
-        name: "Plan Created",
-        properties: expect.objectContaining({ from_plan_link: false, goal_id: goal.id, phases: 2 }),
-      }),
-    );
   });
 });

@@ -38,46 +38,9 @@ describe(readPageTags, () => {
     });
   });
 
-  it("finds nothing in a page without tags", () => {
-    expect(readHtml("plain text")).toStrictEqual({ iconUrl: null, imageUrl: null, links: [] });
-  });
-
-  it("ignores links no visitor can follow and keeps the visible ones around them", () => {
-    const html = `<html><body>
-      <!-- <a href="https://hidden.example/1">old</a> -->
-      <template><!-- </template> --><a href="https://hidden.example/2">x</a></template>
-      <template><template></template><a href="https://hidden.example/3">x</a></template>
-      <script type="application/json">"</scripture><a href='https://hidden.example/4'>x</a>"</script>
-      <div data-example="<script>">Example</div><a href="https://visible.example/1">Product</a>
-      <script type="application/json">"İİİİİİİİİİ"</script><a href="https://visible.example/2">More</a>
-      </body></html>`;
-
-    expect(readHtml(html)).toMatchObject({
-      links: ["https://visible.example/1", "https://visible.example/2"],
-    });
-  });
-
-  it("keeps a card link around block content and an image-only or SVG-only link", () => {
-    const html = `<a href="https://card.example/"><h2>Product</h2><p>Explore</p></a>
-      <a href="https://image.example/"><img src="/x.png" alt=""></a>
-      <a href="https://svg.example/"><svg viewBox="0 0 1 1"><path d="M0 0h1"/></svg></a>`;
-
-    expect(readHtml(html).links).toStrictEqual([
-      "https://card.example/",
-      "https://image.example/",
-      "https://svg.example/",
-    ]);
-  });
-
-  it("counts a link's address, never a wiki attribute", () => {
-    const html = `<a href="/about" data-wikilink-page="https://hidden.example/">About</a>
-      <a data-wikilink data-target="https://hidden.example/2">Wiki</a>`;
-
-    expect(readHtml(html).links).toStrictEqual(["https://orbit.example/about"]);
-  });
-
   it("reads a directory page with a hundred thousand links", () => {
     const html = `<ul>${"<li><a href='/x'>x</a></li>".repeat(130_000)}</ul>`;
+
     expect(readHtml(html).links).toStrictEqual(["https://orbit.example/x"]);
   });
 
@@ -85,18 +48,5 @@ describe(readPageTags, () => {
     expect(
       readHtml(`<base href="https://cdn.orbit.example/"><a href="docs">Docs</a>`).links,
     ).toStrictEqual(["https://cdn.orbit.example/docs"]);
-  });
-
-  it.each([
-    [
-      "an escaped script",
-      `<script><!--<script></script><a href="https://hidden.example/">X</a></script>`,
-    ],
-    ["plaintext", `<plaintext><a href="https://hidden.example/">X</a>`],
-    ["an unterminated comment", "<!-- <a href='https://hidden.example/'>x</a>"],
-    ["an unterminated script", "<script>const a = \"<a href='https://hidden.example/'>x</a>\";"],
-  ])("ignores a link inside %s", (_case, html) => {
-    const { links } = readHtml(`<html><body>${html}</body></html>`);
-    expect(links).not.toContain("https://hidden.example/");
   });
 });

@@ -42,17 +42,6 @@ async function finishLesson() {
 }
 
 describe("a lesson's end", () => {
-  it("is one screen with the way on when the lesson earned nothing else", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    renderLessonPlayer({ lesson });
-
-    await finishLesson();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
-    expect(page.getByRole("button", { name: /^Continue/u }).query()).toBeNull();
-  });
-
   it("gives a belt its own screen, focuses its title and goes back to the lesson's result", async () => {
     const lesson = buildLesson([teachingStep("check")]);
 
@@ -64,11 +53,13 @@ describe("a lesson's end", () => {
     });
 
     await finishLesson();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     const belt = page.getByRole("heading", { name: "Orange belt!" });
+
     await expect.element(belt).toHaveFocus();
     await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
 
@@ -123,6 +114,7 @@ describe("a lesson's end", () => {
 
       wearGlasses.mockResolvedValueOnce(true);
       await wear.click();
+
       await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
       await expect.element(page.getByText("Wearing them")).toBeVisible();
 

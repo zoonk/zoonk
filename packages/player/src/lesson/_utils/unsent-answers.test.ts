@@ -54,6 +54,7 @@ describe("answers kept on the device until they're saved", () => {
     expect(readUnsentAnswers(MAYA)).toStrictEqual([miss, retry]);
 
     dropUnsentAnswer({ ...MAYA, attemptId: miss.attemptId });
+
     expect(readUnsentAnswers(MAYA)).toStrictEqual([retry]);
   });
 

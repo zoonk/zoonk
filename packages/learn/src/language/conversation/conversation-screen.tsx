@@ -271,33 +271,37 @@ export function ConversationScreen({
 
   if (result && view.kind === "speakingMock") {
     return (
-      <SpeakingMockResult
-        buddy={buddy}
-        conversation={view}
-        earned={earned}
-        exitHref={hrefs.exit}
-        feedback={result.feedback?.kind === "speakingMock" ? result.feedback : null}
-        nextHref={hrefs.next}
-        onTryAgain={actions.startAgain ?? null}
-      />
+      <CelebrationScope play={!openedWithResult}>
+        <SpeakingMockResult
+          buddy={buddy}
+          conversation={view}
+          earned={earned}
+          exitHref={hrefs.exit}
+          feedback={result.feedback?.kind === "speakingMock" ? result.feedback : null}
+          nextHref={hrefs.next}
+          onTryAgain={actions.startAgain ?? null}
+        />
+      </CelebrationScope>
     );
   }
 
   if (result && view.examTask) {
     return (
-      <ExamSpeakingResult
-        buddy={buddy}
-        conversation={view}
-        earned={earned}
-        examTask={view.examTask}
-        exitHref={hrefs.exit}
-        feedback={result.feedback?.kind === "examSpeaking" ? result.feedback : null}
-        nextHref={hrefs.next}
-        nextTaskHref={
-          view.examTask.nextTask && hrefs.nextTask ? hrefs.nextTask(view.examTask.nextTask) : null
-        }
-        onTryAgain={actions.startAgain ?? null}
-      />
+      <CelebrationScope play={!openedWithResult}>
+        <ExamSpeakingResult
+          buddy={buddy}
+          conversation={view}
+          earned={earned}
+          examTask={view.examTask}
+          exitHref={hrefs.exit}
+          feedback={result.feedback?.kind === "examSpeaking" ? result.feedback : null}
+          nextHref={hrefs.next}
+          nextTaskHref={
+            view.examTask.nextTask && hrefs.nextTask ? hrefs.nextTask(view.examTask.nextTask) : null
+          }
+          onTryAgain={actions.startAgain ?? null}
+        />
+      </CelebrationScope>
     );
   }
 

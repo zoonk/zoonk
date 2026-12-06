@@ -1,4 +1,5 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { normalizeString } from "@zoonk/utils/string";
 import { FORMAT_WORDS, type FactEntry, describePoints, toFacts } from "./blueprint-fact-claims";
 import {
   type ExtractionDocument,
@@ -37,14 +38,32 @@ function describePenalty(row: MarkingRow & { wrongPoints: number }): string {
 
 type PointsSource = { documents: ExtractionDocument[]; found: Passage[]; scoring: Scoring };
 
+/** A row overlapping another (same part; same format and selection, or one for every format) covers only some questions. */
+export function isPartialRow({ row, rows }: { row: MarkingRow; rows: readonly MarkingRow[] }) {
+  const part = normalizeString(row.part ?? "");
+
+  return rows.some(
+    (other) =>
+      other !== row &&
+      normalizeString(other.part ?? "") === part &&
+      (other.format === null ||
+        row.format === null ||
+        (other.format === row.format && other.select === row.select)),
+  );
+}
+
 function markingFacts({ documents, found, scoring }: PointsSource): FactEntry[] {
   return scoring.marking.flatMap((row, index) => {
     const id = `mock.scoring.marking.${index}`;
     const scope = describeRowScope(row);
+    // The check reads "a right answer" as every one in the scope.
+    const answer = isPartialRow({ row, rows: scoring.marking })
+      ? "a right answer to some of its questions"
+      : "a right answer";
 
     return toFacts({
       claims: [
-        { id, statement: `In ${scope}, a right answer earns ${describePoints(row.points)}` },
+        { id, statement: `In ${scope}, ${answer} earns ${describePoints(row.points)}` },
         row.questions !== null && {
           id: `${id}.questions`,
           statement: `In ${scope}, ${row.questions} questions are worth ${describePoints(row.points)} each`,

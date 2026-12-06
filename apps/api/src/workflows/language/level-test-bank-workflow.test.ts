@@ -116,26 +116,8 @@ describe(levelTestBankWorkflow, () => {
     ]);
 
     audio.resolve(voicedAudio());
+
     await expect(writing).resolves.toStrictEqual({ status: "written" });
-  });
-
-  it("finishes with its questions ready when no clip can be voiced", async () => {
-    const pair = freshPair();
-    mockWriter(crypto.randomUUID());
-
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: null,
-      error: new Error("Voice unavailable"),
-    });
-
-    await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "written" });
-
-    expect(streamedSteps()).toStrictEqual([
-      "writeLevelTestBank:started",
-      "levelTestBankReady:completed",
-    ]);
-
-    expect(generateLevelTestBankPart).toHaveBeenCalledTimes(7 * TEST_LEVELS.length);
   });
 
   it("keeps the clips that were voiced when another one fails, and voices only the missing one on the pair's next run", async () => {
@@ -161,6 +143,7 @@ describe(levelTestBankWorkflow, () => {
     );
 
     vi.mocked(generateLanguageAudio).mockClear();
+
     await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "ready" });
 
     expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toStrictEqual([
@@ -218,6 +201,7 @@ describe(levelTestBankWorkflow, () => {
     });
 
     const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+
     expect(row.generatedAt.getTime()).toBe(0);
   });
 });

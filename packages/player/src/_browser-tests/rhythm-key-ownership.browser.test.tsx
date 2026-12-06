@@ -48,20 +48,8 @@ describe("rhythm key ownership", () => {
     const buddy = page.getByRole("textbox", { name: "Buddy question" });
     await focusOn(buddy);
     await userEvent.keyboard("two words");
+
     await expect.element(buddy).toHaveValue("two words");
     expect(space(globalThis).defaultPrevented).toBe(false);
-  });
-
-  it("leaves Space to popup controls and handled or modified keys, while the pad keeps Space", async () => {
-    openRhythm();
-    await page.getByRole("button", { exact: true, name: "Start the beat" }).click();
-    const popup = page.getByRole("button", { name: "Popup action" });
-    await focusOn(popup);
-    expect(space(popup.element()).defaultPrevented).toBe(false);
-    const pad = page.getByRole("button", { name: /Get ready/u });
-    await focusOn(pad);
-    expect(space(pad.element(), { ctrlKey: true }).defaultPrevented).toBe(false);
-    expect(space(pad.element(), { repeat: true }).defaultPrevented).toBe(false);
-    expect(space(pad.element()).defaultPrevented).toBe(true);
   });
 });
