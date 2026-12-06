@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Main's `PlanAudienceChoice`: whom the lessons are written for, as the learner says it about
-/// themselves. A new answer rebuilds the plan, so it asks first; the old answer stays picked until
-/// the new one saves.
 struct PlanAudienceSection: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var asking: GoalAudience.Audience?

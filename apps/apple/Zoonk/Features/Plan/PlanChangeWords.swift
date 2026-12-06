@@ -19,7 +19,6 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   let kind: String
   var activities: [String]?
   var aim: String?
-  /// `practitioner` or `general`: whom the lessons are written for.
   var audience: String?
   var anchorLessonId: String?
   var areas: [String]?
@@ -78,7 +77,6 @@ enum PlanChangeWords {
 
   /// The line under a change once it's answered.
   static func appliedLine(todaySession: String?, switchesAudience: Bool = false) -> String {
-    // New lessons for another reader are written after the answer; the current ones stay meanwhile.
     if switchesAudience {
       return String(
         localized: "Done. Keep studying these lessons until the new ones are ready.", table: "Plan",
@@ -122,7 +120,6 @@ enum PlanChangeWords {
       why: reason ?? (operations.isEmpty ? nil : statements(operations, dateKind: dateKind)))
   }
 
-  /// What made the app offer lessons for another reader, in the learner's terms.
   private static func audienceWhy(_ effect: PlanEffect?) -> String? {
     switch effect?.audience?.cause {
     case "background":

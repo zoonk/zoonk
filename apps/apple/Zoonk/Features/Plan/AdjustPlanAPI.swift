@@ -164,11 +164,9 @@ struct PlanEffect: Decodable, Equatable, Sendable {
     let skill: String
   }
 
-  /// Whom the lessons ahead are written for, before and after (`general` or `practitioner`).
   struct AudienceMove: Decodable, Equatable, Sendable {
     let after: String
     let before: String
-    /// What an offer came from: `background`, `goDeeper` or `hardLessons`; nil for the learner's own.
     var cause: String?
   }
 

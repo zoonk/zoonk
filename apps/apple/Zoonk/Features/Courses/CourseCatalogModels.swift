@@ -43,7 +43,6 @@ struct CourseOrganization: Codable, Equatable, Identifiable, Sendable {
 }
 
 struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
-  /// `practitioner` for a course written for people who work in its field; nil for everyone.
   var audience: String? = nil
   let description: String?
   let estimatedMinutes: Int
@@ -66,7 +65,6 @@ struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
 struct Course: Codable, Equatable, Identifiable, Sendable {
   /// Oldest first: the first is the course's subject.
   let categories: [CourseCategory]
-  /// `practitioner` for a course written for people who work in its field; nil for everyone.
   var audience: String? = nil
   /// Set only for a course written for a country other than its language's own.
   var contentCountry: ContentCountry? = nil

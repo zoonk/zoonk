@@ -74,7 +74,6 @@ enum PlanChangeEffect {
       ?? eventConsequence(effect, today: today)
   }
 
-  /// Whom the lessons ahead are written for: no count or date moves until they're written.
   private static func audienceConsequence(_ audience: PlanEffect.AudienceMove)
     -> PlanChangeConsequence
   {

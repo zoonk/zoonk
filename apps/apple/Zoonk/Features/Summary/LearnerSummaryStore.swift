@@ -160,8 +160,6 @@ final class LearnerSummaryStore {
     }
   }
 
-  /// False when it didn't save. A new audience starts rebuilding the plan, which its notice says
-  /// until the new lessons are ready.
   func setAudience(_ audience: GoalAudience.Audience, goalID: String) async -> Bool {
     let result = await saves.save { [api, cache] in
       let result = await cache.mutate(invalidating: [.goals]) { identity in

@@ -61,7 +61,6 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   var examplesCountry: CountryChoice? = nil
   /// The countries a picker for this goal offers first.
   var suggestedCountries: [CountryChoice] = []
-  /// Whom a learn goal's lessons are written for; nil for a subject that isn't a field.
   var audience: GoalAudience? = nil
 
   /// The goal's one rebuild, whether a new country or a new audience asked for it.
@@ -146,7 +145,6 @@ protocol LearnerSummaryAPIClient {
     -> ContentCountryChange
   /// Only from the learner's tap: runs a failed rebuild again.
   func retryRebuild(token: String, goalID: String) async throws
-  /// The learner's own audience (`practitioner` or `general`); a new one rebuilds the plan.
   func setAudience(token: String, goalID: String, audience: String) async throws
 }
 
