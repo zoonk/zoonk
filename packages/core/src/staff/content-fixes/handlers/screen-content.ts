@@ -36,13 +36,21 @@ function romanizationProblem(kind: StepKind, content: Json): string | null {
   return broken ? `"${broken[0]}": ${ROMANIZATION_RULE}` : null;
 }
 
-function field(content: Json | undefined, key: string): unknown {
+function field(content: unknown, key: string) {
   return isJsonObject(content) ? content[key] : undefined;
 }
 
 /** A drawn chart kept as the screen had it was checked when it was stored. */
-function visualProblems({ before, content, tables }: DataCheck): string[] {
-  const visual = lessonVisualSchema.safeParse(field(content, "visual"));
+function visualProblems({
+  before,
+  tables,
+  value,
+}: {
+  before: unknown;
+  tables: DataTables;
+  value: unknown;
+}): string[] {
+  const visual = lessonVisualSchema.safeParse(value);
 
   if (!visual.success) {
     return [];
@@ -51,9 +59,29 @@ function visualProblems({ before, content, tables }: DataCheck): string[] {
   const kept =
     visual.data.kind !== "timeline" &&
     visual.data.drawnFrom !== null &&
-    isDeepStrictEqual(field(content, "visual"), field(before, "visual"));
+    isDeepStrictEqual(value, before);
 
   return kept ? [] : checkDrawnVisual({ tables, visual: visual.data });
+}
+
+function challengeVisualProblems({ before, content, tables }: DataCheck): string[] {
+  const nodes = field(content, "nodes");
+  const previous = field(before, "nodes");
+
+  const beforeById = new Map(
+    (Array.isArray(previous) ? previous : []).map((node) => [
+      field(node, "id"),
+      field(node, "visual"),
+    ]),
+  );
+
+  return (Array.isArray(nodes) ? nodes : []).flatMap((node) =>
+    visualProblems({
+      before: beforeById.get(field(node, "id")),
+      tables,
+      value: field(node, "visual"),
+    }),
+  );
 }
 
 function activityProblems({ before, content, tables }: DataCheck): string[] {
@@ -79,10 +107,13 @@ type DataCheck = { before?: Json; content: Json; tables: DataTables };
  * a named source without its table, or values that differ from the table's cells, is refused.
  */
 function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null {
-  const problems =
-    check.kind === "activity"
-      ? activityProblems(check)
-      : [...visualProblems(check), ...exploreProblems(check)];
+  const { before, content, tables } = check;
+
+  const problems = [
+    ...(check.kind === "activity" ? activityProblems(check) : exploreProblems(check)),
+    ...visualProblems({ before: field(before, "visual"), tables, value: field(content, "visual") }),
+    ...(check.kind === "challenge" ? challengeVisualProblems(check) : []),
+  ];
 
   return problems.length > 0 ? problems.join(" ") : null;
 }
