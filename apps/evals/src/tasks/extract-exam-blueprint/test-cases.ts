@@ -789,11 +789,11 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         },
         {
           title: "Speaking Band Descriptors",
-          url: "https://ielts.org/cdn/ielts-guides/ielts-speaking-band-descriptors.pdf",
+          url: "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-speaking-band-descriptors.pdf",
         },
         {
           title: "Writing Band Descriptors",
-          url: "https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf",
+          url: "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf",
         },
         {
           title: "IELTS Academic: Reading test format",
@@ -1058,7 +1058,10 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     language: "es",
     userInput: {
       documents: [
-        { title: "Cuándo es el DELE", url: "https://examenes.cervantes.es/es/dele/cuando" },
+        {
+          title: "Información para las convocatorias DELE y CCSE 2027",
+          url: "https://cervantes.org/es/examenes/dele",
+        },
         {
           title: "Guía de examen DELE B2",
           url: "https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf",

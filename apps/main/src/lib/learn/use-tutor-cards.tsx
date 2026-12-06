@@ -10,10 +10,10 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
+import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
-import { getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import {
@@ -32,7 +32,6 @@ const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
   memory: "/settings/memory",
   mistakes: "/mistakes",
   pronunciation: "/pronunciation",
-  startGoal: getGoalStartHref,
   stats: "/stats",
   subject: (key) => `/plan/${key}`,
 };
@@ -41,6 +40,7 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
   const router = useRouter();
   const startTestOut = useStartTestOut();
   const startConversation = useOpenLanguageConversation();
+  const sendGoal = useSendGoal();
   const learner = useFrameLearner();
   const summary = learner.status === "ready" ? learner.summary : null;
   const goals = summary?.goals ?? null;
@@ -77,6 +77,7 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
         getGoalRegion: (id) => goals?.find((goal) => goal.id === id)?.targetRegion ?? null,
         getHomeCountry: () => homeCountry,
         hrefs: TOOL_HREFS,
+        sendGoal,
         setGoalContentCountry: ({ country, goalId: id }) =>
           apply(() => applyGoalContentCountryAction(id, country)),
         setGoalRegion: ({ goalId: id, region }) => apply(() => applyGoalCountryAction(id, region)),
@@ -86,7 +87,7 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
         startTestOut,
       },
     };
-  }, [goalId, goals, homeCountry, router, startConversation, startTestOut]);
+  }, [goalId, goals, homeCountry, router, sendGoal, startConversation, startTestOut]);
 }
 
 export type MainTutorCards = TutorCards & { appLinks: ReturnType<typeof useTutorAppLinks> };

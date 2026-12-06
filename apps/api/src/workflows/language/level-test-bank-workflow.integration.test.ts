@@ -53,6 +53,22 @@ function uniquePair() {
   return { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
 }
 
+/** The bank's audio run, which the bank's run starts and doesn't wait for, has settled. */
+function audioSettled(pair: ReturnType<typeof uniquePair>, audioFailures: number) {
+  return expect
+    .poll(
+      async () => {
+        const bank = await prisma.languageLevelTest.findUniqueOrThrow({
+          where: { languagePair: pair },
+        });
+
+        return audioFailures === 0 ? bank.audioOwedAt : bank.audioFailures;
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(audioFailures === 0 ? null : audioFailures);
+}
+
 describe(levelTestBankWorkflow, () => {
   it("retries only the failed writing call and ends the stream once the bank is ready", async () => {
     const passage = crypto.randomUUID();
@@ -76,9 +92,12 @@ describe(levelTestBankWorkflow, () => {
 
     vi.mocked(generateLanguageAudio).mockResolvedValue(voiced());
 
-    const run = await start(levelTestBankWorkflow, [{ pair: uniquePair() }]);
+    const pair = uniquePair();
+    const run = await start(levelTestBankWorkflow, [{ pair }]);
 
     await expect(run.returnValue).resolves.toStrictEqual({ status: "written" });
+
+    await audioSettled(pair, 0);
 
     expect(attempts.size).toBe(42);
     expect([...attempts].filter(([, count]) => count !== 1)).toStrictEqual([["B2-listening-4", 2]]);
@@ -100,7 +119,7 @@ describe(levelTestBankWorkflow, () => {
     );
   });
 
-  it("retries a failed clip alone and finishes with its questions ready when one never voices", async () => {
+  it("retries a failed clip alone and counts the bank's audio run as failed when one never voices", async () => {
     const passage = crypto.randomUUID();
     const pair = { language: `x${passage.slice(0, 8)}`, targetLanguage: "ja" };
     const flaky = `${passage} A2`;
@@ -120,6 +139,9 @@ describe(levelTestBankWorkflow, () => {
     const run = await start(levelTestBankWorkflow, [{ pair }]);
 
     await expect(run.returnValue).resolves.toStrictEqual({ status: "written" });
+
+    await audioSettled(pair, 1);
+
     expect(generateLevelTestBankPart).toHaveBeenCalledTimes(42);
 
     expect(Object.fromEntries(tries)).toStrictEqual({

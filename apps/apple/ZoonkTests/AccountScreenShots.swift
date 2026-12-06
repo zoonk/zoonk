@@ -6,7 +6,7 @@ import XCTest
 /// Review pictures of the statistics, exam and account screens with made-up data, written only on
 /// demand: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test
 /// ONLY_TESTING=ZoonkTests/AccountScreenShots`. With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the
-/// Statistics overview and Activity are measured too, for `pr:media adopt`.
+/// Statistics overview, Activity and Patterns are measured too, for `pr:media adopt`.
 @MainActor
 final class AccountScreenShots: XCTestCase {
   func testWritesStatistics() async throws {
@@ -20,7 +20,7 @@ final class AccountScreenShots: XCTestCase {
         try await write(
           StatisticsScreen(section: section), progress: progress, scheme: scheme,
           to: folder.appending(path: "\(name).\(scheme == .dark ? "dark" : "light").png"),
-          measured: scheme == .light && [nil, .activity].contains(section))
+          measured: scheme == .light && [nil, .activity, .patterns].contains(section))
       }
 
       try await write(

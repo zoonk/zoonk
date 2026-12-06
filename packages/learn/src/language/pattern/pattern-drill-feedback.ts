@@ -1,7 +1,12 @@
 import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
-import { type ChoiceFeedback } from "../../questions/choice-question";
 
 export type DrillQuestion = MistakePatternView["drill"][number];
+
+export type DrillFeedback = {
+  correctAnswer: { selectedIndex: number };
+  explanation: string | null;
+  isCorrect: boolean;
+};
 
 function isSameAnswer(chosen: string, answer: string): boolean {
   return chosen.trim() === answer.trim();
@@ -13,7 +18,7 @@ export function toDrillFeedback({
 }: {
   answer: string | null;
   question: DrillQuestion;
-}): ChoiceFeedback | null {
+}): DrillFeedback | null {
   if (answer === null) {
     return null;
   }
