@@ -91,12 +91,7 @@ function listShareTerms({
   });
 }
 
-/**
- * Each subject's share of the final score, split by points within each stated share and within what
- * no stated share covers. A qualifying test's subjects get 0; null where an uncovered subject's
- * points are unknown.
- */
-export function listSubjectShares(structure: ExamStructure): (number | null)[] {
+function splitShareTerms(structure: ExamStructure) {
   const scoring = structure.subjects.filter(
     (subject) => !isQualifyingSubject({ structure, subject }),
   );
@@ -113,6 +108,22 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
   const contributions = terms.map((term) =>
     splitTerm({ term, weights: weights.get(term) ?? new Map() }),
   );
+
+  return { contributions, counted, places, scoring, terms };
+}
+
+/** What each subject takes of each final-score term, in the order of `finalShares`. */
+export function listTermShares(structure: ExamStructure): ReadonlyMap<Subject, number | null>[] {
+  return splitShareTerms(structure).contributions;
+}
+
+/**
+ * Each subject's share of the final score, split by points within each stated share and within what
+ * no stated share covers. A qualifying test's subjects get 0; null where an uncovered subject's
+ * points are unknown.
+ */
+export function listSubjectShares(structure: ExamStructure): (number | null)[] {
+  const { contributions, counted, places, scoring, terms } = splitShareTerms(structure);
 
   const uncovered = scoring.filter((subject) =>
     contributions.every((shares) => !shares.has(subject)),

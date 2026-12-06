@@ -221,7 +221,7 @@ export async function loadWrittenPracticeView({
       const own = byPart.get(part.name) ?? [];
       const ownTasks = tasks.filter((task) => task.section === part.name);
 
-      const share = getWrittenPartShare({ part: part.name, structure });
+      const share = getWrittenPartShare({ part: part.name, structure: chosen ?? structure });
 
       return {
         answers: toHistory(own),

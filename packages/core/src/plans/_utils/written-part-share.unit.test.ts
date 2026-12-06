@@ -100,4 +100,41 @@ describe(getWrittenPartShare, () => {
   it("gives no share when no final-score term names the written part", () => {
     expect(getWrittenPartShare({ part: SECOND, structure: unesp([]) })).toBeNull();
   });
+
+  it("counts only what the written test's subject takes of the written part's term", () => {
+    const structure = exam({
+      finalShares: [
+        { citation, parts: ["Objective"], share: 0.5 },
+        { citation, parts: ["Written"], share: 0.5 },
+      ],
+      sections: [
+        { day: 1, kind: "objective", minutes: 240, name: "Objective", questions: 40 },
+        { day: 2, kind: "written", minutes: 240, name: "Written", questions: null, tasks: [essay] },
+      ],
+      subjects: [subject("History", { group: "Written", otherGroups: ["Objective"] })],
+    });
+
+    expect(getWrittenPartShare({ part: "Written", structure })).toBe(0.5);
+  });
+
+  it("counts a choice's written options once, as a candidate sits one", () => {
+    const structure = exam({
+      finalShares: [
+        { citation, parts: ["Objective"], share: 0.6 },
+        { citation, parts: ["Written"], share: 0.4 },
+      ],
+      sections: [
+        { day: 1, kind: "objective", minutes: 240, name: "Objective", questions: 60 },
+        { day: 2, kind: "written", minutes: 240, name: "Written", questions: null, tasks: [essay] },
+      ],
+      subjects: [
+        subject("Portuguese", { group: "Objective", questions: 60 }),
+        ...["English", "French"].map((name) =>
+          subject(name, { choiceGroup: "Language", group: "Written" }),
+        ),
+      ],
+    });
+
+    expect(getWrittenPartShare({ part: "Written", structure })).toBe(0.4);
+  });
 });
