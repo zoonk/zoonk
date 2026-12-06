@@ -9,7 +9,8 @@ extension View {
   }
 }
 
-private let pageMargin: CGFloat = 16
+/// How far a page keeps its words from each side of its room, inside the safe area.
+let pageMargin: CGFloat = 16
 
 private struct PageMargins: ViewModifier {
   func body(content: Content) -> some View {
