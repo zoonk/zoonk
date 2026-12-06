@@ -66,7 +66,7 @@ struct LessonPlotView: View {
       }
 
       if let source = plot.source {
-        LessonChartSource(source: source)
+        DataNote(source: source, url: plot.sourceUrl.flatMap(URL.init(string:)))
       }
     }
   }

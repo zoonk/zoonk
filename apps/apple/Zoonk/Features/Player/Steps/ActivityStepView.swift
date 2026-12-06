@@ -148,38 +148,20 @@ extension ActivityStepView {
   }
 }
 
-/// Main's `ActivityDataNote`: where a model's numbers come from, linked when they have a page, or
-/// that they're an example.
+/// Main's `ActivityDataNote`: an activity's data, drawn by the note charts use.
 struct ActivityDataNote: View {
   let data: ActivityData?
 
   var body: some View {
-    Group {
-      if data?.isExample == true {
-        Text(
-          "Example numbers, not real data", tableName: "Player",
-          comment: "An activity's numbers are made up to show the idea")
-      } else if let source = data?.source {
-        Text(
-          "Source: \(name(source))", tableName: "Player",
-          comment: "Where a model's numbers come from")
-      }
+    if data?.isExample == true {
+      DataNote(source: nil)
+    } else if let source = data?.source {
+      let details = [source.publisher, source.year.map(String.init)].compactMap(\.self)
+      DataNote(
+        source: details.isEmpty
+          ? source.title : "\(source.title) (\(details.joined(separator: ", ")))",
+        url: source.url.flatMap(URL.init(string:)))
     }
-    .typeStyle(.meta)
-    .foregroundStyle(.mutedForeground)
-  }
-
-  private func name(_ source: ActivityData.Source) -> AttributedString {
-    let details = [source.publisher, source.year.map(String.init)].compactMap(\.self)
-    var name = AttributedString(
-      details.isEmpty ? source.title : "\(source.title) (\(details.joined(separator: ", ")))")
-
-    if let url = source.url.flatMap(URL.init(string:)) {
-      name.link = url
-      name.underlineStyle = .single
-    }
-
-    return name
   }
 }
 

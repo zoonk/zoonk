@@ -23,9 +23,7 @@ struct LessonChartView: View {
 
       plot
 
-      if let source = chart.source {
-        LessonChartSource(source: source)
-      }
+      DataNote(source: chart.source, url: chart.sourceUrl.flatMap(URL.init(string:)))
     }
     .onGeometryChange(for: Double.self) {
       $0.size.width
@@ -548,16 +546,6 @@ struct LessonChartCaption: View {
       .typeStyle(LessonChartFormat.label)
       .foregroundStyle(.mutedForeground)
       .accessibilityHidden(true)
-  }
-}
-
-struct LessonChartSource: View {
-  let source: String
-
-  var body: some View {
-    Text("Source: \(source)", tableName: "Player", comment: "Where a chart's numbers come from")
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
   }
 }
 
