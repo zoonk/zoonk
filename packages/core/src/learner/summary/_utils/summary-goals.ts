@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { loadGoalDateKind } from "../../../exams/_utils/goal-date-estimate";
 import { followsCourse } from "../../../goals/_utils/follows-course";
 import { type loadGoalCountryViews } from "../../../goals/_utils/goal-country-views";
@@ -81,14 +82,12 @@ export async function toSummaryGoals({
         );
 
         const targetDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
+        const language = goal.kind === "language" ? goal.targetLanguage : null;
+        const reader = getReaderScriptView({ language, scripts, userLanguage: goal.language });
 
         return {
           ...countryView,
-          ...getReaderScriptView({
-            language: goal.kind === "language" ? goal.targetLanguage : null,
-            scripts,
-            userLanguage: goal.language,
-          }),
+          ...reader,
           courseChapterId: next?.nextChapterId ?? null,
           courseId: followsCourse(goal) ? goal.primaryCourseId : null,
           courseLevel: next?.nextLevel ?? null,
@@ -110,7 +109,11 @@ export async function toSummaryGoals({
           targetDateEstimated: dateKind.estimated,
           targetLanguage: goal.targetLanguage,
           targetRegion: goal.targetRegion,
-          title: goal.title,
+          title: inReadingScript({
+            language: language ?? "",
+            script: reader.readingScript,
+            text: goal.title,
+          }),
         };
       }),
   );

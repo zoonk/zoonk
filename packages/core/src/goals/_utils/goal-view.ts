@@ -145,7 +145,7 @@ function toGoalView({
     createdAt: goal.createdAt.toISOString(),
     dailyMinutes: goal.dailyMinutes,
     details: isJsonObject(goal.details) ? goal.details : {},
-    displayName: read(goal.displayName),
+    displayName: goal.displayName,
     examBlueprintId: goal.examBlueprintId,
     id: goal.id,
     isActive: goal.id === activeGoalId,
