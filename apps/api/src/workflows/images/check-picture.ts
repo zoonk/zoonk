@@ -1,5 +1,9 @@
 import { type PictureRedraw } from "@zoonk/core/library/media/check-image-asset";
-import { findOwedMediaCheckStep, recordFailedMediaCheckStep } from "../_shared/media-check-steps";
+import {
+  discardUnshownFileStep,
+  findOwedMediaCheckStep,
+  recordFailedMediaCheckStep,
+} from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
 import {
   type PictureAnalytics,
@@ -20,12 +24,9 @@ async function redrawPicture({
   analytics?: PictureAnalytics;
   assetId: string;
   findings: string[];
-}): Promise<PictureRedraw | null> {
+}): Promise<PictureRedraw> {
   const scene = await planPictureAgainStep({ analytics, assetId, findings });
-  const redraw = await redrawPictureStep({ analytics, assetId, findings, scene });
-  const recheck = await checkPictureStep({ analytics, assetId, redraw });
-
-  return recheck.status === "passed" ? redraw : null;
+  return redrawPictureStep({ analytics, assetId, findings, scene });
 }
 
 /**
@@ -54,8 +55,19 @@ async function checkOwedPicture({
     return "removed";
   }
 
-  await replacePictureStep({ assetId, redraw });
-  return "replaced";
+  try {
+    const recheck = await checkPictureStep({ analytics, assetId, redraw }).catch(() => null);
+
+    if (recheck?.status !== "passed") {
+      await removePictureStep(assetId);
+      return "removed";
+    }
+
+    await replacePictureStep({ assetId, redraw });
+    return "replaced";
+  } finally {
+    await discardUnshownFileStep({ url: redraw.url });
+  }
 }
 
 /**

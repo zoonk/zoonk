@@ -1,9 +1,13 @@
-import { findOwedMediaCheckStep, recordFailedMediaCheckStep } from "../_shared/media-check-steps";
+import { type SpeechClipCandidate } from "@zoonk/core/audio/check-speech-clip";
+import {
+  discardUnshownFileStep,
+  findOwedMediaCheckStep,
+  recordFailedMediaCheckStep,
+} from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
 import {
   type SpeechClipAnalytics,
   checkSpeechClipEndingStep,
-  discardSpeechClipCandidateStep,
   keepSpeechClipStep,
   replaceSpeechClipStep,
   voiceSpeechClipAgainStep,
@@ -14,10 +18,31 @@ const NEW_VOICINGS = 2;
 
 export type SpeechClipCheckStatus = "kept" | "missing" | "passed" | "replaced" | "skipped";
 
-/**
- * A clip that says more than its text is voiced again by a model that hasn't voiced it yet. Each
- * new voicing is checked in its own step and shown only once it passes; one that fails is deleted.
- */
+/** A new voicing is shown only once it passes its own check, and deleted otherwise. */
+async function showIfClean({
+  analytics,
+  assetId,
+  candidate,
+}: {
+  analytics?: SpeechClipAnalytics;
+  assetId: string;
+  candidate: SpeechClipCandidate;
+}): Promise<boolean> {
+  try {
+    const ending = await checkSpeechClipEndingStep({ analytics, assetId, candidate });
+
+    if (ending !== "clean") {
+      return false;
+    }
+
+    await replaceSpeechClipStep({ assetId, candidate });
+    return true;
+  } finally {
+    await discardUnshownFileStep({ url: candidate.url });
+  }
+}
+
+/** A clip that says more than its text is voiced again by a model that hasn't voiced it yet. */
 async function voiceAgain({
   analytics,
   assetId,
@@ -36,16 +61,10 @@ async function voiceAgain({
     }
 
     // oxlint-disable-next-line no-await-in-loop -- Same: one voicing at a time.
-    const ending = await checkSpeechClipEndingStep({ analytics, assetId, candidate });
-
-    if (ending === "clean") {
-      // oxlint-disable-next-line no-await-in-loop -- The loop ends here.
-      await replaceSpeechClipStep({ assetId, candidate });
+    if (await showIfClean({ analytics, assetId, candidate })) {
       return "replaced";
     }
 
-    // oxlint-disable-next-line no-await-in-loop -- Same: one voicing at a time.
-    await discardSpeechClipCandidateStep({ candidate });
     skipModels.push(candidate.provenance.model);
   }
 

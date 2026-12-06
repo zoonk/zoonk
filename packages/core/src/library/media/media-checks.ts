@@ -1,5 +1,6 @@
 import "server-only";
 import { type MediaKind, prisma } from "@zoonk/db";
+import { deleteStoredFile } from "../../files/delete-stored-file";
 
 /** A picture or clip whose check failed this many times owes none, since another try would only pay again. */
 export const CHECK_FAILURES = 3;
@@ -51,4 +52,16 @@ export async function listOwedMediaChecks(kind: MediaKind): Promise<string[]> {
   });
 
   return assets.map((asset) => asset.id);
+}
+
+/**
+ * Internal workflow bridge: deletes a redraw or new voicing that no picture or clip shows, after it
+ * failed its check, lost its asset or its check ran out of retries.
+ */
+export async function discardUnshownFile({ url }: { url: string }): Promise<void> {
+  const shown = await prisma.mediaAsset.count({ where: { url } });
+
+  if (shown === 0) {
+    await deleteStoredFile({ url });
+  }
 }

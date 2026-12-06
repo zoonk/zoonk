@@ -4,7 +4,6 @@ import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
-import { deleteStoredFile } from "../files/delete-stored-file";
 import { readStoredFile } from "../files/read-stored-file";
 import { type LibraryProvenance, toProvenanceData } from "../library/_utils/library-rows";
 import { AUDIO_MIME_TYPE, type SpeechClipAnalytics, uploadSpeechClip } from "./_utils/speech-clips";
@@ -133,8 +132,7 @@ export async function voiceSpeechClipAgain({
 
 /**
  * Internal workflow bridge: shows a candidate that passed its check. A clip deleted or replaced
- * since it was checked keeps what it has, and the candidate is deleted, so no voicing outlives its
- * clip (a private one included, after its owner's account is gone).
+ * since it was checked keeps what it has.
  */
 export async function replaceSpeechClip({
   assetId,
@@ -143,7 +141,7 @@ export async function replaceSpeechClip({
   assetId: string;
   candidate: SpeechClipCandidate;
 }): Promise<void> {
-  const { count } = await prisma.mediaAsset.updateMany({
+  await prisma.mediaAsset.updateMany({
     data: {
       checkOwedAt: null,
       durationMs: candidate.durationMs,
@@ -152,23 +150,6 @@ export async function replaceSpeechClip({
     },
     where: { id: assetId, url: candidate.replacing },
   });
-
-  if (count === 0) {
-    await discardSpeechClipCandidate({ candidate });
-  }
-}
-
-/** Internal workflow bridge for a candidate that failed its check or lost its clip. */
-export async function discardSpeechClipCandidate({
-  candidate,
-}: {
-  candidate: SpeechClipCandidate;
-}): Promise<void> {
-  const shown = await prisma.mediaAsset.count({ where: { url: candidate.url } });
-
-  if (shown === 0) {
-    await deleteStoredFile({ url: candidate.url });
-  }
 }
 
 /**

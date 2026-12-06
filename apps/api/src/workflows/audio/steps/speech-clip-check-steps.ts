@@ -2,7 +2,6 @@ import {
   type SpeechClipCandidate,
   type SpeechClipEnding,
   checkSpeechClipEnding,
-  discardSpeechClipCandidate,
   keepSpeechClip,
   replaceSpeechClip,
   voiceSpeechClipAgain,
@@ -32,14 +31,6 @@ export async function replaceSpeechClipStep(
   "use step";
 
   await replaceSpeechClip(input);
-}
-
-export async function discardSpeechClipCandidateStep(
-  input: Parameters<typeof discardSpeechClipCandidate>[0],
-): Promise<void> {
-  "use step";
-
-  await discardSpeechClipCandidate(input);
 }
 
 export async function keepSpeechClipStep(assetId: string): Promise<void> {

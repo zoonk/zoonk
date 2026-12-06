@@ -178,6 +178,25 @@ describe("checking a clip a learner waited on", () => {
     expect(del).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("late"));
   });
 
+  it("deletes a new voicing whose own check ran out of retries, and records the failed check", async () => {
+    const clip = await owedClip();
+    voiceWith(MAI_VOICE);
+
+    vi.mocked(checkClipEnding).mockImplementation(async ({ audio }) => {
+      if (new TextDecoder().decode(audio).includes("mai-voice")) {
+        throw new Error("Gateway unavailable");
+      }
+
+      return { data: { added: "speech", heard: "" } } as never;
+    });
+
+    const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
+
+    await expect(run.returnValue).resolves.toStrictEqual({ kept: 0, passed: 0, replaced: 0 });
+    expect(del).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("mai-voice"));
+    await expect(storedClip(clip.id)).resolves.toMatchObject({ checkFailures: 1, url: clip.url });
+  });
+
   it("records a check that failed after its retries, and checks the clip again in a later run", async () => {
     const clip = await owedClip();
     vi.mocked(checkClipEnding).mockRejectedValue(new Error("Gateway unavailable"));

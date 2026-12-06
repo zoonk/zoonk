@@ -1,4 +1,5 @@
 import {
+  discardUnshownFile,
   findOwedMediaCheck,
   listOwedMediaChecks,
   recordFailedMediaCheck,
@@ -26,4 +27,12 @@ export async function listOwedMediaChecksStep(
   "use step";
 
   return listOwedMediaChecks(kind);
+}
+
+export async function discardUnshownFileStep(
+  input: Parameters<typeof discardUnshownFile>[0],
+): Promise<void> {
+  "use step";
+
+  await discardUnshownFile(input);
 }

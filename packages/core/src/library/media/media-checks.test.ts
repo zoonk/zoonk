@@ -1,8 +1,14 @@
 import { randomUUID } from "node:crypto";
+import { del } from "@vercel/blob";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
-import { findOwedMediaCheck, listOwedMediaChecks, recordFailedMediaCheck } from "./media-checks";
+import {
+  discardUnshownFile,
+  findOwedMediaCheck,
+  listOwedMediaChecks,
+  recordFailedMediaCheck,
+} from "./media-checks";
 
 describe(findOwedMediaCheck, () => {
   it("owes a stored picture's check until it failed three times, counting a retried failure once", async () => {
@@ -64,5 +70,17 @@ describe(listOwedMediaChecks, () => {
     expect(pictures).not.toContain(clip.id);
 
     await expect(listOwedMediaChecks("audio")).resolves.toContain(clip.id);
+  });
+});
+
+describe(discardUnshownFile, () => {
+  it("deletes a file no picture or clip shows, and keeps one that's shown", async () => {
+    const shown = await mediaAssetFixture();
+    const unshown = `https://blob.test/${randomUUID()}.webp`;
+
+    await discardUnshownFile({ url: shown.url });
+    await discardUnshownFile({ url: unshown });
+
+    expect(del).toHaveBeenCalledExactlyOnceWith(unshown);
   });
 });

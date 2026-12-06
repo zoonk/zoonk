@@ -194,7 +194,7 @@ describe(voiceSpeechClipAgain, () => {
     );
   });
 
-  it("keeps a clip someone replaced after it was checked, deleting the new voicing", async () => {
+  it("keeps a clip someone replaced after it was checked", async () => {
     const clip = await storedClip();
     const fixed = `https://blob.test/${randomUUID()}.mp3`;
 
@@ -204,7 +204,5 @@ describe(voiceSpeechClipAgain, () => {
     await expect(
       prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
     ).resolves.toMatchObject({ model: ADDED_BY, url: fixed });
-
-    expect(del).toHaveBeenCalledExactlyOnceWith("https://blob.test/candidate.mp3");
   });
 });
