@@ -4,6 +4,7 @@ import { placeChartUnit } from "@zoonk/core/library/steps/contract/chart-unit";
 import { type PlotVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { isLarge } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
+import { DataNote } from "../_components/data-note";
 import { useAppLocale } from "../_utils/locale";
 import { useFormatNumber } from "../_utils/use-format-number";
 import { HEIGHT, LABEL_LINE_HEIGHT } from "./_utils/chart-layout";
@@ -204,12 +205,7 @@ export function PlotVisualView({ className, visual }: { className?: string; visu
   const groupX = isLarge(visual.series.flatMap((series) => series.points.map((point) => point.x)));
 
   return (
-    <ChartFigure
-      className={className}
-      slot="plot-visual"
-      source={visual.source}
-      title={visual.title}
-    >
+    <ChartFigure className={className} slot="plot-visual" title={visual.title}>
       <PlotData groupX={groupX} layout={layout} visual={visual} />
 
       <SeriesLegend
@@ -243,6 +239,8 @@ export function PlotVisualView({ className, visual }: { className?: string; visu
       </div>
 
       <PlotKey layout={layout} />
+
+      {visual.source && <DataNote source={visual.source} url={visual.sourceUrl} />}
     </ChartFigure>
   );
 }

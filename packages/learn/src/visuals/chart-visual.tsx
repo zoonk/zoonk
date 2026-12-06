@@ -2,6 +2,7 @@
 
 import { placeChartUnit } from "@zoonk/core/library/steps/contract/chart-unit";
 import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
+import { DataNote } from "../_components/data-note";
 import { useFormatNumber } from "../_utils/use-format-number";
 import { type TextWidth } from "./_utils/category-labels";
 import {
@@ -231,12 +232,7 @@ export function ChartVisualView({
   const chartDraw = visual.chart === "line" ? "point" : "bar";
 
   return (
-    <ChartFigure
-      className={className}
-      slot="chart-visual"
-      source={visual.source}
-      title={visual.title}
-    >
+    <ChartFigure className={className} slot="chart-visual" title={visual.title}>
       <SeriesLegend series={visual.series.map(({ name }) => ({ draw: chartDraw, name }))} />
 
       <div className="flex flex-col gap-1">
@@ -277,6 +273,8 @@ export function ChartVisualView({
       </div>
 
       <ChartData visual={visual} />
+
+      <DataNote source={visual.source} url={visual.sourceUrl} />
     </ChartFigure>
   );
 }

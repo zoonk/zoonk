@@ -20,6 +20,7 @@
     "./_components/choice-rows": "./src/_components/choice-rows.tsx",
     "./_components/comes-back-words": "./src/_components/comes-back-words.ts",
     "./_components/daily-time-picker": "./src/_components/daily-time-picker.tsx",
+    "./_components/data-note": "./src/_components/data-note.tsx",
     "./_components/days-left": "./src/_components/days-left.tsx",
     "./_components/diff-lines": "./src/_components/diff-lines.tsx",
     "./_components/disclosure": "./src/_components/disclosure.tsx",
