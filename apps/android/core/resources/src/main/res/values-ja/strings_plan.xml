@@ -336,7 +336,6 @@
   "plan_next_review_forgetting": "716a947a53f9e8c7cb16375806eed983d85d1da8f193988323dd905968920454",
   "plan_next_topics_count_most": "528bda95c682bc9319b163848d5c3fc13bf615e1a7d97f59ab39d0112570a26e",
   "plan_next_topics_in_reviews": "cd54cfee5502ede67bbeedbf6055bf18fd358ea093183e7d1e259e7e992a6b89",
-  "plan_no_deadline_note": "a4c07fbf02c760e9e28c8cc77c892aa10e8e8ea94918731d74fc6785be07d6ff",
   "plan_no_goal_description": "6a9d227c639a8f9eefa25066e39163f0c121bd389d7ade58fd761fbe173f13c5",
   "plan_not_in_your_plan": "929f5270df12ab90f2d9a1c85709227d55e93ecf698847e26ebb8eda3f7e53d4",
   "plan_not_now": "84e64a8b8509f1e06626138f66c2a1a354a243d6edf360dc5ccb2a5463a1909f",
@@ -944,7 +943,6 @@
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">この変更を元に戻せませんでした。</string>
     <string name="plan_named_month_note">ひとまず%1$sに設定しています。日にちがわかったら選んでください。</string>
-    <string name="plan_no_deadline_note">期限がなければ、自分のペースですべて学べます。期限があれば、それまでに大切な内容を優先して学べるように計画を組みます。</string>
     <string name="plan_save">保存する</string>
     <string name="plan_use_this_date">この日付にする</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->

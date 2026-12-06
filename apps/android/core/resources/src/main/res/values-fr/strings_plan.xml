@@ -336,7 +336,6 @@
   "plan_next_review_forgetting": "40964bb3dd876228d74b3b1a080c3e3642abc1b2afa5c106ddf96be56e1f694e",
   "plan_next_topics_count_most": "fb5c11a1fde1285e4b4324b537ef4afe60bc3a18bba36912e265f81c316db327",
   "plan_next_topics_in_reviews": "540630b9828353cd1d13967853710478c1af645ef8ce32292c1255a562eb4249",
-  "plan_no_deadline_note": "ede4ffd8808e94bfb260dfb352ecd709fe112732eb734d4ecb889e212715029f",
   "plan_no_goal_description": "8c89e28fdce5de0929a3a525fb73c38d27b90f51cde49c5a7b811bae9c54fcbe",
   "plan_not_in_your_plan": "567d311fefb93f3b53190f2caa1a869cfac1caf845d718b92f872c70dc195e56",
   "plan_not_now": "fa78c66730c77e35af2e8bba580443a80403f88a07b15410a0eda8257bae1028",
@@ -1030,7 +1029,6 @@
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">Impossible d’annuler ce changement.</string>
     <string name="plan_named_month_note">%1$s pour l’instant. Choisis le jour quand tu le connaîtras.</string>
-    <string name="plan_no_deadline_note">Sans date limite : tu étudies tout à ton rythme. Avec une date limite, ton plan prévoit l’essentiel d’ici là.</string>
     <string name="plan_save">Enregistrer</string>
     <string name="plan_use_this_date">Choisir cette date</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->

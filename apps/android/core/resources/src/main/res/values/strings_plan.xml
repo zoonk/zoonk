@@ -464,7 +464,6 @@
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">Couldn\'t undo this change.</string>
     <string name="plan_named_month_note">%1$s for now. Pick the day when you know it.</string>
-    <string name="plan_no_deadline_note">No deadline: you study everything at your own pace. With a deadline, your plan fits what matters most by then.</string>
     <string name="plan_save">Save</string>
     <string name="plan_use_this_date">Use this date</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->

@@ -111,12 +111,7 @@ private fun DateForm(
         )
     // A month's first day is a day of its own once the learner picks it.
     val chosen = state.selectedDateMillis?.let(::utcDate)?.takeIf { it in bounds && (namedMonth || it != target) }
-    val note =
-        when {
-            namedMonth -> stringResource(R.string.plan_named_month_note, formatDate(target, locale, DateStyle.Month))
-            target == null && !page.isExam -> stringResource(R.string.plan_no_deadline_note)
-            else -> null
-        }
+    val note = if (namedMonth) stringResource(R.string.plan_named_month_note, formatDate(target, locale, DateStyle.Month)) else null
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         note?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
