@@ -1,7 +1,6 @@
 import "server-only";
 import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { claimUsage } from "../entitlements/claim-usage";
 import {
   loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
@@ -19,6 +18,7 @@ import {
   type SpokenAnswerGrade,
   recordingGradeSchema,
 } from "../library/language/spoken-answer-contract";
+import { claimSayItGrade, releaseSayItGrade } from "./_utils/claim-say-it-grade";
 import { recordSessionAttempt } from "./_utils/record-session-attempt";
 import { type FoundSayIt, findSayIt, toSayItAnswer, trackSayIt } from "./_utils/say-it-answer";
 
@@ -163,12 +163,25 @@ export async function gradeSayIt({
     userId,
   });
 
-  const usage = await claimUsage({ kind: "assist", targetId: attemptId });
+  const claim = await claimSayItGrade({ attemptId, found });
 
-  if (usage.status !== "allowed") {
-    return usage;
+  if (claim.status === "answered") {
+    const current = await findSayIt({
+      blockId: found.block.id,
+      sessionId: found.session.id,
+      stepId,
+    });
+
+    return current.status === "ready"
+      ? ((await replaySpokenSayIt(current)) ?? { status: "notFound" })
+      : current;
   }
 
+  if (claim.status !== "claimed") {
+    return claim;
+  }
+
+  try {
   const graded = await gradeCachedRecording({
     attemptId,
     audio,
@@ -190,5 +203,8 @@ export async function gradeSayIt({
   }
 
   const { grade } = graded;
-  return recordSpokenSayIt({ attemptId, fields, found, grade });
+  return await recordSpokenSayIt({ attemptId, fields, found, grade });
+  } finally {
+    await releaseSayItGrade({ ...claim, userId });
+  }
 }

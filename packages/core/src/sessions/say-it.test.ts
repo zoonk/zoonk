@@ -394,6 +394,57 @@ describe("answering a say-it", () => {
     expect(readBlockPayload(saved).sayIt?.attemptId).toBe(attempts[0]?.id);
   });
 
+  it("admits only one paid take when two clients submit concurrently", async () => {
+    const { block, screen, session, user } = await practiceWithSayIt();
+    const started = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
+
+    vi.mocked(transcribeSpeech).mockImplementation(async () => {
+      started.resolve(null);
+      await release.promise;
+      return heard("How much is the rent?");
+    });
+
+    const input = {
+      audio: AUDIO,
+      fields: {
+        attemptId: crypto.randomUUID(),
+        blockId: block.id,
+        durationMs: 2400,
+        studySessionId: session.id,
+        timeZone: "UTC",
+      },
+      stepId: screen.stepId,
+    };
+
+    const first = gradeSpokenAnswer(input);
+    await started.promise;
+
+    try {
+      await expect(
+        gradeSpokenAnswer({
+          ...input,
+          fields: { ...input.fields, attemptId: crypto.randomUUID() },
+        }),
+      ).resolves.toMatchObject({ status: "slowDown" });
+
+      await expect(countAssist(user.id)).resolves.toBe(1);
+    } finally {
+      release.resolve(null);
+    }
+
+    const saved = await first;
+
+    expect(saved).toMatchObject({ status: "graded" });
+
+    await expect(
+      gradeSpokenAnswer({ ...input, fields: { ...input.fields, attemptId: crypto.randomUUID() } }),
+    ).resolves.toStrictEqual(saved);
+
+    expect(gradingTranscriptions()).toHaveLength(1);
+    await expect(countAssist(user.id)).resolves.toBe(1);
+  });
+
   it("refuses another learner's block, another screen and a block not started before any help check", async () => {
     const { block, screen, session, user } = await practiceWithSayIt();
     const foreign = await userFixture();
