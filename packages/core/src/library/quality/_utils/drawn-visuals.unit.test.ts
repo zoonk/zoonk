@@ -1,7 +1,8 @@
 import { type WrittenVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { describe, expect, it } from "vitest";
 import { censoLiteracyTable, regionLiteracyChart } from "../_test-utils/data-tables";
-import { checkDrawnVisual, drawWrittenVisual, findMadeUpSourceCredit } from "./drawn-visuals";
+import { checkDrawnVisual, drawWrittenVisual } from "./drawn-visuals";
+import { findUnboundSourceCredit } from "./source-credit";
 
 const tables = [censoLiteracyTable()];
 
@@ -228,22 +229,31 @@ describe(checkDrawnVisual, () => {
   });
 });
 
-describe(findMadeUpSourceCredit, () => {
+describe(findUnboundSourceCredit, () => {
   const madeUp = { ...exampleChart, drawnFrom: null, source: null };
 
   it("catches a source credited in the words beside made-up numbers", () => {
     expect(
-      findMadeUpSourceCredit({
+      findUnboundSourceCredit({
         texts: ["População residente em 2022.\nFonte: IBGE."],
         visual: madeUp,
       }),
     ).toContain('("Fonte: IBGE.")');
   });
 
-  it("leaves words without a credit, and a chart drawn from its table, alone", () => {
+  it("allows the core-filled caption and refuses a second credit in the text", () => {
     const drawn = drawWrittenVisual({ tables, visual: regionLiteracyChart() }).visual;
 
-    expect(findMadeUpSourceCredit({ texts: ["A open source app."], visual: madeUp })).toBeNull();
-    expect(findMadeUpSourceCredit({ texts: ["Source: IBGE"], visual: drawn })).toBeNull();
+    const prose = findUnboundSourceCredit({
+      texts: ["IBGE publishes census data."],
+      visual: madeUp,
+    });
+
+    expect(prose).toBeNull();
+    expect(findUnboundSourceCredit({ texts: [], visual: drawn })).toBeNull();
+
+    expect(findUnboundSourceCredit({ texts: ["Source: IBGE"], visual: drawn })).toContain(
+      "Source: IBGE",
+    );
   });
 });

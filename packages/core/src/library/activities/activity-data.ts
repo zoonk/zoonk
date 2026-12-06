@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { isJsonObject } from "@zoonk/utils/json";
+import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
 import {
   type DataTables,
   findRepeatedCells,
@@ -108,9 +109,20 @@ export function drawActivityData({
   content: unknown;
   tables: DataTables;
 }): DrawnActivity {
-  const binding = isJsonObject(content) ? readTableBinding(content.data) : null;
+  if (!isJsonObject(content)) {
+    return { content, problems: [], table: null };
+  }
 
-  if (!isJsonObject(content) || !binding) {
+  const { data, ...visible } = content;
+  const credit = findUnboundSourceCredit({ texts: collectJsonStrings(visible) });
+
+  if (credit) {
+    return { content, problems: [credit], table: null };
+  }
+
+  const binding = readTableBinding(data);
+
+  if (!binding) {
     return { content, problems: [], table: null };
   }
 

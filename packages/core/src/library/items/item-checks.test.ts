@@ -36,6 +36,17 @@ const multipleChoice: MultipleChoice = {
 };
 
 describe(checkItem, () => {
+  it("refuses a source credit in the alt text of a question's picture", () => {
+    const item = {
+      ...multipleChoice,
+      image: { alt: "Fonte: IBGE", prompt: "A picture of the friends." },
+    };
+
+    expect(checkItem({ item, language: "en" })).toContainEqual(
+      expect.stringContaining("Fonte: IBGE"),
+    );
+  });
+
   it("passes a well-formed multiple-choice item", () => {
     expect(checkItem({ item: multipleChoice, language: "en" })).toStrictEqual([]);
   });

@@ -1,6 +1,7 @@
 import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
-import { checkDrawnVisual, findMadeUpSourceCredit } from "../quality/_utils/drawn-visuals";
+import { checkDrawnVisual } from "../quality/_utils/drawn-visuals";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
 import { type DataTables } from "../quality/_utils/table-cells";
 import {
   drawsWithCharacters,
@@ -144,22 +145,18 @@ function getWrittenVisualProblems({
   const pointsAtChart = (text: string) => pointsAtFigure({ kind: "chart", language, text });
   const visuals = written.nodes.flatMap(({ visual }) => (visual ? [visual] : []));
 
-  const texts = [
-    ...getChallengeEditableTexts(written),
-    ...visuals.flatMap((visual) => chartTexts(visual)),
-  ];
+  const editableTexts = getChallengeEditableTexts(written);
+  const credit = findUnboundSourceCredit({ texts: editableTexts });
+  const texts = [...editableTexts, ...visuals.flatMap((visual) => chartTexts(visual))];
 
   const decisions = written.nodes.flatMap(({ id, choices, messages, prompt, visual }) => {
     if (visual) {
-      const credit = findMadeUpSourceCredit({
-        texts: [prompt, ...messages.map(({ text }) => text)],
-        visual,
-      });
+      const visualCredit = findUnboundSourceCredit({ texts: [], visual });
 
       return [
         ...checkDrawnVisual({ tables, visual }),
         ...getChartProblems(visual),
-        ...(credit ? [credit] : []),
+        ...(visualCredit ? [visualCredit] : []),
       ].map((problem) => `Decision "${id}": ${problem}`);
     }
 
@@ -187,6 +184,7 @@ function getWrittenVisualProblems({
   return [
     ...decisions,
     ...endings,
+    ...(credit ? [credit] : []),
     ...(texts.some((text) => drawsWithCharacters(text))
       ? [
           "The challenge draws a chart or diagram with characters: use a decision's visual for data and keep the words plain.",

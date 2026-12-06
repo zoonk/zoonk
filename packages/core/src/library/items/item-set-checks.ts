@@ -9,7 +9,8 @@ import { wrapBareLatex } from "@zoonk/utils/bare-latex";
 import { normalizeString, replaceEmDashes, segmentWords } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";
-import { drawWrittenVisual, findMadeUpSourceCredit } from "../quality/_utils/drawn-visuals";
+import { drawWrittenVisual } from "../quality/_utils/drawn-visuals";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
 import { type DataTables } from "../quality/_utils/table-cells";
 import { getChartProblems } from "../quality/_utils/visual-references";
 
@@ -70,7 +71,7 @@ function checkStimulus(set: DrawnItemSet): string[] {
   return [
     set.kind === "chart" && !set.visual && "A chart set has no chart.",
     set.visual ? getChartProblems(set.visual) : [],
-    findMadeUpSourceCredit({ texts: [set.title ?? "", set.text], visual: set.visual }),
+    findUnboundSourceCredit({ texts: [set.title ?? "", set.text], visual: set.visual }),
     set.kind !== "chart" && findPlaceholderText(set.text),
     words < limits.min && `The ${set.kind} has ${words} words, fewer than ${limits.min}.`,
     words > limits.max && `The ${set.kind} has ${words} words, more than ${limits.max}.`,
