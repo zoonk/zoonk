@@ -127,17 +127,23 @@ export function TutorWelcome({
 }
 
 function EmptyThread({
+  asksWhy,
   context,
   identity,
   lessonSuggestions,
   onSelect,
 }: {
+  asksWhy: boolean;
   context: LessonQuestionController["state"]["context"];
   identity: TutorIdentity;
   lessonSuggestions: readonly LessonTutorSuggestion[] | null;
   onSelect: (suggestion: OfferedSuggestion) => void;
 }) {
-  const offered = useTutorSuggestions({ context, lessonSuggestions: lessonSuggestions ?? [] });
+  const offered = useTutorSuggestions({
+    asksWhy,
+    context,
+    lessonSuggestions: lessonSuggestions ?? [],
+  });
 
   const suggestions = lessonSuggestions ? offered : [];
 
@@ -269,6 +275,7 @@ export function QuestionThread({ identity }: { identity: TutorIdentity }) {
     return (
       <ThreadPanel>
         <EmptyThread
+          asksWhy={controller.asksWhy}
           context={state.context}
           identity={identity}
           lessonSuggestions={offersSuggestions ? controller.suggestions : null}

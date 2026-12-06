@@ -1,0 +1,17 @@
+
+      - MUST be in US English
+      - A clinical question: adjusting antibiotic doses when kidney function is reduced
+      - s2 (Interpret estimated kidney filtration) is the same Library skill a plan for diabetes in kidney disease uses: here its sentence is about dosing antibiotics (whether kidney function is low enough to change a dose, and its limits), never glucose medicines or A1c, and it differs from what that plan would say
+      - s3 says why a second estimate matters here: many dosing references use creatinine clearance, which can differ from estimated filtration
+      - s4: when kidney function changes fast, one estimate can mislead the dose; a sentence saying a dose must never be adjusted then overclaims
+      - s6 weighs too little drug (treatment failure) against too much (toxicity), with no dose in the sentence
+      - s7 is the outcome; no sentence says which dose to give
+      
+  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
+  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
+  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
+  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
+  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
+  - Don't evaluate JSON formatting
+
+    

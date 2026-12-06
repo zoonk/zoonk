@@ -1,0 +1,64 @@
+{
+  "connections": [
+    {
+      "connection": "Separating bacteria without symptoms from bladder infection shows which treatment pathway the pregnancy-related urinary findings call for.",
+      "key": "s1",
+      "skill": "Distinguish bacteriuria from acute cystitis"
+    },
+    {
+      "connection": "Culture interpretation helps distinguish a treatable infection from contamination and gives later antibiotic choices a reliable target.",
+      "key": "s2",
+      "skill": "Interpret urine cultures in pregnancy"
+    },
+    {
+      "connection": "Susceptibility results and local resistance narrow which antibiotics are likely to cover the organism before a regimen is chosen.",
+      "key": "s3",
+      "skill": "Assess urinary pathogen susceptibility"
+    },
+    {
+      "connection": "Comparing oral beta-lactams adds culture-guided options for treating a lower urinary infection during pregnancy.",
+      "key": "s4",
+      "skill": "Select oral beta-lactams for lower UTI"
+    },
+    {
+      "connection": "This comparison identifies when these lower-infection options fit and prevents relying on them for a possible kidney infection.",
+      "key": "s5",
+      "skill": "Select nitrofurantoin or fosfomycin"
+    },
+    {
+      "connection": "The presentation and local resistance guidance provide a starting choice when culture results are not yet available for lower UTI.",
+      "key": "s6",
+      "skill": "Choose empiric treatment for lower UTI"
+    },
+    {
+      "connection": "Culture-guided selection and duration refine initial lower-UTI treatment into a regimen suited to the organism and current guidance.",
+      "key": "s7",
+      "skill": "Tailor treatment for lower UTI"
+    },
+    {
+      "connection": "Bringing symptom classification, culture interpretation, and lower-UTI choices together supports treatment of a straightforward case and later adjustment.",
+      "key": "s8",
+      "skill": "Choose treatment for a straightforward case"
+    },
+    {
+      "connection": "Pregnancy stage and individual risk factors help narrow antibiotic options when safety concerns could change the treatment choice.",
+      "key": "s9",
+      "skill": "Assess pregnancy-specific antibiotic risks"
+    },
+    {
+      "connection": "Recognizing signs of kidney infection separates cases needing a different treatment path from isolated bladder infection.",
+      "key": "s10",
+      "skill": "Recognize pyelonephritis in pregnancy"
+    },
+    {
+      "connection": "Identifying instability flags when suspected infection needs urgent assessment rather than routine antibiotic selection alone.",
+      "key": "s11",
+      "skill": "Escalate suspected severe infection"
+    },
+    {
+      "connection": "For suspected kidney infection, susceptibility, pregnancy safety, and severity guide the initial choice of treatment given by injection.",
+      "key": "s12",
+      "skill": "Choose initial therapy for pyelonephritis"
+    }
+  ]
+}

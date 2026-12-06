@@ -131,6 +131,7 @@
   "tutor_suggest_subject_cover": "0290c4d4d776ce1e8da502378069447d531bb3971125a08fee152220eda4f815",
   "tutor_suggest_subject_left": "2bc80b9c65759fb4e99dce2c729b4082ba6ab0be1b3d153cd9b8a643096dbe4e",
   "tutor_suggest_walk_through": "d5f25c855ef2268b5d0833ea8bf765af9805088e3f39469ffa68ecd143934c75",
+  "tutor_suggest_why": "9934aa39cc99dc99212a4a191f00256c3d2d66e1e509e336b1669eecb57c11a8",
   "tutor_thinking": "d99d23f778f97db05f53c1369cc8cdd428d7ad7baf90e9970146be0fecf1e3e6",
   "tutor_today": "542dc0015f5e52338b132b63741f0c5afaf4fd56fd51065416d6be54012576a9",
   "tutor_try_again": "240c496163a185c32ca588129c7f49eb672e9b7952d98fa1e34aff07992979d5",
@@ -208,6 +209,7 @@
     <string name="tutor_suggest_simpler">더 쉽게 설명해 주세요</string>
     <string name="tutor_suggest_deeper">더 깊이 알고 싶어요</string>
     <string name="tutor_suggest_example">다른 예를 들어 주세요</string>
+    <string name="tutor_suggest_why">이걸 왜 공부하고 있나요?</string>
     <string name="tutor_link_title">이 링크를 열까요?</string>
     <string name="tutor_link_description">이 링크는 Zoonk 외부 웹사이트로 연결돼요.</string>
     <string name="tutor_link_cancel">취소</string>

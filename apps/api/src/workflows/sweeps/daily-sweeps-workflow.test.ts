@@ -47,6 +47,10 @@ import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-wo
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
+import {
+  getGoalConnectionsToken,
+  goalConnectionsWorkflow,
+} from "../plans/goal-connections-workflow";
 import { getMemberCheckToken, memberCheckWorkflow } from "../plans/member-check-workflow";
 import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { examNoticePlansWorkflow } from "../research/exam-notice-plans-workflow";
@@ -593,6 +597,41 @@ describe(dailySweepsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledWith(memberCheckWorkflow, [{ planId: owed.id }], {
       hook: { token: getMemberCheckToken(owed.id) },
     });
+  });
+
+  it("starts writing the sentences each narrow goal's plan still owes, once per goal", async () => {
+    const user = await userFixture();
+    const skill = await skillFixture();
+    const graph = { skills: plannedSkills([skill]) };
+
+    const [owedGoal, checkedGoal, fieldGoal] = await Promise.all([
+      goalFixture({ details: { breadth: "bounded" }, userId: user.id }),
+      goalFixture({ details: { breadth: "bounded" }, userId: user.id }),
+      goalFixture({ details: { breadth: "field" }, userId: user.id }),
+    ]);
+
+    await Promise.all([
+      planFixture({ goalId: owedGoal.id, graph }),
+      planFixture({ connectionsCheckedAt: new Date(), goalId: checkedGoal.id, graph }),
+      planFixture({ goalId: fieldGoal.id, graph }),
+    ]);
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const goalIds = getStartMock()
+      .mock.calls.filter(([workflow]) => workflow === goalConnectionsWorkflow)
+      .map(([, args]) => (args as [{ goalId: string }])[0].goalId);
+
+    expect(goalIds).toContain(owedGoal.id);
+    expect(goalIds).not.toContain(checkedGoal.id);
+    expect(goalIds).not.toContain(fieldGoal.id);
+
+    expect(getStartMock()).toHaveBeenCalledWith(
+      goalConnectionsWorkflow,
+      [{ goalId: owedGoal.id }],
+      { hook: { token: getGoalConnectionsToken(owedGoal.id) } },
+    );
   });
 
   it("starts the rewrite of what a changed source left flagged", async () => {

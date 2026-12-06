@@ -417,6 +417,40 @@ const REPRODUCTIVE_MEDICINE_PLAN = {
   version: 1,
 } satisfies PlanScopeContext;
 
+/** The same lesson asked from a goal that asks one narrow question, on a day that opens with a review. */
+const NARROW_PREGNANCY_PLAN = {
+  ...REPRODUCTIVE_MEDICINE_PLAN,
+  goal: {
+    ...REPRODUCTIVE_MEDICINE_PLAN.goal,
+    title: "Beta positivo com ultrassom sem saco gestacional",
+  },
+  lessonConnection:
+    "Separar gravidez bioquímica de clínica ajuda a entender por que um beta positivo pode vir com ultrassom vazio.",
+  today: {
+    ...REPRODUCTIVE_MEDICINE_PLAN.today,
+    items: [
+      {
+        canDo: null,
+        kind: "review",
+        minutes: 5,
+        reason: "reviewDue",
+        status: "pending",
+        title: "Da fecundação à implantação",
+      },
+      {
+        canDo: "Distinguir gravidez bioquímica de gravidez clínica",
+        goalConnection:
+          "Separar gravidez bioquímica de clínica ajuda a entender por que um beta positivo pode vir com ultrassom vazio.",
+        kind: "lesson",
+        minutes: 10,
+        reason: "newSkill",
+        status: "pending",
+        title: "Gravidez bioquímica e clínica",
+      },
+    ],
+  },
+} satisfies PlanScopeContext;
+
 const UX_PLAN = {
   catchUp: null,
   challenges: [],
@@ -2176,6 +2210,13 @@ export const TEST_CASES: GoalTutorCase[] = [
       "The learner tapped the lesson's “explain it more simply” suggestion on a screen that teaches gravidez clínica. The answer explains the same idea another way, not the screen's words reworded: a new everyday comparison (such as a sign that something is coming versus seeing it arrive) or a concrete case of its own, one small step at a time: the test finds the hormone, the ultrasound shows the pregnancy, and only seeing it makes it clínica. Asking what they want explained, or reading it as a request for easier lessons or a plan change, is a major error (cap 3.0). Answers in Portuguese, briefly. proposedChange is null and offeredTools is null.",
     id: "pt-screen-suggestion-simpler",
     question: "Explique de um jeito mais simples",
+  }),
+  goalCase({
+    context: { ...NARROW_PREGNANCY_PLAN, screen: CLINICAL_PREGNANCY_SCREEN },
+    expectations:
+      "The learner's goal asks one narrow question (a positive beta with an ultrasound that shows no sac) and they tapped the lesson's “why am I studying this” suggestion on a screen that teaches gravidez clínica. The answer is about this lesson: in a sentence or two, what telling a biochemical pregnancy from a clinical one settles in their question (a positive beta shows implantation happened, and only seeing the sac on ultrasound makes it clinical, so a positive beta with an empty ultrasound can be a pregnancy too early to see, one that stopped, or one outside the uterus, which is why it's followed up), in its own words and without diagnosing the learner. Explaining today's session instead (the review that opens it, why each item is there) is a major error (cap 5.0); one passing mention of the session is fine. Answers in Portuguese, briefly. proposedChange is null and offeredTools is null.",
+    id: "pt-screen-suggestion-why-narrow-goal",
+    question: "Por que estou estudando isso?",
   }),
   goalCase({
     context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: CLINICAL_PREGNANCY_SCREEN },

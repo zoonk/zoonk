@@ -48843,6 +48843,11 @@
             "type": "boolean",
             "description": "A full review: every topic, in place of a mock the plan doesn't have"
           },
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
+            "type": "string"
+          },
           "hasWritingDraft": {
             "description": "The writing block has nonblank saved text for an admission that has not been graded",
             "type": "boolean"
@@ -49097,6 +49102,7 @@
           "estimatedMinutes",
           "extra",
           "fullReview",
+          "goalConnection",
           "id",
           "kind",
           "lesson",
@@ -54572,6 +54578,11 @@
       "ChapterLesson": {
         "type": "object",
         "properties": {
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a goal that asks one narrow question: what this lesson's skill settles in it. Set only on the lesson the learner would open next in the chapter (the `next` one, or else the first not `done`). Null otherwise",
+            "type": "string"
+          },
           "lessonId": {
             "type": "string",
             "format": "uuid",
@@ -54618,6 +54629,7 @@
           }
         },
         "required": [
+          "goalConnection",
           "lessonId",
           "minutes",
           "plan",
@@ -65594,6 +65606,11 @@
                   "type": "boolean",
                   "description": "A full review: every topic, in place of a mock the plan doesn't have"
                 },
+                "goalConnection": {
+                  "nullable": true,
+                  "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
+                  "type": "string"
+                },
                 "hasWritingDraft": {
                   "description": "The writing block has nonblank saved text for an admission that has not been graded",
                   "type": "boolean"
@@ -65843,6 +65860,7 @@
                 "estimatedMinutes",
                 "extra",
                 "fullReview",
+                "goalConnection",
                 "kind",
                 "lesson",
                 "lessonId",
@@ -79301,6 +79319,11 @@
       "PlayableLibraryLessonResponseReady": {
         "type": "object",
         "properties": {
+          "goalConnection": {
+            "nullable": true,
+            "description": "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
+            "type": "string"
+          },
           "lesson": {
             "type": "object",
             "properties": {
@@ -79440,6 +79463,7 @@
           }
         },
         "required": [
+          "goalConnection",
           "lesson",
           "status",
           "tutorSuggestions"

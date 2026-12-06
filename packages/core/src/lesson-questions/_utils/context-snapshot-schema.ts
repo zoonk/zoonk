@@ -115,6 +115,7 @@ const planScopeSnapshotSchema = z.object({
   }),
   language: z.string(),
   learnerHomeCountry: z.string().optional(),
+  lessonConnection: z.string().optional(),
   mistakes: z.array(
     z.object({
       answer: z.string().nullable(),
@@ -196,6 +197,7 @@ const planScopeSnapshotSchema = z.object({
         z.object({
           canDo: z.string().nullable(),
           catchUp: z.literal(true).optional(),
+          goalConnection: z.string().optional(),
           kind: z.string(),
           link: tutorLinkSchema.optional(),
           minutes: z.number().nullable(),

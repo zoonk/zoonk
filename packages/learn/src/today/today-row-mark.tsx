@@ -16,7 +16,7 @@ export function RowMark({ block, isNext }: { block: DayStep; isNext: boolean }) 
   const isGettingReady = useStepGettingReady();
 
   return (
-    <span className={cn(ROW_MARK_CLASS, isNext && "h-6")}>
+    <span className={cn(ROW_MARK_CLASS, isNext && "h-6 self-start")}>
       {isGettingReady(block) && !isFinished(block) ? (
         <Spinner
           aria-label={t("Getting ready…")}

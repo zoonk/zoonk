@@ -7,6 +7,7 @@ import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
 import { getReplayMinutes } from "../../mistakes/mistake-practice-eligibility";
+import { loadGoalConnections } from "../../plans/load-goal-connections";
 import { getUnservedMistakeIds, readBlockPayload } from "../block-payload";
 import { isStudyBlockSkipDayOpen } from "./block-skip";
 import { loadBlockSubjects } from "./block-subjects";
@@ -50,6 +51,7 @@ export async function loadSessionBlockViews({
     subjects,
     blockedChapters,
     oftenTestedSkillIds,
+    goalConnections,
     withWritingAvailability,
     preparing,
     pendingMistakes,
@@ -73,6 +75,7 @@ export async function loadSessionBlockViews({
         })
       : new Set<string>(),
     loadOftenTestedSkillIds(session.goal),
+    loadGoalConnections(session.goal),
     loadExtraWritingAvailability({
       blocks: session.blocks,
       now,
@@ -111,6 +114,7 @@ export async function loadSessionBlockViews({
         blockedTestOutChapters: blockedChapters,
         blocks: session.blocks,
         dayOpen: isStudyBlockSkipDayOpen({ now, session, timeZone }),
+        goalConnections,
         goalKind: session.goal?.kind ?? null,
         oftenTestedSkillIds,
         pendingMistakeMinutes,

@@ -1,0 +1,64 @@
+{
+  "connections": [
+    {
+      "connection": "Die Begriffseinordnung klärt, welche Menschen und Gruppen gemeint sind, wenn von Reichsbürgern die Rede ist.",
+      "key": "s1",
+      "skill": "Den Begriff Reichsbürger einordnen"
+    },
+    {
+      "connection": "Der rechtliche Rahmen liefert den Maßstab, um Behauptungen über Deutschlands Staatlichkeit und historische Kontinuität einzuordnen.",
+      "key": "s2",
+      "skill": "Die staatliche Ordnung Deutschlands erfassen"
+    },
+    {
+      "connection": "Der Abgleich mit der geltenden Rechtslage hilft, Behauptungen über Deutschlands Staatlichkeit von rechtlichen Tatsachen zu unterscheiden.",
+      "key": "s3",
+      "skill": "Behauptungen zur Staatlichkeit Deutschlands prüfen"
+    },
+    {
+      "connection": "Die Unterscheidung verhindert, dass rechtliche Aussagen zur Kontinuität Deutschlands als Beleg gegen die Legitimität der Bundesrepublik missverstanden werden.",
+      "key": "s4",
+      "skill": "Rechtliche Kontinuität und Reichsbehauptungen unterscheiden"
+    },
+    {
+      "connection": "Die Vielfalt der Szene zeigt, warum einzelne Aussagen oder Handlungen nicht für alle Reichsbürger stehen.",
+      "key": "s5",
+      "skill": "Die Vielfalt der Reichsbürgerszene beschreiben"
+    },
+    {
+      "connection": "Der Vergleich hilft, Selbstverwalter von Reichsbürgern zu unterscheiden und Überschneidungen ihrer Vorstellungen zu erkennen.",
+      "key": "s6",
+      "skill": "Reichsbürger und Selbstverwalter unterscheiden"
+    },
+    {
+      "connection": "Typische Praktiken und Dokumente helfen, ideologische Aussagen im Alltag zu erkennen und rechtlich einzuordnen.",
+      "key": "s7",
+      "skill": "Typische Praktiken und Fantasiedokumente einordnen"
+    },
+    {
+      "connection": "Die Abgrenzung zu belegter Kritik hilft, Verschwörungserzählungen in der Szene zu erkennen und ihre Bezüge einzuordnen.",
+      "key": "s8",
+      "skill": "Verschwörungserzählungen der Szene erkennen"
+    },
+    {
+      "connection": "Diese Einordnung zeigt, welche antisemitischen oder rechtsextremen Bezüge in Teilen der Szene vorkommen, ohne alle gleichzusetzen.",
+      "key": "s9",
+      "skill": "Antisemitische und rechtsextreme Bezüge erkennen"
+    },
+    {
+      "connection": "Symbole und Aussagen liefern mögliche Hinweise für die Einordnung eines Falls, ohne allein eine sichere Zuordnung zu erlauben.",
+      "key": "s10",
+      "skill": "Hinweise auf Reichsbürgerideologie vorsichtig einordnen"
+    },
+    {
+      "connection": "Die abgestufte Betrachtung hilft, mögliche Gefahren zu benennen, ohne Reichsbürger pauschal als gewalttätig einzuordnen.",
+      "key": "s11",
+      "skill": "Risiken der Reichsbürgerszene differenziert beurteilen"
+    },
+    {
+      "connection": "Der Fall verbindet Rechtslage, Aussagen und Handlungen, um Reichsbürgerideologie begründet und ohne pauschale Zuschreibung einzuordnen.",
+      "key": "s12",
+      "skill": "Einen Reichsbürgerfall begründet einordnen"
+    }
+  ]
+}

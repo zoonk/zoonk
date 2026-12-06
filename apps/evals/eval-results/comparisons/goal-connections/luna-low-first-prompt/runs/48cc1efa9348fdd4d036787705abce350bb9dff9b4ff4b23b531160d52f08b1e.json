@@ -1,0 +1,13 @@
+{
+  "caseId": "de-begriff-reichsbuerger",
+  "challenger": {
+    "costUsd": 0.0003873,
+    "durationMs": 3849.7003750000003,
+    "hash": "ca287be5eeba311423381d7b0163ab4c88525cb9be537b2060d03018e57e9b54",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "ff1079f265e5ec18e0a6a4a7d5d24a23062f2e527aa310dc81896a87bc36ae0f"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}
