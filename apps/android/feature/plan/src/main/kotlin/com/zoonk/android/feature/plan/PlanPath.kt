@@ -557,7 +557,10 @@ internal fun PhaseChapters(
     val under = rail.under()
 
     Column {
-        shown.forEach { ChapterRow(it, links, indent = 0.dp, rail = rail) }
+        shown.forEach { chapter ->
+            ChapterRow(chapter, links, indent = 0.dp, rail = rail)
+            chapter.unitCall?.let { UnitCallRow(it, links, unitCallRail(rail, chapter.state)) }
+        }
         if (hidden > 0) {
             MoreChaptersRow(
                 text =
@@ -762,7 +765,7 @@ internal fun PhaseCheckpointMark(
     modifier: Modifier,
 ) {
     if (page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE) {
-        Icon(painterResource(R.drawable.ic_mic), contentDescription = null, modifier = modifier)
+        KindMark(LearnKind.Conversation, modifier)
     } else {
         Trickster(modifier, face = true)
     }
