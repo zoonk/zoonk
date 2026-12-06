@@ -961,6 +961,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "finalShare", parts: [UNESP_FIRST], share: 0.5 },
         { kind: "finalShare", parts: [UNESP_SECOND], share: 0.5 },
         { kind: "scoredPart", maxPoints: 28, part: ["Redação"] },
+        { kind: "scoredPart", part: ["Conhecimentos Específicos"], questions: 36 },
+        { kind: "markingRow", part: ["Conhecimentos Específicos"], points: 2 },
       ],
     },
     id: "unesp-2026-two-phases",

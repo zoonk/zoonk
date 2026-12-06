@@ -2,7 +2,7 @@
   "modelId": "google/gemini-3.5-flash-lite",
   "results": [
     {
-      "outputHash": "6af8687872db40f4bc63076b827a62cd02d9278c54ae632732dad785d213d3f6",
+      "outputHash": "0c7b392cb00985e7492d2aee21ba8e1671dd1a31fb5262c6718307c5a24bd903",
       "steps": [
         {
           "conclusion": "Subjects 3/3",
@@ -26,18 +26,30 @@
             "Alan Yeterlilik Testleri (AYT)": {
               "maxPoints": null,
               "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 6
             }
           },
           "Fizik": {
             "Alan Yeterlilik Testleri (AYT)": {
               "maxPoints": null,
               "questions": 14
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
             }
           },
           "Kimya": {
             "Alan Yeterlilik Testleri (AYT)": {
               "maxPoints": null,
               "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
             }
           }
         },
@@ -82,22 +94,22 @@
       }
     },
     {
-      "outputHash": "dbcd88560d835d4b839e5e3940adffdbeb15860cfbbb647d74747a7e466a55fa",
+      "outputHash": "7e07f7525cf7f15f85ac8b46d6ea618b4fb46de023b8765a7aa5130978d94208",
       "steps": [
         {
-          "conclusion": "Subjects 4/5. Linguagens e suas Tecnologias: [] instead of [[\"Prova de Conhecimentos Específicos e Redação (2ª fase)\",null,12]]",
+          "conclusion": "Subjects 5/5",
           "kind": "majorErrors",
-          "score": 8.4
+          "score": 10
         },
         {
-          "conclusion": "Subjects 4/5. Linguagens e suas Tecnologias: [] instead of [[\"Prova de Conhecimentos Específicos e Redação (2ª fase)\",null,12]]",
+          "conclusion": "Subjects 5/5",
           "kind": "minorErrors",
-          "score": 8.4
+          "score": 10
         },
         {
-          "conclusion": "Subjects 4/5. Linguagens e suas Tecnologias: [] instead of [[\"Prova de Conhecimentos Específicos e Redação (2ª fase)\",null,12]]",
+          "conclusion": "Subjects 5/5",
           "kind": "potentialImprovements",
-          "score": 8.4
+          "score": 10
         }
       ],
       "testCase": {
@@ -170,7 +182,7 @@
       }
     },
     {
-      "outputHash": "f82c75b29ae0452f1297e0a47b436c9a479cff8ae396c6ff4976442fa44f79cd",
+      "outputHash": "1affb9aaac359079c8d9f917c89a05b08d9abde9697a887f9ccba69928f19035",
       "steps": [
         {
           "conclusion": "Subjects 3/3",
@@ -191,18 +203,30 @@
       "testCase": {
         "expected": {
           "Biology": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
             "Paper 2": {
               "maxPoints": 30,
               "questions": 3
             }
           },
           "Chemistry": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
             "Paper 2": {
               "maxPoints": 30,
               "questions": 3
             }
           },
           "Physics": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
             "Paper 2": {
               "maxPoints": 40,
               "questions": 4

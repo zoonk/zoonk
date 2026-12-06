@@ -79,9 +79,18 @@ const TWO_PAPERS_NOTICE = [
 export const TEST_CASES: PartNumbersCase[] = [
   {
     expected: {
-      Biyoloji: { [AYT]: { maxPoints: null, questions: 13 } },
-      Fizik: { [AYT]: { maxPoints: null, questions: 14 } },
-      Kimya: { [AYT]: { maxPoints: null, questions: 13 } },
+      Biyoloji: {
+        [AYT]: { maxPoints: null, questions: 13 },
+        [TYT]: { maxPoints: null, questions: 6 },
+      },
+      Fizik: {
+        [AYT]: { maxPoints: null, questions: 14 },
+        [TYT]: { maxPoints: null, questions: 7 },
+      },
+      Kimya: {
+        [AYT]: { maxPoints: null, questions: 13 },
+        [TYT]: { maxPoints: null, questions: 7 },
+      },
     },
     id: "tr-yks-2025-ayt-science",
     language: "tr",
@@ -144,9 +153,18 @@ export const TEST_CASES: PartNumbersCase[] = [
   },
   {
     expected: {
-      Biology: { "Paper 2": { maxPoints: 30, questions: 3 } },
-      Chemistry: { "Paper 2": { maxPoints: 30, questions: 3 } },
-      Physics: { "Paper 2": { maxPoints: 40, questions: 4 } },
+      Biology: {
+        "Paper 1": { maxPoints: null, questions: 20 },
+        "Paper 2": { maxPoints: 30, questions: 3 },
+      },
+      Chemistry: {
+        "Paper 1": { maxPoints: null, questions: 20 },
+        "Paper 2": { maxPoints: 30, questions: 3 },
+      },
+      Physics: {
+        "Paper 1": { maxPoints: null, questions: 20 },
+        "Paper 2": { maxPoints: 40, questions: 4 },
+      },
     },
     id: "en-two-papers-written-marks",
     language: "en",
