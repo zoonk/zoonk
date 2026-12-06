@@ -221,6 +221,19 @@ describe(readDataGrids, () => {
 });
 
 describe(canLookUpDataTable, () => {
+  it.each([
+    ["<", ">"],
+    ["≤", "<"],
+    ["≥", ">"],
+    ["+", "−"],
+    ["-", ""],
+    ["%", ""],
+  ])("keeps %s distinct from %s in a population key", (first, second) => {
+    expect(toDataTableKey({ ...request, population: `Age ${first}65` })).not.toBe(
+      toDataTableKey({ ...request, population: `Age ${second}65` }),
+    );
+  });
+
   it("shares casing and accent variants, while keeping population and period in the key", () => {
     expect(canLookUpDataTable(request)).toBe(true);
 

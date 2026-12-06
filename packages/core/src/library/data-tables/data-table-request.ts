@@ -17,7 +17,8 @@ type KeyFields = Pick<
 
 function normalizePart(part: string | null): string {
   return normalizeString(part ?? "")
-    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .replaceAll(/[^\p{L}\p{N}<=>≤≥+−%-]+/gu, " ")
+    .replaceAll(/\s*(?<symbol>[<=>≤≥+−%-])\s*/gu, "$<symbol>")
     .trim();
 }
 
@@ -69,8 +70,8 @@ export function canLookUpDataTable(request: DataTableSearchRequest): boolean {
   return (
     /^[A-Za-z]{2}$/u.test(request.country) &&
     /^[a-z]{2,3}(?:-[a-z0-9]{2,4})?$/iu.test(request.language) &&
-    [request.publisher, request.publication, request.measure, request.period].every(
-      (part) => normalizePart(part).length > 0,
+    [request.publisher, request.publication, request.measure, request.period].every((part) =>
+      /[\p{L}\p{N}]/u.test(normalizePart(part)),
     ) &&
     toPublisherDomains(request.officialDomains).length > 0 &&
     request.queries.length > 0
