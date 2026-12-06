@@ -364,9 +364,11 @@ private struct PlanWrittenPracticeSection: View {
   }
 }
 
-/// Tools only later phases use are listed under "More later" instead of asked now.
+/// Main's `PlanTools`: each tool with how the learner uses it and its Choose or Change, the tools
+/// only later phases use behind a fold, and the way to do it all with examples.
 private struct PlanToolsSection: View {
   @State private var choosing: GoalPlan.Tool?
+  @State private var showsLater = false
 
   let editor: PlanEditor
   let goal: LearnerGoal
@@ -378,45 +380,38 @@ private struct PlanToolsSection: View {
 
     Section {
       ForEach(now) { tool in
-        Button {
-          choosing = tool
-        } label: {
-          LabeledContent {
-            Text(answer(tool))
-          } label: {
-            Text(tool.name).foregroundStyle(.primary)
+        PlanToolRow(tool: tool, status: status(tool)) { choosing = tool }
+      }
+
+      if !later.isEmpty {
+        MoreRowsFold(
+          words: Text(
+            "\(later.count) more tools later: \(later.map { PlanToolName($0.name).tool }.joined(separator: ", "))",
+            tableName: "Plan"),
+          isUnfolded: $showsLater)
+
+        if showsLater {
+          ForEach(later) { tool in
+            PlanToolRow(tool: tool, status: status(tool)) { choosing = tool }
           }
         }
-        .accessibilityHint(
-          tool.choice == nil
-            ? Text(
-              "Choose how you'll use \(tool.name)", tableName: "Plan", comment: "Hint on a tool row"
-            )
-            : Text(
-              "Change how you'll use \(tool.name)", tableName: "Plan", comment: "Hint on a tool row"
-            ))
       }
     } header: {
       SectionTitle(Text("You'll use", tableName: "Plan", comment: "Section of the plan's tools"))
     } footer: {
       SectionFooter {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "No tools? You can do it all with examples.", tableName: "Plan",
-            comment: "Says every tool is optional")
-
-          if !later.isEmpty {
-            Text(
-              "More later: \(later.map(\.name).formatted(.list(type: .and)))", tableName: "Plan",
-              comment: "Tools only later phases use")
-          }
-        }
+        PlanNoToolsPath(editor: editor, goal: goal, tools: tools)
       }
     }
     .sheet(item: $choosing) { tool in
       PlanToolChoiceSheet(editor: editor, goal: goal, tool: tool)
         .zoonkSheet()
     }
+  }
+
+  private func status(_ tool: GoalPlan.Tool) -> Text {
+    let words = Text(answer(tool))
+    return tool.choice == "have" ? words.foregroundStyle(.successText).fontWeight(.medium) : words
   }
 
   private func answer(_ tool: GoalPlan.Tool) -> String {
@@ -439,6 +434,132 @@ private struct PlanToolsSection: View {
       tool.essential
         ? String(localized: "Needed to practice", table: "Plan", comment: "An essential tool")
         : String(localized: "Optional", table: "Plan", comment: "An optional tool")
+    }
+  }
+}
+
+/// Main's `CHOICES_PATTERN`: "Spreadsheet (Google Sheets or Excel)" is the tool, then its usual
+/// choices on a line of their own.
+struct PlanToolName {
+  let tool: String
+  let choices: String?
+
+  init(_ name: String) {
+    if let match = name.wholeMatch(of: /(?<tool>.+?)\s*\((?<choices>[^()]+)\)/) {
+      tool = String(match.tool)
+      choices = String(match.choices)
+    } else {
+      tool = name
+      choices = nil
+    }
+  }
+}
+
+/// Main's `ToolRow`: the tool's mark, its name, its usual choices and how the learner uses it,
+/// with Choose until they've answered and Change after.
+private struct PlanToolRow: View {
+  let tool: GoalPlan.Tool
+  let status: Text
+  let choose: () -> Void
+
+  var body: some View {
+    let name = PlanToolName(tool.name)
+
+    RowLayout(alignment: name.choices == nil ? .center : .firstTextBaseline, hasMark: true) {
+      RowSymbol(symbol)
+        .foregroundStyle(.mutedForeground)
+    } words: {
+      Text(name.tool)
+        .layoutPart(.label, text: Text(name.tool))
+        .typeStyle(.rowTitle)
+
+      if let choices = name.choices {
+        Text(choices)
+          .layoutPart(.note, text: Text(choices))
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
+
+      status
+        .layoutPart(.note, text: status)
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+    } value: {
+      Button(action: choose) {
+        tool.choice == nil
+          ? Text("Choose", tableName: "Plan", comment: "Opens how the learner will use a tool")
+          : Text("Change", tableName: "Plan", comment: "Opens how the learner will use a tool")
+      }
+      .buttonStyle(tool.choice == nil ? .outline : .ghost)
+      .accessibilityLabel(
+        tool.choice == nil
+          ? Text(
+            "Choose how you'll use \(tool.name)", tableName: "Plan", comment: "Hint on a tool row")
+          : Text(
+            "Change how you'll use \(tool.name)", tableName: "Plan", comment: "Hint on a tool row"))
+    }
+  }
+
+  /// Main's `ToolIcon`, matched on the tool's name in the goal's language.
+  private var symbol: String {
+    let marks: [(Regex<Substring>, String)] = [
+      (/calculat|calculad|rechner/.ignoresCase(), "plus.forwardslash.minus"),
+      (/sheet|excel|planilha|hoja|tabell|tableur/.ignoresCase(), "tablecells"),
+      (/terminal|shell|comand|command|konsole/.ignoresCase(), "apple.terminal"),
+      (
+        /python|code|código|javascript|sql|editor|\bR\b/.ignoresCase(),
+        "chevron.left.forwardslash.chevron.right"
+      ),
+    ]
+
+    return marks.first { tool.name.contains($0.0) }?.1 ?? "wrench.adjustable"
+  }
+}
+
+/// Main's `NoToolsPath`: one tap learns every tool with examples, and once that's the plan, it
+/// says what that means.
+private struct PlanNoToolsPath: View {
+  let editor: PlanEditor
+  let goal: LearnerGoal
+  let tools: [GoalPlan.Tool]
+
+  @AccessibilityFocusState private var isNoteFocused: Bool
+
+  var body: some View {
+    if tools.allSatisfy({ $0.choice == ToolChoice.none.rawValue }) {
+      Text(
+        "You won't practice on your own device. Lessons use examples and simulations instead.",
+        tableName: "Plan"
+      )
+      .accessibilityFocused($isNoteFocused)
+      .onAppear { isNoteFocused = true }
+    } else {
+      BusyButton(isBusy: editor.isSaving) {
+        Task { await withoutTools() }
+      } label: {
+        Text(
+          "No tools? You can do it all with examples.", tableName: "Plan",
+          comment:
+            "A link that switches the plan to learning from examples, without installing tools."
+        )
+        .underline()
+      }
+      .buttonStyle(.ghost.onEdge(.leading))
+      .disabled(editor.isSaving)
+    }
+  }
+
+  private func withoutTools() async {
+    let goalId = goal.id
+    let names = tools.map(\.name)
+    let sentence = String(
+      localized: "You won't use \(names.formatted(.list(type: .and))): you'll learn with examples.",
+      table: "Plan")
+
+    _ = await editor.apply(sentence: sentence) { api, token in
+      try await api.chooseTools(
+        token: token, goalId: goalId, tools: names, choice: .none, system: nil
+      ) {}
     }
   }
 }

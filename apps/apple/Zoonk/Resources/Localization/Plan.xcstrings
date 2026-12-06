@@ -14364,7 +14364,7 @@
       }
     },
     "Change" : {
-      "comment" : "Opens the plan's settings to change the option of an exam's choice it follows",
+      "comment" : "Opens how the learner will use a tool\nOpens the plan's settings to change the option of an exam's choice it follows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15223,7 +15223,7 @@
       }
     },
     "Choose" : {
-      "comment" : "An exam choice not made yet\nOpens an exam choice's options",
+      "comment" : "An exam choice not made yet\nOpens an exam choice's options\nOpens how the learner will use a tool",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23988,65 +23988,6 @@
         }
       }
     },
-    "More later: %@" : {
-      "comment" : "Tools only later phases use",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Später mehr: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más adelante: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus tard : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più avanti: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今後使うツール：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나중에 쓸 도구: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Więcej w kolejnych etapach: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais adiante: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İleride kullanılacak: %@"
-          }
-        }
-      }
-    },
     "More lessons" : {
       "comment" : "A chapter whose lessons are still being written",
       "localizations" : {
@@ -26088,7 +26029,7 @@
       }
     },
     "No tools? You can do it all with examples." : {
-      "comment" : "Says every tool is optional",
+      "comment" : "A link that switches the plan to learning from examples, without installing tools.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43890,7 +43831,31 @@
     },
     "Your next lessons will use the field's terms and cases. Finished lessons stay done." : {
       "comment" : "What switching to lessons for someone who works in the goal's field does"
-    }
+    },
+    "%lld more tools later: %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$lld more tool later: %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$lld more tools later: %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "For your new level, these come first: %@." : {},
+    "You won't practice on your own device. Lessons use examples and simulations instead." : {}
   },
   "version" : "1.0"
 }
