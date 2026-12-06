@@ -608,7 +608,7 @@ private struct MockScoreSections: View {
 
   /// A range leads on its own, so only the other scores take a line that names the number.
   private var score: (label: String, value: String) {
-    if let points = result.points {
+    if let points = result.points, view.scoreNotes.counts != .rightAnswers {
       return (
         view.scoreNotes.counts == .rawPoints
           ? String(
@@ -616,7 +616,8 @@ private struct MockScoreSections: View {
             comment:
               "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score)."
           )
-          : String(localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
+          : String(
+            localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
         MockLabels.points(points.earned, of: points.asked)
       )
     }
@@ -713,7 +714,8 @@ private struct MockScoreSections: View {
           table: "Mock", comment: "A relative exam score"))
     }
 
-    if notes.noticeScoring != nil || notes.relative || notes.scale.map({ $0.score == nil }) == true {
+    if notes.noticeScoring != nil || notes.relative || notes.scale.map({ $0.score == nil }) == true
+    {
       lines.append(countsLine(notes.counts))
     }
 

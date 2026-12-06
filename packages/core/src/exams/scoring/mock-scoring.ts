@@ -1,5 +1,6 @@
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { namesMatch } from "../_utils/name-match";
 import { type MockResult, type MockScoring } from "../mocks/mock-contract";
 import { type MockLeftOut, type MockScoreNotes } from "../mocks/mock-view-contract";
 import {
@@ -69,21 +70,37 @@ function getObjectivePoints(points: NonNullable<MockResult["points"]>): number |
     : null;
 }
 
+function isQualifying({ name, structure }: { name: string; structure: ExamStructure | null }) {
+  return (structure?.mock?.scoring.parts ?? []).some(
+    (part) => part.qualifying && namesMatch(part.name, name),
+  );
+}
+
 /**
  * The share of the whole exam's points this mock reached, written parts' estimates included, which
  * the exam's scale converts. Null when it left a part out, since a scale converts the whole exam's
- * total, not one part's.
+ * total, not one part's, and when the notice weighs its parts in a final formula that adding
+ * points up doesn't follow.
  */
 export function getScaleShare({
   leftOut,
   result,
+  structure,
   wholeExam,
 }: {
   leftOut: readonly MockLeftOut[];
   result: MockResult | null;
+  structure: ExamStructure | null;
   wholeExam: boolean;
 }): number | null {
-  if (!result || !wholeExam || leftOut.some((part) => !PROJECTED_LEFT_OUT.has(part.part))) {
+  const weighted = (structure?.mock?.scoring.finalShares?.length ?? 0) > 1;
+
+  if (
+    !result ||
+    !wholeExam ||
+    weighted ||
+    leftOut.some((part) => !PROJECTED_LEFT_OUT.has(part.part))
+  ) {
     return null;
   }
 
@@ -94,7 +111,10 @@ export function getScaleShare({
   }
 
   const objective = getObjectivePoints(points);
-  const written = points.written ?? [];
+
+  const written = (points.written ?? []).filter(
+    (part) => !isQualifying({ name: part.name, structure }),
+  );
 
   const writtenPoints = written.flatMap(({ max, range }) =>
     max !== null && range ? [{ max, points: (range.low + range.high) / 2 }] : [],

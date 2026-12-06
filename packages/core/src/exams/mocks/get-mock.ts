@@ -205,7 +205,7 @@ function describeOwner({
       goal: owned.goal,
       marked: Boolean(conditions.marking),
       scoring: conditions.scoring,
-      share: getScaleShare({ leftOut, result, wholeExam }),
+      share: getScaleShare({ leftOut, result, structure: owned.structure, wholeExam }),
       structure: owned.structure,
     }),
     scoringNote: owned.structure?.mock?.scoring.description ?? null,

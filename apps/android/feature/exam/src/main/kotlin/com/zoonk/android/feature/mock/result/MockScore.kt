@@ -134,7 +134,7 @@ private fun score(
     val net = result.net
 
     return when {
-        points != null -> {
+        points != null && view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS -> {
             val earned = formatNumber(points.earned, locale)
             Score(
                 stringResource(

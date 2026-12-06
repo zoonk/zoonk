@@ -241,6 +241,8 @@ function result(overrides: Partial<MockResult>): MockResult {
   };
 }
 
+const CITATION = { passage: "", sourceId: "notice" };
+
 const POINTS = {
   asked: 28,
   earned: 16,
@@ -260,49 +262,129 @@ function writtenPart(range: { high: number; low: number } | null) {
 describe(getScaleShare, () => {
   it("takes the share of the points, not of the right answers", () => {
     expect(
-      getScaleShare({ leftOut: [], result: result({ points: POINTS }), wholeExam: true }),
+      getScaleShare({
+        leftOut: [],
+        result: result({ points: POINTS }),
+        structure: null,
+        wholeExam: true,
+      }),
     ).toBe(16 / 28);
   });
 
   it("adds the written part's estimate to convert the whole exam's points", () => {
     const points = { ...POINTS, written: [writtenPart({ high: 12, low: 8 })] };
 
-    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBe(
-      26 / 45,
-    );
+    expect(
+      getScaleShare({ leftOut: [], result: result({ points }), structure: null, wholeExam: true }),
+    ).toBe(26 / 45);
   });
 
   it("converts nothing while the written part has no estimate yet", () => {
     const points = { ...POINTS, written: [writtenPart(null)] };
 
-    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBeNull();
+    expect(
+      getScaleShare({ leftOut: [], result: result({ points }), structure: null, wholeExam: true }),
+    ).toBeNull();
   });
 
   it("converts nothing from a mock that left out a part the scale counts", () => {
     const leftOut = [{ name: "Часть 2", part: "writtenInFull" as const }];
 
     expect(
-      getScaleShare({ leftOut, result: result({ points: POINTS }), wholeExam: true }),
+      getScaleShare({
+        leftOut,
+        result: result({ points: POINTS }),
+        structure: null,
+        wholeExam: true,
+      }),
     ).toBeNull();
 
     expect(
-      getScaleShare({ leftOut: [], result: result({ points: POINTS }), wholeExam: false }),
+      getScaleShare({
+        leftOut: [],
+        result: result({ points: POINTS }),
+        structure: null,
+        wholeExam: false,
+      }),
     ).toBeNull();
   });
 
   it("projects a shorter mock's points onto the whole test", () => {
     const points = { ...POINTS, asked: 14, earned: 7, projected: 14 };
 
-    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBe(0.5);
+    expect(
+      getScaleShare({ leftOut: [], result: result({ points }), structure: null, wholeExam: true }),
+    ).toBe(0.5);
   });
 
   it("converts nothing from part of a test it can't project", () => {
     const points = { ...POINTS, asked: 14, earned: 7 };
 
-    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBeNull();
+    expect(
+      getScaleShare({ leftOut: [], result: result({ points }), structure: null, wholeExam: true }),
+    ).toBeNull();
+  });
+
+  it("converts nothing where the notice weighs its parts in a final formula", () => {
+    const scaledExam = scoredBy("scaled");
+
+    const structure = {
+      ...scaledExam,
+      mock: scaledExam.mock && {
+        ...scaledExam.mock,
+        scoring: {
+          ...scaledExam.mock.scoring,
+          finalShares: [
+            { citation: CITATION, parts: ["Objective"], share: 2 / 3 },
+            { citation: CITATION, parts: ["Written"], share: 1 / 3 },
+          ],
+        },
+      },
+    };
+
+    expect(
+      getScaleShare({
+        leftOut: [],
+        result: result({ points: POINTS }),
+        structure,
+        wholeExam: true,
+      }),
+    ).toBeNull();
+  });
+
+  it("leaves a qualifying written part out of the converted total", () => {
+    const scaledExam = scoredBy("scaled");
+
+    const structure = {
+      ...scaledExam,
+      mock: scaledExam.mock && {
+        ...scaledExam.mock,
+        scoring: {
+          ...scaledExam.mock.scoring,
+          parts: [
+            {
+              citation: CITATION,
+              maxPoints: 17,
+              minimum: null,
+              name: "Часть 2",
+              qualifying: true,
+              questions: null,
+            },
+          ],
+        },
+      },
+    };
+
+    const points = { ...POINTS, written: [writtenPart({ high: 12, low: 8 })] };
+
+    expect(
+      getScaleShare({ leftOut: [], result: result({ points }), structure, wholeExam: true }),
+    ).toBe(16 / 28);
   });
 
   it("keeps the right answers' share where the mock counts no points", () => {
-    expect(getScaleShare({ leftOut: [], result: result({}), wholeExam: true })).toBe(0.4);
+    expect(
+      getScaleShare({ leftOut: [], result: result({}), structure: null, wholeExam: true }),
+    ).toBe(0.4);
   });
 });

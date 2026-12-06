@@ -20,7 +20,7 @@ function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
   const t = useExtracted();
   const number = useMockNumber();
 
-  if (result.points) {
+  if (result.points && counts !== "rightAnswers") {
     return {
       caption:
         counts === "rawPoints"

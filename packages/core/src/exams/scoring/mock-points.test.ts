@@ -626,6 +626,24 @@ describe("a scaled exam whose notice states each question's primary points", () 
     expect(marking.maxPoints).toBe(28);
   });
 
+  it("counts questions no row covers at 1 point in the exam's maximum", () => {
+    const partial = examStructure({
+      scoring: { marking: [row(null, 2, { format: "numeric", questions: 8 })], method: "scaled" },
+      subjects: [subject("Механика", null, null)],
+      totalQuestions: 20,
+    });
+
+    const marking = mark({
+      planned: [
+        { area: "Механика", count: 8, format: "numeric" },
+        { area: "Механика", count: 12, format: "multipleChoice" },
+      ],
+      structure: partial,
+    });
+
+    expect(marking.maxPoints).toBe(28);
+  });
+
   it("counts the 2-point questions' points, not one per right answer", () => {
     const marking = mark({ planned, structure });
 
