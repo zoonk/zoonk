@@ -36,6 +36,8 @@ struct FactSegments: View {
 
   /// Wrapped rows line up as the text around them does, such as on the end of a header's row.
   @Environment(\.multilineTextAlignment) private var textAlignment
+  /// Main's `size-3.5` mark: one width for every symbol, so the words after them share an edge.
+  @ScaledMetric(relativeTo: .caption) private var symbolWidth = 14.0
 
   init(_ facts: [String]) { self.facts = facts.map { Fact(text: $0) } }
   init(facts: [Fact]) { self.facts = facts }
@@ -88,9 +90,15 @@ struct FactSegments: View {
     if fact.symbol != nil || fact.unit != nil {
       HStack(alignment: .firstTextBaseline, spacing: 4) {
         if let symbol = fact.symbol {
-          Image(systemName: symbol)
-            .imageScale(.small)
-            .foregroundStyle(fact.symbolColor ?? fact.color ?? .primary)
+          Group {
+            if let color = fact.symbolColor ?? fact.color {
+              Image(systemName: symbol).foregroundStyle(color)
+            } else {
+              Image(systemName: symbol)
+            }
+          }
+          .imageScale(.small)
+          .frame(minWidth: symbolWidth)
         }
         lead
         if let unit = fact.unit {
