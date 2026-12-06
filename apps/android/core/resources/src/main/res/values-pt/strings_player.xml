@@ -10,8 +10,6 @@
   "player_action_see_how_it_went": "32db5aec309e0fa2a9769a8d8c3c7027a6056058a6849b1367380b364e06dd70",
   "player_action_start": "3442ccbca3221c7c4efd89bc1ca776098ea2442b28353581aada78c2c6a60a73",
   "player_action_try_again": "c80b4f15d51d645654f14ee50d58477e24754d3c98cb2e3f643573c80830c098",
-  "player_activity_example_data": "ba7e0a3455fe423ce884ffc0d4fb638324553e1e1456265592718d6960387e4f",
-  "player_activity_source": "91e31df5ed37f885af53f6d7119592427ce5708777387793830b515520650d98",
   "player_again": "95ea08fd2f66fc811cfc41b53811739d6c25b45a16b27a34c1dba8aa7d93b6e4",
   "player_ai_note": "7b586434692e8d5561a6d49f93e84deb6a43be7e5b0ad26d7797530d76542cfa",
   "player_already_knew": "65a76faa876042fc1cf38f42b77915a2a573a016ca9770ab054d81913c6e5c28",
@@ -356,9 +354,6 @@
     <string name="player_sounds_like">soa como %1$s</string>
     <string name="player_listen">Ouvir</string>
     <string name="player_slowly">Devagar</string>
-    <string name="player_activity_example_data">Números de exemplo, não são dados reais</string>
-    <!-- %1$s names where an activity's data comes from, such as "World Bank (2023)". -->
-    <string name="player_activity_source">Fonte: %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">Desafio · %1$s</string>
     <!-- A what-if scenario's label: %1$s is where it happens. -->

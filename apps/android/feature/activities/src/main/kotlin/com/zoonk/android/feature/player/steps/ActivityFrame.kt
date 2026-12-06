@@ -8,23 +8,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
@@ -89,6 +81,7 @@ import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.decimalEntryRule
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ObserveEdits
@@ -396,42 +389,22 @@ internal fun ExploredActivityCanvas(
     }
 }
 
-/** Main's `ActivityDataNote`: made-up numbers say so; real ones name their source, linked when it has an address. */
+/** Main's `ActivityDataNote`: an activity's data, drawn by the note charts use. */
 @Composable
 private fun ActivityDataNote(frame: ActivityFrame) {
-    val data = frame.data ?: return
-    val style = MaterialTheme.typography.bodySmall
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-
-    when (data) {
+    when (val data = frame.data) {
         is ExampleDataValue -> {
-            Text(stringResource(R.string.player_activity_example_data), color = color, style = style)
+            DataNote(source = null)
         }
 
         is SourcedDataValue -> {
             val source = data.value.source
             val details = listOfNotNull(source.publisher, source.year?.toString()).joinToString(", ")
-            val name = if (details.isEmpty()) source.title else "${source.title} ($details)"
-            val label = stringResource(R.string.player_activity_source, name)
-            val url = source.url?.toString()
-            val start = label.indexOf(name)
+            DataNote(if (details.isEmpty()) source.title else "${source.title} ($details)", source.url?.toString())
+        }
 
-            Text(
-                text =
-                    buildAnnotatedString {
-                        if (url == null || start < 0) {
-                            append(label)
-                        } else {
-                            append(label.substring(0, start))
-                            withLink(
-                                LinkAnnotation.Url(url, TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))),
-                            ) { append(name) }
-                            append(label.substring(start + name.length))
-                        }
-                    },
-                color = color,
-                style = style,
-            )
+        null -> {
+            Unit
         }
     }
 }

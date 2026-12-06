@@ -74,7 +74,7 @@ internal fun PlotVisual(
     // How much larger than 12 the reader's text size draws a 12 sp label.
     val textScale = with(density) { labelStyle.fontSize.toPx() } / (labelStyle.fontSize.value * density.density)
 
-    ChartCard(visual.title, visual.source, modifier) {
+    ChartCard(visual.title, modifier) {
         if (visual.series.size > 1) PlotLegend(visual, marks, surface)
 
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -110,6 +110,8 @@ internal fun PlotVisual(
                 if (drawing.layout.key.isNotEmpty()) PointKey(drawing.layout.key, Modifier.padding(top = 8.dp))
             }
         }
+
+        visual.source?.let { DataNote(it, visual.sourceUrl) }
     }
 }
 

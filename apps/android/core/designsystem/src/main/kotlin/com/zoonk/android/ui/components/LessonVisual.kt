@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -78,17 +77,17 @@ private fun ChartVisual(
     visual: LessonVisual.Chart,
     modifier: Modifier,
 ) {
-    ChartCard(visual.title, visual.source, modifier) {
+    ChartCard(visual.title, modifier) {
         if (visual.series.size > 1) Legend(visual)
         Plot(visual)
+        DataNote(visual.source, visual.sourceUrl)
     }
 }
 
-/** A chart's card: its title, the drawing and the data's source. */
+/** A chart's card: its title over the drawing. */
 @Composable
 internal fun ChartCard(
     title: String,
-    source: String?,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -96,13 +95,6 @@ internal fun ChartCard(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = title, style = MaterialTheme.zoonkType.sectionTitle)
             content()
-            source?.let {
-                Text(
-                    text = stringResource(R.string.visual_source, it),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
         }
     }
 }

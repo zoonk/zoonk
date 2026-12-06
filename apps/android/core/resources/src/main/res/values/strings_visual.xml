@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="visual_source">Source: %1$s</string>
+    <string name="visual_example_data">Example numbers, not real data</string>
     <!-- A chart read aloud: what it measures (%1$s) by what (%2$s), then each category with its values (%3$s). -->
     <string name="visual_chart_summary">%1$s by %2$s. %3$s</string>
     <!-- One category of a chart read aloud: the category (%1$s) and its value or values (%2$s). -->
