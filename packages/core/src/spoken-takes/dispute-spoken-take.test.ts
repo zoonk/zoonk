@@ -494,7 +494,9 @@ describe(disputeSpokenTake, () => {
     const take = { attemptId: crypto.randomUUID(), mistakeId: mistake.id, stepId: step.id };
 
     dropNextHeldTake();
+
     await expect(sayInReplay({ ...take, heard: MISSED })).rejects.toThrow("Connection lost");
+
     vi.restoreAllMocks();
 
     const rewritten = await prisma.$executeRaw`
