@@ -22,7 +22,6 @@
   "stats_belt_yellow": "b3645670fb5c7e52790aec70f11b7f7f9e93851039c1fb6477f66f3c44df6620",
   "stats_belts": "174ae42f946f12d6e570759b33ea84ddf528d382983964ab4bad54787e6cd676",
   "stats_best_day": "0be8deb6de8033eb9278196bede0e121f70af99417a5a5d07a8d59880fe9110f",
-  "stats_best_day_readout": "058aa2f80370be56f04ff0901d39ab9153d3e61c6eadcde3718be2bddb0a6036",
   "stats_best_day_same": "3c6a4332f0d347bbf61baedf8c03ccff682212a5f2d9a2050442408e82a2a73a",
   "stats_best_time": "25fb60f7215158dc391d3c14870629cd437ec1fb18a46f4155b92d946037b68f",
   "stats_bp": "f6c92ab01a4119e19e233ee043518fdb2d975885999656d43d5766353a957c38",
@@ -93,8 +92,6 @@
     <string name="stats_best_day">Giorno migliore</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Uguale</string>
-    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s giorno migliore</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s ogni giorno</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->

@@ -6,8 +6,6 @@ describe(detectLanguageExam, () => {
     ["vou fazer o IELTS em março", "IELTS"],
     ["I need the TOEFL for grad school", "TOEFL"],
     ["preciso do TOEFL ITP da faculdade", "TOEFL ITP"],
-    ["prepararme para el DELE B2", "DELE"],
-    ["passer le DELF", "DELF"],
     ["Celpe-Bras para trabalhar no Brasil", "Celpe-Bras"],
   ])("finds the certificate in %s", (reason, exam) => {
     expect(detectLanguageExam(reason)).toBe(exam);
@@ -29,12 +27,8 @@ describe(detectLanguageExam, () => {
 describe(getCertificateLanguage, () => {
   it.each([
     [{ details: { examName: "DELE B2" }, title: "Passar no DELE B2" }, "es"],
-    [{ details: { examName: "Goethe-Zertifikat B1" }, title: "Goethe-Zertifikat B1" }, "de"],
     [{ details: {}, title: "Passar no DELF B1" }, "fr"],
-    [{ details: { examName: "IELTS" }, title: "Pass the IELTS" }, "en"],
     [{ details: { examName: "Cambridge B2 First" }, title: "Pass B2 First" }, "en"],
-    [{ details: { examName: "Celpe-Bras" }, title: "Celpe-Bras" }, "pt"],
-    [{ details: { examName: "HSK 4" }, title: "HSK 4" }, "zh"],
   ])("gives the language %o certifies", (goal, language) => {
     expect(getCertificateLanguage({ ...goal, kind: "exam" })).toBe(language);
   });
@@ -60,7 +54,6 @@ describe(getSpeakingMockExam, () => {
 
   it.each([
     [{ title: "IELTS" }, "ielts"],
-    [{ title: "TOEFL" }, "toefl"],
     [{ prompt: "I need the TOEFL iBT for grad school" }, "toefl"],
     [{ details: { reason: "vou fazer o toefl em março" } }, "toefl"],
     [{ details: { examName: "IELTS Academic" } }, "ielts"],

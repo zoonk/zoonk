@@ -782,6 +782,64 @@
         }
       }
     },
+    "A ready course in the catalog" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein fertiger Kurs im Katalog"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un curso ya disponible en el catálogo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cours prêt à suivre dans le catalogue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un corso già pronto nel catalogo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カタログに用意されたコース"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록에서 바로 시작할 수 있는 코스"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowy kurs w katalogu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um curso pronto no catálogo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalogda hazır bir kurs"
+          }
+        }
+      }
+    },
     "A short call out loud with %@, %@." : {
       "comment" : "The buddy offers a practice call; the arguments are who the learner talks to",
       "localizations" : {
@@ -1553,185 +1611,6 @@
         }
       }
     },
-    "and %lld more changes" : {
-      "comment" : "More memory changes after the first one",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "und %lld weitere Änderung"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "und %lld weitere Änderungen"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "and %lld more change"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "and %lld more changes"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "y %lld cambio más"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "y %lld cambios más"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "et %lld autre modification"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "et %lld autres modifications"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e %lld altra modifica"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e %lld altre modifiche"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "さらに%lld件の変更"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "그리고 변경 사항 %lld개 더"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowe zmiany"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowych zmian"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowa zmiana"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowej zmiany"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e mais %lld alteração"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e mais %lld alterações"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "ve %lld değişiklik daha"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Apply" : {
       "comment" : "Applies a plan change the buddy proposed",
       "localizations" : {
@@ -1787,65 +1666,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uygula"
-          }
-        }
-      }
-    },
-    "Applying it rebuilds your plan for this country. The lessons you've finished stay done." : {
-      "comment" : "What applying the content country the buddy offered does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du das übernimmst, erstelle ich deinen Plan für dieses Land neu. Abgeschlossene Lektionen bleiben abgeschlossen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al aplicarlo, tu plan se vuelve a preparar para este país. Las lecciones que terminaste siguen marcadas como completadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce changement recrée ton plan pour ce pays. Les leçons déjà terminées le restent."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se applichi la modifica, il tuo piano viene ricreato per questo paese. Le lezioni che hai finito restano completate."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "適用すると、この国に合わせて学習計画を作り直します。終えたレッスンは完了済みのままです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "적용하면 이 나라에 맞춰 계획을 다시 만들어요. 끝낸 레슨은 완료 상태로 남아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Po zastosowaniu tej zmiany układamy twój plan od nowa dla tego kraju. Ukończone lekcje pozostają ukończone."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ao aplicar, seu plano é refeito para esse país. As aulas que você já fez continuam feitas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uygulandığında planın bu ülkeye göre yeniden hazırlanır. Bitirdiğin dersler tamamlanmış olarak kalır."
           }
         }
       }
@@ -3151,6 +2971,65 @@
         }
       }
     },
+    "Change country" : {
+      "comment" : "Moves the goal's lessons to the country the buddy offered",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Land ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de país"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de pays"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia paese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国を変更する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 바꾸기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień kraj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar país"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ülkeyi değiştir"
+          }
+        }
+      }
+    },
     "Change my plan" : {
       "comment" : "Applies a plan change the buddy proposed",
       "localizations" : {
@@ -3206,65 +3085,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planımı değiştir"
-          }
-        }
-      }
-    },
-    "Change undone" : {
-      "comment" : "A memory change was undone",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Änderung rückgängig gemacht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambio deshecho"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modification annulée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifica annullata"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "変更を元に戻しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "변경 사항을 되돌렸어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cofnięto zmianę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mudança desfeita"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Değişiklik geri alındı"
           }
         }
       }
@@ -3505,120 +3325,61 @@
         }
       }
     },
-    "Couldn't undo. It changed since." : {
-      "comment" : "Undoing a memory change failed",
+    "Country: %@" : {
+      "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ließ sich nicht rückgängig machen. Der Eintrag wurde inzwischen geändert."
+            "value" : "Land: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos deshacerlo. Volvió a cambiar."
+            "value" : "País: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’annuler. Cette information a changé depuis."
+            "value" : "Pays : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile annullare. Il dato è cambiato nel frattempo."
+            "value" : "Paese: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "その後に変更があったため、元に戻せませんでした。"
+            "value" : "国：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "되돌리지 못했어요. 그사이에 내용이 바뀌었어요."
+            "value" : "국가: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły."
+            "value" : "Kraj: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível desfazer. A informação mudou desde então."
+            "value" : "País: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri alınamadı. Bu bilgi sonradan değişti."
-          }
-        }
-      }
-    },
-    "Couldn't undo. Try again." : {
-      "comment" : "Undoing a memory change didn't go through, and Undo stays to try again",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das ließ sich nicht rückgängig machen. Versuch es noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo deshacer. Inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’annuler. Réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile annullare. Riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取り消せませんでした。もう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "되돌리지 못했어요. 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się cofnąć zmiany. Spróbuj ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível desfazer. Tente de novo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geri alınamadı. Tekrar dene."
+            "value" : "Ülke: %@"
           }
         }
       }
@@ -4036,7 +3797,6 @@
       }
     },
     "For new goals and your examples. It doesn't change the plans you already have." : {
-      "comment" : "What the country the learner lives in changes",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4089,7 +3849,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni hedeflerin ve sana verilen örnekler için kullanılır. Mevcut planlarını değiştirmez."
+            "value" : "Yeni hedefler ve örneklerin için kullanılır. Mevcut planlarını değiştirmez."
           }
         }
       }
@@ -4910,65 +4670,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bellek"
-          }
-        }
-      }
-    },
-    "Memory updated: %@" : {
-      "comment" : "What the buddy now remembers; the argument is the fact",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gedächtnis aktualisiert: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memoria actualizada: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire mise à jour : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memoria aggiornata: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリを更新しました：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "메모리를 업데이트했어요: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaktualizowano pamięć: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memória atualizada: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bellek güncellendi: %@"
           }
         }
       }
@@ -5971,7 +5672,6 @@
       }
     },
     "Saved. You can change it in Preferences." : {
-      "comment" : "The learner saved the country they live in, which the buddy offered",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6030,7 +5730,6 @@
       }
     },
     "Saved. You can change it in your plan." : {
-      "comment" : "The learner saved the country the buddy offered; the plan is the Plan tab",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6089,7 +5788,6 @@
       }
     },
     "Saved. Your new plan is getting ready, and you can keep studying." : {
-      "comment" : "The learner applied the content country the buddy offered; the plan is rebuilt for it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6493,65 +6191,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir sorun oluştu. Tekrar dene."
-          }
-        }
-      }
-    },
-    "Start" : {
-      "comment" : "[start-button] Starts the goal the buddy offered",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "始める"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zacznij"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başla"
           }
         }
       }
@@ -7683,7 +7322,7 @@
       }
     },
     "Undo" : {
-      "comment" : "Undoes a plan change the learner applied\nUndoes what the buddy remembered",
+      "comment" : "Undoes a plan change the learner applied",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8150,6 +7789,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son sorunu gönderemedik. Tekrar dene."
+          }
+        }
+      }
+    },
+    "We'll make a new plan for it. Finished lessons stay done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dafür einen neuen Plan. Abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un nuevo plan para ese país. No tendrás que repetir las lecciones completadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On préparera un nouveau plan pour ce pays. Les leçons terminées le restent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creeremo un nuovo piano per quel paese. Non dovrai rifare le lezioni già completate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その国に合わせて新しい学習計画を作成します。レッスンの完了状況は引き継がれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 국가에 맞춰 계획을 새로 만들 거예요. 완료한 레슨은 그대로 유지돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotujemy nowy plan dla tego kraju. Ukończone lekcje nadal będą zaliczone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente vai criar um novo plano para esse país. Você não precisa refazer as aulas concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ülkeye göre yeni bir plan hazırlayacağız. Bitirdiğin dersleri tekrar yapman gerekmeyecek."
           }
         }
       }
@@ -8627,7 +8324,7 @@
       }
     },
     "Where you live: %@" : {
-      "comment" : "The buddy offers saving the country the learner lives in; the argument is a country's name, such as Portugal",
+      "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8981,7 +8678,7 @@
       }
     },
     "Your buddy and practice calls use %@." : {
-      "comment" : "The buddy offers the language as the country lessons already teach speaks it; the argument is like 'Spanish (Mexico)'",
+      "comment" : "{variety} is a language with a country, written as it reads inside a sentence, such as “Spanish (Mexico)”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

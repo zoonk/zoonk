@@ -71,22 +71,29 @@ function focusWayOn(gate: HTMLElement | null) {
 }
 
 /**
- * A card's one action. One the learner's plan doesn't include looks like any other: pressing it
- * puts the gate, titled `gate`, in its place.
+ * A card's one action, a link or a press. One the learner's plan doesn't include looks like any
+ * other: pressing it puts the gate, titled `gate`, in its place. A card that does what the learner
+ * just asked for fills its action (`variant="default"`), as a plan change does.
  */
 export function OfferAction({
   children,
   gate,
-  href,
-}: {
-  children: React.ReactNode;
-  gate: string | null;
-  href: string;
-}) {
+  variant = "outline",
+  ...action
+}: { children: React.ReactNode; gate: string | null; variant?: "default" | "outline" } & (
+  | { href: string }
+  | { onPress: () => void }
+)) {
   const [gated, setGated] = useState(false);
 
   if (!gate) {
-    return <OfferLink href={href}>{children}</OfferLink>;
+    return "href" in action ? (
+      <OfferLink href={action.href}>{children}</OfferLink>
+    ) : (
+      <OfferButton onClick={action.onPress} variant={variant}>
+        {children}
+      </OfferButton>
+    );
   }
 
   return gated ? (
@@ -94,7 +101,9 @@ export function OfferAction({
       <SubscribeGate title={gate} />
     </div>
   ) : (
-    <OfferButton onClick={() => setGated(true)}>{children}</OfferButton>
+    <OfferButton onClick={() => setGated(true)} variant={variant}>
+      {children}
+    </OfferButton>
   );
 }
 

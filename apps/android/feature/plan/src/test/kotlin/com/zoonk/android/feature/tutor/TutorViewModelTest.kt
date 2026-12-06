@@ -14,11 +14,17 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
+import com.zoonk.android.feature.onboarding.DRAFT_ID
+import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.onboarding.Refusal
+import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.readingDraft
 import com.zoonk.android.feature.plan.planChange
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
+import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangeDecisionInput
 import kotlinx.coroutines.CompletableDeferred
@@ -71,6 +77,7 @@ internal abstract class TutorFixture {
         saved: SavedStateHandle = SavedStateHandle(),
         openMission: suspend (UUID) -> MutationResult<AppRoute?> = { MutationResult.Obsolete },
         setHomeCountry: suspend (CountryChoice) -> Boolean = { true },
+        sendGoal: suspend (String, String) -> WriteOutcome<OnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
     ): TutorViewModel =
         TutorViewModel(
             scope,
@@ -84,6 +91,7 @@ internal abstract class TutorFixture {
                 setHomeCountry,
             ) { _, _, status -> decision(status) },
             saved,
+            sendGoal = sendGoal,
             openMission = openMission,
         ).also { it.thread.load() }
 
@@ -107,9 +115,9 @@ internal class TutorViewModelTest : TutorFixture() {
             // The conversation's screen opens each route it's owed, then says so, as `TutorThreadView` does.
             val routes = mutableListOf<AppRoute>()
             val act: () -> Unit = {
-                vm.blockRoute.value?.let {
+                vm.answerRoute.value?.let {
                     routes += it
-                    vm.blockRoute.acted(it)
+                    vm.answerRoute.acted(it)
                 }
             }
 
@@ -167,9 +175,61 @@ internal class TutorViewModelTest : TutorFixture() {
             answer.complete(MutationResult.Done(AppRoute.Exam))
             advanceUntilIdle()
 
-            assertEquals(AppRoute.Exam, vm.blockRoute.value)
-            vm.blockRoute.acted(AppRoute.Exam)
-            assertNull(vm.blockRoute.value)
+            assertEquals(AppRoute.Exam, vm.answerRoute.value)
+            vm.answerRoute.acted(AppRoute.Exam)
+            assertNull(vm.answerRoute.value)
+        }
+
+    @Test
+    fun aNewGoalCardReadsTheWordsAndOpensSetupOnTheDraftTheySaved() =
+        runTest(dispatcher) {
+            val sent = mutableListOf<Pair<String, String>>()
+            var answer = CompletableDeferred<WriteOutcome<OnboardingDraft>>()
+            val vm =
+                conversation(sendGoal = { goal, language ->
+                    sent += goal to language
+                    answer.await()
+                })
+
+            vm.startGoal("turn-1", WORDS, "pt")
+            vm.startGoal("turn-2", "Learn Python", "pt")
+            advanceUntilIdle()
+            assertEquals("one card sends at a time", listOf(WORDS to "pt"), sent)
+            assertEquals("turn-1", vm.startingGoal)
+
+            answer.complete(WriteOutcome.Done(readingDraft(WORDS)))
+            advanceUntilIdle()
+            assertEquals(
+                "setup opens on the draft being read, never on a box to send again",
+                AppRoute.StartGoal(draftId = DRAFT_ID),
+                vm.answerRoute.value,
+            )
+            vm.answerRoute.value?.let(vm.answerRoute::acted)
+            assertNull(vm.startingGoal)
+
+            answer = CompletableDeferred()
+            vm.startGoal("turn-2", WORDS, "pt")
+            answer.complete(WriteOutcome.Refused(Refusal.SlowDown))
+            advanceUntilIdle()
+            assertEquals(GoalNotice("turn-2", GoalError.OneMoment), vm.goalNotice)
+            assertNull(vm.answerRoute.value)
+
+            answer = CompletableDeferred()
+            vm.startGoal("turn-2", WORDS, "pt")
+            assertNull("pressing again clears why the last press didn't open", vm.goalNotice)
+            advanceUntilIdle()
+            vm.leave()
+            answer.complete(WriteOutcome.Done(readingDraft(WORDS)))
+            advanceUntilIdle()
+            assertNull("a goal read after the learner left opens nothing", vm.answerRoute.value)
+
+            answer = CompletableDeferred()
+            vm.startGoal("turn-2", WORDS, "pt")
+            advanceUntilIdle()
+            vm.leave()
+            answer.complete(WriteOutcome.Failed)
+            advanceUntilIdle()
+            assertNull("nor says anything once they come back", vm.goalNotice)
         }
 
     @Test
@@ -294,8 +354,6 @@ internal class TutorViewModelTest : TutorFixture() {
                 listOf(
                     Triple(402, "USAGE_LIMIT_REACHED", """{"limit":{"period":"day","tier":"free"}}""") to
                         Limit.Reached(LimitTier.Free, LimitPeriod.Day),
-                    Triple(403, "USAGE_LIMIT_REACHED", """{"limit":{"period":"total","tier":"guest"}}""") to
-                        Limit.Reached(LimitTier.Guest, LimitPeriod.Total),
                     Triple(403, "SIGN_UP_REQUIRED", null) to Limit.SignUpRequired,
                 )
             refusals.forEach { (refusal, limit) ->
@@ -913,13 +971,6 @@ internal class TutorViewModelTest : TutorFixture() {
         }
 
     @Test
-    fun polledAnswersBackOffWithinMainsBudget() {
-        assertEquals(800, pollDelay(0, random = 0.0))
-        assertEquals(2400, pollDelay(1, random = 1.0))
-        assertEquals(5000, pollDelay(6, random = 0.5))
-    }
-
-    @Test
     fun applyingAChangeLeavesNoEarlierOneToUndo() =
         runTest(dispatcher) {
             api.thread = TutorThread(listOf(changeTurn("q1", planChange()), changeTurn("q2", proposed)), hasMore = false, nextCursor = null)
@@ -980,23 +1031,6 @@ internal class TutorViewModelTest : TutorFixture() {
         }
 
     @Test
-    fun aVarietyCardShowsSavedOnlyWhileItsGoalHasItsCountry() =
-        runTest(dispatcher) {
-            val goal = UUID.fromString(GOAL)
-            val vm = conversation()
-
-            vm.applyVariety("q1", goal, "CA")
-            assertEquals(OfferSave.Saving, vm.varietySave("q1", goal, "CA"))
-            advanceUntilIdle()
-            assertEquals(OfferSave.Saved, vm.varietySave("q1", goal, "CA"))
-
-            vm.applyVariety("q2", goal, "AU")
-            advanceUntilIdle()
-            assertNull("the earlier card offers its country again", vm.varietySave("q1", goal, "CA"))
-            assertEquals(OfferSave.Saved, vm.varietySave("q2", goal, "AU"))
-        }
-
-    @Test
     fun countryCardsShowSavedOnlyWhileTheirSettingHolds() =
         runTest(dispatcher) {
             val goal = UUID.fromString(GOAL)
@@ -1032,6 +1066,7 @@ private const val GOAL = "7b1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
 private const val CONVERSATION = "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
 private const val OTHER_CHANGE = "9a1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
 private val BLOCK: UUID = UUID.fromString("5d1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f")
+private const val WORDS = "quero passar no concurso do IBAMA com folga, me ajuda a montar um plano de estudos"
 
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)

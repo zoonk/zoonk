@@ -314,7 +314,6 @@ msgstr "続ける"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
-#: src/conversation/tutor-feature-offers.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
 #: src/language/exam-speaking/speaking-task-row.tsx
@@ -1637,6 +1636,7 @@ msgid "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and 
 msgstr "こんにちは！わたしは{name}です。学習の相棒としてお手伝いするAIです。学びたいことを教えてください。学習計画を作ります。"
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
@@ -3052,6 +3052,12 @@ msgstr "{correct, number}/{total, number}問正解"
 msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "カタログに用意されたコース"
+
+#: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "新しい目標"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Vxd4E_"
@@ -6569,6 +6575,14 @@ msgid "The rule"
 msgstr "ルール"
 
 #: src/language/pattern/pattern-drill.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "回答へのフィードバック"
+
+#: src/language/pattern/pattern-drill.tsx
 msgctxt "27c7dl"
 msgid "You've got this rule."
 msgstr "このルールが身につきました。"
@@ -6735,14 +6749,6 @@ msgstr "今日はもう一度声に出して言う単語はありません"
 msgctxt "FHcsbc"
 msgid "Words that were hard to say come back here."
 msgstr "発音しにくかった単語がここに戻ってきます。"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "回答へのフィードバック"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "kA_8QW"
@@ -9049,7 +9055,7 @@ msgstr "やりたいこと"
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "ng8fsM"
 msgid "Start a goal"
-msgstr "新しい目標を始める"
+msgstr "目標を始める"
 
 #: src/onboarding/entry/goal-entry.tsx
 #: src/onboarding/onboarding-skeletons.tsx
@@ -9109,11 +9115,6 @@ msgstr "説明する"
 msgctxt "lYNT_n"
 msgid "We'll write you a short explanation that takes about 5 minutes to read."
 msgstr "5分ほどで読める短い解説を作成します。"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "Q25Oon"
-msgid "New goal"
-msgstr "新しい目標"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "dXKhtW"

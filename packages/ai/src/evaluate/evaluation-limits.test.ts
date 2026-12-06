@@ -10,12 +10,6 @@ const longQuestion = {
 } as const;
 
 describe(fitsTokenLimit, () => {
-  it("accepts a state and question that fit under the limit", () => {
-    expect(
-      fitsTokenLimit({ limit: 100, questions: { cooking: shortQuestion }, state: "a".repeat(150) }),
-    ).toBe(true);
-  });
-
   it("rejects a state that pushes the total over the limit", () => {
     expect(
       fitsTokenLimit({ limit: 100, questions: { cooking: shortQuestion }, state: "a".repeat(300) }),

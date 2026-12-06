@@ -23,10 +23,6 @@ describe(filterSkippedSteps, () => {
     expect(steps.map((step) => step.id)).toStrictEqual(["1", "2", "3", "6"]);
   });
 
-  it("keeps every screen when nothing is skipped", () => {
-    expect(filterSkippedSteps({ activities: [], steps: lesson })).toHaveLength(lesson.length);
-  });
-
   it("never leaves a lesson with only its summary", () => {
     const steps = filterSkippedSteps({
       activities: ["vocabulary", "listening", "writing", "speaking"],

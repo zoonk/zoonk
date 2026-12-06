@@ -893,65 +893,6 @@
         }
       }
     },
-    "Build my plan" : {
-      "comment" : "Starts a goal with the words typed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meinen Plan erstellen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crear mi plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer mon plan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea il mio piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画を作る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 계획 만들기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ułóż mi plan"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montar meu plano"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planımı oluştur"
-          }
-        }
-      }
-    },
     "Cancel" : {
       "comment" : "Closes the buddy editor without saving",
       "localizations" : {
@@ -1423,8 +1364,8 @@
         }
       }
     },
-    "Do well on the Common Test" : {
-      "comment" : "An example goal: Japan's Common Test for University Admissions",
+    "Do well on the CSAT" : {
+      "comment" : "An example goal: South Korea's college entrance exam (수능)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1482,8 +1423,8 @@
         }
       }
     },
-    "Do well on the CSAT" : {
-      "comment" : "An example goal: South Korea's college entrance exam (수능)",
+    "Do well on the Common Test" : {
+      "comment" : "An example goal: Japan's Common Test for University Admissions",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2839,65 +2780,6 @@
         }
       }
     },
-    "Pass the bac" : {
-      "comment" : "An example goal: France's school-leaving exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Abitur bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare la Maturità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar no vestibular"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
-    },
     "Pass the ENEM" : {
       "comment" : "An example goal: Brazil's national exam",
       "localizations" : {
@@ -3016,6 +2898,124 @@
         }
       }
     },
+    "Pass the SAT" : {
+      "comment" : "[sat-goal] An example goal: the US college entrance exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abitur bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no vestibular"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
+    "Pass the bac" : {
+      "comment" : "An example goal: France's school-leaving exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abitur bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no vestibular"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
     "Pass the matura" : {
       "comment" : "An example goal: Poland's school-leaving exam",
       "localizations" : {
@@ -3100,65 +3100,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superare la Maturità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar no vestibular"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
-    },
-    "Pass the SAT" : {
-      "comment" : "[sat-goal] An example goal: the US college entrance exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Abitur bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare il test di ammissione all’università"
           }
         },
         "ja" : {

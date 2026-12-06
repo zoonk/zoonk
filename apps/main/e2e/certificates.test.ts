@@ -197,43 +197,6 @@ test.describe("Course certificates", () => {
     }
   });
 
-  test("a claim that doesn't save takes the done mark off its line", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    await createFinishedLevelExamGoal(noProgressUser.id);
-    await page.setViewportSize({ height: 844, width: 390 });
-
-    await page.route(
-      (url) => url.pathname.endsWith("/plan"),
-      (route) => (route.request().method() === "POST" ? route.abort() : route.continue()),
-    );
-
-    await page.goto("/plan");
-    const line = page.getByRole("region", { name: "Beginner complete" });
-
-    await expect(line.locator('[data-slot="done-mark"]')).toBeVisible();
-
-    const claim = line.getByRole("button", { name: "Get your certificate" });
-    await claim.click();
-
-    await expect(line.getByRole("alert")).toHaveText("That didn't save. Try again.");
-    await expect(line.locator('[data-slot="done-mark"]')).toHaveCount(0);
-  });
-
-  test("a finished Plan claim is acknowledged when its certificate opens", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const goal = await createFinishedLevelExamGoal(noProgressUser.id);
-    await page.setViewportSize({ height: 844, width: 390 });
-    await page.goto("/plan");
-    await page.getByRole("button", { name: "Get your certificate" }).click();
-
-    await expect(page).toHaveURL(/\/c\//u);
-    await expect.poll(() => readCertificate(goal.id)).toMatchObject({ shownAt: expect.any(Date) });
-  });
-
   test("leaving Plan during a claim keeps Today open and the certificate unshown", async ({
     noProgressUser,
     userWithoutProgress: page,

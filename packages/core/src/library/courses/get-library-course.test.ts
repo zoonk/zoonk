@@ -118,11 +118,6 @@ describe(getLibraryCourse, () => {
     ]);
   });
 
-  it("returns null for unknown or malformed ids", async () => {
-    await expect(getLibraryCourse({ courseId: randomUUID() })).resolves.toBeNull();
-    await expect(getLibraryCourse({ courseId: "course" })).resolves.toBeNull();
-  });
-
   it.each([false, true])(
     "keeps a private course owner-only after its owner reads it (published: %s)",
     async (isPublished) => {

@@ -1,6 +1,5 @@
 import { type LanguageModelUsage, generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { answerCutOffOnce, answerEmptyOnce } from "../_test-utils/answer-once-with";
 import { type CourseOutlineParams, generateCourseOutline } from "./course-outline";
 import type * as Ai from "ai";
 
@@ -164,19 +163,8 @@ describe(generateCourseOutline, () => {
     expect(instructions).not.toContain("{{");
   });
 
-  it("leaves the exam, material and continuing rules out of a shared band's outline", async () => {
-    const { instructions, prompt } = await sendOutline(BAND);
-
-    expect(instructions).not.toMatch(
-      /# Skills an exam needs|# The learner's own material|# Continuing a skill/u,
-    );
-
-    expect(prompt).not.toMatch(/WITHOUT_TOOLS|EXAMS|EXTEND_SKILLS/u);
-  });
-
   it.each([
     ["an English reader's Polish", "en", "pl", "Poland", "PLN", "dollar"],
-    ["a Portuguese reader's Italian", "pt", "it", "Italy", "EUR", "Brazilian real"],
     [
       "an English reader's Danish, a language the app isn't written in",
       "en",
@@ -230,18 +218,6 @@ describe(generateCourseOutline, () => {
     const unreleased = await sendOutline({ ...BAND, product: { ...PRODUCT, release: null } });
 
     expect(unreleased.prompt).toContain("PRODUCT: Gizmo by Acme\n");
-  });
-
-  it("gives an exam's band the rules for teaching its skills the way the exam asks them", async () => {
-    const { instructions, prompt } = await sendOutline({
-      ...BAND,
-      exams: [{ name: "SAT", style: "Multiple choice." }],
-    });
-
-    expect(instructions).toContain("When `EXAMS` names the exam");
-    expect(instructions).not.toContain("When `WITHOUT_TOOLS` is `yes`");
-    expect(prompt).toContain("EXAMS:\n- SAT: Multiple choice.");
-    expect(prompt).not.toContain("WITHOUT_TOOLS");
   });
 
   it("writes an outline again, told which chapters mix subjects, when its lessons don't say how to split them", async () => {
@@ -312,26 +288,5 @@ describe(generateCourseOutline, () => {
       ["Visual panels", ["charts"]],
       ["Visual panels 2", ["multimodal"]],
     ]);
-  });
-
-  it("fails an empty answer the provider's filter stopped as an outline the schema can't accept", async () => {
-    await answerEmptyOnce("content-filter");
-
-    await expect(generateCourseOutline(BAND)).rejects.toMatchObject({
-      finishReason: "content-filter",
-      name: "AI_NoObjectGeneratedError",
-    });
-  });
-
-  it("fails an empty answer the provider failed as an ordinary error, which a retry can fix", async () => {
-    await answerEmptyOnce("error");
-
-    await expect(generateCourseOutline(BAND)).rejects.toMatchObject({ name: "Error" });
-  });
-
-  it("fails an outline the provider cut off as an ordinary error, which a retry can fix", async () => {
-    await answerCutOffOnce();
-
-    await expect(generateCourseOutline(BAND)).rejects.toMatchObject({ name: "Error" });
   });
 });

@@ -52,8 +52,6 @@
     <string name="settings_home_country">Where you live</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">You live here</string>
-    <!-- The tutor's offer to save where the learner lives: what it changes. -->
-    <string name="settings_home_country_description">For your examples and new goals.</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Not set</string>
     <!-- The app language in Preferences, as each language names itself; fixed, never translated. -->

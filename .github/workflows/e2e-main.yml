@@ -47,6 +47,9 @@ jobs:
     name: e2e (build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      first-load-changed: ${{ steps.first-load.outputs.changed }}
+      first-load-report: ${{ steps.first-load.outputs.report }}
     steps:
       # Postgres pulls and starts while the code checks out and installs (see `vitest.yml`).
       - name: Start Postgres
@@ -132,6 +135,44 @@ jobs:
       - name: Check Main's server functions ship only the files they read
         run: pnpm perf:traces
 
+      # Every Turbopack build lists each page's first-load chunks, so this measures without a rebuild.
+      - name: Measure the JavaScript each Main page loads first
+        env:
+          REPORT: ${{ github.event_name == 'pull_request' && 'head' || 'main' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/first-load-js"
+          pnpm perf:first-load-js measure --out "$RUNNER_TEMP/first-load-js/$REPORT.json"
+
+      - name: Save the measurement for pull requests to compare with
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/first-load-js/main.json
+          key: first-load-js-${{ inputs.ref || github.sha }}
+
+      # Only the base commit's own measurement: a newer one would count other merged changes here.
+      - name: Restore the base commit's measurement
+        id: main-first-load
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/first-load-js/main.json
+          key: first-load-js-${{ github.event.pull_request.base.sha }}
+
+      - name: Compare the JavaScript each Main page loads first with main
+        id: first-load
+        if: steps.main-first-load.outputs.cache-hit == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          directory="$RUNNER_TEMP/first-load-js"
+          node scripts/perf/first-load-js.mts compare --base "$directory/main.json" \
+            --head "$directory/head.json" --base-commit "${BASE_SHA:0:10}" \
+            --head-commit "${HEAD_SHA:0:10}" --out "$directory/report.md" >> "$GITHUB_OUTPUT"
+          cat "$directory/report.md" >> "$GITHUB_STEP_SUMMARY"
+          { echo "report<<FIRST_LOAD_REPORT"; cat "$directory/report.md"; echo "FIRST_LOAD_REPORT"; } >> "$GITHUB_OUTPUT"
+
       # A pull request's own entries would serve only its later runs, and in the repository's
       # shared cache storage they evict main's, which every pull request restores.
       - name: Save Main's build cache
@@ -147,6 +188,35 @@ jobs:
         with:
           path: apps/api/.next-e2e/cache
           key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.sources }}
+
+  # One comment per pull request, posted once a page's first load moves and updated on later runs.
+  first-load-js:
+    needs: build
+    if: >-
+      github.event_name == 'pull_request' && needs.build.outputs.first-load-report != ''
+      && github.event.pull_request.head.repo.full_name == github.repository
+    name: e2e (first-load js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post or update the comment
+        env:
+          CHANGED: ${{ needs.build.outputs.first-load-changed }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT: ${{ needs.build.outputs.first-load-report }}
+        run: |
+          comments="repos/$GITHUB_REPOSITORY/issues/$PR/comments"
+          id=$(gh api --paginate "$comments?per_page=100" --jq '.[]
+            | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- first-load-js -->")))
+            | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$REPORT" > /dev/null
+          elif [ "$CHANGED" = true ]; then
+            gh api --method POST "$comments" -f body="$REPORT" > /dev/null
+          fi
 
   suites:
     name: e2e (${{ matrix.suite }})

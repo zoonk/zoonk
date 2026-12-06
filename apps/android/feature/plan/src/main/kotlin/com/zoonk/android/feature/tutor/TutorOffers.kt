@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.ButtonDefaults
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
@@ -52,18 +54,25 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.conversation.PracticeCallSheet
 import com.zoonk.android.feature.conversation.rememberPracticeCallState
 import com.zoonk.android.feature.country.lessonLanguageLine
+import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.flagEmoji
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.format.varietyNameInSentence
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.TutorToolOffer
 import com.zoonk.api.models.TutorToolOfferChapterTest
 import com.zoonk.api.models.TutorToolOfferConversationCall
@@ -84,6 +93,7 @@ internal fun TutorOffer(
     save: OfferSave?,
     onApply: () -> Unit,
     modifier: Modifier = Modifier,
+    goalError: GoalError? = null,
 ) {
     when (offer) {
         is TutorToolOffer.TutorToolOfferUnknownValue -> {
@@ -91,7 +101,7 @@ internal fun TutorOffer(
         }
 
         is TutorToolOffer.TutorToolOfferStartGoalValue -> {
-            StartGoalOffer(offer.value, routes, modifier)
+            StartGoalOffer(offer.value, routes, sending = save == OfferSave.Saving, goalError, onStart = onApply, modifier)
         }
 
         is TutorToolOffer.TutorToolOfferChapterTestValue -> {
@@ -186,27 +196,46 @@ internal fun TutorOffer(
     }
 }
 
+/**
+ * Titled with the new goal's subject; its press reads the learner's words, so goal setup opens already reading them. An
+ * older card with no subject quotes the words instead.
+ */
 @Composable
 private fun StartGoalOffer(
     offer: TutorToolOfferStartGoal,
     routes: TutorRoutes,
+    sending: Boolean,
+    error: GoalError?,
+    onStart: () -> Unit,
     modifier: Modifier,
 ) {
     val locked = offer.access == TutorToolOfferStartGoal.Access.PLUS_REQUIRED
+    val topic = offer.topic?.takeIf { it.isNotBlank() }
+    val card = remember { BringIntoViewRequester() }
+    LaunchedEffect(error) { if (error != null) card.bringIntoView() }
 
     OfferCard(
-        title = stringResource(R.string.tutor_offer_start_goal),
-        description = stringResource(R.string.tutor_offer_goal, offer.goal),
+        title = topic ?: stringResource(R.string.tutor_offer_start_goal),
+        description =
+            if (topic !=
+                null
+            ) {
+                stringResource(R.string.gate_start_goal)
+            } else {
+                stringResource(R.string.tutor_offer_goal, offer.goal)
+            },
         tile = { OfferIcon(R.drawable.ic_add) },
-        modifier = modifier,
+        modifier = modifier.bringIntoViewRequester(card),
     ) {
         OfferAction(
-            stringResource(R.string.tutor_offer_start),
+            stringResource(R.string.gate_build_plan),
             gate = if (locked) stringResource(R.string.tutor_offer_goal_gate) else null,
             routes,
-        ) {
-            routes.open(AppRoute.StartGoal(goal = offer.goal))
-        }
+            busy = sending,
+            filled = true,
+            onClick = onStart,
+        )
+        error?.let { OfferFailure(goalErrorMessage(it)) }
         offer.course?.let { CatalogCourseRow(it) { routes.open(AppRoute.CatalogCourse(it.id.toString())) } }
     }
 }
@@ -222,7 +251,7 @@ private fun CatalogCourseRow(
             stringResource(R.string.tutor_offer_catalog_course),
             Modifier.padding(top = 8.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.bodySmall,
         )
         Row(
             Modifier
@@ -236,7 +265,13 @@ private fun CatalogCourseRow(
             Column(Modifier.weight(1f)) {
                 Text(course.title, style = MaterialTheme.typography.titleSmall)
                 course.description?.let {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2,
+                        style = MaterialTheme.zoonkType.compact,
+                    )
                 }
             }
             Box(Modifier.align(Alignment.CenterVertically)) {
@@ -275,7 +310,11 @@ private fun ChapterTestOffer(
         description = pluralStringResource(R.plurals.tutor_offer_chapter_test_lessons, lessons, lessons),
         tile = { OfferIcon(R.drawable.ic_fast_forward) },
         modifier = modifier,
-    ) { OfferButton(stringResource(R.string.tutor_offer_take_test)) { routes.open(AppRoute.TestOut(offer.chapterId.toString())) } }
+    ) {
+        OfferButton(stringResource(R.string.tutor_offer_take_test), icon = R.drawable.ic_play_arrow) {
+            routes.open(AppRoute.TestOut(offer.chapterId.toString()))
+        }
+    }
 }
 
 @Composable
@@ -411,7 +450,7 @@ private fun VarietyOffer(
                     R.string.tutor_offer_variety_description,
                     varietyNameInSentence(offer.targetLanguage, offer.targetRegion, locale),
                 ),
-        flag = offer.languageFlag,
+        tile = { FlagTile(offer.languageFlag, R.drawable.ic_translate) },
         save = save,
         button = stringResource(R.string.tutor_plan_change_apply),
         saved = stringResource(R.string.tutor_offer_variety_applied),
@@ -431,8 +470,8 @@ private fun CountryOffer(
     if (offer.kind == TutorToolOfferCountry.Kind.HOME_COUNTRY) {
         SettingOffer(
             title = stringResource(R.string.tutor_offer_home_country_title, offer.countryName),
-            description = stringResource(R.string.settings_home_country_description),
-            flag = offer.languageFlag,
+            description = stringResource(R.string.tutor_offer_home_country_description),
+            tile = { FlagTile(offer.languageFlag, R.drawable.ic_location_on) },
             save = save,
             button = stringResource(R.string.settings_save),
             saved = stringResource(R.string.tutor_offer_home_country_saved),
@@ -441,13 +480,13 @@ private fun CountryOffer(
         )
     } else {
         SettingOffer(
-            title = stringResource(R.string.country_content_value, offer.countryName),
+            title = stringResource(R.string.tutor_offer_country_title, offer.countryName),
             description =
-                listOfNotNull(stringResource(R.string.tutor_offer_country_description), lessonLanguageLine(offer.lessonVariety))
+                listOfNotNull(stringResource(R.string.tutor_offer_country_new_plan), lessonLanguageLine(offer.lessonVariety))
                     .joinToString("\n"),
-            flag = offer.languageFlag,
+            tile = { FlagTile(offer.languageFlag, R.drawable.ic_location_on) },
             save = save,
-            button = stringResource(R.string.tutor_plan_change_apply),
+            button = stringResource(R.string.country_change_confirm),
             saved = stringResource(R.string.tutor_offer_country_applied),
             onApply = onApply,
             modifier = modifier,
@@ -455,12 +494,15 @@ private fun CountryOffer(
     }
 }
 
-/** A setting saved with one tap, as the plan's changes apply: the button gives way to [saved], and a failure brings the card back into view. */
+/**
+ * A setting saved with one tap, as the plan's changes apply: once saved, [saved] takes the description's place and the
+ * button leaves; a failure brings the card back into view.
+ */
 @Composable
 private fun SettingOffer(
     title: String,
     description: String,
-    flag: String?,
+    tile: @Composable () -> Unit,
     save: OfferSave?,
     button: String,
     saved: String,
@@ -469,32 +511,45 @@ private fun SettingOffer(
 ) {
     val card = remember { BringIntoViewRequester() }
     LaunchedEffect(save) { if (save == OfferSave.Failed) card.bringIntoView() }
+    val done = save == OfferSave.Saved
 
     OfferCard(
         title = title,
-        description = description,
-        tile = { flag?.let(::flagEmoji)?.let { Text(it, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium) } },
+        description = description.takeUnless { done },
+        tile = tile,
         modifier = modifier.bringIntoViewRequester(card),
+        note = saved.takeIf { done },
     ) {
-        if (save == OfferSave.Saved) {
-            Text(
-                saved,
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        } else {
-            OfferButton(button, busy = save == OfferSave.Saving, onClick = onApply)
-        }
-        if (save == OfferSave.Failed) {
-            Text(
-                stringResource(R.string.tutor_plan_change_failed),
-                Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        if (!done) OfferButton(button, busy = save == OfferSave.Saving, onClick = onApply)
+        if (save == OfferSave.Failed) OfferFailure(stringResource(R.string.tutor_plan_change_failed))
     }
+}
+
+/** Main's `FlagTile`: the country's flag, or [fallback] where it has none. */
+@Composable
+private fun FlagTile(
+    flag: String?,
+    @DrawableRes fallback: Int,
+) {
+    val emoji = flag?.let(::flagEmoji)
+
+    if (emoji == null) {
+        OfferIcon(fallback)
+    } else {
+        // At the body's small size, a flag is as wide as the tile at every text size.
+        Text(emoji, Modifier.wrapContentSize(unbounded = true).clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Why a card's one-tap write didn't take, read out as it arrives. */
+@Composable
+private fun OfferFailure(message: String) {
+    Text(
+        message,
+        Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -514,12 +569,14 @@ private fun PlaceOffer(
     ) { OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(route) } }
 }
 
+/** Main's `OfferCard`; [note] says how it went, in the description's place and type, once the card is used. */
 @Composable
 private fun OfferCard(
     title: String,
-    description: String,
+    description: String?,
     tile: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    note: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     OutlinedCard(modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth()) {
@@ -530,10 +587,20 @@ private fun OfferCard(
                         MaterialTheme.typography.titleSmall.lineHeight
                             .toDp()
                     }
-                Box(Modifier.size(OFFER_ICON_SIZE, titleLine), contentAlignment = Alignment.Center) { tile() }
+                Box(Modifier.size(OFFER_ICON_SIZE * glyphScale(), titleLine), contentAlignment = Alignment.Center) { tile() }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                    Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    description?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.compact)
+                    }
+                    note?.let {
+                        Text(
+                            it,
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.zoonkType.compact,
+                        )
+                    }
                 }
             }
             content()
@@ -546,19 +613,25 @@ private fun OfferIcon(
     @DrawableRes icon: Int,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(OFFER_ICON_SIZE), tint = tint)
+    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(OFFER_ICON_SIZE * glyphScale()), tint = tint)
 }
 
+/** [filled] for a card that does what the learner just asked for, as a plan change does. */
 @Composable
 private fun OfferButton(
     label: String,
     busy: Boolean = false,
+    @DrawableRes icon: Int? = null,
+    filled: Boolean = false,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        busy = busy,
-    ) { Text(label) }
+    val leadingIcon: (@Composable () -> Unit)? = icon?.let { { ButtonIcon(it) } }
+
+    if (filled) {
+        Button(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+    } else {
+        OutlinedButton(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+    }
 }
 
 /** The card's usual action; with a [gate], tapping it shows the gate in its place instead. */
@@ -567,6 +640,8 @@ private fun OfferAction(
     label: String,
     gate: String?,
     routes: TutorRoutes,
+    busy: Boolean = false,
+    filled: Boolean = false,
     onClick: () -> Unit,
 ) {
     var gated by rememberSaveable { mutableStateOf(false) }
@@ -575,10 +650,10 @@ private fun OfferAction(
         TrackShown(AnalyticsEvent.SubscriptionGateShown)
         SubscribeGate(gate, routes.subscribe)
     } else {
-        OfferButton(label) { if (gate != null) gated = true else onClick() }
+        OfferButton(label, busy, filled = filled) { if (gate != null) gated = true else onClick() }
     }
 }
 
 internal val TUTOR_CARD_MAX_WIDTH = 520.dp
-private val OFFER_ICON_SIZE = 20.dp
+private val OFFER_ICON_SIZE = 16.dp
 private val COURSE_IMAGE_SIZE = 44.dp

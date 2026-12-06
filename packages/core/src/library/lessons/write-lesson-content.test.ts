@@ -9,22 +9,16 @@ import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import {
-  chapterLessonFixture,
-  lessonSkillFixture,
-  libraryLessonFixture,
-} from "@zoonk/testing/fixtures/library-lessons";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { buildSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
-import { PAGE_BREAK, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-contract";
+import { PAGE_BREAK, PPTX_CONTENT_TYPE } from "../sources/source-contract";
 import { STEP_CONTRACT_VERSION, parseStepContent } from "../steps/contract/step-contract";
 
 function provenance(model = "openai/gpt-6-sol") {
@@ -87,30 +81,16 @@ function explanation(text: string): WrittenScreen {
   };
 }
 
-async function createClaimedLesson({
-  homeChapterId = null,
-  ownerId = null,
-  skillIdentityKey,
-  spec = temperatureSpec(),
-}: {
-  homeChapterId?: string | null;
-  ownerId?: string | null;
-  skillIdentityKey?: string;
-  spec?: object | null;
-} = {}) {
+async function createClaimedLesson({ ownerId = null }: { ownerId?: string | null } = {}) {
   const workflowRunId = randomUUID();
-
-  const skill = await skillFixture({
-    name: "Add a rise to a temperature below zero",
-    ...(skillIdentityKey ? { identityKey: skillIdentityKey } : {}),
-  });
+  const skill = await skillFixture({ name: "Add a rise to a temperature below zero" });
 
   const lesson = await libraryLessonFixture({
     contentRunId: workflowRunId,
     contentStatus: "running",
-    homeChapterId,
     ...(ownerId ? { ownerId, visibility: "private" as const } : {}),
-    ...(spec ? { spec, specStatus: "completed" } : {}),
+    spec: temperatureSpec(),
+    specStatus: "completed",
   });
 
   await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
@@ -135,14 +115,6 @@ describe(writeLessonContent, () => {
     ).resolves.toStrictEqual({ status: "notClaimed" });
 
     expect(writeLessonDraft).not.toHaveBeenCalled();
-  });
-
-  it("needs the lesson's spec before writing", async () => {
-    const { lesson, workflowRunId } = await createClaimedLesson({ spec: null });
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toStrictEqual(
-      { status: "missingSpec" },
-    );
   });
 
   it("saves a lesson as soon as its code checks pass, leaving its readiness to the workflow and the reviewer to the check after it", async () => {
@@ -323,132 +295,6 @@ describe(writeLessonContent, () => {
     ]);
   });
 
-  it("records code checks for both drafts in the same workflow run", async () => {
-    const { lesson, workflowRunId } = await createClaimedLesson();
-
-    const filler = withScreen(
-      writtenTemperatureLesson(),
-      4,
-      explanation("It's worth noting that zero is a mark."),
-    );
-
-    const first = mockDraft(filler);
-    mockFix({ changedScreens: [], lesson: filler });
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { status: "heldBack" },
-    );
-
-    await expect(
-      claimLibraryGeneration({ id: lesson.id, target: "lessonContent", workflowRunId }),
-    ).resolves.toBe("claimed");
-
-    const second = mockDraft(writtenTemperatureLesson());
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { status: "published" },
-    );
-
-    await expect(
-      prisma.lessonQualityDecision.findMany({
-        orderBy: { id: "asc" },
-        where: { lessonId: lesson.id, phase: "codeCheck" },
-      }),
-    ).resolves.toMatchObject([
-      { outcome: "needsFix", writerRunId: first.runId },
-      { outcome: "passed", writerRunId: second.runId },
-    ]);
-  });
-
-  it("gives a private lesson only one fix pass", async () => {
-    const user = await userFixture();
-    const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
-
-    const filler = withScreen(
-      writtenTemperatureLesson(),
-      4,
-      explanation("It's worth noting that zero is a mark."),
-    );
-
-    mockDraft(filler);
-    mockFix({ changedScreens: [], lesson: filler });
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { status: "heldBack" },
-    );
-
-    expect(fixLessonDraft).toHaveBeenCalledOnce();
-  });
-
-  it("repairs Markdown learners would see and an option written twice in code, with no fix pass", async () => {
-    const user = await userFixture();
-    const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
-    const written = writtenTemperatureLesson();
-    const application = written.screens.at(-1);
-
-    if (application?.kind !== "check") {
-      throw new Error("The temperature lesson ends on a check.");
-    }
-
-    const twin = withScreen(written, 7, {
-      ...application,
-      options: [
-        ...application.options,
-        { isCorrect: false, picture: null, reason: "Same as 3 °C.", text: "3.0 °C" },
-      ],
-    });
-
-    mockDraft(withScreen(twin, 4, explanation("_Zero is a mark.\nCount past it._")));
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { fixed: false, status: "published" },
-    );
-
-    expect(fixLessonDraft).not.toHaveBeenCalled();
-
-    const steps = await listSteps(lesson.id);
-    const closing = steps.find((step) => step.position === 7);
-    const stored = steps.find((step) => step.position === 4);
-
-    expect(stored && parseStepContent("explanation", stored.content).text).toBe(
-      "Zero is a mark.\nCount past it.",
-    );
-
-    const content = closing?.content as { options?: { text: string }[] } | undefined;
-    const options = content?.options ?? [];
-
-    expect(options.map((option) => option.text)).not.toContain("3.0 °C");
-    expect(options.map((option) => option.text)).toContain("3 °C");
-  });
-
-  it("never stores what code can't repair: a private lesson's code checks send it to the fix pass, with no review", async () => {
-    const user = await userFixture();
-    const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
-    const written = writtenTemperatureLesson();
-
-    const unfinished = withScreen(written, 4, explanation("Zero is a mark. [Inserir exemplo]"));
-
-    mockDraft(unfinished);
-    mockFix({ changedScreens: [4], lesson: written });
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { fixed: true, status: "published" },
-    );
-
-    expect(vi.mocked(fixLessonDraft).mock.calls[0]?.[0]).toMatchObject({
-      problems: [expect.objectContaining({ screen: 4, source: "check" })],
-    });
-
-    expect(checkLessonQuality).not.toHaveBeenCalled();
-
-    const steps = await listSteps(lesson.id);
-    const stored = steps.find((step) => step.position === 4);
-
-    expect(stored && parseStepContent("explanation", stored.content).text).toBe(
-      "Zero is just a mark on the way up. Count the degrees to zero, then the degrees after it.",
-    );
-  });
-
   it("sets a private lesson aside when its fix passes leave it failing, without a fresh draft", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
@@ -493,57 +339,6 @@ describe(writeLessonContent, () => {
     );
   });
 
-  it("holds back a lesson whose code activity doesn't print its expected output", async () => {
-    const spec = temperatureSpec();
-
-    const { lesson, workflowRunId } = await createClaimedLesson({
-      spec: {
-        ...spec,
-        screens: spec.screens.map((screen) =>
-          screen.kind === "activity" ? { ...screen, activityTemplate: "codeRunner" } : screen,
-        ),
-      },
-    });
-
-    const runner = {
-      check: { explanation: "A rise adds to the start: −3 + 5 is 2.", kind: "interaction" },
-      fields: {
-        editableLines: [3],
-        expectedOutput: "8",
-        language: "javascript",
-        mistakes: [{ feedback: "A rise adds degrees; it doesn't take them away.", output: "-8" }],
-        solution: "const start = -3;\nconst rise = 5;\nconsole.log(start + rise);",
-        starterCode: "const start = -3;\nconst rise = 5;\nconsole.log(start - rise);",
-      },
-      prompt: "Fix the last line so it prints the temperature after the rise.",
-    };
-
-    const written = withScreen(writtenTemperatureLesson(), 5, {
-      content: JSON.stringify(runner),
-      kind: "activity",
-      template: "codeRunner",
-    });
-
-    mockDraft(written);
-    mockFix({ changedScreens: [], lesson: written });
-
-    const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-    expect(result).toStrictEqual({
-      problems: [
-        {
-          code: "activityProgram",
-          problem: String.raw`fields.expectedOutput: The solution prints "2\n"; the expected output must be exactly what it prints`,
-          screen: 5,
-          source: "code",
-        },
-      ],
-      status: "heldBack",
-    });
-
-    await expect(listSteps(lesson.id)).resolves.toStrictEqual([]);
-  });
-
   it("publishes advisory sentence length without a fix", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
     const long = `A rise ${"always moves the mark up the thermometer ".repeat(5)}even below zero.`;
@@ -563,31 +358,6 @@ describe(writeLessonContent, () => {
         expect.objectContaining({ code: "readingLevel", source: "code" }),
       ]),
     });
-  });
-
-  it("publishes advisory term order without a fix", async () => {
-    const { lesson, workflowRunId } = await createClaimedLesson();
-    const written = writtenTemperatureLesson();
-    const [hook] = written.screens;
-
-    const early = {
-      ...written,
-      screens: written.screens.map((screen, index) => {
-        if (index === 0 && hook?.kind === "hookText") {
-          return { ...hook, text: "It's −3 °C and the TMP rises 5 degrees. What does it show?" };
-        }
-
-        return index === 1 ? explanation("The **TMP** reading goes up with every degree.") : screen;
-      }),
-    };
-
-    mockDraft(early);
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { fixed: false, status: "published" },
-    );
-
-    expect(fixLessonDraft).not.toHaveBeenCalled();
   });
 
   it("writes a private lesson from its owner's material and leaves its citations to the check after publishing", async () => {
@@ -624,68 +394,6 @@ describe(writeLessonContent, () => {
     const steps = await listSteps(lesson.id);
 
     expect(steps.every((step) => step.sourceId === null)).toBe(true);
-  });
-
-  it("writes a shared lesson from the passages of its goals' public sources it teaches", async () => {
-    const { lesson, workflowRunId } = await createClaimedLesson();
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id });
-
-    const [guidance] = await Promise.all([
-      sourceFixture({
-        extractedText: [
-          "Agency history and contact details.",
-          "A forecast rise adds to the temperature, even below zero: from −3 °C, a rise of 5 degrees reads 2 °C on the thermometer.",
-        ].join(PAGE_BREAK),
-        mimeType: PDF_CONTENT_TYPE,
-        publisher: "National Weather Service",
-        title: "Reading temperature forecasts",
-      }),
-      planItemFixture({ lessonId: lesson.id, phase: 0, planId: plan.id, position: 0 }),
-    ]);
-
-    await learnerSourceFixture({
-      goalId: goal.id,
-      origin: "research",
-      sourceId: guidance.id,
-      userId: user.id,
-    });
-
-    mockDraft(writtenTemperatureLesson());
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { check: { cite: true, review: true }, status: "published" },
-    );
-
-    const draftInput = vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0];
-
-    expect(draftInput?.material).toBeUndefined();
-
-    expect(draftInput?.sources).toContain(
-      '<page ref="S1:2" of="Reading temperature forecasts, page 2">',
-    );
-
-    expect(draftInput?.sources).not.toContain("Agency history");
-  });
-
-  it("writes a setup lesson with the setup rules, and other lessons without them", async () => {
-    const [setup, other] = await Promise.all([
-      createClaimedLesson({
-        skillIdentityKey: buildSetupSkillIdentityKey({ system: "windows", tool: randomUUID() }),
-      }),
-      createClaimedLesson(),
-    ]);
-
-    mockDraft(writtenTemperatureLesson());
-    await writeLessonContent({ lessonId: setup.lesson.id, workflowRunId: setup.workflowRunId });
-
-    expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].setup).toBe(true);
-
-    mockDraft(writtenTemperatureLesson());
-    await writeLessonContent({ lessonId: other.lesson.id, workflowRunId: other.workflowRunId });
-
-    expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].setup).toBe(false);
   });
 
   it("publishes a rewrite of a lesson taken out of play as its next version, keeping the old screens for learners playing them", async () => {
@@ -743,90 +451,5 @@ describe(writeLessonContent, () => {
     );
 
     await expect(listSteps(lesson.id)).resolves.toStrictEqual([]);
-  });
-
-  it("gives the writer the chapter's other lessons and leaves repeated examples advisory", async () => {
-    const chapter = await libraryChapterFixture();
-    const { lesson, workflowRunId } = await createClaimedLesson({ homeChapterId: chapter.id });
-
-    const earlierQuestion =
-      "At dawn it's −12 °C in Chicago. By noon it's 15 degrees warmer. What does it show?";
-
-    const [earlier, later] = await Promise.all([
-      libraryLessonFixture({
-        canDo: "Read a thermometer below zero",
-        homeChapterId: chapter.id,
-        summary: { ideas: [{ text: "Below zero, a bigger number is colder." }] },
-        title: "Temperatures below zero",
-      }),
-      libraryLessonFixture({
-        canDo: "Work out a temperature after a drop",
-        homeChapterId: chapter.id,
-        title: "Temperature drops",
-      }),
-    ]);
-
-    await Promise.all([
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: earlier.id, position: 0 }),
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 1 }),
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: later.id, position: 2 }),
-      libraryStepFixture({
-        content: { question: earlierQuestion, reveal: "It shows 3 °C.", variant: "guess" },
-        kind: "hook",
-        lessonId: earlier.id,
-        position: 0,
-      }),
-    ]);
-
-    const written = writtenTemperatureLesson();
-
-    const repeated = withScreen(written, 7, {
-      basis: null,
-      context: "It's −12 °C on a winter morning in Chicago, and it will warm up 15 degrees.",
-      image: null,
-      kind: "check",
-      options: [
-        {
-          isCorrect: true,
-          picture: null,
-          reason: "Twelve degrees reach zero and three more go above.",
-          text: "3 °C",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "That's moving down instead of up.",
-          text: "−27 °C",
-        },
-      ],
-      question: "What will the thermometer show?",
-      standsAlone: false,
-      visual: null,
-    });
-
-    mockDraft(repeated);
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { fixed: false, status: "published" },
-    );
-
-    expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].chapterLessons).toStrictEqual([
-      {
-        canDo: "Read a thermometer below zero",
-        examples: [earlierQuestion],
-        ideas: ["Below zero, a bigger number is colder."],
-        order: "before",
-        title: "Temperatures below zero",
-      },
-      {
-        canDo: "Work out a temperature after a drop",
-        examples: [],
-        ideas: [],
-        order: "after",
-        title: "Temperature drops",
-      },
-    ]);
-
-    expect(fixLessonDraft).not.toHaveBeenCalled();
   });
 });

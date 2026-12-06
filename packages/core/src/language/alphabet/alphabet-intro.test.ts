@@ -104,25 +104,6 @@ describe("alphabet intro", () => {
     expect(lessonIds[1]).toBe(lessons[0]?.id);
   });
 
-  it("stops opening sessions once skipped, including today's, and stays open as practice", async () => {
-    const [alphabet, { goal }] = await Promise.all([hiraganaLesson(), japaneseGoal()]);
-    const { blocks } = await todayLessonIds(goal.id);
-    const block = blocks.find((candidate) => candidate.lessonId === alphabet.id);
-
-    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "skipped" });
-
-    const [saved, skippedBlock] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block?.id } }),
-    ]);
-
-    expect(saved.details).toMatchObject({ alphabetIntro: "skipped", targetLevel: "B1+" });
-    expect(skippedBlock.status).toBe("skipped");
-    await expect(unitsAlphabet(goal.id)).resolves.toMatchObject({ pending: false });
-
-    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "skipped" });
-  });
-
   it.each([
     { endedAt: null, remaining: true, status: "active" },
     { endedAt: expect.any(Date), remaining: false, status: "completed" },

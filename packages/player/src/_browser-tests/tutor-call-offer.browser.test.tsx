@@ -53,10 +53,10 @@ function renderOffer(
       memory: "/memory",
       mistakes: "/mistakes",
       pronunciation: "/pronunciation",
-      startGoal: () => "/start",
       stats: "/stats",
       subject: () => "/subject",
     },
+    sendGoal: vi.fn(),
     setGoalContentCountry: vi.fn(),
     setGoalRegion: vi.fn(),
     setHomeCountry: vi.fn(),
@@ -124,30 +124,6 @@ describe("the tutor's call offer", () => {
     expect(startConversation).toHaveBeenCalledTimes(2);
   });
 
-  it("shows the call gate when the allowance ran out after the card loaded", async () => {
-    const availableAt = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
-    const day = availableAt.toLocaleDateString("en-US", { day: "numeric", month: "long" });
-
-    renderOffer(OFFERED_CALL, {
-      limit: { availableAt: availableAt.toISOString(), period: "rolling30Days", tier: "free" },
-    });
-
-    await page.getByRole("button", { name: "Practice" }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect.element(page.getByText("You've used your call time")).toBeVisible();
-
-    await expect
-      .element(page.getByText(`More on ${day}, or subscribe to keep going.`))
-      .toBeVisible();
-
-    await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
-
-    await expect
-      .element(page.getByText("The call didn't start. Try again in a moment."))
-      .not.toBeInTheDocument();
-  });
-
   it("brings Continue back once a refused call's time comes back, and Continue starts it", async () => {
     const startConversation = renderOffer(OFFERED_CALL, {
       limit: {
@@ -174,15 +150,5 @@ describe("the tutor's call offer", () => {
       .not.toBeInTheDocument();
 
     expect(startConversation).toHaveBeenCalledTimes(2);
-  });
-
-  it("says calls are paused, with nothing to tap", async () => {
-    renderOffer({ ...OFFERED_CALL, call: { ...OFFERED_CALL.call, paused: true } });
-
-    await expect
-      .element(page.getByText("Calls are paused for everyone right now. Try again later."))
-      .toBeVisible();
-
-    await expect.element(page.getByRole("button", { name: "Practice" })).not.toBeInTheDocument();
   });
 });

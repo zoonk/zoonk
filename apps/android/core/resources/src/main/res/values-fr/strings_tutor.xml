@@ -70,13 +70,15 @@
   "tutor_offer_choose_focus": "a1c0f3e21d0a92dd8b4ae6df27e3b0b5a0394273ba89ef840d2f1eb3e7e5ec9b",
   "tutor_offer_choose_focus_description": "1af2c35c0218a02ea275b13d1354ef2743181c5492f8b77f86b0d3a7dfcf5c8c",
   "tutor_offer_country_applied": "69c8c7e499d4afd44759e39049c1c90db5f41228f58e869bb07b0d3b7cd6ff22",
-  "tutor_offer_country_description": "494e8814aac403d5649d4cb9e9ad9238a8d6e839e4a4f239e3adf0d6eeae3d5f",
+  "tutor_offer_country_new_plan": "e5b70948a6e4e3c65a6c47ba4a12af9fbbdd432e4875102d4d43242e10176287",
+  "tutor_offer_country_title": "a5cf3978272d2aadbb2fa9b7cfc635b6719528839764b8967dd8ad31ba9a4b66",
   "tutor_offer_essay_biweekly": "63bcec1ba6d8bc81234d84c7b2edd439e119840122955ebca8c82d211f55b017",
   "tutor_offer_essay_final_weeks": "a7b94bc87ec235173446d9aff7a44d58d494d57d915e42b129477c2446cdff43",
   "tutor_offer_essay_gate": "c14cd80b666f9dca9d5a48573640dcab8c81bdc41913b074f65dc633bc8f22a5",
   "tutor_offer_essay_weekly": "323995331a685d2f6a4c6aa2269faa5ead92f5ce9abcce798d3be7b59ffa9ee5",
   "tutor_offer_goal": "97a349212ec4d256c6dc2ab377b7c16ba2b4495f6104551a7e8d2fbb9e63f37b",
   "tutor_offer_goal_gate": "bd38d12dc5d2c2bbfeb6bf6f60d137f292fe3567c2a5b4d4cddf124c018a4309",
+  "tutor_offer_home_country_description": "a9af972a9d82b6dc9b9a4bab295588c7e6f1893451dd64758f73b5642369a90c",
   "tutor_offer_home_country_saved": "bc324101a539f0a3148e57bd7a1ebccf3446d7f3db0be7c25dafc3106c30dbbb",
   "tutor_offer_home_country_title": "e3c7ce6f7b707524877bb0c51f7fde1f2d21056d93d7c41c88dc7162c2f07277",
   "tutor_offer_logbook": "52fd336542c96caaf71adbde892c48b0eceb64139abcc8d26abf158a8043abb0",
@@ -96,7 +98,6 @@
   "tutor_offer_plus_subscribed": "90c260ecc7f91845d5654ccf43aa856ddc0cd9918aa72e157de8bebb89c0f5c5",
   "tutor_offer_practice": "5ac25a406b78e32fa18b3c7fb89a8a053dd7b02994480c47357ff8d67c3592c4",
   "tutor_offer_pronunciation": "d77439b72afd14a03f3de5fdafb539c24873f097dfa3b35beb3966e99db08bdf",
-  "tutor_offer_start": "ed721fd87f9f8a47162c25c0af577c9b66f91fc091fedfc253365577c0a79b4c",
   "tutor_offer_start_goal": "fab90d21c4bc84499458a9c954bf67011f36c0d18da38f4c64ee2a629d194652",
   "tutor_offer_stats": "fb9766b48258287af999de16d7ceab828cc74e01a7205134a4a3ce7163d02baf",
   "tutor_offer_stats_description": "729332722ee02bec16b116241185735b2196c63bb7fcc357410f9aa60d2cfef5",
@@ -219,8 +220,6 @@
     <string name="tutor_step_open_failed">Impossible d’ouvrir cette étape. Réessaie.</string>
     <string name="tutor_offer_open">Ouvrir</string>
     <string name="tutor_offer_choose">Choisir</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="tutor_offer_start">Commencer</string>
     <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="tutor_offer_practice">S’entraîner</string>
     <string name="tutor_offer_call_paused">Les appels sont suspendus pour tout le monde en ce moment. Réessaie plus tard.</string>
@@ -311,8 +310,10 @@
     <string name="tutor_page_sign_up">Crée un compte gratuit pour commencer la conversation.</string>
     <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
     <string name="tutor_offer_home_country_title">Là où tu vis : %1$s</string>
-    <!-- A buddy's card offering a new content country for the plan, under its title "Content country: …". -->
-    <string name="tutor_offer_country_description">Ce changement recrée ton plan pour ce pays. Les leçons déjà terminées le restent.</string>
+    <string name="tutor_offer_home_country_description">Pour tes nouveaux objectifs et tes exemples. Ce choix ne change pas tes plans actuels.</string>
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
+    <string name="tutor_offer_country_title">Pays : %1$s</string>
+    <string name="tutor_offer_country_new_plan">On préparera un nouveau plan pour ce pays. Les leçons terminées le restent.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">C’est enregistré. Ton nouveau plan est en préparation et tu peux continuer à étudier.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->

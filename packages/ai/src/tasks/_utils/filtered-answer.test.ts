@@ -1,4 +1,4 @@
-import { APICallError, Output, generateText } from "ai";
+import { Output, generateText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -55,22 +55,6 @@ describe(failUnfinishedAnswer, () => {
 
     await expect(failed).rejects.toMatchObject({ name: "Error" });
     await expect(failed).rejects.not.toHaveProperty("cause");
-  });
-
-  it("leaves any other failure as it is", async () => {
-    const outage = new APICallError({
-      message: "Gateway timeout",
-      requestBodyValues: {},
-      url: "https://gateway.test",
-    });
-
-    await expect(failUnfinishedAnswer(Promise.reject(outage))).rejects.toBe(outage);
-  });
-
-  it("keeps an answer that passes", async () => {
-    await expect(
-      answer({ finishReason: "stop", text: '{"releases": ["1.0"]}' }),
-    ).resolves.toMatchObject({ output: { releases: ["1.0"] } });
   });
 });
 

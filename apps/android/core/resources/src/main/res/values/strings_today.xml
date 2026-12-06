@@ -96,6 +96,7 @@
     <string name="today_building_plan_detail">It takes a minute or two. Your first day opens here as soon as it\'s ready.</string>
     <string name="today_quick_explanation">Quick explanation</string>
     <string name="today_continue_draft">Continue</string>
+    <string name="today_start_goal">Start a goal</string>
     <string name="today_week_title">This week</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>

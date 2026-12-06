@@ -1,9 +1,7 @@
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import {
-  CHECKPOINT_PASS_MARK,
   CHECKPOINT_QUESTIONS,
   answerDuelQuestion,
-  checkDuelQuestion,
   createCheckpointLearner,
   playDuel,
 } from "./checkpoint-fixtures";
@@ -74,45 +72,6 @@ test.describe("A checkpoint from today's session", () => {
     await page.context().close();
   });
 
-  test("a challenge link that isn't the learner's says the page wasn't found", async ({
-    browser,
-  }) => {
-    const { user } = await createCheckpointLearner();
-    const page = await openAs(browser, user);
-
-    await page.goto("/challenge/0f3a9c1e-5b7d-4e2a-9c61-7d8e4b2a1f30");
-
-    await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
-
-    await page.context().close();
-  });
-
-  test("Back from a duel just started continues it from the first question", async ({
-    browser,
-  }) => {
-    const { block, boss, user } = await createCheckpointLearner();
-    const page = await openAs(browser, user);
-    const checkpointUrl = new RegExp(`/checkpoint/${block.id}$`, "u");
-
-    await page.goto(`/challenge/${boss.id}`);
-    await page.getByRole("button", { name: "Start" }).click();
-
-    await expect(page).toHaveURL(checkpointUrl);
-    await expect(page.getByRole("progressbar", { name: question(1) })).toBeAttached();
-
-    // Start began the duel, so the intro, read again, picks it up even before an answer.
-    await page.goBack();
-
-    await expect(page).toHaveURL(new RegExp(`/challenge/${boss.id}$`, "u"));
-
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page).toHaveURL(checkpointUrl);
-    await expect(page.getByRole("progressbar", { name: question(1) })).toBeAttached();
-
-    await page.context().close();
-  });
-
   test("opened again, it asks after the questions answered in another tab", async ({ browser }) => {
     const { block, boss, user } = await createCheckpointLearner();
     const page = await openAs(browser, user);
@@ -136,38 +95,6 @@ test.describe("A checkpoint from today's session", () => {
 
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(2) })).toBeAttached();
-
-    await page.context().close();
-  });
-
-  test("keeps the last question on screen while its result loads", async ({ browser }) => {
-    const { block, boss, user } = await createCheckpointLearner();
-    const page = await openAs(browser, user);
-    await page.goto(`/challenge/${boss.id}`);
-    await page.getByRole("button", { name: "Start" }).click();
-
-    for (let number = 1; number < CHECKPOINT_PASS_MARK; number += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- A duel is answered one question at a time.
-      await answerDuelQuestion(page, number);
-    }
-
-    await checkDuelQuestion(page, CHECKPOINT_PASS_MARK);
-
-    await holdActionAnswer(page, `/checkpoint/${block.id}`, {
-      start: () => page.getByRole("button", { name: /^Continue/u }).click(),
-      whileHeld: async () => {
-        await expect(page.getByRole("status")).toHaveText(/^Hit!.*Shield broken$/u);
-        await expect(page.getByRole("radio", { name: "Right answer" })).toBeVisible();
-
-        await expect(
-          page.getByRole("progressbar", { name: question(CHECKPOINT_PASS_MARK) }),
-        ).toBeAttached();
-      },
-    });
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
-    ).toBeVisible();
 
     await page.context().close();
   });

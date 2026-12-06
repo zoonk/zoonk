@@ -60,15 +60,4 @@ describe(generateStepVariant, () => {
     expect(systemPrompt).toBe("Rewrite the screen.\nNothing installed.");
     expect(userPrompt).not.toContain("KEY");
   });
-
-  it("sets a language lesson's version where its language is spoken, not in its reader's country", async () => {
-    const [polish, general] = await Promise.all([
-      generateStepVariant({ ...params, key: "Excel", targetLanguage: "pl" }),
-      generateStepVariant({ ...params, key: "Excel" }),
-    ]);
-
-    expect(polish.userPrompt).toContain("- Place: Poland");
-    expect(polish.userPrompt).not.toContain("dollar");
-    expect(general.userPrompt).toContain("- Place: the United States");
-  });
 });

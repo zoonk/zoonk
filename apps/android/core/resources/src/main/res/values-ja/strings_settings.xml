@@ -22,7 +22,6 @@
   "settings_download_failed": "e3f02a5fb24c24ccee19fb4d4c32fc2d5283422ac5041289884af8bea00fd6ed",
   "settings_download_your_data": "aeb31dc9a3c823ed3bd8575380401103137db25d05d4fc703de5db3250fb7b3c",
   "settings_home_country": "e00f9ba1039fefcb171c5ab4024ce7a430cee5fc2b7067bbafd080d2be1ddad6",
-  "settings_home_country_description": "491d136258fee044ca850b090f554ee383470724076a7245468c908476735884",
   "settings_home_country_none": "bf1b6c1e0771b1772b563978503bfe6743ec232868b09a42740292340f8f867e",
   "settings_licenses": "e67176f270e3c7a2202b7fd0f4e3abd2f0e5d68716bd9685452b89f1a1f56331",
   "settings_licenses_read": "6ff2e9e1c44b43d43dc87b6a0ce886127f2243a71d8c03b694fe26697f9e150f",
@@ -102,8 +101,6 @@
     <string name="settings_home_country">住んでいる国</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">ここに住んでいる</string>
-    <!-- The tutor's offer to save where the learner lives: what it changes. -->
-    <string name="settings_home_country_description">学習中の例や新しい目標に反映します。</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">未設定</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->

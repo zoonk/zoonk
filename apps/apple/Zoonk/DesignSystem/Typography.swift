@@ -119,6 +119,9 @@ extension TypeStyle {
   /// The number a moment or a result leads with.
   static let momentReadout = TypeStyle(
     size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+  /// The one finding a page leads with, main's `text-readout text-5xl`, such as the best day.
+  static let findingReadout = TypeStyle(
+    size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
   /// A step's one big letter, main's `text-readout text-5xl`.
   static let letterReadout = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, lineHeight: 1)

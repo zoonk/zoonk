@@ -99,6 +99,7 @@
   "today_skipped_count": "dfcce0904b207ca9dbc095d8e01fdd642cbe9fe44e948b75644744dee73bb0c4",
   "today_standing_behind": "5c01cb5d383b3584665bc3987254d1bd96c08af81a789755beee681dd0d030c2",
   "today_standing_first_day": "3060e17b6d4f2225ee6d5f01d2892fca8ba726135ad7cff0b472ccf66c51c1ec",
+  "today_start_goal": "67a640ecd2a6440eb169ed59de227364f085fbe3f97907cbf2684b1161850009",
   "today_start_session": "0c42b57bcfea28fdaa0863ada6c5bbadf42d938446a1a1083079a53018ff444f",
   "today_step_being_written": "db3aafd5bfe59d3a372d0df8adda51404ccb526bc10ecf5fe9a88dd6883b20c3",
   "today_step_done": "90d9d386e7e18b5c6778264cc6c389e26dfd3249b760eccb1e1fdedbc6e983e3",
@@ -236,6 +237,7 @@
     <string name="today_building_plan_detail">1〜2分ほどかかります。準備ができ次第、ここで初日の学習を始められます。</string>
     <string name="today_quick_explanation">クイック解説</string>
     <string name="today_continue_draft">続ける</string>
+    <string name="today_start_goal">目標を始める</string>
     <string name="today_week_title">今週</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s：%2$s</string>

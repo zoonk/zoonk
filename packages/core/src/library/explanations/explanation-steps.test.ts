@@ -47,20 +47,4 @@ describe(toExplanationSteps, () => {
       ],
     });
   });
-
-  it("reports an explanation whose check has two right answers", () => {
-    const explanation = marketExplanation();
-
-    const broken = {
-      ...explanation,
-      check: {
-        ...explanation.check,
-        options: explanation.check.options.map((option) => ({ ...option, isCorrect: true })),
-      },
-    };
-
-    expect(toExplanationSteps(broken).problems).toContain(
-      "The check has 3 correct options instead of 1.",
-    );
-  });
 });

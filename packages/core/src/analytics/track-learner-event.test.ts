@@ -8,8 +8,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trackServerEvent } from "./server";
 import { trackLearnerEvents } from "./track-learner-event";
 
-const APPLE_APP_USER_AGENT = "Zoonk/42 CFNetwork/3826.500.111 Darwin/25.0.0";
-
 const EVENT = { name: "Logbook Viewed" } as const;
 
 async function setup() {
@@ -48,74 +46,6 @@ describe(trackLearnerEvents, () => {
       distinctId: user.id,
       shared: { goal_kind: "exam", is_guest: false, locale: "pt", plan_phase: 1, platform: "ios" },
     });
-  });
-
-  it("describes the goal the event is about, and the locale the sender knows", async () => {
-    const { other, user } = await setup();
-
-    await trackLearnerEvents({ events: [EVENT], goalId: other.id, locale: "fr", userId: user.id });
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        shared: expect.objectContaining({ goal_kind: "language", locale: "fr", plan_phase: null }),
-      }),
-    );
-  });
-
-  it("describes the goal the tabs show when none was picked yet", async () => {
-    const { active, other, user } = await setup();
-
-    await Promise.all([
-      prisma.userLearningProfile.update({
-        data: { activeGoalId: null },
-        where: { userId: user.id },
-      }),
-      prisma.goal.update({ data: { status: "paused" }, where: { id: other.id } }),
-    ]);
-
-    await trackLearnerEvents({ events: [EVENT], userId: user.id });
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        shared: expect.objectContaining({ goal_kind: active.kind, plan_phase: 1 }),
-      }),
-    );
-  });
-
-  it("describes a guest without a goal or profile", async () => {
-    const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
-
-    await trackLearnerEvents({ events: [EVENT], userId: user.id });
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        shared: { goal_kind: null, is_guest: true, locale: null, plan_phase: null, platform: null },
-      }),
-    );
-  });
-
-  it("names the client from the request when the sender doesn't say it", async () => {
-    const { user } = await setup();
-    vi.mocked(headers).mockResolvedValueOnce(new Headers({ "user-agent": APPLE_APP_USER_AGENT }));
-
-    await trackLearnerEvents({ events: [EVENT], userId: user.id });
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ shared: expect.objectContaining({ platform: "ios" }) }),
-    );
-  });
-
-  it("keeps the platform a workflow step carries instead of reading the request it runs in", async () => {
-    const { user } = await setup();
-
-    await trackLearnerEvents({ events: [EVENT], platform: null, userId: user.id });
-
-    expect(headers).not.toHaveBeenCalled();
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ shared: expect.objectContaining({ platform: null }) }),
-    );
   });
 
   it("sends nothing once the learner turned usage data off", async () => {

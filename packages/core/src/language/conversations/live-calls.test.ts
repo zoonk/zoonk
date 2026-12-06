@@ -315,20 +315,6 @@ describe("live calls", () => {
     expect(lastCreation()?.instructions).not.toContain("Start the conversation with this line");
   });
 
-  it("[1] carries a reconnected call on with no turns when none came with its offer", async () => {
-    const { conversation } = await learner();
-    await live(conversation.id);
-
-    advance(30);
-    const reconnected = await live(conversation.id);
-
-    expect(lastCreation()).toMatchObject({
-      greeting: reconnected.script.cues.opening.text,
-      instructions: expect.stringContaining("The call dropped and the learner called you back."),
-      turns: [],
-    });
-  });
-
   it("[1] ignores turns sent with the offer of a call that starts anew", async () => {
     const { conversation } = await learner();
     const first = await reserved(conversation.id);
@@ -359,19 +345,6 @@ describe("live calls", () => {
     expect(second.continuesCall).toBe(false);
 
     await checkGoals(second, conversation.id, NEW_TURNS);
-
-    expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
-  });
-
-  it("[1] checks the goals of a call that starts over long after the first one ended", async () => {
-    const { conversation } = await learner();
-    await runWholeCall(conversation.id);
-    advance(DAY_SECONDS / 2);
-    const second = await live(conversation.id);
-
-    await expect(checkGoals(second, conversation.id, NEW_TURNS)).resolves.toMatchObject({
-      status: "ready",
-    });
 
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
   });

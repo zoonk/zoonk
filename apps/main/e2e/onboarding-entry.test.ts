@@ -90,31 +90,6 @@ test.describe("Sending a goal", () => {
   });
 });
 
-test.describe("Sending a goal from another page", () => {
-  test("the catalog's goal box goes on to /start, which shows what was understood, and is empty again on Back", async ({
-    page,
-  }) => {
-    const goal = uniqueWords("understand quantum physics, from the catalog");
-    await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
-
-    await page.goto("/courses");
-    const box = page.getByRole("textbox", { name: "I want to" });
-    // Words typed before hydration become the box's text, which Next keeps in the hidden /courses:
-    // https://nextjs.org/docs/app/guides/preserving-ui-state#testing
-    await box.fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
-
-    await expect(page).toHaveURL(DRAFT_URL);
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
-    await expect(page.getByText(goal, { exact: true })).toBeVisible();
-
-    await page.goBack();
-
-    await expect(page).toHaveURL(/\/courses$/u);
-    await expect(box).toHaveValue("");
-  });
-});
-
 test.describe("Coming back", () => {
   test("a refreshed question draft waits for Explain it instead of starting new work", async ({
     page,

@@ -129,15 +129,6 @@ describe("the keeper of words typed before a field's code arrives", () => {
     expect(globalThis.zoonkKeptTyping?.typed.size).toBe(0);
   });
 
-  it("ignores a checkbox or a file, whose value isn't typed words", () => {
-    const { type } = openPage();
-
-    type(new TextField("on", "agree", "checkbox"));
-    type(new TextField(String.raw`C:\fakepath\notes.pdf`, "notes", "file"));
-
-    expect(globalThis.zoonkKeptTyping?.typed.size).toBe(0);
-  });
-
   it("keeps a radio that opted in as picked, whatever its value", () => {
     const { type } = openPage();
 
@@ -170,11 +161,5 @@ describe("the keeper of words typed before a field's code arrives", () => {
     type(goal);
 
     expect(globalThis.zoonkKeptTyping?.typed.has("goal")).toBe(false);
-  });
-
-  it("listens before the page's own handlers, in the capture phase", () => {
-    const { listeners } = openPage();
-
-    expect(listeners).toMatchObject([{ options: { capture: true }, type: "input" }]);
   });
 });

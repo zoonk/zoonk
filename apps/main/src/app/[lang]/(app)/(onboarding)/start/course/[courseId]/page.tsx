@@ -6,6 +6,7 @@ import { redirect } from "@/i18n/navigation";
 import { getGoalLimit } from "@/lib/goals/goal-limit-reason";
 import {
   CHAPTER_PARAM,
+  COURSE_START_ERROR_PARAM,
   MINUTES_PARAM,
   getCourseStartHref,
   readDailyMinutes,
@@ -39,7 +40,6 @@ import { cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { OnboardingNotFound } from "../../../_components/onboarding-not-found";
-import { COURSE_START_ERROR_PARAM } from "../course-start-params";
 import { CourseStartScreen } from "./course-start-screen";
 
 type Props = PageProps<"/[lang]/start/course/[courseId]">;

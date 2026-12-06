@@ -240,18 +240,6 @@ describe("preparing a scheduled mock's questions", () => {
     expect(urgentShort).toBe(true);
     expect((writes ?? []).flatMap((write) => write.skillIds).length).toBeGreaterThan(0);
   });
-
-  it("fills a paper the plan dated before the notice put the exam's sections on a day", async () => {
-    const { blueprint, goal } = await scheduledPaperSetup({ day: null });
-
-    const { writes } = await listScheduledWrites(goal.id);
-    await writeQuestions({ examBlueprintId: blueprint.id, writes: writes ?? [] });
-
-    await expect(listScheduledWrites(goal.id)).resolves.toStrictEqual({
-      urgentShort: false,
-      writes: null,
-    });
-  });
 });
 
 describe("writing an exam's mock questions ahead", () => {

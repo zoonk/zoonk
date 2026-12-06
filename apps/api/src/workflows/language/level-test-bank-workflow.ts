@@ -7,15 +7,15 @@ import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
+import { startOnce } from "../_shared/run-token";
+import { getLevelTestAudioToken, levelTestAudioWorkflow } from "./level-test-audio-workflow";
 import {
   type LanguagePair,
   checkLevelTestBankQuestionsStep,
   claimLevelTestBankStep,
   levelTestBankProgressStep,
-  listLevelTestPassagesStep,
   releaseLevelTestBankClaimStep,
   storeLevelTestBankStep,
-  voiceLevelTestPassageStep,
   writeLevelTestBankPartStep,
 } from "./steps/level-test-bank-steps";
 
@@ -57,17 +57,10 @@ export async function levelTestBankWorkflow(
     return status;
   }
 
-  const passages = await listLevelTestPassagesStep(pair);
-
-  await Promise.allSettled(
-    passages.map((text) =>
-      voiceLevelTestPassageStep({
-        analytics: input.analytics,
-        language: pair.targetLanguage,
-        text,
-        workflowRunId,
-      }),
-    ),
+  await startOnce(
+    levelTestAudioWorkflow,
+    [{ analytics: input.analytics, pair }],
+    getLevelTestAudioToken(pair),
   );
 
   return status;

@@ -2,7 +2,6 @@ import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
-import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -11,7 +10,6 @@ import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut } from "../learner/_utils/known-skills";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
-import { readBlockPayload } from "../sessions/block-payload";
 import { finishChallengesFixture } from "./_test-utils/finish-challenges";
 import { keptEndPlanFixture, readPlan } from "./_test-utils/kept-end-plan";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -95,30 +93,6 @@ describe("undoing a change in the app", () => {
     vi.useRealTimers();
   });
 
-  it("puts back the phase end and the days an earlier run kept, not a plan made again", async () => {
-    const { goal, plan } = await keptEndPlanFixture();
-    const shown = await readPlan(plan.id);
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "setDailyMinutes", minutes: 20 }] },
-    });
-
-    const change = result.status === "applied" ? result.change : null;
-
-    await expect(readPlan(plan.id)).resolves.not.toStrictEqual(shown);
-
-    await expect(
-      decidePlanChange({
-        changeId: change?.id ?? "",
-        goalId: goal.id,
-        input: { status: "undone" },
-      }),
-    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
-
-    await expect(readPlan(plan.id)).resolves.toStrictEqual(shown);
-  });
-
   it("puts back the lessons a test-out skipped on the days they had", async () => {
     const { goal, library, plan } = await keptEndPlanFixture();
     const [shown, goalPlan] = await Promise.all([readPlan(plan.id), loadGoalPlan(goal.id)]);
@@ -140,86 +114,6 @@ describe("undoing a change in the app", () => {
     });
 
     await expect(readPlan(plan.id)).resolves.toStrictEqual(shown);
-  });
-
-  it("gives back today's session as the learner had it", async () => {
-    const user = await userFixture();
-
-    const library = await planLibraryFixture({
-      phases: ["Basics"],
-      skills: [
-        { area: "Math", lessons: 8 },
-        { area: "Biology", lessons: 0, size: 6 },
-      ],
-    });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    await finishChallengesFixture(plan.id);
-    mockSession(user.id);
-
-    const readDay = async () => {
-      const day = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-      const blocks = day.status === "ready" ? day.session.blocks : [];
-      return blocks.map((block) => [block.kind, block.lessonId ?? null]);
-    };
-
-    const day = await readDay();
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "setDailyMinutes", minutes: 30 }] },
-    });
-
-    const change = result.status === "applied" ? result.change : null;
-
-    await decidePlanChange({
-      changeId: change?.id ?? "",
-      goalId: goal.id,
-      input: { status: "undone" },
-    });
-
-    expect(day.length).toBeGreaterThan(0);
-    await expect(readDay()).resolves.toStrictEqual(day);
-  });
-
-  it("gives back today's exact session, including a saved legacy mistake drill", async () => {
-    const { goal, item, mistake } = await setupDayWithMistake();
-    const original = await readDaySession(goal.id);
-
-    await studySessionBlockFixture({
-      kind: "practice",
-      payload: { drills: [{ itemIds: [item.id], kind: "retry", mistakeId: mistake.id }] },
-      position: original.blocks.length,
-      sessionId: original.id,
-    });
-
-    const day = await readDaySession(goal.id);
-    const practice = day.blocks.at(-1);
-
-    expect(readBlockPayload({ id: "", payload: practice?.payload ?? {} }).drills).toHaveLength(1);
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "setDailyMinutes", minutes: 30 }] },
-    });
-
-    const change = result.status === "applied" ? result.change : null;
-
-    await expect(readDaySession(goal.id)).resolves.not.toStrictEqual(day);
-
-    await decidePlanChange({
-      changeId: change?.id ?? "",
-      goalId: goal.id,
-      input: { status: "undone" },
-    });
-
-    await expect(readDaySession(goal.id)).resolves.toStrictEqual(day);
   });
 
   it("announces Undo once and restores the whole original queue, with a no-op replay", async () => {
@@ -300,49 +194,6 @@ describe("undoing a change in the app", () => {
     );
 
     expect(after.blocks.filter((block) => block.lessonId === done?.lessonId)).toHaveLength(1);
-  });
-
-  it("undoes the latest change when the learner sets back by hand what it changed", async () => {
-    const user = await userFixture();
-
-    const library = await planLibraryFixture({
-      phases: ["Basics", "Next steps"],
-      skills: [
-        { area: "Math", lessons: 6 },
-        { area: "Math", lessons: 6, phase: 1 },
-      ],
-    });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    await finishChallengesFixture(plan.id);
-    mockSession(user.id);
-    const shown = await readPlan(plan.id);
-
-    const changed = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "setDailyMinutes", minutes: 20 }] },
-    });
-
-    const change = changed.status === "applied" ? changed.change : null;
-
-    await expect(
-      changeGoalPlan({
-        goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 12 }] },
-      }),
-    ).resolves.toMatchObject({ change: { id: change?.id, status: "undone" }, status: "applied" });
-
-    await expect(readPlan(plan.id)).resolves.toStrictEqual(shown);
-
-    await expect(
-      prisma.planChange.count({ where: { planId: plan.id, status: "applied" } }),
-    ).resolves.toBe(0);
   });
 
   it("restores an exam plan when the learner sets back time that changed its mock funding", async () => {

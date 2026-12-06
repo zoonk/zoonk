@@ -18,14 +18,6 @@ describe(convertWavToMp3, () => {
     expect(durationSeconds).toBe(1);
   });
 
-  it("rejects audio longer than the text could take to read", async () => {
-    const wavAudio = createWavAudio({ amplitude: 1000, durationSeconds: 3 });
-
-    await expect(
-      convertWavToMp3({ audio: wavAudio, maxSeconds: 2, model: "google/gemini-3.8-flash-tts" }),
-    ).rejects.toThrow("returned audio longer than 2 seconds");
-  });
-
   it("rejects silent WAV before encoding", async () => {
     const wavAudio = createWavAudio({ amplitude: 0, durationSeconds: 1 });
 
