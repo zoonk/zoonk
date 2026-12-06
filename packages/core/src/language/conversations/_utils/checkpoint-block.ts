@@ -1,8 +1,15 @@
 import "server-only";
 import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
-import { isCallCheckpoint, readBlockPayload } from "../../../sessions/block-payload";
+import {
+  type BlockCheckpoint,
+  isCallCheckpoint,
+  readBlockPayload,
+} from "../../../sessions/block-payload";
 import { loadDoneUnitIds } from "../../units/can-do-events";
 import { type LanguageUnit, findCurrentUnit, loadLanguageUnits } from "../../units/language-units";
+import { getCheckpointMinutes } from "../conversation-rules";
+import { getSpeakingLevel } from "./conversation-goal";
+import { findUnitScenario, getScenarioRegion } from "./unit-scenario";
 
 async function findLearnerUnit({ goal, units }: { goal: Goal; units: LanguageUnit[] }) {
   const doneIds = await loadDoneUnitIds({ units, userId: goal.userId });
@@ -10,13 +17,20 @@ async function findLearnerUnit({ goal, units }: { goal: Goal; units: LanguageUni
 }
 
 export async function findCheckpointUnit({
+  chapterId,
   goal,
   planItemId,
 }: {
+  chapterId?: string;
   goal: Goal;
   planItemId: string | null;
 }): Promise<LanguageUnit | null> {
-  const units = await loadLanguageUnits(goal);
+  const units = await loadLanguageUnits({ frozenChapterId: chapterId, id: goal.id });
+
+  if (chapterId) {
+    return units.find((unit) => unit.chapterId === chapterId) ?? null;
+  }
+
   const item = planItemId ? await prisma.planItem.findUnique({ where: { id: planItemId } }) : null;
 
   if (item?.kind !== "boss") {
@@ -66,7 +80,12 @@ export async function findLanguageCheckpointBlock({
     return { status: "notLanguage" };
   }
 
-  const unit = await findCheckpointUnit({ goal, planItemId: payload.planItemId });
+  const unit = await findCheckpointUnit({
+    chapterId: payload.checkpoint?.unitCall?.chapterId ?? payload.checkpoint?.chapterId,
+    goal,
+    planItemId: payload.planItemId,
+  });
+
   return unit ? { block, goal, status: "ready", unit } : { status: "notLanguage" };
 }
 
@@ -80,4 +99,29 @@ export function toCheckpointScenarioUnit({
   unit: LanguageUnit;
 }) {
   return { ...unit, id: unit.chapterId, language: goal.language, targetLanguage };
+}
+
+export async function resolveCheckpointCallScenario({
+  checkpoint,
+  goal,
+  targetLanguage,
+  unit,
+  userId,
+}: {
+  checkpoint: BlockCheckpoint | null;
+  goal: Goal;
+  targetLanguage: string;
+  unit: LanguageUnit;
+  userId: string;
+}) {
+  const level = checkpoint?.callLevel ?? (await getSpeakingLevel({ goal, targetLanguage, userId }));
+  const targetRegion = checkpoint?.callRegion ?? getScenarioRegion(goal);
+  const scenario = await findUnitScenario({ chapterId: unit.chapterId, level, targetRegion });
+
+  return {
+    level,
+    minutes: checkpoint?.unitCall?.minutes ?? getCheckpointMinutes(level),
+    scenario,
+    targetRegion,
+  };
 }

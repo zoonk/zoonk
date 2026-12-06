@@ -7,6 +7,7 @@ import { type ExistingPlanItem, getItemKey } from "./plan-items";
 import { type QueueUnit } from "./plan-units";
 import { scheduleRest } from "./rest-schedule";
 import { type PlanDay } from "./schedule-units";
+import { getTalkFirst } from "./talk-first";
 import { scoreSkillTopics } from "./topic-weights";
 
 function listKeptOutside({
@@ -90,6 +91,7 @@ export function scheduleCarriedAndRest({
         planStart,
         queue,
         settings: input.settings,
+        talkFirst: getTalkFirst({ carried: placed.carried, input }),
         topics: scoreSkillTopics({ graph: input.graph, levels: input.topicLevels ?? [] }),
         units: rest,
       });

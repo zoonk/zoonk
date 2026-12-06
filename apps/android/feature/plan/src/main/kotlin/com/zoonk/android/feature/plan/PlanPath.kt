@@ -34,15 +34,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.planOutsideReason
+import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.KindMark
@@ -194,6 +198,7 @@ private fun PhaseItem(
                 // The left-out row under it says what this phase's line would.
                 phaseMeta(page, phase.copy(leftOut = emptyList()), open),
                 paused = page.isPaused,
+                module = !page.isExam,
                 onClick = { links.chapter(chapterId) },
                 highlighted = isNext,
                 nextChapter = own.takeIf { isNext },
@@ -215,6 +220,7 @@ private fun PhaseItem(
             phase,
             phaseMeta(page, phase, open),
             paused = page.isPaused,
+            module = !page.isExam,
             alignChevron = alignChevron,
             rail = rail,
             edge = edge,
@@ -232,6 +238,7 @@ private fun PhaseItem(
             phase,
             phaseMeta(page, phase, open),
             paused = page.isPaused,
+            module = !page.isExam,
             onClick = { expanded = !expanded },
             expanded = expanded,
             leftOutTopics = leftOutLine(phase),
@@ -265,6 +272,7 @@ internal fun PhaseRow(
     edge: RailEdge? = null,
     monthly: Boolean = false,
     mocks: Int = 0,
+    module: Boolean = true,
 ) {
     // A paused plan's phases end when the learner resumes, so no date says otherwise, as main's `usePhaseEnd`.
     val date = if (paused) null else phaseEnd(plan, phase, plan.today, monthly)
@@ -275,7 +283,17 @@ internal fun PhaseRow(
         } else {
             phaseStateWords(phase.state)
         }
-    val color = if (phase.state == PlanPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    // Main's `PhaseLeftOut`: the skipped mark says a phase the learner knows or took out; only time is said in words.
+    val reason = if (phase.state == PlanPhase.State.LEFT_OUT) planOutsideReason(phase.notPlannedReason, module) else null
+    val shownReason = reason?.takeIf { phase.notPlannedReason == "time" }
+    val spoken = listOfNotNull(name + state, reason?.takeIf { shownReason == null }).joinToString(", ")
+    val line = line ?: shownReason?.let(::sameWords)
+    val color =
+        if (phase.state == PlanPhase.State.DONE || phase.state == PlanPhase.State.LEFT_OUT) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
 
     ListRow(
         modifier = Modifier.rail(rail, edge, gap = railNode() / 2),
@@ -283,7 +301,7 @@ internal fun PhaseRow(
         headline = {
             Text(
                 text = name,
-                modifier = Modifier.semantics { contentDescription = name + state },
+                modifier = Modifier.semantics { contentDescription = spoken },
                 color = color,
             )
         },
@@ -407,9 +425,8 @@ private fun phaseMeta(
     phase: PlanPhase,
     open: Boolean,
 ): PlanDateWords? {
-    if (phase.state == PlanPhase.State.LEFT_OUT) {
-        return sameWords(planOutsideReason(phase.notPlannedReason, module = !page.isExam))
-    }
+    // [PhaseRow] says why a phase is left out.
+    if (phase.state == PlanPhase.State.LEFT_OUT) return null
     if (phase.state == PlanPhase.State.UNFINISHED) {
         val leftOut = (phase.lessonsTotal - phase.lessonsDone).toInt()
         return sameWords(
@@ -484,8 +501,8 @@ internal fun ChapterMark(
 }
 
 /**
- * Main's list footer that shows the chapters left out: its words start where the rows' titles do, and it ends in the
- * fold arrow every fold row ends in. With [open] it folds them away again, and TalkBack hears whether it's open.
+ * Main's `FoldRow` for the chapters a list leaves out: the fold arrow in the mark column, then the words. With [open]
+ * it folds them away again, and TalkBack hears whether it's open.
  */
 @Composable
 internal fun MoreChaptersRow(
@@ -495,17 +512,21 @@ internal fun MoreChaptersRow(
     rail: RailState? = null,
     onClick: () -> Unit,
 ) {
+    val openWords = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
+
     ListRow(
-        modifier = Modifier.railLine(rail),
+        modifier =
+            Modifier.railLine(rail).semantics {
+                stateDescription = openWords
+                if (open) collapse { onClick().let { true } } else expand { onClick().let { true } }
+            },
         headline = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         onClick = onClick,
         indent = indent,
-        expanded = open,
-        leading = { Box(Modifier.size(MARK_COLUMN)) },
+        chevron = false,
+        leading = { FoldChevron(open) },
     )
 }
-
-private val MARK_COLUMN = 24.dp
 
 /** A chapter's mark wherever it's listed: next, part done as a ring, skipped, done or ahead. */
 @Composable
@@ -557,7 +578,10 @@ internal fun PhaseChapters(
     val under = rail.under()
 
     Column {
-        shown.forEach { ChapterRow(it, links, indent = 0.dp, rail = rail) }
+        shown.forEach { chapter ->
+            ChapterRow(chapter, links, indent = 0.dp, rail = rail)
+            chapter.unitCall?.let { UnitCallRow(it, links, unitCallRail(rail, chapter.state)) }
+        }
         if (hidden > 0) {
             MoreChaptersRow(
                 text =
@@ -762,7 +786,7 @@ internal fun PhaseCheckpointMark(
     modifier: Modifier,
 ) {
     if (page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE) {
-        Icon(painterResource(R.drawable.ic_mic), contentDescription = null, modifier = modifier)
+        KindMark(LearnKind.Conversation, modifier)
     } else {
         Trickster(modifier, face = true)
     }

@@ -12,7 +12,14 @@ import { useBlockTitle } from "./use-block-copy";
 type SkipStudyBlock = (beforeSkip?: () => Promise<boolean>) => Promise<void>;
 
 /** What a skip takes off the day, named as its screen names it, so "this" never reads as one question. */
-export type SkipNoun = "call" | "challenge" | "lesson" | "practice" | "review" | "writing";
+export type SkipNoun =
+  | "call"
+  | "challenge"
+  | "lesson"
+  | "practice"
+  | "review"
+  | "unitCall"
+  | "writing";
 
 /** `stop` ends the day from inside the task, where the task belongs to a day already begun. */
 type StudyBlockSkipOffer = { noun: SkipNoun; skip: SkipStudyBlock; stop?: SkipStudyBlock };
@@ -39,6 +46,11 @@ export function getSkipNounOfKind(kind: StudyBlock["kind"]): SkipNoun {
 export function getSkipNoun(
   block: Pick<StudyBlock, "checkpoint" | "fullReview" | "kind">,
 ): SkipNoun {
+  // A unit's call skipped is settled: it doesn't come back another day.
+  if (block.checkpoint?.unitCall) {
+    return "unitCall";
+  }
+
   if (block.checkpoint?.call) {
     return "call";
   }
@@ -60,6 +72,11 @@ function useSkipLabels(): Readonly<Record<SkipNoun, string>> {
     review: t({
       description: "A menu item that takes a review block off today's study plan.",
       message: "Skip this review for today",
+    }),
+    unitCall: t({
+      description:
+        "A menu item that skips the short live call after a unit. It doesn't come back another day.",
+      message: "Skip this call",
     }),
     writing: t({
       description:

@@ -3,9 +3,12 @@ import { randomUUID } from "node:crypto";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { withoutLockedPhaseChallenges } from "../checkpoints/_utils/phase-challenge-access";
+import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { settleMistakePracticeBlock } from "../mistakes/_utils/settle-practice-run";
+import { isBalancedLanguageDue } from "../plans/_utils/balanced-language-due";
+import { readUnitCallFact } from "../plans/_utils/unit-call-fact";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { getSession } from "../users/get-session";
 import { isStudyBlockSkipDayOpen } from "./_utils/block-skip";
@@ -129,6 +132,57 @@ function matchesGoal({
   return target.goalId === undefined || target.goalId === session.goalId;
 }
 
+async function settleUnitCallSkip(
+  tx: TransactionClient,
+  {
+    goal,
+    now,
+    payload,
+    skipped,
+    userId,
+  }: {
+    goal: StudySessionRow["goal"];
+    now: Date;
+    payload: BlockPayload;
+    skipped: boolean;
+    userId: string;
+  },
+) {
+  const { checkpoint, planItemId } = payload;
+
+  if (!goal || !checkpoint?.unitCall || !planItemId) {
+    return;
+  }
+
+  const item = await tx.planItem.findFirst({
+    select: { facts: true, id: true },
+    where: {
+      chapterId: checkpoint.unitCall.chapterId,
+      id: planItemId,
+      plan: { goalId: goal.id },
+      status: skipped ? "todo" : "skipped",
+    },
+  });
+
+  if (!item || !readUnitCallFact(item.facts)) {
+    return;
+  }
+
+  await tx.planItem.update({
+    data: { status: skipped ? "skipped" : "todo" },
+    where: { id: item.id },
+  });
+
+  if (skipped && (await isBalancedLanguageDue({ db: tx, goal, now }))) {
+    await oweFollowUps({
+      db: tx,
+      followUps: [{ input: { focus: "balanced", goalId: goal.id }, kind: "refreshPlanSuggestion" }],
+      keepExisting: true,
+      userId,
+    });
+  }
+}
+
 export async function setStudyBlockSkipped(
   input: SetStudyBlockSkippedInput & { showsMapReview?: boolean },
 ): Promise<SetStudyBlockSkippedResult> {
@@ -236,6 +290,8 @@ export async function setStudyBlockSkipped(
       if (count === 0) {
         return unchanged({ status: "changed" });
       }
+
+      await settleUnitCallSkip(tx, { goal: session.goal, now, payload, skipped, userId });
 
       if (skipped) {
         await oweStartedDaySettlements(tx, [block]);

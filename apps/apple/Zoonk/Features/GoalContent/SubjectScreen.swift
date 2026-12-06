@@ -426,7 +426,7 @@ private struct SubjectContent: View {
         SectionTitle(
           Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
-      .listSectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
+      .sectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
 
       // Main's fold sits flush under the chapter list, divided like its rows though outside it:
       // it isn't a chapter.
@@ -436,7 +436,7 @@ private struct SubjectContent: View {
         } footer: {
           LeftOutWhy()
         }
-        .listSectionSeparator(.visible, edges: .top)
+        .sectionSeparator(.visible, edges: .top)
       }
     }
   }

@@ -1,5 +1,6 @@
 import { type PlanItem, type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
 import { type WeeklyActivity } from "../../sessions/brain-power";
+import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { toIsoDate } from "./plan-calendar";
 import { getBossKey, getLessonKey, getSkillKey } from "./plan-units";
 import { type ScheduledEvent, type ScheduledUnit } from "./schedule-units";
@@ -24,6 +25,7 @@ export type PlannedItem = Omit<ExistingPlanItem, "id" | "position"> & {
   id: string | null;
   key: string;
   minutes: number;
+  callMinutes?: number;
   weeklyActivity?: WeeklyActivity;
 };
 
@@ -31,7 +33,7 @@ export function getItemKey(
   item: Pick<
     ExistingPlanItem,
     "chapterId" | "kind" | "lessonId" | "phase" | "scheduledFor" | "skillId"
-  > & { id: string | null },
+  > & { facts?: unknown; id: string | null },
 ): string {
   if (item.lessonId) {
     return getLessonKey(item.lessonId);
@@ -45,6 +47,10 @@ export function getItemKey(
     return getBossKey(item.phase);
   }
 
+  if (item.kind === "checkpoint" && item.chapterId && readUnitCallFact(item.facts)) {
+    return getUnitCallKey(item.chapterId);
+  }
+
   if (item.scheduledFor && item.kind !== "chapter") {
     return `${item.kind}:${toIsoDate(item.scheduledFor)}`;
   }
@@ -52,6 +58,10 @@ export function getItemKey(
   return item.kind === "chapter" && item.chapterId
     ? `chapter:${item.chapterId}`
     : `item:${item.id}`;
+}
+
+export function getUnitCallKey(chapterId: string): string {
+  return `call:${chapterId}`;
 }
 
 export type RankedItem = { item: PlannedItem; rank: number };

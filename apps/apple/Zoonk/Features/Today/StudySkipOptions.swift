@@ -7,10 +7,13 @@ func studyBlockOptionsLabel(_ block: StudyBlock) -> Text {
 /// What a skip takes off the day, named as its screen names it (main's `SkipNoun`), so "this"
 /// never reads as one question.
 enum StudySkipNoun: Equatable, Sendable {
-  case call, challenge, lesson, practice, review, writing
+  case call, challenge, lesson, practice, review, unitCall, writing
 
   init(_ block: StudyBlock) {
-    if block.isCall {
+    // A unit's call skipped is settled: it doesn't come back another day.
+    if block.checkpoint?.unitCall != nil {
+      self = .unitCall
+    } else if block.isCall {
       self = .call
     } else if block.challenge != nil {
       self = .challenge
@@ -68,6 +71,12 @@ struct StudySkipButton: View {
       Text(
         "Skip this review for today", tableName: "Today",
         comment: "A menu item that takes a review block off today's study plan.")
+    case .unitCall:
+      Text(
+        "Skip this call", tableName: "Today",
+        comment:
+          "A menu item that skips the short live call after a unit. It doesn't come back another day."
+      )
     case .writing:
       Text(
         "Skip this writing for today", tableName: "Today",

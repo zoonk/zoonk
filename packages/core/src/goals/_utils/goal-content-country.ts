@@ -177,6 +177,27 @@ export async function resolveNewGoalCountry({
   };
 }
 
+/** What a new goal saves about its country: none for a goal no country changes. */
+export function getCountryDetails(
+  country: Awaited<ReturnType<typeof resolveNewGoalCountry>>,
+  details: Record<string, unknown>,
+) {
+  const answered = Array.isArray(details.answered)
+    ? details.answered.filter((value): value is string => typeof value === "string")
+    : [];
+
+  return country.countryDependent === null
+    ? {}
+    : {
+        contentCountrySource: country.source,
+        countryDependent: country.countryDependent,
+        ...(country.examCountries && { examCountries: country.examCountries }),
+        ...(country.source !== "default" && {
+          answered: [...new Set([...answered, "contentCountry"])],
+        }),
+      };
+}
+
 export function getGoalContentCountry({
   goal,
   existingCountry,

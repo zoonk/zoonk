@@ -1,6 +1,7 @@
 import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 
 export type JourneyPathLinks = {
+  call: (block: { blockId: string; sessionId: string }) => string;
   chapter: (chapterId: string) => string;
   challenge: (planItemId: string) => string;
   exam: string | null;

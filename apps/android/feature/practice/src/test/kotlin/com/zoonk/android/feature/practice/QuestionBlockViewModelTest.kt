@@ -9,10 +9,14 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.player.TodayChoice
+import com.zoonk.android.feature.player.TodayChoices
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.MapReviewFinish
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
@@ -24,6 +28,9 @@ import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.SayItListeningInput
+import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
@@ -42,9 +49,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,6 +76,8 @@ class QuestionBlockViewModelTest {
     private var status = "active"
     private var answer: () -> StudyAnswerFeedback = { feedback(isCorrect = true) }
     private var finishes = 0
+    private var sayIt: JsonObject? = null
+    private var speak: suspend () -> SpokenAnswerGrade = { error("Not used") }
     private var finish: suspend () -> StudyBlockCompletion = {
         finishes++
         throw ApiException(ApiError.Network)
@@ -97,13 +108,36 @@ class QuestionBlockViewModelTest {
                     "hints" to JsonPrimitive(true),
                     "questions" to JsonArray(listOf(question(FIRST), question(SECOND))),
                     "trueFalseLabels" to JsonPrimitive("trueFalse"),
-                ),
+                ) + listOfNotNull(sayIt?.let { "sayIt" to it }),
             ),
         )
+
+    /** A sentence to say in place of the second question, answered on an earlier visit when [answered] says how. */
+    private fun sayIt(answered: Boolean? = null): JsonObject {
+        val entry = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject
+        val step = entry.getValue("step").jsonObject
+        val spoken =
+            JsonObject(
+                mapOf(
+                    "language" to JsonPrimitive("es"),
+                    "prompt" to JsonPrimitive("Ask for the bill."),
+                    "targetText" to JsonPrimitive("La cuenta, por favor."),
+                ),
+            )
+        return JsonObject(
+            mapOf(
+                "answered" to (answered?.let { JsonObject(mapOf("isCorrect" to JsonPrimitive(it))) } ?: JsonNull),
+                "lesson" to
+                    JsonObject(entry + ("step" to JsonObject(step + mapOf("kind" to JsonPrimitive("spokenAnswer"), "content" to spoken)))),
+                "replacesItemIds" to JsonArray(listOf(JsonPrimitive(SECOND))),
+            ),
+        )
+    }
 
     private fun TestScope.viewModel(
         focusTests: (AppCache) -> FocusTestStore = ::unusedFocusTests,
         clock: () -> Long = { 0L },
+        choices: TodayChoices = TodayChoices(DraftStore(folder.root, backgroundScope, io = dispatcher)),
     ): QuestionBlockViewModel {
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
         val api =
@@ -127,22 +161,44 @@ class QuestionBlockViewModelTest {
                     key: BlockKey,
                     timeZone: String,
                 ) = finish()
+
+                override suspend fun speakSayIt(
+                    session: AuthenticatedSession,
+                    key: BlockKey,
+                    stepId: UUID,
+                    recording: VoiceRecording,
+                    attemptId: UUID,
+                    timeZone: String,
+                ): SpokenAnswerGrade = speak()
+
+                override suspend fun listenSayIt(
+                    session: AuthenticatedSession,
+                    key: BlockKey,
+                    input: SayItListeningInput,
+                ): LessonStepCheckResult = error("Not used")
             }
-        return QuestionBlockViewModel(key, QuestionBlockStore(api, cache) { "UTC" }, UnusedSessionSteps, focusTests(cache), clock)
+        return QuestionBlockViewModel(
+            key,
+            QuestionBlockStore(api, cache) { "UTC" },
+            UnusedSessionSteps,
+            focusTests(cache),
+            choices,
+            session,
+            clock,
+        )
     }
 
     private suspend fun TestScope.started(viewModel: QuestionBlockViewModel) =
         viewModel.block.load().let {
             advanceUntilIdle()
-            val read =
-                viewModel.questions(
-                    requireNotNull(
-                        viewModel.block.state.value
-                            .let { (it as com.zoonk.android.data.LoadState.Loaded).value },
-                    ),
-                )
-            viewModel.begin(read.questions)
-            read
+            viewModel.begin(
+                requireNotNull(
+                    viewModel.block.state.value
+                        .let { (it as com.zoonk.android.data.LoadState.Loaded).value },
+                ),
+            )
+            advanceUntilIdle()
+            requireNotNull(viewModel.read.value)
         }
 
     @Test
@@ -378,7 +434,7 @@ class QuestionBlockViewModelTest {
     fun checkAgainAfterAFailedSaveSendsTheTimeAnUnchangedAnswerFirstTook() =
         runTest(dispatcher) {
             var clock = 0L
-            val viewModel = viewModel { clock }
+            val viewModel = viewModel(clock = { clock })
             val question = started(viewModel).questions.first()
             answer = { throw ApiException(ApiError.Network) }
 
@@ -420,12 +476,144 @@ class QuestionBlockViewModelTest {
             advanceUntilIdle()
 
             val kept = (viewModel.block.state.value as com.zoonk.android.data.LoadState.Loaded).value
+            viewModel.begin(kept)
+            assertEquals(1, QuestionRun.begin(requireNotNull(viewModel.read.value).questions).index)
+        }
+
+    @Test
+    fun aSayItPlaysLastInPlaceOfTheQuestionItReplaces() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            val viewModel = viewModel()
+            val read = started(viewModel)
+
+            assertEquals(listOf(FIRST), read.questions.map { it.itemId })
+            viewModel.submit(read.questions[0], Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next(read.questions)
+            advanceUntilIdle()
+
+            assertEquals(1, viewModel.state.value?.index)
+            assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
             assertEquals(
-                1,
-                QuestionRun
-                    .begin(viewModel.questions(kept).questions)
-                    .index,
+                "La cuenta, por favor.",
+                viewModel.sayIt.value?.task?.step?.let {
+                    (it.content as StepContent.SpokenAnswer).content.targetText
+                },
             )
+            assertEquals(0, finishes)
+        }
+
+    @Test
+    fun aLearnerWhoCanNeitherTalkNorListenTodayGetsTheQuestionsASayItReplaces() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
+            drafts.follow { DraftsChange(ANA) }
+            val choices = TodayChoices(drafts)
+            choices.set(session.current!!, TodayChoice.CantTalk, true)
+            choices.set(session.current!!, TodayChoice.CantListen, true)
+            advanceUntilIdle()
+            val viewModel = viewModel(choices = choices)
+            val read = started(viewModel)
+
+            assertEquals(listOf(FIRST, SECOND), read.questions.map { it.itemId })
+            assertNull(read.sayIt)
+        }
+
+    @Test
+    fun aRefusedSpokenCheckRestoresQuestionsWhenTheLearnerCannotListen() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            speak = {
+                throw ApiException(
+                    ApiError.Unavailable,
+                    "USAGE_LIMIT_REACHED",
+                    402,
+                    JsonObject(mapOf("limit" to JsonObject(mapOf("period" to JsonPrimitive("day"), "tier" to JsonPrimitive("free"))))),
+                )
+            }
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
+            drafts.follow { DraftsChange(ANA) }
+            val choices = TodayChoices(drafts)
+            choices.set(session.current!!, TodayChoice.CantListen, true)
+            advanceUntilIdle()
+            val viewModel = viewModel(choices = choices)
+            val read = started(viewModel)
+            viewModel.submit(read.questions[0], Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next(read.questions)
+            advanceUntilIdle()
+            viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
+            advanceUntilIdle()
+
+            assertNull(viewModel.sayIt.value)
+            assertNull(viewModel.read.value?.sayIt)
+            assertEquals(
+                listOf(FIRST, SECOND),
+                viewModel.read.value
+                    ?.questions
+                    ?.map { it.itemId },
+            )
+            assertEquals(1, viewModel.state.value?.index)
+            assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
+            assertEquals(
+                true,
+                viewModel.read.value
+                    ?.questions
+                    ?.first()
+                    ?.answered
+                    ?.isCorrect,
+            )
+            viewModel.begin(detail())
+            advanceUntilIdle()
+            assertEquals(
+                true,
+                viewModel.state.value
+                    ?.answers
+                    ?.get(0)
+                    ?.isCorrect,
+            )
+            assertEquals(1, viewModel.state.value?.index)
+            assertEquals(0, finishes)
+        }
+
+    @Test
+    fun choosingCannotTalkRestoresQuestionsWhenTheLearnerCannotListen() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
+            drafts.follow { DraftsChange(ANA) }
+            val choices = TodayChoices(drafts)
+            choices.set(session.current!!, TodayChoice.CantListen, true)
+            advanceUntilIdle()
+            val viewModel = viewModel(choices = choices)
+            val read = started(viewModel)
+            viewModel.submit(read.questions[0], Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next(read.questions)
+            advanceUntilIdle()
+            viewModel.setCantTalk(true)
+            advanceUntilIdle()
+            val restored = requireNotNull(viewModel.read.value)
+            val run = requireNotNull(viewModel.state.value)
+
+            assertNull(restored.sayIt)
+            assertEquals(listOf(FIRST, SECOND), restored.questions.map { it.itemId })
+            assertEquals(1, run.index)
+            assertEquals(true, run.answers[0]?.isCorrect)
+        }
+
+    @Test
+    fun aSayItAnsweredOnAnEarlierVisitLeavesTheBlockReadyToFinish() =
+        runTest(dispatcher) {
+            sayIt = sayIt(answered = true)
+            answered = setOf(FIRST)
+            val viewModel = viewModel()
+            started(viewModel)
+
+            assertEquals(RunPhase.FinishReady, viewModel.state.value?.phase)
+            assertNull(viewModel.sayIt.value)
         }
 
     private companion object {

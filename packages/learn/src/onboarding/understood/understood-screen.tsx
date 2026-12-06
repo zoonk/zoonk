@@ -42,7 +42,32 @@ function isField(row: UnderstoodRow, field: Field | null): boolean {
   return field !== null && row.editable?.key === field;
 }
 
+function useGoalRows({
+  callsRequirePlus,
+  countryAsked,
+  goal,
+  timeZone,
+}: {
+  callsRequirePlus: boolean;
+  countryAsked?: boolean;
+  goal: UnderstoodGoalView;
+  timeZone: string;
+}) {
+  return useUnderstoodRows(timeZone)({
+    contentCountry: goal.contentCountry,
+    countryAsked,
+    cutoff: goal.cutoff,
+    draft: goal.draft,
+    examDates: goal.examDates,
+    focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
+    languageAim: goal.languageAim,
+    regionChoices: goal.regionChoices,
+    suggested: goal.suggested,
+  });
+}
+
 function GoalCard({
+  callsRequirePlus,
   edited,
   editing,
   extraRows,
@@ -52,6 +77,7 @@ function GoalCard({
   startSaving,
   timeZone,
 }: {
+  callsRequirePlus: boolean;
   edited: Field | null;
   editing: Field | null;
   extraRows: UnderstoodRow[];
@@ -61,22 +87,10 @@ function GoalCard({
   startSaving: React.TransitionStartFunction;
   timeZone: string;
 }) {
-  const rowsFor = useUnderstoodRows(timeZone);
   const countryAsked = useFirstValue(Boolean(goal.draft.targetRegion));
 
-  const rows = [
-    ...rowsFor({
-      contentCountry: goal.contentCountry,
-      countryAsked,
-      cutoff: goal.cutoff,
-      draft: goal.draft,
-      examDates: goal.examDates,
-      languageAim: goal.languageAim,
-      regionChoices: goal.regionChoices,
-      suggested: goal.suggested,
-    }),
-    ...extraRows,
-  ];
+  const goalRows = useGoalRows({ callsRequirePlus, countryAsked, goal, timeZone });
+  const rows = [...goalRows, ...extraRows];
 
   return (
     <ul className="flex flex-col [&>li+li]:border-t">
@@ -97,18 +111,16 @@ function GoalCard({
   );
 }
 
-function LockedGoalCard({ goal, timeZone }: { goal: UnderstoodGoalView; timeZone: string }) {
-  const rowsFor = useUnderstoodRows(timeZone);
-
-  const rows = rowsFor({
-    contentCountry: goal.contentCountry,
-    cutoff: goal.cutoff,
-    draft: goal.draft,
-    examDates: goal.examDates,
-    languageAim: goal.languageAim,
-    regionChoices: goal.regionChoices,
-    suggested: goal.suggested,
-  });
+function LockedGoalCard({
+  callsRequirePlus,
+  goal,
+  timeZone,
+}: {
+  callsRequirePlus: boolean;
+  goal: UnderstoodGoalView;
+  timeZone: string;
+}) {
+  const rows = useGoalRows({ callsRequirePlus, goal, timeZone });
 
   return (
     <ul className="flex flex-col [&>li+li]:border-t">
@@ -252,6 +264,7 @@ export function UnderstoodScreen({
 
       {draft.goals.map((understood, index) => (
         <GoalCard
+          callsRequirePlus={draft.callsRequirePlus}
           edited={edited?.goal === index ? edited.field : null}
           editing={editing?.goal === index ? editing.field : null}
           extraRows={index === 0 ? firstGoalRows : []}
@@ -268,8 +281,13 @@ export function UnderstoodScreen({
       {draft.lockedGoals.length > 0 && (
         <div className="flex flex-col gap-3">
           {draft.lockedGoals.map((understood, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- Locked goals can't be edited; their place is their identity.
-            <LockedGoalCard goal={understood} key={index} timeZone={draft.timeZone} />
+            <LockedGoalCard
+              callsRequirePlus={draft.callsRequirePlus}
+              goal={understood}
+              // oxlint-disable-next-line react/no-array-index-key -- Locked goals can't be edited; their place is their identity.
+              key={index}
+              timeZone={draft.timeZone}
+            />
           ))}
 
           {draft.goals.length > 0 && (
