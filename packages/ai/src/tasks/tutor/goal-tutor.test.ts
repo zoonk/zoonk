@@ -7,6 +7,7 @@ import { type PlanScopeContext } from "../lessons/lesson-question-context";
 import { generateGoalTutorAnswer, joinStepTexts, streamGoalTutorAnswer } from "./goal-tutor";
 import { LOOKUP_DEADLINE_MS } from "./goal-tutor-lookup";
 import { formatGoalTutorPageGuide } from "./goal-tutor-pages";
+import { decideFirstStep } from "./goal-tutor-search";
 import { SEARCH_DEADLINE_MS } from "./goal-tutor-web-search";
 import type * as Ai from "ai";
 
@@ -34,7 +35,10 @@ vi.mock("./goal-tutor-mock.prompt.md", () => ({ default: "Read the mock's result
 vi.mock("./goal-tutor-subject.prompt.md", () => ({ default: "Read the subject." }));
 vi.mock("./goal-tutor-item.prompt.md", () => ({ default: "Read the question." }));
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
-vi.mock("./goal-tutor-search", () => ({ shouldSearchFirst: vi.fn(async () => false) }));
+
+vi.mock("./goal-tutor-search", () => ({
+  decideFirstStep: vi.fn(async () => ({ newGoal: false, search: false })),
+}));
 
 vi.mock("../../gateway", () => ({
   zoonkGateway: { tools: { parallelSearch: vi.fn(() => ({})) } },
@@ -98,6 +102,18 @@ async function getInstructions(
   return systemPrompt;
 }
 
+async function firstSteps(decision: { newGoal: boolean; search: boolean }) {
+  vi.mocked(decideFirstStep).mockResolvedValueOnce(decision);
+  await getInstructions("exam");
+  const prepareStep = vi.mocked(generateText).mock.lastCall?.[0].prepareStep;
+
+  return (stepNumber: number, toolNames: string[]) =>
+    prepareStep?.({
+      stepNumber,
+      steps: toolNames.map((toolName) => ({ toolCalls: [{ toolName }] })),
+    } as unknown as Parameters<NonNullable<typeof prepareStep>>[0]);
+}
+
 async function readPagesPrompt(selectedGoal?: true) {
   const { systemPrompt } = await generateGoalTutorAnswer({
     contextSnapshot: { ...planContext("learn"), ...(selectedGoal && { selectedGoal }) },
@@ -115,31 +131,6 @@ async function readPagesPrompt(selectedGoal?: true) {
 describe(generateGoalTutorAnswer, () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it("keeps needs out of the recorded prompt version", async () => {
-    vi.mocked(generateText).mockResolvedValue(answer("Because."));
-
-    const input = {
-      contextSnapshot: planContext("learn"),
-      links: TEST_TUTOR_LINKS,
-      lookUp: vi.fn(),
-      offerAppTool: vi.fn(),
-      priorTurns: [],
-      proposePlanChange: vi.fn(),
-      question: "Why?",
-    };
-
-    const ordinary = await generateGoalTutorAnswer(input);
-
-    const personal = await generateGoalTutorAnswer({
-      ...input,
-      addressForm: "feminine",
-      learnerNeeds: { note: null, variants: ["adhd"] },
-    });
-
-    expect(personal.systemPrompt).not.toBe(ordinary.systemPrompt);
-    expect(personal.provenance.promptVersion).toBe(ordinary.provenance.promptVersion);
   });
 
   it("keeps needs out of the streamed answer's prompt version", async () => {
@@ -267,29 +258,6 @@ describe(generateGoalTutorAnswer, () => {
     await expect(step(4)).resolves.toStrictEqual({ toolChoice: "none" });
   });
 
-  it("records what went out to the search, not what the model proposed", async () => {
-    const searched = { objective: "Fontes atuais.", search_queries: ["ADI 1194 STF"] };
-
-    vi.mocked(generateText).mockResolvedValueOnce(
-      answer("Sure.", [
-        { output: { status: "nothingToSearch" }, toolName: "searchWeb" },
-        { output: { results: [], searched: [searched], status: "found" }, toolName: "searchWeb" },
-      ]),
-    );
-
-    const { data } = await generateGoalTutorAnswer({
-      contextSnapshot: planContext("exam"),
-      links: TEST_TUTOR_LINKS,
-      lookUp: vi.fn(),
-      offerAppTool: vi.fn(),
-      priorTurns: [],
-      proposePlanChange: vi.fn(),
-      question: "A cláusula ainda vale?",
-    });
-
-    expect(data.searches).toStrictEqual([JSON.stringify(searched)]);
-  });
-
   it("can't search in the steps after it searched or looked up the learner's data", async () => {
     await getInstructions("learn");
     const prepareStep = vi.mocked(generateText).mock.lastCall?.[0].prepareStep;
@@ -305,5 +273,22 @@ describe(generateGoalTutorAnswer, () => {
     await expect(after("lookUp")).resolves.toStrictEqual(withoutSearch);
     await expect(after("searchWeb")).resolves.toStrictEqual(withoutSearch);
     await expect(after("offerAppTool")).resolves.toStrictEqual({});
+  });
+
+  const CARD_FIRST = { activeTools: ["offerAppTool", "proposePlanChange"], toolChoice: "required" };
+  const WITHOUT_SEARCH = { activeTools: ["offerAppTool", "proposePlanChange", "lookUp"] };
+
+  it("shows a new goal's card first and never searches for it", async () => {
+    const step = await firstSteps({ newGoal: true, search: false });
+
+    await expect(step(0, [])).resolves.toStrictEqual(CARD_FIRST);
+    await expect(step(1, ["offerAppTool"])).resolves.toStrictEqual(WITHOUT_SEARCH);
+  });
+
+  it("shows a new goal's card first even when the classifier would search", async () => {
+    const step = await firstSteps({ newGoal: true, search: true });
+
+    await expect(step(0, [])).resolves.toStrictEqual(CARD_FIRST);
+    await expect(step(1, ["offerAppTool"])).resolves.toStrictEqual(WITHOUT_SEARCH);
   });
 });

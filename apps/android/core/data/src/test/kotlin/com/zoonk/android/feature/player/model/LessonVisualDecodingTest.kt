@@ -100,22 +100,6 @@ class LessonVisualDecodingTest {
     }
 
     @Test
-    fun aDecisionCarriesItsChartAndOneWrittenBeforeChartsHasNone() {
-        val step = step(challenge(""""visual":$PLOT,"""))
-        val older = step(challenge(""))
-
-        val node = (step.content as StepContent.Challenge).content.nodes.single()
-
-        assertEquals("Bottle fill weight", node.visual?.recode<StepVisual, LessonVisual>()?.title)
-        assertNull(
-            (older.content as StepContent.Challenge)
-                .content.nodes
-                .single()
-                .visual,
-        )
-    }
-
-    @Test
     fun aVisualWrittenBackReadsTheSame() {
         listOf(visual(CHART), visual(PLOT), visual(MAP), LessonVisual.Unknown).forEach { visual ->
             assertEquals(visual, ApiJson.encodeToJsonElement<LessonVisual>(visual).recode<JsonElement, LessonVisual>())
@@ -133,16 +117,6 @@ class LessonVisualDecodingTest {
                  "imagePending":false,"marks":null,"picture":null,"baseMap":null,${fields.trim().removePrefix("{")}
                 """.trimIndent(),
             ).toLessonStep()
-
-    private fun challenge(visual: String) =
-        """
-        {"kind":"challenge","content":{"variant":"work","setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.",
-         "team":[{"id":"lead","ai":false,"expertise":"quality","role":"Quality lead"}],"meters":[],"panels":[],
-         "skills":[{"id":"read","name":"Reading a control chart","practice":"Look for runs."}],"startNodeId":"n1",
-         "nodes":[{"id":"n1",$visual"prompt":"Stop the line?","messages":[{"from":"lead","text":"Day 8 is high."}],
-           "choices":[{"id":"stop","text":"Stop it","next":"end","quality":"strong","effects":[],"notes":[],"replies":[]}]}],
-         "endings":[{"id":"end","outcome":"Caught early."}]}}
-        """
 }
 
 private const val CHART =

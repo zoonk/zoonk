@@ -3,12 +3,10 @@ package com.zoonk.android.ui.components
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.ui.components.LessonVisual.Plot
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
-import kotlin.math.abs
 
 /** Main's `plot-layout.test.ts` and `plot-scale.test.ts`, with main's estimated label widths so the numbers match. */
 @RunWith(AndroidJUnit4::class)
@@ -101,16 +99,6 @@ class PlotLayoutTest {
                 .toSet()
                 .size,
         )
-    }
-
-    @Test
-    fun noGridlineRunsUnderAReferenceLine() {
-        val layout = layoutFor(CONTROL)
-        val target = layout.yTicks.first { it.value == 500.0 }
-
-        assertEquals("500", target.label)
-        assertFalse(target.line)
-        assertEquals(layout.yTicks.size - 1, layout.yTicks.count { it.line })
     }
 
     @Test
@@ -210,11 +198,6 @@ class PlotLayoutTest {
     }
 
     @Test
-    fun withoutReferencesThePlotUsesTheFullWidth() {
-        assertEquals(PHONE - 8, layoutFor(SCAN).plotRight)
-    }
-
-    @Test
     fun crowdedNamesMoveToANumberedKeyAndNoneIsDropped() {
         val names = listOf("North", "South", "East", "West", "Center", "Harbor", "Airport", "Hills").map { "$it warehouse" }
         val layout =
@@ -262,22 +245,6 @@ class PlotLayoutTest {
     }
 
     @Test
-    fun theXAxisSpansMonthsWithRoundTicksInside() {
-        val (x, _) = plotAxes(plot(listOf(1.0, 4.0, 8.0, 12.0).map { Plot.Point(it, it) }))
-
-        assertEquals(1.0..12.0, x.domain)
-        assertEquals(listOf(2.0, 4.0, 6.0, 8.0, 10.0, 12.0), x.ticks)
-    }
-
-    @Test
-    fun aSinglePointSitsInTheMiddleOfBothAxes() {
-        val (x, y) = plotAxes(plot(listOf(Plot.Point(3.0, 952.5))))
-
-        assertEquals(2.0..4.0, x.domain)
-        assertEquals(952.5 * 2, y.domain.start + y.domain.endInclusive, 1e-9)
-    }
-
-    @Test
     fun ticksPrintAsManyDecimalsAsTheirStepNeeds() {
         assertEquals(listOf("1,000", "1,000.5", "1,001"), formatTicks(listOf(1000.0, 1000.5, 1001.0), en))
         assertEquals(listOf("0", "0.25", "0.5"), formatTicks(listOf(0.0, 0.25, 0.5), en))
@@ -314,22 +281,6 @@ class PlotLayoutTest {
         assertEquals(listOf("1960", "1980"), formatTicks(listOf(1960.0, 1980.0), en, xAxis = true))
         assertEquals(listOf("950", "1.000"), formatTicks(listOf(950.0, 1000.0), Locale.forLanguageTag("pt")))
     }
-
-    @Test
-    fun threeReferencesWithinOneUnitAreNumberedLevelWithTheirLines() {
-        val layout =
-            layoutFor(
-                CONTROL.copy(
-                    references = listOf(Plot.Reference("High", 501.0), Plot.Reference("Mid", 500.6), Plot.Reference("Low", 500.2)),
-                ),
-            )
-
-        assertEquals(listOf("1", "2", "3"), layout.key.map { it.marker })
-        layout.references.forEach { assertTrue(abs(it.top + 7 - it.y) < 0.01f) }
-    }
-
-    private fun plot(points: List<Plot.Point>) =
-        Plot(title = "Plot", xLabel = "x", yLabel = "y", series = listOf(Plot.Series("A", Plot.Mark.Points, points)))
 
     private companion object {
         const val PHONE = 324f

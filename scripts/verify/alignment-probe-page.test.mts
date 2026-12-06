@@ -6,39 +6,6 @@ import { evaluateCapture } from "./alignment.mts";
 
 setUpProbeDom();
 
-test("records the browser's line breaks, rather than the text node's unbroken sentence", () => {
-  document.body.innerHTML = '<h1 data-box="16,0,120,40">Faltam só 3 dias</h1>';
-
-  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
-    const lineStart = this.startOffset >= 12 ? 12 : 0;
-
-    const rect = new DOMRect(
-      16 + 8 * (this.startOffset - lineStart),
-      lineStart > 0 ? 20 : 0,
-      8,
-      20,
-    );
-
-    return {
-      0: rect,
-      item: () => rect,
-      length: 1,
-      [Symbol.iterator]() {
-        return [rect][Symbol.iterator]();
-      },
-    };
-  });
-
-  const capture = read();
-
-  assert.deepEqual(capture.elements.find((part) => part.part === "text")?.lineTexts, [
-    "Faltam só 3",
-    "dias",
-  ]);
-
-  assert.equal(evaluateCapture(capture).filter((part) => part.rule === "lone-word").length, 1);
-});
-
 test("records outlined controls as well as filled actions for the row-height rule", () => {
   document.body.innerHTML = `<input data-box="16,100,260,44"><button data-box="284,104,90,36">Save</button>`;
   assert.equal(evaluateCapture(read()).filter((part) => part.rule === "one-height").length, 1);

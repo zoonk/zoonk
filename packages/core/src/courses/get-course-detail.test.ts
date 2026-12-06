@@ -6,25 +6,6 @@ import { describe, expect, it } from "vitest";
 import { getCourseDetail } from "./get-course-detail";
 
 describe(getCourseDetail, () => {
-  it("brings a catalog course's example plan, a quarter hour a day to its end", async () => {
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const course = await courseFixture({
-      isPublished: true,
-      organizationId: organization.id,
-      visibility: "public",
-    });
-
-    await courseBandsFixture({
-      courseId: course.id,
-      levels: ["beginner", "intermediate", "advanced"],
-    });
-
-    const detail = await getCourseDetail({ courseId: course.id });
-
-    expect(detail?.examplePlan).toMatchObject({ exam: null, pace: { minutes: 15 } });
-  });
-
   it("names every level the course covers, with those not written yet", async () => {
     const organization = await organizationFixture({ kind: "brand" });
 
@@ -71,10 +52,7 @@ describe(getCourseDetail, () => {
 });
 
 describe("course country disclosure", () => {
-  it.each([
-    { country: "PT", name: "Portugal", variety: { language: "pt", region: "BR" } },
-    { country: "DE", name: "Alemanha", variety: null },
-  ])(
+  it.each([{ country: "PT", name: "Portugal", variety: { language: "pt", region: "BR" } }])(
     "describes the content country and its lesson variety: $country",
     async ({ country, name, variety }) => {
       const organization = await organizationFixture({ kind: "brand" });

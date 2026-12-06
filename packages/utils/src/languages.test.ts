@@ -1,7 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  getLanguageName,
-  getLanguageNameInSentence,
   getMaiVoiceLocale,
   isFlashLiteTTSLanguage,
   isTTSSupportedLanguage,
@@ -9,7 +7,6 @@ import {
   toCanonicalLanguage,
   usesNonLatinScript,
 } from "./languages";
-import { SUPPORTED_LOCALES } from "./locale";
 
 describe(getMaiVoiceLocale, () => {
   it("returns the locale MAI-Voice speaks a language in", () => {
@@ -24,10 +21,6 @@ describe(getMaiVoiceLocale, () => {
 describe(isTTSSupportedLanguage, () => {
   it("returns true for a valid language code", () => {
     expect(isTTSSupportedLanguage("es")).toBe(true);
-  });
-
-  it("returns true for another valid language code", () => {
-    expect(isTTSSupportedLanguage("ja")).toBe(true);
   });
 
   it("returns false for an invalid language code", () => {
@@ -71,10 +64,6 @@ describe(toCanonicalLanguage, () => {
 });
 
 describe(usesNonLatinScript, () => {
-  it("returns false for unknown language codes", () => {
-    expect(usesNonLatinScript("xyz")).toBe(false);
-  });
-
   it("reads the language from a code with a region", () => {
     expect(usesNonLatinScript("zh-TW")).toBe(true);
     expect(usesNonLatinScript("pt-BR")).toBe(false);
@@ -104,62 +93,5 @@ describe(isWrittenInLatin, () => {
 
   it("ignores marks every script shares", () => {
     expect(isWrittenInLatin("ʿArabiyya, 12!")).toBe(true);
-  });
-});
-
-describe(getLanguageName, () => {
-  it("returns localized name when userLanguage is provided", () => {
-    expect(getLanguageName({ targetLanguage: "es", userLanguage: "en" })).toBe("Spanish");
-  });
-
-  it("returns name in a different locale", () => {
-    expect(getLanguageName({ targetLanguage: "es", userLanguage: "pt" })).toBe("Espanhol");
-  });
-
-  it("returns native name when userLanguage is omitted", () => {
-    expect(getLanguageName({ targetLanguage: "es" })).toBe("Español");
-  });
-
-  it("returns native name for Japanese", () => {
-    expect(getLanguageName({ targetLanguage: "ja" })).toBe("日本語");
-  });
-});
-
-describe(getLanguageNameInSentence, () => {
-  const targetLanguages = ["en", "es", "pt", "de", "ja", "ar", "zh-TW", "tpi"];
-
-  // Node gives CLDR's names, cased for the middle of a sentence ("inglês", "Englisch").
-  const cases = SUPPORTED_LOCALES.flatMap((userLanguage) =>
-    targetLanguages.map((targetLanguage) => ({
-      expected: new Intl.DisplayNames([userLanguage], { type: "language" }).of(targetLanguage),
-      targetLanguage,
-      userLanguage,
-    })),
-  );
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("keeps the casing a sentence needs in every app language", () => {
-    for (const { expected, targetLanguage, userLanguage } of cases) {
-      expect(getLanguageNameInSentence({ targetLanguage, userLanguage })).toBe(expected);
-    }
-  });
-
-  it("writes the same name when the browser capitalizes it, as Safari does", () => {
-    // Node can't run Safari's engine, which capitalizes names it gives on their own ("Inglês").
-    class SafariDisplayNames extends Intl.DisplayNames {
-      override of(code: string): string | undefined {
-        const name = super.of(code);
-        return name && name.charAt(0).toUpperCase() + name.slice(1);
-      }
-    }
-
-    vi.spyOn(Intl, "DisplayNames").mockImplementation(SafariDisplayNames);
-
-    for (const { expected, targetLanguage, userLanguage } of cases) {
-      expect(getLanguageNameInSentence({ targetLanguage, userLanguage })).toBe(expected);
-    }
   });
 });

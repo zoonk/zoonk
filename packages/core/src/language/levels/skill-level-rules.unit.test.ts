@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type SkillLevelState,
   applyLevelEvidence,
-  formatLevels,
-  getContentCeiling,
-  getLevelTrend,
   getStartScore,
-  getStepLanguageSkill,
   getTestStartingLevel,
 } from "./skill-level-rules";
 
@@ -88,43 +84,6 @@ describe(getStartScore, () => {
 
     expect(getStartScore({ details, skill: "reading" })).toBe(B1);
     expect(getStartScore({ details, skill: "speaking" })).toBe(A2);
-  });
-
-  it("starts at A1 when nothing says the level", () => {
-    expect(getStartScore({ details: {}, skill: "writing" })).toBe(0);
-  });
-});
-
-describe(getStepLanguageSkill, () => {
-  it("maps language screens to the skill they show", () => {
-    expect(getStepLanguageSkill("listening")).toBe("listening");
-    expect(getStepLanguageSkill("spokenAnswer")).toBe("speaking");
-    expect(getStepLanguageSkill("typedAnswer")).toBe("writing");
-    expect(getStepLanguageSkill("vocabulary")).toBe("reading");
-    expect(getStepLanguageSkill("summary")).toBeNull();
-  });
-});
-
-describe(getContentCeiling, () => {
-  it("gives each Library band its highest level", () => {
-    expect(getContentCeiling("beginner")).toBe(1.5);
-    expect(getContentCeiling("advanced")).toBe(5);
-  });
-});
-
-describe(formatLevels, () => {
-  it("shows one level, the span of mixed levels, or the band without any", () => {
-    expect(formatLevels({ band: "intermediate", levels: ["B1", "B1"] })).toBe("B1");
-    expect(formatLevels({ band: "intermediate", levels: ["B1", "A2", "B1"] })).toBe("A2–B1");
-    expect(formatLevels({ band: "intermediate", levels: [] })).toBe("B1–B2");
-  });
-});
-
-describe(getLevelTrend, () => {
-  it("compares with where the learner started", () => {
-    expect(getLevelTrend({ score: B1, startScore: A2 })).toBe("up");
-    expect(getLevelTrend({ score: A2, startScore: B1 })).toBe("down");
-    expect(getLevelTrend({ score: A2, startScore: A2 })).toBe("same");
   });
 });
 

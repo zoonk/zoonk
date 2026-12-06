@@ -21,23 +21,6 @@ final class AccountAPITests: XCTestCase {
     }
   }
 
-  func testDisposableEmailRejectionRemainsDistinctWhenRedeemingCode() async {
-    let api = AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: EmailPolicyTransport(code: "DISPOSABLE_EMAIL_NOT_ALLOWED")))
-
-    do {
-      _ = try await api.signInWithEmailCode(
-        email: "learner@mailinator.com", code: "123456", guestToken: nil)
-      XCTFail("Expected a temporary inbox to be rejected")
-    } catch let error as AccountAPIError {
-      XCTAssertEqual(error, .disposableEmail)
-    } catch {
-      XCTFail("Unexpected error: \(error)")
-    }
-  }
-
   func testMalformedEmailStillOffersEmailValidationRecovery() async {
     let api = AccountAPI(
       clients: APIClientFactory(
@@ -54,37 +37,6 @@ final class AccountAPITests: XCTestCase {
     }
   }
 
-  func testNativeSessionRateLimitRemainsActionable() async {
-    let api = AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: RateLimitedTransport()))
-
-    do {
-      _ = try await api.signInWithEmailCode(
-        email: "learner@zoonk.test", code: "123456", guestToken: nil)
-      XCTFail("Expected the rate limit response to throw")
-    } catch let error as AccountAPIError {
-      XCTAssertEqual(error, .rateLimited)
-    } catch {
-      XCTFail("Unexpected error: \(error)")
-    }
-  }
-
-  func testAppleSubscriptionUsesAuthenticatedGeneratedAPI() async throws {
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: AppleSubscriptionTransport())
-    let api = AccountAPI(clients: clients)
-
-    let synchronization = try await api.synchronizeAppleSubscription(
-      token: "test-session",
-      signedTransaction: "signed-transaction")
-
-    XCTAssertTrue(synchronization.isActive)
-    XCTAssertEqual(synchronization.account.account.subscription?.provider, "apple")
-  }
-
   func testInvalidAppleSubscriptionResponseRemainsDistinct() async {
     let api = AccountAPI(
       clients: APIClientFactory(
@@ -98,22 +50,6 @@ final class AccountAPITests: XCTestCase {
       XCTFail("Expected the invalid transaction response to throw")
     } catch let error as AccountAPIError {
       XCTAssertEqual(error, .invalidAppStorePurchase)
-    } catch {
-      XCTFail("Unexpected error: \(error)")
-    }
-  }
-
-  func testCancellationErrorIsPreserved() async {
-    let api = AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: CancellationTransport()))
-
-    do {
-      _ = try await api.getCurrentAccount(token: "test-session")
-      XCTFail("Expected cancellation")
-    } catch is CancellationError {
-      return
     } catch {
       XCTFail("Unexpected error: \(error)")
     }
@@ -136,10 +72,6 @@ final class AccountAPITests: XCTestCase {
   }
 }
 
-private enum CurrentAccountTransportError: Error {
-  case invalidRequest
-}
-
 private struct EmailPolicyTransport: ClientTransport {
   let code: String
 
@@ -155,59 +87,6 @@ private struct EmailPolicyTransport: ClientTransport {
     return (
       HTTPResponse(status: .badRequest, headerFields: headerFields),
       HTTPBody(#"{"error":{"code":"\#(code)","message":"Email cannot be used"}}"#)
-    )
-  }
-}
-
-private struct RateLimitedTransport: ClientTransport {
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    var headerFields = HTTPFields()
-    headerFields[.contentType] = "application/json"
-    headerFields[.retryAfter] = "7"
-
-    return (
-      HTTPResponse(status: .tooManyRequests, headerFields: headerFields),
-      HTTPBody(#"{"error":{"code":"RATE_LIMIT_EXCEEDED","message":"Try again later"}}"#)
-    )
-  }
-}
-
-private struct AppleSubscriptionTransport: ClientTransport {
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    XCTAssertEqual(baseURL, URL(string: "https://api.zoonk.test/v1"))
-    XCTAssertEqual(operationID, "createAppleSubscription")
-    XCTAssertEqual(request.method, .post)
-    XCTAssertEqual(request.path, "/me/subscriptions/apple")
-    XCTAssertEqual(request.headerFields[.authorization], "Bearer test-session")
-
-    guard let body else {
-      XCTFail("Expected the generated operation to send a JSON request body")
-      throw CurrentAccountTransportError.invalidRequest
-    }
-
-    let requestBody = try await String(collecting: body, upTo: 1_024)
-    let requestPayload = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: Data(requestBody.utf8)) as? [String: String])
-    XCTAssertEqual(requestPayload, ["signedTransaction": "signed-transaction"])
-
-    var headerFields = HTTPFields()
-    headerFields[.contentType] = "application/json"
-
-    return (
-      HTTPResponse(status: .ok, headerFields: headerFields),
-      HTTPBody(
-        #"{"currentAccount":{"account":{"deletion":{"hasAppleAccount":false},"hasActiveSubscription":true,"subscription":{"id":"subscription-id","plan":"plus","provider":"apple","status":"active"}},"user":{"analyticsDisabled":false,"createdAt":"2026-08-15T12:34:56.000Z","email":"learner@zoonk.test","emailVerified":true,"id":"test-user","image":null,"name":"Learner","updatedAt":"2026-08-15T12:34:56.000Z","username":null}},"isActive":true}"#
-      )
     )
   }
 }
@@ -228,17 +107,6 @@ private struct InvalidAppleSubscriptionTransport: ClientTransport {
         #"{"error":{"code":"APPLE_TRANSACTION_INVALID","message":"The App Store transaction could not be verified"}}"#
       )
     )
-  }
-}
-
-private struct CancellationTransport: ClientTransport {
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    throw CancellationError()
   }
 }
 

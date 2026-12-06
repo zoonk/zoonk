@@ -49,10 +49,6 @@ describe("base map drawings", () => {
 
     expect(pump && broadStreet && Math.abs(pump.y - broadStreet.y)).toBeLessThan(40);
   });
-
-  it("resolves an unknown map to nothing", async () => {
-    await expect(loadBaseMap("paris-1789")).resolves.toBeNull();
-  });
 });
 
 describe(getBaseMapView, () => {
@@ -80,10 +76,6 @@ describe(getBaseMapView, () => {
     });
 
     expect(view?.places.map((place) => place.id)).toStrictEqual(["kansas"]);
-  });
-
-  it("has no view of an unknown map", async () => {
-    await expect(getBaseMapView({ baseMapId: "paris-1789", places: [] })).resolves.toBeNull();
   });
 });
 

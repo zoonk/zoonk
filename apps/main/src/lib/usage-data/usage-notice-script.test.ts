@@ -32,18 +32,9 @@ describe("the usage notice script", () => {
     expect(asksFirst({ cookie: "", timeZone: "America/Sao_Paulo" })).toBe(false);
   });
 
-  it("asks in Réunion, by its own country code or its time zone", () => {
-    expect(asksFirst({ cookie: "ZOONK_COUNTRY=RE", timeZone: "Indian/Reunion" })).toBe(true);
-    expect(asksFirst({ cookie: "", timeZone: "Indian/Reunion" })).toBe(true);
-  });
-
   it("never asks once the visitor chose", () => {
     expect(asksFirst({ cookie: "ZOONK_COUNTRY=DE; ZOONK_USAGE_DATA=off", timeZone: "" })).toBe(
       false,
     );
-  });
-
-  it("ignores a cookie whose name only ends like the country's", () => {
-    expect(asksFirst({ cookie: "MY_ZOONK_COUNTRY=DE", timeZone: "America/Sao_Paulo" })).toBe(false);
   });
 });

@@ -1,12 +1,16 @@
 import { type EncodableAudio } from "./convert-wav-to-mp3";
+import { getSlowestReadingSeconds } from "./speech-limits";
 
-/** About half a minute of speech: a voice stays steady and a failed call costs little to redo. */
-const MAX_PART_CHARACTERS = 500;
+/**
+ * About half a minute of speech, 500 Latin letters or 150 Han characters: a voice stays steady and
+ * a failed call costs little to redo.
+ */
+const MAX_PART_SLOWEST_SECONDS = 62.5;
 
 const TURN_PAUSE_SECONDS = 0.6;
 const PART_PAUSE_SECONDS = 0.25;
 
-/** A single sentence longer than `MAX_PART_CHARACTERS` stays whole. */
+/** A single sentence longer than `MAX_PART_SLOWEST_SECONDS` stays whole. */
 export function splitSpokenText({ locale, text }: { locale: string; text: string }): string[] {
   const sentences = Array.from(
     new Intl.Segmenter(locale, { granularity: "sentence" }).segment(text.trim()),
@@ -18,7 +22,10 @@ export function splitSpokenText({ locale, text }: { locale: string; text: string
   for (const sentence of sentences) {
     const last = parts.at(-1);
 
-    if (last !== undefined && last.length + sentence.length <= MAX_PART_CHARACTERS) {
+    if (
+      last !== undefined &&
+      getSlowestReadingSeconds(last + sentence) <= MAX_PART_SLOWEST_SECONDS
+    ) {
       parts[parts.length - 1] = last + sentence;
     } else {
       parts.push(sentence);

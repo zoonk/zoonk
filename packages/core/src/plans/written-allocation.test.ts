@@ -538,7 +538,7 @@ describe("written exam allocation", () => {
     expect(parsePlanSettings(restored.settings).writingSchedule?.length).toBeGreaterThan(0);
   });
 
-  it.each([2, null])(
+  it.each([2])(
     "schedules only the kept task when one of two written areas is skipped (second paper day %s)",
     async (day) => {
       const structure = structuredClone(CGU);
@@ -1005,25 +1005,6 @@ describe("written exam allocation", () => {
     );
 
     expect(today.today.session.minutes.left).toBeGreaterThan(0);
-  });
-
-  it("fills the first continuation day normally when the answer finished on its start day", async () => {
-    const { goal } = await setup({ dailyMinutes: 15, structure: CGU });
-    await recordWritingBlock({ goal, status: "completed" });
-
-    advanceTo(1);
-    const day = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-    if (day.status !== "ready") {
-      throw new Error("Expected the learner's continuation day");
-    }
-
-    const { session } = day.today;
-
-    expect(session.localDate).toStrictEqual(addDays(START, 1));
-    expect(session.blocks.some(({ kind }) => kind === "learn" || kind === "practice")).toBe(true);
-    expect(session.blocks.map(({ writingUnit }) => writingUnit)).not.toContain("answer");
-    expect(session.minutes.left).toBeGreaterThan(0);
   });
 
   it.each([

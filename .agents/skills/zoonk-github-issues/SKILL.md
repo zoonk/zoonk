@@ -41,14 +41,16 @@ An ordinary issue usually needs only:
 ```markdown
 ## Problem
 
-Describe the current experience, who it affects, and why it matters.
+Describe the current experience, who it affects, and why it matters, with the case that shows it.
 
 ## Desired outcome
 
-Describe how that experience should improve.
+Describe what that person gets once it's fixed, in their terms: what they see, do or learn.
 ```
 
-For a bug someone hit using Zoonk's website or apps, follow [zoonk-bug-report](../zoonk-bug-report/SKILL.md) instead. For other bugs, add observed versus expected behavior and reproduction evidence when available. An idea or feature request from someone who can't write to zoonk/zoonk (`gh api repos/zoonk/zoonk --jq .permissions.push` doesn't print `true`) goes to Discussions, not issues, following [zoonk-feature-request](../zoonk-feature-request/SKILL.md). A security hole never goes in an issue: [file a private advisory](references/security-advisory.md). Dependency advisories from `pnpm audit` never get issues either — the weekly dependency update handles them. A motivating example may illustrate a broader problem; do not silently narrow the scope to that example or speculate about an unverified fix.
+The desired outcome names no mechanism (a function, a check, a step, a setting), since whoever addresses the issue is asked to deliver it however works best. An approach you'd try goes under its own `## Ideas` heading, with what you checked about it and about the options you'd rule out, so whoever addresses the issue can check those claims instead of inheriting a decision.
+
+For a bug someone hit using Zoonk's website or apps, follow [zoonk-bug-report](../zoonk-bug-report/SKILL.md) instead. For other bugs, add observed versus expected behavior and reproduction evidence when available. An idea or feature request from someone who can't write to zoonk/zoonk (`gh api repos/zoonk/zoonk --jq .permissions.push` doesn't print `true`) goes to Discussions, not issues, following [zoonk-feature-request](../zoonk-feature-request/SKILL.md). A security hole never goes in an issue: [file a private advisory](references/security-advisory.md). Dependency advisories from `pnpm audit` never get issues either — the weekly dependency update handles them. A motivating example may illustrate a broader problem; do not silently narrow the scope to that example.
 
 Do not add architecture, file lists, scope/non-goals, implementation steps, acceptance checklists, tests, commands, or delivery phases by default. Include technical detail when the user asks for a specification or implementation task. Keep parent epics focused on the overall problem.
 

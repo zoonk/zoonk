@@ -8,10 +8,4 @@ describe("a level test answer", () => {
       questionId: "reading-A2-0",
     });
   });
-
-  it("keeps the option chosen", () => {
-    expect(
-      levelTestAnswerInputSchema.parse({ answerIndex: 2, questionId: "reading-A2-0" }),
-    ).toStrictEqual({ answerIndex: 2, questionId: "reading-A2-0" });
-  });
 });

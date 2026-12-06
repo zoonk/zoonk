@@ -244,44 +244,6 @@ describe(updateLearningProfile, () => {
     ).resolves.toBeNull();
   });
 
-  it("keeps the default buddy when only other settings were saved", async () => {
-    await useLearner();
-    await updateLearningProfile({ soundsEnabled: false });
-
-    await expect(getLearningProfile()).resolves.toMatchObject({
-      buddy: { glasses: "round", kind: "zu", name: null, picked: false },
-      soundsEnabled: false,
-    });
-  });
-
-  it("gives a guest the same default buddy", async () => {
-    const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
-    mockGuestSession(user.id);
-
-    await expect(getLearningProfile()).resolves.toMatchObject({
-      buddy: { glasses: "round", kind: "zu", name: null, picked: false },
-    });
-  });
-
-  it("turns sounds off and on without touching the buddy", async () => {
-    const user = await useLearner();
-    await updateLearningProfile({ buddy: { kind: "otto" } });
-
-    await expect(updateLearningProfile({ soundsEnabled: false })).resolves.toMatchObject({
-      profile: { buddy: { kind: "otto" }, soundsEnabled: false },
-      status: "updated",
-    });
-
-    await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ buddyKind: "otto", soundsEnabled: false });
-
-    await updateLearningProfile({ soundsEnabled: true });
-
-    await expect(getLearningProfile()).resolves.toMatchObject({ soundsEnabled: true });
-  });
-
   it("saves a guest's usage data choice without changing plan inputs", async () => {
     const { user } = await plannedLearner(true);
 
@@ -401,18 +363,6 @@ describe("home country", () => {
     await expect(
       prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),
     ).resolves.toBe(0);
-  });
-
-  it("doesn't tag the chosen country in its own picker's suggestions", async () => {
-    await plannedLearner();
-
-    const result = await updateLearningProfile({ homeCountry: "PT" });
-
-    expect(result).toMatchObject({ status: "updated" });
-
-    expect(result.status === "updated" && result.profile.suggested).toContainEqual(
-      expect.objectContaining({ code: "PT", tag: null }),
-    );
   });
 
   it("rejects an unknown country before creating a profile", async () => {

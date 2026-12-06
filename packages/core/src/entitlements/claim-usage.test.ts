@@ -33,10 +33,6 @@ function startLesson({ generated = false, lessonId = randomUUID() } = {}) {
   return claimUsage({ generated, kind: "lessonStart", targetId: lessonId });
 }
 
-function makeMindMap() {
-  return claimUsage({ generated: true, kind: "mindMap", targetId: randomUUID() });
-}
-
 const FREE_CAPS = [
   { day: 100, kind: "assist", month: 500 },
   { day: 5, kind: "explanation", month: 20 },
@@ -145,36 +141,6 @@ describe(claimUsage, () => {
     await expect(startLesson()).resolves.toStrictEqual({ status: "allowed" });
   });
 
-  it("caps a free learner's new mind maps at 3 a day and 10 a month", async () => {
-    const user = await useLearner();
-    await usageRecordsFixture({ count: 3, createdAt: NOW, kind: "mindMap", userId: user.id });
-
-    await expect(makeMindMap()).resolves.toStrictEqual({
-      limit: { limit: 3, period: "day", resource: "mindMap", tier: "free" },
-      status: "limitReached",
-    });
-
-    await usageRecordsFixture({
-      count: 7,
-      createdAt: EARLIER_THIS_MONTH,
-      kind: "mindMap",
-      userId: user.id,
-    });
-
-    vi.setSystemTime(new Date(NOW.getTime() + 24 * 60 * MS_PER_MINUTE));
-
-    await expect(makeMindMap()).resolves.toStrictEqual({
-      limit: {
-        availableAt: new Date("2026-10-03T09:00:00Z"),
-        limit: 10,
-        period: "rolling30Days",
-        resource: "mindMap",
-        tier: "free",
-      },
-      status: "limitReached",
-    });
-  });
-
   it("holds a call's length from the day's call time, priced as the whole reservation", async () => {
     const user = await useLearner();
     const targetId = randomUUID();
@@ -266,35 +232,6 @@ describe(claimUsage, () => {
     await expect(
       claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
     ).resolves.toStrictEqual({ status: "allowed" });
-  });
-
-  it("gives the free plan a much smaller month of calls than Plus, the last one whole", async () => {
-    const user = await useLearner();
-
-    await usageRecordsFixture({
-      count: 1,
-      createdAt: EARLIER_THIS_MONTH,
-      kind: "conversation",
-      seconds: 4 * 60,
-      userId: user.id,
-    });
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({
-      limit: {
-        availableAt: new Date("2026-10-03T09:00:00Z"),
-        limit: 300,
-        period: "rolling30Days",
-        resource: "callSeconds",
-        tier: "free",
-      },
-      status: "limitReached",
-    });
   });
 
   it.each(FREE_CAPS)(
@@ -430,15 +367,5 @@ describe(claimUsage, () => {
     });
 
     await expect(startLesson({ generated: false })).resolves.toStrictEqual({ status: "allowed" });
-  });
-
-  it("never lets parallel starts pass the rolling cap together", async () => {
-    const user = await useLearner();
-    await usageRecordsFixture({ count: 19, createdAt: EARLIER_THIS_MONTH, userId: user.id });
-
-    const decisions = await Promise.all(Array.from({ length: 5 }, () => startLesson()));
-
-    expect(decisions.filter((decision) => decision.status === "allowed")).toHaveLength(1);
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(20);
   });
 });

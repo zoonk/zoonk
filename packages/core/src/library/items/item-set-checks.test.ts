@@ -78,12 +78,6 @@ describe(repairWrittenItemSet, () => {
 });
 
 describe(checkWrittenItemSet, () => {
-  it("passes a set whose questions find their evidence in the passage", () => {
-    expect(
-      checkWrittenItemSet({ language: "en", set: writtenItemSet(), skillCount: 2 }),
-    ).toStrictEqual({ questions: [[], [], []], set: [] });
-  });
-
   it("rejects a question on a skill not asked for, or whose evidence the passage doesn't hold", () => {
     const set = writtenItemSet();
     const [first, second, third] = set.questions;

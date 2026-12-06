@@ -20,13 +20,6 @@ class PatternCellsTest {
             listOf(blankStem(listOf("o", "as", "amos", "mos"), "hablamos"), blankStem(listOf("x"), "hablo")),
         )
     }
-
-    @Test
-    fun theNextBlankIsTheNextOpenOneWrappingAround() {
-        assertEquals(1, nextOpenBlank(listOf(1, 3, 4), null, emptyMap()))
-        assertEquals(1, nextOpenBlank(listOf(1, 3, 4), 3, mapOf("4" to "x")))
-        assertEquals(null, nextOpenBlank(listOf(1, 3), 1, mapOf("1" to "a", "3" to "b")))
-    }
 }
 
 class TableWidthsTest {

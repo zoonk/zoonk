@@ -17,8 +17,11 @@ import { ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { clearAnswerDraft, keepDraftRequestId } from "./_utils/answer-draft";
-import { type ChoiceQuestionView } from "./choice-question";
-import { type ChoiceQuestionAnswer, ChoiceQuestionsRun } from "./choice-questions-run";
+import {
+  type ChoiceQuestionAnswer,
+  type ChoiceQuestionView,
+  ChoiceQuestionsRun,
+} from "./choice-questions-run";
 import { useTestOutAside, useTestOutRule } from "./test-out-aside";
 import { UndoButton } from "./undo-button";
 

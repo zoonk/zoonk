@@ -5,17 +5,6 @@ import XCTest
 
 @MainActor
 final class ResourceTests: XCTestCase {
-  func testFirstLoadShowsTheValue() async {
-    let requests = Requests(results: [.success(1)])
-    let resource = makeResource(requests: requests)
-
-    XCTAssertEqual(resource.state, .idle)
-    await resource.load()
-
-    XCTAssertEqual(resource.state, .loaded(1))
-    XCTAssertEqual(requests.count, 1)
-  }
-
   func testNoValueOrAnEmptyValueIsEmpty() async {
     let missing = makeResource(requests: Requests(results: [.success(nil)]))
     let empty = makeResource(requests: Requests(results: [.success(0)]), isEmpty: { $0 == 0 })

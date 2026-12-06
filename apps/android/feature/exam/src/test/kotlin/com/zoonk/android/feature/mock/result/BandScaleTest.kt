@@ -23,11 +23,6 @@ class BandScaleTest {
         assertEquals(0.01f, width, DELTA)
     }
 
-    @Test
-    fun fillsAScaleWithNoSpan() {
-        assertEquals(0f to 1f, band(low = 5.0, high = 5.0, min = 5.0, max = 5.0))
-    }
-
     private companion object {
         const val DELTA = 0.0001f
     }

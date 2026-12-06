@@ -1,4 +1,5 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type OpeningStart, type SavedGoalOpening } from "@zoonk/core/goals/goal-opening";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
@@ -20,7 +21,7 @@ import {
   type OpeningLesson,
   type OpeningLessonRequest,
   type WrittenOpening,
-  findOpeningLessonStep,
+  findOpeningStartStep,
   readSavedGoalOpeningStep,
   requestOpeningLessonStep,
   saveGoalOpeningStep,
@@ -137,7 +138,7 @@ async function writeOpeningChapter({
   opening: Written;
   scope: CurriculumScope;
   userId: string;
-}): Promise<string | null> {
+}): Promise<OpeningStart | null> {
   const courseId = opening.opening.course.id;
   const { workflowRunId } = context;
 
@@ -148,7 +149,7 @@ async function writeOpeningChapter({
   }
 
   try {
-    const lessonId = await deliverCourseContent(
+    const written = await deliverCourseContent(
       saveOpeningChapterStep({
         ...context,
         chapter: opening.written.chapter,
@@ -156,6 +157,7 @@ async function writeOpeningChapter({
         provenance: opening.written.provenance,
         scope,
         serviceTier: LEARNER_TIER,
+        startsSubject: opening.written.startsSubject,
         userId,
       }),
     );
@@ -164,7 +166,7 @@ async function writeOpeningChapter({
       finishCourseOutlineStep({ courseId, status: "completed", workflowRunId }),
     );
 
-    return lessonId;
+    return written;
   } catch (error) {
     await deliverCourseContent(
       finishCourseOutlineStep({ courseId, status: "failed", workflowRunId }),
@@ -184,20 +186,22 @@ async function saveOpeningLesson({
   inputs: GoalCurriculumInputs;
   opening: Written;
   scope: CurriculumScope;
-}): Promise<OpeningLesson | null> {
-  const { course, skill } = opening.opening;
+}): Promise<SavedGoalOpening | null> {
   const { id: goalId, userId } = inputs.goal;
 
-  const lessonId =
-    (await findOpeningLessonStep({ courseId: course.id, skillId: skill.id, userId })) ??
-    (await writeOpeningChapter({ context, opening, scope, userId }));
+  const openingStart =
+    (await findOpeningStartStep({
+      opening: opening.opening,
+      startsSubject: opening.written.startsSubject,
+      userId,
+    })) ?? (await writeOpeningChapter({ context, opening, scope, userId }));
 
-  return lessonId
+  return openingStart
     ? saveGoalOpeningStep({
         country: scope.country ?? null,
         goalId,
-        lessonId,
-        opening: opening.opening,
+        lessonId: openingStart.lessonId,
+        opening: openingStart.opening,
       })
     : null;
 }
@@ -308,27 +312,32 @@ export function openGoal({
     .then((found) => (found ? null : writeOpening({ context, inputs, scope })))
     .catch(failed);
 
-  const lesson = Promise.all([known, written])
+  const saved = Promise.all([known, written])
     .then(([found, opening]) =>
-      opening ? saveOpeningLesson({ context, inputs, opening, scope }) : (found?.lesson ?? null),
+      opening ? saveOpeningLesson({ context, inputs, opening, scope }) : found,
     )
     .catch(failed);
 
-  const writing = lesson.then((saved) =>
-    saved
-      ? writeOpeningLesson({ context, goalId: goal.id, lesson: saved, userId: goal.userId })
+  const writing = saved.then((opening) =>
+    opening
+      ? writeOpeningLesson({
+          context,
+          goalId: goal.id,
+          lesson: opening.lesson,
+          userId: goal.userId,
+        })
       : null,
   );
 
-  const settled = Promise.all([lesson, writing]).then(([saved, ready]) =>
-    saved && ready ? reportReady({ ...ready, goalId: goal.id, lessonId: saved.id }) : null,
+  const settled = Promise.all([saved, writing]).then(([opening, ready]) =>
+    opening && ready
+      ? reportReady({ ...ready, goalId: goal.id, lessonId: opening.lesson.id })
+      : null,
   );
 
   return {
     settled: settled.catch(() => null),
-    skill: Promise.all([known, written, lesson]).then(([found, opening, saved]) =>
-      saved ? (opening?.opening ?? found?.skill ?? null) : null,
-    ),
+    skill: saved.then((opening) => opening?.skill ?? null),
     started: writing.catch(() => null),
   };
 }

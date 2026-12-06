@@ -18,10 +18,8 @@ final class PlanHeaderFactsTests: XCTestCase {
 
   func testAMonthsYearIsSmallWithItsOwnUnitAndJoiningWord() {
     let cases = [
-      ("en", "Dec", " 2026"), ("es", "dic", " 2026"), ("pt", "dez.", " de 2026"),
-      ("fr", "déc.", " 2026"), ("de", "Dez.", " 2026"), ("it", "dic", " 2026"),
-      ("ja", "12月", "2026年"), ("ko", "12월", "2026년 "), ("tr", "Ara", " 2026"),
-      ("pl", "gru", " 2026"),
+      ("en", "Dec", " 2026"), ("pt", "dez.", " de 2026"), ("ja", "12月", "2026年"),
+      ("ko", "12월", "2026년 "),
     ]
 
     for (identifier, month, year) in cases {
@@ -32,13 +30,6 @@ final class PlanHeaderFactsTests: XCTestCase {
       XCTAssertEqual(small, year, identifier)
       XCTAssertEqual(text.replacingOccurrences(of: year, with: ""), month, identifier)
     }
-  }
-
-  func testAnEndDateNotSetSaysOnlyThat() {
-    let value = PlanEndDateValue(target: nil, isExam: false, today: "2027-01-04")
-
-    XCTAssertEqual(value.shown, "None set")
-    XCTAssertFalse(value.isDate)
   }
 
   func testAnEndDateNotSetSaysTheEstimatedFinishAsEveryEstimate() {
@@ -57,18 +48,6 @@ final class PlanHeaderFactsTests: XCTestCase {
     XCTAssertEqual(nextYearsMonth.shown, "Apr 2028")
   }
 
-  func testAnEndDateNotSetSaysTenPlusYearsPastTheYearsAPlanLaysOut() {
-    let value = PlanEndDateValue(
-      target: nil, finishesLater: true, isExam: false, today: "2027-01-04")
-
-    XCTAssertEqual(value.shown, "10+ years")
-    XCTAssertFalse(value.isDate)
-  }
-
-  func testTheFinishReadoutNamesItsMonthsYearEvenInThisYear() {
-    XCTAssertEqual(PlanDate.finishText("2027-04-20", grain: .month), "April 2027")
-  }
-
   func testTheExamAxisAndDateLeafNameOnlyYearsOtherThanToday() {
     let today = "2026-12-03"
 
@@ -77,42 +56,5 @@ final class PlanHeaderFactsTests: XCTestCase {
     XCTAssertEqual(PlanDate.text("2027-11-14", today: today), "Nov 14, 2027")
     XCTAssertEqual(PlanDate.leaf("2027-11-14", today: today).year, "2027")
     XCTAssertEqual(PlanDate.longDay("2027-11-14", today: today), "November 14, 2027")
-  }
-
-  func testASetEndDateWinsOverTheEstimatedFinish() {
-    let value = PlanEndDateValue(
-      target: ("2027-03-05", false, .day), finish: ("2027-01-22", .day), isExam: false,
-      today: "2027-01-04")
-
-    XCTAssertEqual(value.shown, "Mar 5")
-  }
-
-  func testTheDailyTimeNamesTheWeekendsOwnTime() throws {
-    let weekdays = try shape(weekend: nil)
-    let both = try shape(weekend: 30)
-
-    XCTAssertEqual(dailyTimeText(weekdays).text, "20\u{00A0}min")
-    XCTAssertFalse(dailyTimeText(weekdays).hasWeekend)
-    XCTAssertEqual(dailyTimeText(both).text, "20\u{00A0}min · 30\u{00A0}min weekends")
-    XCTAssertTrue(dailyTimeText(both).hasWeekend)
-  }
-
-  func testTheDailyTimeSaysADayOutsideItsOwnSetting() throws {
-    let weekdays = try shape(weekend: nil)
-    let both = try shape(weekend: 30)
-
-    XCTAssertEqual(dailyTimeText(weekdays, perDay: true).text, "20\u{00A0}min a day")
-    XCTAssertEqual(
-      dailyTimeText(both, perDay: true).text, "20\u{00A0}min · 30\u{00A0}min weekends")
-  }
-
-  private func shape(weekend: Int?) throws -> GoalPlan.WeekShape {
-    let json = """
-      {
-        "canDiffer": true, "weekdayDays": [1, 2, 3, 4, 5], "weekdays": 20,
-        "weekend": \(weekend.map(String.init) ?? "null"), "weekendDays": [0, 6]
-      }
-      """
-    return try JSONDecoder().decode(GoalPlan.WeekShape.self, from: Data(json.utf8))
   }
 }

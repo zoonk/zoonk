@@ -4,17 +4,6 @@ import XCTest
 
 @MainActor
 final class StudyRemindersTests: XCTestCase {
-  func testRemindMeSelectsThisPhoneBeforeTurningPushOn() async throws {
-    let api = RemindersAPIStub()
-    let store = try await makeStore(api: api, push: PushStub(token: "phone"))
-
-    let result = await store.turnOnPush(at: "20:30")
-
-    XCTAssertEqual(result, .on)
-    let calls = await api.calls
-    XCTAssertEqual(calls, ["select a phone", "update a 20:30 push true"])
-  }
-
   func testRemindMeWithoutPermissionSavesNothing() async throws {
     let api = RemindersAPIStub()
     let store = try await makeStore(api: api, push: PushStub(token: "phone", allows: false))

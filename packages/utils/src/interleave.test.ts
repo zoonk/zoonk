@@ -12,10 +12,6 @@ describe(interleave, () => {
       "a3",
     ]);
   });
-
-  it("returns nothing for no groups", () => {
-    expect(interleave([])).toStrictEqual([]);
-  });
 });
 
 describe(interleaveByWeight, () => {

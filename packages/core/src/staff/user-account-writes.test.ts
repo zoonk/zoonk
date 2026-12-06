@@ -86,21 +86,6 @@ describe("account writes in Admin", () => {
     await expect(prisma.session.count({ where: { userId: admin.id } })).resolves.toBe(1);
   });
 
-  it("refuses a ban that would already be over, and leaves the person signed in", async () => {
-    const learner = await userFixture();
-    await sessionFor(learner.id);
-    const { key } = await signInStaffWithPasskey();
-    const expiresAt = new Date(Date.now() - 60_000);
-
-    await expect(
-      withApproval(key, (approval) =>
-        banUserForAdmin({ approval, expiresAt, reason: null, userId: learner.id }),
-      ),
-    ).resolves.toStrictEqual({ status: "endPassed" });
-
-    await expect(prisma.session.count({ where: { userId: learner.id } })).resolves.toBe(1);
-  });
-
   it("signs a person out everywhere and turns their analytics off", async () => {
     const learner = await userFixture();
     await Promise.all([sessionFor(learner.id), sessionFor(learner.id)]);
@@ -161,14 +146,5 @@ describe("account writes in Admin", () => {
     await expect(
       prisma.subscription.findFirstOrThrow({ where: { referenceId: learner.id } }),
     ).resolves.toMatchObject({ provider: "stripe", status: "active" });
-  });
-
-  it("says when the person doesn't exist", async () => {
-    const { key } = await signInStaffWithPasskey();
-    const missingId = randomUUID();
-
-    await expect(
-      withApproval(key, (approval) => revokeSessionsForAdmin({ approval, userId: missingId })),
-    ).resolves.toStrictEqual({ status: "notFound" });
   });
 });

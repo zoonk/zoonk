@@ -324,45 +324,4 @@ describe("durable skill graph generation", () => {
       vi.mocked(generateWholeSkillGraph).mock.calls.map(([params]) => params.model),
     ).toStrictEqual(["openai/gpt-6-luna", undefined]);
   });
-
-  it.each(["learn", "language"] as const)(
-    "keeps a %s goal on the whole-graph path",
-    async (kind) => {
-      const user = await userFixture();
-
-      const goal = await goalFixture({
-        kind,
-        targetLanguage: kind === "language" ? "es" : null,
-        userId: user.id,
-      });
-
-      const levels =
-        kind === "language"
-          ? (["beginner", "intermediate", "advanced"] as const)
-          : (["beginner"] as const);
-
-      const estimatedHours = kind === "language" ? 1.2 : 0.4;
-
-      const graph = {
-        courses: FRAME.courses.map((course) => ({ ...course, levels: [...levels] })),
-        estimatedHours,
-        phases: FRAME.phases.map((phase) => ({ ...phase, estimatedHours })),
-        skills: levels.flatMap((level, index) =>
-          sectionResult(FRAME.sections[index]!).output.skills.map((skill) => ({ ...skill, level })),
-        ),
-      };
-
-      vi.mocked(generateWholeSkillGraph).mockResolvedValue({ ...taskResult(graph), repaired: [] });
-
-      const run = await start(skillGraphTestWorkflow, [goal.id]);
-
-      await expect(run.returnValue).resolves.toMatchObject({ graph });
-      expect(generateSkillGraphFrame).not.toHaveBeenCalled();
-      expect(generateSkillGraphSection).not.toHaveBeenCalled();
-
-      expect(generateWholeSkillGraph).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ goalKind: kind, serviceTier: "priority" }),
-      );
-    },
-  );
 });

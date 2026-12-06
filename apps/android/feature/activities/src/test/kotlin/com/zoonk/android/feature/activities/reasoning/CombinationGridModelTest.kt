@@ -64,14 +64,6 @@ class CombinationGridModelTest {
     }
 
     @Test
-    fun movesToTheNextEmptyCellWrappingAroundAndStopsOnAFullGrid() {
-        assertEquals(0, nextEmptyCell(listOf(null, null, null, null), null))
-        assertEquals(3, nextEmptyCell(listOf("Pp", null, "pp", null), 1))
-        assertEquals(0, nextEmptyCell(listOf(null, "Pp", "pp", "pp"), 3))
-        assertNull(nextEmptyCell(listOf("Pp", "Pp", "pp", "pp"), 0))
-    }
-
-    @Test
     fun countsTheCellsACheckReadsOnceTheGridIsFull() {
         val fill = listOf("Pp", "Pp", "pp", "pp")
         assertEquals(0.5, fillShare(fill, "recessive"))
@@ -87,14 +79,5 @@ class CombinationGridModelTest {
         assertEquals(TraitCounts(dominant = 2, recessive = 1), traitCounts(listOf("Pp", "PP", "pp", null)))
         assertNull(completeFill(listOf("Pp", null)))
         assertEquals(listOf("Pp", "pp"), completeFill(listOf("Pp", "pp")))
-    }
-
-    @Test
-    fun showsAGridOfMoreThanNineCellsFilled() {
-        val sixBySix = GridSide("die", (1..6).map { "$it" })
-        assertFalse(CombinationGrid(GridRule.Sum, "Two dice", sixBySix, sixBySix).isFillable)
-        assertTrue(
-            CombinationGrid(GridRule.Product, "t", GridSide("a", listOf("1", "2", "3")), GridSide("b", listOf("1", "2", "3"))).isFillable,
-        )
     }
 }

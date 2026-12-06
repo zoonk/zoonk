@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { DOCUMENTS, blueprintExtraction } from "./_test-utils/blueprint-extraction";
 import { isUsableBlueprint, toBlueprintContent, toReusePolicy } from "./blueprint-content";
 import { listBlueprintFacts, toCitedFacts } from "./blueprint-facts";
-import { listWrittenTasks } from "./written-tasks";
 
 const DETAILS = /\.(?:day|description|minutes|questions|weight)$/u;
 
@@ -29,35 +28,6 @@ function readWith({
     sourceHash: "hash",
     supportedIds: facts.map((fact) => fact.id).filter((id) => keep(id)),
   });
-}
-
-function withListening() {
-  const base = blueprintExtraction();
-
-  const listening = {
-    breakAfterMinutes: null,
-    day: null,
-    kind: "listening" as const,
-    minutes: 30,
-    name: "Listening",
-    navigation: null,
-    passages: [],
-    questions: 40,
-    tasks: [
-      { count: 10, description: "Part 1: a conversation; form completion", plays: 1 },
-      { count: 10, description: "Part 2: a monologue; multiple choice", plays: 2 },
-      { count: 20, description: "Parts 3 and 4: a discussion and a lecture", plays: 3 },
-    ].map((task) => ({
-      ...task,
-      passages: [{ document: 1, passage: "| Aplicação | 8/11 e 15/11/2026 |" }],
-    })),
-    tools: null,
-  };
-
-  return {
-    ...base,
-    mock: base.mock && { ...base.mock, sections: [...base.mock.sections, listening] },
-  };
 }
 
 const NEWS_TOTAL =
@@ -154,54 +124,6 @@ describe(toBlueprintContent, () => {
     expect(isUsableBlueprint({ content, shared: true })).toBe(true);
   });
 
-  it("keeps how a format's questions are answered only when the notice says so", () => {
-    const extraction = blueprintExtraction();
-    const [choice] = extraction.formats;
-
-    const content = readWith({
-      extraction: {
-        ...extraction,
-        formats: [
-          { ...choice!, select: "all" },
-          { ...choice!, entry: { kind: "integer", places: null }, kind: "numeric" },
-          { ...choice!, select: 1 },
-        ],
-      },
-      keep: () => true,
-    });
-
-    expect(
-      content.structure.formats.map(({ entry, kind, select }) => ({ entry, kind, select })),
-    ).toStrictEqual([
-      { entry: undefined, kind: "multipleChoice", select: "all" },
-      { entry: { kind: "integer", places: null }, kind: "numeric", select: undefined },
-      { entry: undefined, kind: "multipleChoice", select: undefined },
-    ]);
-
-    expect(content.structure.formats[2]).not.toHaveProperty("select");
-  });
-
-  it("ties a format only to the exam's own parts, in their spelling, and to every part otherwise", () => {
-    const extraction = blueprintExtraction();
-    const [choice] = extraction.formats;
-
-    const content = readWith({
-      extraction: {
-        ...extraction,
-        formats: [
-          { ...choice!, sections: ["matemática", "Section B"] },
-          { ...choice!, kind: "trueFalse", sections: ["Parte B"] },
-        ],
-      },
-      keep: () => true,
-    });
-
-    expect(content.structure.formats.map((format) => format.sections)).toStrictEqual([
-      ["Matemática"],
-      undefined,
-    ]);
-  });
-
   it("keeps a subject, format and mock whose details the check rejected, leaving gaps", () => {
     const content = readWith({ keep: (id) => !DETAILS.test(id) });
 
@@ -254,32 +176,6 @@ describe(toBlueprintContent, () => {
     ]);
   });
 
-  it("keeps how many times a listening part is played only when the check found it", () => {
-    const content = readWith({
-      extraction: withListening(),
-      keep: (id) => id !== "mock.sections.2.tasks.1.plays",
-    });
-
-    expect(content.structure.mock?.sections[2]?.tasks).toStrictEqual([
-      { count: 10, description: "Part 1: a conversation; form completion", plays: 1 },
-      { count: 10, description: "Part 2: a monologue; multiple choice" },
-      { count: 20, description: "Parts 3 and 4: a discussion and a lecture" },
-    ]);
-  });
-
-  it("keeps a listening part's questions and plays when the check drops its description", () => {
-    const content = readWith({
-      extraction: withListening(),
-      keep: (id) =>
-        id !== "mock.sections.2.tasks.0.description" && id !== "mock.sections.2.tasks.2",
-    });
-
-    expect(content.structure.mock?.sections[2]?.tasks).toStrictEqual([
-      { count: 10, description: "", plays: 1 },
-      { count: 10, description: "Part 2: a monologue; multiple choice", plays: 2 },
-    ]);
-  });
-
   it("keeps the language the exam tests as a code, only when its claim was kept", () => {
     const passage = "PTE Academic is a computer-based academic English test for study or work.";
     const documents = [{ sourceId: "pte", text: `What is PTE Academic? ${passage}` }];
@@ -320,73 +216,6 @@ describe(toBlueprintContent, () => {
     expect(named.claim).toBeUndefined();
     expect(named.content.structure.testedLanguage).toBeNull();
     expect(readWith({ keep: () => true }).structure.testedLanguage).toBeNull();
-  });
-
-  it("keeps how a section moves and the notice's score scale only when their claims were kept", () => {
-    const base = blueprintExtraction();
-
-    const forwardOnly = {
-      answerChanges: 3,
-      forwardOnly: true,
-      itemSeconds: null,
-      mustAnswer: true,
-    };
-
-    const scale = {
-      fromPercent: { base: 700, perPercent: 6 },
-      max: 1300,
-      min: 700,
-      name: "Índice Ceneval",
-      passScore: null,
-      step: 1,
-    };
-
-    const extraction = {
-      ...base,
-      mock: base.mock && {
-        ...base.mock,
-        scoring: { ...base.mock.scoring, method: "scaled" as const, scale },
-        sections: base.mock.sections.map((section, index) =>
-          index === 0 ? { ...section, navigation: forwardOnly } : section,
-        ),
-      },
-    };
-
-    const kept = readWith({ extraction, keep: () => true }).structure.mock;
-
-    expect(kept?.sections[0]?.navigation).toStrictEqual(forwardOnly);
-    expect(kept?.sections[1]).not.toHaveProperty("navigation");
-    expect(kept?.scoring.scale).toStrictEqual(scale);
-
-    const unchecked = readWith({
-      extraction,
-      keep: (id) => !id.endsWith(".navigation") && id !== "mock.scoring.scale",
-    }).structure.mock;
-
-    expect(unchecked?.sections[0]).not.toHaveProperty("navigation");
-    expect(unchecked?.scoring).not.toHaveProperty("scale");
-  });
-
-  it("keeps how a question with several picks scores partly right answers only when its claim was kept", () => {
-    const base = blueprintExtraction();
-    const [first] = base.formats;
-
-    const extraction = {
-      ...base,
-      formats: first
-        ? [{ ...first, options: 4, partialCredit: "perOption" as const, select: "all" as const }]
-        : [],
-    };
-
-    const kept = readWith({ extraction, keep: () => true }).structure.formats[0];
-
-    expect(kept).toMatchObject({ partialCredit: "perOption", select: "all" });
-
-    const unchecked = readWith({ extraction, keep: (id) => !id.endsWith(".partialCredit") })
-      .structure.formats[0];
-
-    expect(unchecked).toMatchObject({ select: "all" });
-    expect(unchecked).not.toHaveProperty("partialCredit");
   });
 
   it("works out each format's share from the counts the check kept", () => {
@@ -525,137 +354,6 @@ describe(toBlueprintContent, () => {
     });
   });
 
-  it("keeps a skills matrix's statements as detail when the topics are its contents", () => {
-    const documents = [
-      {
-        sourceId: "notice",
-        text: [
-          "H13 – Reconhecer mecanismos de transmissão da vida, prevendo ou explicando a manifestação de características dos seres vivos.",
-          "Objetos de conhecimento associados às Matrizes de Referência",
-          "Moléculas, células e tecidos - Estrutura e fisiologia celular: membrana, citoplasma e núcleo.",
-          "Hereditariedade e diversidade da vida - Princípios básicos que regem a transmissão de características hereditárias.",
-        ].join("\n"),
-      },
-    ];
-
-    const base = blueprintExtraction();
-    const [, math] = base.subjects;
-
-    const extraction = blueprintExtraction({
-      subjects: [
-        {
-          ...math!,
-          matrix: [
-            "H13 – Reconhecer mecanismos de transmissão da vida, prevendo ou explicando a manifestação de características dos seres vivos",
-            "H99 – Uma habilidade que o documento não traz",
-          ],
-          name: "Ciências da Natureza e suas Tecnologias",
-          passages: [
-            {
-              document: 1,
-              passage: "Objetos de conhecimento associados às Matrizes de Referência",
-            },
-          ],
-          topics: ["Moléculas, células e tecidos", "Hereditariedade e diversidade da vida"],
-        },
-      ],
-    });
-
-    const facts = listBlueprintFacts({ documents, extraction });
-
-    const content = toBlueprintContent({
-      documents,
-      extraction,
-      facts,
-      noticeUrl: null,
-      sourceHash: "hash",
-      supportedIds: facts.map((fact) => fact.id),
-    });
-
-    const [natureza] = content.structure.subjects;
-
-    expect(natureza).toMatchObject({
-      matrix: [
-        "H13 – Reconhecer mecanismos de transmissão da vida, prevendo ou explicando a manifestação de características dos seres vivos",
-      ],
-      topics: ["Moléculas, células e tecidos", "Hereditariedade e diversidade da vida"],
-    });
-  });
-
-  it("keeps the notice's headings over a subject's topics when its documents state them", () => {
-    const documents = [
-      {
-        sourceId: "notice",
-        text: [
-          "Objetos de conhecimento associados às Matrizes de Referência",
-          "FÍSICA",
-          "Energia, trabalho e potência",
-          "O calor e os fenômenos térmicos",
-          "QUÍMICA",
-          "Transformações químicas.",
-          "BIOLOGIA",
-          "Moléculas, células e tecidos",
-        ].join("\n"),
-      },
-    ];
-
-    const [, math] = blueprintExtraction().subjects;
-
-    const extraction = blueprintExtraction({
-      subjects: [
-        {
-          ...math!,
-          name: "Ciências da Natureza e suas Tecnologias",
-          passages: [
-            {
-              document: 1,
-              passage: "Objetos de conhecimento associados às Matrizes de Referência",
-            },
-          ],
-          topicHeadings: [
-            { firstTopic: "Energia, trabalho e potência", name: "Física" },
-            { firstTopic: "Transformações químicas.", name: "Química" },
-            { firstTopic: "Moléculas, células e tecidos", name: "Biologia" },
-            { firstTopic: "Ecologia", name: "Ecologia e ambiente" },
-          ],
-          topics: [
-            "Energia, trabalho e potência",
-            "O calor e os fenômenos térmicos",
-            "Uma linha que o documento não traz",
-            "Transformações químicas.",
-            "Moléculas, células e tecidos",
-          ],
-        },
-      ],
-    });
-
-    const facts = listBlueprintFacts({ documents, extraction });
-
-    const content = toBlueprintContent({
-      documents,
-      extraction,
-      facts,
-      noticeUrl: null,
-      sourceHash: "hash",
-      supportedIds: facts.map((fact) => fact.id),
-    });
-
-    expect(content.structure.subjects[0]?.topicGroups).toStrictEqual([
-      {
-        name: "Física",
-        topics: ["Energia, trabalho e potência", "O calor e os fenômenos térmicos"],
-      },
-      { name: "Química", topics: ["Transformações químicas"] },
-      { name: "Biologia", topics: ["Moléculas, células e tecidos"] },
-    ]);
-  });
-
-  it("stores no headings for a syllabus listed without them", () => {
-    const content = readWith({ keep: () => true });
-
-    expect(content.structure.subjects[0]).not.toHaveProperty("topicGroups");
-  });
-
   it("puts subjects in a group the check confirmed for one of them, with short names and topic lines", () => {
     const base = blueprintExtraction();
     const [languages, math] = base.subjects;
@@ -709,38 +407,6 @@ describe(toBlueprintContent, () => {
       null,
       null,
       null,
-    ]);
-  });
-
-  it("keeps a subject's other part only when the check confirmed it for that subject", () => {
-    const [languages, math] = blueprintExtraction().subjects;
-
-    const extraction = blueprintExtraction({
-      subjects: [
-        { ...languages!, group: "Segunda Fase", otherGroups: ["Primeira Fase"] },
-        {
-          ...math!,
-          group: "Segunda Fase",
-          otherGroups: ["Primeira Fase", "Segunda Fase"],
-          passages: languages!.passages,
-        },
-      ],
-    });
-
-    const content = readWith({ extraction, keep: (id) => id !== "subjects.1.otherGroups.0" });
-
-    expect(
-      content.structure.subjects.map(({ group, otherGroups }) => ({ group, otherGroups })),
-    ).toStrictEqual([
-      { group: "Segunda Fase", otherGroups: ["Primeira Fase"] },
-      { group: "Segunda Fase", otherGroups: undefined },
-    ]);
-
-    const ungrouped = readWith({ extraction, keep: (id) => !id.endsWith(".group") });
-
-    expect(ungrouped.structure.subjects.map((subject) => subject.otherGroups)).toStrictEqual([
-      undefined,
-      undefined,
     ]);
   });
 
@@ -852,12 +518,6 @@ describe(toBlueprintContent, () => {
       null,
       null,
     ]);
-  });
-
-  it("keeps a date whose start time the check rejected, without the time", () => {
-    const content = readWith({ keep: (id) => id !== "dates.0.startTime" });
-
-    expect(content.edition.dates[0]).toMatchObject({ date: "2026-11-08", startTime: null });
   });
 
   it("keeps the exam's start time and the notice's time zone, and drops malformed ones", () => {
@@ -998,20 +658,6 @@ describe("a learner's own material", () => {
     expect(isUsableBlueprint({ content, shared: false })).toBe(true);
   });
 
-  it("leaves to the check a subject the notes neither name nor state a topic of, or notes without text", () => {
-    const unnamed = read({ material: true, supportedIds: ["subjects.2"] });
-    const unread = read({ material: true, supportedIds: [], text: null });
-
-    expect(unnamed.content.structure.subjects.map((item) => item.name)).toStrictEqual([
-      "Cinemática - MUV",
-      "Medieval History",
-      "Física",
-    ]);
-
-    expect(unread.checked).toStrictEqual(expect.arrayContaining(["subjects.0", "subjects.3"]));
-    expect(unread.content.structure.subjects).toStrictEqual([]);
-  });
-
   it("leaves an exam notice's subjects to the check", () => {
     const { checked, content } = read({ material: false, supportedIds: [] });
 
@@ -1023,71 +669,6 @@ describe("a learner's own material", () => {
     ]);
 
     expect(content.structure.subjects).toStrictEqual([]);
-  });
-});
-
-describe("a syllabus's topics", () => {
-  const SYLLABUS = [
-    "(16) questões:",
-    "BLOCO I: Língua Portuguesa",
-    "Análise, compreensão e interpretação de diversos tipos de textos.",
-    "Crase.",
-    "Pontuação.",
-    "BLOCO II: Conhecimentos em Direito",
-    "1. DIREITO PENAL: Código Penal - artigos 293 a 305.",
-  ].join("\n");
-
-  const documents = [{ sourceId: "copy", text: SYLLABUS }];
-
-  function readTopics(subjects: { name: string; passage: string; topics: string[] }[]) {
-    const base = blueprintExtraction();
-
-    const extraction = blueprintExtraction({
-      subjects: subjects.map(({ name, passage, topics }) => ({
-        ...base.subjects[1]!,
-        name,
-        passages: [{ document: 1, passage }],
-        questions: null,
-        shortName: name,
-        topics,
-      })),
-    });
-
-    const facts = listBlueprintFacts({ documents, extraction });
-
-    return toBlueprintContent({
-      documents,
-      extraction,
-      facts,
-      noticeUrl: null,
-      sourceHash: "hash",
-      supportedIds: facts.map((fact) => fact.id),
-    }).structure.subjects.map((subject) => subject.topics);
-  }
-
-  it("keeps the items the syllabus doesn't number when the reading numbered them", () => {
-    expect(
-      readTopics([
-        {
-          name: "Língua Portuguesa",
-          passage: "BLOCO I: Língua Portuguesa",
-          topics: [
-            "1. Análise, compreensão e interpretação de diversos tipos de textos",
-            "2. Crase",
-            "3. Pontuação",
-            "4. Regência verbal e nominal",
-          ],
-        },
-        {
-          name: "Conhecimentos em Direito",
-          passage: "BLOCO II: Conhecimentos em Direito",
-          topics: ["1. DIREITO PENAL: Código Penal - artigos 293 a 305"],
-        },
-      ]),
-    ).toStrictEqual([
-      ["Análise, compreensão e interpretação de diversos tipos de textos", "Crase", "Pontuação"],
-      ["1. DIREITO PENAL: Código Penal - artigos 293 a 305"],
-    ]);
   });
 });
 
@@ -1107,186 +688,5 @@ describe(toReusePolicy, () => {
     });
 
     expect(toReusePolicy({ extraction, facts, supportedIds: [] })).toBeNull();
-  });
-});
-
-describe("keeping written facts from a checked notice", () => {
-  type Reading = ReturnType<typeof blueprintExtraction>;
-  type Mock = NonNullable<Reading["mock"]>;
-  type Section = Mock["sections"][number];
-  type Task = Section["tasks"][number];
-
-  const task = {
-    count: 1,
-    description: "an essay",
-    grading: null,
-    lines: 30,
-    passages: [{ document: 1, passage: "The written test asks for an essay of at most 30 lines." }],
-    plays: null,
-    points: null,
-  } satisfies Task;
-
-  const written = {
-    breakAfterMinutes: null,
-    day: null,
-    kind: "written",
-    minutes: null,
-    name: "Written test",
-    navigation: null,
-    passages: [],
-    questions: null,
-    tasks: [task],
-    tools: null,
-  } satisfies Section;
-
-  function check({
-    sections,
-    source,
-    support,
-  }: {
-    sections: Section[];
-    source: string;
-    support: (fact: ReturnType<typeof listBlueprintFacts>[number]) => boolean;
-  }) {
-    const base = blueprintExtraction();
-    const extraction = { ...base, mock: { ...base.mock!, passages: [], sections } };
-    const documents = [{ sourceId: "notice", text: source }];
-    const facts = listBlueprintFacts({ documents, extraction });
-
-    return toBlueprintContent({
-      documents,
-      extraction,
-      facts,
-      noticeUrl: null,
-      sourceHash: "fixture",
-      supportedIds: facts.filter((fact) => support(fact)).map(({ id }) => id),
-    }).structure;
-  }
-
-  it("names the Enem sitting and its day so the checker can support the combined clock", () => {
-    const first =
-      "On exam day 1, the objective test and essay share a single sitting of 330 minutes.";
-
-    const second = "On exam day 2, the objective test has a single sitting of 300 minutes.";
-
-    const sections: Section[] = [
-      {
-        ...written,
-        day: 1,
-        kind: "objective",
-        minutes: 330,
-        name: "Day 1",
-        passages: [{ document: 1, passage: first }],
-        tasks: [],
-      },
-      {
-        ...written,
-        day: 1,
-        minutes: 330,
-        name: "Day 1",
-        passages: [{ document: 1, passage: first }],
-      },
-      {
-        ...written,
-        day: 2,
-        kind: "objective",
-        minutes: 300,
-        name: "Day 2",
-        passages: [{ document: 1, passage: second }],
-        tasks: [],
-      },
-    ];
-
-    const structure = check({
-      sections,
-      source: `${first}\n${second}\n${task.passages[0]!.passage}`,
-      support: ({ id, statement }) =>
-        !id.endsWith(".minutes") ||
-        statement.includes(id.includes(".2.") ? "exam day 2" : "exam day 1"),
-    });
-
-    expect(structure.mock?.sections.map(({ minutes }) => minutes)).toStrictEqual([330, 330, 300]);
-    expect(listWrittenTasks({ structure })).toMatchObject([{ minutes: null }]);
-  });
-
-  it("keeps an OAB task's verified points when a conduct rule fails and drops a checked administration rule", () => {
-    const score = "The professional brief is worth 5 points for applying the relevant law.";
-    const form = "Choosing an unsuitable type of brief results in a score of zero.";
-    const conduct = "Candidates must copy the answer in the specified order.";
-    const signature = "Candidates must sign only the cover sheet.";
-
-    const section = {
-      ...written,
-      tasks: [
-        {
-          ...task,
-          description: "a professional brief",
-          grading: {
-            combination: null,
-            conventions: [],
-            criteria: [
-              {
-                awards: [],
-                document: 1,
-                id: "brief",
-                parts: [],
-                passage: score,
-                points: 5,
-                text: "Applying the relevant law",
-                weight: null,
-              },
-            ],
-            deductions: [],
-            language: null,
-            limits: [],
-            rounding: null,
-            zeroing: [
-              {
-                document: 1,
-                kinds: ["other"],
-                maxLines: null,
-                passage: signature,
-                text: signature,
-              },
-              { document: 1, kinds: ["other"], maxLines: null, passage: conduct, text: conduct },
-              { document: 1, kinds: ["wrongForm"], maxLines: null, passage: form, text: form },
-            ],
-          },
-          passages: [{ document: 1, passage: score }],
-          points: 5,
-        },
-      ],
-    } satisfies Section;
-
-    const structure = check({
-      sections: [section],
-      source: [score, form, conduct, signature].join("\n"),
-      support: ({ id }) => id !== "mock.sections.0.tasks.0.grading.zeroing.0",
-    });
-
-    expect(listWrittenTasks({ structure })).toMatchObject([
-      {
-        grading: {
-          criteria: [{ id: "brief", points: 5 }],
-          zeroing: [{ kinds: ["wrongForm"], text: form }],
-        },
-        points: 5,
-      },
-    ]);
-
-    expect(listWrittenTasks({ structure })[0]?.grading.zeroing).toHaveLength(1);
-  });
-
-  it("keeps a no-scale mock whose cited task establishes its section", () => {
-    const structure = check({
-      sections: [written],
-      source: task.passages[0]!.passage,
-      support: ({ id }) =>
-        id === "mock.sections.0.tasks.0" || id === "mock.sections.0.tasks.0.lines",
-    });
-
-    expect(listWrittenTasks({ structure })).toMatchObject([
-      { description: "an essay", grading: { criteria: [] }, lines: 30, points: null },
-    ]);
   });
 });

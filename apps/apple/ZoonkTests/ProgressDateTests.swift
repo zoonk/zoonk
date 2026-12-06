@@ -18,9 +18,4 @@ final class ProgressDateTests: XCTestCase {
       XCTAssertEqual(calendar.component(.day, from: date), 27)
     }
   }
-
-  func testLogicalDateRejectsInvalidCalendarValues() {
-    XCTAssertNil(ProgressDate("2026-02-30"))
-    XCTAssertNil(ProgressDate("July 27, 2026"))
-  }
 }

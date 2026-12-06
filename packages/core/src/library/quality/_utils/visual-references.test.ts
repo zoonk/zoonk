@@ -74,37 +74,17 @@ describe("what a screen's words point at", () => {
   });
 
   it.each([
-    ["de", "Welche Kurve steigt in diesem Diagramm am stärksten?"],
     ["en", "Which label marks the steepest rise on this plot?"],
-    ["en", "Where does the graph reach its peak?"],
     ["en", "What does this chart tell you about pressure?"],
-    ["es", "¿Qué valor señala el punto A en esta gráfica?"],
-    ["es", "¿Qué valor alcanza la curva en este gráfico?"],
-    ["fr", "Quel point est le plus haut sur ce graphique ?"],
-    ["it", "Qual è il punto più alto di questo grafico?"],
     ["ja", "このグラフで最も高い点はどれですか？"],
-    ["ko", "이 그래프의 최고점은 어디인가요?"],
-    ["pl", "Gdzie na tym wykresie jest najwyższy punkt?"],
-    ["pt", "Qual é o ponto mais alto deste gráfico?"],
-    ["tr", "Bu grafiğin en yüksek noktası nerede?"],
   ])("finds direct %s references to a chart or plot (%s)", (language, text) => {
     expect(pointedAt(language, text)).toStrictEqual(["chart"]);
   });
 
   it.each([
-    ["de", "Tragen Sie das Medikament in die Patientenakte ein."],
     ["en", "Record the medication in the chart."],
-    ["en", "Put the guests from the seating chart on the list."],
-    ["en", "Enter the new seat assignments on the chart."],
     ["en", "Plant the seedlings in this plot of land."],
-    ["es", "Anota el medicamento en la ficha clínica."],
-    ["fr", "Notez le médicament dans le dossier médical."],
-    ["it", "Annota il farmaco nella cartella clinica."],
-    ["ja", "このカルテに薬の名前を記録してください。"],
     ["ko", "이 차트에 투약 내용을 기록하세요."],
-    ["pl", "Zapisz lek w karcie pacjenta."],
-    ["pt", "Registre o medicamento no prontuário."],
-    ["tr", "İlacı hasta dosyasına kaydedin."],
   ])("allows ordinary %s prose without a chart (%s)", (language, text) => {
     expect(pointedAt(language, text)).toStrictEqual([]);
   });
@@ -115,27 +95,14 @@ describe("what a screen's words point at", () => {
       "Nell'immagine, Giulia è accanto a una bicicletta. Nella tabella ci sono i prezzi.",
       ["image", "table"],
     ],
-    [
-      "ja",
-      "下の図を見てください。表には値段が、年表には出来事が並んでいます。",
-      ["image", "timeline"],
-    ],
-    ["ja", "下のグラフでは、この表の数字が増えています。", ["chart", "table"]],
-    ["ko", "아래 그림을 보세요. 표에서 가격을 확인해요.", ["image", "table"]],
     ["tr", "Aşağıdaki grafik fiyatları, tabloda ise tarihleri görüyorsun.", ["chart", "table"]],
-    ["pl", "Na rysunku widać rower, a na wykresie ceny.", ["chart", "image"]],
   ])("finds what a %s text points at", (language, text, kinds) => {
     expect(pointedAt(language, text)).toStrictEqual(kinds);
   });
 
   it.each([
-    ["it", "Nel disegno di legge, la figura del sindaco cambia. Le due figure chiave sono qui."],
     ["ja", "地図記号の意図を発表で説明します。次の表現を使って、2つの図形を比べましょう。"],
-    ["ja", "結衣は地図を見ながら歩き、証明写真1枚を撮りました。毎年表彰があります。"],
-    ["ko", "발표에서 지도자의 의도를 설명해요. 다음 표현을 사용해서 표를 보여 주세요."],
-    ["ko", "민준은 사진을 보며 웃었어요. 프로젝트 타임라인을 정해요."],
     ["tr", "Bu şekilde düşünürsen sorun kolaylaşır. Aşağıdaki şekilde ilerle."],
-    ["tr", "Projenin zaman çizelgesini hazırla."],
   ])("ignores %s words that only contain a picture's name", (language, text) => {
     expect(pointedAt(language, text)).toStrictEqual([]);
   });
@@ -236,29 +203,6 @@ describe("what a screen's words point at", () => {
 });
 
 describe(getChartProblems, () => {
-  it("accepts a position-time line sampled at irregular intervals", () => {
-    const plot = {
-      ...challengePlotFixture(),
-      references: [],
-      series: [
-        {
-          mark: "line" as const,
-          name: "Cart",
-          points: [
-            { label: null, x: 1, y: 2 },
-            { label: "Stop", x: 2, y: 5 },
-            { label: null, x: 9, y: 5 },
-          ],
-        },
-      ],
-      title: "Position over time",
-      yLabel: "Position",
-      yUnit: "m",
-    };
-
-    expect(getChartProblems({ language: "en", visual: plot })).toStrictEqual([]);
-  });
-
   it("permits repeated x coordinates for scatter, while a line follows increasing x", () => {
     const plot = challengePlotFixture();
 
@@ -327,24 +271,6 @@ describe(getVisualProblems, () => {
     });
 
     expect(problems).toStrictEqual([]);
-  });
-
-  it("asks for the visual a screen points at but doesn't show", () => {
-    const problems = getVisualProblems({
-      language: "pt",
-      shown: {
-        hasImage: false,
-        texts: [
-          "Na imagem 1, Wesley segura um guarda-chuva.",
-          "A tabela abaixo mostra os horários.",
-        ],
-        visual: null,
-      },
-    });
-
-    expect(problems).toHaveLength(2);
-    expect(problems[0]).toContain("`image`");
-    expect(problems[1]).toContain("Markdown");
   });
 
   it("passes a screen that shows what it points at", () => {

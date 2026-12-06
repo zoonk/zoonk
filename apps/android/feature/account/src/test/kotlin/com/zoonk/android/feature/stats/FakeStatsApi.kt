@@ -23,9 +23,10 @@ internal class FakeStatsApi(
 
     private val completionsByDay =
         (0 until 60).map { ago ->
-            when (ago) {
-                0 -> 5
-                1 -> 3
+            when {
+                !studied -> 0
+                ago == 0 -> 5
+                ago == 1 -> 3
                 else -> (ago * 7 % 11).takeIf { it < 5 } ?: 0
             }
         }
@@ -78,9 +79,12 @@ internal class FakeStatsApi(
         )
 
     /** Every state a column has: the best, counted ones, one under the minimum (Friday, the evening) and one without answers. */
-    override suspend fun patterns(session: AuthenticatedSession): CurrentUserScorePatternsResponsePatterns =
-        ApiJson.decodeFromString(
-            """{$verdicts,
+    override suspend fun patterns(session: AuthenticatedSession): CurrentUserScorePatternsResponsePatterns? =
+        if (!studied) {
+            null
+        } else {
+            ApiJson.decodeFromString(
+                """{$verdicts,
                 "strongestWeekday":{"correctAnswers":46,"incorrectAnswers":4,"score":92,"totalAnswers":50,"dayOfWeek":"tuesday"},
                 "weekdays":[{"correctAnswers":39,"incorrectAnswers":11,"score":78,"totalAnswers":50,"dayOfWeek":"sunday"},
                 {"correctAnswers":42,"incorrectAnswers":8,"score":84,"totalAnswers":50,"dayOfWeek":"monday"},
@@ -94,7 +98,8 @@ internal class FakeStatsApi(
                 {"correctAnswers":91,"incorrectAnswers":9,"score":91,"totalAnswers":100,"period":"morning"},
                 {"correctAnswers":79,"incorrectAnswers":21,"score":79,"totalAnswers":100,"period":"afternoon"},
                 {"correctAnswers":4,"incorrectAnswers":2,"score":66.7,"totalAnswers":6,"period":"evening"}]}""",
-        )
+            )
+        }
 }
 
 /** A year of days up to 2026-10-28 from the week's first day, as the API sends them; `ago` counts back from the newest. */

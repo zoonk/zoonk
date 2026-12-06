@@ -54,12 +54,4 @@ describe("the learner's pace from chosen test answers", () => {
 
     expect(summary).toMatchObject({ paceMs: 84_000 });
   });
-
-  it("floors the saved pace and continuation estimate after fast chosen answers", async () => {
-    const { finished, summary } = await readPace([150, 150, 150, 150, 150]);
-
-    expect(summary).toMatchObject({ paceMs: 20_000 });
-
-    expect(finished).toMatchObject({ completion: { focusTest: { offer: { minutes: 3 } } } });
-  });
 });

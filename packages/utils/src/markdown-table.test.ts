@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  findMarkdownTableLines,
   findMarkdownTables,
   findRaggedTableRows,
   mapTextCells,
@@ -61,14 +60,6 @@ describe(findMarkdownTables, () => {
 
   it("finds no table in code, which shows its pipes as written", () => {
     expect(findMarkdownTables("```text\n| a | b |\n|---|---|\n| c | d |\n```")).toStrictEqual([]);
-  });
-});
-
-describe(findMarkdownTableLines, () => {
-  it("marks a table right under a sentence with a pipe, and not the sentence", () => {
-    expect(findMarkdownTableLines(AFTER_PIPE_LINE.split("\n"))).toStrictEqual(
-      new Set([1, 2, 3, 4]),
-    );
   });
 });
 

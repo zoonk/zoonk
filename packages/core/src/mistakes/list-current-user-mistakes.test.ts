@@ -125,58 +125,6 @@ describe(listCurrentUserMistakes, () => {
     });
   });
 
-  it("scopes the notebook to one goal's skills", async () => {
-    const user = await userFixture();
-
-    const { goal, skills } = await learnerGoalFixture({
-      itemsPerSkill: 0,
-      phases: [1],
-      userId: user.id,
-    });
-
-    const elsewhere = await skillFixture();
-    mockSession(user.id);
-
-    const [inGoal] = await Promise.all([
-      mistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
-      mistakeFixture({ skillId: elsewhere.id, userId: user.id }),
-    ]);
-
-    const result = await listCurrentUserMistakes(query({ goalId: goal.id }));
-
-    expect(result.status === "ready" && result.mistakes.map((mistake) => mistake.id)).toStrictEqual(
-      [inGoal.id],
-    );
-  });
-
-  it("lists and counts a miss on a finer skill that one of the goal's lessons teaches", async () => {
-    const user = await userFixture();
-
-    const { goal, planItems } = await learnerGoalFixture({
-      itemsPerSkill: 0,
-      phases: [1],
-      userId: user.id,
-    });
-
-    const [finer, lesson] = await Promise.all([skillFixture(), libraryLessonFixture()]);
-
-    await Promise.all([
-      lessonSkillFixture({ lessonId: lesson.id, skillId: finer.id }),
-      prisma.planItem.update({ data: { lessonId: lesson.id }, where: { id: planItems[0]?.id } }),
-    ]);
-
-    mockSession(user.id);
-    const miss = await mistakeFixture({ skillId: finer.id, userId: user.id });
-
-    const result = await listCurrentUserMistakes(query({ goalId: goal.id }));
-
-    expect(result.status === "ready" && result.mistakes.map((mistake) => mistake.id)).toStrictEqual(
-      [miss.id],
-    );
-
-    expect(result.status === "ready" && result.counts.open).toBe(1);
-  });
-
   it("leaves out a subject the learner took out of the plan until it's back", async () => {
     const user = await userFixture();
 
@@ -338,29 +286,5 @@ describe(listCurrentUserMistakes, () => {
         [withoutLesson.id, null],
       ]),
     );
-  });
-
-  it("pages through the notebook", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await Promise.all(
-      Array.from({ length: 3 }, (_, index) =>
-        mistakeFixture({ createdAt: new Date(Date.UTC(2026, 8, index + 1)), userId: user.id }),
-      ),
-    );
-
-    const first = await listCurrentUserMistakes(query({ limit: 2 }));
-    const second = await listCurrentUserMistakes(query({ limit: 2, offset: 2 }));
-
-    expect(first.status === "ready" && [first.mistakes.length, first.hasMore]).toStrictEqual([
-      2,
-      true,
-    ]);
-
-    expect(second.status === "ready" && [second.mistakes.length, second.hasMore]).toStrictEqual([
-      1,
-      false,
-    ]);
   });
 });

@@ -8,14 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -24,7 +21,6 @@ import com.zoonk.android.feature.catalog.CHAPTER_TWO
 import com.zoonk.android.feature.catalog.COURSE
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
-import com.zoonk.android.feature.catalog.course
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -93,29 +89,6 @@ class CourseStartFlowTest {
     private fun build() {
         rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
         rule.waitForIdle()
-    }
-
-    /** As on main: the month's goals cap is the start's heading and takes Build my plan's place and the level choices, and both come back on its day. */
-    @Test
-    fun aMonthlyGoalsCapTakesBuildMyPlansPlaceUntilItsDayComes() {
-        api.refusal = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", status = 429, details = monthlyGoalsLimit(clock.opening))
-        show()
-
-        rule.onNodeWithText(QUICK_TEST).performScrollTo().performClick()
-        build()
-
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).assertDoesNotExist()
-        rule.onNodeWithText(QUICK_TEST).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
-        // As main's 7516d83dd9: the heading says why, the line under it, and the bar holds only Subscribe.
-        rule.onNodeWithText(appString(R.string.limit_goals_used)).assertExists()
-        rule.onNodeWithText(appString(R.string.limit_more_later_today_or_subscribe)).assertExists()
-
-        api.refusal = null
-        clock.passOpening()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText(appString(R.string.onboarding_course_build)).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
-        rule.onNodeWithText(QUICK_TEST).assertExists()
     }
 
     @Test

@@ -275,7 +275,7 @@ function placeLineLabel({
 }
 
 /** @internal */
-export function placeLineLabels({
+function placeLineLabels({
   area,
   labels,
   marks,
