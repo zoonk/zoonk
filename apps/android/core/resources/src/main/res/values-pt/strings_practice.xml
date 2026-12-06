@@ -9,39 +9,39 @@
   "practice_done_title": "6d204805ed20e16b37680e2afc22a1fa5b854c79670396adb3a14929800d3d6e",
   "practice_finish": "a9a7474f9ca43ab12b386d40cd999c26dbb14247418f5434e733d0cd65c8c059",
   "practice_finish_now": "3c9d2f2b4998c2cdd9c6c4f05025305ce092bab38e31c2011e763fdbb8c41853",
-  "practice_finish_ready_detail": "fbb8f1fe1c1fc5adb928d0d8a68718e481a92d107ba03c0ade2f801af1660720",
-  "practice_finish_ready_title": "6e4436920479b793485d94b2e33ef3c444b8d6e16d44859748020d41f130e1dc",
+  "practice_finish_ready_detail": "93750932c9a8458b6576981d4dbb811d8a75163be299015662bc526dac24ab28",
+  "practice_finish_ready_title": "7661c2c041021f94a42aaecc0e18ebda0e05f366147483fa3480021ac085578b",
   "practice_net": "3702440fef55f2bce0295aeccf5905133e51346f2b999bbe3fd55a73944232ca",
   "practice_net_hint": "3c0ca8e7f735d83dc5f2c8c5728fe6d9152b64228f3fc3babc0349d7859ae6df",
   "practice_net_right": "0c9f0c9361deadf91e22f4afb79c41afc2dd4d467eec95651106756795bb627c",
   "practice_net_tally": "95def0fb206dafee6d88cbf6687f1e8f5207f928af23e31eb8827dbc31e72875",
   "practice_net_wrong": "69a5a6688f0c74d17d74bcc68357ec64de09ce20766ae7407559167a18986f61",
-  "practice_next": "2798ac965f5d1a3de34534e38dcf6d272f0986be2c793eed4ea597c11355986f",
-  "practice_progress": "00a778f09dc80d92642d4637c3be526cbeca9181a62672f10d3c2529638d3bf4",
+  "practice_next": "37b4be282afa03d2b386155772b9cf8b943f1cb1c75be09fc086b4fa63ecc978",
+  "practice_progress": "2cd382938ae42c9ed75bda182d7e087e10d1212f3910c799ea5f0c2352f31018",
   "practice_save_error": "168fc2b93ca9cceba86314e981bd0513044ef87a18a5c84a602c6cfdf9e8d0c5",
   "practice_save_error_repeat": "84e75b6ec06db8396af897616a2964d8fbfa6a0e6fb1f9cf9227d585c7bc31b5",
   "practice_try_again": "7393399edc6c2425b66e3fd700a9204ec71cb484e79491e0c44c2d2971033b46",
   "practice_undo": "6a1a2fde6514771b8d9439007a68a4cee7d8f3601a1658a9554dc3006990e1ae",
-  "practice_undo_failed": "8d6eca47e497eaf1d098b514d85d8caf685f7da538064aca023f2df77c577774"
+  "practice_undo_failed": "cf722028809638e3c2b999e1769f021cfbfc7fe53e7f8bded66bbc7dc4eda9cd"
 }
 -->
 <resources>
-    <string name="practice_progress">Pergunta %1$d de %2$d</string>
+    <string name="practice_progress">Item %1$d de %2$d</string>
     <string name="practice_check">Conferir</string>
     <string name="practice_continue">Continuar</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Concluir</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
-    <string name="practice_next">Próxima</string>
+    <string name="practice_next">Próximo</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Concluir com essas respostas</string>
     <string name="practice_undo">Desfazer</string>
-    <string name="practice_undo_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="practice_undo_failed">Não deu para salvar. Tente de novo.</string>
     <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d de %2$d</string>
     <string name="practice_try_again">Tentar de novo</string>
-    <string name="practice_finish_ready_title">Não falta nenhuma resposta</string>
-    <string name="practice_finish_ready_detail">Conclua para ver como você foi.</string>
+    <string name="practice_finish_ready_title">Nada mais para responder</string>
+    <string name="practice_finish_ready_detail">Conclua para ver como foi.</string>
     <string name="practice_already_answered">Você já respondeu a esta pergunta.</string>
     <string name="practice_save_error">Não deu certo. Suas respostas foram mantidas.</string>
     <string name="practice_save_error_repeat">Ainda não deu certo. Você pode voltar mais tarde.</string>

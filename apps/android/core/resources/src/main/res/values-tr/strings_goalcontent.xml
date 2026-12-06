@@ -6,26 +6,26 @@
   "goalcontent_also_in_exam_count": "b319c8bf446c2cc25408ce4e98195208b09d93ae55c0001b45ee8f50d1b8e8d2",
   "goalcontent_also_in_exams": "b893196db94fd4cf59e1de9ab211f8f56509d1e5834f8eee6959ea936319c773",
   "goalcontent_asked_a_lot": "d86f0fc3be1c1058005d7138c4655856f166cbb3c0bd3f6a9a80fdac5e574aff",
-  "goalcontent_chapter_number": "b6b348989a6bf77bf906cf671fed9e8bf7b828116d05c72319c4a023774a6634",
+  "goalcontent_chapter_number": "cfa950cf57d2ea59ad45fc722cd26b1c1aec0e8e77badf81cd87113cea0bd77f",
   "goalcontent_chapter_summary": "3b6fe51dbe80a012e8548101ba312ff4cfd58cfb3780ed2336a24ab822f53c49",
   "goalcontent_chapters": "9808ea48186216bb6102e993d09ab1307fd40d70c12f829ebae9b1c40e014f6e",
   "goalcontent_chapters_done": "a482cca3e3628790437faf127ffd4abb81ff0eee6b0f4f3d11e7288ae03b0b31",
   "goalcontent_chapters_known_after_done": "d6a90b078ee558983c7cf278449029cb0e58f211c09422ebae5ba2c8ce4818f2",
   "goalcontent_continue": "5250aa8355addb0a0a6549feac1c6df40d3fa6a34b6e392699a52d8612ce9e70",
-  "goalcontent_course_weights_even": "05fd6db7f742e1f4d191bb24656b59e3650ffca32840685592e3199e68d627f0",
+  "goalcontent_course_weights_even": "e0e69a49f21b1dfc706bb98dfb99085e6b07da5bbeb6b608c170b01a9a16743d",
   "goalcontent_course_weights_heavier": "aeb96f78ed3f5046b3e55cbba221a073497a3b51ef92e6f4c03dac76ebe7b777",
   "goalcontent_covers": "7e8c3365eb584146a5c65bf19290cd4a0b6b9333f480a51f263dad4cd542c8cd",
   "goalcontent_details": "f0972f4e74e4f82493d0b1bb63b0c10258ebefb2fe4b7dc530eccdc0ff87f118",
   "goalcontent_done_and_known": "f40b10de066255d2fa049e1fd08813e5ae5bfd7d0912f532b3842aa13ce10936",
   "goalcontent_exam_asks": "21774707d9e70e22ab22bc506b01c8e04cd06bce62aebe82e9b797c6fd479a06",
-  "goalcontent_for_reference": "f475caaddb09769605421e899e1c488aee10ef1c7efa75407f7fb3d0ca230ad3",
+  "goalcontent_for_reference": "911602e4fb2ae7cb35a44641a83f1d448b20368678e23922442e09eaa715f4dd",
   "goalcontent_frequency_source": "afa76b4cd12f0558363ea87b65de758eef379ca784d58448d6b95454909c2bb0",
   "goalcontent_from_material": "9c8bdaaeeb73f07372b89e95af3c53bea91a9ba3b178a3f74fac325ba151b355",
   "goalcontent_known": "1f206163056a1fba12ac3c9108f5b3c003f9482878c8d27ac975555f33609914",
   "goalcontent_known_before": "710de6d91f587772af03772c5fceb92b1963b407aca01486421efb53e910abb4",
   "goalcontent_left_out_why": "9f1f05d3d139dd0bbe0495d357836c5e37cbfb814f53d75a1b7bd9c55340d04c",
-  "goalcontent_lessons_known_skipped": "6c697764c918a0b386c79e055e3b3a13e7f486520c9fb789a9e89fd0c7035d2f",
-  "goalcontent_lessons_skipped": "ae0c80232a723983083b00e0df9129a82c420741076831dae59003432881394b",
+  "goalcontent_lessons_known_skipped": "123a3d6a22f52056c2200f8dcd0922f4343cf36deaa25dac59167dbf8487b2c5",
+  "goalcontent_lessons_skipped": "6c05d734d69048b8605e84d5ac60cbe421062b73756248fe911a6f2428b35162",
   "goalcontent_material_covers": "8a16bdfcfbca9094a2d31803afe6a5492e4cceafa5f0e22ee0dfc2a07303afd4",
   "goalcontent_matrix_title": "70a62fcd8fa9b6f8a93c4fd81b8c2c8a5bbfcbdac2913caaba0424de09570e88",
   "goalcontent_module_missing": "018c379c7e7ab239fb8b160cb461b94557a09b56d9c015a5637d16e3695d00af",
@@ -42,12 +42,12 @@
   "goalcontent_not_in_plan": "2b6bc017200119929a583870ff96a64b513fe2d87a919be054c00d3f5de9398a",
   "goalcontent_optional_study": "7f987d369475fc6129e30e86c22a929ca278c3ec3edc7df7d716a222e032ffd9",
   "goalcontent_practice": "78a8a56d9f591a19c1d46ce03353fb0b9db299185b28b7392697c4a57f072f72",
-  "goalcontent_practice_action": "2886211cd3678b6412766dc24aa7ee2d05ac6dff3d988ce3ecf22f8b27cd2b3e",
-  "goalcontent_practice_chapter": "f89519e0918ebf4f2bb5abfb217a7d177bd083ba7012eb8d93278e7b51e1d030",
-  "goalcontent_practice_failed": "c2b7dd93ba37a471553d231d4dc1909c550189f9d4f0d2542e694de3b08cb794",
+  "goalcontent_practice_action": "2906303bf97ea72c1526ca432507728053935eea64ee51a6bb00b7ff92da08be",
+  "goalcontent_practice_chapter": "997817fb5fc7b0c8c5c2c9795a67498c062eddba50dd8ef938c9c26b38f2591e",
+  "goalcontent_practice_failed": "4db4f92a088be01059854997a7e656cc4d101348af178bbc012dc6d73a9b1dfe",
   "goalcontent_practice_nothing": "d5cd6110edaa91eeab72c37ba4716055855823b82f6165de4bcad88ff178737c",
   "goalcontent_question_count": "f672f348f2c59ad696ee3f4e96602b4a400286364d3657e6a0ab6296b964fdf9",
-  "goalcontent_questions": "61a48d375e996ca9bb616d4670e99daa83f0cff07b0b1ff0a1ddc15f3c77699d",
+  "goalcontent_questions": "89d170340d55bccfc42fd95fff783d15cefbaeb8f5f1071ca5667800ecf2bf19",
   "goalcontent_questions_source_edition": "8ec5af33908d934a389e998b29eed3bed81b75ffc5b96b778435d2d31a7ac69a",
   "goalcontent_questions_source_latest": "8c3561899da0c0c32be62a78a55aed2826d5d81c90435eaf271cf1e4a4dbfd24",
   "goalcontent_right_of_answered": "0277be42be733074f31f7626a28fb52419f775062b342defa4eeafc9f03a6c09",
@@ -66,30 +66,30 @@
   "goalcontent_studied": "a343b22f5e86829b4b3d93f9c2a2a496302d3015a7b7923743b6ae5650212739",
   "goalcontent_subject_missing": "d6e9e46409cc37e5c8edb8b49336d3be41be7056b34e4c58268eb449cac77f21",
   "goalcontent_subject_skipped": "6a0a79650c550a312d99f69590ee5205ccc6a32bce19973b0b3a176f0fde841c",
-  "goalcontent_subject_time": "3e3f99757b2bf2ee618c17b6a59291cdaf0d5a1b3d2a92b4d46fc32db2fa8fe1",
+  "goalcontent_subject_time": "b12cb72cdc876b67cc4bbf92d200050433c6a17a4e7593a2ccab7e59dfb249b3",
   "goalcontent_subjects": "a3fade2e499bdb9dced80de11c7d81bf4136dfa987d1442796dbb9426bfe81b2",
   "goalcontent_to_review": "46685571d62ca93f7c0059bca795672761e089c99d124ef28cfc2a27368d58ed",
   "goalcontent_topic_count": "b6fb659c24ecf82b635f725b954f903c26d5f304d52546da78f34a5bc58b6fe4",
   "goalcontent_topic_in_progress": "557e9f9903691af0336a30728f99be8ad3d1740061080bdbee24c9f285556582",
   "goalcontent_topic_known": "a560c347e01f60132b992252bb7adf30dfcbde4a8e90980525869918dd8f7ef3",
   "goalcontent_topic_to_study": "594ae4f73a4c816aed5570eac05673c77805f6f36653af97a3c9bc5e0a38a445",
-  "goalcontent_topics_known_skipped": "d62ce70f1bb7fde2857de5f35451066af5b04108ba364beb0c29350612752716",
+  "goalcontent_topics_known_skipped": "19497cb1cfce32cb7b26f4be183ff08f81f543adec56a3d69f3bb3f0f5e547ae",
   "goalcontent_topics_studied_of": "2b7ab95c3e3ca38f11c47bfd95fd29bc8f154ffab0df54893d0a8f1fc052b3e6",
-  "goalcontent_topics_studied_spoken": "5407318bf34887f1aef6aaac3982db68ecd8e3c5f70542f10daa20fed60f3c09",
+  "goalcontent_topics_studied_spoken": "781aec5282569999cc170e2a1462dbfcda19fae542e7e32e10f50119ed75407c",
   "goalcontent_written_answers": "0c842e17d45aae36b133400f62cf174edc1c98bc6fb2dbd513f4cdb7b7973da7",
   "goalcontent_written_estimated": "f219875b5d28b979e508c3202c53bb3ef88c313173582edb1e5fbf89c4955656",
   "goalcontent_written_last_answer": "13ae9a86b68db03e5ffd2e3f7b929cb5c4753c0ea55590f3957558301496424d",
   "goalcontent_written_last_answers": "a4be39dd29f266ab5df59ef6dbda21e25233fbe375ff84feee1e1ed46ccf27d0",
   "goalcontent_written_levels": "0726c5ed744a92b99510c1d56b03eb5d41359906508ed024688a861bec4395e7",
-  "goalcontent_written_lines": "6d0118d854356239ec3209ea16ed7dc219a6046ae8f878b8a4c22751a2f66327",
+  "goalcontent_written_lines": "4f03147258860b93ab9f7ee7069d9bd66a495a21b51fb3785ee2d95805aa273b",
   "goalcontent_written_minimum": "0bb57d0bc5aeb3e5c0038502a13c5264fddc81eda1ec11677b9509ae53e9b437",
   "goalcontent_written_minimum_of": "2ef8776c872e11fc66d4821cb65c855bad16385bfd5956d932970659e533b8a9",
   "goalcontent_written_minimum_share": "670913866da9343703fe409fba854fa39174bee6e93bd7a6b232e23db5ad7b0f",
   "goalcontent_written_presentation": "4deaad1ced21f621d8b9f8f4c20ff0d1a611fbfde759ca8e71e0566b0b67ff53",
   "goalcontent_written_progress": "013968d9f1ca3bb47734512700ec242069e6794799aef65a31ff41edaa5bbb03",
-  "goalcontent_written_questions": "9826d2ffa9a3cfd6a91b0d70378ddca945e2dc599101aada76af45ebb6c50268",
+  "goalcontent_written_questions": "52326312123d45ef45924faeb428c18415b950938c6e52f12dbb6f50f7d28c64",
   "goalcontent_written_share": "3bf6f62b31863c457614b9a3c65cb05ca18562cd44bd45cabefdf49ba9c1bbb4",
-  "goalcontent_written_versions": "ffa20924d678945fbca0212219bbea5a8d787fca1b813b9f9282253c9bd0539d"
+  "goalcontent_written_versions": "28c64a7af1bf48f001e3f5426678c90f180350984f4d7c4200286a01e791e228"
 }
 -->
 <resources>
@@ -117,8 +117,8 @@
     </plurals>
     <!-- Screen reader text of a topic group's count: "2 of 5 topics studied". -->
     <plurals name="goalcontent_topics_studied_spoken">
-        <item quantity="one">%1$s konu çalışıldı, toplam %2$d konu var</item>
-        <item quantity="other">%1$s konu çalışıldı, toplam %2$d konu var</item>
+        <item quantity="one">%2$d konudan %1$s tanesi çalışıldı</item>
+        <item quantity="other">%2$d konudan %1$s tanesi çalışıldı</item>
     </plurals>
     <!-- [coverage-label] Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Çalışıldı</string>
@@ -137,7 +137,7 @@
     <string name="goalcontent_questions_source_latest">Son sınavdaki branş başına soru sayısı, %1$s sayımına dayanır.</string>
     <!-- %1$s is a course, %2$s a university, %3$s the parts of the exam it weighs more, %4$s a link to the source's site. -->
     <string name="goalcontent_course_weights_heavier">%1$s bölümü için %2$s şu alanlara daha fazla ağırlık verir: %3$s. Bu yüzden planın bu alanlara daha fazla zaman ayırır. Ağırlıkların kaynağı: %4$s.</string>
-    <string name="goalcontent_course_weights_even">%1$s bölümü için %2$s sınavın tüm alanlarına eşit ağırlık verir. Ağırlıkların kaynağı: %3$s.</string>
+    <string name="goalcontent_course_weights_even">%1$s için %2$s sınavın her alanına eşit ağırlık verir. Ağırlıkların kaynağı: %3$s.</string>
     <!-- On one exam's plan. %1$s names the learner's other exams that test some of the same topics. -->
     <plurals name="goalcontent_shared_exams_named">
         <item quantity="one">%1$s ile ortak konulara bir kez çalışman her iki sınav için de geçerli olur.</item>
@@ -160,12 +160,12 @@
     <!-- How much of the exam a subject is: "20% of the exam". -->
     <string name="goalcontent_share_of_exam">Sınavdaki payı: %1$s</string>
     <plurals name="goalcontent_topics_known_skipped">
-        <item quantity="one">%d zaten bildiğin konu</item>
-        <item quantity="other">%d tane zaten bildiğin konu</item>
+        <item quantity="one">Zaten bildiğin %d konu</item>
+        <item quantity="other">Zaten bildiğin %d konu</item>
     </plurals>
     <plurals name="goalcontent_lessons_known_skipped">
-        <item quantity="one">%d zaten bildiğin ders</item>
-        <item quantity="other">%d tane zaten bildiğin ders</item>
+        <item quantity="one">Zaten bildiğin %d ders</item>
+        <item quantity="other">Zaten bildiğin %d ders</item>
     </plurals>
     <!-- Opens the next chapter or lesson once some are done. -->
     <string name="goalcontent_continue">Devam et</string>
@@ -179,7 +179,7 @@
     <string name="goalcontent_material_covers">Materyalinde neler var?</string>
     <string name="goalcontent_details">Ayrıntılar</string>
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
-    <string name="goalcontent_questions">Sorular</string>
+    <string name="goalcontent_questions">Soru sayısı</string>
     <string name="goalcontent_chapters">Üniteler</string>
     <!-- The next day the plan studies a subject. -->
     <string name="goalcontent_next_date">Sonraki çalışma günü</string>
@@ -187,11 +187,11 @@
     <string name="goalcontent_known_before">Atlandı</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="one">%d ders</item>
-        <item quantity="other">%d tane ders</item>
+        <item quantity="other">%d ders</item>
     </plurals>
     <string name="goalcontent_subject_skipped">Bu branşı planından çıkardın.</string>
     <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
-    <string name="goalcontent_subject_time">Bu konu planında yok. Önce diğer konular geliyor.</string>
+    <string name="goalcontent_subject_time">Bu branş planında yok. Önce diğer branşlara yer veriliyor.</string>
     <string name="goalcontent_subject_missing">Bu branş henüz planında yok.</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">Bu modülü planından çıkardın.</string>
@@ -232,18 +232,20 @@
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">Sorularda istenenler</string>
     <string name="goalcontent_see_all">Tümünü gör (%1$s)</string>
-    <string name="goalcontent_chapter_number">Ünite %1$s</string>
+    <string name="goalcontent_chapter_number">%1$s. ünite</string>
     <!-- [noun] Heading above the practice section in a chapter. -->
     <string name="goalcontent_practice">Alıştırma</string>
+    <!-- [action] Button to practice a finished chapter or language unit. -->
+    <string name="goalcontent_practice_action">Pratik yap</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">Sonraki ünite</string>
     <!-- A finished language unit's main action: opens the unit the plan teaches after it. -->
     <string name="goalcontent_next_unit">Sonraki ünite</string>
-    <string name="goalcontent_practice_chapter">Bu ünitede alıştırma yap</string>
+    <string name="goalcontent_practice_chapter">Bu ünitede pratik yap</string>
     <string name="goalcontent_practice_nothing">Bu ünitede henüz alıştırma yapabileceğin bir şey yok.</string>
-    <string name="goalcontent_practice_failed">Bir sorun oluştu. Birazdan tekrar dene.</string>
+    <string name="goalcontent_practice_failed">Olmadı. Birazdan tekrar dene.</string>
     <!-- Heading over material to look things up in, such as a mind map and a summary, rather than lessons to do. -->
-    <string name="goalcontent_for_reference">Başvuru kaynakları</string>
+    <string name="goalcontent_for_reference">Dönüp bakmak için</string>
     <string name="goalcontent_chapter_summary">Ünite özeti</string>
     <string name="goalcontent_skills">Beceriler</string>
     <!-- A skill whose recall is fading. -->
@@ -259,7 +261,7 @@
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="goalcontent_written_questions">
         <item quantity="one">%d soru</item>
-        <item quantity="other">%d adet soru</item>
+        <item quantity="other">%d soru</item>
     </plurals>
     <string name="goalcontent_written_share">Puanın %1$s kadarı</string>
     <string name="goalcontent_written_minimum_share">Geçmek için gereken minimum puan oranı: %1$s</string>
@@ -273,13 +275,11 @@
     <string name="goalcontent_written_answers">Cevapların</string>
     <plurals name="goalcontent_written_lines">
         <item quantity="one">%d satır</item>
-        <item quantity="other">%d satır sayısı</item>
+        <item quantity="other">%d satır</item>
     </plurals>
     <!-- How many times the learner wrote a written answer, its first draft and rewrites. -->
     <plurals name="goalcontent_written_versions">
         <item quantity="one">%d sürüm</item>
-        <item quantity="other">%d adet sürüm</item>
+        <item quantity="other">%d sürüm</item>
     </plurals>
-    <!-- [action] Button to practice a finished chapter or language unit. -->
-    <string name="goalcontent_practice_action">Alıştırma</string>
 </resources>

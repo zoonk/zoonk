@@ -12,8 +12,8 @@
   "goalcontent_chapters_done": "d122d9d915236b394b24adc35eae6f2bfa8ec77c6383899fea19e21ef8459d5a",
   "goalcontent_chapters_known_after_done": "65d0e6232cd2135fa69a88e051fc796c4f80dec538c477bdafe756b4dc76f9df",
   "goalcontent_continue": "4bb26dc10ed48c7ffec9a87c5f4559212539c8637035ad63c2dd53e4dcb69749",
-  "goalcontent_course_weights_even": "fc4b8612aed2abc6be43cbb7f6bdaf9286d64dfe20acb175ce61bab83282e550",
-  "goalcontent_course_weights_heavier": "7324172545e1289e08b31255a6a41ba8368fcc6f9882bb41667de6afe134e871",
+  "goalcontent_course_weights_even": "74ed275ce688795ad15615c8e9f44d1eac3293acc5c131882867ee1064debf6f",
+  "goalcontent_course_weights_heavier": "2013a8cba5a685e6ffbebaa1e75434365277de03f2b56329a74f7fa839d4f0b5",
   "goalcontent_covers": "c05fa297a8a603db730a822ab1a6ccb1b9365a2dad2b9aac98e51aa1681fc706",
   "goalcontent_details": "9dcb1c48e994ef02fb2cef690cb451bbab2fc6b97e3e190e10c27cc2701737ca",
   "goalcontent_done_and_known": "c04d2e53ae74937ef9184a49b6f7229acf8ffa5806351fe64f1c410d255a30c7",
@@ -24,7 +24,7 @@
   "goalcontent_known": "48f7621ce80de3fd13d3c633415b9de39fedd1ee8181aa54d82e9fae973d603c",
   "goalcontent_known_before": "9bfa95abe3455f967ff9519ac17dfa3140a92b845b94c2ac94999b0a8ab4b329",
   "goalcontent_left_out_why": "05e3d15518d4d59eff02477b2de04f0ebc8e1cadf5b4a86822992d585eb724cb",
-  "goalcontent_lessons_known_skipped": "cbcbbebc6023be819656ab4a0051c7fa5428922c8322c7c3a3acb42b0dd46edb",
+  "goalcontent_lessons_known_skipped": "c3a453de237d4e750316554b181daf92001eec63a44a641a8518ba39b270d37b",
   "goalcontent_lessons_skipped": "735268d2922bb770d0b289fa2b1c094452f44787b31bc54cf8ddc03cfac326b4",
   "goalcontent_material_covers": "cb7960e30a9fb5ea717f28629130097dbc47459c658d0a3f6881f077be10e239",
   "goalcontent_matrix_title": "46bcaa0e747857251f532bcf886bb2296bee27486689465d630d9208136c56dd",
@@ -42,7 +42,7 @@
   "goalcontent_not_in_plan": "17fba669ad3d569d50db8a8fde84b6bcaefb007203d2518572059bdce13cf226",
   "goalcontent_optional_study": "ff3994b38f43f3a3ad8f594e0405de9c2e803c441f1f3f16536a25d1903e8438",
   "goalcontent_practice": "1b0cdd67cec88ec9fa92c14ca63e4633dce3a2c52cff891b95d17a2ca26835c2",
-  "goalcontent_practice_action": "b92cc28d781a211319f8dc2e1b5df452da205ec99ade5e4501e3e8629ca36e0e",
+  "goalcontent_practice_action": "4e22330718a4192806aa1d16bc0b5442646a165f2aeedfe0f8938b44b7146a65",
   "goalcontent_practice_chapter": "bef8e786288e3eaddb4d48a2efe3a41788e84e6be1d16bca702870764703a756",
   "goalcontent_practice_failed": "2f7f7ebbbca89c3939210ca3a0a48724935392678cf27fabd60c882f759fc3f7",
   "goalcontent_practice_nothing": "696e23491ad42f464c6c31bc1c01ff0ddfc910fe00812742942b21f8dc0b3d5d",
@@ -51,8 +51,8 @@
   "goalcontent_questions_source_edition": "0435994f432efdcefbf618aaf2e6c26947e9e32adc7814f146c046f35151be28",
   "goalcontent_questions_source_latest": "c792cfbaa44289508eec06167666c2eba15ee27cdb5e5e4bfad3ab72700ee8d5",
   "goalcontent_right_of_answered": "3b9f155cc159bd7982e76861987343facf432767086f618b1a76f213c555c203",
-  "goalcontent_save_failed": "c23d4d6897a94d9998dcb7a686cd8e43ce56bf52649a36746db4fd0eaa27fe70",
-  "goalcontent_see_all": "f66977bb279e0b54bdf3bcd2d7cf1422ea916f05be7c50e0f3b1cbc3c9000fc1",
+  "goalcontent_save_failed": "1a06982d233eb5ecfc9e727e502ec5fad5c322a359429ec081814d47077681d9",
+  "goalcontent_see_all": "532ff3fb0fdfe82cb6715de104ca5d6894a187d77215bc4c4bb43834b3eb6236",
   "goalcontent_share_of_exam": "4f126885aacf09cf9e33b1bde49b5a8ef6a6bb8e56307332c7ff0b325e4f2c6c",
   "goalcontent_shared_exams_counted": "8990210bc034eae35fde4592acf070299efc4246476ff1e01f614e4db6016b59",
   "goalcontent_shared_exams_named": "721a59465e170459b12d4e3c689719c2be0c77f9ac1d01b262a42fc7639b1828",
@@ -65,7 +65,7 @@
   "goalcontent_start": "a83f67753ed1c32971bc608c090cb57a52df47ab51f38ea0c3a3cb5a3c995a9c",
   "goalcontent_studied": "74527812f61c4e113cb1addf5cab6e556c60bb7e019beb14b91b6caffb52ad9c",
   "goalcontent_subject_missing": "901db95bbdcfd02a7e798e5a23db656059b68ca32ac4ad2b3fb67f520ff9f076",
-  "goalcontent_subject_skipped": "203c04e7d2e47a3c6ba7ce6715b2faac912f59438a78bf02e8b2a297ef6d6d68",
+  "goalcontent_subject_skipped": "54166c61c953e337260305bd439f9db7283f8c34005a665a412ad694316e4a1a",
   "goalcontent_subject_time": "99bdf2bc2447ba4d62651f639922b6b81f0b043a7e76b3351ba2bed19e63d636",
   "goalcontent_subjects": "b538496e9ae30dda7aa4aa45c3abe518db0b61590554c5d39dfb853f2fef4368",
   "goalcontent_to_review": "e781eb9464829b9f8f8be585b781cda91b61b78f339b09730b6060af53912a74",
@@ -73,9 +73,9 @@
   "goalcontent_topic_in_progress": "f56f84949eb15f44cbd2b7c8a8089b4c02c9f07d88888b0d9a7bad96875a69a2",
   "goalcontent_topic_known": "9b7dcb25c5fce90201af98884135fad9971c62e2fc1f3aa3069a4da825913556",
   "goalcontent_topic_to_study": "9c86ac4fe60e5cd782098f2feeeecfc61f05e2378d925cbc0f03bf51c7efc706",
-  "goalcontent_topics_known_skipped": "d6872c513548dea9f14c913b141ee749ab7672804072f3fd02baa97dd1085dbe",
-  "goalcontent_topics_studied_of": "f38a61108e448150e3150361dd5aa3d33b84f9cac1fb2e34924babb1c1b7ce9a",
-  "goalcontent_topics_studied_spoken": "f7aeeaa701d90c4f730937028cf42d2ba1b858b1dc1164ac5113c4b5c29d5d07",
+  "goalcontent_topics_known_skipped": "4fc90ce475251c57f56939f9dc31e9f83dc1cb93865b02b9560f52286a49314c",
+  "goalcontent_topics_studied_of": "d2622d3495d49fdcbf4b7aca963b139ea3b295c314186def2a4dc207f052e3e8",
+  "goalcontent_topics_studied_spoken": "a982d19440d771ceed78b060c173ad0dc40bc42ac9426f58fd7aba3b4d3e34a3",
   "goalcontent_written_answers": "1eecf8c389ebf2485124d571c6a6e59f2363b3f29ce9923bd12aced52ffe9ab4",
   "goalcontent_written_estimated": "ef3fc23e70745586bf609befe0ae91fd1a57d8bc92a10da5ccf6b8dac96e099b",
   "goalcontent_written_last_answer": "cfc1ba20a990b7ea2a55579ac60ea66f41258c6143c1b55f2e366d34a7b9ad37",
@@ -115,15 +115,15 @@
     </plurals>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
-        <item quantity="one">Tópicos: %1$s de %2$d</item>
-        <item quantity="many">Tópicos: %1$s de %2$d</item>
-        <item quantity="other">Tópicos: %1$s de %2$d</item>
+        <item quantity="one">%1$s de %2$d tópico</item>
+        <item quantity="many">%1$s de %2$d tópicos</item>
+        <item quantity="other">%1$s de %2$d tópicos</item>
     </plurals>
     <!-- Screen reader text of a topic group's count: "2 of 5 topics studied". -->
     <plurals name="goalcontent_topics_studied_spoken">
-        <item quantity="one">Tópicos estudados: %1$s de %2$d</item>
-        <item quantity="many">Tópicos estudados: %1$s de %2$d</item>
-        <item quantity="other">Tópicos estudados: %1$s de %2$d</item>
+        <item quantity="one">%1$s de %2$d tópico estudado</item>
+        <item quantity="many">%1$s de %2$d tópicos estudados</item>
+        <item quantity="other">%1$s de %2$d tópicos estudados</item>
     </plurals>
     <!-- [coverage-label] Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Estudado</string>
@@ -141,8 +141,8 @@
     <!-- %1$s is the site that counted the questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_latest">Perguntas por matéria na prova mais recente, segundo a contagem de %1$s.</string>
     <!-- %1$s is a course, %2$s a university, %3$s the parts of the exam it weighs more, %4$s a link to the source's site. -->
-    <string name="goalcontent_course_weights_heavier">%1$s em %2$s vale %3$s mais, então seu plano dedica mais tempo a essa parte. Pesos de %4$s.</string>
-    <string name="goalcontent_course_weights_even">%1$s em %2$s dá o mesmo peso a todas as partes da prova. Pesos de %3$s.</string>
+    <string name="goalcontent_course_weights_heavier">Em %1$s na %2$s, %3$s têm mais peso, então seu plano dedica mais tempo a essas partes. Pesos de %4$s.</string>
+    <string name="goalcontent_course_weights_even">Em %1$s na %2$s, todas as partes da prova têm o mesmo peso. Pesos de %3$s.</string>
     <!-- On one exam's plan. %1$s names the learner's other exams that test some of the same topics. -->
     <plurals name="goalcontent_shared_exams_named">
         <item quantity="one">Os tópicos em comum com %1$s contam para as duas provas, então você estuda cada um só uma vez.</item>
@@ -168,14 +168,14 @@
     <!-- How much of the exam a subject is: "20% of the exam". -->
     <string name="goalcontent_share_of_exam">%1$s da prova</string>
     <plurals name="goalcontent_topics_known_skipped">
-        <item quantity="one">%d tópico que você já conhece</item>
-        <item quantity="many">%d tópicos que você já conhece</item>
-        <item quantity="other">%d tópicos que você já conhece</item>
+        <item quantity="one">%d tópico que você já conhecia</item>
+        <item quantity="many">%d tópicos que você já conhecia</item>
+        <item quantity="other">%d tópicos que você já conhecia</item>
     </plurals>
     <plurals name="goalcontent_lessons_known_skipped">
-        <item quantity="one">%d aula que você já conhece</item>
-        <item quantity="many">%d aulas que você já conhece</item>
-        <item quantity="other">%d aulas que você já conhece</item>
+        <item quantity="one">%d aula sobre o que você já sabe</item>
+        <item quantity="many">%d aulas sobre o que você já sabe</item>
+        <item quantity="other">%d aulas sobre o que você já sabe</item>
     </plurals>
     <!-- Opens the next chapter or lesson once some are done. -->
     <string name="goalcontent_continue">Continuar</string>
@@ -200,7 +200,7 @@
         <item quantity="many">%d aulas</item>
         <item quantity="other">%d aulas</item>
     </plurals>
-    <string name="goalcontent_subject_skipped">Você tirou esta matéria do seu plano.</string>
+    <string name="goalcontent_subject_skipped">Você tirou essa matéria do seu plano.</string>
     <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
     <string name="goalcontent_subject_time">Esta matéria não está no seu plano. As outras vêm primeiro.</string>
     <string name="goalcontent_subject_missing">Essa matéria ainda não está no seu plano.</string>
@@ -216,7 +216,7 @@
     <!-- Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan. -->
     <string name="goalcontent_left_out_why">Não dá para estudar tudo até a data que você definiu.</string>
     <string name="goalcontent_add_back">Adicionar de novo</string>
-    <string name="goalcontent_save_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="goalcontent_save_failed">Não deu para salvar. Tente de novo.</string>
     <plurals name="goalcontent_chapters_done">
         <item quantity="one">%d capítulo concluído</item>
         <item quantity="many">%d capítulos concluídos</item>
@@ -245,10 +245,12 @@
     <string name="goalcontent_frequency_source">Frequência com que cada tópico caiu em provas anteriores: %1$s, segundo %2$s.</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">O que as questões cobram</string>
-    <string name="goalcontent_see_all">Ver tudo em %1$s</string>
+    <string name="goalcontent_see_all">Ver todos os %1$s</string>
     <string name="goalcontent_chapter_number">Capítulo %1$s</string>
     <!-- [noun] Heading above the practice section in a chapter. -->
     <string name="goalcontent_practice">Prática</string>
+    <!-- [action] Button to practice a finished chapter or language unit. -->
+    <string name="goalcontent_practice_action">Praticar</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">Próximo capítulo</string>
     <!-- A finished language unit's main action: opens the unit the plan teaches after it. -->
@@ -298,6 +300,4 @@
         <item quantity="many">%d versões</item>
         <item quantity="other">%d versões</item>
     </plurals>
-    <!-- [action] Button to practice a finished chapter or language unit. -->
-    <string name="goalcontent_practice_action">Prática</string>
 </resources>

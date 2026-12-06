@@ -2,14 +2,14 @@
 <!-- eloqnt-fingerprints-v1
 {
   "missions_after_lessons": "b33e388b65daa7463185a8bb1ada8b7953ae4e740a3957374b4295edbc3cd715",
-  "missions_ask_buddy": "c1be1b6158ac25ef7f5d636a35079b17b780e4311fdb420d944cd341d8bc8981",
+  "missions_ask_buddy": "ce5d79053d44d310d3234911fd52f3337b966e81838a0a0727317dec5c105b09",
   "missions_brain_power": "a52d954584632cefadbaf2ff28fb99e9b7088bcc6d821c32ed9b1b962be0afad",
   "missions_brain_power_short": "5f0c8a3063526fb3fc96ee898154785e268f72b3ec1494964a9324e459828ef0",
   "missions_call": "c1b68cc43fc8e09d7b6c7a0714b21b37356cae201e9280e8287902481e769869",
   "missions_challenge": "f567cdccda0c4af1f1891fd94c7b452f5b44459ab0aedcc3bef40656ef6ec6a0",
   "missions_conversation": "c7a13542898e5c437b8944224b59cc090d2ae4aaf8ac71dbd66a64ce9ad2da20",
   "missions_done": "5e08635321be81bcf62d029b61d235024b1089eac0bed896574bb8204a2d04f6",
-  "missions_essay": "5e6ea7e3a12268cb6cf0847be36154e553ca4050570901bef1b340f375d9315c",
+  "missions_essay": "c6198ada9a3acd5559e41f3458d71c0ff6d3c58f265f21d82ad20d8cb2e87ac7",
   "missions_finish_chapter": "ae5da4753d86e7f75195f067c6c9a2d0c70033b37d1c7d612f7751a8e4d21f85",
   "missions_finish_chapter_named": "b896b6f890fbfe11f58854a35ac66679ccc25aa28acc36d999539458aeb881f2",
   "missions_mock": "6f04b7c7f8e4f68f735c3b56d10dc97b719c4bcd3d383478f7ffe99bd451aa3f",
@@ -29,7 +29,7 @@
   "missions_practice_area": "7673fe8073e0b9c5fbd2b49ccd9f725612d2d81285aa7d51a35479724e415d3a",
   "missions_pronunciation": "d48f4b10fbe221ddf8042993a990c37bf1633df28be04e114363fc425f9a0e44",
   "missions_rematch": "f952fccc9145f1ad7fd1cc285c5c06ef36cb33f666d4d7d7414e78bc1bc85836",
-  "missions_review": "207ac8c41d3c0ec43bc563d2e83328db3e1f8eca7fdc753eb8f8491b15845aae",
+  "missions_review": "3241419a17647b7ca31c837c77169de23e8498b507543333f5e050952ad2d01e",
   "missions_something_new": "8175f69f025d90f2e859bbdb9dd3df782dc3c6b36cadba449e3ab4f9d96272d0"
 }
 -->
@@ -41,7 +41,7 @@
     <!-- %1$s is a formatted number of Brain Power points: "+50". -->
     <string name="missions_points">+%1$s</string>
     <!-- [mission] Instruction to review previously studied material. -->
-    <string name="missions_review">복습</string>
+    <string name="missions_review">복습하기</string>
     <string name="missions_something_new">새 레슨 하기</string>
     <!-- %1$s is a chapter's title. -->
     <string name="missions_finish_chapter_named">“%1$s” 끝내기</string>
@@ -50,13 +50,13 @@
     <string name="missions_challenge">트릭스터 이기기</string>
     <string name="missions_conversation">대화하기</string>
     <string name="missions_mock">모의고사 보기</string>
-    <string name="missions_essay">쓰기 연습</string>
+    <string name="missions_essay">글쓰기 연습하기</string>
     <!-- [action] A verb: a mission to practice. -->
     <string name="missions_practice">연습하기</string>
     <string name="missions_pronunciation">발음 연습하기</string>
     <string name="missions_call">대화하기</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_ask_buddy">%1$s에게 질문하기</string>
+    <string name="missions_ask_buddy">%1$s에게 물어보기</string>
     <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">%1$s 연습하기</string>
     <string name="missions_after_lessons">오늘 레슨을 마친 뒤</string>

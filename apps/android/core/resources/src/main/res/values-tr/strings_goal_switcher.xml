@@ -6,7 +6,7 @@
   "goal_switcher_explore_courses": "d29cc9c1182abbed7cad355c41fa0f74f15c66256f3a4ddbd0fe48612b6f7788",
   "goal_switcher_failed": "20436d39669c11fdc938cba332351567dd99ca33f1f0fc9b9040db8bb7bc4057",
   "goal_switcher_finished": "b6819625e3455af1a73ffec87a17c51700f2bcb76addaef4ce94a316cd6da17e",
-  "goal_switcher_make_room_description": "d73715af908034d1bda6bd7bb018abeefc75f55b86cb9d593867ac651bea5fba",
+  "goal_switcher_make_room_description": "0a1cbcccba5d9857cd071bca9fe64fac2343773c3fb8859c9768f22efafb7f8e",
   "goal_switcher_make_room_subscribe": "4538cea4dbda420238adfa92d914aabff996c18bb0eea1933ce3070c389a5c5d",
   "goal_switcher_make_room_title": "19e2595ccd6d22d7fd1670b3763d48e342336bee1d642ec05f19c0e1b2cddfe0",
   "goal_switcher_pause": "b48ab03d40c28333eac60d8eba0db9582c1b41b17a45c7601dba04b23e06871b",
@@ -43,7 +43,7 @@
     <string name="goal_switcher_pause_to_start">Bu hedefe başlamak için başka bir hedefi duraklat</string>
     <!-- The title of the sheet that lists the goals the learner can pause; %1$s is the name of the goal waiting to start. -->
     <string name="goal_switcher_make_room_title">%1$s için yer aç</string>
-    <string name="goal_switcher_make_room_description">Aynı anda çalışabileceğin hedef sayısına ulaştın. Bu hedefe başlamak için birini duraklat.</string>
+    <string name="goal_switcher_make_room_description">Aynı anda en fazla bu kadar hedef üzerinde çalışabilirsin. Bu hedefe başlamak için birini duraklat.</string>
     <!-- Over the Subscribe button in the sheet that asks the learner to pause a goal to start another. -->
     <string name="goal_switcher_make_room_subscribe">Ya da aynı anda daha fazla hedef üzerinde çalışmak için abone ol.</string>
     <!-- Button beside a goal the learner follows: it pauses that goal. -->

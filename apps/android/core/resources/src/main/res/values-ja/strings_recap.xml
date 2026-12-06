@@ -1,51 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "recap_days_studied": "215788618a980fa5dec30fffb3d1442e3b3fc25e373add41cbce08e844fee582",
-  "recap_first_summary": "a6f3a57f064d732502004a9d4eeee2ed2a6dc1567723d99ebecb6d4f24b9690f",
+  "recap_days_studied": "10e9e7f5291f72222eacd395d057024e8828c0cb40912b3658ba8701c899f2e5",
+  "recap_first_summary": "fab506fbabf838fb36cd3a19da7ded1538a221f0187d49a428961c9fc2ca7522",
   "recap_fresh_week": "9d2b1900c6e4c522d70e60d37dcf6e37f73d9db6220da0278517976729ef19e6",
-  "recap_mistakes_fixed": "200e680d301f26ccaca079dc30da21c331105dfef808fb03038802efe45a62ab",
+  "recap_mistakes_fixed": "e9c1883e7460ce5a286fe17ce7205afe83f6b4b21aabd1bf19aa942095cf7357",
   "recap_most_improved": "49ff5bf9932dd676c4f15fe76cf8ee0564c8ceea0ded095f8eb8201e15186f19",
   "recap_most_improved_value": "a60798a086505cc3bf7c0c3304d826cad843315f6b4dc4b24d57fad13b2ff2e8",
-  "recap_new_topics": "a32fa22f0dc6ef0f29ae0a1669535cb52e5cc36c3ac3926a33792f593b287ce0",
+  "recap_new_topics": "ad4e79e4467b24eaf67342c477201dbd92e739fbb39cfb50b1405436215730ed",
   "recap_phase_finished": "80ef12482e8370f20271a1e9c958e557d95223b345ab2810873b317cf611e37f",
-  "recap_phase_finished_punctuated": "a175815ba6a2ecdc0744cba62eca59ba42e9e5360da3e62b6fa6ccbbbedac365",
+  "recap_phase_finished_punctuated": "ccbbd8b14ac30b09860223bce0dcaffd4ef74ccf0bf2fba6ebad87b644e98a7a",
   "recap_questions_count": "97c3fb132fd79fc0b2e6e1269ca627215dcdd163047dd3c4e9bc8676cfe2e193",
-  "recap_questions_more": "f39923c1459d8a5e802fd9cbc7eb1d1fd8478fc7b1ffe1baada872a127024094",
+  "recap_questions_more": "04692c8905355e584a39ca23a0121e2411e8c3ce266ba9fdb70f54ff58079383",
   "recap_quiet_week": "4a52176717489a23784324dcfd382c14525e337d587e89d5168f067735b3d2a6",
   "recap_reviews_done": "6b7e94669003b9b10f8feb12be76fc26c0093abbae23e5c7e4b1b64a8f0f8026",
   "recap_start": "11f3ea31f0c5ed9c1504e87fc316c7a80c8446a22f537682a01a8a4f255a310e",
   "recap_time_more": "e622aafa87fc94e2ba55e330d76da49ea91644a18cacedc9554791fcdb47271a",
   "recap_trap_hunter_badge_count": "54e454f02f294e518cac5aa5f0613f2c437299c2c0bab726b9e8f83e81747310",
-  "recap_up_next": "f0213e8b5ddc33029e00bf04fbfac3b7c5dca6ceee0e794d28762c5bb3321ea6",
+  "recap_up_next": "fe84cb14cbd066f42ba119c94adc6a7d15dd9fb0cc24800e577cdc7343f399b1",
   "recap_what_a_week": "67acad84e0e7f2a898936e510aa16f5d99295e66420a1f2de9ebbfbcca472f24",
-  "recap_what_a_week_name": "61a8fccb43a41a3af20572648d46d41c2e19fee0915d0177c613e88b213b3334"
+  "recap_what_a_week_name": "10b789ec31c17f36769823e5d96b770bbc5101efbddd4ddd1210d3249d835545"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="recap_days_studied">
-        <item quantity="other">%d日間学習</item>
+        <item quantity="other">%d日学習</item>
     </plurals>
     <!-- [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
     <string name="recap_time_more">%1$s増</string>
     <!-- [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
-    <string name="recap_questions_more">%1$s増</string>
+    <string name="recap_questions_more">%1$s問増</string>
     <!-- The week's questions as a large number with its word, such as “106 questions”. -->
     <plurals name="recap_questions_count">
         <item quantity="other">%1$s問</item>
     </plurals>
     <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
     <string name="recap_phase_finished">%1$sを終えました。</string>
-    <string name="recap_phase_finished_punctuated">%1$sを完了しました</string>
+    <string name="recap_phase_finished_punctuated">%1$sを終えました。</string>
     <!-- %1$s is the learner's first name. -->
-    <string name="recap_what_a_week_name">充実した1週間でしたね、%1$sさん！</string>
+    <string name="recap_what_a_week_name">%1$sさん、充実した1週間でしたね！</string>
     <string name="recap_what_a_week">充実した1週間でしたね！</string>
     <string name="recap_quiet_week">静かな1週間</string>
-    <string name="recap_first_summary">最初の週間まとめは今週の日曜日に届きます</string>
+    <string name="recap_first_summary">初めての週間まとめは今度の日曜日に届きます</string>
     <string name="recap_fresh_week">毎週が新しいスタートです。</string>
-    <string name="recap_new_topics">新しいトピック</string>
+    <string name="recap_new_topics">新しく学んだトピック</string>
     <string name="recap_reviews_done">完了した復習</string>
-    <string name="recap_mistakes_fixed">克服したミス</string>
+    <string name="recap_mistakes_fixed">克服した間違い</string>
     <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
     <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
         <item quantity="other">ひっかけハンターバッジ</item>
@@ -53,7 +53,7 @@
     <string name="recap_most_improved">いちばん伸びたトピック</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s・%2$sから%3$sへ</string>
-    <string name="recap_up_next">次のレッスン</string>
+    <string name="recap_up_next">次の学習</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="recap_start">始める</string>
 </resources>

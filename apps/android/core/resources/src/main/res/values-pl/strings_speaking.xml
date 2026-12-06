@@ -4,7 +4,7 @@
   "speaking_eyebrow": "2b570c48e183b71fcaf56a805450728cf74c80e232b082027b6511ca2ba9c273",
   "speaking_facts": "efd908f35fe122692283691b2df0c950f2e5a0b47b442887893e8c73bbaf2748",
   "speaking_gate": "2ba3e770b7e77d02d39a8eeff565b79a5b35d428645cf128be729529e571936f",
-  "speaking_last_at": "41f56bbc75e86907dfbf83978af318f52fa9d5f2a28193296d1a3cd35e1536c9",
+  "speaking_last_at": "eda8eafe7c31cc723b1cccb9c5487bc2b8f92b98f7714dff4e743752aca15609",
   "speaking_last_below": "7a5c258f0fa335386590e3eba6e115599b0bca539015fa7b3fbe0c8a01489a79",
   "speaking_last_near": "258b2bdf2a039a3ff6e690e2c8c7a08939ce229946d58822d374207b4b1a6912",
   "speaking_last_none": "9ab6793af609f7eb3cc50463809ef2daac667ff45a5780cb2057be1dbf915f42",
@@ -13,11 +13,11 @@
   "speaking_mock_ielts": "8b69451b3100e25b2d62221d8637aef7a3e81f79b358a5c50a7f17687f60e258",
   "speaking_mock_opens": "786189c30777e75141444b256bd017475dfd322ae1822b26903c7d3e5648ad5c",
   "speaking_mock_start": "5bb7ae2ec30190542c1151d75f7f2cb16633c015f9a039735765a8d3ffd0be54",
-  "speaking_mock_toefl": "5d435fb4a499fcf48df5291bff5701f6a11c0e6143ca78bd1236783f8379972c",
-  "speaking_official_format": "de08b343fa372f16db5228e6d8732e5dcc3b9561d1f9c487b366aee8faae4158",
+  "speaking_mock_toefl": "47878af2e45298faaa03c425fbff976f11d93fc24135c86aedb879ab26f2f598",
+  "speaking_official_format": "e3eaa6e0134b5c7eb366e7efb7f84a1b987e9f26e673e9f0da8a519ccb0a48a7",
   "speaking_opens_when_ready": "6985e32649cd619258908e9a35e4aa359cd082161d53bc04de573a5a90dbc5d1",
   "speaking_prep": "c2805ec6fe62f74a99feceb1f403a6a6310f568014bc11880b89c99669f597d2",
-  "speaking_prep_shared": "0c7f5339da0750f92ea38613c73d41304d781d4967779a4ef1316ccbe794af49",
+  "speaking_prep_shared": "1fcc405e1e0fc6369789b2a4c6bd53ee85bc47176a8cf1ffdedd1e20d453ceed",
   "speaking_rated_on": "dce71537a1da09d881e8114e66462a3a5e0b1e881c520a760c5e6f6785e6321e",
   "speaking_section": "775a8a6cda4ee95d270e8dd5966285917b748bd67299817c5967e5b7a0277ba2",
   "speaking_start_failed": "f3be51932d38d48b4bc8150e6a0147aaa8760bfd0daff6bd84129bc482599c93",
@@ -49,24 +49,24 @@
     <string name="speaking_gate">Ćwiczenie mówienia wymaga subskrypcji</string>
     <string name="speaking_opens_when_ready">Zadanie otworzy się, gdy tylko karta będzie gotowa.</string>
     <string name="speaking_start_failed">Nie udało się rozpocząć zadania. Spróbuj ponownie za chwilę.</string>
-    <string name="speaking_official_format">Sprawdź oficjalny format</string>
+    <string name="speaking_official_format">Oficjalny format</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Zacznij</string>
     <string name="speaking_last_result">Ostatni wynik</string>
     <string name="speaking_last_none">Ostatnia próba: brak szacunkowego wyniku</string>
     <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
-    <string name="speaking_last_at">Ostatnia próba: poziom %3$s w %1$s z %2$s kryteriów</string>
+    <string name="speaking_last_at">Ostatnia próba: na poziomie %3$s w %1$s z %2$s kryteriów</string>
     <string name="speaking_last_near">Ostatnia próba: blisko poziomu %3$s w %1$s z %2$s kryteriów</string>
     <string name="speaking_last_below">Ostatnia próba: poniżej poziomu %1$s</string>
     <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
-    <string name="speaking_prep_shared">%1$s na przygotowanie zadań %2$s</string>
+    <string name="speaking_prep_shared">%1$s na przygotowanie do zadań %2$s</string>
     <string name="speaking_prep">%1$s na przygotowanie</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">Kryteria oceny: %1$s.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium.</string>
     <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_toefl">Powtórz zdania, a potem porozmawiaj krótko z egzaminatorem. Na koniec poznasz szacunkowy wynik od 1 do 6 dla każdego kryterium.</string>
+    <string name="speaking_mock_toefl">Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Zacznij</string>
     <string name="speaking_mock_opens">Twój egzamin próbny otworzy się, gdy tylko będzie gotowy.</string>

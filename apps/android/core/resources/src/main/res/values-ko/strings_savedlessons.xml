@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "savedlessons_empty": "d39936183ea877efbb9b925ad29e65aee8952c403c6131b90522bfbcae3af607",
-  "savedlessons_no_longer_available": "55a37d8ed3971159d7c0dc1cdeab003965b0aa8013c6b1a1bb36c0824ecb9b6d",
+  "savedlessons_no_longer_available": "e1efc3d60c9d4c059a28cc9cf2a1948c77ad047dc3b2aa3016c624bc41937054",
   "savedlessons_remove": "8dbb0ace44b4ff7d78d01bc262e4f576321cf447f0c822d4526367af34e3312f",
   "savedlessons_remove_failed": "262141b99c90c294953d482ee6eccdc5d272e89fb2c73f1f7eef6d697c3a1c0c",
   "savedlessons_remove_spoken": "5cad4b3f10df43b505185d610eed1e2c92ae36673fb20e67d365fe6063152ac6",
@@ -12,7 +12,7 @@
   "savedlessons_saved": "b5a01d4905acc1af09226c83e77775ac78204b8a71e5bd2e442799d14d00d090",
   "savedlessons_saved_named": "5154145fb1de1c74e00f90941a138698f43fa2a7648c405862fd496133502d2e",
   "savedlessons_show_more": "ecdd61024f8b337e2f5399219a29f8d40ebb53e703a371f5ecb5803eec71cf79",
-  "savedlessons_unsave": "b9426ab0448193e70bd58d94d263f2d1a4a31a78217c6b46f7e8eacd1744e02e"
+  "savedlessons_unsave": "1372a38026445feee22d32aab8356bcd93c6877fde92cb34aa291aa4314a49e0"
 }
 -->
 <resources>
@@ -23,10 +23,10 @@
     <!-- [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
     <string name="savedlessons_saved_named">%1$s 저장됨</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
-    <string name="savedlessons_unsave">저장 목록에서 삭제</string>
+    <string name="savedlessons_unsave">저장 해제</string>
     <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">아무 레슨에서나 북마크를 눌러 보세요.</string>
-    <string name="savedlessons_no_longer_available">더 이상 볼 수 없음</string>
+    <string name="savedlessons_no_longer_available">더 이상 이용할 수 없음</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">삭제</string>
     <!-- What screen readers say for Remove, naming the lesson. -->

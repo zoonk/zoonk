@@ -46,7 +46,7 @@
   "account_terms": "1a2a62f1c99935dfe8a96c16230b712b55bb12b8f3234ca8244b9fe601711c20",
   "account_username": "233b6deee82a158fd307302ebd2d7da152d011063bb0b1600f352c2f766194d0",
   "account_username_available": "28dc88738b72409979adbbaa57bef7c832b8ebc861710e1d03d591d2811debf7",
-  "account_username_checking": "bfc172866735014513d8665182de533258661705874661956747f7fa1ed959f9",
+  "account_username_checking": "cdba37f2553a2bea0e1ab9204cf282f4c7d37b7e60070cb3e7eb3ee64913792d",
   "account_username_line": "74544e383fdf647f18edf60cda27fc1c20b5ab711dd36d7132896ca3534919ec",
   "account_username_required": "e593f6b64980b7a77f8b398b2de43c9483cc4a873065b7a489732d0d5ef80129",
   "account_username_rules": "b44e851c0f342349a06212a725a737bc2bb65f1577c5211104f9b28015cffbd6",
@@ -102,7 +102,7 @@
     <string name="account_username_line">Dein Benutzername: @%1$s</string>
     <string name="account_change">Ändern</string>
     <string name="account_change_username">Benutzernamen ändern</string>
-    <string name="account_username_checking">Wird geprüft…</string>
+    <string name="account_username_checking">Wir prüfen…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s ist verfügbar</string>
     <!-- %1$s is a username. -->

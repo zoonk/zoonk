@@ -12,7 +12,7 @@
   "activities_before_after_more": "4663c1cea20011e96be789305e5feef9936ee25ce87f799134a5b2511da24cb3",
   "activities_before_after_no_change": "9e87ce492d34282a2f80191c3cebde175acfa4b215d1f55c734419e2a9f909cf",
   "activities_before_after_show": "8a8103a4dfc54e3a63a44abacc5af88d1034174a62e8eb16ee2ddf191a60a730",
-  "activities_chart_description": "cd44d4630f22cec98711d8a4a6aeff7088950943f681acfdaa6391c8cb6c6766",
+  "activities_chart_description": "5631462f1526d1003424b058f8e8902b4c2e879eeee658c0db3ecb55c309eada",
   "activities_chart_rate": "3c3f91bb66987798a0e1073bd239d32b7f2eb08a15f5b472976e1f2c3caa1032",
   "activities_chart_span": "23b7e14b624c3af484e264bd0d62fab36658ba602546604cef71165d9b8cdc8d",
   "activities_chart_spans": "843870970e6f73a398943fbbf827bfd5aeb543ba8346651cae40677c92ba1e83",
@@ -26,7 +26,7 @@
   "activities_dialogue_your_reply": "2a1077d3e707d4fe930c4e98a7c0b3029b304a8226b9c8280c4f34aae5c1fd7f",
   "activities_find_error_ai_answer": "adfbd4423aa540dc8ebb38b7b07b9e2fed7099e4a25ceb6f30a9203cec7e3cb1",
   "activities_find_error_ai_asked": "3777733f6a96d732561060c222ca17cb11061d7a17e208f61db7967cebec6a86",
-  "activities_find_error_ai_note": "956df1ec213f78c73bcdd3fb20cccec30a782beeab9beced452e19b83b721454",
+  "activities_find_error_ai_note": "af678e7c9759c2b38070ecc61e74ecbcadaf166184a2d28f9829012fa5f11fe1",
   "activities_find_error_problem": "8f59aede2b9216623999343df024a7e08dd05c872bc16170bff165be656f47c1",
   "activities_find_error_step": "651627ea17451ca5dd296e0971ff61504d8eabacf2a70b3c73b7ffb5369af60e",
   "activities_find_error_the_wrong_step": "f759490bd595a61da3de4023d1f52defcafbab49550763521376ce24bfd4648a",
@@ -36,7 +36,7 @@
   "activities_guess_close": "e81374b85f7f55ec55bef6952e997b59d59874c4ac9b18303033082b9bf9902d",
   "activities_guess_drag": "f260d1f25cf93c675cefe05fd000ca3d273990c7f0b796efb894289d15568435",
   "activities_guess_none": "e356ade9f1fe96f383b448a170b9b4151b8569557fb759883dd0641114871abd",
-  "activities_guess_off_by": "3b7a6155c25ada290606718871950bc03f04f4c2f289061327301648acee7668",
+  "activities_guess_off_by": "cfc6f66c52a6380bebe5e00f247ff1309433e05706e8373b401831cac35b5537",
   "activities_guess_real_value": "87c0a5dd30609fbe861fea3c9da1675c2bfb4a46d562d56e228debbf51380887",
   "activities_guess_scale": "4b0c470febaa20238e9ca2b0a35a813f3f764c0c91c0b816a3760184646dbe16",
   "activities_guess_scale_revealed": "0b927e9e535bc64c3ff5772672cb2af720f89835909dcd04eedaf75bd2349a0e",
@@ -47,9 +47,9 @@
   "activities_pattern_blank": "2cb580e4d684a31ed39f8a39dcd31b044b621efc6a59e58c302287e27803df74",
   "activities_pattern_correct": "ae377cca71d1d9998fe8bafb59c16b0be1c8057adb35a3acc011fabe455336d9",
   "activities_pattern_endings": "ec593cf138ef69b1b8bad26ecb7ceb747f7d9c8f0e3778507988f2fda034c704",
-  "activities_pattern_which_ending": "2f6e20fcb60351a01a50d9acfb43ab3b6c8f4e02f7bd0c4bf9c34040bf2f08a5",
+  "activities_pattern_which_ending": "c6ff217badbb2a9f8ce00e825487691fc09def28940c5f913298cac83d8f0d89",
   "activities_solver_first_pick": "e21137f2c8bdbb5b75f71a739dd18d67760986e82e9c0a049324f65f230982a4",
-  "activities_solver_not_quite": "0a9b3c8e4953969a0bdd44f249ae091438b8b3be2013a5d81f7ace5a9f973a02",
+  "activities_solver_not_quite": "5b8709fb554d79fc1254137b9f08b5f7d712ebfde594bf66f50db71f390138a3",
   "activities_solver_right": "9c72433ee677b122639e2a8619a0a3639be19c41a43b081797a29acf63ad64a7",
   "activities_solver_step_of": "e03a6dfd56e912ed306338dc64be0d97f828df5e16f292cc2c955048704a0e0c",
   "activities_solver_steps": "d5b281db39167c8ec5a25d3c1194e32af680b379e6c7bbf739ed36874369d989",
@@ -82,7 +82,7 @@
     <string name="activities_guess_none">Aún no hay una suposición</string>
     <string name="activities_guess_close">Tu suposición está cerca del valor real.</string>
     <!-- How far a guess was, written with its unit, like "3 days". -->
-    <string name="activities_guess_off_by">Tu suposición se aleja %1$s del valor real.</string>
+    <string name="activities_guess_off_by">Tu suposición está a %1$s del valor real.</string>
     <!-- How many times bigger the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_big">Tu suposición es aproximadamente %1$s veces mayor que el valor real.</string>
     <!-- How many times smaller the guess was than the real value, like "3.5". -->
@@ -95,7 +95,7 @@
     <!-- How a fact grew, like "8 times more". -->
     <string name="activities_before_after_more">%1$s veces más</string>
     <!-- What a line chart shows, for TalkBack: its value name, its axis name, then its first and last values with where they sit, like "A line chart of CO₂ by Year, from 316 ppm at 1960 to 421 ppm at 2023." -->
-    <string name="activities_chart_description">Una gráfica de líneas de %1$s por %2$s, desde %3$s en %4$s hasta %5$s en %6$s.</string>
+    <string name="activities_chart_description">Una gráfica de líneas de %1$s en función de %2$s, desde %3$s en %4$s hasta %5$s en %6$s.</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_tap_span">Toca una parte de la gráfica para medirla</string>
@@ -106,7 +106,7 @@
     <string name="activities_find_error_ai_asked">Alguien le preguntó a un asistente de IA</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problema</string>
-    <string name="activities_find_error_ai_note">La respuesta de la IA. Hay un paso incorrecto: encuentra el error de la IA.</string>
+    <string name="activities_find_error_ai_note">La respuesta de la IA. Un paso está mal: encuentra el error de la IA.</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->
     <string name="activities_find_error_ai_answer">La respuesta del asistente de IA</string>
     <!-- The name of the list of a worked answer's steps, for TalkBack. -->
@@ -123,13 +123,13 @@
     <!-- Which step of a step-by-step solution the learner is on, for TalkBack, like "Step 1 of 2." -->
     <string name="activities_solver_step_of">Paso %1$d de %2$d.</string>
     <!-- Lead-in to why a pick is wrong, like "Not quite: that adds the tax first." It means "that isn't right", not "better luck next time". -->
-    <string name="activities_solver_not_quite">No es correcto:</string>
+    <string name="activities_solver_not_quite">No es así:</string>
     <!-- Before why the right pick is right. -->
     <string name="activities_solver_right">Correcto:</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">Tu primera elección: %1$s</string>
     <!-- Asks which ending a row's person takes, like "Which ending does nosotros take?" -->
-    <string name="activities_pattern_which_ending">¿Qué terminación lleva %1$s?</string>
+    <string name="activities_pattern_which_ending">¿Qué terminación se usa con %1$s?</string>
     <!-- The name of the group of endings to pick, for TalkBack, like "Endings for nosotros". -->
     <string name="activities_pattern_endings">Terminaciones para %1$s</string>
     <!-- An open cell, for TalkBack: the row's person and the word so far, like "nosotros: habl…, choose the ending". -->

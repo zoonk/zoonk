@@ -6,10 +6,10 @@
   "missions_brain_power": "593ef6bdccfb1af5d62dff51c7f18b8dea97c64c02b1828250829f8264a6061d",
   "missions_brain_power_short": "04eb87327aad4d5d58fa5c1bf492230eeb4a27b0041a2d2e68808ee23f1ee77a",
   "missions_call": "4015918a4cfd6b27782cdb71595d772c6db192841f064e8c6476b27a94febe0a",
-  "missions_challenge": "da8cce20cba386cc883f1c6ee94de22d7711b012a4fc27d03cf7b4ba0ee27265",
+  "missions_challenge": "e4f6728c79d7ba6db9e603127f747d7405a4b575ed453cbf1a285511fb8997ad",
   "missions_conversation": "4dc53361ca183112146b95fca7b8f7a4ce9db49685c479af826613f7d05e59d1",
-  "missions_done": "f71125cf59d4a696d2b3ac4c200c16cd6bd53449d22345bb33aa410d61457aa9",
-  "missions_essay": "bdde701bb792442c737218fbddf37a6f752e416e67c3917fbb36448a306cd942",
+  "missions_done": "17447bb56758427b018f9e03e29844bfb9ffde3c15815ea24ab3c4191b1a0e55",
+  "missions_essay": "40f2914d726f0524e85dbb4e57c76d2580e74ca34112bd63f2ecfff233760e50",
   "missions_finish_chapter": "9d9dcfc9a39679f9e2af4bccad47629fdf19d791eae5544a99750c037c8f9eb2",
   "missions_finish_chapter_named": "9e0b35334ff030799059a5a9784bc17a26187532e50ffdd7e5c2a7a3f7f14b7d",
   "missions_mock": "acc1fd99e69389cd5973b146285fdc1ed4a14a803afbc734725c1e64777e1a01",
@@ -34,7 +34,7 @@
 }
 -->
 <resources>
-    <string name="missions_done">ミッション達成</string>
+    <string name="missions_done">ミッション完了</string>
     <string name="missions_brain_power">脳力</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">脳力</string>
@@ -47,10 +47,10 @@
     <string name="missions_finish_chapter_named">「%1$s」を終える</string>
     <string name="missions_finish_chapter">章を終える</string>
     <string name="missions_rematch">トリックスターに再挑戦する</string>
-    <string name="missions_challenge">トリックスターを倒す</string>
+    <string name="missions_challenge">トリックスターに勝つ</string>
     <string name="missions_conversation">会話練習をする</string>
     <string name="missions_mock">模試を受ける</string>
-    <string name="missions_essay">ライティングを練習する</string>
+    <string name="missions_essay">小論文を書く練習をする</string>
     <!-- [action] A verb: a mission to practice. -->
     <string name="missions_practice">練習する</string>
     <string name="missions_pronunciation">発音を練習する</string>

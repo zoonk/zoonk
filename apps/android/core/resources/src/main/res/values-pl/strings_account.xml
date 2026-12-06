@@ -5,7 +5,7 @@
   "account_change": "a0a42a3aa795682f6ddee76f159781cfcba14c48514c65e7d202e591fcb30d6c",
   "account_change_email": "4e062b348372afaf65ed0320b99eec8f17fc21a5541fa2af0bce14e803e58f26",
   "account_change_username": "244f1d22966de7ed229dcb16fbfba3735d7c14eebfbb804ede8c1ff8a41ae445",
-  "account_check_email_description": "b3f0172b144e3926293b8ff6c1f50ecf9bce7963b2a190dfba9a163642263581",
+  "account_check_email_description": "0f991fcd65d432216c1a6021f4c74a5a2e4b61fdd926762f377b2ea9611d5d20",
   "account_check_email_title": "fb3a162bd926de2ca908ca96a8ecce834bb46a781a49042821320ac387521c81",
   "account_code_label": "bd914820700b396611bfd1025f719f10bb62b7e00225d9d362c7a830590e75bb",
   "account_continue": "29e8b3b8bccced68feb43c1f52302cb6a0ed4d4a9f12a1125bebd8545018da4e",
@@ -22,7 +22,7 @@
   "account_failure_rate_limited": "b43c0430073ca5717e0b24d9169cce321e6e52cb4e48a84f093486c55e3697d0",
   "account_failure_sign_in": "832205f4ea3385069d9f6777997734056b94d1d78396c9153986922829435199",
   "account_failure_wrong_code": "732ca44d0112d6bfdcc52f35e3555bc7837d8ad086b57a42f5e72697cf9f29de",
-  "account_menu_create_account": "49a7554bfb461f36af072c0868974f5ad85ee64f7a9a0c8ac2d6b71fc46a4995",
+  "account_menu_create_account": "e73317386219b7fa86ce4ee556eec97ab39551665d1a5a1b14705c639f80e50a",
   "account_menu_help": "b1c1c5be45b586be1b07de9aab69f398f5de12638868bed0bb8c0c8d5ec5a373",
   "account_menu_log_out": "ff1f429372657457a4dd2e0d7b8613dc29b2e777abf11534596ee7b64c659434",
   "account_menu_pricing": "979af0c7fbc14f5ddb9de0f32929ce269d9e8fa64442073215c6c43b2eb005dd",
@@ -39,7 +39,7 @@
   "account_save_failed": "cd10b42bddc7a91ad84d04f5320cbdbe99df4bfff99a17f8aed835d76a26123c",
   "account_send_again": "aa36ccf6e839c1d805db7968d09fef01b0d7604b38c87379c375f404b76dbbc2",
   "account_send_new_code": "e51dcd7bb40f6fd40561af27e7c2b226889b6f4345773a7f026f0fa7e8f45228",
-  "account_setup_title": "efb8e74f3312b171a539413bf86ca25b626bb796608debca6f1955c93d9038e5",
+  "account_setup_title": "3d74310438976b55d115167ed72c0ede78ffaa5f14d60c6db435836256caa163",
   "account_sign_in_expired": "6b395c683d7537b3b85f9f2e40b8295beb000450d63d05f87333022e9f9b7016",
   "account_sign_in_title": "c0118a28af864deaa40ead5c871482c00f33b0db48b713f27fd59220e037f310",
   "account_sign_out_failed": "c37f07f779e5af0653b622632180907b443dbb21a66cf8094a990f5cc3609755",
@@ -52,14 +52,14 @@
   "account_username_rules": "8ef9083ad8275c1253a1666ae8eb0ab6728288b635dc4cfc980248f442349d65",
   "account_username_taken": "61ebc5e8d49d410b475bf335bad35a3988ccb4991212eaf7b6f9de340dc24e68",
   "account_welcome_description": "92e472bb19e2c9389fc35c829872f40d2c85c2afd8043927020360f3774c599c",
-  "account_welcome_note": "daa66838dc733403b932db57f3dfa84a79c83c7482a8f03f4c73bc1c8e2eb86e",
+  "account_welcome_note": "6fb853eddde99b48735ed1d46e46fba658e8a75632151e21ef11b74502bcb079",
   "account_welcome_title": "ada7b5195919a98ca7acf1c1073984e3c81d8c9c4c1db369f32c07df6866ec5d"
 }
 -->
 <resources>
     <string name="account_welcome_title">Wiesz, czego się uczyć każdego dnia aż do wielkiego dnia.</string>
     <string name="account_welcome_description">Podaj Zoonkowi swój cel i termin. Plan dopasowuje się do twojego rozkładu dnia i zmienia się, gdy zrobisz dzień przerwy.</string>
-    <string name="account_welcome_note">Zacznij za darmo, bez konta.</string>
+    <string name="account_welcome_note">Możesz zacząć za darmo, bez konta.</string>
     <string name="account_terms">Regulamin</string>
     <string name="account_privacy">Polityka prywatności</string>
     <string name="account_sign_in_title">Zaloguj się lub utwórz konto</string>
@@ -75,7 +75,7 @@
     <string name="account_agreement">Kontynuując, akceptujesz zasady Zoonka: %1$s i %2$s.</string>
     <string name="account_check_email_title">Sprawdź pocztę</string>
     <!-- %1$s is an email address. -->
-    <string name="account_check_email_description">Wpisz kod wysłany na adres %1$s.</string>
+    <string name="account_check_email_description">Wpisz kod, który wysłaliśmy na adres %1$s.</string>
     <string name="account_code_label">Kod z wiadomości e-mail</string>
     <string name="account_send_new_code">Wyślij nowy kod</string>
     <string name="account_did_not_get_it">Kod nie dotarł?</string>
@@ -93,7 +93,7 @@
     <string name="account_failure_code_expired">Ten kod wygasł. Poproś o nowy.</string>
     <string name="account_failure_code_locked">Ten kod wpisano błędnie zbyt wiele razy. Poproś o nowy.</string>
     <string name="account_failure_sign_in">Nie udało się zalogować. Spróbuj ponownie lub napisz do nas na hello@zoonk.com.</string>
-    <string name="account_setup_title">Jak mamy cię nazywać?</string>
+    <string name="account_setup_title">Jak mamy się do ciebie zwracać?</string>
     <!-- [profile-or-buddy-name] The label of the profile name field. -->
     <string name="account_name">Imię</string>
     <string name="account_name_too_long">Wpisz maksymalnie 150 znaków.</string>
@@ -115,7 +115,7 @@
     <!-- [support] Zoonk’s help area and the form for contacting Zoonk. -->
     <string name="account_menu_help">Pomoc</string>
     <string name="account_menu_log_out">Wyloguj się</string>
-    <string name="account_menu_create_account">Utwórz bezpłatne konto</string>
+    <string name="account_menu_create_account">Załóż bezpłatne konto</string>
     <string name="account_sign_out_failed">Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.</string>
     <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
     <string name="account_name_required">Imię</string>

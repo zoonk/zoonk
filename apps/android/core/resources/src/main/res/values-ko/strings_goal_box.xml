@@ -8,14 +8,14 @@
   "goal_box_example_pick": "84da197ba7331fe283c74c752fa612393acb2cd013dbe5ad3b4fe97dfee3c205",
   "goal_box_example_topic": "39149028bcf4036ce7d54078b32d1642e607618046ecc75e97d7b5c7c3f19092",
   "goal_box_examples": "ccf4b3b338bc9b462410ae5268951281124bf13dedfb48b64509c7c4902374ee",
-  "goal_box_label": "ca4277cbaae82d06a48781d1db2e676a86b236d6874211c96dbb79e03fc66b4f",
+  "goal_box_label": "a8639c33f2d85fd31af639689b353965255c3b8b1b5ec057c0c47466dfaae795",
   "goal_box_placeholder": "8ff6a9a4dacf584b62269f81b3736eae19547ed0f0c26ca055cabb585f95ba77",
   "goal_box_submit": "a3894ea8bf4847b091cc5690fec621f3ccce12c8b8aa1b0a233e778e5669253a",
   "goal_box_write_first": "5ae0e69e9886af83f965bca979df2078753367bff95811f08848f1798beb1489"
 }
 -->
 <resources>
-    <string name="goal_box_label">내 목표는</string>
+    <string name="goal_box_label">하고 싶은 것</string>
     <!-- Example in the empty goal box. Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. %1$s is a language name. -->
     <string name="goal_box_placeholder">수능 잘 보기, %1$s 말하기…</string>
     <string name="goal_box_submit">내 계획 만들기</string>

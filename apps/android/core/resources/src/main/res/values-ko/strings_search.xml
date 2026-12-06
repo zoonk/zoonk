@@ -13,15 +13,15 @@
   "search_continue_failed": "1c338b05168b861e61257ce1ccdcbe78fafc41287f23a01517e46dd9ad0b684c",
   "search_group_account": "efeb3ec04bce136c4ced94d0926173208f055f10f2b01e69266deb1dba880d8c",
   "search_group_actions": "67382377c894073bf3b3ecda8f3fd7ccfa8fa53ac3c600ead1f14ab1a4b708a3",
-  "search_group_ask": "b62ccc9df2e391c7d1273ae4ba7edc2f8fe0e7f9126bc79947a5d9a54338ae1c",
+  "search_group_ask": "5a63e9b44c6da28034a6db348ad5cf714d28bfae36eb03f20ad179e9b9e7b9bc",
   "search_group_catalog": "51d96ead4c6507407ff0f1e7bc221c7086981cfc462259b5664b0a18a450a987",
   "search_group_explanations": "60a347f967a0984c05f1d174903cc99491e25bff46d5a6d7a4570689252063ee",
   "search_group_go_to": "ac0039c92a8159fe9ee6fa89ceaf7582524b3afb98fb72b0bf60a4c7b30ab63a",
   "search_group_goals": "99e08e61a0d0bc7f83b8129f036f2cb1d470f25545ba383705fef7dd97a74ca8",
-  "search_group_help": "23c0a3f71cfffb730fbc5a67ade140242e87805766dc23990dbee48a6b48fa23",
+  "search_group_help": "fff5f1c586d0f145b6d4ed5f59987397197d12521702c564c48de72fd98fb8d9",
   "search_group_mocks": "e86f8026f5e720fc4d803eef0f0dbfbc779da950fa4b5c10155ac8d24cc3ae2b",
   "search_group_plan": "2a56e71381d35ae62ed63346c4d0e898722d0d816aad430c5bea93b668b92f21",
-  "search_help": "e3dabf1ad85703c52e2fb58f32d43ab60c8e00db5c5c2fea2561e01640558380",
+  "search_help": "ecc42ce373cc10bed9c2fecafa3d66024152c901ca8b63b40f4e04c0cdf1a913",
   "search_home": "55399e43f18e43cb89826a640b04f8e46d09fffec3710cc1a7b918cc88d748c9",
   "search_language": "5c410d61cca1bafbb650f51bc5415d3856b1aaa6a555f33910f8af667749f805",
   "search_log_in": "5c95c0355b3187f66e47c87fad815fced6c79120830b1d67ad1fd82c72b4d718",
@@ -29,11 +29,11 @@
   "search_logbook": "babb2db9466fb0ecd3affd1bfb9b2247e299b68662ae8779155be693df2891df",
   "search_memory": "eb17045bd8fe49153fa663eb86a435ebdf678ce72d6550398b9bacb53826ce9f",
   "search_mistakes_notebook": "be5822f43ac7293403013be718998b013928f731ae2a0eb48ce4ae3d7a2abd16",
-  "search_mock_exam": "2cb5dc77ec390c6853ce00dc4b297cafe5e033f4b73fd428fffa85434fed75f2",
+  "search_mock_exam": "82e11a238cb3a7d7ea52db141d9d73fec29e1438e2a087d991c7dd0dd7c50eee",
   "search_open": "c6a32ce535c9b936222777fc91045975b6c80917f266063566c285179e58c6ac",
-  "search_placeholder": "359d7fdc0f395a2d85da820c518285b39ffab6c2be0034a178a3e3298460c28a",
+  "search_placeholder": "eb70cba02cdb63e6ca0e33b949eb1a35950ffbe7d1040ac6c550951e95046ce2",
   "search_practice_mistakes": "787b54dd85a638a5dd51ddfc2c28241ed29e51e96b6be33a5bd9de426ec355fa",
-  "search_preferences": "1ff2dd6914006c673ad4892e25dc4475e3f303059b3c52cd7ac593f8c25ebdbd",
+  "search_preferences": "8a5d09243aa0b41ceff356f6d348c00329a60ec6b66970126e0de074b708660f",
   "search_pricing": "fc8e396ee2df39663d8a39d63e4e030eab7a511909ff84c65394cb8062ba25b3",
   "search_profile": "14be49ecaeafeb47173980c76fb49b2c043ded9fe6d7e33edef6815b0f6830d1",
   "search_send_feedback_keywords": "7b487c643c87c8202ce81b3f7331ce1b51257bf971907b402fd72382f50900a5",
@@ -49,7 +49,7 @@
 }
 -->
 <resources>
-    <string name="search_placeholder">검색 또는 질문…</string>
+    <string name="search_placeholder">검색하거나 물어보기…</string>
     <string name="search_open">검색 또는 질문</string>
     <string name="search_close">검색 닫기</string>
     <string name="search_clear">검색어 지우기</string>
@@ -63,8 +63,8 @@
     <string name="search_group_catalog">카탈로그에서</string>
     <string name="search_group_account">내 계정</string>
     <!-- [support] The search group for results about Zoonk support. -->
-    <string name="search_group_help">도움말</string>
-    <string name="search_group_ask">질문하기</string>
+    <string name="search_group_help">도움 요청</string>
+    <string name="search_group_ask">물어보기</string>
     <string name="search_continue">오늘의 학습 이어가기</string>
     <string name="search_take_mock">모의고사 보기</string>
     <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
@@ -76,7 +76,7 @@
     <string name="search_mistakes_notebook">오답 노트</string>
     <string name="search_logbook">학습 일지</string>
     <string name="search_switch_goal">%1$s(으)로 전환하기</string>
-    <string name="search_mock_exam">모의고사 %1$s</string>
+    <string name="search_mock_exam">%1$s회 모의고사</string>
     <string name="search_home">홈</string>
     <string name="search_start_goal">목표 시작하기</string>
     <string name="search_pricing">요금제</string>
@@ -86,13 +86,13 @@
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
     <string name="search_send_feedback_keywords">bug, 버그, 오류, 문제, 신고, 제보, 아이디어, 제안, 기능 요청, 문의</string>
     <!-- [support] Opens Zoonk's Help page from search. -->
-    <string name="search_help">도움말</string>
+    <string name="search_help">도움 요청</string>
     <string name="search_settings">설정</string>
     <string name="search_profile">프로필</string>
     <string name="search_memory">메모리</string>
     <string name="search_subscription">구독</string>
     <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
-    <string name="search_preferences">사용 환경</string>
+    <string name="search_preferences">환경설정</string>
     <string name="search_appearance">화면 설정</string>
     <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">언어</string>

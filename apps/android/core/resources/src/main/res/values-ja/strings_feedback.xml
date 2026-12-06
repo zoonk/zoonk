@@ -9,7 +9,7 @@
   "feedback_help_by_email": "ccf3c075269ddb8a5bb9ee6149444ee27882824404b5a378438028b516dc2aed",
   "feedback_help_description": "8b1920b886097a3ad0cfc431762c7f61b9002f1335e4aa487682cfcefe5ef9c2",
   "feedback_message": "de05b4aba1c2b7b3c6aa5b5c1b875a7229e916338c9363022441d4f4c8942fbc",
-  "feedback_message_placeholder": "d5eaf2139cf5bee1be20d80911fd86c8f92d7a13386fec02a7322ef44271f4bf",
+  "feedback_message_placeholder": "da55fb12dca008f3bd18724df6daba28a8b9af1d3ae1a12b6345bc74324d90fb",
   "feedback_more": "fdce4da14e3a4e12d2629210dfb98300d7bd91cafda4185cbf51ed71eddfc8a4",
   "feedback_placeholder_idea": "0410ec94484c5f2724f7338305675824eacbc76411140a952d51b1afd7cf66be",
   "feedback_placeholder_problem": "f75c2e70bdeae447a7ebf65b51248e52e0879a723021f378f2e642cff426479e",
@@ -29,7 +29,7 @@
 <resources>
     <string name="feedback_help_description">質問や問題の報告、アイデアをお寄せください。メールでお返事します。</string>
     <string name="feedback_message">メッセージ</string>
-    <string name="feedback_message_placeholder">どのようなことでお困りですか？</string>
+    <string name="feedback_message_placeholder">何かお手伝いできることはありますか？</string>
     <string name="feedback_screen_attached">この画面が添付されています</string>
     <string name="feedback_email">返信先のメールアドレス</string>
     <string name="feedback_send">メッセージを送信する</string>

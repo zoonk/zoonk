@@ -10,7 +10,7 @@
   "goal_box_examples": "3e7d03ff2ddcbb589ce02550e555dac808783de5a7eb84168a148436ba2011b4",
   "goal_box_label": "dbaec0f372f90ad4f52d3c288ba23f5d89e152ab54cec28f3aea0a087f47737c",
   "goal_box_placeholder": "b9cebca52c41105a2f5640c2dd1a2d9adb0c0fca413f57f14b2440209f9f3e2a",
-  "goal_box_submit": "d5815ba2324ca90de748871a9e68eef23e20728873057fd0b4e671efd5b084ac",
+  "goal_box_submit": "7bd3a986f5651f000ce3d7b0bb0ef70b2b1e622c13238819d488be6e07216e0f",
   "goal_box_write_first": "0ceeac1c4eaed9e96e92658e1594ca9da6f84d1c258aa11ec7c8c8c4827be95f"
 }
 -->
@@ -18,7 +18,7 @@
     <string name="goal_box_label">Je veux</string>
     <!-- Example in the empty goal box. Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. %1$s is a language name. -->
     <string name="goal_box_placeholder">réussir le bac, parler %1$s…</string>
-    <string name="goal_box_submit">Préparer mon plan</string>
+    <string name="goal_box_submit">Créer mon plan</string>
     <string name="goal_box_write_first">Écris d’abord ton objectif dans la zone de texte, avec tes propres mots.</string>
     <string name="goal_box_examples">Exemples</string>
     <!-- What TalkBack says a tap on an example does: it sends that example as the learner's goal. -->

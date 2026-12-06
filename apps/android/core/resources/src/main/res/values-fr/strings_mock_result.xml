@@ -5,15 +5,15 @@
   "mock_result_about_title": "3172a478e708e0b2dba1e4bd6197c4e9588c7eee7a641e8379dac067a291145e",
   "mock_result_after": "05306391159e350946a0ae13a5f1a366acfaf6a4b92109dfbebaab0196ea34b2",
   "mock_result_answers": "922646dae42204f91f570037bcb838f36c5537aa95ec2a87c13b8cd6af696541",
-  "mock_result_below_minimum": "10e24f5bf40675e38b3b2e9164e47ae9c4aac8d3e847064967d582c2457991df",
-  "mock_result_below_minimum_named": "863ad5954a0fe62925eb3cbf6ea5217b4e5f3fb3b78b91ba1ad9da78d240a0ef",
+  "mock_result_below_minimum": "d746f76ec8707e40c76dfb1c9cef66f25f2a13952bb28c4972e82c140eb9054a",
+  "mock_result_below_minimum_named": "6c682868dab3f8d648c7d780dcac69db41c6724ad7468474e75a1d03e2f29b41",
   "mock_result_below_minimum_percent": "b48135e883c6939dce8e681a568bb6f0e52e9a1af7a0d124745eb6a13b9cf44b",
   "mock_result_below_minimum_points": "8a45f1caace3d267906eb3e0ba992e9c82e7d8f4e84656f26678dc9816cb0c3d",
   "mock_result_below_minimum_points_decimal": "2b7422b7795e0aec6552d275400215c5ed4ac60ab52c1652c7d1b027bbdd1192",
   "mock_result_below_percent": "a7ddeacdc8480b1604c66e5a2741bffdf4211f4279e51beb48970893abce2492",
   "mock_result_blank": "6dbc169a2e15d62353f8bedc3a77e1c1fe68fa94e2736f1c18d5253e552acded",
   "mock_result_blank_gain": "9dd4a26d2d06fe5ab2d3ebcef70f47f210cc4b9f6a80a97be68fc8231307fedf",
-  "mock_result_blank_wrong": "b0ebd4b0efa96589f4b25ec946ef58fd29a2cb9b4873ff2791acd70689b1c5b7",
+  "mock_result_blank_wrong": "6baa92880c417b8ecc05e3dc807a9b8e22ec5a294136a98897f9d173b704037f",
   "mock_result_by_area": "729d8a4e3ff80bc4e577da88ca7bc5cc897df24a0d38574ff0489abfcca8b586",
   "mock_result_by_test": "ea0b241368aa6fbf2f76c0e30ba14a51a4ee67569f7a8ff9b60d65547f62b6e8",
   "mock_result_by_topic": "d89fea118fc66137717a411e309fe474a8e134dd89a5e2bb14d2fecef78d44d9",
@@ -24,68 +24,68 @@
   "mock_result_count_right": "8c9ec45565cdbe45577ce2d320d967a0ebe3b8ca0afd3c7d7977b03bdad6ecce",
   "mock_result_count_wrong": "75634818bbf86659f3c4167b73f2c76b38665e502e286a5e75bf28b2b5bd47ef",
   "mock_result_details": "d07089df4f48b9011608abd69e56827008f65b5085d20507441ede06737f40d9",
-  "mock_result_down": "f93678e32ab09886a14ab24ebd528b00f01ac37bfe39d59e69cc7c656b305d09",
+  "mock_result_down": "5d8df575c10a0164d054f4ccf248d0fe3d0443ee178dea8a0931cc8fc91dc5b8",
   "mock_result_down_from": "dc6f04037848c9cb2f27a724ed8ad0237f6f99ce0c6ab64d0333f9af4cdff3d1",
   "mock_result_easy_missed": "72de2f82f591b70cbe8f2966f073a2a1faed1cf18164770127d26671f7ba9af2",
   "mock_result_easy_questions": "3e21aa69c7b170b5512f819dae37b4db01f43cc2bda50042da547c53d7608410",
   "mock_result_estimate_detail": "d0cdcb4b92b75d0d5db930302c10eae0c2f74d8c355e0b69cda633b715927474",
   "mock_result_every_minimum": "53d525cf6aea834bd466e2705af6b190b864ccfe9315ef50ab8a5b21ee1f8901",
   "mock_result_grade_it": "4adff0c56eb8d628144846d40391212f9bdf804be8689c91c1459c1396a8bc15",
-  "mock_result_grading": "5e172058740622ef0250954bec30dba7a96a327fc6f763f5319a79df821281c3",
-  "mock_result_grading_failed": "2d2d45f97a948db707d466dc2cb0b875555204cb00cf6098e7b7e24eacc19636",
-  "mock_result_grading_slow": "56d311508af8b9c1953d621d3e7e659c3c4796a1d65595fb55d675fba04043f7",
+  "mock_result_grading": "8e9e9c45e656975cc21be74a4cccac96b0a1d6eb1588d7745611b778c568367f",
+  "mock_result_grading_failed": "b05f5ccbe49afe8e7dd533b6180fd0d293ed1cad389b6fa84b5d40072bb355f6",
+  "mock_result_grading_slow": "8f4f99c6e7f668f862581beb232b90038c990c1fe73ddc80ffa403fcb9d6db38",
   "mock_result_had_of": "582792852b901b965469338bfefb24cf6ba37951dedc2006c3fd2223e265f692",
   "mock_result_insights": "bab434f691fe7fad549502b7995253d125ae60d131403f50e24d4f0d813b5e98",
   "mock_result_keep_answering": "7dfe44256e2f12677fd939c8d2fbcc95fd2e8bf69d1eb9b365d3f4ce425f103f",
   "mock_result_keep_them": "3dff3e434d564f80d565cbe22a13b3a7bbee7720ef37af9d5093d69fea751952",
-  "mock_result_left_at_timeout": "b59c2ca2ca2917557c073c48ac8f68de3298acd952700dbd12ee07e527dfa0a4",
+  "mock_result_left_at_timeout": "9df8012de929f6034aff566d9ac78b3b4c279d4042a453cdee43f3bf4577abea",
   "mock_result_left_blank": "22932c7905dfa58bcc48d98d90e81b4ecaef386508da9accc51731c028967794",
   "mock_result_left_out_choice": "892ea1b64838dcb223a471b7bd56fe952202357875d875322ecf083fa0ece049",
-  "mock_result_left_out_listening": "321a098266f233e606816e4e653202da3a1db871bd9d525d26b33141dc485df5",
-  "mock_result_left_out_named": "dd6d96afd6c5f68b37682afd3ae071e9f1df8acfb8ad6e39a4fa73cbd243c1e8",
+  "mock_result_left_out_listening": "24051a625ef0d513a29596204fd2e0aee6e9a3979e23df86ca39c5ec2024bbc1",
+  "mock_result_left_out_named": "ccab20a968b84d5b51662a49fa071ac6e2808c2b13ef6096bd7acf2300d4213f",
   "mock_result_left_out_practical": "132de44fc91bead20b66f4f7e71247cfca2741d23de2b923520f1355c61e356f",
   "mock_result_left_out_practical_named": "59a62354b4bf2cc7381b13dfd3ce5f45261cb5274d6e26f704f1483cdf2787ef",
-  "mock_result_left_out_speaking": "26b1e725115a5883eee71c2f2163459d85c93967c8b628127bc6674394abeacf",
-  "mock_result_left_out_written_in_full": "cb1684d07f3a17d39dd4ce1c7146e014d6f52b753f399a117ad90dfb35152d3d",
-  "mock_result_more_topics": "7597ab8948f3aaddfa8398867c9c6431abd3207e47646d5aa3ccc7acdde7ae8a",
+  "mock_result_left_out_speaking": "0bca757e9f2e60557f43851e9d32dd10a65032a71bb62e9afb7de94decc7e115",
+  "mock_result_left_out_written_in_full": "4ff2906bc6758c115189d886a9f0abcf577b8da0c660cb4ffb0bb590c8f1d050",
+  "mock_result_more_topics": "7aab1e82c7ab58b91552dd72ec2c9d3e3214e629ff89b5f4305e45f80e74aee1",
   "mock_result_needs_percent": "03724bb2730c861b029114090087e4a01cefa0a92df10a625c4d762bcebaee7a",
   "mock_result_needs_points": "3ad26a4d5e1a02671f71df438ef2108efd590f20ed8b6834a6f2375672a9cf0d",
   "mock_result_needs_points_decimal": "19a4c426b9b37528518e4e2980138665c671915e0c164664d8f68b69021957a8",
   "mock_result_net_score": "d78758b0ca05cf53115f736634caaa4ea89754404388f04ef9e4ee323c48e8c6",
   "mock_result_no_estimate": "86ffd03060ca9c5a5267813ee529bf6ce993a0b42594f5ce0154fc3df875ea76",
   "mock_result_not_done": "59feafceae261aa34a69521c7e45f408b83fa17cfcbe269cb2f82355baadc33c",
-  "mock_result_not_every_task": "3e9a1caa600a31fdc32670c304b0fb31c14aeefa6c8b659e1d097d1400fd2a8b",
+  "mock_result_not_every_task": "12b2b95c580d9a54b7bc397b111d6490d1f0b139e08a838f0f0c4c8ae6826915",
   "mock_result_not_graded": "239a628f6491d71453f7472bf25e600530f07633d647e16590ed6821f3f2fe1d",
-  "mock_result_notice_scoring": "f766a3049bfc85c050fa81c1815cdf541c9e20d77fd91f230f305503e5fbaa44",
+  "mock_result_notice_scoring": "f5fa4e090b8ca0febcbdee6e2f4285a67b85df0973c340024c7f830343aec7df",
   "mock_result_of": "72fad78bebc0e925cd7917e79f2ef338228f6237b8dc54276e99edc82ae5837b",
   "mock_result_partly_right": "a0b1ea0f71473c83c6eb8dd5d1062237c0d0eb3154e1f298cd4cb54aaeb7674b",
-  "mock_result_pass_floor": "7c421dccc0f5ab742fd86ae4d09d57de9a5e6c794de76dc1286487ce7f56d69a",
-  "mock_result_pass_group": "1e1f7f7a5b2baa1926f11f8c348c4ebf1ebb55389aaaf952945c2035102c365d",
-  "mock_result_pass_marks_language": "3431b31e9b13f3c8503673df2c23e98302c835e3e585d5593eb3731e19c8fab5",
-  "mock_result_pass_paper": "a92e5abdcbcc37ac6eb51d3cfed2d4ece8752cf95d7e99334b91ba8d504260bf",
-  "mock_result_pass_score": "a83e92fe758aaf01c08be992b0e3a815b7dbe91faa4adedc0d198f758d45a00e",
+  "mock_result_pass_floor": "002980398e7df8bade4f65e31e5be1cdc88457f45d2763c74d038f354ca6d012",
+  "mock_result_pass_group": "af72f8a11c9710cf2c46b1732b4e0ba575c4b925c2cfe0d12e3d0848653aa38c",
+  "mock_result_pass_marks_language": "c3444bb581d4e7d1eca012e3f758685a9cbf584cba28b3a70ecb048eab931087",
+  "mock_result_pass_paper": "390a333443f38b921225747d62c2be64de3adfd05bd51f5f26b4c4a351817808",
+  "mock_result_pass_score": "a4c76a33fe5383bfd2bc6b0dd431695e686fa01f2683af79c4438178d1d07b2c",
   "mock_result_plan_moved": "c77e5237a208185fc9c80050e42cc8d583ca3ce907a2081998ac5476a21a9ceb",
   "mock_result_plan_not_saved": "30a842d5f9ad82b81d5be1a82eeb6de50e1d9f438b9371358e06c0ac81f41837",
-  "mock_result_plan_unchanged": "7d0cde031bc422e649a55ed42b4d07d6846967580e8d4aebdfa3c857113d21a7",
+  "mock_result_plan_unchanged": "589bdc47a1be33040bac405000bd868abe953dc7460d77462556f99dbd7cc9f6",
   "mock_result_points": "69b1f0fa29397a007aacfd8ab2c37102b2fb9c40b75428281cb2f1f966df6598",
   "mock_result_points_of": "713361310f7172c6def484259aca09dbbc60f9b536d1f3f6b5fefab4e1b39a39",
   "mock_result_prepared": "b21dd4a45f4cc765d570a7e206d87fa07d005143d4b64d85e3ef09d6c828a67f",
-  "mock_result_projected_total": "37544392b793a66f9fd85f4c3e0f3c7307a3146f94feb0679c7dd95d94a03e6a",
+  "mock_result_projected_total": "be767d043e44b26294bcf6404e98b87d9a69401920ffc62c0386f29b129ecaf6",
   "mock_result_qualifying": "2ba00738d7d6ab2c3d0321ac4fd12997e7fd5573009ee9e470046a9833f5cad9",
   "mock_result_question": "0ab27e3132dd02552996107f90adb6171bb8f9351e59082badedfaf2177711c7",
   "mock_result_range": "df8b90eb065e19b9c747c64c9c4fffc7c8deeba3bc70d6d7276ad234a7317d56",
   "mock_result_range_estimated": "019d12d07346290fd45a75040b7188bdca67cb7bb88753c40744819926651c8d",
-  "mock_result_reached_percent": "3d7c050f1cebac4f2bb6d7cbce11768fd70efeaecf0a9a5cafc15286a90491c9",
+  "mock_result_reached_percent": "71f5002eea131fdfb8591f81f14c8a7a43073921ba2551698e212c2bdb9e948d",
   "mock_result_reached_points": "6978d3493d22b7ff8c1b1d3a64f64de1ce2e89adc624de069f027288a52c4fe9",
   "mock_result_reached_points_decimal": "6954e8d4104a7792c97c55e89cecd262b6b1f83c94c5113f84fc2e7defc36359",
-  "mock_result_relative": "781baf78ea60af3ed32d31a2ba9bdb017e7772ebea64f90f914d10b7e86309e1",
+  "mock_result_relative": "1d0744513f058b29eaeb2d11ded9e0911e08f4e56cdd07988b6636ca7def72aa",
   "mock_result_repeats": "0cc9ba06d527ce929af031a7aa19861cb5cf068098872c5e4a2fc0647e4e602a",
   "mock_result_review": "bf2051191c08675d972d0bb779333621dc3b99660c407cd370696262af57af7c",
   "mock_result_right": "bd3922e5c9022a2e211f95020e6e43109e76bc4e562ccc1ecb50a7b27882c0b7",
   "mock_result_right_answers": "05ab782f2fe9cec501792800e7a29136928b5a3f75c77d59efa7428e4504f30f",
   "mock_result_right_of": "3baf06aecb49dd9701628390a97661fbcac0e70463532520721bbb124b8d7adf",
-  "mock_result_scale": "fb63bea543749a82b4b4b88effdad41103e509fbeb829149e4c76b7397d621b9",
-  "mock_result_scale_named": "bbcc2c8f8b34e07dead4359156f86ebac3d6dd560cc134de76578becc28ac7f3",
+  "mock_result_scale": "87d0408d54d5f1ac249670da847b21f3a963045a671a04e97f048e07bfe1885a",
+  "mock_result_scale_named": "7273bbcf82fe5e786483b6e3ac1f8dced00f0e2269af59cbc10475cc2af33bb9",
   "mock_result_scale_score": "f678376731ea07dffa18fb4fb8787b3f308d89ffb03f28c9991aadc26ac1b3cb",
   "mock_result_scale_score_named": "4d38ae562ee0c1abf19207565af99e4bc85ed08cd8aeacc55708bdd65da893a9",
   "mock_result_see_feedback": "6218bcbff3070b77002ea72644eee592a569b28b7c7a4a2454f3458b912f286b",
@@ -93,19 +93,19 @@
   "mock_result_short_points_decimal": "8fd9639ef229b18bcda97a6869b84bca74476ac33fd8558c2bab45be15b22917",
   "mock_result_shows_right": "98b2ccf86226a24edd34eb9250472406554d5bffa1a5197599d5d478b6598c13",
   "mock_result_size_guide": "86a91e7450526f58cf0916ad01ac2c108a2288cb7f8161873aa2d8024a47d6d6",
-  "mock_result_size_material": "c4aa11e2a6b8acb1b7b5ed0535e7fdb7ad5f4cad80815687168c6c1121b3645b",
+  "mock_result_size_material": "b125fbdd4e53129f86eaa895eda4ddde2643c74403a500f30311825604109955",
   "mock_result_skip_done": "e98ecb62bb47a35babc919e0e37a925c256e42009d3b223c7994cbdab7dc07d4",
   "mock_result_skip_them": "ec6311d1afa2e2b435a56ce9d5b348edacad8a06fe71c53389706bae4253748a",
   "mock_result_skip_title": "dd05d2597240bb519e357273ce0c5e91525888b116a0ea36f62ad457378bc9d9",
   "mock_result_strongest": "2acefc8831bb2133244cb68ec36dff3ba0fa42850f749a6871536eba636ca12e",
   "mock_result_strongest_only": "ae2469e4b5af1d459944cd0199f88aa386530b2bd03b8ece63d77bef87e7a663",
-  "mock_result_task_not_graded": "467ce34e811ce6e81f0c2284aabd41440dd15c349f584877b9cdfe98bdc17f0f",
+  "mock_result_task_not_graded": "7a16de435163b53a9a6585c4be79b4ebad85406ad9400a6558e16824b56485f2",
   "mock_result_tests_together": "7a3e99435d8e7725e987d75c6248003be4877be80c03f1507d35d4a03b012553",
-  "mock_result_timing": "d0762aedda9d66c325294289d1daa28a9378638356204ad7a868768ae792e477",
+  "mock_result_timing": "d95fbca12b3f59b6a87a5cba30219986c8e2085b238ccdff3e02808ee9e2d140",
   "mock_result_timing_area": "4c69b8ccac5e0a4d0985c72e57d8fe8794813db4d411f022d991ef446a0b4a66",
   "mock_result_to_pass": "ab2426bd19ef889ed4d3c75b6b4630426788c1379e888abaa098895b5210e2c2",
-  "mock_result_typed_estimate": "acadb88c6f27f2df4fe78f55f80cfe910ca73f697aed4c0f1c8dd8a2786eed1c",
-  "mock_result_typed_no_estimate": "e383896f6f008534158d1f0acac4fe2d90fb1819e0e936d68936f8b93e9a34cd",
+  "mock_result_typed_estimate": "9963f6884b07fe7e119c7a52049ac2a5369bf47eb0129869a00b414f333f6861",
+  "mock_result_typed_no_estimate": "3a8d3bda717b65b4110185da68cea477524fc657f081f84ce6a7d71977e7a1eb",
   "mock_result_unjudged_percent": "e24d4744733c351098e3ab9ac7c31e2baecf0b83e32b447ba3521e2efa61d373",
   "mock_result_unjudged_points": "35a48cb3fec6a130554b8080e653ec019b1dce759940d8c9e2ac6cdd39543b3c",
   "mock_result_unjudged_points_decimal": "8d2f841a3af7fb1bd2ba724c04e6d245e1bb45946d7d1f18eda32ddb1d3b7973",
@@ -136,7 +136,7 @@
     <string name="mock_result_prepared">%1$s de préparation</string>
     <string name="mock_result_up">+%1$s depuis le dernier examen blanc</string>
     <!-- %1$s is the drop with its minus sign, such as "−12". -->
-    <string name="mock_result_down">%1$s depuis le dernier examen blanc</string>
+    <string name="mock_result_down">%1$s depuis le précédent</string>
     <string name="mock_result_every_minimum">Tu as atteint tous les minimums requis dans cet examen blanc.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Ton point fort : %1$s. À travailler : %2$s.</string>
@@ -163,26 +163,26 @@
     <string name="mock_result_count_partly_right">partiellement justes</string>
     <!-- After a count of a mock exam's answers in its legend, like "3 blank". -->
     <string name="mock_result_count_blank">sans réponse</string>
-    <string name="mock_result_blank_wrong">Les réponses laissées vides sont comptées comme fausses.</string>
+    <string name="mock_result_blank_wrong">Les réponses laissées en blanc comptent comme des erreurs.</string>
     <string name="mock_result_to_pass">Pour réussir</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">Pour %1$s, selon les documents de l’examen.</string>
+    <string name="mock_result_pass_marks_language">En %1$s, comme indiqué dans les documents de l’examen.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
-    <string name="mock_result_scale_named">L’examen réel utilise l’échelle %1$s, de %2$s à %3$s.</string>
-    <string name="mock_result_scale">L’examen réel donne des notes de %1$s à %2$s.</string>
+    <string name="mock_result_scale_named">L’examen officiel est noté selon l’échelle %1$s, de %2$s à %3$s.</string>
+    <string name="mock_result_scale">À l’examen officiel, le score va de %1$s à %2$s.</string>
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">Environ %1$s sur l’échelle %2$s, de %3$s à %4$s.</string>
     <string name="mock_result_scale_score">Environ %1$s sur l’échelle de l’examen, de %2$s à %3$s.</string>
-    <string name="mock_result_pass_score">Pour réussir : %1$s ou plus.</string>
+    <string name="mock_result_pass_score">Pour réussir : %1$s ou plus.</string>
     <!-- %1$s is the rule in the notice's own words. -->
-    <string name="mock_result_notice_scoring">Comment l’examen réel note cette épreuve : %1$s</string>
-    <string name="mock_result_relative">Le vrai examen établit ton classement parmi les autres candidats.</string>
+    <string name="mock_result_notice_scoring">Comment l’examen officiel le note : %1$s</string>
+    <string name="mock_result_relative">Le vrai examen te classe parmi les autres candidats.</string>
     <string name="mock_result_shows_right">Cet examen blanc indique combien de bonnes réponses tu as données.</string>
-    <string name="mock_result_left_out_written_in_full">%1$s ne figure que dans les examens blancs complets.</string>
+    <string name="mock_result_left_out_written_in_full">%1$s figure uniquement dans les examens blancs complets.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
-    <string name="mock_result_left_out_named">%1$s ne figure pas encore dans les examens blancs.</string>
-    <string name="mock_result_left_out_listening">L’écoute ne figure pas encore dans les examens blancs.</string>
-    <string name="mock_result_left_out_speaking">La partie d’expression orale ne figure pas encore dans les examens blancs.</string>
+    <string name="mock_result_left_out_named">%1$s ne fait pas encore partie des examens blancs.</string>
+    <string name="mock_result_left_out_listening">L’écoute ne fait pas encore partie des examens blancs.</string>
+    <string name="mock_result_left_out_speaking">La partie d’expression orale n’est pas encore proposée dans les examens blancs.</string>
     <!-- %1$s is the exam's name for a practical test, such as "Driving test". -->
     <string name="mock_result_left_out_practical_named">%1$s ne peut pas faire partie d’un examen blanc.</string>
     <string name="mock_result_left_out_practical">L’épreuve pratique ne peut pas faire partie d’un examen blanc.</string>
@@ -202,9 +202,9 @@
     </plurals>
     <!-- %2$s is a duration, such as "4 hr". -->
     <plurals name="mock_result_size_material">
-        <item quantity="one">Tes documents ne précisent pas le nombre de questions de l’épreuve. Cet examen blanc proposait donc %1$d question à faire en %2$s.</item>
-        <item quantity="many">Tes documents ne précisent pas le nombre de questions de l’épreuve. Cet examen blanc proposait donc %1$d questions à faire en %2$s.</item>
-        <item quantity="other">Tes documents ne précisent pas le nombre de questions de l’épreuve. Cet examen blanc proposait donc %1$d questions à faire en %2$s.</item>
+        <item quantity="one">Tes documents ne précisent pas le nombre de questions du contrôle, donc cet examen blanc proposait %1$d question à faire en %2$s.</item>
+        <item quantity="many">Tes documents ne précisent pas le nombre de questions du contrôle, donc cet examen blanc proposait %1$d questions à faire en %2$s.</item>
+        <item quantity="other">Tes documents ne précisent pas le nombre de questions du contrôle, donc cet examen blanc proposait %1$d questions à faire en %2$s.</item>
     </plurals>
     <plurals name="mock_result_repeats">
         <item quantity="one">%d question avait déjà été posée.</item>
@@ -232,7 +232,7 @@
     <!-- Under a test that missed its minimum, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is how many points it's short, with decimals; %2$s is the points it needs. -->
     <string name="mock_result_short_points_decimal">Il manque %1$s points sur les %2$s nécessaires</string>
     <!-- Under a test that reached its minimum. %1$s is the percent of its points it needs, such as "40%". -->
-    <string name="mock_result_reached_percent">Seuil requis de %1$s atteint</string>
+    <string name="mock_result_reached_percent">Seuil de %1$s atteint</string>
     <!-- Under a test that reached its minimum. %1$s is the points it needs, possibly a decimal. -->
     <plurals name="mock_result_reached_points">
         <item quantity="one">Seuil requis de %1$s point atteint</item>
@@ -253,9 +253,9 @@
     <!-- Under a test whose minimum this mock can't judge, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points it needs, with decimals. -->
     <string name="mock_result_needs_points_decimal">Il faut %1$s points</string>
     <!-- The result's headline when the objective tests together missed the least they need. -->
-    <string name="mock_result_below_minimum">En dessous du minimum requis à l’examen</string>
+    <string name="mock_result_below_minimum">Sous le minimum requis pour l’examen</string>
     <!-- The result's headline when one test missed the least it needs. %1$s is the test, such as "P1". -->
-    <string name="mock_result_below_minimum_named">En dessous du minimum requis pour %1$s</string>
+    <string name="mock_result_below_minimum_named">Sous le minimum requis pour %1$s</string>
     <!-- Under mock_result_below_minimum. %1$s is the score as a percent of the points, such as "38%"; %2$s is the percent needed, such as "40%". -->
     <string name="mock_result_below_minimum_percent">Tu as obtenu %1$s. Le minimum est de %2$s.</string>
     <!-- Under mock_result_below_minimum. %1$s is how many points are missing, possibly a decimal; %2$s is the points needed. -->
@@ -267,7 +267,7 @@
     <!-- mock_result_below_minimum_points in the form a language gives decimal numbers (Polish "1,5 punktu"). -->
     <string name="mock_result_below_minimum_points_decimal">%1$s points de moins que le minimum requis, %2$s.</string>
     <!-- A part of the exam's mock, projected onto the whole exam. %1$s is the projected points; %2$s the exam's most points. -->
-    <string name="mock_result_projected_total">Environ %1$s sur %2$s points pour l’ensemble de l’examen.</string>
+    <string name="mock_result_projected_total">Environ %1$s points sur %2$s pour l’ensemble de l’examen.</string>
     <!-- A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%". -->
     <string name="mock_result_unjudged_together_percent">Il faut obtenir %1$s des points sur l’ensemble des épreuves objectives, mais cet examen blanc ne les inclut pas toutes.</string>
     <!-- A minimum this mock couldn't check. %1$s is the points the objective tests need together, possibly a decimal. -->
@@ -291,12 +291,12 @@
     <string name="mock_result_by_topic">Par sujet</string>
     <string name="mock_result_by_area">Par matière</string>
     <plurals name="mock_result_more_topics">
-        <item quantity="one">%d thème supplémentaire</item>
-        <item quantity="many">%d thèmes supplémentaires</item>
-        <item quantity="other">%d thèmes supplémentaires</item>
+        <item quantity="one">%d sujet de plus</item>
+        <item quantity="many">%d sujets de plus</item>
+        <item quantity="other">%d sujets de plus</item>
     </plurals>
     <string name="mock_result_insights">Ce qui ressort</string>
-    <string name="mock_result_timing">Temps</string>
+    <string name="mock_result_timing">Gestion du temps</string>
     <!-- %1$d is the seconds the learner took per question in one subject; %2$s is that subject's name, such as "Mathematics"; %3$s is the seconds to aim for. -->
     <plurals name="mock_result_timing_area">
         <item quantity="one">%1$d seconde par question en %2$s. Vise %3$s ou moins.</item>
@@ -304,9 +304,9 @@
         <item quantity="other">%1$d secondes par question en %2$s. Vise %3$s ou moins.</item>
     </plurals>
     <plurals name="mock_result_left_at_timeout">
-        <item quantity="one">%d question restait quand le temps est écoulé.</item>
-        <item quantity="many">%d questions restaient quand le temps est écoulé.</item>
-        <item quantity="other">%d questions restaient quand le temps est écoulé.</item>
+        <item quantity="one">Il restait %d question à la fin du temps imparti.</item>
+        <item quantity="many">Il restait %d questions à la fin du temps imparti.</item>
+        <item quantity="other">Il restait %d questions à la fin du temps imparti.</item>
     </plurals>
     <string name="mock_result_easy_questions">Questions faciles</string>
     <plurals name="mock_result_easy_missed">
@@ -334,9 +334,9 @@
     <string name="mock_result_review">Questions à réviser</string>
     <string name="mock_result_question">Question %1$d</string>
     <string name="mock_result_left_blank">Tu n’as pas répondu.</string>
-    <string name="mock_result_grading">Évaluation selon le barème de l’examen. Cela peut prendre jusqu’à 30 secondes.</string>
-    <string name="mock_result_grading_slow">Évaluation toujours en cours. Ça prend plus de temps que d’habitude.</string>
-    <string name="mock_result_grading_failed">Ça n’a pas fonctionné. Réessaie dans un instant.</string>
+    <string name="mock_result_grading">Correction selon le barème de l’examen. Cela peut prendre jusqu’à 30 s.</string>
+    <string name="mock_result_grading_slow">La correction est toujours en cours. Elle prend plus de temps que d’habitude.</string>
+    <string name="mock_result_grading_failed">Ça n’a pas marché. Réessaie dans un instant.</string>
     <string name="mock_result_not_graded">Elle n’a pas encore été évaluée.</string>
     <string name="mock_result_grade_it">Évaluer</string>
     <string name="mock_result_no_estimate">Aucune estimation</string>
@@ -344,14 +344,14 @@
     <string name="mock_result_about_points">Environ %1$s sur %2$s</string>
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Score estimé, de 0 à %1$s</string>
-    <string name="mock_result_not_every_task">Toutes les tâches n’ont pas été faites, donc aucune estimation n’est disponible pour cette épreuve.</string>
-    <string name="mock_result_typed_no_estimate">Tu as répondu par écrit à au moins une tâche, et cela ne permet pas de savoir comment tu t’exprimes à l’oral. L’épreuve orale n’a donc pas d’estimation. La prochaine fois, réponds à l’oral à chaque tâche pour en obtenir une.</string>
-    <string name="mock_result_task_not_graded">Une tâche n’a pas pu être évaluée, donc l’épreuve orale n’a pas d’estimation.</string>
-    <string name="mock_result_typed_estimate">Tu as répondu par écrit à au moins une tâche, donc l’estimation ne tient pas compte de ta façon de parler pour cette tâche.</string>
+    <string name="mock_result_not_every_task">Toutes les tâches n’ont pas été faites, donc il n’y a pas d’estimation pour cette épreuve.</string>
+    <string name="mock_result_typed_no_estimate">Tu as répondu par écrit à au moins une tâche. Comme cela ne permet pas d’évaluer ta façon de parler, il n’y a pas d’estimation pour la partie orale. La prochaine fois, réponds à chaque tâche à l’oral pour en obtenir une.</string>
+    <string name="mock_result_task_not_graded">Une tâche n’a pas pu être évaluée, donc il n’y a pas d’estimation pour la partie orale.</string>
+    <string name="mock_result_typed_estimate">Tu as répondu par écrit à au moins une tâche, donc l’estimation ne tient pas compte de ta façon de parler pour les réponses concernées.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
-    <string name="mock_result_pass_group">L’examen exige au moins %1$s sur %2$s au total pour cette épreuve et l’écoute.</string>
-    <string name="mock_result_pass_paper">L’examen exige au moins %1$s pour cette épreuve.</string>
-    <string name="mock_result_pass_floor">En dessous de %1$s à cette épreuve, tu ne réussis pas l’examen dans son ensemble.</string>
+    <string name="mock_result_pass_group">Pour réussir l’examen, il faut au moins %1$s sur %2$s au total pour cette épreuve et celle d’écoute.</string>
+    <string name="mock_result_pass_paper">Pour réussir l’examen, il faut au moins %1$s à cette épreuve.</string>
+    <string name="mock_result_pass_floor">Avec moins de %1$s à cette épreuve, tu ne peux pas réussir l’examen.</string>
     <string name="mock_result_see_feedback">Voir les commentaires</string>
     <string name="mock_result_not_done">Pas faite</string>
     <string name="mock_result_your_preparation">Ta préparation</string>
@@ -369,7 +369,7 @@
     <string name="mock_result_up_from">En hausse par rapport à %1$s</string>
     <!-- The share the learner is prepared fell since the last mock exam: "Down from 15%". -->
     <string name="mock_result_down_from">En baisse par rapport à %1$s</string>
-    <string name="mock_result_plan_unchanged">Ton plan n’avait pas besoin d’être modifié.</string>
+    <string name="mock_result_plan_unchanged">Ton plan n’avait pas besoin de changer.</string>
     <string name="mock_result_plan_not_saved">Ça n’a pas été enregistré. Réessaie.</string>
     <plurals name="mock_result_skip_done">
         <item quantity="one">%d leçon sautée.</item>

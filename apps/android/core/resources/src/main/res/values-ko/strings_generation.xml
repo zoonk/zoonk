@@ -4,7 +4,7 @@
   "generation_connection_lost": "147cafc6c9c789877c01c0806060e39b94ae76101d71dabb203de6fb8412ee62",
   "generation_connection_lost_description": "7a877cdd7b54619d9122dda99b4acd7804ace01d8ba5fafad380189a8f218263",
   "generation_curriculum": "9a1b4b5c77cbdb2174aae0ad213b6235995a726e7cab5889e228b844e67d54d8",
-  "generation_curriculum_plan": "5864b8e4d13d5ee33a98968ecce03ccb48e8e06444e7e92264a874ead72467e2",
+  "generation_curriculum_plan": "2970f24b6fbbbbc6da44a24a39741a051cfc0f3fa0286fa31f91d68af639b821",
   "generation_curriculum_plan_line_1": "897c7ffd5cf4fca7676ede181428601e09ee662025c41beb4c43cf4e2d4f5fa1",
   "generation_curriculum_plan_line_2": "b5367bb0bd2dadcdde1d627a8e24ee14040c106d482a882ab9abf4d6cb864194",
   "generation_curriculum_plan_line_3": "0035f127cb544f326d1bca115f602aa9be7cf2419f9ceb8c862a1347e7774f2d",
@@ -28,7 +28,7 @@
   "generation_notice_line_2": "11d340e7716f4ae1f20520386477021a62efaf89b18c0353675a9317ea5aba7a",
   "generation_phase_active": "ef8c43a6cad74b99d88668b0a059eca9e5363ee82de5544742d1864a64442e0c",
   "generation_phase_completed": "003c1702deba5d88cc1ab27485b7d4ae713b44ffb2323742009dfdeb033f83bd",
-  "generation_phase_failed": "a71aa40c5d500820bdf0048ed681eba92890b75b356676a512f7a5f94d135dce",
+  "generation_phase_failed": "a3866bddfeb0c3c4c2e4c41d4403715b853518795d1fa6b7c8c0ac54d0a52aa0",
   "generation_phase_pending": "9320559100b8dacb06a5997c1c6d1d2d7a7e59f6f589c93b488c5d2246601a6e",
   "generation_placement": "a674a960d0c8c277262522fc207490e24a3e8e4e9e5b36cceb360101af270a2b",
   "generation_placement_questions": "2ab10e6d07d86a37841e4093e5cad80c540aaa8f7844a2dcf755215441708091",
@@ -44,7 +44,7 @@
   "generation_understanding": "fb08fa9f6028cd068ec9d7095843370fd79486300aeae6e24ba92fdbfb8a3f31",
   "generation_understanding_dates": "497efd4d1e3d64a5e2d81cac1f854175caa411697e49631fa1941b2b38956500",
   "generation_understanding_dates_line_1": "3d8b76784583e08c9b06984bb1165a54134b16337903c2445c92f1a2ab97d2a7",
-  "generation_understanding_dates_line_2": "16c3a03dfd1f02a90cb30dace639dfeb4388e75afb530f40c12eb5dab71b4876",
+  "generation_understanding_dates_line_2": "4e557022ebd8032de00b88f80e0554e0c32fa5ba7c1b1f4bd5641c30def3d4d6",
   "generation_understanding_read": "eb44a181689923a263f840b236970d7f746a3f25bca519e0b24ef050c81c11c2",
   "generation_understanding_read_line_1": "d5faa17cf155527acc7f2ade89c8bb95c327b86236b48d272059371434a1b1fd",
   "generation_understanding_read_line_2": "15a2ecfafe78f70d5a040b639fafa4ec642c6f942fac7763783adaac45ea2b8e",
@@ -67,7 +67,7 @@
     <string name="generation_phase_pending">아직 시작 전</string>
     <string name="generation_phase_active">진행 중</string>
     <string name="generation_phase_completed">완료</string>
-    <string name="generation_phase_failed">여기서 중단됨</string>
+    <string name="generation_phase_failed">여기서 멈춤</string>
     <!-- A detail line while questions are written, with the question's number. -->
     <string name="generation_question_line">%1$d번 문제를 만들고 있어요…</string>
     <string name="generation_question_review">정답을 확인하고 있어요…</string>
@@ -92,10 +92,10 @@
     <string name="generation_understanding_dates">시험 날짜를 확인하고 있어요</string>
     <string name="generation_understanding_dates_line_1">시험 일정을 찾아보고 있어요…</string>
     <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
-    <string name="generation_understanding_dates_line_2">응시 연도의 시험 일정을 찾고 있어요…</string>
+    <string name="generation_understanding_dates_line_2">시험을 볼 해의 일정을 찾고 있어요…</string>
     <!-- The wait while a plan is built. -->
     <string name="generation_curriculum">계획을 만들고 있어요</string>
-    <string name="generation_curriculum_plan">일정에 맞춰 계획을 짜고 있어요</string>
+    <string name="generation_curriculum_plan">일정에 맞춰 계획을 세우고 있어요</string>
     <string name="generation_curriculum_plan_line_1">목표에 맞는 레슨을 찾고 있어요…</string>
     <string name="generation_curriculum_plan_line_2">날짜별로 배울 스킬을 정하고 있어요…</string>
     <string name="generation_curriculum_plan_line_3">계획을 저장하고 있어요…</string>

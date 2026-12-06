@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mistakes_cause_gap": "4552af3ebbb302d7f38de1516c89db9cdf453ca0fd6b1c3a0486404f2f60ae34",
-  "mistakes_cause_guess": "e48d647523b24465ab946585495cc9fbd34c5a2a22aa3744c7531e989d3dc07e",
-  "mistakes_cause_misread": "d3492712c45779621758658c078e77c907f783cfce4c59e4bc5912fb399d2670",
-  "mistakes_cause_time": "a7adc04646cc586b41e2bca1830cc3351243a1ac4180b5a8a112383394472b29",
-  "mistakes_cause_trap": "0e844e12b068fc20aa897fde08c87c4a1172baddae567b8a7cfa1b538928db6d",
+  "mistakes_cause_gap": "2dcbf280e5dbb6e58c8f696402937a50629d7631c8ca2baa796b07eae9f033fd",
+  "mistakes_cause_guess": "59e4b8469d6f9fb19d875d9d181c7aff76183516d63058251c74b62763faa6c5",
+  "mistakes_cause_misread": "5b0ef6a7d3cd78204b4b99f9ef435d6e1b949ff662deb4d719ad6f74fa234e89",
+  "mistakes_cause_time": "11a4c46ac7517bce6b4cf14c9a7d10ec6080e7c2cee24404d2216a26b31340ba",
+  "mistakes_cause_trap": "9e006037776a5485f9364a6fa5890a560f026b512ae4ee7554f7c1a71ae38036",
   "mistakes_empty_fixed": "089f7835a8aee2076e39b281f0a78c404279ae9ac3e37e1c5c7c3c3134caea54",
   "mistakes_empty_open": "dd89bd9c81715cd3f9d13beadc0f2d44b4876298bdb3435e4bd8bdff7c358806",
-  "mistakes_fixed_count": "391c3b11904255907bae9e9afd6e1a94e062699e30568fc08cf180afc6b8fc22",
+  "mistakes_fixed_count": "61574db25d9e4ee7166bc8217b3afc2701a2d599243233a2483a68ba77501d78",
   "mistakes_more_failed": "a9e4bd3bf2b9af6648c522be5b9f856b21be11c43ff54e92c1a19ef31da09a0a",
   "mistakes_notebook_title": "0b7cd0639fb2f102aa808eca7685e863ad69c4b2ef7e9786b3bf8e572c9bff62",
   "mistakes_nothing_title": "156d684945c06535e59f3db82c9e81cb8de9ba0246842188977615df89065e6b",
@@ -19,7 +19,7 @@
   "mistakes_practice_already_fixed": "dcfdcb68489b6af9e0273184e00c614dc2d9c6608d572e00e52970f481be770d",
   "mistakes_practice_count": "9864742f63648313f22a67249745f5d625e81c11f00f887795539e22ef19ad34",
   "mistakes_practice_done": "8961b9ae0086d7250a95689c09ebf28c52bcbaf9d0f2d7e4e5eae870a1b81008",
-  "mistakes_practice_end": "568071e91bd37f4fbe0afc95392a3b371a204f0173b080dd017f36c276a6bfd7",
+  "mistakes_practice_end": "5f2153ebb907a739e66e42afaa6079582fc5257b7ce2871379bdbda0ceb0a761",
   "mistakes_practice_later_day": "3f4067eb16d1428b1ef2c28383a292bb4d7d5d56e9056e36528699e0a463228b",
   "mistakes_practice_not_marked": "0d04a61bcc85301cca2bf6e7830c245863556ed060bb3f5b205c465298a81418",
   "mistakes_practice_not_saved": "e3191249f3b065bc7338d28ddafce9cbd3f842c5277fb9f2399108a63d1a59c9",
@@ -32,13 +32,13 @@
   "mistakes_show_more": "1bbf067f3904e72e52deee339ed8cee6edb550ab76ac93bde1baed01175334b7",
   "mistakes_tab_fixed": "4acfc7cacde8862796dc0b9cc3731a58d756d4a5b5a5d970173de6e8f5ade37f",
   "mistakes_tab_open": "6c6fdd6b252f936f5dbe7fcbc3a5cbbbcb066fc0d91e6f63b954b63c5c88c398",
-  "mistakes_to_fix_count": "521f67e7b13be580d97c7dd2ceea0aba1e0b250f58b7e7293381f6c9903a9051"
+  "mistakes_to_fix_count": "f95c872734deaf99f61626363d782a4970b3337e14e1d10c8dbebe353b8c5f46"
 }
 -->
 <resources>
     <string name="mistakes_practice_title">Yanlışlarına çalış</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
-    <string name="mistakes_practice_end">Çık. Cevapladığın sorular geçerli sayılır.</string>
+    <string name="mistakes_practice_end">Çık. Verdiğin cevaplar hesaba katılır.</string>
     <string name="mistakes_nothing_title">Çalışılacak bir şey yok</string>
     <string name="mistakes_notebook_title">Yanlış defteri</string>
     <string name="mistakes_practice">Yanlışlarına çalış</string>
@@ -48,9 +48,9 @@
         <item quantity="other">%1$s hata üzerinde çalış</item>
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
-    <string name="mistakes_to_fix_count">Düzeltilecek hata: %1$s</string>
+    <string name="mistakes_to_fix_count">%1$s hata düzeltilecek</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
-    <string name="mistakes_fixed_count">Düzeltilen hata: %1$s</string>
+    <string name="mistakes_fixed_count">%1$s hata düzeltildi</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Düzeltilecekler</string>
     <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
@@ -62,12 +62,12 @@
     <string name="mistakes_show_more">Daha fazla göster</string>
     <string name="mistakes_more_failed">Yüklenemedi. Tekrar dene.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
-    <string name="mistakes_cause_gap">Bilmiyordun</string>
+    <string name="mistakes_cause_gap">Bilgi eksikliği</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
-    <string name="mistakes_cause_misread">Soruyu yanlış okudun</string>
-    <string name="mistakes_cause_trap">Tuzağa düştün</string>
-    <string name="mistakes_cause_time">Süren yetmedi</string>
-    <string name="mistakes_cause_guess">Tahmin ettin</string>
+    <string name="mistakes_cause_misread">Yanlış okuma</string>
+    <string name="mistakes_cause_trap">Tuzağa düşme</string>
+    <string name="mistakes_cause_time">Süre yetmedi</string>
+    <string name="mistakes_cause_guess">Tahmin</string>
     <string name="mistakes_practice_topic">Bu konuda alıştırma yap</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">Emin olmak için bu soru başka bir gün tekrar karşına çıkacak.</string>

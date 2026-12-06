@@ -11,7 +11,7 @@
   "activities_sorting_belongs_in": "2144cb26f3f3fd87d41d635f8a5911046714a311414b7e534c9263eddafa5b1b",
   "activities_sorting_cards_to_match": "e92f76b51379a607a7b37b56e52b66965f7b51b5d38376382110a89a1a2d0a5c",
   "activities_sorting_cause": "21aa005724dbcf20369a9c66738bebe38d601d1ab180b7b4aa13b74a4e923b8e",
-  "activities_sorting_cause_picked": "4519f895d6a94e18ea04e88b756b7469d76e7fb13d6ace24591ca63a3e36ab7b",
+  "activities_sorting_cause_picked": "81df73423dd7e68b9ca5a74e175cf48a2ea70eb11a210bce4bbd7b40a64ac90e",
   "activities_sorting_causes_and_effects": "08559f8efee0eee61365530cd6299880433026446cfa52c72b6cf8923db096cc",
   "activities_sorting_checked_group": "d2e5277dc8bef37cb9c6c833773b065f75a818d9f4d45464c753826210bdbc5b",
   "activities_sorting_correct_answer": "8e05ca0f82db4611358d1dbc47eee5bc866ddf7e19cddac9434fbe28428c84f3",
@@ -24,7 +24,7 @@
   "activities_sorting_is_in": "5aaafac9fd5f02c4226b2c4c1e0a535f1f388ba121e8524c3a1cd5ee79f5bfa8",
   "activities_sorting_is_in_next": "a6d646b3e6285078904ba27dc013602a5c21f7b6de402f5b23e295aa8d6c32df",
   "activities_sorting_led_to": "9c2397942de6b4dd2e7b63988a5f9c32db89b9691fbecb4d1d9754443eb3a2ca",
-  "activities_sorting_linked": "a155b319a22253861848ae422bfe7a02c77459f71ac72c106401f86ea07b82e5",
+  "activities_sorting_linked": "a668cce67cd9e0deded821d8848b5e53ce7d1156b627b9758706d22ea3bfb371",
   "activities_sorting_links_count": "1bcc545cb0e1037d0d3fe8e90cad52b0403343f2885ce6467a66a9401011936a",
   "activities_sorting_missed_link": "131b41ff7df4e636f35b87cbb21006bbd699258a1975a1d87228c97ee1ab989b",
   "activities_sorting_more_count": "378161f736208a989d0308d9ffa43903e1d419c6538757bd0d6e683c0b340fa9",
@@ -36,21 +36,21 @@
   "activities_sorting_names_left_over": "c5ed0143d71f323373e976f7d56665f877215e94633e401c4ec75843102927e5",
   "activities_sorting_no_cards": "7c2cc64cc26aac97dc86c74a12afd2f75118e62aa962fa06e6b795ea582ae6f5",
   "activities_sorting_not_a_link": "2e66888400e233c8b24ffb7bca4cfcefc667231b6aaa5448737170cfc55dd4c8",
-  "activities_sorting_not_quite": "79c813067d6d09daac67de517dd41cf7da5550bc3461018121d4937ef6c03f1c",
-  "activities_sorting_not_straight": "169468194c57486c358d396a574dd288a18e884ad869ff04fde10aee8c7d4da0",
-  "activities_sorting_now_pick": "5477d5fa2eb5461c722a234d0a52091dfd1ce6fcbdf056ccaa5534c63c90522e",
+  "activities_sorting_not_quite": "953e315d487ca83c1500f0314ad9f6ed5f891b60c639d60f31bd157d07283c4c",
+  "activities_sorting_not_straight": "8bc983640a71bdce92f26a09dcc868e5a0cd184c1cd5e235a31c1323a4cea648",
+  "activities_sorting_now_pick": "921f4936da1afc3e30ede561894072a11b76d917821ad3b54e080aea7edd47c4",
   "activities_sorting_pick_a_name": "acbe14d5e62769fe2f62aa4ebb95c843062bc03e01cefef92fc26f006b10466f",
   "activities_sorting_pick_cause": "02449ab9f652bdbb2d4477b99097eabaa877f106d6cf05b323a840c2c9c73b14",
-  "activities_sorting_place_on_timeline": "6a6939de908b4b427326ef05531c63502c1694569a98d590becb9fa1b3b75480",
+  "activities_sorting_place_on_timeline": "d43be5776c376e195ef1cf663d3e6aa0cb1cedd31ddce09d110e05059da2b23f",
   "activities_sorting_put_on_spot": "a8402a1a467727b5a2d5f4cb982dba037ac74040d9a254750181a7a2cd580edc",
   "activities_sorting_remove_link": "2da528ec2fa3a8f8c6956685a0732b2d342434b6f859f2505ce28f132c0cbfdd",
-  "activities_sorting_removed": "d33d7de45a8222d3b08fc6bb24d304087ae39ab461f438631c516850b5708780",
+  "activities_sorting_removed": "263c25e7bb895d4706bccb9f2cde33a0339831fb25b7702db677e00781cb68e1",
   "activities_sorting_right_count": "252fcff6536b5871db02582ecf9038ad2b82da6c87607e08fa2bf21a2ca06e02",
   "activities_sorting_right_group": "8a2454710303882e925d254c389aac5c9db3cba75081a4075db265437ff23566",
   "activities_sorting_right_order": "523d0882550609bf5c2247e1bf548574108ecfa9bf28e13fe9f111db39488a94",
-  "activities_sorting_show_real_dates": "98e71885853284faf6f52615f4357a2f568aa90f7958d09aff5a42cc6c0fea10",
+  "activities_sorting_show_real_dates": "350766ae0bd6167dd210671dd6237482e476eed59e2b121703cbf24a99cd78b9",
   "activities_sorting_sorted_count": "130a041cfa2e7f685296a43cc33ad54424b4f5c7a07e792ea8ab61a54f0b0b89",
-  "activities_sorting_spot_empty": "1ab159e7c2f67945c722f6b745c9fc061e79a1e1e0164cf3b89b742693b5a38c",
+  "activities_sorting_spot_empty": "0e7562c98754dd362f36cc0f72aec5c975e1bcf9d6169211f4c1653eb4dafccf",
   "activities_sorting_spot_named": "2757f095b267f3157a645c69cf23d97f0476d6afd087e25c89e2166d1fb2fa7a",
   "activities_sorting_spots_to_label": "c2f68187efbd62cccdc6bdad45b3d801f8ec490085a07cfffc6d55030fd7e958",
   "activities_sorting_step_where_you_had_it": "1178d34a9b0372fadae5f24baa6e9241b9d41a1a2cdd64f68bd15aa6c3e3197e",
@@ -61,14 +61,14 @@
   "activities_sorting_timeline_from": "cfcbea564900f7ca34e84975d99f64647b495e2d777b08ef04d48ad17f9da0fb",
   "activities_sorting_took_back": "ac2b2b2b6c6cb369512185c6662133d3f3b015b674fabc4402541eb44ba10ee0",
   "activities_sorting_undo": "fd187c0ed03a69b04fee88cefa0a867828237fc15ebfe114542bee74c7dd1670",
-  "activities_sorting_what_each_number_shows": "1a1bdebf29bf8d2aac977a64479214c72a3a7aa8848de73dfe08c82bdd81e7c0",
+  "activities_sorting_what_each_number_shows": "4220beb8cbb758753fc804436db09c9c12ba1931527580dd02d45392658b28be",
   "activities_sorting_which_group": "49c0898701f0afbdc8d5b0cebb409bc398a72d2dced299e293cd6562d327843e",
   "activities_sorting_wrong_group": "f2b9fdaa1f17e2a17177dc01727aeba82d048d6a1f970980cd6688b077c3d072",
   "activities_sorting_year_and_guess": "3997c471b00ad8c6dd8c07e7878b2d02b01ecfa885b83247a3bcf8a4f32231b6",
-  "activities_sorting_year_bce": "52686e10bdad4f2da1898b75ab52eebec5adf963c43121dc6d09878e9a49756d",
-  "activities_sorting_year_ce": "b82cd12d97a13462b701a616b69c198c0040767b84cc92de548707fe1356907d",
+  "activities_sorting_year_bce": "982b4b3c7e34b3b1feb6fee6feda6d9c12b0730c00b840693c4809672416b2f7",
+  "activities_sorting_year_ce": "17472ed77214708f1afe226989983782a42195aae2ad77fa0d5efa070e03fbd1",
   "activities_sorting_years": "d1c0a27b6d06cc24d51009e1518e571e6274f02f8dbb3adb9d07cb977648fe8d",
-  "activities_sorting_you_had_it_at": "fdb30e428bd10709d2617b30abcc4a9923662b1bf1a509af4ea459c44c1c67a4",
+  "activities_sorting_you_had_it_at": "c45dacbe0e835c720d4b4a3fad79748a4236b387acd6266374d5a0479e8920aa",
   "activities_sorting_your_guess": "e10615282fca7361ac3deaf5f7212ac591018b245557d6d3603cfed132222881",
   "activities_sorting_your_links": "881db3039c590c155e208cee63f98027795e566f8c21c4cadd0ef7b210f814d3"
 }
@@ -115,7 +115,7 @@
     <!-- In Explain, above a process's steps in their true order with why each comes there. -->
     <string name="activities_sorting_right_order">正しい順番</string>
     <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
-    <string name="activities_sorting_you_had_it_at">並べた位置：%1$d番目</string>
+    <string name="activities_sorting_you_had_it_at">回答では%1$d番目</string>
     <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
     <string name="activities_sorting_step_where_you_had_it">ステップ%1$d、あなたが並べた位置：</string>
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
@@ -123,11 +123,11 @@
     <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">ペアにするカード</string>
     <!-- Before why a picked pair is wrong, like "Not quite: those two don't go together." The pair is wrong, not almost right. -->
-    <string name="activities_sorting_not_quite">組み合わせが違います：</string>
+    <string name="activities_sorting_not_quite">少し違います：</string>
     <string name="activities_sorting_badge_link_causes">原因を結びつける</string>
     <string name="activities_sorting_pick_cause">原因を選び、次にその結果を選んでください。</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
-    <string name="activities_sorting_now_pick">次に、%1$sが何につながったか選んでください。</string>
+    <string name="activities_sorting_now_pick">次に、%1$sの結果として起きたことを選んでください。</string>
     <!-- Links made so far out of all, like "1 of 2 links". -->
     <plurals name="activities_sorting_links_count">
         <item quantity="other">つながりを%1$d個作りました（全%2$d個）</item>
@@ -135,13 +135,13 @@
     <!-- On the picked card: what it caused comes next. -->
     <string name="activities_sorting_cause">原因</string>
     <!-- A link that isn't in the story, like "Dust storms didn't lead straight to Prairie plowed for wheat here. Try another link." -->
-    <string name="activities_sorting_not_straight">この話では、%1$sは%2$sの直接の原因ではありません。別のつながりを試してください。</string>
+    <string name="activities_sorting_not_straight">ここでは、「%1$s」は「%2$s」に直接つながりません。別のつながりを試してください。</string>
     <!-- After a link is taken away, like "Removed: Years of drought led to Dust storms." -->
-    <string name="activities_sorting_removed">%1$sから%2$sへのつながりを削除しました。</string>
+    <string name="activities_sorting_removed">「%1$s」から「%2$s」へのつながりを削除しました。</string>
     <!-- After a link is made, like "Linked: Years of drought led to Dust storms." -->
-    <string name="activities_sorting_linked">%1$sから%2$sへのつながりを作りました。</string>
+    <string name="activities_sorting_linked">「%1$s」から「%2$s」へのつながりを追加しました。</string>
     <!-- After a cause is picked, like "Years of drought picked. Now pick what it led to." -->
-    <string name="activities_sorting_cause_picked">%1$sを選びました。次に、その結果を選んでください。</string>
+    <string name="activities_sorting_cause_picked">「%1$s」を選びました。次にその結果を選んでください。</string>
     <!-- The name of the list of causes and effects, for TalkBack. -->
     <string name="activities_sorting_causes_and_effects">原因と結果</string>
     <!-- The name of the list of links made, for TalkBack. -->
@@ -158,9 +158,9 @@
     <string name="activities_sorting_remove_link">%1$sから%2$sへのつながりを削除する</string>
     <string name="activities_sorting_badge_place_in_time">時間軸に置く</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_bce">紀元前 %1$s年</string>
+    <string name="activities_sorting_year_bce">紀元前 %1$s</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_ce">西暦 %1$s年</string>
+    <string name="activities_sorting_year_ce">西暦 %1$s</string>
     <!-- What TalkBack reads for an event once the real dates show: its real year, then the learner's guess, like "51 BCE. Your guess: 2000 CE". -->
     <string name="activities_sorting_year_and_guess">%1$s。予想：%2$s</string>
     <!-- Where the learner placed an event, like "Your guess: 2000 CE". -->
@@ -170,9 +170,9 @@
         <item quantity="other">%2$d件中%1$d件のイベントを配置しました</item>
     </plurals>
     <!-- Places the next event on the timeline, like "Place Moon landing on the timeline". -->
-    <string name="activities_sorting_place_on_timeline">%1$sを年表に置く</string>
+    <string name="activities_sorting_place_on_timeline">%1$sを年表に配置する</string>
     <string name="activities_sorting_drag_onto_timeline">タップするか、長押ししてドラッグし、年表に置いてください。</string>
-    <string name="activities_sorting_show_real_dates">実際の年代を表示する</string>
+    <string name="activities_sorting_show_real_dates">実際の年を表示する</string>
     <!-- The name of the list of gaps between dates, for TalkBack. -->
     <string name="activities_sorting_time_between">出来事の間の年数</string>
     <!-- An exact gap in years, like "66 years". -->
@@ -208,9 +208,9 @@
     <!-- The name of the list of numbered spots, for TalkBack. -->
     <string name="activities_sorting_spots_to_label">名前を付ける場所</string>
     <!-- The name of the list that says what each number on an explored picture shows, for TalkBack. -->
-    <string name="activities_sorting_what_each_number_shows">各番号が示すもの</string>
+    <string name="activities_sorting_what_each_number_shows">それぞれの番号が示すもの</string>
     <!-- A numbered spot with no name yet, for TalkBack, like "Spot 3: empty". -->
-    <string name="activities_sorting_spot_empty">%1$d番：名前なし</string>
+    <string name="activities_sorting_spot_empty">%1$d番：空欄</string>
     <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
     <string name="activities_sorting_spot_named">%1$d番：%2$s</string>
     <!-- On the spot waiting for a name. -->

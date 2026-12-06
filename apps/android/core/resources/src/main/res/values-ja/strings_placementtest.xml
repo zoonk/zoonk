@@ -7,14 +7,14 @@
   "placementtest_finish_later": "aeb220280d117ad5f6fb6e19a94f5263cc4737a87401d3b8a39752d10677fbba",
   "placementtest_first_lesson": "27b5348ad48ffe1bcfe219519f0fd7622a328aa53727b91c220d2419044d0024",
   "placementtest_keeps_adjusting": "e584a031736dddc3cacbadf3bc013cc4a79cecee71944448e0eed5be52f1d3a4",
-  "placementtest_known_one": "1710971fcf95264ad77d7a2a9b106cc2389f9f36d884651382a2071b0ce3ac7f",
+  "placementtest_known_one": "0c89af28ca5ab398382c8be8cf4d833fa1f68904d0ceb1b6227c65487c786ed1",
   "placementtest_known_other": "59ab3b474f38e6f0f9c30b403b3dadcd7948da8664c9d50bb74a59b741f5c073",
   "placementtest_lessons_skipped": "08c5ee7e856652695e34e8da537227a9e48ccf94917ca20cf83c359f8cd72494",
   "placementtest_level_stays": "50e02b4c50590f0bae9d87349b5a26c238b8e880f05de771f2589f0fee5649a7",
   "placementtest_level_title": "7779b36e988024a3862ac8264dcff889e97e6018c67fb48aac694980a1abe23b",
   "placementtest_listening_range": "b3d49f32655878f9cadf0a0c912dcc9a80f868bc561df30b2781f6cb97770674",
   "placementtest_no_lessons_skipped": "d7a3ff8f972afd0923c9757763ebf15e70fce9aea8330a9443b04d2ba6c8e529",
-  "placementtest_not_now": "d7ce7a3bf9ee2a4a66c5da0164e4149471932c7f63b8766ca2571fe6fc030045",
+  "placementtest_not_now": "7154f6e2bd51b2f70a9f2c6ddf9c15ee21a1320fb01c90b98b05dc66a20664ed",
   "placementtest_not_tested": "ed6201182f8bf05b94c413c8cf162062b8664fe4e6ffd78746a526c1095bad94",
   "placementtest_offer_level": "10b0b7b7fe69cf3536f8d4536ec897153aa3cdfe20de9970b23f8260b9d51ade",
   "placementtest_offer_quick": "f32b817b9c79e19f437b9744336e6a220419cc8251cbdc2911ef758dc284561c",
@@ -30,7 +30,7 @@
   "placementtest_test_out": "5938c797a204e1ba2dc716cc78c83fad14e1f35ffedfe5e0ba37218126cd4b46",
   "placementtest_test_out_description": "4f0a2a17138bfb535b1209daa37106cb561b3b8193ae8e76fdfa2c1023da2b6f",
   "placementtest_test_out_unavailable": "9c78e8b0d4e85833e4dcd3e25d5d604f256eccde2a7f4c2fdbbb998f10509aac",
-  "placementtest_title": "7de03d824e836683f6c48b228a1fd6bd2d167dfce400039c7f705493ee7cf186",
+  "placementtest_title": "91fa4b0bc74b7ba1efd42fd5eee58dc8737ecf44dee078c012a3eac62ec4cad7",
   "placementtest_up_next": "080e102fad6e336c7bf87743b3a8d011c813c20287f6ab380fa500f6e162f249",
   "placementtest_up_to_questions": "ccc4a2870e3f4f0c32d779670844b3118bf74acee65b51452385e857739b9162",
   "placementtest_where_to_start": "7d26cd014b2e8b151e3cdd55411c90bc9d32e085cf2eb2ad7fd362d06068e6f6",
@@ -39,7 +39,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="placementtest_title">知っている内容をテストする</string>
+    <string name="placementtest_title">知っていることをテストする</string>
     <string name="placementtest_level_title">レベル診断テスト</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">スキップしたレッスンはありません</string>
@@ -61,14 +61,14 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">始める</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_one">どれもすでに知っている内容です。練習でも引き続き復習できます。</string>
+    <string name="placementtest_known_one">もう知っています。練習でも引き続き復習できます。</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">どれもすでに知っている内容です。練習でも引き続き復習できます。</string>
     <string name="placementtest_retake_tomorrow">今日スキップを取り消したレッスンは、明日もう一度答えるとスキップできます。</string>
     <string name="placementtest_up_next">次の学習</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">完了</string>
-    <string name="placementtest_not_now">今はしない</string>
+    <string name="placementtest_not_now">今はやめておく</string>
     <string name="placementtest_your_level">%1$sのレベル</string>
     <string name="placementtest_keeps_adjusting">答えに合わせて、レッスンが調整されていきます。</string>
     <string name="placementtest_level_stays">%1$sは学習計画に残ります</string>

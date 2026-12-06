@@ -33,12 +33,12 @@
   "stats_days_studied": "6080b41766ad556acd4dd16b33ad97bfa50a5ef2f75191a9d6f3e08036c2a110",
   "stats_days_studied_count": "c162f2c8eb62b673773fd9a4d317f04c8947411e2de9b616755cd52d78d3c61a",
   "stats_empty_line": "1f6036be8845f1de4ba9ac9cb1ad4ea17e3ce7a8648736ae6fe569fed949ab21",
-  "stats_empty_title": "f95296b19bb0de1f8a70fab41d589fe0aff03092f9346350cd08b5847f3eacd0",
+  "stats_empty_title": "702f18459d3776aa6064bff05fb22465f1efcfc26055765f02030f90efe3c2d2",
   "stats_energy": "907a2d8efcaa983eea81ff3d7c5395eb84d3f076575355a70ad3dfb60baa53e6",
   "stats_energy_amount": "bb6c00ed4238c1d68b8e1f34709444a99cd05e911c2463addb3d7fc684314835",
   "stats_energy_by_day": "0393d47c76a71b1e5f7f5ffa5495b03063b824b58fb7d7b03597e31ad854cde6",
   "stats_energy_today": "e8f2bd9502062740c11b738c24ebfdab81bb97ca9906ce9c83f8b231d0ea3109",
-  "stats_even_week_readout": "96b2826f8b5491550749f471d5244ad128b57f23f47841776c91b4cf3c3da017",
+  "stats_even_week_readout": "77a74c4dec1c7a871bfec1b69a54d26af3ad7ef511034249d9c4138f1400326c",
   "stats_even_week_same": "0a42b8a88bf921e76b046605d5c93c7c9edf97d908b06a6c70e7cc7091045c6e",
   "stats_evening": "1561db7ad832e9fc5cc397c8edc27a5969b7e5f03dd980f0eec70410ba31ce98",
   "stats_every_belt": "4fa79ddcd8e9b27af4e6d62fe96136fb792f520449ed95082833e0412b4cb269",
@@ -50,7 +50,7 @@
   "stats_level_readout": "f16ab96dc19286f7c30c27b30e24b7d1509f1b2b1f08ea9ef38f55f1a812d7bf",
   "stats_more": "6ada5cb81457c70d09ab7d49f1d720c4ab91cc466240bbe1c48919f2382f0b5d",
   "stats_morning": "c2c84bc80fea7fd944a99f23c3165b8b2e63949efdc2742662ab71095ec58cd4",
-  "stats_never_full": "b81116a91553c044d4cc02254b452422008bdc640a42e11e08b71fd6b1d2476f",
+  "stats_never_full": "f45ccbbe2e8f5fc5b084967eca7b8d7122bbff35a475fd35969780330676fcbf",
   "stats_night": "9a0115f2fefdeffa0d01ca188cd824cf01eb029dcb36878af04de8706b3f1ea1",
   "stats_no_answers": "f94f988d0e052a1b06e6a54828c8021142884494c9bf4c52adddaa7fa208c371",
   "stats_no_energy": "6a58ccd16433a396388cb907ffe2125bca20d9ce399a932024691445dfeed148",
@@ -83,7 +83,7 @@
     <!-- [accuracy-rate] The share of answers that were correct. -->
     <string name="stats_score">Respostas certas</string>
     <string name="stats_patterns">Padrões</string>
-    <string name="stats_empty_title">Ainda não há estatísticas</string>
+    <string name="stats_empty_title">Ainda sem estatísticas</string>
     <string name="stats_empty_line">Elas aparecem depois da sua primeira aula.</string>
     <string name="stats_go_to_today">Hoje</string>
     <!-- [stat-placeholder] The statistic has no value yet. -->
@@ -96,7 +96,7 @@
     <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
     <string name="stats_best_day_readout">%1$s melhor dia</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
-    <string name="stats_even_week_readout">%1$s todos os dias</string>
+    <string name="stats_even_week_readout">%1$s todo dia</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
     <string name="stats_even_week_same">Igual</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
@@ -218,7 +218,7 @@
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">Últimos 30 dias</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
-    <string name="stats_never_full">Nunca chegou a 100%</string>
+    <string name="stats_never_full">Nunca ficou cheia</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
     <plurals name="stats_full_on_days">
         <item quantity="one">Energia cheia em %1$s dia</item>

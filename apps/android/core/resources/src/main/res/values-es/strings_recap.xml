@@ -5,7 +5,7 @@
   "recap_first_summary": "0dcd9dcc287b242e667645e8a51a96d1145960f76c46ff75e764c05f4c94da6b",
   "recap_fresh_week": "c670b24d0f1d6d0d7c4966e0cac8fbf46fdec6a89a4f538eec953656ea1f0125",
   "recap_mistakes_fixed": "eec8b2bb6b51ca8b014711319268416d244da1899c82457539abecb7795ce3d0",
-  "recap_most_improved": "e05411f12c88fdcdf9bf374e94950961b219d0d1b1f4a6ff28e665a8335a18e8",
+  "recap_most_improved": "77d114c70d01a0a704491981021dcae6ee8d51344a0683620366c1c5e391a575",
   "recap_most_improved_value": "89bb90a6292b51e6b4ebdc9cd5622e40db174879a446581da2c9baababfbbc5c",
   "recap_new_topics": "19e3e24502199e3a9ca183cb4fb6a02a6f98a62ff6799e8dd334bb21be29d89a",
   "recap_phase_finished": "602b51f1667ec1294552f74393802b7746afbfc037eafb14a5474f6c66e01937",
@@ -56,7 +56,7 @@
         <item quantity="many">insignias de cazatrampas</item>
         <item quantity="other">insignias de cazatrampas</item>
     </plurals>
-    <string name="recap_most_improved">Lo que más mejoró</string>
+    <string name="recap_most_improved">Mayor avance</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · de %2$s a %3$s</string>
     <string name="recap_up_next">A continuación</string>

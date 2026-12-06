@@ -10,11 +10,11 @@
   "audio_microphone_blocked": "4c68ee0493115c0166968677130aabf2995527d89e8d364021ac9ddc72080dca",
   "audio_microphone_getting_ready": "3817c6fb049297efcc377471115f05609fb0aad46c74ed03d9d4c324d942d6be",
   "audio_microphone_off_title": "fc19121e877983c6dfd585ca1121454d7a29b5834b0cbeb0c1f3d487240e1b2b",
-  "audio_microphone_unavailable": "b6946690be2a82bcd0ea85f86d3af4fc001b9f9e86fa1b976535a29078e8b999",
+  "audio_microphone_unavailable": "1a4cc532ae7a2bea041a9251b19895af385751eb8323865a54aa3ebb6ebd92e9",
   "audio_missed_start": "21403e89b784c45983b39a05f7c56bc6202e661050cf9a48ca6c6cf6faaa6be8",
   "audio_no_speech": "1408b1168e74b616d853cf8b1df81737a042fe701c9dfabe53725fc49026db85",
-  "audio_open_settings": "23162c5b9dbe02a234b7ade9008b02385d5b2879d19d28cdb6a4e0b6a61b119a",
-  "audio_record": "b53f31b2f40a899d7f7b9ed9765607c5d9554e7fb65d98fce6642eda1e6cb56e",
+  "audio_open_settings": "350a02e57e1723192e03fb07855e4fd51517e1965f038440a5a5db80cc68d17e",
+  "audio_record": "46c04060ebbef14ba6adf260e09a829f9803ff98614effeb797079870b638ec6",
   "audio_record_stop": "8816870597de039f249527d7048c668a48a92d01676c9dd2dd59949dc7621b8b",
   "audio_say_when_cue_appears": "e23e7e95f493664e6de763a69f3b40682f5852299cb1d1371036d7f4c1a8c236",
   "audio_speak_now": "06182f7abb0f2b1c38b30ed0aea6e6c4ed220cc278893cb5bf82be9b6465b1ca",
@@ -31,7 +31,7 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Söylenenler şöyle:</string>
     <string name="audio_try_again">Tekrar dene</string>
-    <string name="audio_record">Kaydı başlat</string>
+    <string name="audio_record">Kaydet</string>
     <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
     <string name="audio_record_stop">Durdur</string>
     <string name="audio_checking_slow">Hâlâ kontrol ediyoruz. Normalden uzun sürüyor.</string>
@@ -49,7 +49,7 @@
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_blocked">Ayarlar’da mikrofona izin ver, ardından Kaydet’e dokun.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">Mikrofonunu kullanamıyoruz. Kontrol et, ardından Kaydet’e dokun.</string>
+    <string name="audio_microphone_unavailable">Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun.</string>
     <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
-    <string name="audio_open_settings">Ayarlar’ı aç</string>
+    <string name="audio_open_settings">Ayarları aç</string>
 </resources>

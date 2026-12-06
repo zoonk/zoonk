@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "planlink_eyebrow": "093fdeb8a8273af7afec50be8572d3de4c938511ee8ede644b9516e258a1cbf8",
-  "planlink_failed": "f0ef9866c92f9a33207e7e4da94d939712fcf5adc5a23ca1270033ed3c306116",
+  "planlink_failed": "feef02dd19e46f37d73e9529bfc106b56a29432e75432f6b0edb3227fcd7e343",
   "planlink_goals_held": "33bc9ad5132579e413a3f435534f9c5ffd5d5e89d2fb8717db1aa9a73b998c34",
   "planlink_hours_of_study": "ea0c1c4107606ca85d699931ee77da1e3fb3eb0e97d2440da609a2d1295641de",
   "planlink_make_it_yours": "8264740d8b2c8ecf36eef53918cde7ca75033c7e7b5b677fa81a8fd9ebf22012",
@@ -30,7 +30,7 @@
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">Aynı hedef için, her gün ayırabildiğin süreye göre sana özel bir çalışma planı hazırlıyoruz. Ücretsiz başla, hesap açman gerekmez.</string>
     <string name="planlink_refused">Şu anda başka bir hedefe başlayamazsın. Önce bir hedefini bitir ya da duraklat.</string>
-    <string name="planlink_failed">Bir sorun oluştu. Birazdan tekrar dene.</string>
+    <string name="planlink_failed">Olmadı. Birazdan tekrar dene.</string>
     <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
     <string name="planlink_minutes_of_study">%1$s dk. çalışma</string>
     <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->

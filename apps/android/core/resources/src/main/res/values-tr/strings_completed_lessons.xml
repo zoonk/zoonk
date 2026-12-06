@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "completed_lessons_all": "42f600a1366007a52598395c6bbc42898f10ccdac97fa05629fe27df5281cf84",
-  "completed_lessons_empty_description": "1223df741b42a2c34449e098e1bad4064b553d09108236cd48ab21892234ca77",
+  "completed_lessons_empty_description": "8aeab41bf6eb5885d7fc6116700d198d043ecbf28d98b703d9ac39eb12f5d2b6",
   "completed_lessons_load_more_failed": "ca93e1ed2fbaefaab533987e1a81ca9182d6f4d69d9b086db4f65db73879cc69",
   "completed_lessons_loading_more": "7f23944a546573f829958f856e329f420c0df386c9220a7ab782260ea798e444"
 }
@@ -10,7 +10,7 @@
 <resources>
     <!-- [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">Tümü</string>
-    <string name="completed_lessons_empty_description">Tamamladığın dersler burada görünür, böylece istediğin zaman tekrar edebilirsin.</string>
+    <string name="completed_lessons_empty_description">Tamamladığın dersler burada görünür, böylece istediğin zaman tekrar yapabilirsin.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->
     <string name="completed_lessons_loading_more">Daha fazla ders yüklüyoruz…</string>
     <string name="completed_lessons_load_more_failed">Yüklenemedi. Tekrar dene.</string>

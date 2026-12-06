@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "essay_about_lines": "bbb374ed11caee9d2d5f21e9dbb55f91f3bec04d3891ec979ec299bec1607fde",
+  "essay_about_lines": "aaa1ae1345cb2eb2005258e5726cca865ada630e7d09e540b09520252af629e1",
   "essay_about_time": "0a960b5162ce5cfad39b88762de904dd18c4951f5ebca72c89b9d553537a1cda",
   "essay_back_on": "733e3aa84113e9209d1755410b1d660b0a118f45f91c7e3b37e23a152c6c6b49",
   "essay_back_to_today": "634d468eda7aedd409158361fc0155da92bf2e854b491cd65b4a72f400ac0ffc",
@@ -81,7 +81,7 @@
   "essay_rewrite_label": "c91d7ed459286c0922c3ce193102c48ec98f5e5afa1f02977eeb5d4611e2ea8b",
   "essay_score_of": "56c8637cff9410b0bdcb31cfa7fc1efd49944d10ed6535a5ef4bdf1dba0fdfc2",
   "essay_see_comments": "9b6eb352a66df5dd1336ec692ef01da4deb4ee6072b93e3a93a71244db34d721",
-  "essay_send_failed": "afb0b1b0d6d9531ae8ab6c2b633edd7cc5366001524ac12d165ef6b69756b8c5",
+  "essay_send_failed": "4448ea0d145c0e1e7d7b0ded2b9d933977467734b1711ce1a4a695b1a230b8ca",
   "essay_short_exercise": "f88ab268793034525413db797bc1e1afe90e32c1eb57fa66f8b344ccdb1f0c46",
   "essay_short_exercise_detail": "335e79135f0d5bdf3204b0ef8743143501520cd580257d5aba26eba4453df394",
   "essay_short_text": "359f121673e87ba2e29e6639010574f4ffdb6c79e7a46b4b845c85f159ac1ffe",
@@ -96,7 +96,7 @@
   "essay_try_again": "888fecbb2e31bea49c615e0e57c9d03e4c1115da0916f3a0cb4a0b2fd65609be",
   "essay_unsaved_body": "c8d9a3a98d1f8ca1ba714ef7e78d6c27d19369f7961219916dc7457f18a8635d",
   "essay_unsaved_title": "ceb4a8b0f896a27e79e74c2544fcb9cbf046000cd3b52c48f74929a9dda00002",
-  "essay_up_to_lines": "138b4398e4549ecadffcdea6842308da3c2dde92809a786ba125d79810ffe89b",
+  "essay_up_to_lines": "aaf254ed21e7409e0992f83695624d16516a1fa38d987da2a31d503f8fe7bd21",
   "essay_what_to_rewrite": "0c01599951d3c1ea42234597ca09f23699859b29620cf6cb718692e986beb27f",
   "essay_what_to_write": "fb61a3caffc0b6f1c8832f64e930e8ed32e4bbc75e4442bf57e238f751ff11f3",
   "essay_words": "9f50c98a9757ea2ec1cf84a3aa0cf140e9653ce98cc85e3eaaa39ea8ef505aaf",
@@ -106,7 +106,7 @@
   "essay_write_the_question": "84f20341db2da0a681fb4ae7db1c5e63f64911c99934e2b3744f47604b41f559",
   "essay_writing_exercise": "fc5e80a019ee12e9abc238db7623ac1eaa177280db92a0aab78d4d6288454ccf",
   "essay_writing_exercise_detail": "2813cd33c00aa7eb24a5eba9c1163bcff5222796d3c28f3984c1b7c5dd8bd994",
-  "essay_writing_practice": "6589b4d2b9872b06ab07063f7af2581d70d5e82d8ca483ffb78dba76f14af1f5",
+  "essay_writing_practice": "4030b4834ff203ba72c258769614407fe24e42be9c426fcd1320e56434621b25",
   "essay_writing_question": "e21e5f6e5a751cf250b7d0edbdd984d56832764c7efaf5017d2d623f2e1a8e56",
   "essay_writing_question_detail": "15f33d88ae354a0d612dbc5b6c32653f769b362c590a63b0d0fec42f843fe989",
   "essay_written_answer": "8044a7281cbd1f3e414d060701cf1f96e73ecd22f2032c2be3d9784b2b73a3f2",
@@ -130,7 +130,7 @@
 }
 -->
 <resources>
-    <string name="essay_writing_practice">Ćwiczenie pisania</string>
+    <string name="essay_writing_practice">Ćwiczenia z pisania</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Krótkie ćwiczenie pisemne</string>
     <!-- Under a short writing exercise after a lesson: what it's for. -->
@@ -165,10 +165,10 @@
     <string name="essay_score_of">%1$s z %2$s</string>
     <string name="essay_not_measured">Jeszcze nie zmierzono</string>
     <plurals name="essay_up_to_lines">
-        <item quantity="one">Maksymalnie %d linia</item>
-        <item quantity="few">Maksymalnie %d linie</item>
-        <item quantity="many">Maksymalnie %d linii</item>
-        <item quantity="other">Limit: maksymalnie %d linii</item>
+        <item quantity="one">Nie więcej niż %d wiersz</item>
+        <item quantity="few">Nie więcej niż %d wiersze</item>
+        <item quantity="many">Nie więcej niż %d wierszy</item>
+        <item quantity="other">Nie więcej niż %d wiersza</item>
     </plurals>
     <string name="essay_points">%1$s pkt</string>
     <string name="essay_about_time">około %1$s</string>
@@ -233,7 +233,7 @@
     <string name="essay_unsaved_title">Odpowiedź nie jest jeszcze zapisana</string>
     <string name="essay_unsaved_body">Odpowiedź pozostaje na tym urządzeniu i zapisze się, gdy znów będziesz online.</string>
     <string name="essay_keep_writing">Pisz dalej</string>
-    <string name="essay_send_failed">Nie udało się wysłać. Twój tekst nadal tu jest. Spróbuj ponownie za chwilę.</string>
+    <string name="essay_send_failed">Nie udało się. Twój tekst nadal tu jest. Spróbuj ponownie za chwilę.</string>
     <string name="essay_grading">Sprawdzamy twoją odpowiedź według poszczególnych kryteriów. Może to potrwać do 30 sekund.</string>
     <string name="essay_grading_slow">Nadal oceniamy. Trwa to dłużej niż zwykle.</string>
     <string name="essay_writing_question">Przygotowujemy pytanie…</string>
@@ -263,7 +263,7 @@
     <plurals name="essay_about_lines">
         <item quantity="one">około %d wiersza</item>
         <item quantity="few">około %d wierszy</item>
-        <item quantity="many">około %d wiersza</item>
+        <item quantity="many">około %d wierszy</item>
         <item quantity="other">około %d wiersza</item>
     </plurals>
     <!-- Points taken away, such as "−0.35". -->

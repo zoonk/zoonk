@@ -10,7 +10,7 @@
   "reminders_email_needs_account": "a0745da4e851bf445f7f614167326885c1a5e3e97234652c78fe06d21dc009fd",
   "reminders_not_now": "7f6c6418c0c282f276b3e743a921159390c28f16b8c1f003b65052d27e526d91",
   "reminders_notifications_off": "0449fbca6f01900fde6b92b2de8441609169726251f828bb23cad77d01eeb17e",
-  "reminders_open_settings": "fd7c2ebf97297b4929ebdc1109495ec9e067d4729b7c146fa3b5255a047232f7",
+  "reminders_open_settings": "8a3a7968e523382a8c5d7c46c669f297b01cc3a18f1381e6e7d6f5e6adcff3da",
   "reminders_permission_body": "cc8117d464e4863d2ec20e5f94bc5acade8e03999e96b8fc96ec36ad4bb8cea9",
   "reminders_permission_continue": "d9e61ae481f21783d5c3a07947fa14690547b2b873dcb59bd79e5f52c6f9a1f6",
   "reminders_permission_title": "8d6f9b1f80e30f85fd8ec505b34ee5c56eae70e2404cd5c864a799080d16420e",
@@ -19,7 +19,7 @@
   "reminders_remind_me": "27145dfdad77ab91d5ed6139c46e00aa070693a80ff0c0ac37c312210081352f",
   "reminders_row_detail": "a3d24ead577b048000c001f8c25b79a9eef3a096942c2205966a33106be5899a",
   "reminders_save": "36e89fa773b65ec0e3f9417c123d709a27e31d23bda3c96201a5ccb704f0805b",
-  "reminders_save_failed": "29d20c4660cd4e73e03d7b11fd29c5ee40268ab4ac31afb0e5aee3fb2f5ab7ef",
+  "reminders_save_failed": "4fb32080e0de773407a6bc8fc67b97c1ddb116d9b4007acfe3c4684e739d1eac",
   "reminders_study_days_label": "e7b28bde7a239059c399f4a223e4dcc6a39895d87cd10ed57921d89b16712e34",
   "reminders_study_days_open": "1a87d41b471ad48b779d67059e3dde296fe1cafeb39e15dd7c4b35c8f83d2b25",
   "reminders_this_device": "187c1544847572de2a3332a3a6120ee8cc64b6970bcb8aad8e29ceffea42b808",
@@ -40,7 +40,7 @@
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">As notificações do Zoonk estão desativadas.</string>
     <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
-    <string name="reminders_open_settings">Abrir Configurações</string>
+    <string name="reminders_open_settings">Abrir configurações</string>
     <!-- Turns on email reminders when the phone's notifications are off. -->
     <string name="reminders_email_instead">Receber por e-mail</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
@@ -71,5 +71,5 @@
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">Usar este aparelho</string>
     <string name="reminders_quiet">Pausados enquanto você não está por aqui. Voltam quando você estudar.</string>
-    <string name="reminders_save_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="reminders_save_failed">Não deu para salvar. Tente de novo.</string>
 </resources>

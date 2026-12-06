@@ -2,9 +2,9 @@
 <!-- eloqnt-fingerprints-v1
 {
   "search_appearance": "b8797b0d332f2429f80e0896637f935e1f76ae4bb94ff64f2fef1aa536246ff0",
-  "search_ask_buddy": "570b40ca6b3698b057c894334b8646c86b52de6e8286297a58998b4b3f064429",
+  "search_ask_buddy": "79c8b29957de57cac52e3e39dc46de2403e838bdef8859c50873c8788a35562b",
   "search_ask_detail": "f652c1a1956d6b5dfcc3e45807161e2c6b2bd4ceabba1c9db4baf3db030b14d2",
-  "search_ask_question": "37b6e35970d7f5a65f8b9255e50d1f9dcc76a2c169efb6b3841d25584923d3ab",
+  "search_ask_question": "eb9825d277177204909d8905261c98dd63054c565de88b2a9c3a73e1617a89c8",
   "search_blog": "e165e3b00abdc46f7414524eddd8826852ead7bb7b1d89f328e22ef9d8016881",
   "search_buddy_keyword": "55ec7490cf96f592fa0a78b438c2f2bfd8a8e588309f179add93ff23ba2cd959",
   "search_clear": "c96374c2f5ec369ed7f93378686f77eeb8f23316f77afeb00f4c7917f152ed2c",
@@ -39,9 +39,9 @@
   "search_send_feedback_keywords": "bddd8ecd5a0a922975715517f6c9568ec74e52094486bddc5721c8aaaa83b759",
   "search_settings": "f582b2574cf2208f959b8da99a19c87498061fac1e6096414fbb7aba4087f242",
   "search_start_goal": "08a270d08d76053c0d3c55b9b15ed0a4d6003e8d9b93b0def64c52f62390ec63",
-  "search_start_goal_named": "018325e4a7adbf8aac6d4ef3ffcc89a9091ab900af2b5b6500254e80ffeccb33",
+  "search_start_goal_named": "294d0a822c1ec4b50e2212b5992d86eaeaca5e2e2e39089be8856bf30a72d435",
   "search_start_new_goal": "50327f3d4262750687d191c9d36ff0acf8a66308659c137d6a4ef28e1e0c6fbd",
-  "search_start_new_goal_named": "5319c4b9fe49856ecf2c31efad170ddd8176747531f3aa72b1803a16e1c3ecd0",
+  "search_start_new_goal_named": "97cb5579b7678fbca62d9e01381ae08b0b750e663223511a600041707be59995",
   "search_subscription": "81de10583c648a62c8066409b941fa9cff01c2e16067b7159fc89427529a1b3a",
   "search_switch_goal": "081b60e600677d5d113c70553fc7e75bfa190c939b8e4a55098e2ae697dfe716",
   "search_take_mock": "f2a54656097090d59de9acaa0a72446616d2bc1dca15b59e33458ffc9455893b",
@@ -70,7 +70,7 @@
     <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
     <string name="search_take_mock_detail">Cały dzień egzaminu, pół dnia lub jeden przedmiot</string>
     <string name="search_practice_mistakes">Popraw błędy</string>
-    <string name="search_ask_buddy">Zapytaj: %1$s…</string>
+    <string name="search_ask_buddy">Zapytaj, a %1$s odpowie…</string>
     <string name="search_start_new_goal">Wyznacz nowy cel</string>
     <string name="search_buddy_keyword">Kumpel</string>
     <string name="search_mistakes_notebook">Zeszyt błędów</string>
@@ -96,8 +96,8 @@
     <string name="search_appearance">Wygląd</string>
     <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">Język</string>
-    <string name="search_ask_question">Zapytaj: %1$s („%2$s”)</string>
+    <string name="search_ask_question">Zapytaj (odpowie %1$s): „%2$s”</string>
     <string name="search_ask_detail">Otwiera czat</string>
-    <string name="search_start_new_goal_named">Zacznij realizować nowy cel: „%1$s”</string>
-    <string name="search_start_goal_named">Zacznij realizować cel: „%1$s”</string>
+    <string name="search_start_new_goal_named">Wyznacz nowy cel: „%1$s”</string>
+    <string name="search_start_goal_named">Wyznacz cel: „%1$s”</string>
 </resources>

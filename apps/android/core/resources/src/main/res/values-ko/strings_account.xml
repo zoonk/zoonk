@@ -5,7 +5,7 @@
   "account_change": "6a5a83381a62e9ec92d282ebebcebefd9fd0192032b66f78c894cae371bdd72a",
   "account_change_email": "41e2cb2178289894a83b1e4af813f1b9e524f58f6b88c53904a39c4caf95602c",
   "account_change_username": "ac2b523025241d931710f68a45083e1c46d40fd55efe85407b946ff98b17ed81",
-  "account_check_email_description": "28d89f10e6880b9ad60cc477010b56acb837f0a1b4982c011b0f895012cda7e7",
+  "account_check_email_description": "ef595fb6e6741dddae90d3c9bd59e94b4ff0096eb17da1883ea289489c6d8434",
   "account_check_email_title": "ff06756e9493bc099b48ce3f6cab8df40d0edc3f84e011e956afa0fc8a2fb1d8",
   "account_code_label": "86fc908b063a2a498aebbc69bfd623889d53eefa5b1db9c35ee2754a43f5f9fc",
   "account_continue": "d84687dbcba07ccbe50f0920e4e7c83fc81288dd750d015175aaa7901295aa07",
@@ -23,7 +23,7 @@
   "account_failure_sign_in": "ee067e653c2af70d983a29e2866f9c7b423fc0d6e72e7be8cfc50b0f5a80fd38",
   "account_failure_wrong_code": "012c7dfe1e03aa5cbc7ba398c1f8aba2a249466e0df69975ceb51c79db46c16f",
   "account_menu_create_account": "2aea314ed9850329a5d50103abaf450bc1ab048afd0bbdd5178af9a7a9c7c875",
-  "account_menu_help": "313c1aafb8c2f5e9ade74127a309be7779f6024c44a66d58ed797082cdb2eb42",
+  "account_menu_help": "c79b65900efa8ec08ef3dbf0802074ef23ee1efa8eaf63d16029dbc7b94f8012",
   "account_menu_log_out": "cf8218bd30e028c920cea17e7cd995affddcc848d71fd2acaee701264ba3322b",
   "account_menu_pricing": "0370cf8fb6d6341396ebabd267ba07bf94118492433d874ef240256010b7d111",
   "account_menu_settings": "30b3182892b2bec3fcff23cbbf838cd8cfac28ad125b0606713835a5c9130f4b",
@@ -43,7 +43,7 @@
   "account_sign_in_expired": "dcf0ad0155c63ba242784f0a5de2dd90286dd864b69e2b5530b2e4dbdbc57066",
   "account_sign_in_title": "6f2908b7cb5bd0c5f564045a79f9f281a06ff1d66c33749748e5dfae518d5fa5",
   "account_sign_out_failed": "d3007fb65fe1185878cf5524850e72ee6ccac306cdb86e0e0d60aad1073deb24",
-  "account_terms": "ea2c7336c2c74d831736b2c76cabf2d54d2639e3f58383ffde3b730adef401d3",
+  "account_terms": "1cbeb1899abb38e8bf31b5f5601f4e481e9e0050c9226e51f360e79264861771",
   "account_username": "8106e68bfb2966b3a286d1bcd70462d662611909d2a7f6c851c989eca9c0918c",
   "account_username_available": "9e84063bebc8e071d534cd2b72d00afb233d2f0bef5798ee424ee4f5c387c4d4",
   "account_username_checking": "26bbbb89ef82936413468c7aaa5eb99233492dfd0e37e52699c5e6b59b68fdf9",
@@ -52,15 +52,15 @@
   "account_username_rules": "bcf492735c77bc7eaef8749a887b4f4bbaf890dc91104441c2a7aaeaaceca670",
   "account_username_taken": "c8b47a367230685516469d27eadc3e3a1aec52b2df657e722648b8ca0e9f146d",
   "account_welcome_description": "93734888df24b8fbe72922f84976e90274aaca1a8bcc4603fb0e41065004e733",
-  "account_welcome_note": "0c96bd33b44ae2d929242815e480acd5be8722b690c07eabfc7528cad6e7b604",
+  "account_welcome_note": "42824a6ef39a7b3e2292b2436a58be5554daf37aed56e2d0887438d90c7545cf",
   "account_welcome_title": "8511ce21d69cc9b77f81ca91749e483e8a89a57c88464347626c1f67cd618506"
 }
 -->
 <resources>
     <string name="account_welcome_title">목표한 날까지 매일 무엇을 공부할지 알려 드려요.</string>
     <string name="account_welcome_description">Zoonk에 목표와 날짜를 알려 주세요. 일정에 맞춰 계획을 세우고, 하루 공부를 못 하면 조정해 줘요.</string>
-    <string name="account_welcome_note">계정 없이 무료로 시작할 수 있어요.</string>
-    <string name="account_terms">서비스 이용약관</string>
+    <string name="account_welcome_note">계정 없이 무료로 시작해 보세요.</string>
+    <string name="account_terms">이용 약관</string>
     <string name="account_privacy">개인정보 처리방침</string>
     <string name="account_sign_in_title">로그인 또는 계정 만들기</string>
     <string name="account_sign_in_expired">링크가 만료됐어요. 다시 로그인해 보세요.</string>
@@ -75,7 +75,7 @@
     <string name="account_agreement">계속하면 Zoonk의 %1$s 및 %2$s에 동의하게 돼요.</string>
     <string name="account_check_email_title">이메일을 확인하세요</string>
     <!-- %1$s is an email address. -->
-    <string name="account_check_email_description">%1$s에 보낸 코드를 입력하세요.</string>
+    <string name="account_check_email_description">%1$s 주소로 보낸 코드를 입력하세요.</string>
     <string name="account_code_label">이메일로 받은 코드</string>
     <string name="account_send_new_code">새 코드 보내기</string>
     <string name="account_did_not_get_it">코드를 받지 못했나요?</string>
@@ -113,7 +113,7 @@
     <string name="account_menu_subscription">구독</string>
     <string name="account_menu_pricing">요금제</string>
     <!-- [support] Zoonk’s help area and the form for contacting Zoonk. -->
-    <string name="account_menu_help">도움말</string>
+    <string name="account_menu_help">도움 요청</string>
     <string name="account_menu_log_out">로그아웃</string>
     <string name="account_menu_create_account">무료 계정 만들기</string>
     <string name="account_sign_out_failed">로그아웃하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>

@@ -2,12 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mistakes_cause_gap": "a8da4dab84b51453c1d771628d52bf1078777d68ee326e22a57ce527a9b6087e",
-  "mistakes_cause_guess": "e523f8cc7b07fd4438c89edb09e15b9815855ab976833ebda25cb472632140b8",
-  "mistakes_cause_misread": "1031ff949ed93dbc274b77c3c7e519c35b49d9854652247670ca959be048d678",
-  "mistakes_cause_time": "49865a4016aed9e8ab00f5243310032feb1ed282aaabb37ac866a08d2c8f9e11",
+  "mistakes_cause_guess": "69a28c3cc37b7a020b3d8c63fddbd7f998ce6f1f7edeef172676c1c6044e5b7b",
+  "mistakes_cause_misread": "71bc39ba246e167056bddfdc48d2c9831593d66726b3d3f85527c085323cdfdf",
+  "mistakes_cause_time": "0229c9a54cef09b7b6f69ed6e4a2bc504a8dc2e73984c66e66a9ae042399bfee",
   "mistakes_cause_trap": "8c62a3314e7c29f486071778321453ebadf59112690767109a2153c4f6075463",
   "mistakes_empty_fixed": "bdf1fef53e4b56cab8b17e74be47000dc347af6021430c675146d9583edbb0ea",
-  "mistakes_empty_open": "330be77707c66ff8c542cd73af3083057d471d677348ad73aaf0e83bbb8c2c37",
+  "mistakes_empty_open": "389e2161327b333b8a5c7378d2ef705e4ea8a0577aaad3575df9b9fe4b9ec5c3",
   "mistakes_fixed_count": "7edb1db9174680fe34351ad082a5c498322c18f09edaee8ae1486584d0a7c0e9",
   "mistakes_more_failed": "d9129415e49a1c1c7597b010ef9078cb179607908ca12bb0e0e30bc31e7a5dba",
   "mistakes_notebook_title": "fa16b30c899b9d8f4851c469e13896feb34dfee57ee3409940748d9cc85e271f",
@@ -58,17 +58,17 @@
     <string name="mistakes_tab_fixed">Corregidos</string>
     <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Otras preguntas</string>
-    <string name="mistakes_empty_open">Por ahora no hay nada que corregir. Aquí aparecen los errores de tus lecciones y repasos.</string>
+    <string name="mistakes_empty_open">No hay nada que corregir por ahora. Aquí aparecen los errores de tus lecciones y repasos.</string>
     <string name="mistakes_empty_fixed">Aquí aparecen los errores que corriges al practicar.</string>
     <string name="mistakes_show_more">Mostrar más</string>
     <string name="mistakes_more_failed">No se pudo cargar. Inténtalo de nuevo.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">No lo sabía</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
-    <string name="mistakes_cause_misread">Leíste mal la pregunta</string>
+    <string name="mistakes_cause_misread">Error de lectura</string>
     <string name="mistakes_cause_trap">Caíste en una trampa</string>
-    <string name="mistakes_cause_time">Se te acabó el tiempo</string>
-    <string name="mistakes_cause_guess">Hiciste una suposición</string>
+    <string name="mistakes_cause_time">Se acabó el tiempo</string>
+    <string name="mistakes_cause_guess">Suposición</string>
     <string name="mistakes_practice_topic">Practicar este tema</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">Esta pregunta volverá otro día para comprobar que ya la sabes.</string>

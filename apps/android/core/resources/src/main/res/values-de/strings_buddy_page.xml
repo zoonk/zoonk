@@ -17,24 +17,24 @@
   "buddy_page_past_conversations": "3cce5914719e10d8bd39b197f88908cbe9ada6dddee397c774cd327fbb79ffc1",
   "buddy_page_placeholder": "79edfb1f8ed18302379d62a4e36b190ddda301be9771d9840e7777f74a6b7210",
   "buddy_page_remembers": "1a3a50148b621ea0cd9ba98a4273d0f43437c8d9ad317085931770cd8857b36e",
-  "buddy_page_save_failed": "8fe0c98e2359543eb35841d3413781c6acd21685b9806f54dcd20104000a4b27",
+  "buddy_page_save_failed": "1a9091afad2721ec267cd073d01871f048726548524469492ad8123f39069e0e",
   "buddy_page_show_more": "9e2d1cabf98c07bed7852e14f7e3b826458fa07566946a607a1e5f81b845bd05",
   "buddy_page_suggest_focus": "4c82896edb1a31b160dd6838e78bbbb4081b95d6b1ba25698b0a120629bc8c5d",
   "buddy_page_suggest_lighter": "cf307e1cbed3a0a1e62df72d9f59b088f0d32b340ce62a0d7c8edda150b46a19",
   "buddy_page_suggest_mistake": "e666c51c5b448be7ef49a73ecb20740826b5dc518a88374d686e0d9f3272603e",
   "buddy_page_suggest_plan_today": "705d9265e98e4e65d8982e9cc80f18b923ab7a01e41939da42ef516c0ed6a94e",
-  "buddy_page_weekly_summary": "d5fc1307a41b143db5cd4c2bdbaffe2798d004c62076ea5f9a85f8907c7c6767"
+  "buddy_page_weekly_summary": "09d398fccbfb4788f6fd25688bf2e3bd0daf534ea8645bccfa55765b8ae0f4f9"
 }
 -->
 <resources>
     <string name="buddy_page_change">%1$s wechseln</string>
     <string name="buddy_page_choose">Wähle deinen Buddy</string>
-    <string name="buddy_page_weekly_summary">Wochenübersicht</string>
+    <string name="buddy_page_weekly_summary">Wochenrückblick</string>
     <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
     <string name="buddy_page_glasses_named">Brillen von %1$s</string>
     <string name="buddy_page_past_conversations">Frühere Chats</string>
     <string name="buddy_page_count">%1$s von %2$s</string>
-    <string name="buddy_page_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="buddy_page_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Hallo! Ich bin %1$s, dein KI-Lernbuddy. Frag mich, was du möchtest, oder sag mir, was sich an deinem Plan ändern soll.</string>
     <string name="buddy_page_goal_placeholder">Was du lernen möchtest</string>

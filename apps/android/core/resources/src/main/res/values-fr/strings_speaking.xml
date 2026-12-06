@@ -4,9 +4,9 @@
   "speaking_eyebrow": "ba048e3dd30f2939c2e1edf78b575a3f06b7f7a8753eecaa29de458bb7cc720c",
   "speaking_facts": "7c718308bb6c8c98114ecca72df81cb5103e3ebe6db7ea0032a2fe4d1aef2190",
   "speaking_gate": "f95cfb256a95f143bcc2c288bf4484d19ff2e09a11652ace1c819b066995c930",
-  "speaking_last_at": "b0a5994f5f47cb4214e78f64022d2822482d6c0c2afa8fd16d9422b2ad2853f1",
-  "speaking_last_below": "de85a71c3d7af5fb4a429fe7660efaa9dd5517995788863a14221d43771f8d86",
-  "speaking_last_near": "4f21063f6c81671f1049e26f0302b3afe44d0cacc99d5c31ce9ba83ba78ac82c",
+  "speaking_last_at": "5a494ea3f064b9391bec7ccf25a231d7a1b2435953ddc748c2d178df977891d3",
+  "speaking_last_below": "179753699f545f6160969e1594a3859d667d7fa7a36396fd2b1e0a47154bc859",
+  "speaking_last_near": "00e60b14eb94409df58e2f497a20f63e5f3db5137af95691b1ed18fcd448dd01",
   "speaking_last_none": "1be025264db899c91f743acc8b6debfd106b1aa41a2c015c94c22170cad9b365",
   "speaking_last_result": "ce90ee45835890f8d93ab1c6d4fb31dc82df637637cf14684bb671a2ed7838cb",
   "speaking_mock_failed": "dfb6e9b99075ce0a8c466e689d1f4df211705239511a9322473e50d7b55256e4",
@@ -16,9 +16,9 @@
   "speaking_mock_toefl": "2257efac20526eff40127fa89d2dfb7521057c7ecc58dca8d2f6d1112889f98b",
   "speaking_official_format": "8cd2e239cb7aa6bc0ae74f5cb5c33a60cf98d5795549a22a34745c81b208b6a6",
   "speaking_opens_when_ready": "5ee7d40208bb672171d3a7456acf08a1c3472ba19685d3f029b7dd4335f3c3c1",
-  "speaking_prep": "6124a46370b239138a3573f00a6d1d77b6b95b37047cb8bb86c29a54e352b389",
-  "speaking_prep_shared": "d11b06485f910b2c4f70e97b651dfc9d18cbbf8fc8aed679ef6070a1cf41f81e",
-  "speaking_rated_on": "8cdd0f4ba49c063e86619f0bef2226184b6b5f2e146dcf13ac5108ca514dad93",
+  "speaking_prep": "27137ab23bb5279b951d2b58c9944022f2c97ab4cd4de8417b5b9e52cbd3bd38",
+  "speaking_prep_shared": "7b7a2cd6833ca8b45ede78e4ca5e485c57d8d38a0dede94332cb215406302b68",
+  "speaking_rated_on": "cbd013bca6088e1d894181e2bb33ca6cec6e3f29b4a2c93f2999d50aae436e2d",
   "speaking_section": "3bd231949dd2a18318ad2e2196b1364be03d1aeffd141f4d5ccf1646bb63acfc",
   "speaking_start_failed": "d72371b8a8b7adf031ef684faeddc21d42146798242158ff325944676e1b0b7a",
   "speaking_start_task": "54df2f62e269727ad7e68e0e2dd70e88f52f664aa17fc323872405e8e2c1f6fd",
@@ -27,7 +27,7 @@
   "speaking_writing_mock": "d267e2463978725da01e42ef9c07f78d46700d8048bf878cc6e4d2030816db36",
   "speaking_writing_mock_line_1": "651aa97b737ef170d763e02aab105c0bc1343b9e40d04e1649581b65270f8dba",
   "speaking_writing_mock_line_2": "b293ddc7beac613c04595e63ca22a2804111964ea08997a79614b33018aa380c",
-  "speaking_writing_mock_line_3": "60e7e39e38a0b494b6c05a61d3e6c785762ec9a64d34ef839378d6ab8addaeaf",
+  "speaking_writing_mock_line_3": "d8c16baf99b755d50298b6c2b4c0387b051eeece84d112342578b079f66ffc4d",
   "speaking_writing_mock_line_4": "50c527f1c580b25f3265e8247990a8b4186ed1f61c191fa714748743efee8a71",
   "speaking_writing_mock_phase": "2c6a088145f92037007f4500b055a8ce5239444c2c8055035c91c4093ec14fee"
 }
@@ -54,14 +54,14 @@
     <string name="speaking_last_result">Dernier résultat</string>
     <string name="speaking_last_none">Dernier essai : aucune estimation</string>
     <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
-    <string name="speaking_last_at">Dernier essai : au niveau %3$s pour %1$s des %2$s critères</string>
-    <string name="speaking_last_near">Dernier essai : proche du niveau %3$s pour %1$s des %2$s critères</string>
-    <string name="speaking_last_below">Dernier essai : en dessous de %1$s</string>
+    <string name="speaking_last_at">Dernier essai : niveau %3$s atteint sur %1$s des %2$s critères</string>
+    <string name="speaking_last_near">Dernier essai : proche du niveau %3$s sur %1$s des %2$s critères</string>
+    <string name="speaking_last_below">Dernier essai : en dessous du niveau %1$s</string>
     <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
-    <string name="speaking_prep_shared">%1$s pour préparer les tâches %2$s</string>
-    <string name="speaking_prep">%1$s pour te préparer</string>
+    <string name="speaking_prep_shared">%1$s de préparation pour les tâches %2$s</string>
+    <string name="speaking_prep">%1$s de préparation</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
-    <string name="speaking_rated_on">Évalué selon %1$s.</string>
+    <string name="speaking_rated_on">Évaluation selon %1$s.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Un court test d’expression orale avec un examinateur. À la fin, un score estimé pour chaque critère.</string>
     <!-- A band is the exam's score for each criterion. -->
@@ -74,6 +74,6 @@
     <string name="speaking_writing_mock_phase">Préparation du texte de l’examinateur</string>
     <string name="speaking_writing_mock_line_1">Choix de ton examinateur…</string>
     <string name="speaking_writing_mock_line_2">Préparation des questions de l’examinateur…</string>
-    <string name="speaking_writing_mock_line_3">Organisation des parties pour tenir en cinq minutes environ…</string>
+    <string name="speaking_writing_mock_line_3">Ajustement des parties pour tenir en cinq minutes environ…</string>
     <string name="speaking_writing_mock_line_4">Ajout de phrases pour t’aider…</string>
 </resources>

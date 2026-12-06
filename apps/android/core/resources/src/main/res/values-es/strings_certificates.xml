@@ -24,7 +24,7 @@
   "certificates_course_level": "5d69afd1c8356239d68de0024f02fcb090206f98225e0ab45a59fbaa878b09e7",
   "certificates_course_on_zoonk": "6e880f1d23e3c1614c83242ac82dc696c368aa5d5d1df6e8c9a1b2b3e766c254",
   "certificates_detail_completed": "be0729758af04ca44321e1f7b55e9f51b81dcd4883ad9461bb5fc336c761d4bd",
-  "certificates_detail_id": "6159737c787ab64e8ffebab0742c8f0a5fceca026db2b2ee2c246f9a1ad5d919",
+  "certificates_detail_id": "ea6860d7243b645a56b2ee3e951842b989fb6e14782ad7214986d3a7010bc0e8",
   "certificates_detail_lessons_studied": "9b1a62fc6ef2263558fa060161cdc1072a43f048c5f2d5d7b69924b18f9c4269",
   "certificates_detail_level": "ea19521030027f67fb67dad1fd13fc9f25d3735c056bdfd323f7c88bc86175c6",
   "certificates_detail_link": "f80cd96935249238a5a7cd2a267ffb93b2749e40dcc133db5ede44b774d4dab2",
@@ -63,7 +63,7 @@
   "certificates_name_label": "c8af5fec62aba030d37dc119113cc7e2e2c5eec5c72473b5316f6fa7f5aabdd3",
   "certificates_name_label_new": "7f5dffbbf79b25c31b59121a1a2983e585e0c82ea0871c713ac3bf62fda86629",
   "certificates_name_placeholder": "177c404a6b25119a11d33b063b228465a35cabd51c614619d9e9afd36209ad89",
-  "certificates_name_save_failed": "1ea2b52ee29e5762c52596b1ccc9c17fb888f3927f752491bfb82e191d60949c",
+  "certificates_name_save_failed": "6738153ccc378efbf3d748d6d14ff469e2fa3831fb5023c255169385b371671e",
   "certificates_not_found": "70e4c98448d2d7551e32db2e305e0864bf0186e9d4ebcb1166a7cbbc7705f999",
   "certificates_of_completion": "eec972326df2c69e6133fc01995e78ee800e2d405964cb5719087ec4971cfbda",
   "certificates_picture_failed": "ac13e6b0ffb77454fbb0cded9ba22a2a9285f70e059099c296c659fa201ae2e2",
@@ -114,7 +114,7 @@
     <string name="certificates_name_hint">Este nombre aparece en tus certificados y tu compa te llama así.</string>
     <string name="certificates_save">Guardar</string>
     <string name="certificates_cancel">Cancelar</string>
-    <string name="certificates_name_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="certificates_name_save_failed">No se guardó. Inténtalo de nuevo.</string>
     <string name="certificates_share">Compartir</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Agregar a LinkedIn</string>
@@ -156,7 +156,7 @@
     <string name="certificates_detail_passed_by_test">Aprobadas mediante una prueba</string>
     <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">Tiempo de estudio</string>
-    <string name="certificates_detail_id">ID del certificado</string>
+    <string name="certificates_detail_id">Código del certificado</string>
     <!-- Labels the address of a certificate's public page. -->
     <string name="certificates_detail_link">Enlace</string>
     <!-- An approximate study time. %1$s is a duration, such as "41 hr". -->

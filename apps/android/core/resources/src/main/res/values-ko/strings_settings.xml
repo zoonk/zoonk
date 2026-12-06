@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_home_tag": "89c16ccd26484edec7f71be09d6ca761d9d674031d9a207058bcc55a0b4ed01a",
-  "settings_about_you_value": "2c2cab546ba8d4824b9284eeeccca243ea3260856264a382b8f000b33371cd06",
+  "settings_about_you_value": "1d096597f90838cd22693d28768a1f282f0eb773f838ff2311f6a28483b36655",
   "settings_account_deleted": "ca40da6f207e6de0b896df0c99ca448676378cc257441246abfb80607e10293b",
   "settings_account_deleted_title": "01765b04f6fa3447200f0beca34c704598e3bfdc9cfb9a4e8d08d332cc9de43f",
   "settings_apple_not_revoked": "e9ed36b41f2e5a1d9016a688412d3c6a9a7bc1061d66cba692d538f98939f78e",
@@ -29,13 +29,13 @@
   "settings_licenses_website": "caffcd2f6c173e824189cc690cd1652b0fd3fb26437270f43b8aab9e6636e8b2",
   "settings_manage_apple": "824f7e146631fdb3bb90ea5690c81f9d7f1cd39b24d88ac03d777c52db4705fd",
   "settings_memory": "aed9eac6a95852bc755bce5702dcd22201721269ca3660fa2f0d9ece1286c549",
-  "settings_preferences": "e994631c93ad485fa553105814c876f51600a328f79a8968e7e030bec324101a",
+  "settings_preferences": "e25a06dc8c1cce7c0e17831f59e7473f0a0568305e4e909270c7ed47a3b18973",
   "settings_preferences_app_language": "128e49033f5c91a5fb563ee6c2f737f3666b4571872714bfe195e0ab3a696389",
   "settings_preferences_buddy": "bca00093a0a04ebc9c5251b62f18fafe9b1ab324ab97669db3cfc76465a71bc3",
   "settings_preferences_change": "109c361b90abf6432fd2ac5ee1c80a50e71045e58ecf2f17e1298b44fac4c539",
   "settings_preferences_choose_buddy": "8b83762c7e1de140e7cbcb106126ecb77e50f0611dc82c6b77dc34111504384e",
-  "settings_preferences_save_failed": "ba7636ee4896cc2dc3de2f91456d72d2a2dac9aff05bade72ebe17f18b82fc77",
-  "settings_preferences_share_usage_data": "2cb412d570fea104a4adc657a5961046daf9ed79601e251373422214e651980c",
+  "settings_preferences_save_failed": "f307ca9c345640b419f002db41f413bb26cc563e330434608f7268934f866ee2",
+  "settings_preferences_share_usage_data": "e4d3e0209a1c6d0d7a94dd7c5697db3427a3515fa3f5594194b72145724545a1",
   "settings_preferences_share_usage_data_description": "a2d8395dc1ccf944c3d48974e0d01fcfe209e87a73a24f025942167c369a825c",
   "settings_preferences_sounds": "44fbc42b458b7b831e0375356efbda421231a2068aeaba0ca6692316d583439d",
   "settings_privacy": "1d341e85c24a92e3f9952ae9ba8ce258dd2bd9e1dc116e98da33efa99f1864ed",
@@ -51,7 +51,7 @@
 -->
 <resources>
     <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
-    <string name="settings_preferences">사용 환경</string>
+    <string name="settings_preferences">환경설정</string>
     <string name="settings_memory">메모리</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">개인정보 보호</string>
@@ -91,12 +91,12 @@
     <string name="settings_preferences_choose_buddy">짝꿍 고르기</string>
     <string name="settings_preferences_sounds">효과음</string>
     <string name="settings_preferences_app_language">앱 언어</string>
-    <string name="settings_preferences_save_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="settings_preferences_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="settings_licenses">오픈 소스 라이선스</string>
     <string name="settings_licenses_website">웹사이트</string>
     <string name="settings_licenses_read">라이선스 보기</string>
     <!-- A switch that lets Zoonk record how the learner uses the app, for analytics. -->
-    <string name="settings_preferences_share_usage_data">앱 사용 데이터 제공</string>
+    <string name="settings_preferences_share_usage_data">사용 데이터 제공</string>
     <string name="settings_preferences_share_usage_data_description">Zoonk를 어떻게 사용하는지 알려 주고 서비스 개선에 도움이 돼요</string>
     <!-- A setting in Preferences: the country the learner lives in. -->
     <string name="settings_home_country">사는 나라</string>
@@ -107,5 +107,5 @@
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">설정 안 됨</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
-    <string name="settings_about_you_value">%2$s개 중 %1$s개</string>
+    <string name="settings_about_you_value">%1$s/%2$s</string>
 </resources>

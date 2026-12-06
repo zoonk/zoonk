@@ -4,21 +4,21 @@
   "speaking_eyebrow": "aa15f9f91e1e0aaec2dcae56b987b9f56df527ebe7442e842818e2459c829e2b",
   "speaking_facts": "2ec13f278ffdacabb8b1946ade52222d41e4a9d8528b6568f8d147ce100e5f64",
   "speaking_gate": "586a9f169bf3a9b191f06146a926020a9c9bce4f757003c49791dce0d68dcf1c",
-  "speaking_last_at": "dab0c43b7ccc07023bbb570648baa7d69a5a1d0829bfbbe0b02a890c761b02d5",
+  "speaking_last_at": "de80daa538067b34aceb5602991ce1af3f7612d74eff4b78b856449e9162ef5f",
   "speaking_last_below": "8aae2044c68220ea2981a2e6a1c259d65ccc40e458343074368dffc6a57eb880",
-  "speaking_last_near": "26feefe6d6fe52e9e8130880593143a711b963ee6263cfffbd62cfc61bc1f1ec",
+  "speaking_last_near": "cc13070f1243a09eef6973c49c3d8052bcbf7deb62d0b963191edb7a6b367f60",
   "speaking_last_none": "cf64d3794341c4048b9c7367bbf013577cb32bc450ef57bfde623e5bf0bb30ec",
-  "speaking_last_result": "05158d43bf6dd5a45e6e00e7dda55e5a18ccb123affcbce116d8ff84c7ca40b2",
+  "speaking_last_result": "a448e64d09075c2e1cc921f43d92edd0f2160297b3dc70d22a56254f51eda7c0",
   "speaking_mock_failed": "a4d1b4477e6931db19acb90d3290a40b7eebe843e440e6a4b41077e56774bddb",
-  "speaking_mock_ielts": "5b54550bb4036a7255d3cfceb6ce9aea2806415e0538c840213ed1428a462914",
+  "speaking_mock_ielts": "257783843cd3dfb93473c1b36cef4685b4fe7b5ac9fc5e1475705ebeb12c9150",
   "speaking_mock_opens": "77ac8c199ddad12816de4a4798465593b7b5ad37b270c144cee6ca54e21561ee",
   "speaking_mock_start": "89ec1dd269495f8d74bdbdad2a57efed8d3b61f9a7e7d4074b7f9988f7b08c7d",
-  "speaking_mock_toefl": "a221110114bc9b54d290131d7acafa193fce8178e959422382605481249402c8",
+  "speaking_mock_toefl": "d28db8bf1cf21b07b3cf0e375e47ea2018f2920a6039ac8396ff9e300f956f4b",
   "speaking_official_format": "9f2fd042c6b7bb17b712bc1671a194d1ab9ae59d416b03255211c67f8b423e7c",
   "speaking_opens_when_ready": "c62e0b9f4073d22b2ad61222699ad650f23791a79091c756f6f8f186affe4ed6",
   "speaking_prep": "8830a78914e40f4a9f92b82e7cc77a6bb05bbf23d89e9aa8c71fd39c724f388e",
-  "speaking_prep_shared": "7327f0d42ad39bd5e531487d675fe0386561f716e6d97eb2fcd3edb6505c03f4",
-  "speaking_rated_on": "8106c3f7a66f1daf6d82a94b72643ce0dd110e8f78096ba05dd31abd3c6af1f1",
+  "speaking_prep_shared": "4a294560265c99aa19006fce961e178fa2210f24fb9a96209a6bd8a1b4b0cc4e",
+  "speaking_rated_on": "aaac1cc5b0e9e77884fea591a699791390e84d402e58ce6de4fe785c81dfd074",
   "speaking_section": "3401189f0f9df28051228492f73cc6d462b34b749eecd2665473b91e44d611b7",
   "speaking_start_failed": "c62938dac11ac02cfa1a8a579b1bc9f04f25054d771846102e252a3fdb5fde30",
   "speaking_start_task": "0f385bb558c3d93a89e7c07a80b2d00730ae8050bac21bdb2e21d2c1f7926dfb",
@@ -50,21 +50,21 @@
     <string name="speaking_official_format">Resmî formatı incele</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Başla</string>
-    <string name="speaking_last_result">Son denemenin sonucu</string>
+    <string name="speaking_last_result">Son sonuç</string>
     <string name="speaking_last_none">Son deneme: tahmin yok</string>
     <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
-    <string name="speaking_last_at">Son deneme: %3$s düzeyinde %1$s / %2$s ölçüt</string>
-    <string name="speaking_last_near">Son deneme: %3$s düzeyine yakın %1$s / %2$s ölçüt</string>
+    <string name="speaking_last_at">Son deneme: %3$s düzeyinde (%1$s / %2$s ölçüt)</string>
+    <string name="speaking_last_near">Son deneme: %3$s düzeyine yakın (%1$s / %2$s ölçüt)</string>
     <string name="speaking_last_below">Son deneme: %1$s düzeyinin altında</string>
     <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
-    <string name="speaking_prep_shared">Hazırlık süresi: %1$s (bölümler: %2$s)</string>
+    <string name="speaking_prep_shared">Hazırlık için %1$s (bölümler: %2$s)</string>
     <string name="speaking_prep">Hazırlık için %1$s</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
-    <string name="speaking_rated_on">Değerlendirme ölçütleri: %1$s.</string>
+    <string name="speaking_rated_on">%1$s ölçütlerine göre değerlendirilir.</string>
     <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_ielts">Bir değerlendiriciyle kısa bir konuşma sınavı. Sonunda her ölçüt için tahmini bir puan.</string>
+    <string name="speaking_mock_ielts">Bir değerlendiriciyle kısa bir konuşma sınavı. Sonunda her ölçüt için tahmini bir puan alırsın.</string>
     <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_toefl">Cümleleri tekrarla, ardından bir değerlendiriciyle kısa bir görüşme yap. Sonunda her ölçüt için 1 ile 6 arasında tahmini bir puan.</string>
+    <string name="speaking_mock_toefl">Cümleleri tekrar et, ardından bir değerlendiriciyle kısa bir görüşme yap. Sonunda her ölçüt için 1 ile 6 arasında tahmini bir puan alırsın.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Başla</string>
     <string name="speaking_mock_opens">Deneme sınavın hazır olur olmaz açılacak.</string>

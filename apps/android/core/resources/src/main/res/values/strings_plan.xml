@@ -706,9 +706,9 @@
     <string name="plan_effect_topic_leaves">%1$s won\'t be in your plan.</string>
     <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
     <string name="plan_effect_topics_leave">%1$s won\'t be in your plan.</string>
-    <!-- %1$s is one topic\'s name. -->
+    <!-- [single-topic] %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_added">%1$s will be added to your plan.</string>
-    <!-- %1$s lists topics, such as "Statistics and Geometry". -->
+    <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry". -->
     <string name="plan_effect_topics_added">%1$s will be added to your plan.</string>
     <plurals name="plan_effect_fewer_before_exam">
         <item quantity="one">You\'ll study %d fewer lesson before your exam.</item>
@@ -786,6 +786,9 @@
     <string name="plan_effect_row_starts_with">Starts with %1$s</string>
     <string name="plan_effect_row_new_lessons_start">New lessons start</string>
     <string name="plan_change_aim">You now study up to %1$s.</string>
+    <!-- [single-topic] Says one topic or subject joined the plan. %1$s is its name. -->
+    <string name="plan_change_topic_added">%1$s added to your plan.</string>
+    <!-- [topic-list] Says several topics or subjects joined the plan. %1$s lists them. -->
     <string name="plan_change_topics_added">%1$s added to your plan.</string>
     <!-- %1$s is one subject. -->
     <string name="plan_change_area_left_out">%1$s isn\'t in your plan.</string>

@@ -34,7 +34,7 @@
   "settings_preferences_buddy": "be4bae22ba6c5e43500aedde107ab21c9cc08f85e5a65cf35602e5a46377ee30",
   "settings_preferences_change": "95bac5b386e7f626ff6518ccacdd8f8758f85819e0722c89d9d571b8565476bb",
   "settings_preferences_choose_buddy": "a3e0f1b3a8a14c41032c54e7efec267e7fb41cc06f1fd1ab9baf4a25e7973ec5",
-  "settings_preferences_save_failed": "f0cb162a30f76062cd42881420c97c96fc1559fabdd7948a01f5c7589d4724a0",
+  "settings_preferences_save_failed": "6028541d13ceeb83414588d00363b3e2cb90de1af541f53b25f122b1495e7474",
   "settings_preferences_share_usage_data": "e3f45e7c5ab2836fe9fb29e8088315858cf9dcc6d08e9bec37f4524d4eac5826",
   "settings_preferences_share_usage_data_description": "8611a8ff8b37434a97ed24729ffb01b9053568ca118213321897fdf1f6d20f05",
   "settings_preferences_sounds": "8e2c87a4e0a9871e5fa832c94492c901923112c8d4a40d0f844c3a3ffb198012",
@@ -91,7 +91,7 @@
     <string name="settings_preferences_choose_buddy">Elegir tu compa</string>
     <string name="settings_preferences_sounds">Sonidos</string>
     <string name="settings_preferences_app_language">Idioma de la aplicación</string>
-    <string name="settings_preferences_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="settings_preferences_save_failed">No se guardó. Inténtalo de nuevo.</string>
     <string name="settings_licenses">Licencias de código abierto</string>
     <string name="settings_licenses_website">Sitio web</string>
     <string name="settings_licenses_read">Leer la licencia</string>

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "profile_questions_activities_favorites": "28bc57d54dcab7b0d184c7b6b1948ddc0b3984a00e1a37963752b62f01a38d6a",
+  "profile_questions_activities_favorites": "106bbae1bb58870453d88ca0c910af871f4e66475491eec7334e807ed9282918",
   "profile_questions_activities_placeholder": "fdd40cca761222e5632bc44a79a3d4d144ab45cbe1f66dcb9c5a341b64208848",
   "profile_questions_activities_title": "61f58f998b64f088580cd78ebaabcbf6d61755ec5da99fa50d232b7697a1f975",
   "profile_questions_add": "4238e8fa919a305c4f74c19bf8c197c18de1696a7e4ce9abb25af15bf27d1e90",
   "profile_questions_address_title": "e71d318fde0e986d61f15900981456887390aa0cf5494e8451e839884e062f88",
   "profile_questions_answered_of": "afa6f07c70163f978f81c3d43679121f42f4bb02b6a85379450063dc78ed7423",
   "profile_questions_condition_note": "e2afcfb8dc366b8d5242621ff58d9f10e105e50a2641c356ae45916ff1a11747",
-  "profile_questions_conditions_description": "624689c00ff76a75f543fb53ce9f25e18db4490010d4915390f82e31a8dd1fd7",
+  "profile_questions_conditions_description": "b1642c41691fbe0d0164e61c245fd8fe29c5744c92d9cfa8c39ad55df2f2bf02",
   "profile_questions_conditions_description_settings": "da9d3758a374de3c76f9eb48639d4e96d5e3280a76bbf419fd00df21a9bc2bd6",
   "profile_questions_conditions_saved": "d02301ea727807ab8ab8bcdebe5f53d7a4664a334020b076280acde3e3310489",
   "profile_questions_conditions_title": "cadb145425011809388e2f2954eeae01a2623c2f822159185a52edce89777602",
   "profile_questions_description": "09737b02de8f6a6a0013ebe3c3e8d30c9b7c3e28f1c5646ba708fe941af6a123",
   "profile_questions_earlier_answer": "90b240362418afb2f966535b67754f0f46c9edcb53c90845a6308dc2481255d6",
-  "profile_questions_for_fun": "269be49c952b69e4ab195380d92c2ba5f6822059022cd071344a98296f2772e9",
+  "profile_questions_for_fun": "3082b76376316693c1c5d0296b3958e353ced92a8e9ed5730db8f6a7de8507c8",
   "profile_questions_how_learn": "77465e7305b0abd137c82484ee95e6474a2d93e046f11a3cf83e6bb24fdbd97b",
   "profile_questions_job": "fc92fc3bd65d78dd70efe08a6e462d3795fae3af6ad68b9f2a2c05bf69e2d963",
   "profile_questions_job_placeholder": "65be8768dd5f0866015f9196f2b7a905d1b8376b6dd931ffe556b2af832959bd",
@@ -23,14 +23,14 @@
   "profile_questions_listen_placeholder": "fe7eef03989765fe7cb61d070842dc076081a23c738ac3f434129e6fc2da18df",
   "profile_questions_listen_title": "4c315ea4aed585affde8550d257af98f24b16a9c7eb6c5c7471ba104e2990c28",
   "profile_questions_memory_off": "1725bdca0763985d75c106a68a8a56f54be38694c546c5810879434194279385",
-  "profile_questions_never_ask": "d1033f19a6e2b55d742785d5eabc4391676f8856a71b71a81fa06ea49376cf45",
-  "profile_questions_never_ask_help": "c803f87c70811f05eb5cef757aaf1e581d8290f1dc8a34b703fe78ae9e8aa4df",
+  "profile_questions_never_ask": "f852149095642c65c4de17479e0c2db6336658cc3dfe87a8e3c28c97a4a3f6ed",
+  "profile_questions_never_ask_help": "4a5c913eea34fd12aa03abf6b2a3bee3077003028ef62c56b091dfb8cd8d9ed3",
   "profile_questions_not_answered": "9dcafae723752f7f5bfcdc05f805484362a09487e8e0692ea25b2c4698d02139",
   "profile_questions_not_shared": "d72342c170736a73d0405e39f04c56989e4e381e2d69972dbdce688920225990",
   "profile_questions_play_favorites": "9b4198512dc5389a69d69cc0665d1005960e000f400418bdcd550cf283910506",
   "profile_questions_play_placeholder": "4c8ced0377e6733b89a84dc74eee4440b5d65304d02103761febda4ebc2cc474",
   "profile_questions_play_title": "16b7eeb2b3e58c1a805a65a3aa9655b7173a3a115e7513c94061c26057408995",
-  "profile_questions_prefer_not": "96e5e413a4f71f623246809229cc37437af93cd458b9683e5221e4f5b6e1e588",
+  "profile_questions_prefer_not": "ef359ff7a1ecbb63a99fa6b30b2e4fd8d2e82dee67ed7b4e4f1923bd239afc57",
   "profile_questions_read_favorites": "a42531ce0f1758408e8e0c5b700e9044b819ee47cfc0fa4650f574c3972071d3",
   "profile_questions_read_placeholder": "65402e3ce374eb6debf3b8bd8514641bcd574c14c42993c0b81f8714df9727a7",
   "profile_questions_read_title": "eff5ffa1c87a4c2fb7c825cbeb52b1b5ec1f71d444e8538a5b1154254459350f",
@@ -41,29 +41,29 @@
   "profile_questions_row_listen": "0731439eb6af85f8c95c1ec2d6f1f8be33895babd3730456ab8edf2c0bfa5a34",
   "profile_questions_row_play": "178a10bce2c79ac992ae31b6a4fc75c056933f40dc980068237f41342b5fcddc",
   "profile_questions_row_read": "b92235148d542b38bd222441df37898476016c5ef58c1bd152a99615ad6fc2ee",
-  "profile_questions_row_studies": "f8e754ca325cc164afd2bfdbd06568560f466f90683cb2da504d1c62faaa426a",
-  "profile_questions_row_support": "0360a128b96711307b20eb10802a390e8e617b88b4b8278efef929c7d3960d7a",
+  "profile_questions_row_studies": "2364027b056e768cf0e4a8bfbc83a5659f7867dd375d4fa21270880c0b5a6381",
+  "profile_questions_row_support": "fff1bd559e7c0f99b856c2e17e7f14dd62e18e240ade2d1d116500b2a8f98942",
   "profile_questions_row_tools": "108ce1ee473b45a7860a4de5f21d2fbe2ba499ebae248f6663c2ffe72c57c2ac",
   "profile_questions_row_watch": "f5133320c8e175df4a1402ec6af79ddb0505b9651767cf7c7e850aad94a9cb48",
-  "profile_questions_row_work": "c428e90f2ca09fae814ee5404da106d8113246dc3f198848c2e19c562b92dc8f",
+  "profile_questions_row_work": "8ec15345d060f0a10977b7cf6a0c929178dc34dfb533efcb2a4a7f31aef87679",
   "profile_questions_save_start_lesson": "a344475274e70004ac6fb6644abb59f4d2f24a7f2248be911455616884cd54fe",
   "profile_questions_saved": "68d9f0b30255125fb03be94f176641790c206a0923153892720eb1f095bdf0f8",
-  "profile_questions_skip_all": "f1b4eed840eaa5eec68dbc0a727d0b85fcbb4625dcfe38d0e8b032181275ee2f",
+  "profile_questions_skip_all": "9218caeca3e351e7e6165d5b251d8e6cc41bf02f964936a6891fd79a1f56ef14",
   "profile_questions_skip_all_label": "7e0c89cd93c05a8accb8a5b6cf8575f20994da19d7d103f2a9398c9d88427b3b",
   "profile_questions_something_else": "901331e4746338e6b22ba82495a9b6db18786e3388a3354a25be2989fc136b9b",
   "profile_questions_start_lesson": "d566b892b0a489ff1ba0d910910a63570fc79472e26eb280b3646a7053b0a692",
   "profile_questions_studies_description": "d88bb7d0467febbe5dabb7cf1507e790ca424fa35511c4c488e30770f676ef58",
   "profile_questions_studies_title": "9bafda741be87e066b67e66dda667db7d964fc86d5ed169a2a5a3455fae3b766",
-  "profile_questions_subject": "14f0007c8c421f42ec5a99e58581b4348f8336d808a5f1ef2a44099a7bbd1a4a",
+  "profile_questions_subject": "93a89b0fe53a7a67a95f29734f2adb72e5aaee329fe8286f8f358e2f41c676f9",
   "profile_questions_subject_placeholder": "9511fcd427d8d6521c6dfcdfa08fe1c876148139fb9bfd06146a62c8a365d83c",
-  "profile_questions_suggested": "c5d98123f25d54c0f5ceee312031f2f5ed9660f51413caf9d4bf8b8e37390ac5",
+  "profile_questions_suggested": "f37b3f3a421ed8638032dc18342279ed18932b257d3ffc5c39337ceb4fb1c2ba",
   "profile_questions_support_description": "43bee5205d202d89cb777a70ce9f323fa50174bd4d524f7e1750685c80e5a29b",
   "profile_questions_support_note": "d79babdbb0b05ab43c11f38e677b63c29c3a12435b92657ef5d607b56e3253f6",
   "profile_questions_support_note_help": "490094cf8e0badf8594511c3d7fb0e09b0c343174ce94ab300e701dee9fb380c",
   "profile_questions_support_note_help_settings": "05935a90c908e7d483a62d8c0a29bae779d177efe93ae2c835d0036197eeb54d",
   "profile_questions_support_placeholder": "3cd2038085f57512e8b9f67839b9ec62264b8f400cc7d8b2f24738b623a8c1b5",
-  "profile_questions_support_title": "6488b1e8816c173042d4c824c2d76c0c80eff315e3bef1c14a1fbfd3bbe7856c",
-  "profile_questions_title": "abda59ef7fe3ccced5a0ac2d892f5c575b09136e1805b3262110c13cec4e7dfc",
+  "profile_questions_support_title": "b4c8bddbdc597c740671cf04e432182acd2f42770794dedc5c6c2406e7865fe0",
+  "profile_questions_title": "0681c17a4c741381e8c9ffbcdcc0f4af5444c9a5a39b0c05f06d8a0940b3fff8",
   "profile_questions_tools_other": "fc6b323840a9892a7a57486670ebafc072ffdff1b53762d4c32f4dd3b586671b",
   "profile_questions_tools_placeholder": "4466f004b14875dceee71ce974f79a85d4bed2f87cf0a1d4344e180e35efa80a",
   "profile_questions_tools_title": "de543972e1c7693d24ca698d38f4a4936da1d61b82e1a498ca207bcef1f1d8b8",
@@ -72,30 +72,30 @@
   "profile_questions_watch_title": "3230e0d6113f843a5b72eea77cd4bb07d8fa09b7b770312b408b456974185584",
   "profile_questions_which_field": "db95afab247fb0637c378803b28107f537ada99bd115c2d17559b9ae976be21c",
   "profile_questions_work_description": "b572c8f2f765abb6a053b9bb42eccbebb8e0c52e121e319d30f9caf04693a460",
-  "profile_questions_work_title": "70e24912b7c09ea13eff714fbc4103a2d3fd0988a2253f5d1c58be97cbb92504",
+  "profile_questions_work_title": "19884b999e1803d5e6e1f1948750acf107b1aec031e105c9d5fb8327d201421c",
   "profile_questions_you_told_us": "7b294bc695b2aa284e59e8f7341b4f5995055606f47da739c08cc0c67039241f",
-  "profile_questions_your_day": "15fa8f2ac83d0d00b457809762533d446eef0cfaef6c9add652bfe0243c19ed6"
+  "profile_questions_your_day": "92c161787acc4a5c26c16eaad3118a20e8bed742d5675c91fc4773d419eaca47"
 }
 -->
 <resources>
-    <string name="profile_questions_title">Seni tanıyalım</string>
+    <string name="profile_questions_title">Senin hakkında</string>
     <string name="profile_questions_description">Cevapların örneklerini ve ders arkadaşını şekillendirir.</string>
-    <string name="profile_questions_skip_all">Tümünü atla</string>
+    <string name="profile_questions_skip_all">Hepsini atla</string>
     <string name="profile_questions_skip_all_label">Seninle ilgili kalan soruları atla</string>
-    <string name="profile_questions_never_ask">Bu soruları bir daha sorma</string>
-    <string name="profile_questions_never_ask_help">Bu soruları istediğin zaman Ayarlar › Seni tanıyalım bölümünden cevaplayabilirsin.</string>
-    <string name="profile_questions_work_title">Şu anda ne işle uğraşıyorsun?</string>
+    <string name="profile_questions_never_ask">Bunları bir daha sorma</string>
+    <string name="profile_questions_never_ask_help">Bu soruları istediğin zaman Ayarlar › Senin hakkında bölümünden cevaplayabilirsin.</string>
+    <string name="profile_questions_work_title">Şu sıralar ne yapıyorsun?</string>
     <string name="profile_questions_work_description">Örneklerinde günlük hayatından durumlara yer vereceğiz.</string>
     <string name="profile_questions_job">Mesleğin (isteğe bağlı)</string>
     <string name="profile_questions_job_placeholder">Örn. yazılım mühendisi, hemşire</string>
     <string name="profile_questions_earlier_answer">Önceki cevabından</string>
-    <string name="profile_questions_prefer_not">Söylemek istemiyorum</string>
+    <string name="profile_questions_prefer_not">Söylememeyi tercih ederim</string>
     <string name="profile_questions_tools_title">En çok hangi uygulamaları ve araçları kullanıyorsun?</string>
     <string name="profile_questions_tools_other">Diğerleri (isteğe bağlı)</string>
     <string name="profile_questions_tools_placeholder">Örn. Photoshop, Python, SAP</string>
     <string name="profile_questions_studies_title">Hangi alanlarda eğitim aldın?</string>
     <string name="profile_questions_studies_description">Geçmişte ya da şu anda, tamamlanmış olsun ya da olmasın.</string>
-    <string name="profile_questions_subject">%1$s: program veya alan (isteğe bağlı)</string>
+    <string name="profile_questions_subject">%1$s: ders veya konu (isteğe bağlı)</string>
     <string name="profile_questions_which_field">Hangi alan?</string>
     <string name="profile_questions_subject_placeholder">Örn. gazetecilik</string>
     <string name="profile_questions_watch_title">Neler izlemeyi seversin?</string>
@@ -111,17 +111,17 @@
     <string name="profile_questions_read_favorites">En sevdiğin kitaplar, yazarlar veya siteler (isteğe bağlı)</string>
     <string name="profile_questions_read_placeholder">Örn. Dune, The Economist</string>
     <string name="profile_questions_activities_title">Neler yapmayı seversin?</string>
-    <string name="profile_questions_activities_favorites">Başka nelere ilgi duyuyorsun? (isteğe bağlı)</string>
+    <string name="profile_questions_activities_favorites">İlgini çeken başka neler var? (isteğe bağlı)</string>
     <string name="profile_questions_activities_placeholder">Örn. ekmek yapmak, arabalar, astronomi</string>
     <string name="profile_questions_conditions_title">Bunlardan biri senin için geçerli mi?</string>
-    <string name="profile_questions_conditions_description">İsteğe bağlı. Seçimlerini içeriği ihtiyaçlarına göre uyarlamak için kullanıyoruz. İstediğin zaman Ayarlar’dan kaldırabilirsin.</string>
+    <string name="profile_questions_conditions_description">İsteğe bağlı. İçeriği ihtiyaçlarına göre uyarlamak için seçtiklerini kullanıyoruz. Bunları istediğin zaman Ayarlar’dan kaldırabilirsin.</string>
     <string name="profile_questions_conditions_description_settings">İsteğe bağlı. Seçimlerine göre derslerin uyarlanır.</string>
     <string name="profile_questions_condition_note">Bilmemiz gereken neler var?</string>
-    <string name="profile_questions_support_title">Öğrenmeni neler kolaylaştırır?</string>
+    <string name="profile_questions_support_title">Öğrenmene neler yardımcı olur?</string>
     <string name="profile_questions_support_description">Sana yardımcı olan her şeyi seç. Herhangi bir durum belirtmen ya da tanı almış olman gerekmez.</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">Sana nasıl hitap edelim?</string>
-    <string name="profile_questions_suggested">Seçtiğin durumlarda genelde nelerin işe yaradığına baktık. İstediğini değiştirebilirsin.</string>
+    <string name="profile_questions_suggested">Seçtiklerine göre genellikle işe yarayan seçenekleri işaretledik. İstediğin gibi değiştirebilirsin.</string>
     <string name="profile_questions_something_else">+ İşime yarayan başka bir şey</string>
     <string name="profile_questions_support_note">Sana neyin yardımcı olduğunu kendi sözlerinle anlat (isteğe bağlı)</string>
     <string name="profile_questions_support_placeholder">Örneğin, şemaları metinlerden daha iyi anlıyorum</string>
@@ -131,12 +131,12 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">Başla</string>
     <string name="profile_questions_save_start_lesson">Kaydet ve 1. derse başla</string>
-    <string name="profile_questions_your_day">Günün</string>
-    <string name="profile_questions_for_fun">Eğlenmek için</string>
+    <string name="profile_questions_your_day">Günlük hayatın</string>
+    <string name="profile_questions_for_fun">Keyif aldıkların</string>
     <string name="profile_questions_how_learn">Öğrenme şeklin</string>
-    <string name="profile_questions_row_work">Şu an yaptığın iş</string>
+    <string name="profile_questions_row_work">Şu anki uğraşın</string>
     <string name="profile_questions_row_tools">Uygulamalar ve araçlar</string>
-    <string name="profile_questions_row_studies">Eğitim geçmişin</string>
+    <string name="profile_questions_row_studies">Eğitim aldığın alanlar</string>
     <!-- What the learner likes to watch. -->
     <string name="profile_questions_row_watch">İzlediklerin</string>
     <!-- What the learner likes to listen to. -->
@@ -149,7 +149,7 @@
     <string name="profile_questions_row_activities">Sevdiğin etkinlikler</string>
     <!-- Health conditions or disabilities the learner chose to save. -->
     <string name="profile_questions_row_conditions">Sağlık durumun</string>
-    <string name="profile_questions_row_support">Öğrenmene yardımcı olan şeyler</string>
+    <string name="profile_questions_row_support">Öğrenmene yardımcı olanlar</string>
     <!-- Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner. -->
     <string name="profile_questions_row_address">Sana hitap şeklimiz</string>
     <string name="profile_questions_not_answered">Cevaplanmadı</string>

@@ -3,10 +3,10 @@
 {
   "goal_box_example_exam": "17e02019d566e2ce0304f9c6aecfd849fe3c16f70c8c0bfebf696d7531d0aab8",
   "goal_box_example_explanation": "a6b24b8dd1d33051bb2cb7f5bde945c06dad58cf35f4043d443d4f1adbad7eb8",
-  "goal_box_example_language": "2ee2553bab7538805e87f42ced95ce8ac79b581bec13ea39995e3d1f42560012",
-  "goal_box_example_music": "41f6c17a0b7f72ddaa7cd0ecaa4408c2266a191eb644ecd053acbeb55a777b49",
+  "goal_box_example_language": "a38d793430007d689ef5708342b7b236f1803919d363d2ea525f9cc2443f6111",
+  "goal_box_example_music": "51d78bdcf7ac76893691c8ca950d04aaeadfbbf311a2ffab5aeaf6aa0cc3898f",
   "goal_box_example_pick": "e2b9c16601f4340dcdc08b62e0fb7a145ab171d3faa280261a5d491c0f0dcb5a",
-  "goal_box_example_topic": "ea232cbaf9db77fd917a2fe82d943f4cd9079b9497cd94a525a3802face1ae30",
+  "goal_box_example_topic": "94acf17655677fdf293366aabe1761a8a99d8dcf553ae5e7ae4396dda9f656e4",
   "goal_box_examples": "c5fbfaa2c012d167987b7b7079fd667f0953ea0e90422ff9883c3da85618d9ec",
   "goal_box_label": "51080ffb1bb2523041ddc0bce5d19738b5106d6aaa51972c72c254c82f5b6a3d",
   "goal_box_placeholder": "a75985971ef38f1f493676e110236b4b6c6e9d41c1927ac6ed57d6ece8672739",
@@ -26,8 +26,8 @@
     <!-- [local-exam-goal] Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
     <string name="goal_box_example_exam">YKS’de başarılı ol</string>
     <!-- %1$s is a language name. -->
-    <string name="goal_box_example_language">İş görüşmesi için %1$s konuş</string>
-    <string name="goal_box_example_topic">Kuantum fiziğini anla</string>
-    <string name="goal_box_example_music">Sıfırdan müzik öğren</string>
+    <string name="goal_box_example_language">İş görüşmesinde %1$s konuşmak</string>
+    <string name="goal_box_example_topic">Kuantum fiziğini anlamak</string>
+    <string name="goal_box_example_music">Sıfırdan müzik öğrenmek</string>
     <string name="goal_box_example_explanation">Enflasyon nasıl işler?</string>
 </resources>

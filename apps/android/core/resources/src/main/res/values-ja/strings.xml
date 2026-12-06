@@ -3,7 +3,7 @@
 {
   "activities_guess_in_unit": "c7fd06efc1faaf3f56342dcba33c934f85f9e7630c1e9f4aeab002e12b748c4a",
   "answer_tag_correct": "ec77020557bc0462e384ac51df0f726fd468a575baa6b02ac7f1378349ed7b28",
-  "answer_tag_your_answer": "39239aaceec7c5ebbcd301bec5af15ea217c8572fa54bdabfcea35654930f68b",
+  "answer_tag_your_answer": "0b5ea24f0d766c54eba8465498c79dbb43481621beae29523aa2a7cb0b4ced56",
   "answer_tag_your_guess": "a295206d6cdedf4e96252799182e96d3d38ec200a05a76ff639037c3a5be11fa",
   "belt_black": "31f2f55b233bcf50e8f533fc15922f40c84203bb36b69ca6c30a1b2728f6ba59",
   "belt_blue": "0d3b9c5a45ec1da697e7858415e785617cfe76866d68bcea51a88792e5375e9a",
@@ -18,22 +18,22 @@
   "belt_white": "b873613f71de7403824ec0f7524df4be6d1fc9936f841b9f6877c8a4ab5aa14e",
   "belt_yellow": "f26d34c4ddc94e08f7e4bc191caf8208a11a4841627dde8bb28685269909359f",
   "citation_checked": "5f6101356785fc91fe7b4a91762baee7a8f984bca9e3e8c706965826dbab32dd",
-  "citation_checked_by": "2c05736fe56ee50024299da41961d259681cadc7afd8b79a94241a36a5df3742",
+  "citation_checked_by": "37491e1052413ca9b4702a94f7e96e6b488ce2f8b45bc67bff75e2e49a5482f2",
   "citation_open_source": "98bae505d4df6babff283120edf2a34431328d33a74db17030a936d9a3e85b2e",
   "citation_page": "b580583860c76ca0010cee39bc9ff1f111104da25e0a41ccbd1c8a98bb32677a",
   "citation_slide": "185039c505d18dca27dd45bc3347eb6ad891604da7fe2a9cf5758a6eaaa17657",
-  "citation_sources_chip": "9c19c1c57cacb5752ad9f6d219116658c83ddc9cade62ec963834f170b8b5b78",
+  "citation_sources_chip": "79484450e6977b2db26e64ef2175633ade1f14b4af328bb0efabc638fbeab645",
   "close_sheet": "5cbd5438b8fa3785e38e2445047c42f1f610de988452c55bee11a8bb8f7933e9",
   "daily_time_less": "5e6540e6e3548e341abcfefd9e4fec7272f298c0dd0c26e332923411c5d58b18",
   "daily_time_more": "f2c1b7041fbb4a4092045aa5b17fc827ab586d1da6aa7324fa7b3df579befe97",
   "daily_time_suggested": "7c5ca3cafa81f2445cd088d1f0f7ecb829435706d302e7c976f4499d2b24473c",
   "diff_line_spoken": "1c8d908c8cf2552355e1372675ab709208b248c486a30b2fb3dba671244fa8f8",
-  "disclosure_collapsed": "69eb18d3fbabcae2dd4089681ce0dcc4ce73368a37fe39c54a4b04b62854765c",
-  "disclosure_expanded": "084df3e97163a1eaae7f83fdecbd1bfd67674e710856dbe017de9ea80755f8f4",
-  "exam_choice_left_out": "a9232464e5a16bcd3d707733e14fa71fd6d3a318fc37f4edf80fe913d8e83607",
+  "disclosure_collapsed": "3a5b8f3c38d6ec60582c762a9b958932eea9e888d70596b76caf59c6f859b701",
+  "disclosure_expanded": "89c693d6d632d4c8a44361f10842fe6558e328de911c3004d1b72106e15d156a",
+  "exam_choice_left_out": "8969c04b4c6ac86e5c95cd2431a1f693405f518de0ff5f1b95473246b3247186",
   "exam_choice_left_out_several": "56be4c65439379a915f2fcfd082478c4e94bc6953bf6c266e75f7be254339df2",
-  "exam_choice_pick_up_to": "328c9012dad7162e2cf2979b50e7fe35b2b46b93b4a4f4db7a9ba08479ac089c",
-  "gate_build_plan": "aa48c9e36ad10e422e1dc44519f8ebf3ce6be9fedd25683ca6261c4a4d38c4cb",
+  "exam_choice_pick_up_to": "53ca83b6ccfe1bd091f1934dbf7c2bcf71d3444007a22a3f81e0e6afb3b8bc0e",
+  "gate_build_plan": "20f75d4c0bb7ec85fcf20ee8464c404ceb43fef5c893e3af321acb4efd592d8e",
   "gate_log_in": "2b82847e0bd18e2fb23b070b8f116e61f0fbc79c98332a3b0164be3f7189fe53",
   "gate_session_ended_description": "561691a2304d3f5a44e3e2d7d6273d25b33002f279802c43a4002efd14208f88",
   "gate_session_ended_title": "4a0b7717dfd4d3e3ec634a7559642d63ab19f9a852e2767a3002075d381a4808",
@@ -44,11 +44,11 @@
   "goal_with_variety": "22546ac8c219dc6bcbd5741f5c24af9047a3f28ccd55a4f5eedefa9533bbc09c",
   "lesson_summaries_title": "bfdfca72a0f4a8feba5e6430bd0268471350bfbaf80725d99aac6b735ff82436",
   "lessons_anytime": "a3f05e6bd5dafb54a1857352f5fe3cd4ee625793d8feaa3992032caffe7d5bbc",
-  "lessons_coming_up": "0dcf3928f1a962aac225e0c8977f917155119d09c88e11467b1d802562991d6a",
+  "lessons_coming_up": "9cea157aa4ba4e43e871867d82b306fc0ee07838d75755497d39c716ce89ebaf",
   "lessons_done": "c204e1138515aa81bf4b2e2f8ae448e04463ed9bbb5e167599c75f52276ab1eb",
   "lessons_in_your_plan": "d200949aaa76c23ded00bcf5150cc9f8e2471abb78e0cd4273058847b28bbe8e",
   "lessons_position": "7198dce563898a33097498e5eb6786e616bc3059eeb060b85556926f50c3cc7b",
-  "lessons_up_next": "72e056ead6c233422447859dbdd8a75b06be1ad5b6d0f05ea550dcbfc681bf29",
+  "lessons_up_next": "f314bdee9ce63a2cba1b81c75c37a5f369716ec9c95bbe619f249f363a318eb6",
   "list_row_states": "f35da9366135509be78b27bf2e73a8f834eb698f160ede3613e53757269eb646",
   "load_failed_description": "6bc84e598275583de274ed231df9e4490f2b76a741971930e26ab76967feae47",
   "load_failed_title": "846f0066069068eb421e2860946d2a2f25f5ca857f7d54e5d7ebc577b61f5bb0",
@@ -77,8 +77,8 @@
   "suggestion_view": "3f7028098dd17111109fd0e1edbf9177e13d02d8d65ebd9138f484d9726af686",
   "task_leave": "86d332b8b850e31ef494d50c10cb5342fb3d3d85c1bc141f9d43476de9e86e23",
   "test_out_take": "a20f3d066c59ecd98eab885b6b40a87a3f0bd8196cf7f43455abd703c9a3bda7",
-  "test_out_title": "8ada979f344dfbea5b536dcd5abffe62c028d0ac3348e9dc656d7f1ff59c6758",
-  "verdict_count_of": "05654addf11ddca2723c387fd98a71fb0b49b082c4ccc453b129bf71673904d4",
+  "test_out_title": "9ad98e36918bdee469516d95629ed87357136d4165a7cfc74c353ca0d961c254",
+  "verdict_count_of": "6fa014a9762e4fd02e462f074e2665231d9b6d823b7af23974b74ec519bfec60",
   "verdict_explain": "76d4c4576fd9e83606c2e9f31bf953175f9279108fc39b8dbf39654688ae53b3",
   "verdict_fixed": "5694b6682d603a289a1de80b385cc8d92641b06b5260c5455d93d3c7202fa5a3",
   "verdict_fixed_said": "7f8523957fcb77106c7c972aeb6caf7a3bd4b42b5a37419ba3722ea42a042374",
@@ -116,7 +116,7 @@
     <string name="gate_session_ended_description">ログインすると、学習計画に戻れます。</string>
     <string name="gate_log_in">ログイン</string>
     <!-- Starts a new goal: the visitor tells us what to learn and gets a plan. -->
-    <string name="gate_build_plan">学習計画を作成する</string>
+    <string name="gate_build_plan">学習計画を作る</string>
     <string name="gate_start_goal_title">目標を決めて始める</string>
     <string name="gate_start_goal_description">学びたいことを教えてください。目標を達成するまで、毎日の学習計画を立てます。</string>
     <string name="gate_start_goal">新しい目標</string>
@@ -137,7 +137,7 @@
     <string name="belt_level_words">レベル%1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">正解</string>
-    <string name="answer_tag_your_answer">選んだ答え</string>
+    <string name="answer_tag_your_answer">答え</string>
     <!-- [option-tag] Marks the option the learner picked when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">予想</string>
     <string name="load_failed_title">このページを読み込めませんでした</string>
@@ -147,16 +147,16 @@
     <string name="suggestion_save_failed">保存できませんでした。もう一度お試しください。</string>
     <string name="suggestion_other_options">ほかの選択肢</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
-    <string name="exam_choice_pick_up_to">最大%1$d個まで選んでください。</string>
+    <string name="exam_choice_pick_up_to">%1$d項目まで選んでください。</string>
     <!-- Switch to study a different amount of time a day on weekends, not at a different time of day. -->
     <string name="weekend_time_differs">週末は1日の学習時間を変える</string>
     <string name="weekend_time_label">週末の学習時間</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
-    <string name="exam_choice_left_out">学習計画に入れるには、1つ選んでください。</string>
+    <string name="exam_choice_left_out">学習計画に含めるものを1つ選んでください。</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">最大%1$d個まで選ぶと、学習計画に含まれます。</string>
-    <string name="disclosure_expanded">展開済み</string>
-    <string name="disclosure_collapsed">折りたたみ済み</string>
+    <string name="disclosure_expanded">展開されています</string>
+    <string name="disclosure_collapsed">折りたたまれています</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s：%2$s</string>
     <string name="lessons_in_your_plan">学習計画に含まれる</string>
@@ -166,11 +166,11 @@
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
     <string name="lessons_done">完了</string>
-    <string name="lessons_up_next">次のレッスン</string>
-    <string name="lessons_coming_up">このあとのレッスン</string>
+    <string name="lessons_up_next">次の学習</string>
+    <string name="lessons_coming_up">これから</string>
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">まとめ</string>
-    <string name="test_out_title">すでに知っている内容ですか？</string>
+    <string name="test_out_title">もう知っていますか？</string>
     <!-- At the end of the "Already know this?" row: what pressing it does. -->
     <string name="test_out_take">テストを受ける</string>
     <string name="not_found_title">ページが見つかりませんでした</string>
@@ -188,8 +188,8 @@
     <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
     <string name="daily_time_more">時間を増やす</string>
     <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
-    <string name="citation_sources_chip">出典 · 最終確認：%1$s</string>
-    <string name="citation_checked_by">%1$s · 最終確認：%2$s</string>
+    <string name="citation_sources_chip">出典・確認日：%1$s</string>
+    <string name="citation_checked_by">%1$s・確認日：%2$s</string>
     <string name="citation_checked">最終確認：%1$s</string>
     <string name="citation_open_source">出典を開く</string>
     <!-- %1$s is a document\'s title, %2$s a page number. -->
@@ -213,7 +213,7 @@
     <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
     <string name="verdict_explain">解説</string>
     <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
-    <string name="verdict_count_of">%2$s問中%1$s問</string>
+    <string name="verdict_count_of">%1$s/%2$s</string>
     <plurals name="verdict_streak">
         <item quantity="other">%d問連続正解</item>
     </plurals>

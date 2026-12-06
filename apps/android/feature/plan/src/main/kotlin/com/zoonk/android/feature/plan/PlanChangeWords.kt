@@ -197,6 +197,9 @@ internal fun joinList(items: List<String>): String = ListFormatter.getInstance(c
 
 internal enum class ListKind { Lessons, Topics }
 
+/** One name reads "X was added" and a list "X and Y were added", as on the web and iPhone. */
+private fun addedStatement(count: Int): Int = if (count == 1) R.string.plan_change_topic_added else R.string.plan_change_topics_added
+
 /**
  * Main's `useShortList`: three names and how many more. Topics drop the notice's numbering ("12
  * Noções…" read as a count); lessons count the rest without a unit.
@@ -456,7 +459,7 @@ private fun operationStatement(
         }
 
         is PlanOp.AddSkills -> {
-            stringResource(R.string.plan_change_topics_added, shortList(op.names, ListKind.Topics))
+            stringResource(addedStatement(op.names.size), shortList(op.names, ListKind.Topics))
         }
 
         PlanOp.FollowNotice -> {
@@ -527,7 +530,7 @@ private fun operationStatement(
         }
 
         is PlanOp.RestoreAreas -> {
-            stringResource(R.string.plan_change_topics_added, joinList(op.areas))
+            stringResource(addedStatement(op.areas.size), joinList(op.areas))
         }
 
         is PlanOp.AreaStart -> {

@@ -63,7 +63,7 @@
   "certificates_name_label": "664cc5920eabfbbfbabe8156217cd81fa1e514f7e4fd842bb010f58843a9681f",
   "certificates_name_label_new": "fbbedce28f931108b64f89e3c852ff9e32359118dca3a57a3b504d07aafa25d0",
   "certificates_name_placeholder": "9c4a637b67042ce1454a25df88acd02aaf3376aa74b28acc087fd44e958bd335",
-  "certificates_name_save_failed": "9d3a8eb6c7cac7a7ecb7422bfed2085c9fbfa24f83cfeb97fe1dbd49517386cf",
+  "certificates_name_save_failed": "b8a3e59d11bf6009e267fd6a914417cd04f2c457ecae9bca33ecead2884bdf4c",
   "certificates_not_found": "b9cb76cb612316b3a218ff8b82c4da499cc2df96d0e79069eebe925ad8c56c10",
   "certificates_of_completion": "838c039d9b65f4ece1add56693cae94ac0248b3620ca812ee88132ed21508420",
   "certificates_picture_failed": "d01d30ff391fc983f399806440a401497d17a69185329e4c974ddd14a9d5f1bf",
@@ -114,7 +114,7 @@
     <string name="certificates_name_hint">Dieser Name steht auf deinen Zertifikaten. Dein Buddy nennt dich auch so.</string>
     <string name="certificates_save">Speichern</string>
     <string name="certificates_cancel">Abbrechen</string>
-    <string name="certificates_name_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="certificates_name_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="certificates_share">Teilen</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Zu LinkedIn hinzufügen</string>

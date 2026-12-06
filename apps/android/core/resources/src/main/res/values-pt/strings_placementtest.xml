@@ -3,7 +3,7 @@
 {
   "placementtest_about": "1fce9c2df480fbf8f7d9a2e1d829bf622b6072babb23edaed9ff5b43e8eb548a",
   "placementtest_choose_description": "7a0ff33c6218122abf9a5f2cb0bc617d88737ab5ec2f23c3e13e493792a7aac6",
-  "placementtest_done": "95f47d9afc69b26eaa60f7ab9cc54bd6336a6c658684bb3c6fe48281b7bbe50d",
+  "placementtest_done": "02232300ba0ac9c8cb5f45d49404eedbf8d43c800d43d3e45442a396e784ef01",
   "placementtest_finish_later": "2fc22d3c333a8657fce12fd32a9cdf3d93ca7e19626d3c4f6316e86965e8ae01",
   "placementtest_first_lesson": "e95ae638fce4ee55be6b55175be773e91caf5d1311c44a590fcdff9d42c921ff",
   "placementtest_keeps_adjusting": "6af186bc2660fedc55568b875c423f751e9dc676c46cde4b7ea30e52ce5eac9a",
@@ -69,7 +69,7 @@
     <string name="placementtest_retake_tomorrow">Você desfez isso hoje. Responda de novo amanhã para pular essas aulas.</string>
     <string name="placementtest_up_next">A seguir</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
-    <string name="placementtest_done">Concluído</string>
+    <string name="placementtest_done">Concluir</string>
     <string name="placementtest_not_now">Agora não</string>
     <string name="placementtest_your_level">Seu nível de %1$s</string>
     <string name="placementtest_keeps_adjusting">Suas aulas vão se ajustando conforme você responde.</string>

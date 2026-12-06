@@ -19,7 +19,7 @@
   "audio_say_when_cue_appears": "ecf1291663c7e3ebeab1e87fa9fc18a070d404e928e7117aa2cb9510f2407a06",
   "audio_speak_now": "75e8265c9b390b0f71e38ec73aeaa8f5e04b9a195bb9b9d553781312aa70fc27",
   "audio_stop": "bceea9e530fdf7f6ae94a9ac90034a377163dd86c476288d585211b030d8cc84",
-  "audio_try_again": "6017a323fc9fdec0c90f4cda5460d8d7dd6a2364b2ab34212d1ae9b527fde17b",
+  "audio_try_again": "4b3b11e2775a23c50d50528933c4ee3756fb72b34762a23179fa615a91712e16",
   "audio_try_again_label": "f05bce3f66fc31ef58b94f0a176a4d20c1ab2aed504139f20dbc3700e6f77311"
 }
 -->
@@ -30,7 +30,7 @@
     <string name="audio_did_not_play">El audio no se reprodujo.</string>
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Esto es lo que dice:</string>
-    <string name="audio_try_again">Intentar de nuevo</string>
+    <string name="audio_try_again">Reintentar</string>
     <string name="audio_record">Grabar</string>
     <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
     <string name="audio_record_stop">Detener</string>

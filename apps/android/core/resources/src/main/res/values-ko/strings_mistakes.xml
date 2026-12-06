@@ -2,11 +2,11 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mistakes_cause_gap": "16ba6ae2ce20d66810c40ede4334c227e1686dc224d0844f0a21a5ec3ee29a13",
-  "mistakes_cause_guess": "5d3c2d10075fb21adb6f3ada4b19af8916dd2345f61f6eaa6d5f1770a9435c49",
+  "mistakes_cause_guess": "8be30f8d8e0f7bbd7f38d700742ae54842aec8dda397131a424e58d59cee2ec2",
   "mistakes_cause_misread": "a16caae07cfab5e538157ab1703f5732108e304a3d5caeed56f3581e5a37f439",
   "mistakes_cause_time": "2148214bbd460cbcfb25eb7cc777f405e3908ed0c1bb8235e271377e6d4b1bce",
   "mistakes_cause_trap": "508e2bc4655710bb8a35e60f0c3be964cda7b0acbef43a27a8f312680859d365",
-  "mistakes_empty_fixed": "90eebfd2550890b54cce1165f4d8b6b7abdadbe7d91905d3e79e5a742c17a566",
+  "mistakes_empty_fixed": "5b41295bbee13ab65c23d9d10abc703da958560b77c47f49279097165cc78fcc",
   "mistakes_empty_open": "87e818e7ef719131084b089123eca9f49f6fdce266aaf07765feaa63a896d9f9",
   "mistakes_fixed_count": "9f0d362d1531ba16a147e7f0451b521a1c6cebee9aceaed219f6e209769f2cd7",
   "mistakes_more_failed": "757ce2a0ccb2e6dff9298cc6f76cf0bfe05624945f82ec11fc1e2abc84c8e78b",
@@ -57,7 +57,7 @@
     <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">기타 문제</string>
     <string name="mistakes_empty_open">지금은 고칠 문제가 없어요. 레슨과 복습에서 틀린 문제가 여기에 표시돼요.</string>
-    <string name="mistakes_empty_fixed">연습해서 고친 문제는 여기에 표시돼요.</string>
+    <string name="mistakes_empty_fixed">연습하면서 고친 문제가 여기에 표시돼요.</string>
     <string name="mistakes_show_more">더 보기</string>
     <string name="mistakes_more_failed">불러오지 못했어요. 다시 시도해 보세요.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
@@ -66,7 +66,7 @@
     <string name="mistakes_cause_misread">문제를 잘못 읽음</string>
     <string name="mistakes_cause_trap">함정에 빠짐</string>
     <string name="mistakes_cause_time">시간 부족</string>
-    <string name="mistakes_cause_guess">찍어서 고름</string>
+    <string name="mistakes_cause_guess">찍음</string>
     <string name="mistakes_practice_topic">이 주제 연습하기</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">확실히 익힐 수 있도록 이 문제는 다른 날 다시 나와요.</string>

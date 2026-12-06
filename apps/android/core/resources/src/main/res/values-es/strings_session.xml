@@ -4,7 +4,7 @@
   "session_block_call": "4edb29a68b2ef9977480d273bc6b0c2bfd59bac670afa9b1754698e0b2aea0c5",
   "session_block_conversation": "8ca309fa51e9eb281ae8742b69cdb1fcc14445f89a9e40890ae99744c2ce3f48",
   "session_block_fix_mistakes": "18e5012d1f1d52f40ec3162d1f2f4a1159f3fd5f85f47290ff91bb8cef42e00d",
-  "session_block_full_review_questions": "92ffd8c66a06c635e4e0e9e6261c99d000dd3ccfac2b8028d7b100bec6bf830b",
+  "session_block_full_review_questions": "7e78b1ad9b93f9fba68d640a3056c721f6734021a93119149614e417def7067f",
   "session_block_mistakes_line": "1dd79851872f19aec84692e98e6e9cc3dfbed882703a0085c4ebc955210ccea6",
   "session_block_mock_exam": "a7305e4b85a2194479b2ccc0d0da13fb8dad0e7bb2249a9d40b525cbc4921796",
   "session_block_new_lesson": "b14746ab8e54f38aacf56a70c0e0a7c72842c1757d04a6b16201e7d3eed76a1d",
@@ -16,14 +16,14 @@
   "session_block_practice_subject": "e8a447af0d8f982a5fbf713c86ecc8fffec02bed8dfd05cfb4f80c06297a3bb5",
   "session_block_questions": "fdf53fb6be8173b4342f526c391e97ea33bd0b17837dc703948736562fcaa6f4",
   "session_block_rematch": "c93fe08384f4c2c71eb5ae54e3f14abd76d8f6c90b6d7e94c2b98650b7a03fc4",
-  "session_block_rematch_lesson": "efc4952f5215fd31d91a92b57ee37edef7c989d400c8d77651e757e69cfecc22",
+  "session_block_rematch_lesson": "4afbce4b82018b8be3f2e9960ecd21be57d8712b5d20b5ccd9291be09d0a7090",
   "session_block_returning_again": "452fce9f05990893241ba76cc1b9a04c201b4f0364ae188a88d69ead897fdb7e",
   "session_block_returning_another_way": "e4c14f7f54462452ab30f01c0d3814e4855e9d987f07ad159191a066580063fc",
   "session_block_returning_asked": "8ad086453544d57c4e8d2d769e797c89932bb27812444478851898e00a19f303",
   "session_block_returning_missed": "41cd8fadf41e8371d9c7922a7fb068e380f5ce8fa34ca642eeac13af90626e0f",
-  "session_block_review": "86458fa163a7a26e48017e01d8b8340baf1c29e820dd8cb7a2f41a7876d6e98a",
+  "session_block_review": "4c8fcd0df748f541339412dd6ae61e7354228b6b4b4f916d2f7d628253a22b3d",
   "session_block_review_topics": "d3e976daa5dbabe8495e0d3da291130efb3b159c10d33ca4eaecb9eabbf056ed",
-  "session_block_weakest": "a3e562e3358e2018540016bc326722f449d03038a25bc904134424e76655b72c",
+  "session_block_weakest": "6e9dcb9e8e38de9a20a4e82723ef315c2e44e5025c6878b6cca24811c16f4672",
   "session_block_weekly_call": "727972753d21456a9cb913d9b3a6736c5fca4c5aadfd4e433c4ffe23ce275e19",
   "session_block_what_you_know": "1d1851d786caf52e87b47f4859547ea8872d7d003ce92e41edeefc25869a281f",
   "session_block_writing_draft_saved": "298face0ad1c002f51ca7b507ad88ac95f3bd7f902b8d58e0c50b706e95b05ee",
@@ -32,19 +32,19 @@
   "session_day_done": "ed16fc22f50818c84897d5ceed60f4d286ec2b764a4d67e2b18f3ac482ef1438",
   "session_day_done_caption": "aa20394bbece5337bd148dec56de90fc6d47ecf23defdae680b662cbfdc46e5e",
   "session_day_done_today": "2245538f56ce06eaa400e4d3730a64802cad80a8def1aac60135c05940233676",
-  "session_day_left": "66b81e893710d151afd6d7897f018b399a4ded279b43babc6936a0ff7847dfa4",
+  "session_day_left": "a27a9d0c2e18e6d024c9cd10a9e3fc6aea1c9b592b7e29ec1b896bf53d588dd5",
   "session_day_more_coming": "df8c4dc9d646293324a9c96cd4db395d4185f72fe6262be233a852d701a086ca",
   "session_day_open": "d6b92b9bc50bbcef1321e93fbba67c8848bff7c5659abaf0ebf10a0e4c2a26a4",
   "session_day_points_today": "3e09753fded5ef78689abefde5fa060e59ebbea3f6a6bbd5bc7c83a101047d82",
   "session_day_studied": "752c8c54244ec3151fe89221312f4f80d723a4f798205fe21e1c503e64e20484",
-  "session_day_time_left": "98751b2ceb7a6e795dcdfd3c22d89eabd375aaadbe88ed2a7c5a7688810bc728",
+  "session_day_time_left": "6a5ebafa7a894660737a755edd8a0b1e3524d424d9a8d174ec34bc1bdc79a207",
   "session_next_continue": "85164fcd78662ae75f9e72dc560dc6e189aebbc2a1cd909ef79820d8fbd1f551",
   "session_next_lesson_ready": "8789126525b3bc8944fab8e6dd8b9dd871206aa546927b65956f74bd831e9d26",
   "session_next_practice_now": "bceeb97a8376cbcb1bf83909c4606fbcd147065b6b1c3caedafb73ac75a08ad2",
   "session_next_review_now": "c06039a13f80b18df83722399eeb428e5ee8adde03d45b5d1f1a7fb10b8eba02",
   "session_next_start": "b8c4197a15a471311d41e0c915971af90009ddd117af1a9d3b7d75d79a391139",
   "session_next_start_title": "749b28854a432a593200239a37db956642d91ae43c4b879cfa079346aa10e1e5",
-  "session_next_stop": "bf1cb4e583e2579e8ddd241e89d6fc104e966144ef6c363d89708f8ee96467be",
+  "session_next_stop": "4c56480b45f6b5ba26c3afab9c896a3df100370d55dbb2d70899bef0fe99a5d7",
   "session_next_stop_failed": "b9282e85e20279ad51093694081298a7f3a9621efc85a59fb49b197fe64a8d76",
   "session_next_writing_note": "a1aaba750eaa695f387006069095b63b23b3ae6ff5e758ae84919c85f0cb1ece",
   "session_no_catch_up_left": "a60fcdc9124f8bef7d49d43f19d3686b123c68f7044e96066c259717e7d13571",
@@ -77,7 +77,7 @@
 -->
 <resources>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="session_block_review">Repasa</string>
+    <string name="session_block_review">Repaso</string>
     <!-- A second go at the Trickster after losing. -->
     <string name="session_block_rematch">Revancha</string>
     <!-- A language plan's live call with the Trickster. -->
@@ -98,7 +98,7 @@
     <string name="session_block_practice_number">Práctica %1$d</string>
     <!-- A block practising one subject the learner chose. {subject} names it, like "Percentages". -->
     <string name="session_block_practice_subject">Práctica: %1$s</string>
-    <string name="session_block_rematch_lesson">Lección breve antes de volver a intentarlo</string>
+    <string name="session_block_rematch_lesson">Lección breve antes de la revancha</string>
     <plurals name="session_block_fix_mistakes">
         <item quantity="one">Corregir %d error</item>
         <item quantity="many">Corregir %d errores</item>
@@ -123,9 +123,9 @@
         <item quantity="other">%d preguntas</item>
     </plurals>
     <plurals name="session_block_weakest">
-        <item quantity="one">%d pregunta sobre lo que más te cuesta</item>
-        <item quantity="many">%d preguntas sobre lo que más te cuesta</item>
-        <item quantity="other">%d preguntas sobre lo que más te cuesta</item>
+        <item quantity="one">%d pregunta sobre lo que más te costó</item>
+        <item quantity="many">%d preguntas sobre lo que más te costó</item>
+        <item quantity="other">%d preguntas sobre lo que más te costó</item>
     </plurals>
     <!-- %2$s lists the topics reviewed, such as "Fractions, Ratios and 2 more topics". -->
     <plurals name="session_block_review_topics">
@@ -135,9 +135,9 @@
     </plurals>
     <!-- %d is the review's total number of questions, not a count per topic; the review covers every topic. -->
     <plurals name="session_block_full_review_questions">
-        <item quantity="one">%d pregunta para repasar todos los temas</item>
-        <item quantity="many">%d preguntas para repasar todos los temas</item>
-        <item quantity="other">%d preguntas para repasar todos los temas</item>
+        <item quantity="one">%d pregunta sobre todos los temas</item>
+        <item quantity="many">%d preguntas sobre todos los temas</item>
+        <item quantity="other">%d preguntas sobre todos los temas</item>
     </plurals>
     <!-- %1$s names the first topics; %2$d counts the rest. -->
     <!-- Today's line under a practice: how many topics it mixes, then the one it asks most, like "3 topics · Calculating discounts". -->
@@ -168,7 +168,7 @@
     <!-- [progress-gain] After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
     <string name="session_day_points_today">%1$s hoy</string>
     <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
-    <string name="session_day_time_left">Tiempo restante: %1$s</string>
+    <string name="session_day_time_left">%1$s por delante</string>
     <string name="session_summary_save_note">Guarda tu plan para tenerlo aquí la próxima vez.</string>
     <string name="session_summary_create_account">Crear una cuenta gratis</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -187,7 +187,7 @@
     <string name="session_review_intro_early">Preguntas sobre lo que ya estudiaste para que lo recuerdes.</string>
     <string name="session_next_writing_note">Tu lección suele estar lista en unos minutos.</string>
     <string name="session_next_lesson_ready">Tu lección está lista.</string>
-    <string name="session_next_stop">Dejarlo por hoy</string>
+    <string name="session_next_stop">Terminar por hoy</string>
     <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
     <string name="session_test_out_this_chapter">¿Ya conoces este capítulo?</string>
     <!-- Up next's offer to test out of the chapter the next lesson starts. -->
@@ -207,9 +207,9 @@
     </plurals>
     <!-- A finished block's line about today's session, past its midpoint. %1$s is how many of the day's blocks are left, shown larger. -->
     <plurals name="session_day_left">
-        <item quantity="one">%1$s por completar hoy</item>
-        <item quantity="many">%1$s por completar hoy</item>
-        <item quantity="other">%1$s por completar hoy</item>
+        <item quantity="one">Queda %1$s hoy</item>
+        <item quantity="many">Quedan %1$s hoy</item>
+        <item quantity="other">Quedan %1$s hoy</item>
     </plurals>
     <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->
     <plurals name="session_day_done_caption">

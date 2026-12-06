@@ -7,7 +7,7 @@
   "memory_category_learning": "7af17fd969f32aa4984693a9062cb719a38734b4122e33108a5ebeac454c2249",
   "memory_category_preferences": "58aff615ad5d113744fc5f50f71bd5a5d3fd2b897a7d750ab2340c4f6923c4e0",
   "memory_category_routine": "740ce78e5cd5e9bb39c0ba0ad1cc73093f22d41882f4a34be7d460407598e79c",
-  "memory_change_undone": "269260ff6ff5422aafcb745db85d41600f36950b9275aa66d1d585e6579c3666",
+  "memory_change_undone": "d6121d15260a66d3ebbdf0eb673ec9564954d84947d1b92fcec8ddcfdaca7585",
   "memory_delete": "d25a94c1334b5bc6935bad34e4a6588cc4d90bdc6eb2f057bd7ff819d1bf7139",
   "memory_description": "3b0fb0201d7373c6c053416f7326c98a3172378ca983a91af421f5dd2c6fde2e",
   "memory_edit": "42ccdebdbae59df15a498c7c6aa4f77078f589c5927dcf5ba714d6a0d0951c99",
@@ -16,7 +16,7 @@
   "memory_edit_title": "0dd6ca6493e3d6377259d11709706ff71e6b0045da5a66a6941d21543ab205d0",
   "memory_empty": "832a27ab480d416effdaae27c021f4526f5fade45d561252b87b8c133bf33f75",
   "memory_fact_options": "e5bb3c26713e462936e15834e0a30af70a07e90976ee1f2fc4fd9c763df2d0ee",
-  "memory_fact_source": "2efc6248821d436441090be9ecaf1704dd03caded6cf3e0b3f39943008e4fa00",
+  "memory_fact_source": "cafdccf2da60313b82efdec8fb2272c05d4d640bf3fe57ea3b858b3977b7568e",
   "memory_save_failed": "5559ecf6ba3ffb331fc7a16e9753087b5922089b178930db5dd1daa852cf158a",
   "memory_sensitive_note": "f788b11c7cbcec3d872349c523d2c06d228fb6d0bc76ae227311603fdb8a1137",
   "memory_source_call": "a0cbecf395171f63656c4f5f5737e7eec8f117afa75b233e759bac17865645ac",
@@ -25,7 +25,7 @@
   "memory_source_session": "72502280d6766249658bf7509198eb29a0747ad5b549178587d3920e8f9da3c7",
   "memory_source_you": "f14d7be85b4d50991a43a5909639c7662a4357b65b3cb58b8335f47e159cc2f6",
   "memory_undo": "5256769217e7610dd5e7056121ad021f69347c976d5c3ba138bf6570aeb99df8",
-  "memory_undo_failed": "5b60bf6bb232247a035552cb3fc4d36cf32f37272427a165abbfb83d1c7348e1",
+  "memory_undo_failed": "7a4fb6c29039d6fa5dd4bcb40bd92c505fdc275a8dea4e5c7bae0ad7216f652b",
   "memory_undo_retry": "eb520f1e88bd3ed807f162dfe8f1ba1775a01ce46861eebd8320de3d4b694a79",
   "memory_updated": "241cbd11d496f2f566b222f5f4d9ab792879b9ad2a295ed9d90cbc03e3ec0f30",
   "memory_updated_more": "9766c52994b21d4fa17999095cd9ef87766445b9c41bbc9f6867f0a4503c243d",
@@ -54,7 +54,7 @@
     <string name="memory_source_chat">チャットから</string>
     <string name="memory_source_session">レッスンから</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
-    <string name="memory_fact_source">%1$s · %2$s</string>
+    <string name="memory_fact_source">%1$s・%2$s</string>
     <!-- %1$s is the fact, like "Studies after work". -->
     <string name="memory_fact_options">「%1$s」の操作</string>
     <string name="memory_edit">編集</string>
@@ -69,8 +69,8 @@
         <item quantity="other">さらに%d件の変更</item>
     </plurals>
     <string name="memory_undo">元に戻す</string>
-    <string name="memory_change_undone">変更を取り消しました</string>
-    <string name="memory_undo_failed">取り消せませんでした。その後、内容が変更されています。</string>
+    <string name="memory_change_undone">変更を元に戻しました</string>
+    <string name="memory_undo_failed">その後に変更があったため、元に戻せませんでした。</string>
     <string name="memory_undo_retry">取り消せませんでした。もう一度お試しください。</string>
     <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->
     <string name="memory_use_description">共有したことを覚えている%1$sとの会話や、週に合わせた学習計画、個人に合わせた例</string>

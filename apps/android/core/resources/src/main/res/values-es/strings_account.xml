@@ -3,9 +3,9 @@
 {
   "account_agreement": "ad89688da82e9c47c6442181407d23ef6c689baf4e6daa9479c71937d70ce23a",
   "account_change": "a7c79f435e9fa6ed1732e6aa761cbee18cb416bdaa075c7e1cdb48d0d60f336f",
-  "account_change_email": "8251b63f41b6e4366314af86f747ebd892bdd44d577ec378674821f935f3ae3d",
+  "account_change_email": "6ea8b11b6e97a450d951b228b9a41fccce9f3bb83635d8955d3ece16d1dcb738",
   "account_change_username": "70c9bbfee3b2876a6934c53837bfa384551208281a75352dbc1d932ea5d78aac",
-  "account_check_email_description": "228f2cbedeb23c40949a610e6a4eae72bdeef4a101f872e3d5a42a17280eafce",
+  "account_check_email_description": "c5cfee23eab413aa116f9e9d4c488510b913c31885a4de538a7d565f3a95dfc3",
   "account_check_email_title": "1553b830596d08e4a2bf7c7ea51d31eb8edd1a74fc2ad29cb6c3b9f083074efa",
   "account_code_label": "7af06b966dc72ee6ff2485dafda5b2234b4339bda95266113238417e463b47e0",
   "account_continue": "63a477316da21437e7aab02372e1892603298211029b3a6df63548cc1c20cbac",
@@ -14,9 +14,9 @@
   "account_did_not_get_it": "1038a0f82542fb86a79825a517607ce5d03f50c430aa133b3e23b606df0a9b9d",
   "account_email": "58ff00adc17ce70593b0c6deca064c863c1ec4fb92d7841eef96ab086caedf49",
   "account_email_placeholder": "e7807c7143d998dddbb827b51f76d66181591d2247371d008c4961885a30fff9",
-  "account_failure_code_expired": "846f888bc9b0167e62d4096853a31f9d6eb2da71934ad93ece1331f10c4ee64f",
+  "account_failure_code_expired": "a4707eb865fb58293848b5912ecdd2cc921990e5f476a8e54ffde4781d1ec39e",
   "account_failure_code_locked": "756097c9a2abd169ea574453957422cff61d853146d362c77d6c9cb141f043a4",
-  "account_failure_disposable_email": "58e5a903bcceb50a2bdffa9bda82a5603f7f6a973da7dd619ef99d45c8d55aca",
+  "account_failure_disposable_email": "83eabad2cf02d87cddd6c6ec513c48acb3fb74db56d9317f549cb858a9b3c0f9",
   "account_failure_invalid_email": "685a7bc5b2f17034282cc41969b53dd3b8ea7eb44f6706af4d20a667cbd80086",
   "account_failure_network": "d73e7e2c4d8cf0efe342bd0210f6716d6fdef271de0e9a7a537210c1362312e2",
   "account_failure_rate_limited": "1df2ac19e694c5cb1dd165988c2b4ad4e024d4c4fee415428d147719ce2ca5ab",
@@ -41,7 +41,7 @@
   "account_send_new_code": "0b1c49cd7a16f5363e8dffc5b5327cdbe56b1d796199fc43b4d8c317a5c4d1e8",
   "account_setup_title": "b493260eb5ceba696ab1887aa9f1f988452c4945d54fed2bbee8f0bcecdadf09",
   "account_sign_in_expired": "811d8c26731049c17c382154d7bc5630cf30197d235cc59019f7c2aa183dc7e9",
-  "account_sign_in_title": "84cf19a685b4d0fdd7f339db4bcb047fbcdc357cd3650f4c82a1ec14389ba48e",
+  "account_sign_in_title": "8b1ee6127f33154224ae757ecf740680ef062580ebc9820f9e9d029198987854",
   "account_sign_out_failed": "da14af54a9fb48965e565a2ada953eb5d082a27b7ce6684dbb49877752235d6f",
   "account_terms": "ab4742f6cd27e0be7210fb74feb3bdddad4401e73bddf18958242e9a227aaad8",
   "account_username": "d44eb77b7c52a8cb52a7f0345f3f38e4ba9ec6d9dcc80c2aba51e90010c7cca9",
@@ -62,7 +62,7 @@
     <string name="account_welcome_note">Empieza gratis, sin necesidad de una cuenta.</string>
     <string name="account_terms">Términos de servicio</string>
     <string name="account_privacy">Política de privacidad</string>
-    <string name="account_sign_in_title">Iniciar sesión o crear una cuenta</string>
+    <string name="account_sign_in_title">Inicia sesión o crea una cuenta</string>
     <string name="account_sign_in_expired">Ese enlace expiró. Inicia sesión de nuevo.</string>
     <string name="account_continue_with_google">Continuar con Google</string>
     <string name="account_continue_with_apple">Continuar con Apple</string>
@@ -75,22 +75,22 @@
     <string name="account_agreement">Al continuar, aceptas los %1$s y la %2$s de Zoonk.</string>
     <string name="account_check_email_title">Revisa tu correo</string>
     <!-- %1$s is an email address. -->
-    <string name="account_check_email_description">Ingresa el código que enviamos a %1$s.</string>
+    <string name="account_check_email_description">Ingresa el código que te enviamos a %1$s.</string>
     <string name="account_code_label">Código del correo</string>
     <string name="account_send_new_code">Enviar un nuevo código</string>
     <string name="account_did_not_get_it">¿No lo recibiste?</string>
     <string name="account_send_again">Volver a enviar</string>
-    <string name="account_change_email">Cambiar correo electrónico</string>
+    <string name="account_change_email">Cambiar correo</string>
     <!-- %1$s is an email address. -->
     <string name="account_new_code_sent">Volvimos a enviar un correo electrónico a %1$s.</string>
     <string name="account_new_code_wait">Espera un minuto antes de pedir otro código.</string>
     <string name="account_new_code_failed">No pudimos enviar un nuevo código. Inténtalo de nuevo.</string>
     <string name="account_failure_invalid_email">Ingresa una dirección de correo válida</string>
-    <string name="account_failure_disposable_email">Los correos temporales no funcionan aquí. Usa otro correo.</string>
+    <string name="account_failure_disposable_email">Las direcciones de correo temporales no funcionan aquí. Usa otro correo.</string>
     <string name="account_failure_network">Zoonk no pudo conectarse. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="account_failure_rate_limited">Demasiados intentos. Espera un minuto y vuelve a intentarlo.</string>
     <string name="account_failure_wrong_code">Ese código no es correcto. Revisa el correo e inténtalo de nuevo.</string>
-    <string name="account_failure_code_expired">Este código expiró. Obtén uno nuevo.</string>
+    <string name="account_failure_code_expired">Este código expiró. Pide uno nuevo.</string>
     <string name="account_failure_code_locked">Demasiados intentos incorrectos con este código. Pide uno nuevo.</string>
     <string name="account_failure_sign_in">No pudimos iniciar sesión. Inténtalo de nuevo o escríbenos a contacto@zoonk.com.</string>
     <string name="account_setup_title">¿Cómo quieres que te llamemos?</string>

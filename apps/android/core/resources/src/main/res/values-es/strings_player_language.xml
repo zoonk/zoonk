@@ -8,7 +8,7 @@
   "player_language_checked_word": "fe759c1c82e7936e2b63363367f5873f6f6739e260c38882d9a7c022ecee51b7",
   "player_language_correct": "d16f2b520d8dda6edd69e6d317f10c6e44ca1760984ce0e459c65a6d60f38b60",
   "player_language_incorrect": "46df0629f29b4fd351e4d9b69ecf5a22d4a1f5a6e9d858d9974df1646aba0914",
-  "player_language_match_the_pairs": "92d0b32bffa50c416c82219d6949b35045a02e4a4f8deff671c5cbcd1d384d0f",
+  "player_language_match_the_pairs": "47a8b8efcc7d1bd2d9c52c990c777b83fb3f89f9598d3a9480112afb0409f89e",
   "player_language_move_earlier": "86f183d881c646186a9673391418a66c466f2c5ce038e1f7f4ff8f9d00b34279",
   "player_language_move_later": "32f683a5948c3f5e441bef3a3117e7cc9e73461e337a5944f3721e56b229ef2a",
   "player_language_pick_words": "21b45987a50a15d20175117932726f08ca2169dce71742f806bdf09ccbfdf343",
@@ -23,7 +23,7 @@
   "player_language_usage": "71a9feb2c08bf509ebce97dff251e017c06a0ec315645a370f1e43ac33adc91c",
   "player_language_vocabulary": "0bab6f7c0389aacb48a2cd31b43ba2c8056a24f4e2da26851bce1f4ab39690cd",
   "player_language_what_do_you_hear": "8fa1d2711df69c405a4e45f62c53fe5e9a8b83b6bdefa58933b76a9b92c8be2f",
-  "player_language_which_means_this": "00a8dc601c07d240507a72dc6f110dbea210afba27ed71798f9b29b2fdf365ee",
+  "player_language_which_means_this": "89005d5c092cc74e5c3ad34d017a1017095595c6afba2b37760f5830ab189b54",
   "player_language_word_bank": "a70c5322fd6fc9aca1ccd1cf7482fb8af98dee286f67f80712b9c5da6f4f56ab",
   "player_language_your_answer": "229d8a9437bed764c02ceb9246799e7d31c5a1a63376af8ea932af4c7441274a"
 }
@@ -31,7 +31,7 @@
 <resources>
     <string name="player_language_translate">Traduce</string>
     <!-- Shown over a word to pick its match when the lesson is in the learner's own language. -->
-    <string name="player_language_which_means_this">¿Cuál significa lo mismo?</string>
+    <string name="player_language_which_means_this">¿Cuál significa esto?</string>
     <string name="player_language_what_do_you_hear">¿Qué escuchas?</string>
     <string name="player_language_play_pronunciation">Reproducir la pronunciación</string>
     <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
@@ -69,5 +69,5 @@
     <string name="player_language_remove">Quitar</string>
     <!-- %1$d is the blank's place, %2$s the word, %3$s says whether it's correct. -->
     <string name="player_language_blank_checked">Espacio %1$d: %2$s. %3$s.</string>
-    <string name="player_language_match_the_pairs">Relaciona los pares.</string>
+    <string name="player_language_match_the_pairs">Une los pares.</string>
 </resources>

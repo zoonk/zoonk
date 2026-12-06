@@ -9,24 +9,24 @@
   "speaking_last_near": "997f079f4efef93e8d48a575457ee8c0f3040b66aeccb16b5ac025cefa392e50",
   "speaking_last_none": "c68405decf7c8d45d10b30728d381a617900eae4f9b3d935c4abec63e4b477d7",
   "speaking_last_result": "bd31707279dcca286086c0b19cfd88af4ce586b1bb722881d3b17015ee30a889",
-  "speaking_mock_failed": "0fa0552337c21f33974fda757218c188ab6e6a4b81178fb354bc79a822b6aae9",
+  "speaking_mock_failed": "82ae88e91d5426b36999bc7658da524d1d9edaeda7f0b7947325ac54d182fab0",
   "speaking_mock_ielts": "29fec79aa16885639ff81a176813167a87de5912f8253a92519c87093ce51c20",
-  "speaking_mock_opens": "95253fd0fca965294ceccb797c7d3f0f0ec424ebe9f18e955ab97f8f9222e187",
+  "speaking_mock_opens": "54e563e77436531402dc30284cbaebdcffd72445605d923ab2f1316483930ec9",
   "speaking_mock_start": "b2926ebe344f195dd138c2b2da822de1c9a7e2a6d579d9691a0904a776e3aa03",
   "speaking_mock_toefl": "7e9e5c083b001c90ac092413c345d3fe1be8f39f4d649999e3e04515124d282f",
   "speaking_official_format": "3b0382df9dd071c3cdc8bc91dcfbdd54df6c7d7b482aa6b6a457b445da0a13e3",
-  "speaking_opens_when_ready": "06e1a661804c8e4778a3855ea88ca8cbc7027d58b9c62ad12eded7bec8c72db5",
+  "speaking_opens_when_ready": "77d9ae5e13a465057538126db7b19db996a7182e45e593033803a7f010cfc513",
   "speaking_prep": "f95c7b801b17dbcf4661bc481701fbb7e7f938b278f8245223fddd229795a26e",
   "speaking_prep_shared": "5885c73fd958958901b5cb71f3cad1f5378e1c8f01bcfa1e57b8e2da64d75934",
   "speaking_rated_on": "b1fbb23621ee09a56da814f0edeebd1700bab42b7d6e8c4e63e5e543aca0869c",
   "speaking_section": "8d1999352744f56192c5c3b9576689ca7d2994ce7822d5c559636a026bf9844f",
-  "speaking_start_failed": "06fe48f47ea157002d9adb1dab4882c6d22276d31480150031ce6495ff195430",
+  "speaking_start_failed": "1c722788a7e72bc577e577c7faf82cb3c122fc6c0741eae4b8414a971c13bf90",
   "speaking_start_task": "fd04c71270d09640238271c715d67384bcad7689f88b6da737b827fbb538f286",
   "speaking_tasks": "11af098887a8e2b8b822e5c812733c236264f84ff098af4cc924802a3a8dc35e",
-  "speaking_title": "b4a528d4662676a6416957d889ee5a582240467b3a530e6e1fe7b7c51bc47a20",
+  "speaking_title": "524f684f58e6b15be0f996f0178d5556e8067b443f6170242e6133d0d5101b0c",
   "speaking_writing_mock": "9a313de190942898dabe6b9ab7606db76f0030dac0fae665c27c144f185d3b20",
-  "speaking_writing_mock_line_1": "ae32425313900af5c103834af53cbe01972d8d7f8a742cf73f2df63b5fa8623e",
-  "speaking_writing_mock_line_2": "eb9bd4aa486082b2ddf66bb06a8fea1ed99e38095061addc090e918ffe06e29b",
+  "speaking_writing_mock_line_1": "e4485fea044b376f4d829263aa6038abc55969e62fbf5b30f1b6571f49a3ed92",
+  "speaking_writing_mock_line_2": "78bfbc1218314b3a1bdb033f7affaa008d769e9cffd89ab6f8c48f8dd6323521",
   "speaking_writing_mock_line_3": "7f085c15cc2ac481a1c44ce015209a192b80dd5ab41dbf93c0a0599dbd08836f",
   "speaking_writing_mock_line_4": "463d83cfbaebb11a76dd960810d1de11be767808385b19605e370a49794078fa",
   "speaking_writing_mock_phase": "429fb3391c3dfa303a11540564d5cf8ef120bbb538fa4d6838285d110229e91f"
@@ -34,7 +34,7 @@
 -->
 <resources>
     <!-- Practicing an official language exam's speaking paper (DELE, DELF, Goethe, Cambridge) on calls with an AI in the examiner's place. -->
-    <string name="speaking_title">Sprechen üben</string>
+    <string name="speaking_title">Sprechübung</string>
     <string name="speaking_eyebrow">Sprechen wie in der Prüfung</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
     <plurals name="speaking_facts">
@@ -45,8 +45,8 @@
     <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">Sprechen</string>
     <string name="speaking_gate">Für Sprechübungen brauchst du ein Abo</string>
-    <string name="speaking_opens_when_ready">Deine Aufgabe öffnet sich, sobald die Aufgabenkarte bereit ist.</string>
-    <string name="speaking_start_failed">Die Aufgabe wurde nicht gestartet. Versuch es gleich noch einmal.</string>
+    <string name="speaking_opens_when_ready">Deine Aufgabe öffnet sich, sobald die Karte fertig ist.</string>
+    <string name="speaking_start_failed">Die Aufgabe konnte nicht gestartet werden. Versuch es gleich noch einmal.</string>
     <string name="speaking_official_format">Offizielles Format</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Starten</string>
@@ -67,12 +67,12 @@
     <string name="speaking_mock_toefl">Sprich Sätze nach, dann folgt ein kurzes Interview mit einer prüfenden Person. Danach bekommst du für jedes Kriterium einen geschätzten Bandwert von 1 bis 6.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Starten</string>
-    <string name="speaking_mock_opens">Deine Probeprüfung öffnet sich, sobald sie bereit ist.</string>
-    <string name="speaking_mock_failed">Die Probeprüfung wurde nicht gestartet. Versuch es gleich noch einmal.</string>
+    <string name="speaking_mock_opens">Deine Probeprüfung öffnet sich, sobald sie fertig ist.</string>
+    <string name="speaking_mock_failed">Die Probeprüfung ist nicht gestartet. Versuch es gleich noch einmal.</string>
     <string name="speaking_writing_mock">Wir erstellen deine Probeprüfung</string>
     <string name="speaking_writing_mock_phase">Wir erstellen den Leitfaden für die prüfende Person</string>
-    <string name="speaking_writing_mock_line_1">Wir wählen die prüfende Person aus…</string>
-    <string name="speaking_writing_mock_line_2">Wir erstellen die Prüfungsfragen…</string>
+    <string name="speaking_writing_mock_line_1">Wir wählen deine prüfende Person aus…</string>
+    <string name="speaking_writing_mock_line_2">Wir erstellen die Fragen für die prüfende Person…</string>
     <string name="speaking_writing_mock_line_3">Wir stimmen die Teile auf etwa fünf Minuten ab…</string>
     <string name="speaking_writing_mock_line_4">Wir ergänzen Formulierungen, die dir helfen können…</string>
 </resources>

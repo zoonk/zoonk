@@ -3,9 +3,9 @@
 {
   "pronunciation_continue": "437d63fa59b4ddecbdac606d02dd349ee94c080191ebfcad99f5ed699ce72461",
   "pronunciation_continue_studying": "d059fc33f6adb9350d7ba812cdefeff314687d5a866b76fd1b06a7f0e7365c47",
-  "pronunciation_done": "64d3a09fbe9a62fd707b3342cd7c23545698be1d360aa6e260d0c4014a891cb9",
+  "pronunciation_done": "f3fffc144d94d4c16c07a202902a88c22130ed89eeda7e5835bace48b51e9c21",
   "pronunciation_hear_again": "f1b515a38d7b41104266d401c4d689947bf7043546a003ff7161377a772e0473",
-  "pronunciation_heard": "dc9f23ba9ed730db88dab584aaadd17d89cc8b1ba04c6bd52fc2cfddf83c7acb",
+  "pronunciation_heard": "db5bc845c7a78a21fc2719b70c1760b1879f96c718702dfe551f28acd7dd9908",
   "pronunciation_listen": "ef9d3a929ed579fd17e91b15fbbbb81f003758fd7852eb6d71d294117875f829",
   "pronunciation_listen_slowly": "f9c4a08cb595bee01aba31fa3d3cbcb1882badd0f931921169348204bcde065a",
   "pronunciation_microphone_off": "365c8133bec346a8080c194a78999f730f9b464a7b2229359e4dca9ed07c6796",
@@ -19,7 +19,7 @@
   "pronunciation_options": "d84eac015a8badd6e59ef318b32b09ed2585360f090c450fc252cf5ac25c4456",
   "pronunciation_position": "8eefd2580a3f99484dfc445eb47b789483383d6e3e300346ef55b0ff8b0da9d8",
   "pronunciation_practice_done": "9eb0556359b18184043821f6bef27e2be9da4290e4d2a16780e55a035065c1f2",
-  "pronunciation_save_failed": "8b8db685019a7256bc650da0a9677f202238a8f5ff06b482928002627675c760",
+  "pronunciation_save_failed": "96b22fb0774de2fa86f34b1392566040ebbf0917afa76b32594243d12a1c5146",
   "pronunciation_save_retry": "c732b552094b4e347c7cae04eda2e87b37b7e351993d50c6ea6bd068356cf123",
   "pronunciation_say_the_sentence": "cbb35baec38cb0d7b4495598a9da3763b9fde16d9df66a2ae5f42ef9ea9b66c7",
   "pronunciation_see_how": "83d925a448c1d653d9bfebdaa011035ab90d70736c7ca3e1c2635280dbea766d",
@@ -42,7 +42,7 @@
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Fale a frase depois de “Fale agora”</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
-    <string name="pronunciation_heard">A gente ouviu “%1$s”</string>
+    <string name="pronunciation_heard">O que ouvimos: “%1$s”</string>
     <string name="pronunciation_no_speech">Não conseguimos ouvir a frase toda. Tente de novo.</string>
     <!-- Says the same sentence again. -->
     <string name="pronunciation_try_again">Tentar de novo</string>
@@ -50,7 +50,7 @@
     <string name="pronunciation_continue">Continuar</string>
     <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Ver resultado</string>
-    <string name="pronunciation_save_failed">Não deu certo. Suas respostas estão guardadas.</string>
+    <string name="pronunciation_save_failed">Não deu certo. Suas respostas foram mantidas.</string>
     <!-- Retries saving the round. -->
     <string name="pronunciation_save_retry">Tentar de novo</string>
     <string name="pronunciation_no_words">Nenhuma palavra para repetir hoje</string>
@@ -67,5 +67,5 @@
     <string name="pronunciation_practice_done">Prática concluída</string>
     <string name="pronunciation_nothing_said">Nenhuma palavra falada desta vez</string>
     <!-- [button] Closes the finished round. -->
-    <string name="pronunciation_done">Concluído</string>
+    <string name="pronunciation_done">Concluir</string>
 </resources>

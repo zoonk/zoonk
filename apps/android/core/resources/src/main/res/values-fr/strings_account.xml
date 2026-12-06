@@ -20,7 +20,7 @@
   "account_failure_invalid_email": "a0273abac4da303630c2aa101b3a9c1eeed7ada6efcf8cc67fc1ad721edc5a58",
   "account_failure_network": "48f8b1ecc1ecb7fc1b1b65700641d6aace42577e722b0e8d57cd75c6cc26ba4b",
   "account_failure_rate_limited": "85330fe40e8c97f4b06a843f23250747ce06c4a02b2c1c2744e71ba2cf7b7844",
-  "account_failure_sign_in": "f4bacc22fbb9f135958bcf78669779ec389878290384489e2044590f721e8637",
+  "account_failure_sign_in": "fafb6acd14536b2770be7039c758db9aab34d6cac75c5e7204eef903c0845845",
   "account_failure_wrong_code": "6837b85ad2a0939e07957be284cd5ab6e0008713360500eaf00780704978b6a1",
   "account_menu_create_account": "51e70e64077c7979fb247bb6f4157a9132112a30ddae7066b5b0c7ee33092c27",
   "account_menu_help": "5c8777ee0780e76b67a5978532566b543b4ed1c4935bf43cf82b6d8eae2a3c4d",
@@ -31,15 +31,15 @@
   "account_name": "c3a4d446c45fdef41f0f2e67d200b6aa65150dae724ee680c04c72899ed94094",
   "account_name_required": "d7cfb080c9e04430c5ab63df7e056011c79777ee91db451e3f49c1a27f8cbd62",
   "account_name_too_long": "0ceb5cfba0e969718f4e15ef8852304f9aaa940f695589881ba5e684126cf83e",
-  "account_new_code_failed": "f42339dccab1c34abdbf80f64e37d8b7b19aa488cd5284d1e65930a8528a1d34",
+  "account_new_code_failed": "b33f865ea9a2512c32e1038efb5d219916a489298f205bc0b5861be054cb861a",
   "account_new_code_sent": "ce4618af999aba2264cf28c9f9ed34d248c46b42ffa069c56531ac916d8b1af1",
   "account_new_code_wait": "d5aeb5eb4ac2a48e7faf103aaf17ad36d997f51edf3b48bd5f8fbb0d2f4c08a2",
   "account_or": "7fa268e5a83f26fdac15eb77276ad649a38b2ad3d51255c42d276358f557ee1c",
   "account_privacy": "3f566edd1364147870d3c99ab5d192aa57cbcd4160ef65a6f40643471f861ff5",
-  "account_save_failed": "f8366986e73ffa861242c15c04d5a81459106342c0a25ea9cb612a19b8950666",
+  "account_save_failed": "bc134339aa39ca092cc16c81b38e27f180a9d076f427837bdd5673c53e61ae98",
   "account_send_again": "86ede41a32ae0d8511753199c13be6a8d9211c6768f939e4c7495996e514804d",
   "account_send_new_code": "f932d85145d3a499f7a076f1c7494236fee0fec1f6ebf764def3ec5f176a2c7c",
-  "account_setup_title": "cb3861f8b49c5991ba18e954a9ecb88c8b2b865f3426ae81445ea11c87fdc475",
+  "account_setup_title": "514dcd067638fc8a1463dafd0e262736222d6ca465b17653a90da556cfe5dc03",
   "account_sign_in_expired": "5e8e85f4956cd98d9420f6c80f042009b72eda540e18827df1976eee506935c6",
   "account_sign_in_title": "a3e3b46f92094a52c6e3def5a0ea7f2f083efec356b7c9219434f9ef66aac71e",
   "account_sign_out_failed": "94955092d36536ad4808e3378b8b01809c4c5bb1fb76f9059a36e9cc6b33d5d0",
@@ -52,14 +52,14 @@
   "account_username_rules": "8262e3b7f97f93a0d3a1950b87629add464b0f97e230847130f385bcbd2a4c82",
   "account_username_taken": "40972859e52ccc250d05ec448d39e0b5d89bc3c87111b474d5c93ae76b00c8a2",
   "account_welcome_description": "896f702f9003e5538ac118c367f30e117b5ba68eacc1de0d580ff63bc1ee3c09",
-  "account_welcome_note": "c1d520efc059f827dedd7f8dcd1338e9a34a594c53adf69ae2f668b0ed5d1ef7",
+  "account_welcome_note": "0d7ea06fddb88b96e75e70a6eba7af6e41ef4a4e0bd08d6afef7537090decf39",
   "account_welcome_title": "b5c991e3a9b8a9a8bd15241aba4f5eabfb86607f6ec788b320c7485e683f2363"
 }
 -->
 <resources>
     <string name="account_welcome_title">Sache quoi étudier chaque jour jusqu’au jour J.</string>
     <string name="account_welcome_description">Indique à Zoonk ton objectif et sa date. Ton plan s’adapte à ton emploi du temps et s’ajuste si tu manques un jour.</string>
-    <string name="account_welcome_note">Commence gratuitement, sans créer de compte.</string>
+    <string name="account_welcome_note">Commence gratuitement, sans compte.</string>
     <string name="account_terms">Conditions d’utilisation</string>
     <string name="account_privacy">Politique de confidentialité</string>
     <string name="account_sign_in_title">Connecte-toi ou crée un compte</string>
@@ -84,7 +84,7 @@
     <!-- %1$s is an email address. -->
     <string name="account_new_code_sent">On a renvoyé un e-mail à %1$s.</string>
     <string name="account_new_code_wait">Attends une minute avant de demander un autre code.</string>
-    <string name="account_new_code_failed">Impossible d’envoyer un nouveau code. Réessaie.</string>
+    <string name="account_new_code_failed">Nous n’avons pas pu envoyer de nouveau code. Réessaie.</string>
     <string name="account_failure_invalid_email">Saisis une adresse e-mail valide</string>
     <string name="account_failure_disposable_email">Les adresses e-mail temporaires ne sont pas acceptées. Utilise une autre adresse.</string>
     <string name="account_failure_network">Zoonk n’a pas pu se connecter. Vérifie ta connexion et réessaie.</string>
@@ -92,8 +92,8 @@
     <string name="account_failure_wrong_code">Ce code est incorrect. Vérifie ton e-mail et réessaie.</string>
     <string name="account_failure_code_expired">Ce code a expiré. Demande-en un nouveau.</string>
     <string name="account_failure_code_locked">Trop de tentatives incorrectes avec ce code. Demande-en un nouveau.</string>
-    <string name="account_failure_sign_in">Impossible de te connecter. Réessaie ou écris-nous à hello@zoonk.com.</string>
-    <string name="account_setup_title">Comment doit-on t’appeler ?</string>
+    <string name="account_failure_sign_in">Nous n’avons pas pu te connecter. Réessaie ou écris à hello@zoonk.com.</string>
+    <string name="account_setup_title">Comment veux-tu qu’on t’appelle ?</string>
     <!-- [profile-or-buddy-name] The label of the profile name field. -->
     <string name="account_name">Nom</string>
     <string name="account_name_too_long">Utilise au maximum 150 caractères.</string>
@@ -108,7 +108,7 @@
     <!-- %1$s is a username. -->
     <string name="account_username_taken">%1$s est déjà pris</string>
     <string name="account_username_rules">3 à 30 caractères. Lettres de a à z, chiffres et tirets bas uniquement.</string>
-    <string name="account_save_failed">Impossible d’enregistrer ton profil. Réessaie.</string>
+    <string name="account_save_failed">Nous n’avons pas pu enregistrer ton profil. Réessaie.</string>
     <string name="account_menu_settings">Paramètres</string>
     <string name="account_menu_subscription">Abonnement</string>
     <string name="account_menu_pricing">Tarifs</string>

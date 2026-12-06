@@ -7,7 +7,7 @@
   "certificates_alt_dated": "45a1a67431c6c990db389d5671df223e82881bbfce4ded2bb5eb1525e6b90f10",
   "certificates_alt_level": "1fe9c40ffa8bd75f792e43141f26d9c41c6bb2da93be62f89557abf1dd09a249",
   "certificates_can_do": "e134b252b5f3cce5d7fe78b2dc9c758095bb5c195f683bc3fea9f99883d5315d",
-  "certificates_cancel": "729e5128ae5f2b540e00636a546c2d3094eca538018dabfab65d7a1917f82829",
+  "certificates_cancel": "8428296295bab2b72ef6b73296ac3b88cb5114d58a514ff9a66f3c111964e11f",
   "certificates_caption_course": "d88931ee18447f33063dcfdd69e79387635dac1463715fd6fd41974e571fd070",
   "certificates_caption_course_hours": "377fe7933c3298f587ee450c6f135458ec2015a27b05e86b30bdcafb3864e578",
   "certificates_caption_course_minutes": "33eeb371e075f3ca24a5e56c0e45b2b0880f39e19231e4260b7947a09c355eab",
@@ -24,7 +24,7 @@
   "certificates_course_level": "c47f3c2e94cf30d6f5779e2915e78e9bfc53d3735d1ef0cbaf6af7faf563c900",
   "certificates_course_on_zoonk": "74723160bf3abc3036cc464843af246b0218ebbcd94a5bd40a65e57ff7eac59f",
   "certificates_detail_completed": "1baab4aa1179f8c8d6c4d04b89b36040e67013f6f8cf6f1e99057e255f63b23f",
-  "certificates_detail_id": "b0a2f5f7e625353957a112a8cde5c346f801878802ad8d718bd2306d2facf66b",
+  "certificates_detail_id": "4a37eac40110c476726be92ae3412b51aef1ebeb119743ba7732e2c1e89bae85",
   "certificates_detail_lessons_studied": "0362ab07defdeb80c7f06cdf78c14033c53d4c8c52bc9b6b26fbdba89b49c832",
   "certificates_detail_level": "cc3d3ca33ca892a76be987cc6fefbd3e201c9dae21dc2272e1dc60a3cbd9b4b5",
   "certificates_detail_link": "18a69399011f4fbdb93d994642c75125607eeb695d06b749f385a83a518324c6",
@@ -36,7 +36,7 @@
   "certificates_empty_title": "c52e11f81ea5d868b3e5e6dfab5208f296228425fb79eaaeb6e676408f9d2bff",
   "certificates_gate_title": "e974dc64dc3829737c37c8c116d35e51d53c19070368969607e354eba4e0593f",
   "certificates_get": "d08cb9679a701fbe4fdaf80a72ee9d77334278d8007c0e705705be9b0b9e78f3",
-  "certificates_issued_on": "4366a6379e28caa5f0ddfe4b9ecf247d851e75ca0e07df94c796859c7e239f79",
+  "certificates_issued_on": "224a13cc301906df2c29692334888d205fd9f72929c9598fa4670294d49409e2",
   "certificates_language_level": "942070bd341fcc34f5cf7e3d7133194d944054a0e70eba1f2aa380b4ae35c408",
   "certificates_lessons": "c1ff000e889b6cf45614b278202ef229ed8c42ae3550c3459a01eb1e6e30be8d",
   "certificates_level_complete": "a13652607fbf5370bbe837c527761a65554c4be84de994cda021428105e00968",
@@ -113,7 +113,7 @@
     <string name="certificates_name_hint_new">Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir. İstediğin zaman değiştirebilirsin.</string>
     <string name="certificates_name_hint">Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir.</string>
     <string name="certificates_save">Kaydet</string>
-    <string name="certificates_cancel">Vazgeç</string>
+    <string name="certificates_cancel">İptal et</string>
     <string name="certificates_name_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="certificates_share">Paylaş</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
@@ -142,7 +142,7 @@
     <!-- Above a certificate's headline on its page, beside a check mark. -->
     <string name="certificates_verified">Doğrulanmış sertifika · Zoonk tarafından verildi</string>
     <!-- Under a certificate's headline on its page. %1$s is the day it was issued, such as "October 28, 2026". -->
-    <string name="certificates_issued_on">Bitirme sertifikası, %1$s tarihinde verildi.</string>
+    <string name="certificates_issued_on">Bitirme sertifikası %1$s tarihinde düzenlendi.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Ayrıntılar</string>
     <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
@@ -156,7 +156,7 @@
     <string name="certificates_detail_passed_by_test">Testle geçilen dersler</string>
     <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">Çalışma süresi</string>
-    <string name="certificates_detail_id">Sertifika kimliği</string>
+    <string name="certificates_detail_id">Sertifika kodu</string>
     <!-- Labels the address of a certificate's public page. -->
     <string name="certificates_detail_link">Bağlantı</string>
     <!-- An approximate study time. %1$s is a duration, such as "41 hr". -->

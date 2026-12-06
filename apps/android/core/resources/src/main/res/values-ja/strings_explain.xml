@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "explain_deeper": "299008db9a1c190b4c991c699694cda479f1ad2e1a2f305a6b38c694d2c6d9cb",
-  "explain_deeper_course": "2fc5a1a95e36c09076ebc5eab3249f9cbb7bb135f788b05333e0237ff7187ec4",
+  "explain_deeper": "dcaab3cbdcaeb4995581240f4339aad984bfd6db9c8a607af1de815e983d040f",
+  "explain_deeper_course": "4ba72c961f65370672d9a35ec59f337be3ecae8738d834b698837e5e10383ec9",
   "explain_deeper_goal": "a48002c1957b8aab9c2c70fb05e91ff066bc48fe44f2dc01685a82c7bb9eeab4",
-  "explain_deeper_subject": "378a19aedadbe94f16dc29949c8142d8bac213d20e57789ab1a3db212914e045",
-  "explain_go_further": "3608166279ccf31558b687739b991ba8d518780b4e0a1a72f6d2810cf6109749",
+  "explain_deeper_subject": "adac1e959d905c316b8abb101710919cd1e6abb8f88972e38b9672ef58d9cf29",
+  "explain_go_further": "7ba73680b3ce77e71180aac59911f09c82982b16a89c2db0318e8e624b94b773",
   "explain_load_failed": "196b66dad4eef98f889ef2acc66f7d2bdc8a743b7c274b2f395c8085a5045de5",
-  "explain_now_you_know": "1ba029fda70c0260999ab6e0fda132db52879c63bb48467e043bdd42b0515fd2",
-  "explain_one_question": "6600cdabb190f5369a51d65ab1457a9cacacc425d3600e7e7b9e0a496dc747ee",
+  "explain_now_you_know": "061bf502540b8bca8073052957896509f79270f2957ca89810e9d251b33dbc95",
+  "explain_one_question": "682368125356bcc354a99e445ef7c0bed0f8bada2cc6229eadb00bb9033b5e38",
   "explain_phase_find": "6b862d5692f24f2d5a79f54b89104bd91dbcbbf37a7ef68bab5367c8486a1897",
   "explain_phase_find_line": "d0cc7cdacf03cbbb67844829e6f2e42acafd31683c279751008560d7afaa6056",
   "explain_phase_read": "cc54617ec075e3e7779ea2589f65c12e9efb19f5796692771539727d32b7e2a3",
@@ -16,9 +16,9 @@
   "explain_phase_write": "b7f4e163e13d7bc47f1540fc8f34580e9abda1fe90f7132e811f98855f24b809",
   "explain_phase_write_line": "994cbc57c60f78250bd6b5b490cfacbb2b7432ed3a11434019ff0c7bad58faac",
   "explain_phase_write_review": "45b68b312ea08000c09b8d86c23fe70607f649fa0354a62a05f32b3a15b3655a",
-  "explain_quick": "6b25698601c4ed4c0526a48fc0fd2e99d7289c5c123b8c2b46fc70190a2ea3f6",
+  "explain_quick": "f4eeb8a514837e1c0526452c7c79913bc02ba66ff3ddc0da033f8a8faec423c9",
   "explain_recap": "2ab07f540c8b17732e7d9c6816ba9a4a8a2401eff3abd94ba824da45beb2bbef",
-  "explain_see": "f5e25d68da11add7737a0c290f74fc295610ed692ce500f23ec96ec209941cf7",
+  "explain_see": "0c90b41eedcf7a5fecd44376606cf3801055b520618e864d83caa0c7514ba796",
   "explain_slow": "8f1a66fe3be8769c812800c6bf73f0b0e0d3087edbefdb8134c0e1183648e325",
   "explain_still_writing": "957ffc92f03628f40cb737d9c940cd8c0b25f0a8e925a182120ad50b358a3f28",
   "explain_try_again": "f532be373feffb3202726a3c50e748ea2a6e5dc51fa2600c2ac7697b564f4239",
@@ -35,23 +35,23 @@
     <string name="explain_phase_write_line">%1$dページ目を作成しています…</string>
     <string name="explain_phase_write_review">事実関係を確認しています…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
-    <string name="explain_quick">短い解説 · %1$s</string>
-    <string name="explain_one_question">最後に短い問題を1問</string>
-    <string name="explain_deeper">この内容をもっと学ぶ</string>
+    <string name="explain_quick">クイック解説・%1$s</string>
+    <string name="explain_one_question">最後に短い問題が1問</string>
+    <string name="explain_deeper">もっと詳しく学ぶ</string>
     <!-- %1$s is a course's title. -->
-    <string name="explain_deeper_course">%1$sの学習計画を作る</string>
-    <string name="explain_deeper_subject">科目全体の学習計画を作る</string>
+    <string name="explain_deeper_course">%1$sの学習計画を立てる</string>
+    <string name="explain_deeper_subject">科目全体の学習計画を立てる</string>
     <!-- A goal typed for the learner from the explanation's topic, which %1$s is, mid-sentence. -->
     <string name="explain_deeper_goal">%1$sを深く理解したいです</string>
     <string name="explain_slow">いつもより時間がかかっています。</string>
     <string name="explain_still_writing">まだ解説を準備しています。</string>
     <string name="explain_try_again">もう一度試す</string>
     <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
-    <string name="explain_see">始める</string>
+    <string name="explain_see">再生する</string>
     <string name="explain_load_failed">この解説を読み込めませんでした</string>
-    <string name="explain_now_you_know">理解できました</string>
+    <string name="explain_now_you_know">わかったこと</string>
     <plurals name="explain_recap">
         <item quantity="other">%1$s文で要約</item>
     </plurals>
-    <string name="explain_go_further">もっと詳しく学びたいですか？</string>
+    <string name="explain_go_further">もっと学んでみますか？</string>
 </resources>

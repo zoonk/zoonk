@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_guess_in_unit": "d104ba2e7552d57338c9cd238ad21618b89bc548661866106fbf0307ad6a8814",
-  "answer_tag_correct": "e5b276f2784d371efce25f810244bac06a23df446e47962a2640fd549aa5698b",
+  "answer_tag_correct": "e7f3f4b8c84482ce788a15d026971d8ec01e22af7fd4932355c7b8314f6c7c7b",
   "answer_tag_your_answer": "361a827c6cf3096528ef62f7dc794783d7a05da1d52291c58ca680e808b6c991",
   "answer_tag_your_guess": "8181bc8ec2ad67ef28e1a1da25c4abd48f69e9277a32d964222870d307bc0661",
   "belt_black": "ff55f6c6e27414c95746495cf0f7090cbc110b03add869f5b2fcd7e834c127b1",
@@ -17,19 +17,19 @@
   "belt_red": "42a38720c1f366c71d0dd75c16f774bf3627060ed897b3e5a0801e85c9e4acb7",
   "belt_white": "754ea2057e14d670683686ee3a8dd6c40701fd3d0da2dee3f53ae3f369f612ff",
   "belt_yellow": "5356dd706b4c61a1cfac245556834c16e6c846a0aca2dc0a0f11e6356ede37b3",
-  "citation_checked": "95ec6ac785600862f46f217330eefd5bdf2d701573a814450ab2342de8614b7f",
-  "citation_checked_by": "ad122a7ba3b32e5fd123f7a5abe5e9cf5771dc545b950d8ca3c48b20e7ff38b7",
+  "citation_checked": "6b6e7904fa0f5458a62b5815f2c3d621fd329a44703fc1aa0e640b3d2ca00deb",
+  "citation_checked_by": "4967829fec8f289bf89eaffbd7154bd44eca9fd756332314e91445602aa927b3",
   "citation_open_source": "4a7ef8679150ddeddb08a8707c73c9bb8580f99d72fbbd7e7c57eff4de6b0e87",
   "citation_page": "8a4dc3f50a137c181750410ef325dfbfb9cdbe913734a2ddf46accdaed9bd1d9",
   "citation_slide": "eca2e03afd70bf71aa2acc7dfa80cf94314454912b8c29c2ae38af5b41ae6264",
-  "citation_sources_chip": "58cf332afa1bf36da9be353444a474d5e7d6e36bedbafb4a5fdcbb26d0cd8af2",
+  "citation_sources_chip": "a5b691433bed922c989179ec4e0c230f6c4458e986658138bba84fb3ddfbc3f9",
   "close_sheet": "73b185e1d473bb7850afe7b2b5753bd7e696adfaf4a6dfb95b3c612a960a939a",
   "daily_time_less": "b82a83449118685ed30461712a0bf18dc42c473c63952b64d6aa4d26edc616e4",
   "daily_time_more": "de68180dcf8f85b0af5d967d781b2759b2bbb3966bffefa3ab9fc1f77f7113a4",
   "daily_time_suggested": "aea9d8010b12a36ede473aa006bbbc0615cc6a2a0d472c36f869e4d069893fb1",
   "diff_line_spoken": "3e640ae0352897a69aa98984ed40993b97e732f993864a71b89347639f689fae",
-  "disclosure_collapsed": "81dd3f8a21164232f30559b2e6628ccdbb377f1e55b1d44e4f456017cee43738",
-  "disclosure_expanded": "893266bc8ddfd842dfdc5d789bf2dbe38b8e0ea1b2b0411a28e718331fa0d321",
+  "disclosure_collapsed": "40f58a8a5e35a80f36c8bb7c86c7bb86be95aebdf76486656ca6b379710d56a9",
+  "disclosure_expanded": "b5e29508fa6a841bf9b07e0989312806878fa8dfcc0d1a219dcce1b892b0c57d",
   "exam_choice_left_out": "1f29d32d5a52fb8317c76dc0d91527772c0aa3fd00df03d574d09eb4e4c495aa",
   "exam_choice_left_out_several": "6ddd0fba1fb8a5d9291fe27705e0857692cca5e978771d5a79f2d817fbf13fb6",
   "exam_choice_pick_up_to": "be38a54275c2ec32594979689edd0f26014cda6205a9e8bb73fa21235bc4ac66",
@@ -39,21 +39,21 @@
   "gate_session_ended_title": "9ff24c34a8548afec96de4a26277481e474a9fb1142062bcfc45c1b3beec0c54",
   "gate_sign_in_title": "4c6438517fb9358e3a00cadbd353d9aef55badbfd57979013768a85c7f0d99af",
   "gate_start_goal": "3423cfb359ea2552cf044fe1f6f382d46a3e210c23a12fa1f68473db1ead42ed",
-  "gate_start_goal_description": "7bdf46c16999970253a324a32d50b67472dd48dfc08d35443d96adcd7913961d",
+  "gate_start_goal_description": "e82d77889f59a1e1970541c1c9bd277101b96c13b04da5f88d282c090a2b9db5",
   "gate_start_goal_title": "c89c148383fd02b24158cfbbfd260a15ca6fc443bc7a9b667dd58aa8f764bfa4",
   "goal_with_variety": "36b8befb562fd64c0c0fb7abc720ee9e38fda44b2247a4db5d1593b5352f7eed",
   "lesson_summaries_title": "30974f74285de27bd6ed77f3284255174914c86a4a2b3ffd13de65e0d01e603a",
   "lessons_anytime": "ba1aae7625b6bc05e49a339e3e4d49e6526f2e33823287c784009a354407bd63",
   "lessons_coming_up": "898b6e93718078615bf413783304eaae9c0b0f18a0688f0443eee2bf83a4fed1",
-  "lessons_done": "6bef4ffa0b75e8c5028175995b835db7614bb9d443e79542d4318ec0bcb6db31",
+  "lessons_done": "5bcc3797676461ffdb0b043236fb3be6b86d571586362cbb899922a3d227f98f",
   "lessons_in_your_plan": "a5368ad78514752df7822597f5f456407f9ce5839b3595177b8d8d554cb0993f",
   "lessons_position": "8111af5f608103609e58baabd03497081e8b89abf4ca3131bd9aeef65410126d",
-  "lessons_up_next": "c7ba6bc69efe89dd5460b0019b0dad2cd8cf1b46eb7efadf467e00807e03893d",
+  "lessons_up_next": "2dacf12305c28840461274ab458ae7ab418ba52a8e39a7166e8af9c68a4716a3",
   "list_row_states": "516706ab062f7e79258809dc919ef30c9432c2ba067613f237f74e6b70d802df",
   "load_failed_description": "d59e7b2a8754bf3edb6ada6ec597bc7fc1eddec0f2a8e530f816ef21c7938aa8",
   "load_failed_title": "d582cff2e6f308d429ac21a66b8f1c9e1626bae6b1d7797c61d924e4014d719a",
   "load_failed_try_again": "17321d49128d1822e074785192229eda4a68ce93bd1448c5b368827c5965223c",
-  "navigation_back": "0d9a91015e04067a5a1020ec8e29ef449c5dfb0602ce18bbc6eb5c99995fc6b4",
+  "navigation_back": "1fd38a0333062b2b1c99910dadc726cb92fe649cefa33627b5d65e3fac75c586",
   "navigation_buddy": "09055f6b6ec16d7049fbfbba7572ceed5e9099b49a4488b93b8fac62ed883db2",
   "navigation_completed_lessons": "d617dccbf06e329a4af34832624e80f5171c2a37e86961a30f3c2fe749aacd90",
   "navigation_exam": "785bb6c0108e159f1386df2e762bdcc784a95443a062a50021638d600c77dbc5",
@@ -81,12 +81,12 @@
   "verdict_count_of": "ee377e2068edea33b98aa708e63e805c7e95ef578f743676ba4d22f5fe617ab8",
   "verdict_explain": "9162e79c735d159cd4c7f8dbe0a8e9421f2a507c8c139877fa26856903672f4f",
   "verdict_fixed": "6f3ba60b4612d985d185a9f3c910ce9dd8dc610432cce9f3a5666d54447547ba",
-  "verdict_fixed_said": "bcb6024de4a2416145d4662b29b72976e5fe58fa0345ce40cd55f16e35542768",
+  "verdict_fixed_said": "da8419db2e2ae3fb50d83871ff5867f009bdcf26552176a6204b0a85bcc18c5b",
   "verdict_missing": "a082c9ca4f9a3dc60bf7db59e84773307c82d5cb41ebd6f98f73c2f1102a2c81",
   "verdict_right_answer": "4b284809e445e77eb9041aec7385adbb072e423c564f4300dad30f00526aefff",
   "verdict_saved": "42f482d26779c4eff0ac0f1bc4d5ca7cbeba92ac495c0b02428e33186830306b",
   "verdict_saved_said": "47e68f8bfe6f71065061ee63b729016a51929a6e2349974f0b86119cded33790",
-  "verdict_streak": "8f2544dc289a7d04264254bb5fa447169c642924b37d1532c02684eb9dd31eb3",
+  "verdict_streak": "4be472a25c6968fc0a25376419f3a97a303cb4a773fc5cd1d8dd82a6eb677fc4",
   "web_page_unavailable": "bfd96936ef946aecdbd76707a3002dc9aa87b9e937365e2c49d47803e0b7d311",
   "weekend_time_differs": "e01a003e6e3d68dd6ff2aea969929519c204bd777fb971b2ee18cac70a10880c",
   "weekend_time_label": "fe180849525befdea56952889626b19f9ffaf6c5852602951b1a252e9144d363"
@@ -106,7 +106,7 @@
     <string name="navigation_speaking">Parlato</string>
     <string name="navigation_mind_maps">Mappe mentali</string>
     <string name="navigation_statistics">Statistiche</string>
-    <string name="navigation_back">Torna indietro</string>
+    <string name="navigation_back">Indietro</string>
     <string name="navigation_user_menu">Menu utente</string>
     <string name="task_leave">Esci</string>
     <string name="gate_sign_in_title">Accedi per continuare</string>
@@ -118,7 +118,7 @@
     <!-- Starts a new goal: the visitor tells us what to learn and gets a plan. -->
     <string name="gate_build_plan">Crea il mio piano</string>
     <string name="gate_start_goal_title">Inizia con un obiettivo</string>
-    <string name="gate_start_goal_description">Dicci cosa vuoi imparare e organizzeremo lo studio giorno per giorno fino al traguardo.</string>
+    <string name="gate_start_goal_description">Dicci cosa vuoi imparare e organizzeremo lo studio di ogni giorno finché non raggiungerai il tuo obiettivo.</string>
     <string name="gate_start_goal">Nuovo obiettivo</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
@@ -136,7 +136,7 @@
     <string name="belt_level_description">%1$s, Livello %2$s</string>
     <string name="belt_level_words">Livello %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
-    <string name="answer_tag_correct">Corretto</string>
+    <string name="answer_tag_correct">Corretta</string>
     <string name="answer_tag_your_answer">La tua risposta</string>
     <!-- [option-tag] Marks the option the learner picked when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">La tua ipotesi</string>
@@ -155,8 +155,8 @@
     <string name="exam_choice_left_out">Scegli un’opzione per includerla nel tuo piano.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Scegli fino a %1$d opzioni da includere nel tuo piano.</string>
-    <string name="disclosure_expanded">Espanso</string>
-    <string name="disclosure_collapsed">Compresso</string>
+    <string name="disclosure_expanded">Aperto</string>
+    <string name="disclosure_collapsed">Chiuso</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_in_your_plan">Nel tuo piano</string>
@@ -165,8 +165,8 @@
     <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
-    <string name="lessons_done">Completata</string>
-    <string name="lessons_up_next">Prossima lezione</string>
+    <string name="lessons_done">Completato</string>
+    <string name="lessons_up_next">A seguire</string>
     <string name="lessons_coming_up">Più avanti</string>
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Riassunti</string>
@@ -188,9 +188,9 @@
     <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
     <string name="daily_time_more">Aumenta il tempo</string>
     <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
-    <string name="citation_sources_chip">Fonti · Ultima verifica: %1$s</string>
-    <string name="citation_checked_by">%1$s · Ultima verifica: %2$s</string>
-    <string name="citation_checked">Ultima verifica: %1$s</string>
+    <string name="citation_sources_chip">Fonti · Verificate a %1$s</string>
+    <string name="citation_checked_by">%1$s · Verificata il %2$s</string>
+    <string name="citation_checked">Verificata il %1$s</string>
     <string name="citation_open_source">Apri la fonte</string>
     <!-- %1$s is a document\'s title, %2$s a page number. -->
     <string name="citation_page">%1$s, pagina %2$s</string>
@@ -209,13 +209,13 @@
     <string name="verdict_saved_said">Salvato nel tuo quaderno degli errori</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="verdict_fixed">Corretti</string>
-    <string name="verdict_fixed_said">Errore corretto. Non è più nel tuo quaderno.</string>
+    <string name="verdict_fixed_said">Errore corretto. Viene rimosso dal tuo quaderno degli errori.</string>
     <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
     <string name="verdict_explain">Spiegazione</string>
     <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
     <string name="verdict_count_of">%1$s su %2$s</string>
     <plurals name="verdict_streak">
-        <item quantity="one">%d risposte corrette di fila</item>
+        <item quantity="one">%d risposta corretta di fila</item>
         <item quantity="many">%d risposte corrette di fila</item>
         <item quantity="other">%d risposte corrette di fila</item>
     </plurals>

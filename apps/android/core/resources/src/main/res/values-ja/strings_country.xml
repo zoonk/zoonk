@@ -2,11 +2,11 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_all": "3558d210dbd7b814a0f418ed7aff98e784767e18bb63b1cab27e07d6023ff92f",
-  "country_change_body": "78c202c2221e6ef95a2cf13c28fbb067d380a599e86e36f31b28ba4f559344c0",
+  "country_change_body": "aa1fa582262e212a390c776c6ab89de497541774795007b2712e94ccc71c932a",
   "country_change_confirm": "a3e8358c08e0df7cc4b3378631b0e466003f31b4a6e8453f76cfede933fc3340",
   "country_change_title": "7e7728229395fdbccb0a2c93dcd22fc6a323fd9b1d1999b241ea07a225e6d9a0",
   "country_content_value": "1ca6d71baba4e9cf93f4d77e7b449e48a7a27ea40c3e296ec64a6519d72a6316",
-  "country_exam_label": "1f72955a576bf277305d284791d7c72abd42191f502002210904080cca40d6fd",
+  "country_exam_label": "7e87069e93f7fbc6d169ae0f05e83b6acc034abb39f801ed7df30e7cca99777b",
   "country_home_label": "9407eca3bb21231fb8bee8fbee9d1d8fddc5bdb6de271c59fb185862f629069d",
   "country_label": "1d7f6744aba59cd5eacecd4d69260eabb92871d2be128c00c3024c17110f667d",
   "country_lesson_language_value": "c75a7667179dae2121b939e0738f3270b4a08c55cdb34cdba2e8105303151d1b",
@@ -44,13 +44,13 @@
     <!-- %1$s is a country's name in the reader's language; it always follows the colon, so it never needs an article or a case. -->
     <string name="country_content_value">学習内容の基準となる国：%1$s</string>
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
-    <string name="country_exam_label">試験の対象国</string>
+    <string name="country_exam_label">試験の国</string>
     <!-- %1$s is a language with its country, such as "Portuguese (Brazil)"; it always follows the colon, so it never needs an article or a case. -->
     <string name="country_lesson_language_value">レッスンの言語：%1$s</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->
     <string name="country_change_title">国を変更しますか？</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->
-    <string name="country_change_body">新しい国：%1$s。この国に合わせた学習計画を新しく作成します。完了したレッスンは引き継がれます。</string>
+    <string name="country_change_body">新しい国：%1$s。この国に合わせて学習計画を作り直します。完了したレッスンはそのまま引き継がれます。</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">国を変更する</string>
     <!-- A notice at the top of the plan while a new plan is prepared for the new content country. -->

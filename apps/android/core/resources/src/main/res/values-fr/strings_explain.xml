@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "explain_deeper": "a8b62445c9e4b20b2d2146d6f580d966da32913fc6df5539ec86d7e1b06945c3",
+  "explain_deeper": "43ac52bec086ae74cffbab2596bb614e5bfa8ad3778474ecc4463ad249f9a3ca",
   "explain_deeper_course": "9faa18d98244096f6b88ee9bf33db88a2b0820dfd4cf343a59c74869d94daebb",
   "explain_deeper_goal": "2f18c10ddba088755ec1d43bd6a869694abc21b18fb6e23615981fd9ec2a7725",
   "explain_deeper_subject": "68193013cf0441e743dfdb939a64d1227915960d9680d3576b6cc21f1aba843b",
   "explain_go_further": "52f163b06d7eaf0e45cb2897f24636f0fd9a478c74ea9884e1d8dbd904a96e8b",
-  "explain_load_failed": "1c7253fc32a876c6ede27d523c6a1199d83a54fee96c88995a95de06f00d2136",
+  "explain_load_failed": "b0a774f1e4815851258d146523b59bd0ee2a68615ea1405a2e87693b42bef1ab",
   "explain_now_you_know": "fb2da0e3164c50585e5057ba2c110e928b1cf25f4557919d3d2477fb90ac7e0a",
   "explain_one_question": "ed8ef4a0e0d3bfb194dcac9d8eaa30e3611a63198c206f50047cbf9a873d6d66",
-  "explain_phase_find": "720e80d3934384e9e787f04bba40837c413bf81a0b3c8d903260bd1a70dc6de8",
-  "explain_phase_find_line": "91d08fadcf3c56b47d46f08a2c9353b876b5e696568f601d8b798cd51a557100",
+  "explain_phase_find": "b8468f41b7e98b76e05dc8fe953783bc87e431d56c4e02c3a3fce9f36e1420aa",
+  "explain_phase_find_line": "6dcaeec501109137528d22a2e6878d7fdd0693c9dfa4828cedd8a1782dc3ce02",
   "explain_phase_read": "9839519e1ea39f0e838a89eb94c173ba31e68b4bfba20bccbeb24f1a1e6db1db",
   "explain_phase_read_line": "bf19a0fa15702a0e4c470b3b4880090395f02a2c75303cea61a4354e5a83a5cb",
-  "explain_phase_write": "67cc2226eb7a28a734b082d0930315a17542568a0bd15a5253e4f3d8c27e461f",
+  "explain_phase_write": "0748d4fbf66a5d8e38b7a519b66df29e3685188f4d27535b15015ce2e53cfe94",
   "explain_phase_write_line": "cb70042f3399f52b1795df871e7385a2d3203614298655797219bb25af3e6a5c",
   "explain_phase_write_review": "15b2594e1bbd4e15bc147d61596796725d10754100a5433eaaafe150c25083cc",
   "explain_quick": "725ca3d9983f520e52749f63437b6f7bf62a7b89f4723c2f96b639a887728fa9",
@@ -29,15 +29,15 @@
     <string name="explain_writing">Préparation de ton explication</string>
     <string name="explain_phase_read">Lecture de ta question</string>
     <string name="explain_phase_read_line">Lecture de ta question…</string>
-    <string name="explain_phase_find">Vérification des questions déjà posées</string>
-    <string name="explain_phase_find_line">Recherche d’une explication adaptée…</string>
-    <string name="explain_phase_write">Préparation d’environ 5 courts écrans</string>
+    <string name="explain_phase_find">On vérifie si quelqu’un a déjà posé cette question</string>
+    <string name="explain_phase_find_line">Recherche d’une explication correspondante…</string>
+    <string name="explain_phase_write">Préparation d’environ 5 écrans courts</string>
     <string name="explain_phase_write_line">Préparation de l’écran %1$d…</string>
     <string name="explain_phase_write_review">Vérification des faits…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Explication rapide · %1$s</string>
     <string name="explain_one_question">1 question rapide à la fin</string>
-    <string name="explain_deeper">En savoir plus à ce sujet</string>
+    <string name="explain_deeper">En savoir plus sur ce sujet</string>
     <!-- %1$s is a course's title. -->
     <string name="explain_deeper_course">Préparer un plan pour %1$s</string>
     <string name="explain_deeper_subject">Créer un plan pour toute la matière</string>
@@ -48,7 +48,7 @@
     <string name="explain_try_again">Réessayer</string>
     <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
     <string name="explain_see">Commencer</string>
-    <string name="explain_load_failed">Impossible de charger cette explication</string>
+    <string name="explain_load_failed">Nous n’avons pas pu charger cette explication</string>
     <string name="explain_now_you_know">Maintenant, tu sais</string>
     <plurals name="explain_recap">
         <item quantity="one">En %1$s phrase</item>

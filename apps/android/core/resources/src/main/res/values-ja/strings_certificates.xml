@@ -14,11 +14,11 @@
   "certificates_caption_course_tested_out": "3089db8a4dbe62a02af0d227121deacb0a99085a267c3f57dc4e27b4edf88627",
   "certificates_caption_level": "527f3bc995cd9ce0aa320a46f3fe8c1de93b22fd40485c927a9cbfa3dfd10bad",
   "certificates_certificate": "faf9813d7d601a3d0cc509b874637e3fc94b70dcd52cc7be2426a7c081242a2a",
-  "certificates_change": "cf402ba1903e888e16a249b6c9e6eac5851f4f9a1d6852d73eef4634da50ba1a",
+  "certificates_change": "51b434007c044cc6426ee0464b3e34786a8349fb33440f5f5463acd028c5a73e",
   "certificates_check_the_link": "8fab51f0d2a569b747590089a45f330eba6e2440e1f8ca3a75f1ad06745f106a",
   "certificates_continue_learning": "3ab84743aeadcfab872da5b57d55028ea9343e56a43ae0f546956a1b4996305e",
   "certificates_copied": "8cb77ff6c8c8adc61e430a720e35408fb875b5fed6382105d800b4ae80324027",
-  "certificates_copy": "cf3b5ce4d2242f4c030a34e16d325e05205a16e77dc338d456aea2c675e9d895",
+  "certificates_copy": "b0ae0cb4e41060fc2c1640994e32cbfe6010d3a777461be2936a7541a98c123a",
   "certificates_copy_field": "a0a08c6c0c085227bd0a11cec839e57fec34833a6f85d89e52186d22e07f4a61",
   "certificates_course_complete": "647deaddeb68a572c0fb825906c1c928ccf6d6a5f8f6f41eee978529036e5ee8",
   "certificates_course_level": "7745cb7f11ca978baeb1a4cbefe5602fd6b0d459a124283ac65d9a20f369d4ff",
@@ -34,7 +34,7 @@
   "certificates_download": "04e5caa22326567e200bbaf01d5f0238219daa2e2be32e5caa6b7c4e36ade40c",
   "certificates_downloaded": "083108a6d0fd9f1f7c6735599f733e18ea88c5c963182e69369e70f62787b785",
   "certificates_empty_title": "a1f1ba3e8d0c1a793bff88a9475431777c97b52b2ab4e87b3e19d6e5c5276d82",
-  "certificates_gate_title": "66d1e69726f57970adc21b66994c8d3538c1f3c512362badec857c11089a4ff6",
+  "certificates_gate_title": "b88826404c2541834cdf7857e2fabb69b72385d9547fffb279f9a2ab9e9889b9",
   "certificates_get": "eb3ce16cce76f8c7be697c59beadba0b23014aefaaeeb0c9e3c0877cea22b3af",
   "certificates_issued_on": "c2e87325d4c12bdd2be852bcbfc25d51e9d9e6d9e94e7ae0cbeba63a85ea3980",
   "certificates_language_level": "9987e63967f64a86ca3261cd00169010e92b2a1980b8f74aba1ac1b59c9f59ea",
@@ -70,7 +70,7 @@
   "certificates_plan_share": "025cbf9a215e1f61d7b8a558b3c20b3d5810d7c9b26db225851598e5339afaed",
   "certificates_print": "b0c4227f3521cb49ab4d36185ffea0247cb3cb3cb822aceb14742f611ed4666e",
   "certificates_recipient_name": "dedc18eff38c5f6d102ddf2470b21582fb0d34ea1e5ace792fb591f2980007f2",
-  "certificates_save": "5863debae35a59d5ff193c907134d734d329ca92489cae59d93fec643b4b5c30",
+  "certificates_save": "28b88ce6609575f763b5f8dbfe3ef4207939b589e45e0858b4b8f8ecdfc6f053",
   "certificates_share": "e174d22c06fa98deb257b555ec93c8286f261cb3afd9e8047cb33ff08c9e6927",
   "certificates_title": "33912b1ce8262645256d1c08d7ad232613a7098990ce0192789c2deefcc698d9",
   "certificates_topics_covered": "d20d81c6286d247451cc79f6a8ec27169378ec6a5102fa42c7deec58c1ab7fda",
@@ -94,7 +94,7 @@
     <string name="certificates_plan_share">学習計画の%1$s</string>
     <!-- The kind of document, above the learner's name on a certificate. -->
     <string name="certificates_of_completion">修了証明書</string>
-    <string name="certificates_gate_title">証明書を受け取るにはサブスクリプションが必要です</string>
+    <string name="certificates_gate_title">証明書にはサブスクリプションが必要です</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">証明書を見る</string>
     <string name="certificates_view_several">証明書を見る</string>
@@ -104,7 +104,7 @@
     <string name="certificates_course_complete">コース修了！</string>
     <string name="certificates_level_complete">%1$s修了！</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
-    <string name="certificates_change">変更する</string>
+    <string name="certificates_change">変更</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">証明書に記載する名前</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -112,7 +112,7 @@
     <string name="certificates_name_placeholder">フルネーム</string>
     <string name="certificates_name_hint_new">証明書にこの名前が載ります。相棒もこの名前で呼びます。いつでも変更できます。</string>
     <string name="certificates_name_hint">証明書にこの名前が載ります。相棒もこの名前で呼びます。</string>
-    <string name="certificates_save">保存する</string>
+    <string name="certificates_save">保存</string>
     <string name="certificates_cancel">キャンセル</string>
     <string name="certificates_name_save_failed">保存できませんでした。もう一度お試しください。</string>
     <string name="certificates_share">共有する</string>
@@ -201,7 +201,7 @@
     <string name="certificates_linkedin_credential_id">認定ID</string>
     <string name="certificates_linkedin_credential_url">認定URL</string>
     <string name="certificates_linkedin_open">LinkedInを開く</string>
-    <string name="certificates_copy">コピーする</string>
+    <string name="certificates_copy">コピー</string>
     <!-- TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID". -->
     <string name="certificates_copy_field">%1$sをコピーする</string>
     <string name="certificates_copied">コピーしました</string>

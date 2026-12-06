@@ -12,7 +12,7 @@
   "savedlessons_saved": "484188d8a13b0ad722eae717d05b307e5ae8551f08c6b7de16e6a74375016bb5",
   "savedlessons_saved_named": "1ee89c6e366d9e2cfd001ac3acfe6dc08214ef07558463a30f1feb01d7bda435",
   "savedlessons_show_more": "51c4b16ba3ce2012a3489485e99bcd8db83c50a97a16050c0d1cdf02a8b541fa",
-  "savedlessons_unsave": "b4097c63daefa6830b5737da93c6e678eb7f2fa9bd0b6d6796991bb45c1766dd"
+  "savedlessons_unsave": "68e7abc190941b15bc28d66fd8122b6eeca3dbc11d957f6cfbc35c596ad8c6a7"
 }
 -->
 <resources>
@@ -23,7 +23,7 @@
     <!-- [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
     <string name="savedlessons_saved_named">Lektion %1$s gespeichert</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
-    <string name="savedlessons_unsave">Aus gespeicherten Lektionen entfernen</string>
+    <string name="savedlessons_unsave">Aus gespeicherten Inhalten entfernen</string>
     <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">Tippe in einer beliebigen Lektion auf das Lesezeichen.</string>
     <string name="savedlessons_no_longer_available">Nicht mehr verfügbar</string>

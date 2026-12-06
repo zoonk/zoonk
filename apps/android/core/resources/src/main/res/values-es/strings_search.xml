@@ -29,7 +29,7 @@
   "search_logbook": "9eafe4b82c1d273e1c711edb8465084da0f9a24ec84e183bb64907dba7888f65",
   "search_memory": "957d292f5f00fa7ec032f929eb3b54926b2f83a03a1d67a019cb67060572c3de",
   "search_mistakes_notebook": "ae0cf89a447481b53a80a739fc7a8ea987c69ff96663a1bbf07efcb3bfc05f09",
-  "search_mock_exam": "7cfab1a79488e90cd644a0b2270fd1615ae9a1ea82d057dab6dbb132ee84b8e8",
+  "search_mock_exam": "1fba93e75e5a2c279988bd6c50cae15d1d872b9232a271fcc435881f75b8c89b",
   "search_open": "901b9755a4f0615971e5a0cf7c1d152a200245bc118b8e6cd07d669c35c535bf",
   "search_placeholder": "8a0e02599fcf2a587186d909fcaa0e86a1bf960eaf7dd942c86de5527d24b41a",
   "search_practice_mistakes": "45ecec1ff6993a319de62c595b0280b12561d33690d9eb2190b1f37e7ffe43df",
@@ -76,7 +76,7 @@
     <string name="search_mistakes_notebook">Cuaderno de errores</string>
     <string name="search_logbook">Bitácora</string>
     <string name="search_switch_goal">Cambiar a %1$s</string>
-    <string name="search_mock_exam">Simulacro %1$s</string>
+    <string name="search_mock_exam">Simulacro de examen %1$s</string>
     <string name="search_home">Página de inicio</string>
     <string name="search_start_goal">Crear un objetivo</string>
     <string name="search_pricing">Precios</string>

@@ -10,7 +10,7 @@
   "listening_note_twice": "5c5163df9faa04292ac73eb36e618edbad03b3b96b556bce1873c4f460baa8a7",
   "listening_note_used": "e831d05d80419b8426203727523f3fcb3a1a41928f16d33bd3e2552cc8ebdc40",
   "listening_play": "93ba8773110e2ddad7f9bb7984808fac0c4c9aaee2eceb9e32e05fa396649787",
-  "listening_play_again": "2d9abe7f1fb1fe341e1fcf53a0a063fc791404fc092837bfbfa125c4d4a74b9b",
+  "listening_play_again": "b5d8fa7d4f3c16efcd177ae9dd34f632a16643d91939e6e856cdf056cdc34fc1",
   "listening_playing": "3b7c87fe8c2212b658bd8641b3ed730393fa6ba79cfca1cfc07d9bde51fd9dc4",
   "listening_playing_note": "442ec9c611226de85d33372b4fb3e82bea1ac836fe86288bba6792499d7c923c",
   "listening_questions": "81bab3d002d1df36fbebf23a272d4ccf009ed127556b4bf1506b9ada48d29aaf",
@@ -22,7 +22,7 @@
 <resources>
     <string name="listening_recording">Grabación</string>
     <string name="listening_play">Reproducir la grabación</string>
-    <string name="listening_play_again">Volver a reproducirla</string>
+    <string name="listening_play_again">Volver a reproducir</string>
     <string name="listening_playing">Reproduciendo</string>
     <string name="listening_stop">Detener</string>
     <!-- How far the recording played: "0:42 of 2:10". -->

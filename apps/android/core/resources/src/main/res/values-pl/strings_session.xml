@@ -19,9 +19,9 @@
   "session_block_rematch_lesson": "d9be79a0964e85d5245ae0c066ad68716e03ada77aefd81f94fc7f59af5c6d22",
   "session_block_returning_again": "2b5b03c428e5f6180bcf95acd5e5b2463ccae94afcf4bf9d436006530a164d1f",
   "session_block_returning_another_way": "9bf2f6f156c5fe1229184481d066bf45993f5547a37acea0de84509cc9ca1b61",
-  "session_block_returning_asked": "68b9e16695828319eb525cb12d71fabbda7417515ee2b31cd4e48df19bc02da9",
+  "session_block_returning_asked": "fcc81342e353973e45aafbacec0e387e7cf3d020528059a81235fbdd915016f6",
   "session_block_returning_missed": "d73c7f34557a0cbe49e70d40485b57add7cf1d6f6f5719c536de50b06875b5aa",
-  "session_block_review": "615ad78da9eba3864c1b8498785a1da151e3ec892368694bb48aa6d175677e58",
+  "session_block_review": "a7e4b82133028f2bdb54cc715822499b71ea16338b99201cf7dd6fb32cd79dae",
   "session_block_review_topics": "283ed8b409c436da6a1712686c2788871bc6e24175487df1c8e7e954abe60bb6",
   "session_block_weakest": "ceaff042715cc208adbf63e710c46940d64031c3e7f77a178348c4edfe48248e",
   "session_block_weekly_call": "d1c09a43c2eb6f2ae18e2835899c455651ea8fea62e7f110da793cc8d59f175f",
@@ -51,7 +51,7 @@
   "session_opening_slow": "4b6f50356710d35c756a2a9ce21d829ff9330da21f1cc01b9d011c83b67c0a40",
   "session_opening_very_slow": "e5426a44182d4879e9e8a8fc1e1d3166698eb68cf2c79947aceb2213d4fd576c",
   "session_review_intro_early": "40b1e94f7933975b0dd728b69f781be68c68206fc4f38e5c14813734c96fa528",
-  "session_review_intro_first_week": "779e7f31d0ce9adaad74de1fead25df2462e2ebc9441485776bea425ff259c2a",
+  "session_review_intro_first_week": "b6cf099dbefa2cd4a202c7a46a2b08a1ceb608661020fb3794ef655cf8844dbc",
   "session_review_intro_forget": "428953dd9577c1a968dfb1980157e30709502263eca92c9f912d7e632a084bc4",
   "session_review_intro_forget_title": "21d97b2bfe23ff82b90f5406578e767d96450bec6d3912111999e8f7856e5812",
   "session_review_intro_short": "4d27740e604bc975964dee62e1996dc90c8d12b750f508c212e4f9392e76e8a9",
@@ -61,8 +61,8 @@
   "session_review_intro_title": "6b4eac816aa50b7cfe47ecb006f17a8610f7593bc357ae892e477ce57933587c",
   "session_review_intro_weakest": "865a358f29d3e00df244ca0d03c3afc921d151711e9f543bdd4a50387d793a0a",
   "session_review_intro_weakest_title": "41f091b4bf49b4d4ecc2ebb0b6e1e89f9ad5e5a03f30ec9f12e089bd49ba943c",
-  "session_summary_create_account": "517e1b368fbc2761f863f465d3040727ef295a93b8c51f248910713405d11d0d",
-  "session_summary_done_for_now": "e05b022245ddb866875a08addf699075afec9ce22be9969eead051af27842f7c",
+  "session_summary_create_account": "27daae5185e7894db0964891a46e6accc9a88ea79ee3a673e96b940147bad2e7",
+  "session_summary_done_for_now": "f51d17fdeac2646c31825e359015e20a82bf4c65844950b5e1ab9afb4de84c1f",
   "session_summary_finish": "3b778dd5efa1edd6adc0c047c346b88c77bfe30adc40efa6a2910c0bf5ac7380",
   "session_summary_preparation": "928276659d70d62375cddbfc6f4d3f381a94ccc8e03f21c43214849671a735cf",
   "session_summary_progress": "564cdea6839416559f2d9a09bec812689b3d8bc03f045eadb54ffacd354371e9",
@@ -71,13 +71,13 @@
   "session_summary_tomorrow": "b752699625aa2c12b3eec620e42fe786e4661fdb21a6c96d4a29a1ca6aaa9111",
   "session_test_out_next_chapter": "8f6c1a5cc8e8b7170e3289433e2122d3a0d47d2f5ef79b68bdf1999340972af0",
   "session_test_out_this_chapter": "1620acf33aaef6e54cdd631000214db485244b565fa39137d5978cc11ceeb2d2",
-  "session_topics_and_more": "153dbdd7f95010889661766877e3f9bc9739d52c8e5a9d61cc3a0ba35fcd4036",
+  "session_topics_and_more": "7cab6644b996c06666943f78d9a3059348c34578523e59cd2924126ec1b03e38",
   "today_step_practice_topics": "570a56f8b0fea7efa797fde0544aa5d2324ef22444d2944088f995936193ec61"
 }
 -->
 <resources>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="session_block_review">Powtórz materiał</string>
+    <string name="session_block_review">Powtórka</string>
     <!-- A second go at the Trickster after losing. -->
     <string name="session_block_rematch">Rewanż</string>
     <!-- A language plan's live call with the Trickster. -->
@@ -115,7 +115,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">Inny sposób, by to zrozumieć</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
-    <string name="session_block_returning_asked">Prosisz o ponowne przerobienie tej lekcji</string>
+    <string name="session_block_returning_asked">Ta lekcja wraca na twoją prośbę</string>
     <string name="session_block_returning_missed">To było trudne</string>
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="session_block_questions">
@@ -156,11 +156,11 @@
         <item quantity="one">%1$s i jeszcze %2$d temat</item>
         <item quantity="few">%1$s i jeszcze %2$d tematy</item>
         <item quantity="many">%1$s i jeszcze %2$d tematów</item>
-        <item quantity="other">%1$s i jeszcze %2$d tematy</item>
+        <item quantity="other">%1$s i jeszcze %2$d tematu</item>
     </plurals>
     <string name="session_opening_slow">Otwieramy kolejny krok…</string>
     <string name="session_opening_very_slow">To trwa dłużej niż zwykle. Kolejny krok otworzy się sam, nie musisz klikać ponownie.</string>
-    <string name="session_summary_done_for_now">Na razie wystarczy</string>
+    <string name="session_summary_done_for_now">Na razie tyle</string>
     <!-- [readiness-summary] The learner’s readiness for the exam in the session summary. -->
     <string name="session_summary_preparation">Przygotowanie</string>
     <string name="session_summary_progress">Postępy</string>
@@ -177,7 +177,7 @@
     <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
     <string name="session_day_time_left">%1$s do końca</string>
     <string name="session_summary_save_note">Zapisz plan, żeby wrócić do niego następnym razem.</string>
-    <string name="session_summary_create_account">Utwórz bezpłatne konto</string>
+    <string name="session_summary_create_account">Załóż bezpłatne konto</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Zacznij</string>
     <string name="session_next_continue">Kontynuuj</string>
@@ -190,7 +190,7 @@
     <string name="session_review_intro_short">Powtórki rozpoczynają naukę i zajmują tylko jej niewielką część, nawet po kilku dniach przerwy.</string>
     <string name="session_review_intro_weakest_title">Najtrudniejsze dla ciebie tematy na dziś</string>
     <string name="session_review_intro_weakest">Na razie wszystko dobrze pamiętasz, więc ćwiczysz to, co dotąd sprawiało ci najwięcej trudności.</string>
-    <string name="session_review_intro_first_week">Krótki test, żeby pominąć w planie to, co już wiesz.</string>
+    <string name="session_review_intro_first_week">Krótki test, dzięki któremu twój plan pomija to, co już znasz.</string>
     <string name="session_review_intro_early">Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać.</string>
     <string name="session_next_writing_note">Zwykle przygotowujemy lekcję w kilka minut.</string>
     <string name="session_next_lesson_ready">Twoja lekcja jest gotowa.</string>

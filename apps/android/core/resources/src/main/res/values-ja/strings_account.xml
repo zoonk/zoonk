@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "account_agreement": "fc35f4f8530cc85cb53022c93063b58c71a56ca36396ea233aece1768b40b4a7",
-  "account_change": "95121564d3132b6fdf11b921b6dab79093cda038a098023fc3f24f29918d42cb",
+  "account_change": "76585369b0d98d23e5773d163ff962eb07a6b780bf7fc4206193c16fdc8375bb",
   "account_change_email": "44034a0fa187165c47e184b9bb7a61f00bc3d4b6c5a5df0d2735839f2037764b",
   "account_change_username": "61a210346bcb9883d36b03daed603fe5a4505ad1e34f77337f8a7bdff9613070",
   "account_check_email_description": "51df482fa061ab79bfed460d8fb8da5b971f37cafde94311361db6b5e94e6441",
@@ -41,7 +41,7 @@
   "account_send_new_code": "8444432817461e82976edd49f2c97ec8832dfa28716cff0c6c56ff53f9064aea",
   "account_setup_title": "6c9db8178c527543a91ccc3cdaeded7274d2c905a7149606cc63dd0bc0b66566",
   "account_sign_in_expired": "1f7d5baa3270b577943fd99b3ae8fe7a1bf29e7f2ff1c2b2bc37a3d9f82051c3",
-  "account_sign_in_title": "766014847fedf3392ffb681d7a6481477f94a92752ae58b3f4bc64ab391364a7",
+  "account_sign_in_title": "5d1d3b52e652c56f56f95f4365be42e7586a8e21178b2fbd41b6d02b72f5b657",
   "account_sign_out_failed": "d55d15eb6c7a34cb4f92da609a04ba393ff994f41f2733d66048b718e3c7d282",
   "account_terms": "2d580ce8f3ede796e0c614b1434626c5e0a4a910ef0d78c750a3f5f050822eae",
   "account_username": "22070558607c8162570fe7db60f2fd4fa811cb0378f4d1a5045cbb6548df64d4",
@@ -52,17 +52,17 @@
   "account_username_rules": "ea54270e98801e83b04fc02fa91eee0f4ea7f9007d6771ceb2446c5ebcd3f149",
   "account_username_taken": "05110d5bed96879c0fefc0a6b8f9f521f5e5a75c22c64850ce618f425825d8fd",
   "account_welcome_description": "16bfa6b6e6243d6e5b237938198edeac759b057746b442b8ca5060cc8c8f440d",
-  "account_welcome_note": "c8f8a3cd51367aebd8cd657a8c68b190310c00521df5e3672bc751c2602557b9",
+  "account_welcome_note": "85494947c3735eccc8f0f2e2d02a5e8847cb441d8fab3bd49cfc48bb02ec3221",
   "account_welcome_title": "ace8f8d198bdc5b2214ae7a82d54ef77ee70d3641873ce9e1a9c9c52ce2b0a6a"
 }
 -->
 <resources>
     <string name="account_welcome_title">目標の日まで、毎日何を学ぶかがわかります。</string>
     <string name="account_welcome_description">Zoonkに目標と日付を教えてください。予定に合わせて学習計画を作り、学習できない日があっても調整します。</string>
-    <string name="account_welcome_note">アカウントなしで無料で始められます。</string>
+    <string name="account_welcome_note">アカウントなしで、無料で始められます。</string>
     <string name="account_terms">利用規約</string>
     <string name="account_privacy">プライバシーポリシー</string>
-    <string name="account_sign_in_title">ログイン・アカウント作成</string>
+    <string name="account_sign_in_title">ログインまたはアカウント作成</string>
     <string name="account_sign_in_expired">リンクの有効期限が切れました。もう一度ログインしてください。</string>
     <string name="account_continue_with_google">Googleで続ける</string>
     <string name="account_continue_with_apple">Appleで続ける</string>
@@ -100,7 +100,7 @@
     <string name="account_username">ユーザー名</string>
     <!-- %1$s is a username. -->
     <string name="account_username_line">ユーザー名：@%1$s</string>
-    <string name="account_change">変更する</string>
+    <string name="account_change">変更</string>
     <string name="account_change_username">ユーザー名を変更する</string>
     <string name="account_username_checking">確認しています…</string>
     <!-- %1$s is a username. -->

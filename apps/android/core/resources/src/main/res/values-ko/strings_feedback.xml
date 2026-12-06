@@ -13,13 +13,13 @@
   "feedback_more": "e8252bf917e4b8152acae35bc64f3fe2ad90c592f0ade114809ae686f63e4b7f",
   "feedback_placeholder_idea": "31b16daad13ad7fb4af13bb07799485537fa4a982137a522a9ce8ea343c392e1",
   "feedback_placeholder_problem": "8aee8ab9c9110b210e8135db0094a0be46f77d062d6ed13379bbd0e43984487d",
-  "feedback_report_problem": "fc3b56f509f71619442405c125a002975834423f722658400b60b5ed867c8c76",
+  "feedback_report_problem": "784873cbc61d0255efa89f8cb5ea173f64f291632bf38180262eaa1b78b91735",
   "feedback_save_failure_message": "28a49abe1044d0ee3d1615de190079eff413b2b6fe905af76cd0e28520fecc41",
-  "feedback_screen_attached": "94e05ad103b52059393253f48cb8914b6f1969b686cab2cba8416afa4ddd79f2",
+  "feedback_screen_attached": "48c5102e6217f230c61afe8fa15210cc5adcf0f7c14d3e4c46310e88c5ae49e0",
   "feedback_send": "55bae4fe15c2253595668fc1b210b98060210c38f0b13f3809fe71a6c8d624cd",
   "feedback_send_feedback": "9d8897bd41fc62f84ab76fc57cd829bcbf7ddddb82941f39e3df10f4d19f5d71",
   "feedback_sent": "b18957ab966d9ad885d078a5f18dabe4b51effe1cd61b339f79d84df5aa36acc",
-  "feedback_thanks": "78a87c7182f31dba8beeee28ddb971481ce0a26f5dc2f7847805d92910f23943",
+  "feedback_thanks": "5a2b18dde36e6f949c6d1d4e831051585d74606edd02f2667397be6224c90f8e",
   "feedback_topic_idea": "d27b1b26a3e163a75519e879034c13cfed10278794ab924082b0819459e2ed24",
   "feedback_topic_problem": "4e02a041ae61f6050edc0b163c17d9ce68a610a738693288d7851fda40ba981b",
   "feedback_topic_question": "d775f3ee0ebba117a4682e9de227e80c21525f47a2ce574743eb74307baffb1e",
@@ -30,7 +30,7 @@
     <string name="feedback_help_description">궁금한 점이나 문제, 아이디어를 알려 주세요. 이메일로 답변해 드려요.</string>
     <string name="feedback_message">메시지</string>
     <string name="feedback_message_placeholder">무엇을 도와드릴까요?</string>
-    <string name="feedback_screen_attached">이 화면이 첨부되어 있어요</string>
+    <string name="feedback_screen_attached">이 화면이 함께 첨부돼요</string>
     <string name="feedback_email">답변을 받을 이메일 주소</string>
     <string name="feedback_send">메시지 보내기</string>
     <string name="feedback_sent">메시지를 보냈어요! 곧 답변드릴게요.</string>
@@ -43,9 +43,9 @@
     <plurals name="feedback_follow_places">
         <item quantity="other">%1$s곳</item>
     </plurals>
-    <string name="feedback_report_problem">문제 신고하기</string>
+    <string name="feedback_report_problem">문제 신고</string>
     <string name="feedback_send_feedback">의견 보내기</string>
-    <string name="feedback_thanks">고마워요! 메시지를 받았어요.</string>
+    <string name="feedback_thanks">고마워요! 메시지를 잘 받았어요.</string>
     <string name="feedback_more">옵션 더 보기</string>
     <string name="feedback_save_failure_message">답을 저장하지 못했어요.</string>
     <string name="feedback_email_optional">이메일 주소(답변을 원하는 경우)</string>

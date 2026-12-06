@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "35f1ad1f85376580bdd9d2f003b329c4f08a9b553758cfd378f83c16c4f38804",
-  "generation_connection_lost_description": "9f3277a949103684b4555b128c79f13ea750653e7f74a6e64b97380ea978bf86",
+  "generation_connection_lost_description": "a71922d21d6b800adac2585b098c2827a043335b85c21d73bd353187f3cfe6e7",
   "generation_curriculum": "09994e959b0a393427b82f88d73b120e6a05b8462d37f3071959f2b085f1e9ef",
   "generation_curriculum_plan": "350b27c9122cfd45fd962fe77ebb1f46671bf635fef76414a2dea510f1d047d9",
   "generation_curriculum_plan_line_1": "536ba64a90ffd324a85da5ce3975aad25b8d15a54c9ae38f4bef412bb8c44626",
@@ -10,7 +10,7 @@
   "generation_curriculum_plan_line_3": "fe19b9b284de9fbd374d79df26a5b9b5cc4185ecd13f5b839683ed59844eb635",
   "generation_failed_description": "c9db9dc9374e6ff7d84f34c5687c149f516700a05c59d971422b1b9489bca90b",
   "generation_failed_ours": "7e1ef90cfc03c25d61a5fe605932430830cfe5d8d4038d5420095a4ce3ca5ba3",
-  "generation_first_lesson": "357eed3cb2e924b112d1df749f6c26bf1257514ad4c478e8e844937cc4a77417",
+  "generation_first_lesson": "b03f03b95d964273d2828f2f4fc4cffeb15d49fe9e5330875a8f2fddf30f638e",
   "generation_first_lesson_day": "8381b699fb61db1e1fd34172d523d1543d7f3145107daa89631c3fc2dd94cee9",
   "generation_first_lesson_day_line_1": "70e270d197c0e8a0ab82dd05c2b4b1f99e832c7ca39ae6b04a91225ed43c7e60",
   "generation_first_lesson_day_line_2": "0ffbfc522ca9b817ee6dcc00ac9b64b8180c1838767d7874b6dde97022fe35c0",
@@ -55,7 +55,7 @@
 <resources>
     <!-- Title when the updates of something being written stopped. -->
     <string name="generation_connection_lost">Utracono połączenie</string>
-    <string name="generation_connection_lost_description">Nie otrzymujemy już informacji o postępie. Przygotowywanie może nadal trwać.</string>
+    <string name="generation_connection_lost_description">Nie otrzymujemy już informacji o postępie. Praca może nadal trwać.</string>
     <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">Połącz ponownie</string>
     <string name="generation_failed_ours">Coś poszło nie tak po naszej stronie</string>
@@ -103,7 +103,7 @@
     <string name="generation_placement_questions">Przygotowujemy dla ciebie pytania</string>
     <string name="generation_placement_questions_line">Wybieramy umiejętności do sprawdzenia…</string>
     <!-- The wait while the first day of a plan is prepared. -->
-    <string name="generation_first_lesson">Przygotowujemy twój pierwszy dzień</string>
+    <string name="generation_first_lesson">Przygotowujemy twój pierwszy dzień nauki</string>
     <string name="generation_first_lesson_day">Planujemy twój pierwszy dzień nauki</string>
     <string name="generation_first_lesson_day_line_1">Dobieramy lekcje do twojego celu…</string>
     <string name="generation_first_lesson_day_line_2">Wybieramy, od czego zacząć…</string>

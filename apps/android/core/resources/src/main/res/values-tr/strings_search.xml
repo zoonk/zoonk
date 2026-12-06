@@ -2,21 +2,21 @@
 <!-- eloqnt-fingerprints-v1
 {
   "search_appearance": "b3408a39ef3d46f80d65888f70639ce7480d099443095011b83700ae60c03a3d",
-  "search_ask_buddy": "6953d69ebdda11015e8a08a30149805bfcc8bc61aceac72d00e9d3a4f8009a6b",
+  "search_ask_buddy": "3ba9fa8c176e3f9944c649e0ee39e5a43602e75b335d7efbf29f051f60f4aac1",
   "search_ask_detail": "e2efd6de24b53a4cb1c53ff1c7ce8d0ceac7732739618154a2a285af42822e86",
-  "search_ask_question": "8c1a4f829f36d9dc2dbc26c76d667cbd00a93a844b6b70b0dcb551a70dd100f6",
+  "search_ask_question": "2b5a750eb843f66a271626f7ce27b03eff60f22e766c5098017f6de8a577aa78",
   "search_blog": "77d2230368e0f43c4ec6b273137cbf8cddfa302774ee7a144963ef1590e8f130",
   "search_buddy_keyword": "39ba293ad249c349d9b61029a3cfb08b64c7445fac3ec2e540bb973e1bf31a2a",
   "search_clear": "4f960cb4da8a9fe29b6709b07413ef4d1715905e44629ba9c1a2bc4465da2c9d",
   "search_close": "209a920191d8f716a31935370eae2d2d8fc018524e8b066b95f5bd0144aad44b",
-  "search_continue": "68d21a3d6aa7b89ba66b89a538ebab0ac5f16e34b6a44656fbaaa423012389b3",
+  "search_continue": "b050d57afb5f37f2c176d6ba9fbebe225fb0669b0b46c53854fdb4f07f6cb59f",
   "search_continue_failed": "0d1a8ec6952e1e0eb7f0334fcd8bdca443d058c5cbbfb11847530c747891bcfe",
   "search_group_account": "7e6127bbf9631672cd7132bc5b65bbbfe06393592b5ee2841cfd13fbef44595b",
   "search_group_actions": "64d258f7c071cb6b00e483c31e1edeb800704c6d9c93ea05fe78de774dc29374",
   "search_group_ask": "658b617767e60db4dc019a565c63760efa586a872c4ea1b8f35efa30f8222826",
   "search_group_catalog": "3a12c10f2d98610b8559c15d6b451349f5fbcda7c05318f8d9628526a3742fdb",
   "search_group_explanations": "90ff536d047c9b7cad4e7468bdd7a7abb326684eaa8771d020cb5ad4cb99eb98",
-  "search_group_go_to": "904b348b5629a059c1b4f504c929c084c284b0d1ffe229203618b0e1fa7cf9dd",
+  "search_group_go_to": "160335f841033cf19e8804e934d1ba5d7d6388f7d5fcd7b9e29f2fe1e9318736",
   "search_group_goals": "1523888886bceb336ff6a47eb5ac870c276558bceb2262b6131fb0cc5b31f9cf",
   "search_group_help": "61bfa25584f5dfbfc5ba0f71dd4fb32ebc56d355b3c905f0088828a1bb29d3e8",
   "search_group_mocks": "e42950ccc48b3f137489a0c2f96dae35ca3c7dbf300ff787f6a109bc0b312a96",
@@ -55,7 +55,7 @@
     <string name="search_clear">Aramayı temizle</string>
     <string name="search_continue_failed">Sıradaki adımını açamadık. Tekrar dene.</string>
     <string name="search_group_actions">İşlemler</string>
-    <string name="search_group_go_to">Gezinme</string>
+    <string name="search_group_go_to">Git</string>
     <string name="search_group_goals">Hedeflerin</string>
     <string name="search_group_explanations">Kısa açıklamalar</string>
     <string name="search_group_plan">Planın</string>
@@ -65,12 +65,12 @@
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Yardım</string>
     <string name="search_group_ask">Sor</string>
-    <string name="search_continue">Bugünkü çalışmana devam et</string>
+    <string name="search_continue">Bugünkü çalışmaya devam et</string>
     <string name="search_take_mock">Deneme sınavına gir</string>
     <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
     <string name="search_take_mock_detail">Tam gün, yarım gün veya tek branş</string>
     <string name="search_practice_mistakes">Yanlışların üzerinde çalış</string>
-    <string name="search_ask_buddy">Sorunu %1$s ile paylaş…</string>
+    <string name="search_ask_buddy">%1$s ile konuş…</string>
     <string name="search_start_new_goal">Yeni bir hedefe başla</string>
     <string name="search_buddy_keyword">Arkadaş</string>
     <string name="search_mistakes_notebook">Yanlış defteri</string>
@@ -96,7 +96,7 @@
     <string name="search_appearance">Görünüm</string>
     <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">Dil</string>
-    <string name="search_ask_question">%1$s ile sohbette sor: “%2$s”</string>
+    <string name="search_ask_question">%1$s ile konuş: “%2$s”</string>
     <string name="search_ask_detail">Sohbeti açar</string>
     <string name="search_start_new_goal_named">Yeni bir hedefe başla: “%1$s”</string>
     <string name="search_start_goal_named">Bir hedefe başla: “%1$s”</string>

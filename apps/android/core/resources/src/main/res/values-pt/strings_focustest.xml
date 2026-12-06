@@ -10,7 +10,7 @@
   "focustest_chip_declined": "070fa683f945ec6fe1963127271861b4a489095defc7455cba8ad7a072a016bd",
   "focustest_chip_hand_picked": "a5fb60ea7c0a2ed00e382a44306bfc25c42b9a891acfb354edc8be7281e336e0",
   "focustest_continue": "ea63ce15562b8e2bb83236d2ea0f4f71ec7eede4edab4c40120a88c7ef0e4590",
-  "focustest_done": "800fbe56999cdc02cd004f5703cb31a3dbe045e281123429b6e93a364cd7e5ad",
+  "focustest_done": "299f7194305840e149180fc02ecb5cef831ebbb5253c01c241678af9716dd24b",
   "focustest_find_focus": "9b12d992ab976777b40af5996473bd5ff2766dfc31e41397b0ab82e4e2d2bf30",
   "focustest_find_start": "329a7726a5e3c774024b2ef2a48f733fb678f7d38b4f19c8c54a8ebcee0f0036",
   "focustest_in_progress": "8f79408d2bcb43393ef123b69981c71dff5b2ee369e95fc57640708e3c418541",
@@ -21,7 +21,7 @@
   "focustest_not_known_yet": "abb799236511b3592cf5b3b659bbb9bb4a9c35e4597acc4cda95f6dda87bfbcc",
   "focustest_not_now": "08f4f413a76c9e000b861de351b53c945539dfd3e020d9ffa328e015f398db0f",
   "focustest_not_today": "a09f69fc2bda826025d20217fe0dc5f177779d3bc07f021aeba26487d78480e5",
-  "focustest_not_today_failed": "b58a48fba8d5391b1cdc068823d9503edad157a92c2a6b815807310d28c5de64",
+  "focustest_not_today_failed": "2da85b0fa7ad36be363e464c76bb58c448c8a88f8bad12641cc5168f2d797e06",
   "focustest_offer_line": "ce280336ff20360b642dec51f12238b1a3b9ab6633e6046c64f4297743aef7d1",
   "focustest_offer_sentence": "69c99e568db4e2adfbce6b2e01214fa82bbf397e044585ec66e30bf37962d4af",
   "focustest_other_subjects": "21376fd32919dafe8bebdae1a97275fad7f39e0b8502a172c9fc5fe940bb8e3f",
@@ -31,7 +31,7 @@
   "focustest_proposal_declined": "dc174f8d810561f2718d4849fbf27612cc7f1297f263d748285a3e31dad50fce",
   "focustest_proposal_picked": "d486c793c84ac7c7de1d2744b93db77ffaf218aa63bcc1bf22583cf311018f9f",
   "focustest_proposal_title": "18137692fdda4fbf6a3e29e1bd08647166de74159753daf37d8a27bc58aca76e",
-  "focustest_proposal_undone": "5ccdfdf2941a37870fe3f4c6e022057684e0ab7ce28919981f4a8e5703704e36",
+  "focustest_proposal_undone": "8753f0891699184bda7bdc87fea48de3f73fc452b3060f9eb8e9f8704ca6cbfd",
   "focustest_result_current": "8f5578df02d442f64dd66f31894a01513c46a81fbf73cb0ddf0072795e793f2e",
   "focustest_result_declined": "6250a5358d13bc23e89406809cb450fd8144dfd2edb341a8c77eba2cff2a3c69",
   "focustest_result_hand_picked": "25bcd9df7c89702c1cfaa58c27fde7378dabcd1ea7aca15405d843d4a4711cf1",
@@ -45,18 +45,18 @@
   "focustest_start": "ba991c3960bbbe5908a3543ef78291355ae58367340c968e26259fe220de6850",
   "focustest_subject_right": "5a507bfcac86c225d15fd1f910a18983e1c5b9e343036fb413c7db64a35b1e97",
   "focustest_subjects": "0937038f7bc9a1fc23df0fa39511f2b8a3a1eda1a93346ac0f3bf681e1a2f810",
-  "focustest_suggestion_body": "0f072c9735c5deefc5414766b150d05c12662432f26ed0f9dcca517d3cda135f",
+  "focustest_suggestion_body": "13c8dbc1985bf8d6369da8e44ec137fd70c25e91eca82ae869a08c9490daca52",
   "focustest_suggestion_dismissed": "9ee7789ae7e1c0bfd414370f0d97f14228b320f4b7691dff13bc99090ffff837",
   "focustest_suggestion_line": "4aba6999ca1718b2ebfef5fc6cda210936eb188f4afc6d592f0a061026a000b4",
   "focustest_take_test": "37f559d916c4e2411b18bad8fd46947e3e3bae08adb255931f8b57ae91adc8f0",
   "focustest_title": "6ad3a06fb0853f52dec4a81ce039cd9b6448aac533b093f7848d49a277e50b3f",
   "focustest_title_basics": "99e45864a49eca1948a2fe3d6673939544d6670ca85a67bc2ef14a9590cf5711",
-  "focustest_title_focus": "2d9072269720d411a492a80e8ecb6ef1ab85823a151e4ffd9784b529da446e79",
+  "focustest_title_focus": "49bb5987606561f3a598a39c00e6c652ef97a70c6375ec076eab7464ee30a10e",
   "focustest_title_skips": "e1fa141b0c3de9d16b62f6fc92a80291f1964b31981ae21852ccb5f6fbc46b5f",
-  "focustest_title_suggests": "87a7ce91aacc19e1ab17342a3a748632a40912db5a109c9f7ed80d88086eb7b0",
+  "focustest_title_suggests": "95b890177d8b2c32152cf49a1d99b2e518d4d84d65a3259d008b368deec0d5a3",
   "focustest_undo": "4257caf817592c8b6448f08032f60706edc22073b699f0443f1b7adee53d4e4f",
   "focustest_update_plan": "db12c62f3956ea0b658bdc3df30eaaa5561143e13503d274540387013b4d8a0a",
-  "focustest_written_not_checked": "9631836404b0008e0f24764a5c431fbf8d30b29283f5559a5841623748e36862"
+  "focustest_written_not_checked": "952a4d84e8a0cea43601ab15ea51aba4eee85f456c602f51d6f7483f84b58f0f"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -88,7 +88,7 @@
     <string name="focustest_session_questions">Receber mais algumas perguntas enquanto estudo</string>
     <string name="focustest_session_questions_when">Durante sua primeira semana</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
-    <string name="focustest_done">Concluído</string>
+    <string name="focustest_done">Concluir</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">Responder mais perguntas</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
@@ -98,7 +98,7 @@
     <string name="focustest_update_plan">Atualizar meu plano</string>
     <string name="focustest_proposal_applied">Seu plano agora dedica mais tempo a essas matérias.</string>
     <string name="focustest_proposal_declined">Seu plano continua como estava.</string>
-    <string name="focustest_proposal_undone">Desfeito. Seu plano voltou a ser como era antes.</string>
+    <string name="focustest_proposal_undone">Alteração desfeita. Seu plano voltou a ser como antes.</string>
     <string name="focustest_undo">Desfazer</string>
     <!-- A short fact beside a subject in a list: every answer the learner gave on it was “I don't know yet”. It is not a grade. -->
     <string name="focustest_not_known_yet">Ainda não sabe</string>
@@ -109,7 +109,7 @@
         <item quantity="other">Acertou %1$d de %2$d</item>
     </plurals>
     <!-- Parts of the exam the Focus test's questions can't ask about, such as the essay. -->
-    <string name="focustest_written_not_checked">Escrita: fora deste teste</string>
+    <string name="focustest_written_not_checked">Prova discursiva: fora deste teste</string>
     <string name="focustest_listening_not_checked">Escuta: fora deste teste</string>
     <string name="focustest_speaking_not_checked">Conversação: fora deste teste</string>
     <string name="focustest_practical_not_checked">Parte prática: fora deste teste</string>
@@ -119,20 +119,20 @@
     <string name="focustest_take_test">Fazer o Teste de foco</string>
     <string name="focustest_suggestion_line">O Teste de foco mostra o que você mais precisa estudar.</string>
     <!-- %1$s is a duration with its unit, such as "15 min". -->
-    <string name="focustest_suggestion_body">Um teste de foco de %1$s mostra o que você já sabe, para que mais tempo seja dedicado ao que você mais precisa. Ele nunca remove uma matéria.</string>
+    <string name="focustest_suggestion_body">Um teste de %1$s mostra o que você já sabe para você dedicar mais tempo ao que mais precisa estudar. Ele nunca remove uma matéria.</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">Tudo bem. Você pode fazer o teste pelo seu plano.</string>
     <string name="focustest_not_today">Hoje não</string>
-    <string name="focustest_not_today_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="focustest_not_today_failed">Não deu para salvar. Tente de novo.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Foque nesta matéria</item>
+        <item quantity="one">Foque nestas %d matérias</item>
         <item quantity="many">Foque nestas %d matérias</item>
         <item quantity="other">Foque nestas %d matérias</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
     <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
-        <item quantity="one">O teste sugere esta matéria</item>
+        <item quantity="one">O teste sugere estas %d matérias</item>
         <item quantity="many">O teste sugere estas %d matérias</item>
         <item quantity="other">O teste sugere estas %d matérias</item>
     </plurals>

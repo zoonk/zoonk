@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "goal_switcher_current_goal": "1c1d6eaa5481f3aa02ef3016c78e9c7b8af617fd88687ce2ddb6563b4277072e",
-  "goal_switcher_daily": "3bc6af4870de014625ef81399da7ca5b79656bbbb0e0162690f589f7a8621d3c",
+  "goal_switcher_daily": "8930acb7e8e4f5fd98de5cf3a85bde9a296a43f8c596abd9461405afdb080d20",
   "goal_switcher_explore_courses": "7ffe9eedd3d78ef9e3361996aa9eb3fe21b0807040c056783d434eb8f5bdd7fd",
   "goal_switcher_failed": "79915813750d6afd5c719904d0f7521281bb03d20a460fe89190ffc501f4e0eb",
   "goal_switcher_finished": "2e4274c6ec4774b783f741a9a54e86f9904447451af12ba9e94135fde0fb82c1",
@@ -14,7 +14,7 @@
   "goal_switcher_pause_to_start": "e3ff48a9f033c3fce2e2ef230e69f0bb1f662e5634f9b221d10ebe60a2eb32f9",
   "goal_switcher_paused": "9869d4d7ad618514d6a20e54f9bbc84f6ee682ff9746fb20d57865d799be2053",
   "goal_switcher_quick_explanations": "109f5033c39e6ffaa8bb6074dc59c2272ca63b12ea40086aa315363ab8c83a4c",
-  "goal_switcher_ready_to_start": "c4f9de93a83dea8c1fed4f73fe68ac7a9c8141fbc2a3e3f15951d7ffac3bab7e",
+  "goal_switcher_ready_to_start": "95738593da2387041df46e0866a300a0578c56fc89189ff39e2139f5e0a13397",
   "goal_switcher_start_failed": "0e2db4a02df7ab427f9b190d9696e1acd6d1c8900e58d0bd375997f591e9a1b8",
   "goal_switcher_start_goal": "5d70b38e16d7c0313ce87a044c8f3e044f56af85052ed351893dfc2dc82d9543",
   "goal_switcher_starts_with_free_account": "cedf77b1292024c6bee15a778b3e3050e8d7f0f182c1f79ef03002f0890953f2",
@@ -29,7 +29,7 @@
     <string name="goal_switcher_quick_explanations">Kurze Erklärungen</string>
     <string name="goal_switcher_explore_courses">Kurse entdecken</string>
     <!-- %1$s is a duration, such as "30 min". -->
-    <string name="goal_switcher_daily">%1$s pro Tag</string>
+    <string name="goal_switcher_daily">%1$s täglich</string>
     <string name="goal_switcher_finished">Abgeschlossen</string>
     <!-- [goal-tag] Marks a specific goal as paused in the goal picker. -->
     <string name="goal_switcher_paused">Pausiert</string>
@@ -37,7 +37,7 @@
     <!-- Status under a goal a guest typed with their goals that they can't start yet, read like "Starts with Plus" under an account's waiting goal: a short status, not a button or a command. Without an account a learner follows one goal at a time; a "free account" (signed up, on the free plan, not the paid plan) follows more goals at once. This counts goals followed at the same time, not new goals started per day or month. The goal comes with them when they create the account. Tapping the row opens sign-up. -->
     <string name="goal_switcher_starts_with_free_account">Startet mit einem kostenlosen Konto</string>
     <!-- Under a goal the learner typed with their goals that they can start now with a tap. -->
-    <string name="goal_switcher_ready_to_start">Bereit zum Start</string>
+    <string name="goal_switcher_ready_to_start">Startbereit</string>
     <string name="goal_switcher_start_failed">Wir konnten dieses Ziel nicht starten. Versuch es noch einmal.</string>
     <!-- Under a typed goal that waits because the learner already studies as many goals at once as they can. -->
     <string name="goal_switcher_pause_to_start">Pausier ein anderes Ziel, um dieses zu starten</string>

@@ -12,7 +12,7 @@
   "missions_essay": "284aa09be1a06a112204e1c0d214a1e1cdf484be209042453172507fd78f056b",
   "missions_finish_chapter": "90c4e3bce1d58bec0ed4b412725d8a4549506dc4a3c4991daddb321c8d6add68",
   "missions_finish_chapter_named": "8a090d4195618fd48b1e82c5ed3b008418c3eb3f28742986a6229d38c2fa8a70",
-  "missions_mock": "a210c9121f3ec28ff7184e9373be46939704272dd3465718b063c1cc311b7ce0",
+  "missions_mock": "0d91fecf7291812b64a61e5c5b5d98bc185e5afa7164c48d1935d9929192c762",
   "missions_open_buddy": "9dbdd73a4884fd24052b21224720681cef731bc2e81fb0c59a366379ee1639a2",
   "missions_open_call": "6969b51f1612cc18a9fcfeb83ce412b47e390676e31e1b5f056e95b0151343db",
   "missions_open_challenge": "beda61a45ed3a8d585995d3ef79b898ad73c8d36adf627dd682b93c0685ea5c6",
@@ -28,7 +28,7 @@
   "missions_practice": "c2a4ee26148ad722d114cf0aeddde7b5a39d34162615b2df9070692058de4ccb",
   "missions_practice_area": "9f89a00e19bcb6dd0a320f6ab9f00e68e87670ea496509ba1e7c58d680bbfadd",
   "missions_pronunciation": "8cfabd9e1729e42eeb6c72bc2fcf4b8ea4149e49340aad0e4885327f113d04f7",
-  "missions_rematch": "df0fcbe87c7469df43282c508917743a89276c9ce55b0dbdca72c932b7619642",
+  "missions_rematch": "a0b3b411867c003e1e01de86e411826d7ad2ab413399acacde3f35367fd2ce49",
   "missions_review": "dd1884e68287f585f032097028fe8284cd99b9349cb093d13a6d15675bf88a8e",
   "missions_something_new": "502d1d74f449f373e7b9931fd6ac04fd67de027b4c6fe0fae8c82ead3654ec67"
 }
@@ -46,10 +46,10 @@
     <!-- %1$s is a chapter's title. -->
     <string name="missions_finish_chapter_named">„%1$s“ abschließen</string>
     <string name="missions_finish_chapter">Das Kapitel abschließen</string>
-    <string name="missions_rematch">Erneut gegen den Trickser antreten</string>
+    <string name="missions_rematch">Noch einmal gegen den Trickser antreten</string>
     <string name="missions_challenge">Den Trickser besiegen</string>
     <string name="missions_conversation">Gespräch führen</string>
-    <string name="missions_mock">Die Probeprüfung ablegen</string>
+    <string name="missions_mock">Probeprüfung ablegen</string>
     <string name="missions_essay">Schreiben üben</string>
     <!-- [action] A verb: a mission to practice. -->
     <string name="missions_practice">Üben</string>

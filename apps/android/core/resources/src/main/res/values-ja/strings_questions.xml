@@ -3,9 +3,9 @@
 {
   "questions_correct": "7bd1eec35b36841853dc9c6f0bef225e61d2ad574e0cd5baceb64bb6b1294aac",
   "questions_dont_know_yet": "286d2d2cc2dc390328ba9f83dde15c693c4fb56d6edf854fb6167634412f417a",
-  "questions_drill_no_guessing": "5302abc1d9f68b4b85b1a3743cd0b6a370531bff5921ffd52a7756a69ad8d5f8",
+  "questions_drill_no_guessing": "59190207ce1701ab364e1db4ad12af2a3add41ee21bebd90a0a2903e2a9c873e",
   "questions_drill_not_sure": "b2cfdf96738aa7e68645bbfbcd9ddd1eae986680df12eea5538decefd24e616e",
-  "questions_drill_not_sure_praise": "5a6b9c0b546b998959ea3b06968fb8fc6ac5ebf627bbfbddfef19d0a9c8f9f17",
+  "questions_drill_not_sure_praise": "af8e065cc6f5e9757c747909507875e2eef5da17f14c4102764a42da6370495c",
   "questions_drill_open_lesson": "9a7c055ec459d31377fec63f182f9296dcdd321a16a658546a185252659bd7df",
   "questions_drill_redo": "e77e0353cc36456acf8a1160c9ec4e230c51f98b588a28d2940e0ea2f40ef6ee",
   "questions_drill_spot_the_trap": "a8c0350ea559b3755503564b1bdc1fae56451588eb46f13c468ce1ee96e1a550",
@@ -15,11 +15,11 @@
   "questions_entry_fraction": "be5aeb9f01e9add0839fac5c411bbe1a2b7fa9db3e61b8b9e25feb23f1d4ba41",
   "questions_entry_integer": "5b7c62dd116028e4939a85cf0ae5f5c3040fca4497543ca0dc8769b9b14af760",
   "questions_entry_round_to_whole": "efca2b64dfcfb7b9d2044795393af70649ef68d40b8278aea94b1f67d3d25237",
-  "questions_false": "903219b7bea6e96bf5ececf77ed939c48008ddb50f845e4182e5c9ef7e1a46b9",
+  "questions_false": "0cef9d0872e2b1b05f82d04279d3a5acb7f295b0b730b19eef9cf8bb77fdb333",
   "questions_invalid_fraction": "b9ff2e768614606dac675ac62af7c85b3260f595f213e27fd7766f14dc8dc8c8",
   "questions_invalid_integer": "9c47ca06387b27c5d53fa99ccb8e8b122a232ea599de95574ce41e6c23a951ca",
   "questions_invalid_number": "802adc47dfe17cf9888b054f60de27e46504bf201924c59dc5a356241e761475",
-  "questions_leave_blank": "f608a85e6ba08d814d3ab86ec823b5d546409dfc9c6f6dea58d2aa0aaea63c9c",
+  "questions_leave_blank": "79cc9b860e642a38db78181e96abcd5078e5709ba6b9cb78401d83cb394a625a",
   "questions_left_blank": "5edd9588baf22604dbae2527694ae511e86adf74935ffb77e49332fc2e35b2ed",
   "questions_mark_correct": "e72879bb7442482be03d30a09fffc1b258f4daddd018d01d88fc187788847469",
   "questions_mark_wrong": "c6343e2a052d1cfa61c90dbf1ed00e7505a44555bbbd91e50d8a451268426896",
@@ -35,7 +35,7 @@
   "questions_place_right": "f7be98884c9c2868ed4d228f7931331b637fc7f9dbd9ad8b4bd90e8600267e0f",
   "questions_place_wrong": "bab336ae6b2d73c4689cd62330e7a04a708e96527e1b0dac24df328f9c174779",
   "questions_placement_note": "9dd353609a1676c8c29f6e3e4503bd7b41eb71ccea9588f13c9cca6bdb4e1984",
-  "questions_quoted_source": "f2721ec1f57dd3ad7817215ef97fad7c1d83851ac94cb1f19d14f1261015539a",
+  "questions_quoted_source": "a0d7552f51a6da7df9e4d08f5d7869c0c5ba8325e96491b7dd3d50aaa7c58e3d",
   "questions_read_again": "fca8c8165d46b7f45dde6c486ea37bd611908ae055264b02cf7089801457f2a3",
   "questions_result": "8e4def5ae20f6d0aa55ab0d72c22b65ec1f2db5bf0101003a4751335cc76832a",
   "questions_right": "62a40bcddb8d456520e2cf539b0b27a2a18d1aa741dca3c10fdbf0bda3a0f69b",
@@ -46,8 +46,8 @@
   "questions_set_place_text": "589fec78098e3cc1b13cffdfcad77646ca409ae0d7e34bb31e507d490e197eca",
   "questions_show_less": "98c190d851de95a6fa7305704c62c4557ab3e5c187ba54a0c9c14de54f652362",
   "questions_true": "f6cf4c903c2c674f1d918e543835b6a2a8908b3d249df3a439c37cf984dbe483",
-  "questions_wrong": "b2a4ba73d5b7f6523853a768dc74a29973d7dedfc4de64bb0412ae05dd6e5a69",
-  "questions_your_answer": "f0d00a06c0d4f36b8a99844cf17634584679784735adaee80959f5303c51b5d6"
+  "questions_wrong": "f9fd7b307df8bf2294f68ec7fabc1ebf41e129649dfccd18f1aed594cc856e67",
+  "questions_your_answer": "d39db5b88cc4f297ee155509b978e01d4f92c305521122fbe7acc9f079221ec5"
 }
 -->
 <resources>
@@ -56,12 +56,12 @@
         <item quantity="other">選択肢を%d個選んでください。</item>
     </plurals>
     <string name="questions_true">正しい</string>
-    <string name="questions_false">間違っている</string>
+    <string name="questions_false">誤り</string>
     <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">正しい</string>
     <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
-    <string name="questions_wrong">誤っている</string>
-    <string name="questions_leave_blank">未回答にする</string>
+    <string name="questions_wrong">誤り</string>
+    <string name="questions_leave_blank">空欄にする</string>
     <!-- The place a step was put in, read aloud. -->
     <string name="questions_place_right">%1$d番目、正しい位置です</string>
     <string name="questions_place_wrong">%1$d番目、位置が違います</string>
@@ -71,7 +71,7 @@
     <string name="questions_match_unpaired">%1$sと%2$sのペアを解除しました。</string>
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">最初に組み合わせたカード：</string>
-    <string name="questions_your_answer">選んだ答え</string>
+    <string name="questions_your_answer">答え</string>
     <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">正解</string>
     <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
@@ -106,11 +106,11 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_text">この文章の%1$d問目（全%2$d問）</string>
     <string name="questions_placement_note">学習計画を調整しています。ここで間違えても、間違いノートには保存されません。</string>
     <!-- %1$s names the exam and year the question was printed in. -->
-    <string name="questions_quoted_source">過去問 · %1$s</string>
+    <string name="questions_quoted_source">過去問・%1$s</string>
     <string name="questions_drill_spot_the_trap">ひっかけがあります。見つけてから答えましょう。</string>
-    <string name="questions_drill_no_guessing">自信があるときだけ答えましょう。自信がないと言っても大丈夫です。</string>
+    <string name="questions_drill_no_guessing">自信があるときだけ答えてください。「自信がない」と答えても大丈夫です。</string>
     <string name="questions_drill_start">問題を始める</string>
-    <string name="questions_drill_not_sure_praise">いい判断です。当てずっぽうで答えるより、自信がないと伝えるほうがいいです。</string>
+    <string name="questions_drill_not_sure_praise">いい判断です。予想で答えるより、自信がないと伝えるほうがいいですね。</string>
     <string name="questions_drill_trap">ひっかけ：</string>
     <string name="questions_drill_not_sure">自信がない</string>
     <string name="questions_drill_open_lesson">レッスンを復習する</string>

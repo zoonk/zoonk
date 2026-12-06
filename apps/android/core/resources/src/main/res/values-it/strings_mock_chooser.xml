@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mock_chooser_all_tests": "eda1f1b97cd9196f1d8e086d2deaab6b687c1e5a5c20c1b0f16ae495227b5afc",
+  "mock_chooser_all_tests": "b9ba74cdf4a8a9405dc6f8497d9bfdfd4457f0c5cd72ba032c7df50631ff8945",
   "mock_chooser_an_essay": "b0dcc518b5861dd71e8b1429f0b65c6056bf9ca5eef30202f7859f46ce17bd56",
-  "mock_chooser_bar_title": "dd436fc8db9c817d01f0f6cc28f283df66daeacc95ca80cde41747a89dac5f79",
+  "mock_chooser_bar_title": "77e8a8f4d85b350f9e2348be05c580dff9cf48e501e5ef5cf5cdb3b661a1c54f",
   "mock_chooser_both_tests": "2c9b74ab0d09e55f1912b47a9dbed2c1c9cbb2b5ec3234514cbadd00b8a966ef",
-  "mock_chooser_day": "24f99dc153976e5cc2c2639897117a0dd3b548fe92d39f0a08fbadddaa2f4358",
+  "mock_chooser_day": "a6ad81896b88c6519e8fbc155d4cde1667784231931c3fb50b112fe4ccea2df0",
   "mock_chooser_day_without": "11bd3a411120f75819f903d6e9dab16c6b5165bd3c0e21f5d204b895cb181c87",
   "mock_chooser_essay": "87aa1080e87cbfcaaa49f96bd6482bd3a83e8e6f297e30791c4b62c595651a90",
   "mock_chooser_essays": "26695e425646c1db38d55983a989ad9ba5cd34afb0c2d90ede03ea1d177139c9",
-  "mock_chooser_exam_tests": "ca1db0be5b9c5cc7d4fdafc5ba0882203c2a488b47519a26941a9267d4974cc6",
+  "mock_chooser_exam_tests": "326e83fece3939cdc1f0dd671e76d973cb83ed0de20d50c08d837eeb5a7a6932",
   "mock_chooser_failed": "dda930727357ec12c08013ed34542e96d270e8a45fac0a752844746eaf988bfb",
-  "mock_chooser_full_exam": "8c3c3f34fc282ffda0a5b2ae89770cce014e2a99e68affc05e4a9a2b3e5e4855",
-  "mock_chooser_full_exam_without": "e1e67594146bbc00e1b7e5a988bffbe6d64f739b18b22113432cadf485d78706",
+  "mock_chooser_full_exam": "fa9f0ce4a0b2c57afbd7d842b61cf1ecf19e198a2ec35c3f176742eda4410baf",
+  "mock_chooser_full_exam_without": "1a177e658b81019eaafe5a257fe209cc5db06f3d406758bf0815ffa78bae9b50",
   "mock_chooser_half_day": "92b184ed0ea168a89a5bb0f101bedc332631c58ae084dce9be94680758c69fbb",
   "mock_chooser_half_exam": "204ac53f7917c9ff4100e61d2f5971f410da66b92878e21ff083b1afc085e4f1",
   "mock_chooser_last_mock": "5f3b91cf3d0667d8ad3f10c5e31df0e3d4c7879ccf0201787ef28dbbd5ebb169",
@@ -25,7 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mock_chooser_bar_title">Simulazione d’esame aggiuntiva</string>
+    <string name="mock_chooser_bar_title">Una simulazione d’esame in più</string>
     <string name="mock_chooser_title">Fai una simulazione</string>
     <string name="mock_chooser_line">Con gli stessi tempi dell’esame vero. Vedrai il risultato alla fine.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -35,29 +35,29 @@
     <string name="mock_chooser_the_exam">L’esame</string>
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
     <plurals name="mock_chooser_exam_tests">
-        <item quantity="one">Il tuo esame ha %d prova</item>
-        <item quantity="many">Il tuo esame ha %d prove</item>
-        <item quantity="other">Il tuo esame ha %d prove</item>
+        <item quantity="one">Il tuo esame prevede %d prova</item>
+        <item quantity="many">Il tuo esame prevede %d prove</item>
+        <item quantity="other">Il tuo esame prevede %d prove</item>
     </plurals>
     <string name="mock_chooser_objective_only">Solo domande a risposta chiusa, più brevi</string>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">Entrambe le prove</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
     <plurals name="mock_chooser_all_tests">
-        <item quantity="one">L’intera prova (%1$d)</item>
-        <item quantity="many">Tutte le %1$d prove</item>
-        <item quantity="other">Tutte le %1$d prove</item>
+        <item quantity="one">Esame completo in %1$d prova</item>
+        <item quantity="many">Esame completo in %1$d prove</item>
+        <item quantity="other">Esame completo in %1$d prove</item>
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
-    <string name="mock_chooser_day">Giornata %1$d</string>
+    <string name="mock_chooser_day">Giorno %1$d</string>
     <!-- An option for half of one exam day, on an exam held over several days. -->
     <string name="mock_chooser_half_day">Metà della giornata %1$d</string>
-    <string name="mock_chooser_full_exam">L’esame completo</string>
+    <string name="mock_chooser_full_exam">Esame completo</string>
     <string name="mock_chooser_half_exam">Metà dell’esame</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->
     <string name="mock_chooser_day_without">Giornata %1$d, senza %2$s</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->
-    <string name="mock_chooser_full_exam_without">L’esame completo, senza %1$s</string>
+    <string name="mock_chooser_full_exam_without">Esame completo, senza %1$s</string>
     <string name="mock_chooser_failed">Non siamo riusciti ad avviare la simulazione. Riprova.</string>
     <string name="mock_chooser_last_mock">La tua ultima simulazione d’esame</string>
     <!-- A mock exam option that is only the exam's written part, an essay. -->

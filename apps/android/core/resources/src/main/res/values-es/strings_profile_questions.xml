@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "profile_questions_activities_favorites": "80f92449c862ccbd95b45194ba821816ec371c50cb1d158bb9dd297ef459e396",
-  "profile_questions_activities_placeholder": "b12a1e999b0b7b710b8f79e55251366dd80103f28bbb16beb61552ddeb481d8a",
+  "profile_questions_activities_favorites": "85a03b2e75d4d601a976bf94368743d7000f961966740dc16a8daad11e84e07b",
+  "profile_questions_activities_placeholder": "de861d600d568aee0a6d4b5c80977a7182bf3c99d3c711f2e57f5e7367005733",
   "profile_questions_activities_title": "dff7a1eae63ffc83715c7a5aa2e0e94e05d67d25e9c1fa21a5764125a206b541",
   "profile_questions_add": "fb62c1342f1e62660e0b43bbf8be19a226c87695d0b0ed867644c0e5d935d47e",
   "profile_questions_address_title": "43247754ce403fb15225de728a2787056bbe94d617976445c479342e073aff2c",
@@ -11,7 +11,7 @@
   "profile_questions_conditions_description": "a8f2bf83c01a90fa08881c47d09f5310467ac6de8d50b7ac84c7ef62a8712c1c",
   "profile_questions_conditions_description_settings": "3eee3f6a03532d55c6baf5e2ea0459f124fcc2870d4853163dd3af2c7c5dea94",
   "profile_questions_conditions_saved": "7189c180a7d0043230c6c034495d81a18d345a00112f52ce15b4e3a1087e7256",
-  "profile_questions_conditions_title": "970e3bb29ab4c23004a4a0020f91ea6b78053afac270199a16df7ca9442489ff",
+  "profile_questions_conditions_title": "c7958550f5729aebf0ffe090f638ce3ca13b702a6c079701f2986d68ec0957a2",
   "profile_questions_description": "b87b7b9562d2e0f94f5463a4a900f2a702abee8ec432b197717a0ff460dabd4c",
   "profile_questions_earlier_answer": "74b7bf7ab4054ab4eecc12fd13daaac606775a4fbacf5faf78b0df55b8d2c486",
   "profile_questions_for_fun": "1beec177cc6ef02374d152e2dccb60cf99a17fa0ab3383e8eeb2a4490d675d96",
@@ -19,8 +19,8 @@
   "profile_questions_job": "3ca61c6990eebbdf4d5150c6a76feba640df0774ab36bc30a3d0276125cd9118",
   "profile_questions_job_placeholder": "fb95ed6490e90a4b6c06429c3acde8f7c40d317e93e2a8c0d26c65a10313d137",
   "profile_questions_lesson_ready": "c608367dbb8ab2699b40ffab4d234a8a90494fa4f2f1785e71c99bdec3f09d97",
-  "profile_questions_listen_favorites": "e9c7fe28e991590c95175f4f63468d4285e8caa3d12451856d96f03054a08782",
-  "profile_questions_listen_placeholder": "f875ea347ce8f1f026f01477ba565438666d7bf780351ab35fa3727db992dc9d",
+  "profile_questions_listen_favorites": "0c0dad48a1ae05a2697753c735711e202bcb3c05381235c1c9ea8ab2188afceb",
+  "profile_questions_listen_placeholder": "f24e775cd270de480b9e4d8ba357c1cd9b6ea8a8bb260e3bd054d54e6ef53238",
   "profile_questions_listen_title": "b5cb555cf46ecc15e045d52ff39f97daed4a2d2b935f9162347a9c53019d6dde",
   "profile_questions_memory_off": "6018678e163dba9ae934e65055022b4ded3f6b838bf7e5f8f90bb4280e35644f",
   "profile_questions_never_ask": "9e2fdb943be90bd5484b45b0aac1975faeac8a5dca33bf3774b1cba7be7e49eb",
@@ -37,7 +37,7 @@
   "profile_questions_remove_tool": "9292302542a10bc83ff0e2d4297d89e27ee9a5bbc6ce2e9bd29f3021d2c0d7a2",
   "profile_questions_row_activities": "f154718741fdcb05179744d3f052872160afddea5da6f44ca1542f16c815bfbc",
   "profile_questions_row_address": "e44aafaeb500b64faded758aaf16f75d18094be53af650cf2fb9b6d3e2ae3156",
-  "profile_questions_row_conditions": "41a608583a8dcffa8717b0b989dc11435979031d7c8ae97a324eb925fa2c6f49",
+  "profile_questions_row_conditions": "9554d7f44c0959a6b04715b9d4df57c71ecb0068f093efe37efde250dfbc1801",
   "profile_questions_row_listen": "b9de708a3fae4498a166f0f97100b30d62cde50616a8232d2056af061c84c63f",
   "profile_questions_row_play": "4490584bef68211a80b63926bf0f1047df8b50e522f45e0170b6f885c3020387",
   "profile_questions_row_read": "4220d23903aad8089fb0b567bb990bb0748de62a04dd9d3bd6eb3eb354a1d9a7",
@@ -47,7 +47,7 @@
   "profile_questions_row_watch": "95d7bfd891fb70533e4dd2f0165de147a6abf8c6a84b4755d8c00ffa50e41073",
   "profile_questions_row_work": "812162ae2557483fd4d39a97dc282b1e11038ca09b4f2662295ed302d39b17ec",
   "profile_questions_save_start_lesson": "dc6831f73a8eada280658444e285070cdbbdd2ce1161f7cda8799840457097f5",
-  "profile_questions_saved": "5df035f374aad467f2b27219d6e4720a9dc6323715278ec09f6a81fd0bdb84c7",
+  "profile_questions_saved": "f6ac8411494b0a59b7b3be26befd56798c82b6b53a9411b23be07c34e9a72351",
   "profile_questions_skip_all": "f5470120624b596b08dc864d9fddc659d34b6941273d8ee526f5b2c6d9416f23",
   "profile_questions_skip_all_label": "6544383645ecadc9f63a025bf7689e357a705c3ea4c0639ae983d89cc25c65e7",
   "profile_questions_something_else": "1af4af7b8482bbeae9cc4adc32473f9cf4c30cdbfd4ca61dd592d5cfdeaea69f",
@@ -58,23 +58,23 @@
   "profile_questions_subject_placeholder": "8a82da8432c486eccf7ff27db5970d76413569e1b5871f576adbc3d972d2d1df",
   "profile_questions_suggested": "7a77c288fb6a4cb3a7c2afa151471b7d3a13531fa2e8a3f2bd1b93470137a568",
   "profile_questions_support_description": "05ea6ef4713c9914316bc521cd21e72a37484f9f9711ec8437bc15f41cef4a27",
-  "profile_questions_support_note": "2543b0f2da0ee50d7ba5a913bd12df727bb32467bd7ae0af4743739b4a22446f",
+  "profile_questions_support_note": "86aea334498daeb4d9ef0fa36b0bbaf5881b0ce3bc12ba4d89ec4b15e12f2532",
   "profile_questions_support_note_help": "af38fa7189ba09fce8cfe2239e07fdf25d07ba6cd77d6ff85504b094bd35f711",
   "profile_questions_support_note_help_settings": "a5579612bbbcd22bc5a023d308bd7fb91af17350d84122a65d063e4b69c16462",
-  "profile_questions_support_placeholder": "1f3d6029dd912ed7e9b911249b5c0e7350cb1fb81bf5877722de738eebee86d6",
+  "profile_questions_support_placeholder": "a00046ffbf624582c0cf8a9693a3ad5810587c139490e788239e4b15b697dd0a",
   "profile_questions_support_title": "5fdb4bf0f8a603b7f122e97aaabe83fb3c2702ba2e6c04ed60209908814334f3",
   "profile_questions_title": "a53f3316ccd3eeedd31c5aae7d102703a7a769cf7808c0d757c17937f569d5fc",
   "profile_questions_tools_other": "7d2cf2f91f2d1584cec498c367c5b41194fad6c95cf56a2f0f9ba413247db88d",
   "profile_questions_tools_placeholder": "e22673b7b2af76d61d7ae07afd7a140872ba39a7f2646e4a153120c258e65cbd",
   "profile_questions_tools_title": "1567bfc68d72fae881316b9de15097058f12e5ae6beda1261ffcaf9396e24172",
   "profile_questions_watch_favorites": "f5f588f5b06903137c0aa4826d69beecf69fe325f74c6ebf7d555b4676d74d8c",
-  "profile_questions_watch_placeholder": "0a50fffcb4f7ee56b5eda4ba95f7fe26da1e03da5af60455ac6c05d87f76457d",
+  "profile_questions_watch_placeholder": "db44f99074a29d2fe0992df6fd381b57cf3328da9a417ebcf232548ac8df76d6",
   "profile_questions_watch_title": "46ce7f4b07b428fe4471fde0b5024cb47582e2ffb9dcab22fc74f5cfb51bbec8",
-  "profile_questions_which_field": "67df7c4525f6d373afee73e7974dffc4ba72c98ab3be1928d9eca188ae298cf9",
+  "profile_questions_which_field": "461bda12e7fa00065e9edde809a158750c75ecfc35b4170ef5f692dd9d8c6c71",
   "profile_questions_work_description": "96b6e7bc4ccfc4f9a165680c1fdf9d40cc9dbdf2db454b2f6733d11f9969794d",
   "profile_questions_work_title": "9a5933b8578a791ed7b817e37d4e627db8bada796d8a8a234d002f4635361457",
   "profile_questions_you_told_us": "8ba21c345cfe831db2cb560bca617538a0e6396286c36dc95eb47e2e6e4057a4",
-  "profile_questions_your_day": "d8577193872b3a00d83d961b6b4f2a4276e83bb3cc3bf63f38474819d6d08174"
+  "profile_questions_your_day": "14dbf03d956eddca9fd06321b26318ab23840512583aaefd9b39a43f9c4443f8"
 }
 -->
 <resources>
@@ -96,14 +96,14 @@
     <string name="profile_questions_studies_title">¿Qué has estudiado?</string>
     <string name="profile_questions_studies_description">Del pasado o del presente, hayas terminado o no.</string>
     <string name="profile_questions_subject">%1$s: curso o materia (opcional)</string>
-    <string name="profile_questions_which_field">¿En qué área?</string>
+    <string name="profile_questions_which_field">¿Qué área de estudio?</string>
     <string name="profile_questions_subject_placeholder">P. ej., periodismo</string>
     <string name="profile_questions_watch_title">¿Qué te gusta ver?</string>
     <string name="profile_questions_watch_favorites">Programas, películas, equipos o canales favoritos (opcional)</string>
-    <string name="profile_questions_watch_placeholder">Ej.: Star Trek, Formula 1</string>
+    <string name="profile_questions_watch_placeholder">P. ej., Star Trek, Formula 1</string>
     <string name="profile_questions_listen_title">¿Qué te gusta escuchar?</string>
-    <string name="profile_questions_listen_favorites">Artistas o pódcasts favoritos (opcional)</string>
-    <string name="profile_questions_listen_placeholder">Ej.: Coldplay, TED Talks Daily</string>
+    <string name="profile_questions_listen_favorites">Artistas o pódcast favoritos (opcional)</string>
+    <string name="profile_questions_listen_placeholder">P. ej., Coldplay, TED Talks Daily</string>
     <string name="profile_questions_play_title">¿A qué te gusta jugar?</string>
     <string name="profile_questions_play_favorites">Juegos favoritos (opcional)</string>
     <string name="profile_questions_play_placeholder">P. ej., Catan, Valorant</string>
@@ -111,9 +111,9 @@
     <string name="profile_questions_read_favorites">Libros, autores o sitios web favoritos (opcional)</string>
     <string name="profile_questions_read_placeholder">P. ej., Dune, The Economist</string>
     <string name="profile_questions_activities_title">¿Qué te gusta hacer?</string>
-    <string name="profile_questions_activities_favorites">¿Algo más que te interese? (opcional)</string>
-    <string name="profile_questions_activities_placeholder">P. ej., hacer pan, autos, astronomía</string>
-    <string name="profile_questions_conditions_title">¿Te identificas con alguna de estas opciones?</string>
+    <string name="profile_questions_activities_favorites">¿Algo más que te guste? (opcional)</string>
+    <string name="profile_questions_activities_placeholder">P. ej., hornear pan, autos, astronomía</string>
+    <string name="profile_questions_conditions_title">¿Tienes alguna de estas condiciones?</string>
     <string name="profile_questions_conditions_description">Opcional. Usamos lo que elijas para adaptar el contenido a tus necesidades. Puedes eliminarlo cuando quieras en Configuración.</string>
     <string name="profile_questions_conditions_description_settings">Opcional. Tus lecciones se adaptan a lo que elijas.</string>
     <string name="profile_questions_condition_note">¿Qué deberíamos saber?</string>
@@ -123,15 +123,15 @@
     <string name="profile_questions_address_title">¿Cómo prefieres que nos dirijamos a ti?</string>
     <string name="profile_questions_suggested">Marcamos las opciones que suelen ayudar según lo que elegiste. Cambia lo que quieras.</string>
     <string name="profile_questions_something_else">+ Algo más que me ayuda</string>
-    <string name="profile_questions_support_note">Qué te ayuda, con tus palabras (opcional)</string>
-    <string name="profile_questions_support_placeholder">Por ejemplo, entiendo mejor los diagramas que el texto</string>
+    <string name="profile_questions_support_note">Lo que te ayuda, con tus propias palabras (opcional)</string>
+    <string name="profile_questions_support_placeholder">P. ej., entiendo mejor los diagramas que el texto</string>
     <string name="profile_questions_support_note_help">Lo recordaremos. Puedes eliminarlo cuando quieras en Configuración.</string>
     <string name="profile_questions_support_note_help_settings">Lo recordaremos. Puedes eliminarlo cuando quieras.</string>
     <string name="profile_questions_lesson_ready">La lección 1 está lista.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">Empezar</string>
     <string name="profile_questions_save_start_lesson">Guardar y empezar la lección 1</string>
-    <string name="profile_questions_your_day">Tu día</string>
+    <string name="profile_questions_your_day">Tu día a día</string>
     <string name="profile_questions_for_fun">Por diversión</string>
     <string name="profile_questions_how_learn">Cómo aprendes</string>
     <string name="profile_questions_row_work">A qué te dedicas ahora</string>
@@ -148,14 +148,14 @@
     <!-- What the learner likes to do for fun. -->
     <string name="profile_questions_row_activities">Qué te gusta hacer</string>
     <!-- Health conditions or disabilities the learner chose to save. -->
-    <string name="profile_questions_row_conditions">Condiciones</string>
+    <string name="profile_questions_row_conditions">Condiciones de salud</string>
     <string name="profile_questions_row_support">Lo que te ayuda a aprender</string>
     <!-- Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner. -->
     <string name="profile_questions_row_address">Cómo nos dirigimos a ti</string>
     <string name="profile_questions_not_answered">Sin responder</string>
     <string name="profile_questions_not_shared">Sin compartir</string>
     <!-- [item-status] An answer the learner saved, without showing it. -->
-    <string name="profile_questions_saved">Respuesta guardada</string>
+    <string name="profile_questions_saved">Guardado</string>
     <string name="profile_questions_add">Agregar</string>
     <!-- Removes a tool the learner typed. {tool} is its name, such as Photoshop. -->
     <string name="profile_questions_remove_tool">Quitar %1$s</string>

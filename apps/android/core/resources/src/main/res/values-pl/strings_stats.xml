@@ -22,7 +22,7 @@
   "stats_belt_yellow": "416eacbdc6849df2fd9fced6b2ee3413fc3e3e1827851e0ef45babc7ca41fa8d",
   "stats_belts": "1b02291f0438fd164ca6c66dc81311506306fad93aa666b9e567e9fff183649d",
   "stats_best_day": "c2342a40d00cd96ad8c1e1e12dec9cc4f876c5036270c146ac3992329ce26eff",
-  "stats_best_day_readout": "b25bff190238cfc2de29efa5b11739048fc45d2b813db73a884445ba090cdb89",
+  "stats_best_day_readout": "f4adb457e95fbfff00495ca42dc8cb118645547cae996f67aa37c685e4db2492",
   "stats_best_day_same": "d7450cd2407f250f9d009d01cfda4bdec9ad9a1b099b36365382206d89a90bc0",
   "stats_best_time": "049a4bf80702948b4a2cee038c7265e65228c901894d35ba70c1155d8c50c4a3",
   "stats_bp": "f4ee1374f19e3ad4fd07770bb3271f553d9be2ecb058154f12854969ba71eed1",
@@ -37,7 +37,7 @@
   "stats_energy": "f5212094e66048dbf185efa29c7b874acf3e6f21269bd1e78c58e4b07d93a73d",
   "stats_energy_amount": "e9edc68553645b5b4210814f6650614469c311819ddf4c2dc307a5edf1e09f89",
   "stats_energy_by_day": "a4b8a31826556205c600272a725a201cd82238c0ce6550d43699aa43efca8153",
-  "stats_energy_today": "c8309ac4070b0f0342930f928a536e0dddc4be6d3ac2ece2f01c983811356c2d",
+  "stats_energy_today": "5dc2e45c52fafe237346ce7a8916b57338e8416346fcb8f7e0fe352250a88eec",
   "stats_even_week_readout": "758b5e6d1740c0e9e1a81f44c6ab422ebec600d18fe076a9c19b3300c9fb8d65",
   "stats_even_week_same": "257c06b99d77018a9077b56a00cf924ec3de506253c26a970137e3a2c485dc38",
   "stats_evening": "ecd669b7efc50db88f620f8eb20fbdadfbc69211906b751d58f7ad07c2d42595",
@@ -50,7 +50,7 @@
   "stats_level_readout": "f4da6d8ead148988caced1d5aee225fd2add2d81136c74b3e20b9a898a885bb2",
   "stats_more": "b03d454c188185d0b3e806834044278c1e9ac3f4766944c35c231e8ecc3e85ea",
   "stats_morning": "f52a4fbc16b8d416c5699d9d991fbf51ef959b5f41ec1c2665fabd99ccb97f47",
-  "stats_never_full": "93925f308185989b1a80dc9fcb08b7288982114c9ba5c2a46e0eb6ae636a6e6b",
+  "stats_never_full": "1e289d4c4e3932e5e3c56b64491edcf81c1749f49fa147a74a1408b53604090a",
   "stats_night": "b88c18a6e333d594ca2a9054481e56baf227ac270c4bc32641865b81afdf71e3",
   "stats_no_answers": "564c05914a452028e635bf0a0bec4061b8ef7b4bdae7cd95c2794d1c3c90d0b2",
   "stats_no_energy": "3721c826a8d315b3d67b1848af61c00f292c073d1f1c9fc829792fb5388d466c",
@@ -94,7 +94,7 @@
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Równo</string>
     <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s · najlepszy dzień</string>
+    <string name="stats_best_day_readout">%1$s to najlepszy dzień</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s każdego dnia</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
@@ -222,11 +222,11 @@
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
     <string name="stats_belt_at">%1$s od %2$s MU</string>
     <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
-    <string name="stats_energy_today">%1$s dziś</string>
+    <string name="stats_energy_today">%1$s dzisiaj</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">Ostatnie 30 dni</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
-    <string name="stats_never_full">Ani razu nie była pełna</string>
+    <string name="stats_never_full">Nigdy nie była pełna</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
     <plurals name="stats_full_on_days">
         <item quantity="one">Pełna przez %1$s dzień</item>

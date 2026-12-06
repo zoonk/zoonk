@@ -3,18 +3,18 @@
 {
   "challenge_after_todays_lessons": "b97954125d6069a66796b4438940a45ccbf7641f0cbe20e6c7f1fbc65d72387a",
   "challenge_back_to_today": "1d0cea864af9698a0b2a27b4e62211aa6c182bf70ef979bc197e4b475a9a9892",
-  "challenge_beat_trickster": "f43311854c642ca5e0604a7f19ae0e9d050f380768d8c0630758d5ce3ad2cea2",
-  "challenge_call_detail": "7c225e2d0bce05fa6d62c0816e2418a02bc5a8059100a5f0758a80a5b9b94b24",
+  "challenge_beat_trickster": "6e3e6996379b219f1a4d94536b5fa268c2d2e543dc427f7086196e26e35b9418",
+  "challenge_call_detail": "1fbe97e644c4d65dc8896dbcaf75c458e5b27ac4fcac2bf949f94a52efa5efef",
   "challenge_call_gate": "2924cbe422a9acb68659ad86b25012df58bf12b115e023fe1cf5bd3c54e405b0",
-  "challenge_call_gate_line": "60149af984cf82cc9c412af1ef1dabf6d022fc70f88d03436e58f46da8819e09",
+  "challenge_call_gate_line": "c005abdc285fcc97bcd432a739a3bcd6366f89eb457665ea49426ab94e1efe48",
   "challenge_call_goals": "c1d41a5bf185c2e32e33e7acc046bc6b22bd4822934c67a74589596e187e7721",
   "challenge_call_goals_title": "631b30e497d59b828986e5e331309fd0dd0eaa57e5550fee2341838a58d5d59e",
   "challenge_call_level": "0ddafe2c742a6abc5449d28ee8ed8fe7680b226dc6b8984533d24a732e2d192a",
   "challenge_call_passed": "17c446879193f0d96e33475881cda14835d74067aed70c5747d92c054f7bab26",
   "challenge_call_result": "43c12217382d5164ef1b5b5eef36b2cd0add75dc2a1258b54bae0b665373893c",
-  "challenge_call_title": "16191aeb3be7c57a02d8ea5a67c2d7516ab4895c51776c02eaeec9245a5946e7",
-  "challenge_call_to_win": "30f989a3292d31b7c48d09343424c7202a2d3171021136894c13264ef09185ad",
-  "challenge_change_failed": "562b299a5d8d6ff6f9ee7e6a16df9c4a2ce89c47c39cff2e9abd8ff7e581dfb2",
+  "challenge_call_title": "63b376494bcb5213b17a2b771003f281499aecd80c0be133f3e199bf37b366e8",
+  "challenge_call_to_win": "9d94b6fdc044dc8b699011952739f66b8c1322972152089f6e8202624ca4622a",
+  "challenge_change_failed": "457e66b5d851a02abac86f5406c62b948280eb320ce4097f9a2cb6fe5ddd3a37",
   "challenge_continue": "567e7394c7fbea5e34c6b15b1cbbcb97401a15acb020a3fa0000e44ed976be7f",
   "challenge_day_time": "72bc8038c7f292dd1cc2b5d8840f8c0560ab43ecbbfa5b3b57b99a520d650edc",
   "challenge_mock_gate": "968a321e7f237c253e79973e5666a5bc92eef07d1a90503a1b9f4ecf08b4b089",
@@ -22,17 +22,17 @@
   "challenge_move": "525714a17a1441c6ebe4d1ecf05af6572494e58823309a486b33926a9086ac7c",
   "challenge_move_before_monday": "f945d68365bc4ef4ba1e4a11cde35c9914d62607431dab0faa5324fadaa7974c",
   "challenge_move_collision": "64b1be022916c96d532c248fd64ff3b0e63c4a0ae1b805aed5f3a2947408f3be",
-  "challenge_move_no_room": "19e05f91d25f83bda61ea79bae048539b2d70ebd4a068a456e3a219e59c1210f",
-  "challenge_move_unfunded": "d00961c34a8d70d5ab6ec30b4e9b1538009a8c93582aafef783734fabad0ff9f",
-  "challenge_moved_detail": "14ad0d26c8fee3f9dcea613f50005dff48a0d8a634e5682bc35b8e325f9be77e",
+  "challenge_move_no_room": "acb8cf01ae19cb13e36513f9144aa8a86257d1cbaad11c368cc6e7578f450042",
+  "challenge_move_unfunded": "63ba677fdad549a0a21e7182e44b8cd2b75f51533567d1777e22b8ae01b25c09",
+  "challenge_moved_detail": "74d75f931fbd2ab6e77caec65798f2f96542c4604d9d3f36e153351acff482f6",
   "challenge_moved_title": "5da1e86c6bdea576a01db23c35c3a2f6b929553658b859733129ea83ebda1326",
   "challenge_next_session": "e18659e00eba9644c7d8d3ad12a05be7d0a9a14fa2cbe7f54296e7fe1b3e399f",
-  "challenge_not_ready": "cfeb035529ee5ceff4cc2fb69d3551cc3da9bd52c83b88ca57bf6786215360b0",
-  "challenge_opens_after_lessons": "1519b4763014fbfc8834fddf5db0b2cca8c5801ae6b99bd3da92c576e5fc8b3f",
-  "challenge_opens_in": "d7cf9b32adb781e89b29dc42ff45782f45ed3f739ec064a948222ca1a7898199",
-  "challenge_opens_tomorrow": "42117e2e521e6297253ae18ca3a5bab994ba91f329f226920e6cef015664fe4d",
-  "challenge_penalty_cancels": "e0e988b5d98665841baa516aad7123f3acdc06dc5b875d18496e2aba783834c6",
-  "challenge_penalty_costs": "88e507e3f479950029faaa8a5d4d3951a7bcfc1ce66a41b979d1151af1c93f68",
+  "challenge_not_ready": "a8d24f1de8d4e1fb165d9632477c82fd7235e814e42edee461ab176266d01c69",
+  "challenge_opens_after_lessons": "0b075f278d53aecb0678cd4411d20c69ae7eda0543390e46926dfe300986a55e",
+  "challenge_opens_in": "7f5701f02399ce856d29faf1775fc98bdb1c7a37e6be2443d0a597f151b9786c",
+  "challenge_opens_tomorrow": "84eb6120ebe49e34f0126ab53f2eabc758f4bb9d9f2ad38c3e737ebe84a1a234",
+  "challenge_penalty_cancels": "add4c5e45080d117e1d5beb303c8fd6b830f9be69603f8999d7cfcd417ba80ee",
+  "challenge_penalty_costs": "42746cef3e8582f8bb9066513fac2b8efdfbf5807ea9251d2668e07234dfc57c",
   "challenge_prize": "18622bd9a90024fc18fc18e9eaa6629fc7a3d14bddb4f2cf161071dc7594c8f2",
   "challenge_questions": "3f6b1eec35498265c2df7240cf5fee2ee1465b1672a288cc963ef42b49a7f85e",
   "challenge_result_at_end": "a17f792f0adeb6fe34e8f1f9bdad037c304869983faf3365c38c91312bfe0256",
@@ -41,7 +41,7 @@
   "challenge_see_result": "f9c75eec3357e153553581b82c9c3cfaafae6b57102f0e76fb71c7b45b6e0853",
   "challenge_start": "9d4d2d80b58f0a82a9a1dee1ea9616bb4b1c4700f53a72b418d268e2a1e1d5d0",
   "challenge_start_failed": "bf5a1e00dc8023adbf5983efdf29641ace177886260fd58d048d3ba37db798a3",
-  "challenge_start_slow": "33504b0864e1a4ef6e243238b2d07c9c7e4c525b5d3d24df441f80368878da82",
+  "challenge_start_slow": "dd47e644b0a566b912355a16bd86a70c3f6022499f1af4c7ab5206a3f830c16d",
   "challenge_today": "4de4bb7d7683dfe6a7721cdba4a3a53b34d22480e37d6bce83db81f7182a5f30",
   "challenge_tomorrow": "7f3ea7f0e4c05dd655abac3473d0968ba8933d6be20a108b66faeecdb0a02490",
   "challenge_topics_asked": "35ecce651cb397b0810371b14c8cfe4aef2f49ea7d159ae83bca67905ad537e7",
@@ -56,18 +56,18 @@
   "challenge_writing": "97a653fe44beda98455a50a439d67ae6faa7391e2f1d634bf18eb4b8470a8e12",
   "challenge_writing_detail": "8891bd5f8785a009051b3c973f58c5051e634f055c1c2a05f800ac30d53f0c95",
   "challenge_writing_line": "f8fcaefb9e3e637c90a040c21a382baa2ec7158bede0efef8b8d0f2396319349",
-  "challenge_writing_questions": "0d75106b162545dce9719399966608d77b5adb804bc7072c435957efb23d803e",
+  "challenge_writing_questions": "ab582d64c89e2e5a5769901af5faaa3cbb97cb1bbfd3d9a222f210f674799619",
   "challenge_writing_title": "2ab9a94e96ae6b111ac5587967fc2f51a38f2ebf9da1ab39ecbe47f6f8540690"
 }
 -->
 <resources>
     <string name="challenge_writing">Wir erstellen deine Herausforderung</string>
-    <string name="challenge_writing_questions">Fragen zu dem erstellen, was du gelernt hast</string>
+    <string name="challenge_writing_questions">Wir erstellen Fragen zu dem, was du gelernt hast</string>
     <string name="challenge_writing_line">Wir wählen die Fähigkeiten aus, zu denen wir Fragen stellen…</string>
     <string name="challenge_writing_title">Wir bereiten deine Herausforderung vor</string>
     <string name="challenge_writing_detail">Hier geht es los, sobald alles bereit ist.</string>
     <!-- Title of a Trickster duel's intro. -->
-    <string name="challenge_beat_trickster">Besieg den Trickser</string>
+    <string name="challenge_beat_trickster">Den Trickser besiegen</string>
     <string name="challenge_weekly_detail">Fragen zu dem, was du diese Woche gelernt hast.</string>
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="challenge_questions">
@@ -107,12 +107,12 @@
         <item quantity="one">%1$d Frage · %2$s</item>
         <item quantity="other">%1$d Fragen · %2$s</item>
     </plurals>
-    <string name="challenge_penalty_cancels">Eine falsche Antwort hebt eine richtige auf. Lass eine Aussage also lieber frei, wenn du dir nicht sicher bist.</string>
+    <string name="challenge_penalty_cancels">Eine falsche Antwort macht eine richtige zunichte. Lass eine Aussage daher unbeantwortet, wenn du dir nicht sicher bist.</string>
     <!-- %1$s is the share of a right answer a wrong one costs, like 25%; %2$s is the confidence below which leaving it blank pays off, like 20%. -->
-    <string name="challenge_penalty_costs">Eine falsche Antwort zählt %1$s einer richtigen. Lass eine Frage also frei, wenn du dir zu weniger als %2$s sicher bist.</string>
+    <string name="challenge_penalty_costs">Eine falsche Antwort kostet %1$s der Punkte einer richtigen Antwort. Lass eine Frage deshalb offen, wenn du dir nicht mindestens zu %2$s sicher bist.</string>
     <string name="challenge_result_at_end">Dein Ergebnis siehst du am Ende.</string>
-    <string name="challenge_call_title">Das Gespräch der Einheit</string>
-    <string name="challenge_call_detail">Ein Live-Gespräch, in dem du deinen Standpunkt vermittelst. Sprich oder tippe.</string>
+    <string name="challenge_call_title">Gespräch dieser Einheit</string>
+    <string name="challenge_call_detail">Ein Live-Gespräch, in dem du dich verständlich machst. Sprich oder schreib.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Level %2$s</string>
     <plurals name="challenge_call_goals">
@@ -120,7 +120,7 @@
         <item quantity="other">%d Ziele</item>
     </plurals>
     <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s zum Gewinnen</string>
+    <string name="challenge_call_to_win">%1$s für den Sieg</string>
     <string name="challenge_call_goals_title">Was du vermitteln sollst</string>
     <string name="challenge_call_passed">Herausforderung bestanden</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
@@ -132,30 +132,30 @@
     <string name="challenge_start">Starten</string>
     <string name="challenge_mock_gate">Für Probeprüfungen brauchst du ein Abo</string>
     <string name="challenge_call_gate">Für dieses Gespräch brauchst du ein Abo</string>
-    <string name="challenge_call_gate_line">Dein Plan geht ohne dieses Gespräch weiter.</string>
+    <string name="challenge_call_gate_line">Dein Plan läuft auch ohne diesen Teil weiter.</string>
     <string name="challenge_start_failed">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
-    <string name="challenge_start_slow">Wird noch gestartet. Es dauert länger als üblich.</string>
+    <string name="challenge_start_slow">Wir starten noch. Das dauert länger als üblich.</string>
     <string name="challenge_continue">Weiter</string>
     <string name="challenge_see_result">Ergebnis ansehen</string>
-    <string name="challenge_opens_tomorrow">Öffnet morgen</string>
+    <string name="challenge_opens_tomorrow">Wird morgen freigeschaltet</string>
     <plurals name="challenge_opens_in">
-        <item quantity="one">Öffnet in %d Tag</item>
-        <item quantity="other">Öffnet in %d Tagen</item>
+        <item quantity="one">In %d Tag verfügbar</item>
+        <item quantity="other">In %d Tagen verfügbar</item>
     </plurals>
-    <string name="challenge_opens_after_lessons">Wird freigeschaltet, wenn du die Lektionen davor abgeschlossen hast</string>
+    <string name="challenge_opens_after_lessons">Wird freigeschaltet, sobald du die Lektionen davor abgeschlossen hast</string>
     <string name="challenge_after_todays_lessons">Nach den heutigen Lektionen</string>
-    <string name="challenge_not_ready">Diese Herausforderung ist noch nicht bereit.</string>
+    <string name="challenge_not_ready">Diese Herausforderung ist noch nicht fertig.</string>
     <string name="challenge_next_session">In deiner nächsten Lerneinheit</string>
     <string name="challenge_back_to_today">Heute</string>
     <string name="challenge_move">Auf Montag verschieben</string>
     <!-- %1$s is a weekday and day, like Monday, Nov 3. -->
     <string name="challenge_moved_title">Auf %1$s verschoben</string>
-    <string name="challenge_moved_detail">Dein Plan hat spätere Lektionen verschoben, damit Platz dafür ist.</string>
+    <string name="challenge_moved_detail">Dein Plan hat spätere Lektionen verschoben, um dafür Platz zu machen.</string>
     <string name="challenge_undo">Rückgängig machen</string>
     <string name="challenge_move_before_monday">Das kann nur auf einen Tag ab nächstem Montag verschoben werden. Es bleibt, wo es ist.</string>
     <string name="challenge_move_collision">An dem Tag stehen schon der Trickser, ein Gespräch oder eine Probeprüfung an, deshalb bleibt diese Aktivität an ihrem Platz.</string>
-    <string name="challenge_move_no_room">Dein Plan kann am Montag keinen Platz für diese Herausforderung schaffen. Sie bleibt an ihrem Platz.</string>
+    <string name="challenge_move_no_room">Dein Plan bietet am Montag keinen Platz für diese Herausforderung. Sie bleibt an ihrem bisherigen Termin.</string>
     <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
-    <string name="challenge_move_unfunded">Dein Plan hat am %2$s keinen Platz für diese Probeprüfung (%1$s). Sie bleibt, wo sie ist.</string>
-    <string name="challenge_change_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="challenge_move_unfunded">Dein Plan bietet am %2$s keinen Platz für diese Probeprüfung mit einer Dauer von %1$s. Sie bleibt an ihrem bisherigen Termin.</string>
+    <string name="challenge_change_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
 </resources>

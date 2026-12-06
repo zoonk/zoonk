@@ -4,24 +4,24 @@
   "speaking_eyebrow": "f4ac085cb57be38e3ec3af4d77adf397a0d8374f39bfa548f702d2c2b51aa430",
   "speaking_facts": "04ba2a228bd08b3fdd9c0d760b373be862d253e0a8e31dc591c820dbe879f625",
   "speaking_gate": "c5af57ac12874fd1948d5cad7d3653c4bf1b26eb23df1c20e2523c1e143b25f2",
-  "speaking_last_at": "c44dab445f90cef418b8daf8cdb06d971e27fca2306103233b6f74bce08b0e67",
+  "speaking_last_at": "747c7d32c9fd681e602295fb862c08a7aa20b66c078c3de43ef70674f7c307e1",
   "speaking_last_below": "74f9c4d7437d85d5a88712740a904b0d2bd2749cc3a69d726634092e13a713d8",
-  "speaking_last_near": "4e5de95849357f24f7f483508bb15539a782748115c1569ac4468d2c2b657e6c",
-  "speaking_last_none": "69958aeab278e1d3b9117a23bcaa7deaaf33ef5d45ef768203fdb6f66c792b09",
+  "speaking_last_near": "7c04a7b39e53eccfb3c32590b7b162d5cf2779f5a15ff4b3b0c540ed4da72621",
+  "speaking_last_none": "52ee3b608368ef64e4b5d2bb4e3bedb5ca2455766c024ecb8fe18f4b810dab34",
   "speaking_last_result": "3abfc5f78e2b18cd248fee0c30c1075f6449f6a5936d1515e3db4e49bc8c83b0",
   "speaking_mock_failed": "cce342ebcae41820db7cc884171e482b41cccbf488f3792ed8a30f35b96a5920",
-  "speaking_mock_ielts": "d7da98b225f68a6c7a49970b2b154339a44f136160feb64080e1f1348a403c0e",
+  "speaking_mock_ielts": "9d23fafb55c8cf03770b2d720941ba42fb605dc1ce792f4e5bc7c0b395865f1f",
   "speaking_mock_opens": "3b39b9d561e2a047b431a9b142aef3b5bed1e8efc18203c34a3d808c5a6fa5e8",
-  "speaking_mock_start": "ad91c95f11421c8ef113dfcc9166be4b2bb57b30607af6bfc956d0d92a4f565e",
-  "speaking_mock_toefl": "b1b272409c7ccf0f9f5d0c6b4cf8e01c007e8cba6a6ddf2fbcf3a04acc9828db",
+  "speaking_mock_start": "525430da900dfb7a6e0e937c9bb324363dea8a0457a55155648667b6d2588a1e",
+  "speaking_mock_toefl": "4c39ead039681409d786b5a5db1e227195ca1605d22db006b9375df70bffe30c",
   "speaking_official_format": "79314a370b8128897db096863c92c6a76455d707df0f266d2cb4d4f8acf21e3d",
-  "speaking_opens_when_ready": "0a5887c0cfb338065f4eb12d797fa2edad77281de4c64c375cfac201d97427d9",
+  "speaking_opens_when_ready": "85aa6f27a81e31104adfb7b532ef7ba24e6d09cf738a25b8b3a2e08ddd5139f3",
   "speaking_prep": "5cc1050dbe9c14bb62a62f1212ea2d68e920c1033f519b56775ad46361f1701a",
-  "speaking_prep_shared": "909d25a3c9bf89c393ded8a63363a42c0303d2a4fe1b4cfa2f76b32a69e76167",
-  "speaking_rated_on": "3c70d8df18b780c9b1f56d62ecf06eceea71015da6d6bfa96da3faf056e7c12c",
+  "speaking_prep_shared": "814f7863ddb5c08eb71bac092bf6cffbc1cc5df976cf6f898da89c07358950d3",
+  "speaking_rated_on": "128f928f7c02d701c7998388969dfcbec8bf8025b7ffb99ac90b17cfe893cf81",
   "speaking_section": "36cfd0cff6683a7b6ff6e1bd3714af925cae12c07d6d8c760b1620ffcdfc568d",
   "speaking_start_failed": "082aa6df1830b407c90c00b05452e141eceb6d3a292a155d9c727fead21d892e",
-  "speaking_start_task": "14c58f6716419765c1af1614d03fcebfc189988579ac27938f47143d54856d10",
+  "speaking_start_task": "c364487c75b58d31560d89122e10642a958d86023d84b3bece3499f4b92b2bd2",
   "speaking_tasks": "916926f8f50f18d6edb67022832753de00ec6e88c979ea517ccecb912544dc00",
   "speaking_title": "b390ebca85e5a162265a1cb1f9178066db38bbacc8cf5e1b6779fc27c8915a45",
   "speaking_writing_mock": "2f9ae09e89784ef1af2d66b8fdf1ed633db5d1062d5196291c2584f0b3e36c41",
@@ -44,28 +44,28 @@
     <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">말하기</string>
     <string name="speaking_gate">말하기 연습에는 구독이 필요해요</string>
-    <string name="speaking_opens_when_ready">카드가 준비되는 대로 과제가 열려요.</string>
+    <string name="speaking_opens_when_ready">카드가 준비되면 과제가 바로 열려요.</string>
     <string name="speaking_start_failed">과제가 시작되지 않았어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="speaking_official_format">공식 시험 형식</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="speaking_start_task">시작하기</string>
+    <string name="speaking_start_task">시작</string>
     <string name="speaking_last_result">최근 결과</string>
-    <string name="speaking_last_none">지난 시도: 예상 점수 없음</string>
+    <string name="speaking_last_none">지난 시도: 평가 없음</string>
     <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
-    <string name="speaking_last_at">지난 시도: %3$s 수준에 도달한 항목 %1$s개(전체 %2$s개)</string>
-    <string name="speaking_last_near">지난 시도: %3$s 수준에 가까운 항목 %1$s개(전체 %2$s개)</string>
+    <string name="speaking_last_at">지난 시도: %3$s 수준에 도달한 평가 항목 %1$s개(전체 %2$s개)</string>
+    <string name="speaking_last_near">지난 시도: %3$s 수준에 가까운 평가 항목 %1$s개(전체 %2$s개)</string>
     <string name="speaking_last_below">지난 시도: %1$s 미만</string>
     <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
-    <string name="speaking_prep_shared">%1$s 동안 과제 %2$s 준비</string>
+    <string name="speaking_prep_shared">%1$s 동안 %2$s번 과제 준비</string>
     <string name="speaking_prep">%1$s 동안 준비</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
-    <string name="speaking_rated_on">%1$s 항목을 평가해요.</string>
+    <string name="speaking_rated_on">%1$s 기준으로 평가해요.</string>
     <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_ielts">면접관과 짧은 말하기 시험을 봐요. 시험 후에는 평가 항목별 예상 밴드를 확인할 수 있어요.</string>
+    <string name="speaking_mock_ielts">면접관과 짧은 말하기 시험을 봐요. 시험이 끝나면 평가 기준별 예상 밴드를 확인할 수 있어요.</string>
     <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_toefl">문장을 따라 말한 뒤 면접관과 짧은 면접을 봐요. 시험 후에는 평가 항목별 예상 밴드(1~6)를 확인할 수 있어요.</string>
+    <string name="speaking_mock_toefl">문장을 따라 말한 뒤 면접관과 짧게 인터뷰해요. 끝나면 평가 기준마다 1~6 사이의 예상 밴드를 받아요.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="speaking_mock_start">시작하기</string>
+    <string name="speaking_mock_start">시작</string>
     <string name="speaking_mock_opens">모의고사가 준비되면 바로 열려요.</string>
     <string name="speaking_mock_failed">모의고사가 시작되지 않았어요. 잠시 후에 다시 시도해 보세요.</string>
     <string name="speaking_writing_mock">모의고사를 만들고 있어요</string>

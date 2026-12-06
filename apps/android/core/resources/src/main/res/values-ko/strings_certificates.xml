@@ -36,7 +36,7 @@
   "certificates_empty_title": "a1647625f3b3cfd4e2af45bde1d985d8f2048ac49168f96ab580b8f6f160cfc5",
   "certificates_gate_title": "32e4451ec660b6290e2d2c4ba32643e58d5a1c04236c6bc3c55cddd1c0f6a044",
   "certificates_get": "549d5f8fbbba6eb8771c1395f237372d6791d9ebabb3c283bc1ce05406f07b72",
-  "certificates_issued_on": "bd25682561692e9dab9f2345d4b68af85c610f1f32d5ec7e01e0e14145352f87",
+  "certificates_issued_on": "c7577f64e1ae0af6a3cde13e7587ebe204889474d8b0e0b2b46ee48e43579d45",
   "certificates_language_level": "9a929089174b475ba8499786dc5907e76d95c0a0a217b247b927293f7cceb9f1",
   "certificates_lessons": "cbb5836737560926feadde2fe45c4afbc1b6d1f6fbf752d37b789e6f58fd4614",
   "certificates_level_complete": "eff50704b3c23634ac951b3803c3488999df00f18779993f7d9d4c98f626b33f",
@@ -63,7 +63,7 @@
   "certificates_name_label": "f7708abd8b65b140db0313d88e397eba271970366712ddb04e6d1c6999d18f0f",
   "certificates_name_label_new": "5aed9cbf577505eb38d8534ef89c7bf52b7fb159b1d3ebea2be8c5e69313806b",
   "certificates_name_placeholder": "8b1db3f4da370df7ed234a5a04162a414d72619229b2e408ced7ea32c83cd7f1",
-  "certificates_name_save_failed": "9250e952475765a70a917dfd5deb3c6b7fbee31c14dfcbc68720ec17a4b8f683",
+  "certificates_name_save_failed": "41d40a2e6a30509b288306fbd3c2b88723f4600e4866bceeacbf2b5fbb04b6aa",
   "certificates_not_found": "32b562ec63ca8c3120392afd941c3d07415f4d9e14aa1d178443db930f58c290",
   "certificates_of_completion": "d0154f8c299f5c91301f2fc6cea75de4b3073cc7943e82dec6538670edccec43",
   "certificates_picture_failed": "b5726ca716a6a049673950171174927f3bd94ef084b3545ed552a3e71d85e4c2",
@@ -114,7 +114,7 @@
     <string name="certificates_name_hint">인증서에 이 이름이 표시돼요. 짝꿍도 이 이름으로 불러요.</string>
     <string name="certificates_save">저장</string>
     <string name="certificates_cancel">취소</string>
-    <string name="certificates_name_save_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="certificates_name_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="certificates_share">공유</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">LinkedIn에 추가하기</string>
@@ -142,7 +142,7 @@
     <!-- Above a certificate's headline on its page, beside a check mark. -->
     <string name="certificates_verified">검증된 인증서 · Zoonk 발급</string>
     <!-- Under a certificate's headline on its page. %1$s is the day it was issued, such as "October 28, 2026". -->
-    <string name="certificates_issued_on">%1$s에 발급한 수료 인증서예요.</string>
+    <string name="certificates_issued_on">%1$s에 발급된 수료 인증서예요.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">상세 정보</string>
     <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->

@@ -9,16 +9,16 @@
   "goal_box_example_topic": "ce10234ac240069216370bb10c49d8ad038d57ab9f0ad3018bb80c6933d64847",
   "goal_box_examples": "8f226b6de06015e7c1b9cc59f19f20206b0b0add74b35db30063641dfb8f1d47",
   "goal_box_label": "4e872fb90e71cf0954a639c525ea6cb423a9fd208263b9b82f7a479c47ac7261",
-  "goal_box_placeholder": "3cafd3a03f42c9c65c03e29f36f681291a32f9aa5fca5c52556c4ef0f36d3f99",
-  "goal_box_submit": "e026a8d9d1f5c3a49df87d25ab5c07d3b79612e9c015d4544a2729b80a2034c7",
+  "goal_box_placeholder": "0a7881b44a904b4ba540306e79b72dcfc245792161bc441098498cb157a6bdd2",
+  "goal_box_submit": "b60ff2f2a3e8d7d2a30395bd13287d7e0ebd192ff3a042f22c35893f932f5cee",
   "goal_box_write_first": "cfa5f1e98b20893a5a86d0ccb383c8998f7614dc6afc4144ba04ec391b92a15c"
 }
 -->
 <resources>
     <string name="goal_box_label">やりたいこと</string>
     <!-- Example in the empty goal box. Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. %1$s is a language name. -->
-    <string name="goal_box_placeholder">共通テストで高得点を取る、%1$sを話す…</string>
-    <string name="goal_box_submit">学習計画を作成する</string>
+    <string name="goal_box_placeholder">大学入学共通テストで目標点を取る、%1$sを話せるようになる…</string>
+    <string name="goal_box_submit">学習計画を作る</string>
     <string name="goal_box_write_first">まずは、入力欄に自分の言葉で目標を書いてください。</string>
     <string name="goal_box_examples">例</string>
     <!-- What TalkBack says a tap on an example does: it sends that example as the learner's goal. -->

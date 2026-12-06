@@ -8,16 +8,16 @@
   "recap_most_improved": "f61f22a8fe3450fff6b98e8663902e279db571b916270746d4798a2fc736f2d7",
   "recap_most_improved_value": "be9cf01acf246117bb28cd689134b69a3c1f419910b40eb927312d8357df1b59",
   "recap_new_topics": "d16399a7b1dafb61678a9ee3fcff5361bae1bd8c78184434e9d689c2189d9d4d",
-  "recap_phase_finished": "e07d9c827f81e021bae5258401070717e6e48b4eed52009ecb00a0f8355750c5",
-  "recap_phase_finished_punctuated": "3e40a356eb953f263099c6c10463866e217329de765797fb45981f2bc18d5bfa",
+  "recap_phase_finished": "337d5902150ce7bc5f2d71bf9884b5deecd3c9535fcb44d52dd5488e1dd7c0f2",
+  "recap_phase_finished_punctuated": "8cd6c3b7c5eb344b758c2d7e3123bbcf1a5147d4607a4e1be7a6746c41907be9",
   "recap_questions_count": "82a4612249974cb02d2f593f7c25408347709084acf0a7e5e95d996759878dc7",
-  "recap_questions_more": "c17eb6d2eea837c02bce436a0ca51929f583122c2546a582c678736847c9fc53",
+  "recap_questions_more": "554d7749b80dd0d27b596e322831c492e30712f477d70c8e701208efce42e4de",
   "recap_quiet_week": "548efd702eabace35aa258bf25d09cd4db0a5019df2f7e6119fdd36cf7f8aa0d",
   "recap_reviews_done": "dd92c2221ae964d3501a46d92b0e1c400e8fe237ebd3ac62d33ddf721486fd92",
   "recap_start": "355b320081698a029e9f6caa258ee4d7dde8d4a2578724197eb9aac269f4589a",
   "recap_time_more": "d3d9ad20db3958cf3365b167bf06111cb0740c7c60e733f27213f772020c9af0",
   "recap_trap_hunter_badge_count": "ea088397b951a05ba496201f29fb249c43d5b5f5208b4c962012b1f34d64feb7",
-  "recap_up_next": "3c7278c14afa01a5cc3e061512b60140d026da8a5506e1d1f197acc6cb4eef25",
+  "recap_up_next": "796eba0ddff9d7a6042cfb7cd3665bd624bd9d45e81ec02647e46315ff7e0a84",
   "recap_what_a_week": "8e9d88b5eea37da41375d06766370e11ca2630a866b9b9570d550a7c1afa6602",
   "recap_what_a_week_name": "01cd9b7799980026e6cf30459555d85743784f6cb894146b40ab0df47cf1d6e3"
 }
@@ -32,7 +32,7 @@
     <!-- [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
     <string name="recap_time_more">%1$s więcej</string>
     <!-- [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
-    <string name="recap_questions_more">%1$s więcej</string>
+    <string name="recap_questions_more">o %1$s więcej</string>
     <!-- The week's questions as a large number with its word, such as “106 questions”. -->
     <plurals name="recap_questions_count">
         <item quantity="one">%1$s pytanie</item>
@@ -41,8 +41,8 @@
         <item quantity="other">%1$s pytań</item>
     </plurals>
     <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
-    <string name="recap_phase_finished">Udało ci się ukończyć etap: %1$s.</string>
-    <string name="recap_phase_finished_punctuated">Ukończono %1$s</string>
+    <string name="recap_phase_finished">Ukończono: %1$s.</string>
+    <string name="recap_phase_finished_punctuated">Ukończono: %1$s</string>
     <!-- %1$s is the learner's first name. -->
     <string name="recap_what_a_week_name">%1$s ma za sobą świetny tydzień!</string>
     <string name="recap_what_a_week">Co za tydzień!</string>
@@ -62,7 +62,7 @@
     <string name="recap_most_improved">Największy postęp</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · z %2$s do %3$s</string>
-    <string name="recap_up_next">Następne</string>
+    <string name="recap_up_next">Następnie</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="recap_start">Zacznij</string>
 </resources>

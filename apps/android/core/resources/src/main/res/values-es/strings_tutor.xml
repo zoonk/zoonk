@@ -10,18 +10,18 @@
   "tutor_about_question": "79fb09ee475f627692ede00bc17b35397ce3d299d521bfaead7522d5890d1b58",
   "tutor_about_step": "096e1cf433f2a297629a9976bd55290396548c98216bd1cc94e003beddb15dc5",
   "tutor_about_subject": "587b7312696a553a886d54e402f886f8c5b17573168124e6d43eb6f2ce9dfa36",
-  "tutor_answer_failed": "c3cd11498dd54b41e4262391c14c08e14d79164b1c95a75aa821625c33c7f768",
+  "tutor_answer_failed": "1e0107f06be30a427c8b8a8c40e87c2f1bdbf289ba675beac92895d134d81841",
   "tutor_ask": "59535619a20b04f59e18d7ebeaad5657a6a1cb16e5c80cef157140047f9d36a2",
-  "tutor_ask_answer": "6f35e9b1597406d492791a90803c494f4f85492288d4c720e9d71c2ff58199e5",
+  "tutor_ask_answer": "55870d00a3b434efdded72900fdab4c4b55ef25736d8b5bd633672d44a5497b6",
   "tutor_ask_chapter": "2c0b225f97aae02a088a8fab2ea66ecd934df3264be3585f605d8b271b1c9652",
   "tutor_ask_for_help": "67369a362951ef6cad291865dca17b78b3e96d601cdf749b41574bb8abd95c97",
   "tutor_ask_mock": "4421028a0a2f9023361aa5a025d5d85a2a3bf2583b668ae403b2dff2762d3973",
   "tutor_ask_module": "fd401c830ea8a3f267826fbd51d6b619951636de3c59206fa62f22bce8dc7ef1",
   "tutor_ask_plan": "31e376549564968038e9943694373051e347c9081b1064963d2f02f425d3e99d",
-  "tutor_ask_question": "3ae2f5bd4fac07614e0bbd90b774613d63ae46243481c5ba122f8b752517c40b",
-  "tutor_ask_screen": "a8a0c82aa8cf09d425965ab89533659daa23f96a86cbbbd6362451f9e698ad96",
+  "tutor_ask_question": "0df7411b0e98c8160323eca63c41afb99ad1f07c3bedd6cf51d4bf596cc0bea8",
+  "tutor_ask_screen": "b17118210dbff79dfeb9d22d11bae4f0e200f8af3153bb8c598f96c654195cb2",
   "tutor_ask_subject": "7a61f1886a1ab55e8a1697962827caf9ccb35882183de2a670cb642ef002eb2b",
-  "tutor_check_again": "fe9069f0bb77e81ea3f4575a6145755c65630ee2819cf6bae7b88754adeb5ced",
+  "tutor_check_again": "fc32ec5ab79feeb90a8e7f718b53e93c60a00bd7b8f3f849818ef6637aef8173",
   "tutor_close": "82c7a586aac5330be66b587dc9ae69ecf22464ffad9625701581980ceb015374",
   "tutor_deepen_added": "813a00a8cda3f5aa21b60427d36b877f00e05fbfaa0f3f240cd097245cea43d0",
   "tutor_deepen_correct": "3965d075516d4f8e9d4d8e3488c1bd51b61432c7ebea33bb2c34031685d65578",
@@ -35,12 +35,12 @@
   "tutor_deepen_written": "cf6db214eaa6bb0ce0ad09bda48459093baf3da1cca3976fc100f8e48203c464",
   "tutor_description_answer": "252590d5a2dbcd0120d2e545b1430108b1d4e236e21cc2c6564317f944eb6a7e",
   "tutor_description_chapter": "61e2758ae8cc40f6983b31e17798bb66a346ac9f6ff634d4762ceda826144709",
-  "tutor_description_item": "2260cd3912f63eec2ad9bb0f74f33e8ee90d2bf855d06810638465d4ed43bf0f",
+  "tutor_description_item": "82f03085fc42bbffbe0fa246d7863104df0f3f67f54383dfe921220e2ef61d41",
   "tutor_description_lesson": "2100e3d6c0d01c78788c9f783809ef3e181db6a5e75da722a8501da0446dcffc",
   "tutor_description_mock": "20fcb74ba7975faaffed111097aef7b7e49d71767187acfc220108ae8a377072",
   "tutor_description_module": "7d7ac9fb70e498242f90c5b5669ad9f4721bf99aa692f7e1886f72861fa7bfea",
   "tutor_description_plan": "2d96efea4ba09bbd1694ee0bcf8aafce96fa2516bccfb349c5a7377587420297",
-  "tutor_description_step": "60a30c52b4fe7ac91f119b4db3a100c39ec09382d71fb791855b6f9647f7b9a6",
+  "tutor_description_step": "f4a534f50ef0a85dfc84e9cff63e3515c6ecd356a7820257e056addb700bfed9",
   "tutor_description_subject": "7d70905c45764708079621ee7e0154d8c3789557c861c2b141506092f26da68f",
   "tutor_empty_ai": "595041e0fd6006d964debf3a754ab78a331533ee199f5ab59bf3408683966386",
   "tutor_error_failed": "8d7aaa8b45ea3428e7cf83a226b05f40be0deec1ab3cff45a54889933f3fc540",
@@ -58,25 +58,25 @@
   "tutor_load_earlier": "450581b4c55cca911ecf457f4faf1f81eb9b07b81745ef3ca32e37725cbfbd5a",
   "tutor_load_earlier_failed": "2b457ad3edcb47fc89677c737cd64b101616cc78fd93ee7bfb9161c71bc329de",
   "tutor_loading": "8d82edbbdbb5a1ae4b612c4c6587f1b6309a6a69cb0e450945ad39d070e148e9",
-  "tutor_no_answer": "462c2c96cbe1fd59fa428b7d2db46dc75ca4f8d9cbb32d8a032acf29d5772448",
+  "tutor_no_answer": "4b6e079d167c88fac1ca5c7b98c4ef5b57771fde9132b525970cfc8b496e9779",
   "tutor_not_answered": "f46a08e7f681aebf6133909ab33a0f1c50a2ef03ca0c08e021f17fb88afaaab3",
   "tutor_offer_call": "d2e05b5e0694ec4812721de85dffe2d2fe74de40487837100f3f688b9d29ecb1",
   "tutor_offer_call_paused": "fae6e4ccd8a872a3fb99d6c237e97c886bc363cb70db9d1409c1e7011227c859",
-  "tutor_offer_call_with": "061ba77866e7bd2a753216022bf2dd6dffcada327351d174c73176655b548eef",
+  "tutor_offer_call_with": "8faad00f78562bcb5b67f44b9ecc7b60a4036e135ef85b16497f27481588fb36",
   "tutor_offer_catalog_course": "efe23a878397cd1ca46554515013826baed6d45224d7f7ff5ed803de4fa765b3",
   "tutor_offer_chapter_test": "779d86b1e170d827a79a16ef547c6839ef6f70ab39bcb7138341b6f4db37796c",
-  "tutor_offer_chapter_test_lessons": "c764b7db97be589200a0cedd7edc5782280b811186936e0d9ee1404cb9019542",
+  "tutor_offer_chapter_test_lessons": "a1c50be1e1c59876bbf44df4a793e440d3ed8d3f976bc3a90ec1a099efcea048",
   "tutor_offer_choose": "0d6cc0042911b39afe7666bc9b07323399029ca033338142456a9a0490c0277a",
   "tutor_offer_choose_focus": "0f83d08d8392fe0709370ad6161bce3214be5ed4f91a8d7cd7ff7f05014c0f81",
-  "tutor_offer_choose_focus_description": "64a65f7343dbbe0eae1fc6cfe9afed82309ada9deb0dfbde8a749040494b5a32",
-  "tutor_offer_country_applied": "eef260424e34931a777cae0b595fd297737724581ee3a0031465c38ce1804346",
-  "tutor_offer_country_description": "2db3f31de7e113e26b73c2e098eaf4336276193944d60a4b2a394ca6300f2634",
-  "tutor_offer_essay_biweekly": "7b53d1ff825c8134a7e0de19371c60f07af76503712fd69bdbf83ab616e35be2",
-  "tutor_offer_essay_final_weeks": "a995cc0a01b766f792b34951ba9f3e05b5d74c20de84f5e7e6a94b1becd650a2",
-  "tutor_offer_essay_gate": "f071f2113f32eec08ddc5986500d7a29c260429c483bfd1c20d063d3f0709ffd",
-  "tutor_offer_essay_weekly": "afe4c4b9c3557ff44d84613840c2fc86e30a2d8fbc76648a4aaef1c09100fbc8",
+  "tutor_offer_choose_focus_description": "a52f3dde1edb09843551fa294b17e8dd277c2eaf1f55e651926d299e8fb0a1c4",
+  "tutor_offer_country_applied": "6752976c86e7654a6e81670127212e26664328c0cfa81fe97b3f7d3658d0253b",
+  "tutor_offer_country_description": "7e99dda15a3bb180ae9d092725030c0bc44802f9d731c906c769adf83bd066dc",
+  "tutor_offer_essay_biweekly": "d2097dee7bb040049ae3db20b57bf372d7eee7c62ffd8cae70a107c75329aef9",
+  "tutor_offer_essay_final_weeks": "ef0afea1a6f454a05d6ddc7baa4e31fb7659fba0b77c7b6a23ee22498de51d39",
+  "tutor_offer_essay_gate": "3563fa68bb9bb6dd1230ea8d42ab1846bce6e48e8f1048fbf94db00e497b29fa",
+  "tutor_offer_essay_weekly": "782fd4fd0413b174b99f96ee2e6b6e989867e5114afda3db29484f5c816f3d51",
   "tutor_offer_goal": "c82a4788b6b89c5c791aa41114d56888b4c6190184bee9780a435d7f0ea97972",
-  "tutor_offer_goal_gate": "481262bf8e5d2969a5985853021858ec2e295de2c33fa06f10fe8f262993dc92",
+  "tutor_offer_goal_gate": "ef935027f415caf2ce627ebd6008fd0cae411abd62e3c1a26d225df81a552e3d",
   "tutor_offer_home_country_saved": "43b9ac0cd8fb550f3e7abaeaa08a2185bd1c096bb5b5e822ba9434108eb85f5a",
   "tutor_offer_home_country_title": "aa2394b7ca333ea7ca129f1852904043166d072a6a0a680b463b8f913f9fa1a8",
   "tutor_offer_logbook": "5b36606af035780324d145030b8066834a30aa827bca337f05c3ee1ae304325b",
@@ -85,16 +85,16 @@
   "tutor_offer_memory": "1059e71cf298488d13b0fe3ae59979d981fe88cb4950543b3927fa23d162b6f9",
   "tutor_offer_memory_description": "da80f06d06b7a1ba07f343b610ef05da39d66a404e724bff8287b0e0cfd8bb77",
   "tutor_offer_mistakes": "6bca06ff4dbdfef321d48af2557e85744ab866c50cc566572e0db4f764df1cf3",
-  "tutor_offer_mistakes_open": "ee13063753f29dfe226055ec8a0ea69d57fdddf612de525866273410360b3d98",
+  "tutor_offer_mistakes_open": "dc8fe8dcd2a52d94866af88d2cd8c5a02bddd8d7fac4ef8f9a9c4318cd57e78a",
   "tutor_offer_mock": "f5fe6c41e972e71af3f26c6820ad8089e6e6f5244ee65bd457c9e85a30e66959",
   "tutor_offer_mock_by_subject": "0ee62fc543fcde3ac1dd062c0c655dafc7d60acb4ddb66c6decc41b7198d73fe",
   "tutor_offer_mock_description": "e2b4f342c2543b6e849c3f431f58354ed3cf51d15e5c16f78b21d1a517afadcc",
-  "tutor_offer_mock_gate": "1955f3d015d9622941fb230971152abd07ce2d4290ae6e23242ac09d10cf8601",
+  "tutor_offer_mock_gate": "47ad22873a165d9cb2656e79c9ea82943992d6cf0d6aeeed2999c28801d9e367",
   "tutor_offer_open": "46fd49386d6876f7a523aaa5144da41847a4003e2a9a054778c5542d00b17106",
   "tutor_offer_plus": "c32ba82af1d33e872af81535f06c9b9dd0a7a6b3d9505bfd4a88b1a87c21637a",
   "tutor_offer_plus_description": "436434d560aa04f4832bd2c6c4b5a03c71d52899e6964683450fe8644d17b9ef",
   "tutor_offer_plus_subscribed": "73152379d1bf6a75e9222595ff2e54300392a5e38cacfeb565a78a0c2f417364",
-  "tutor_offer_practice": "ffb1a85dd1acb2270113f26a0204d71645f6da3b0a41cb648f91404d7dcf12a5",
+  "tutor_offer_practice": "88557cdb59e073a0c912859d7eb8f53e9370b8db53041d383b3d1940ec7769ca",
   "tutor_offer_pronunciation": "4c78826ae22d9c92854c1bb22ecda1d6ea87797b9d1f424656356d7ae4376a84",
   "tutor_offer_start": "58c67ccd36c73311df8ea8fd6d8d37fbb4668d27b72084cf9ef045e952ba2518",
   "tutor_offer_start_goal": "ab3bb30f16464f3491d154432dbab8f703c02e7996a58e5f4097b64d10d758c0",
@@ -105,10 +105,10 @@
   "tutor_offer_variety_description": "688f320bedb1ea6173079135aeeb1a77f4787615917603720cb5d9d97ae51683",
   "tutor_page_sign_up": "349a8b2de9f39977b0cd54eebcff21a3a4643f4deec83e02a949af825eb65ab3",
   "tutor_plan_change_apply": "1beaee74a33604511234d6000dd063567b3e4b8ba7ec4946e952c1c591d3c2d7",
-  "tutor_plan_change_declined": "8a870cae6f0fbbfecea836cf94bee8f71536df095c2606a2bcec1fb53d7680d8",
-  "tutor_plan_change_failed": "d8688098102e1caea4ef597e8463419d5e2028514d098d31dd58fd0a7ad776dc",
+  "tutor_plan_change_declined": "59f1b48429428aae3846d8760861d1795546cbc52c95a0e68772e6835d7cb338",
+  "tutor_plan_change_failed": "2229501bdd0e5558e9629622b41a668f9fb61c159a95118b7240b6e10ac8bbf2",
   "tutor_plan_change_not_now": "9f4ffa82fb8a5e96504b1bd549c8a530ebe9385f292ebfac39a596be0089c2a2",
-  "tutor_plan_change_replaced": "3032d26f37c73d95068c075097a710bdf204a112dde28c927cafbb75e22809f6",
+  "tutor_plan_change_replaced": "96bfbc6ba301f09cd1aef20f4747c51fda6420c58f60fc09399a20dfec759724",
   "tutor_plan_change_undo": "6ad410121d29f5943b2fec938751b3984ab5f47b5793e1882340cee81a19497e",
   "tutor_quote": "142644ad3e9a2d4521423d0af97b9d601f7685aa5237d4ea9afc88575e5958d6",
   "tutor_quote_answer": "0da48401c411cd0c7f3efe6bef0e00775dfe9842de17e7805c0ee3e6ab16aa61",
@@ -120,19 +120,19 @@
   "tutor_suggest_chapter": "0610b647a7d6162dd2153d4ee2802faf815ff3f1df0f2b9913469a1d42b34d25",
   "tutor_suggest_deeper": "39a53ae2307cf692a117898902176e95286b2033a7dd23086e4c374925da1228",
   "tutor_suggest_example": "642a96bff76cedbf7de42b553c58a1bfe1f1501267ef8adacc1cfa5398e967ed",
-  "tutor_suggest_item_asking": "dac01d585de4bdcf832eca35be4525a006253ad077f367d12c5ab19c6555a437",
-  "tutor_suggest_item_idea": "8628f3a88f1fc917edb2ffb271a56fab8e08e2540cf44d86a09e09f52cfb8a84",
+  "tutor_suggest_item_asking": "4c19c28a6472c054f7523c9bf562cdc7047835a8e310fda7a45151c6cd63fd3f",
+  "tutor_suggest_item_idea": "e6070202a9f63742833929c5649b7645e20791518642b2184bf314546f3e08a3",
   "tutor_suggest_mock_missed": "7979cbfa00688197ae563732981bd886862e08e414829649bf6332d4465c4233",
   "tutor_suggest_mock_practice": "43f0fbeb43afc6550f02b5796a4ff7de29b57f0b4cd2d1aa67a447ab7f7565b7",
   "tutor_suggest_plan_next": "3a1deac59e9440439018c88221276f985c9839385eb065ffaf5a43000f1a1165",
-  "tutor_suggest_plan_today": "95ac62abab290de867988cc1f350971d7d49d0617bf6d8e14f2a10c698d26cbf",
+  "tutor_suggest_plan_today": "0a14fd5d9a8ada1b1de7e4c42748de7030506895ab4cff75ac44ce786a9a2e65",
   "tutor_suggest_simpler": "dd2a074ac7e18521f4863cbd1249177f38197e57465daae7e300bc380bee4f19",
   "tutor_suggest_subject_cover": "2255c5770f90caf229630d797bcda7020f1ad3e83826496de199e5152c59c4d3",
   "tutor_suggest_subject_left": "70ceadc7b8f46aee734b7c75b6114fbcb70dd74c4528ad3493558d2e0e811a91",
   "tutor_suggest_walk_through": "4e291482ee5ccc313e837137f9313f0a281e310a14b5635c4aeedc73ea665036",
   "tutor_thinking": "480234a0ce4b39601f69d3aafd9059c29d2372d05b8307e99c89d96702df3c33",
   "tutor_today": "6a6c5b8872b324a27155c2a5e1531309a2dbf44fbec67f4630a4198cd2445108",
-  "tutor_try_again": "06e465e85734398d3a4e97eb2145c38f05d06095dd1467e61af8c5929551d57b",
+  "tutor_try_again": "d1d189afd7c29759290325c0265cb9878d32603fa61d81591e460030a527e036",
   "tutor_yesterday": "219e1e594b6f6138e3450eadc63193fdd0cc16ffb683bcc0994e1b697206827c",
   "tutor_your_buddy": "42f38532ff515a27e5a255c3cdb2e13b5ea91df3a0261ae426b0cdd49810e7f4"
 }
@@ -148,18 +148,18 @@
     <string name="tutor_ask_plan">Preguntar a %1$s sobre tu plan</string>
     <string name="tutor_ask_subject">Preguntar a %1$s sobre esta materia</string>
     <string name="tutor_ask_module">Preguntar a %1$s sobre este módulo</string>
-    <string name="tutor_ask_answer">Pregunta a %1$s sobre tu respuesta</string>
-    <string name="tutor_ask_question">Pregunta a %1$s sobre esta pregunta</string>
-    <string name="tutor_ask_screen">Pregunta a %1$s sobre esta pantalla</string>
+    <string name="tutor_ask_answer">Preguntar a %1$s sobre tu respuesta</string>
+    <string name="tutor_ask_question">Preguntar a %1$s sobre esta pregunta</string>
+    <string name="tutor_ask_screen">Preguntar a %1$s sobre esta pantalla</string>
     <string name="tutor_description_answer">Pregunta sobre tu respuesta</string>
-    <string name="tutor_description_step">Pregunta sobre esta pantalla</string>
+    <string name="tutor_description_step">Preguntar sobre esta pantalla</string>
     <string name="tutor_description_chapter">Haz preguntas sobre este capítulo</string>
     <string name="tutor_description_lesson">Haz preguntas sobre esta lección</string>
     <string name="tutor_description_mock">Haz preguntas sobre este simulacro</string>
     <string name="tutor_description_plan">Haz preguntas sobre tu plan</string>
     <string name="tutor_description_subject">Haz preguntas sobre esta materia</string>
     <string name="tutor_description_module">Haz preguntas sobre este módulo</string>
-    <string name="tutor_description_item">Consultar sobre esta pregunta</string>
+    <string name="tutor_description_item">Preguntar sobre esta pregunta</string>
     <string name="tutor_close">Cerrar preguntas</string>
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">Sobre “%1$s”</string>
@@ -180,9 +180,9 @@
     <string name="tutor_loading">Cargando la conversación…</string>
     <string name="tutor_get_answer">Obtener respuesta</string>
     <string name="tutor_not_answered">Esta pregunta quedó sin respuesta.</string>
-    <string name="tutor_answer_failed">No pudimos completar esta respuesta.</string>
-    <string name="tutor_check_again">Volver a verificar</string>
-    <string name="tutor_no_answer">No hay una respuesta disponible.</string>
+    <string name="tutor_answer_failed">No pudimos terminar esta respuesta.</string>
+    <string name="tutor_check_again">Volver a comprobar</string>
+    <string name="tutor_no_answer">No hay respuesta disponible.</string>
     <string name="tutor_thinking">Pensando…</string>
     <string name="tutor_load_earlier">Cargar preguntas anteriores</string>
     <string name="tutor_load_earlier_failed">No se pudieron cargar las preguntas anteriores. Inténtalo de nuevo.</string>
@@ -193,19 +193,19 @@
     <string name="tutor_error_failed">Algo salió mal. Inténtalo de nuevo.</string>
     <string name="tutor_error_last_question">No pudimos enviar tu última pregunta. Inténtalo de nuevo.</string>
     <string name="tutor_sign_in">Iniciar sesión</string>
-    <string name="tutor_try_again">Intentar de nuevo</string>
+    <string name="tutor_try_again">Reintentar</string>
     <string name="tutor_send">Enviar</string>
     <string name="tutor_retry_last_question">Volver a enviar la última pregunta</string>
     <string name="tutor_suggest_walk_through">Explícame esta respuesta paso a paso</string>
     <string name="tutor_suggest_chapter">¿Qué podré hacer al terminar este capítulo?</string>
     <string name="tutor_suggest_mock_practice">¿Qué debería practicar primero?</string>
     <string name="tutor_suggest_mock_missed">¿Por qué me equivoqué en estas preguntas?</string>
-    <string name="tutor_suggest_plan_today">¿Por qué estoy estudiando esto hoy?</string>
+    <string name="tutor_suggest_plan_today">¿Por qué estudio esto hoy?</string>
     <string name="tutor_suggest_plan_next">¿Qué sigue?</string>
     <string name="tutor_suggest_subject_left">¿Qué me falta estudiar aquí?</string>
     <string name="tutor_suggest_subject_cover">¿Mi plan cubre todo?</string>
-    <string name="tutor_suggest_item_asking">¿Qué me pide esta pregunta?</string>
-    <string name="tutor_suggest_item_idea">¿Con qué concepto se relaciona esta pregunta?</string>
+    <string name="tutor_suggest_item_asking">¿Qué pide esta pregunta?</string>
+    <string name="tutor_suggest_item_idea">¿De qué concepto trata esta pregunta?</string>
     <string name="tutor_suggest_simpler">Explícamelo de forma más sencilla</string>
     <string name="tutor_suggest_deeper">Quiero profundizar</string>
     <string name="tutor_suggest_example">Dame otro ejemplo</string>
@@ -222,43 +222,43 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="tutor_offer_start">Empezar</string>
     <!-- [action] Button or mission prompting the learner to practice. -->
-    <string name="tutor_offer_practice">Práctica</string>
+    <string name="tutor_offer_practice">A practicar</string>
     <string name="tutor_offer_call_paused">Por ahora, las llamadas están en pausa para todos. Inténtalo de nuevo más tarde.</string>
     <string name="tutor_offer_start_goal">Crear un nuevo objetivo</string>
     <!-- The goal the learner may start, in quotes. -->
     <string name="tutor_offer_goal">“%1$s”</string>
     <!-- On that card when the free plan doesn't let the learner start another goal now: the lock can come from the goals they follow at the same time or from the new goals they started recently, so it names neither. Plus is the name of Zoonk's paid plan, not the word "more". -->
-    <string name="tutor_offer_goal_gate">Iniciar otro objetivo requiere una suscripción</string>
+    <string name="tutor_offer_goal_gate">Necesitas una suscripción para crear otro objetivo</string>
     <string name="tutor_offer_catalog_course">Un curso ya disponible en el catálogo</string>
     <string name="tutor_offer_chapter_test">Prueba: %1$s</string>
     <plurals name="tutor_offer_chapter_test_lessons">
-        <item quantity="one">Si apruebas, puedes saltarte %d lección que ya conoces.</item>
-        <item quantity="many">Si apruebas, puedes saltarte hasta %d lecciones que ya conoces.</item>
-        <item quantity="other">Si apruebas, puedes saltarte hasta %d lecciones que ya conoces.</item>
+        <item quantity="one">Apruébala para saltarte %d lección que ya conoces.</item>
+        <item quantity="many">Apruébala para saltarte hasta %d lecciones que ya conoces.</item>
+        <item quantity="other">Apruébala para saltarte hasta %d lecciones que ya conoces.</item>
     </plurals>
     <string name="tutor_offer_take_test">Hacer la prueba</string>
     <string name="tutor_offer_choose_focus">Elegir en qué enfocarte</string>
-    <string name="tutor_offer_choose_focus_description">Descubre a qué materias dedicar más tiempo de estudio.</string>
+    <string name="tutor_offer_choose_focus_description">Descubre a qué materias conviene dedicar más tiempo de estudio.</string>
     <!-- %1$s is the character's name, %2$s their role, like "a barista". -->
-    <string name="tutor_offer_call_with">Una llamada breve para hablar con %1$s, %2$s.</string>
+    <string name="tutor_offer_call_with">Una breve llamada de voz con %1$s, %2$s.</string>
     <string name="tutor_offer_call">Una breve llamada de voz, a tu nivel.</string>
     <string name="tutor_offer_mock">Hacer un simulacro</string>
     <string name="tutor_offer_mock_description">Cuando quieras: un día completo de examen o medio día</string>
     <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
     <string name="tutor_offer_mock_by_subject">Cuando quieras: un día completo de examen, medio día o una materia</string>
-    <string name="tutor_offer_mock_gate">Los simulacros requieren una suscripción</string>
+    <string name="tutor_offer_mock_gate">Necesitas una suscripción para hacer simulacros</string>
     <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
-    <string name="tutor_offer_essay_weekly">Práctica semanal en tu plan, con calificación de cada borrador.</string>
+    <string name="tutor_offer_essay_weekly">Tu plan incluye práctica cada semana, con una calificación por borrador.</string>
     <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
-    <string name="tutor_offer_essay_biweekly">Práctica cada dos semanas en tu plan, con calificación de cada borrador.</string>
+    <string name="tutor_offer_essay_biweekly">Tu plan incluye práctica cada dos semanas, con una calificación por borrador.</string>
     <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
-    <string name="tutor_offer_essay_final_weeks">Práctica en las últimas semanas antes del examen, con calificación de cada borrador.</string>
-    <string name="tutor_offer_essay_gate">La práctica de redacción requiere una suscripción</string>
+    <string name="tutor_offer_essay_final_weeks">Práctica en las últimas semanas antes del examen, con una calificación por borrador.</string>
+    <string name="tutor_offer_essay_gate">Necesitas una suscripción para practicar redacción</string>
     <string name="tutor_offer_mistakes">Cuaderno de errores</string>
     <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">%d error por corregir, con práctica para repasarlo.</item>
-        <item quantity="many">%d errores por corregir, con práctica para repasar cada uno.</item>
-        <item quantity="other">%d errores por corregir, con práctica para repasar cada uno.</item>
+        <item quantity="one">%d error por corregir, con ejercicios para repasarlo.</item>
+        <item quantity="many">%d errores por corregir, con ejercicios para repasar cada uno.</item>
+        <item quantity="other">%d errores por corregir, con ejercicios para repasar cada uno.</item>
     </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Volver a decir %d palabra</item>
@@ -302,9 +302,9 @@
     <string name="tutor_plan_change_apply">Aplicar</string>
     <string name="tutor_plan_change_not_now">Ahora no</string>
     <string name="tutor_plan_change_undo">Deshacer</string>
-    <string name="tutor_plan_change_declined">Tu plan sigue igual.</string>
-    <string name="tutor_plan_change_replaced">Esta sugerencia se reemplazó por una más reciente.</string>
-    <string name="tutor_plan_change_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="tutor_plan_change_declined">Tu plan queda como estaba.</string>
+    <string name="tutor_plan_change_replaced">Una sugerencia más reciente reemplazó esta.</string>
+    <string name="tutor_plan_change_failed">No se guardó. Inténtalo de nuevo.</string>
     <!-- Above the questions asked that day, in the buddy's conversation. -->
     <string name="tutor_today">Hoy</string>
     <string name="tutor_yesterday">Ayer</string>
@@ -312,9 +312,9 @@
     <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
     <string name="tutor_offer_home_country_title">Dónde vives: %1$s</string>
     <!-- A buddy's card offering a new content country for the plan, under its title "Content country: …". -->
-    <string name="tutor_offer_country_description">Al aplicarlo, se vuelve a crear tu plan para este país. Las lecciones que terminaste siguen completadas.</string>
+    <string name="tutor_offer_country_description">Al aplicarlo, tu plan se vuelve a preparar para este país. Las lecciones que terminaste siguen marcadas como completadas.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
-    <string name="tutor_offer_country_applied">Guardado. Tu nuevo plan se está preparando y puedes seguir estudiando.</string>
+    <string name="tutor_offer_country_applied">Guardado. Estamos preparando tu nuevo plan y puedes seguir estudiando.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->
     <string name="tutor_offer_home_country_saved">Guardado. Puedes cambiarlo en Preferencias.</string>
 </resources>

@@ -10,7 +10,7 @@
   "stats_belt_black": "11e1613f370908bb83e1d225e6abaf77777ecb167cd13dd7aee67cdcba6f818a",
   "stats_belt_blue": "94bf3ea52e3a53960709ceeb9be153dbcf891a17d27334f68d982b0b7b791173",
   "stats_belt_brown": "04cb33b9ef25d4fbf72c795a0f881d78d234fe05765760da734852e16dd82af9",
-  "stats_belt_coming": "46ae0492d2c2f5d9d093c8e9595dee0e7e896da351e6745ddb4e2996b8a90bb7",
+  "stats_belt_coming": "3037c29a090bd13e07b638ea006b516131e378786858752be1ca137f01802a6d",
   "stats_belt_current": "16be4194d9d62ed609d28c2f6a761fb297e9f7fd95bf63b1b8d3e01cd9508630",
   "stats_belt_earned": "8a7000ac32c84aeea779133d91a5dfca4e6cbd4db03eef87d720f53d1460775f",
   "stats_belt_gray": "96e07d6e15b6ca51dcfae74249390d364c1f216539cb03682184d9445d0beb90",
@@ -22,7 +22,7 @@
   "stats_belt_yellow": "3be4e2b029c5dce39ca0dd28dcf5a7b8c11ed822a4b3d6bb82b25f98f3d94e92",
   "stats_belts": "3dcf0c2c7860b351197041d2db07e0c45b9a41344c8090c7ef519bab53f61559",
   "stats_best_day": "625f136a5c0832cf6c95bb5aa974ab8f6c1d2c123c066319a8e8a4a264199d21",
-  "stats_best_day_readout": "d4748d736ddcfe73db09b363c8145a53d3a07a77bb0d4df411e34c8ce73cadb4",
+  "stats_best_day_readout": "b15b4fb37517e0e98d753d7e3e0af27d4fc7e05a79727e34e89f2c63e13b7c76",
   "stats_best_day_same": "45e0a3dc658003644676ddeb01d2554b0fc2bdf8a27c9bc7afeb7384c060e63c",
   "stats_best_time": "62f05858edf7f99679b59ab30d37ccfe216f4d706d983377a6e477bab8e67c85",
   "stats_bp": "5fd0406ce1f4fe5e4e9d8068a62468aab1f4f0c4cd5494977f1c4fb88bdf54bf",
@@ -41,7 +41,7 @@
   "stats_even_week_readout": "1243d7ba64942df937f2accfc76007fb9a507091a60eabed7caf9200d52251ff",
   "stats_even_week_same": "a078e4f0e8878f06edc285121a8aee44c14c7148f06239c50add505036b1ec14",
   "stats_evening": "5fbc1e9fc97d10925c851611727a4d2a63fe270c6f1a1601890b459de3c2ed5a",
-  "stats_every_belt": "136ce2ec6a4eb3a27aad0ad4fa556297dd245fb8c4b82b78f3fb04061256c034",
+  "stats_every_belt": "1f6c99a4a2f6cb84a3d515d81bfc3bb9e2183f735dfc1aa0f240ccd63d9e7a26",
   "stats_full_on_days": "bbc57884be4dec5a3c128c3e22b96f9d3e67c58f42a31290b757db009cb9cc77",
   "stats_go_to_today": "0789652f8fbc6e7e730ffee55a184f9557bf6b8c1bb2c98cdd9b9878fbee57f9",
   "stats_less": "ff14373454bdb374154cd68dec7747bfd367166030441dd11b380771dff99372",
@@ -50,11 +50,11 @@
   "stats_level_readout": "49081031384cef564720d6f65b405809f33b8de20ea8c71a2461260a346615e6",
   "stats_more": "3c9b415621969a20d3937c6cdeed6aa58b9fc2a2686926306e935d3b09069dc3",
   "stats_morning": "d7e399f5c196ac79d79b3d388364feeb5d1fcca0e5f513bc1ff65f3f9305bfea",
-  "stats_never_full": "e593bd7c528a48589077462c2fdbfe0bed6b35dad2fc34ba63af2309a2de0a89",
+  "stats_never_full": "b37a829eb8abb54379d9df9572fcb107c7fa39e8ea9e8e95f432f99e3ce4bd62",
   "stats_night": "65629ca6bc00acda94ef12ea600740c4f29f8f658a8ee428092899df5083ca54",
   "stats_no_answers": "65dc192d7fa09e784cbaff201d7ec6650aa62da3d3902434feab9b1584d0324c",
   "stats_no_energy": "05320e5c748718ae75ff70a2382d1e5c66ccb0889456c67406b066fdd615d651",
-  "stats_no_study": "7c799abfa821856c3e0a2c1206ba8650ef41c845bfecf539eaccfd89bfba481f",
+  "stats_no_study": "4d16fb8a61e8c0446e8beadc0aaec28ae3b416c6f5931bd8de18ee9d807aba39",
   "stats_not_enough_answers": "254b257349fa84bdd7b07775f23d48947689b40d76c4ed02dacb3e8d2db0d9a7",
   "stats_not_yet": "a1cbdba330cc24f8cbacad99abcbfd7c18ccfe0d34fe96466395b1220f24121e",
   "stats_overview": "e69870ba694ad885fda085221b01b0f8bdd17abeb12b254d16f4e410adf1493e",
@@ -94,7 +94,7 @@
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Igual</string>
     <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">Mejor día: %1$s</string>
+    <string name="stats_best_day_readout">%1$s mejor día</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s todos los días</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
@@ -109,7 +109,7 @@
     <string name="stats_not_enough_answers">Aún no hay suficientes respuestas</string>
     <string name="stats_best_time">Mejor momento</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
-    <string name="stats_every_belt">Todos los cinturones obtenidos</string>
+    <string name="stats_every_belt">Conseguiste todos los cinturones</string>
     <!-- [belt-status] Indicates that the learner has earned the belt. -->
     <string name="stats_belt_earned">Obtenido</string>
     <!-- [belt-status] Label identifying the learner’s current belt. -->
@@ -117,7 +117,7 @@
     <!-- In place of the weekly score chart while it has fewer than two weeks to draw. -->
     <string name="stats_trend_after_two_weeks">Verás tu tendencia después de dos semanas de estudio</string>
     <!-- The key under the belt row: a folded belt is one the learner hasn't earned yet. -->
-    <string name="stats_belt_coming">Próximo</string>
+    <string name="stats_belt_coming">Por conseguir</string>
     <!-- Each belt's one-word name under its drawing in the row of every belt. -->
     <string name="stats_belt_white">Blanco</string>
     <string name="stats_belt_yellow">Amarillo</string>
@@ -145,7 +145,7 @@
         <item quantity="other">%1$s días de estudio en los últimos %2$d meses</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
-    <string name="stats_no_study">Sin actividad</string>
+    <string name="stats_no_study">Sin estudio</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
     <plurals name="stats_lesson_count">
         <item quantity="one">%1$s lección</item>
@@ -218,7 +218,7 @@
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">Últimos 30 días</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
-    <string name="stats_never_full">Nunca se llenó</string>
+    <string name="stats_never_full">Nunca llegó al 100%</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
     <plurals name="stats_full_on_days">
         <item quantity="one">Al máximo durante %1$s día</item>

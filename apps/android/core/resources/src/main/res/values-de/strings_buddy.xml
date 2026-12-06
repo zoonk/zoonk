@@ -6,7 +6,7 @@
   "buddy_tagline_beep": "496944e9b02aeae6c9affd3129ddf2e084676f3938e98eb8907ade518f400afc",
   "buddy_tagline_noodle": "e95d8ea82d38b46452c952274dd22d5e67c9b6f6e882e8641d2f269ba23f3da0",
   "buddy_tagline_otto": "f0793123004861304cdafecbc9d0faa9fd92b283135517b8bd8a2b96bca5bd38",
-  "buddy_tagline_zu": "1c1ecc782c6df6fbd7cda4f562f5617cb3e7a2eae18d3dbb701df2239de93d5e"
+  "buddy_tagline_zu": "1ea73edc5f840988a77dc4025a37fdad0dc97daaed15d973cf4ef2964a7afd40"
 }
 -->
 <resources>
@@ -15,7 +15,7 @@
     <!-- [profile-or-buddy-name] Label of the field for a custom buddy name. -->
     <string name="buddy_picker_name">Name</string>
     <!-- Under the buddy Zu, an alien, in the buddy picker. -->
-    <string name="buddy_tagline_zu">Neugieriger Außerirdischer</string>
+    <string name="buddy_tagline_zu">Neugieriges Alien</string>
     <!-- Under the buddy Noodle, a brain, in the buddy picker. -->
     <string name="buddy_tagline_noodle">Gehirn mit Beinen</string>
     <!-- Under the buddy Beep, a robot, in the buddy picker. -->

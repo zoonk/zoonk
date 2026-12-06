@@ -4,9 +4,9 @@
   "stats_activity": "478395044c0bcbc3d0ad42c0e5d50125bdc52bfa44db6105681e7a63957eda81",
   "stats_afternoon": "f2ba40b129d0781a9516146c9a3566e65425ad6d808018a71f8990f1eeeeadfe",
   "stats_answer_count": "a61d5c8dbd2d5c410213e0c33ecb7e6418b3a54cae13ae2fcf5c0d42a3c6bba4",
-  "stats_answer_more": "86c14d64bc8c2edb86a08cd9582e78082fc158e519c9ecf6ffabca0e6262ef7e",
+  "stats_answer_more": "afcdfacd97b39f4da4f5dc656ea12591f771bb7bc8b1630d9f96bf64653288f2",
   "stats_answers_to_count": "811d426ccc4db1741b80d2ef1d2418c85ff4ce12fb9b3f805d9ae98a5a067053",
-  "stats_belt_at": "9e65bb473fee9b8edf0a7b7614d2d0160d831f742e0201ace4c5ff22a77bc091",
+  "stats_belt_at": "527aa38f5b504a4fcd567abf6312fff147ca0ac525835d3ef3c7e977e03d9fca",
   "stats_belt_black": "4c59dde7f2b1c9584b34e3fedacbcf47b423a2ce73b9c63c84810c5ea8e2000a",
   "stats_belt_blue": "940db92ba3976240c16e9ed265a6366643238c9278c35827c778b3a351c652e0",
   "stats_belt_brown": "e1020855bc25137454a844b6a6e7cd4247085561b8501d8304b9f6e4ba7faf98",
@@ -22,7 +22,7 @@
   "stats_belt_yellow": "dd99fe261a3f6532b50beefac90f1fcc1d5d9d2527134b8874ecb377ebc2c630",
   "stats_belts": "4f5bf5265cce60a20d0253f7632c74993a5c6c39ee102461220ef5ed1115a714",
   "stats_best_day": "c9343adb1e39e7fbb331bd258e356567bb1f7bec9226d342fefb84d74843f590",
-  "stats_best_day_readout": "43dabc0557cdeb6298acdab8c3bdff3227b3ca33ba13d1ded35f45b5f3796ff4",
+  "stats_best_day_readout": "e3dc93a21eb8691b0d9c0df3f7101be56e243b3376519221313615500e5b7c6b",
   "stats_best_day_same": "6e35cb41f55ecc1ba99ea7d096ffef56e0701ee6f48ee5a5927970bf9b4ad94d",
   "stats_best_time": "7de3d7ebe0b08a0d6f3197f3a61f4aab7a25aedd1e47d96d4af583e798e74233",
   "stats_bp": "49c2eeb527571332651a3790361877acfe5a999a3355dd4b38218af220feebc1",
@@ -37,8 +37,8 @@
   "stats_energy": "32f6033d4147aad3f397aca196e1f62ebe9ff078d11e21339611dabf4d7baa33",
   "stats_energy_amount": "2c67628c9cdeee90eadcf4bdfdcf0d4c7edd37ca9a102bee401d490c88228b8a",
   "stats_energy_by_day": "fc2482aeb3fa026cf2a7f0332164487d1e3965f87dff67cfd1bfc681c806c1a9",
-  "stats_energy_today": "1d649d7c8681ae1a47d9b3e1b7b94264577da4d68b3a70f457e1c479c5ea6f14",
-  "stats_even_week_readout": "a23e29be5586e71d69f13cc4ee8ceb98a7834c98ec7d2068344dd33fca2de0c8",
+  "stats_energy_today": "8ed2b5aca085b40bc76eda35bd9d98db31ed4dc249ef1f44a6477be9bc18ed24",
+  "stats_even_week_readout": "02fa032f9f64f3310ed12645f82f5281f963833e884d733315d0b18bc05538fd",
   "stats_even_week_same": "9f85f75da491ddff2180a0e7767bee0dc4d734ae30cbafc4392c4797f4d7606d",
   "stats_evening": "9fafdf75fd6bb534c280dd23b1e7ddfcb2cf3217c79f6918bb727a3f5c0950ef",
   "stats_every_belt": "db1fecb6e5a872f11142316319c09b9364026a3ab23ce97fb7d38ca6fac8a62a",
@@ -50,13 +50,13 @@
   "stats_level_readout": "8a9e27798655326b17c96f08327072ba5d62df14d60dd8995a7d555116ee245d",
   "stats_more": "f589b37abbfdc48c0364cb157c295eba8bf88597405f0461262ba15b60b592ad",
   "stats_morning": "80ac19c01a99db65e82cded8094c664e595ed4213c94c2e2239ab66f5d5471c1",
-  "stats_never_full": "a05bf908f706ac488956828e85322f0981c0f128a13203db2476cdb6f241acaf",
+  "stats_never_full": "ce50ecdc4082b81f298c01a4e7561857415e4e26c8e19abb23ba7b40a152bfaf",
   "stats_night": "3149ad09bbd0ebf51e2110adb4dbf2bbc44216d333547e28197d18a6d86966c8",
   "stats_no_answers": "7a18a3fa1d2d51b4be46a497701e36de399b260a3ddfc8d7c0454adc3c1f757d",
   "stats_no_energy": "24940d14392a7ee4edd4dadaed432b37186926686bf5de33d088e04fcd5e95b2",
   "stats_no_study": "7bc7fb4b834e1363a8970d4c0e563be7ffd774a443d68314c36bcdaf59b2785a",
   "stats_not_enough_answers": "276ed0aacb4a5863648f67fda1c7f5cdf5f54177d459e2a5d7ba9344e1cf3636",
-  "stats_not_yet": "562ba61b1a5dd9e118725b6e9e35a983f134a1266be0d8bf409bf0d19bb05cab",
+  "stats_not_yet": "00db5ab5d9aa6ebf7e1a6be98225a078143b4665a0d62b23f208eb9ad11096d1",
   "stats_overview": "6a925434d0b1d487401a59d62acffa8cbba73d4e2a414d681be122bfa9fae96b",
   "stats_part_failed": "d39faf0cf964e62bb471882921e130b0b041971d8be3e7fbf7c1d042d4c02b09",
   "stats_past_30_days": "b520ea7236fd1dab2a305b10bba860bc85d89a8c332fb7968412e5976dc34736",
@@ -87,16 +87,16 @@
     <string name="stats_empty_line">最初のレッスンを終えると表示されます。</string>
     <string name="stats_go_to_today">今日</string>
     <!-- [stat-placeholder] The statistic has no value yet. -->
-    <string name="stats_not_yet">まだ</string>
+    <string name="stats_not_yet">まだありません</string>
     <string name="stats_part_failed">この部分を読み込めませんでした。</string>
     <string name="stats_days_studied">学習した日数</string>
     <string name="stats_best_day">正答率が最も高い曜日</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">同じ</string>
     <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$sが最高の日</string>
+    <string name="stats_best_day_readout">%1$sがいちばん好調</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
-    <string name="stats_even_week_readout">%1$s毎日</string>
+    <string name="stats_even_week_readout">毎日%1$s</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
     <string name="stats_even_week_same">同じ</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
@@ -174,7 +174,7 @@
     <!-- %1$s is a weekday's full name, such as "Thursday". -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from midnight to 6 AM. -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from 6 PM to midnight. -->
-    <string name="stats_answer_more">さらに問題に答えると、調子のよい曜日や時間帯がわかります。</string>
+    <string name="stats_answer_more">問題にもっと答えると、いちばん成績がよい曜日や時間帯がわかります。</string>
     <!-- Answers given from midnight to 6 AM. -->
     <string name="stats_night">深夜・早朝</string>
     <string name="stats_morning">朝</string>
@@ -196,13 +196,13 @@
     <!-- Section title over every belt in order, on the Level page. -->
     <string name="stats_belts">帯一覧</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
-    <string name="stats_belt_at">%2$s脳力で%1$s</string>
+    <string name="stats_belt_at">%1$sは%2$s脳力から</string>
     <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
-    <string name="stats_energy_today">今日のエナジー：%1$s</string>
+    <string name="stats_energy_today">今日：%1$s</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">過去30日間</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
-    <string name="stats_never_full">満タンになったことはありません</string>
+    <string name="stats_never_full">満タンの日なし</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
     <plurals name="stats_full_on_days">
         <item quantity="other">%1$s日間エネルギーが満タン</item>

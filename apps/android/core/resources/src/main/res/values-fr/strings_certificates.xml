@@ -36,7 +36,7 @@
   "certificates_empty_title": "b31084ce741a643362375c2e1ed2b9f74a8a69c06f1021ec427d74941200cdaa",
   "certificates_gate_title": "2581c8260cffcfc20e2dd214d2d83f08ea405e4d3c96f58a10cc7438a94dbc41",
   "certificates_get": "1d0c5b0aa35272f5b618ffa97700418ce68d020c04316da9aba7f6ca13fc31be",
-  "certificates_issued_on": "479d2da005d0a92c5f6ab6dcf6bb5a353f19e31aaf7e5c2e6476eabc641c52c8",
+  "certificates_issued_on": "9d334d27b7328ef1869ed72783884912dc28d6ad16f477f79825995e18111210",
   "certificates_language_level": "f936645d33aa96d85b46ffa2f0af48976c7ee2cada097f9b1eff75c0528c8ef2",
   "certificates_lessons": "0506d0f41a21df16d0626cad5416df7376fab6fa19f6fbbaca0f782eff5dfef4",
   "certificates_level_complete": "78daaadf564ceeb42bda38dff255724d3401a1780e52832db5691636f12dc4d8",
@@ -63,7 +63,7 @@
   "certificates_name_label": "fe3c63de1871a3529554f87facc7284f4c94edfd86dcb7de9e5d8b12392a53b3",
   "certificates_name_label_new": "deb8ba328eb6628c0865112691a25fa7d8b136d6621137069d00b9faeca17098",
   "certificates_name_placeholder": "b7c9536ef1657bc907312f9ea220ef257d76b811817b1a5e9ba334f33910fb90",
-  "certificates_name_save_failed": "ea1e1d728613a129a420ed7b700fdcdfdf43fc6860701ff59a5135fccca87bc8",
+  "certificates_name_save_failed": "f5565c865112702f019aad53428e947f0ef4ecf2b37208c53230932b51d91f48",
   "certificates_not_found": "b928a180c1575e28066b5cc3152a1e9128c1089d3dd31b795a1892f775e044ba",
   "certificates_of_completion": "7ee69a9ddf8383de0e89934df32054d0fe366d5c40ff3a1876c5a6eb11732be0",
   "certificates_picture_failed": "fa404c084c4838ace47c0bf3e3c3a3c39c8faff6f91c688a4c7c3e3b8dc24b6f",
@@ -114,7 +114,7 @@
     <string name="certificates_name_hint">Ce nom figure sur tes certificats et ton binôme l’utilise.</string>
     <string name="certificates_save">Enregistrer</string>
     <string name="certificates_cancel">Annuler</string>
-    <string name="certificates_name_save_failed">L’enregistrement a échoué. Réessaie.</string>
+    <string name="certificates_name_save_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <string name="certificates_share">Partager</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Ajouter à LinkedIn</string>
@@ -142,7 +142,7 @@
     <!-- Above a certificate's headline on its page, beside a check mark. -->
     <string name="certificates_verified">Certificat vérifié · délivré par Zoonk</string>
     <!-- Under a certificate's headline on its page. %1$s is the day it was issued, such as "October 28, 2026". -->
-    <string name="certificates_issued_on">Certificat de réussite, délivré le %1$s.</string>
+    <string name="certificates_issued_on">Certificat de fin de formation, délivré le %1$s.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Détails</string>
     <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->

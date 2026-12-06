@@ -25,10 +25,10 @@
   "memory_source_session": "5eca6025bcb00fff8b073b079757f617312d8d6e19def7f799cb92005297ab2a",
   "memory_source_you": "44edf8da009c2d939c8bc7eaa5d41fc678c834d723938f920cb70cdd082e42f8",
   "memory_undo": "5a53793910722e1a31624a451a2691d5ede66e4921f68ca0d76794cc6e17f9dc",
-  "memory_undo_failed": "c340683b4d6f6c98142b233f564cf3e6b7f14e946aaeff3e50e79b722d12dfe2",
+  "memory_undo_failed": "88cdd0cba71b5f916b1ef6ec5e18750438f94eadcece3b4f3b641894c8b18870",
   "memory_undo_retry": "8b7fd1d3f6f010d451e33eaa7dbe545ff970071be1e8e61e23e800f585bef00f",
   "memory_updated": "c3716f340c3a00ef57b7ceb7cd7ee3882ac71bd339e2aa792e07de3678298a3b",
-  "memory_updated_more": "84922ea2b41a200fc1fa42cd976942d652a5aae75b600284ee7f3db4679e2eb9",
+  "memory_updated_more": "4551ee343457ab6c34c7efe9790928f2e62b86d32114ac8cce164bd9c55779a2",
   "memory_use": "fd536cb298f483c7da9d01bab9a1aa5ae67f824145d18f55e48fbdfd689d87b0",
   "memory_use_description": "cbaaf3c4200d2a3263ef0457ca080a183390b3f7ebc30a97b4aee9d86018650d"
 }
@@ -66,14 +66,14 @@
     <string name="memory_sensitive_note">Zoonk nie zapisuje informacji o zdrowiu, religii ani innych wrażliwych danych, chyba że o to poprosisz.</string>
     <string name="memory_updated">Zaktualizowano pamięć:</string>
     <plurals name="memory_updated_more">
-        <item quantity="one">i jeszcze %d zmiana</item>
-        <item quantity="few">i jeszcze %d zmiany</item>
-        <item quantity="many">i jeszcze %d zmian</item>
-        <item quantity="other">i jeszcze %d modyfikacji</item>
+        <item quantity="one">i jeszcze %d dodatkowa zmiana</item>
+        <item quantity="few">i jeszcze %d dodatkowe zmiany</item>
+        <item quantity="many">i jeszcze %d dodatkowych zmian</item>
+        <item quantity="other">i jeszcze %d dodatkowej zmiany</item>
     </plurals>
     <string name="memory_undo">Cofnij</string>
     <string name="memory_change_undone">Cofnięto zmianę</string>
-    <string name="memory_undo_failed">Nie udało się cofnąć zmiany. W międzyczasie wprowadzono kolejną.</string>
+    <string name="memory_undo_failed">Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły.</string>
     <string name="memory_undo_retry">Nie udało się cofnąć zmiany. Spróbuj ponownie.</string>
     <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->
     <string name="memory_use_description">Osobiste przykłady, plany dopasowane do twojego tygodnia i rozmowy, w których %1$s pamięta to, co opowiadasz</string>

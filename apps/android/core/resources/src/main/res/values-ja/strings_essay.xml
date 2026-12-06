@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "essay_about_lines": "0bab9e889a920cb8d659b67919ee38ec2c7a410771c50887331eaf0ac6c5737c",
-  "essay_about_time": "2c77f6ee2749a1151c3fde1246b6fd411401b171bf4e93c6b564ea68aac3f9d4",
+  "essay_about_time": "361f5935b365e9840c06dfcc9dbca95850987a6783d6b4ac9b8a9c68c56656b4",
   "essay_back_on": "856adbafb8ca883483c76789a3757295e158c6046b87a9585c1e5649883f5689",
   "essay_back_to_today": "08800daefd37f4afb780f5e35f21fddebb6e1ae719f1b6b6f971f5bd7339ce14",
   "essay_back_tomorrow": "f5ab399b3492262d4a07ae3cc0e90b3d3f956c0fbc0ffbdefbe115c49a4e67e6",
@@ -35,9 +35,9 @@
   "essay_graded_earlier_version": "bc8da60776665224bbf235480219df8bded06edad299af08468c07e5d589815b",
   "essay_grading": "6e3d5ae237b8798a518f76cae53ba54bcf272b0c7eef87f528a55a1b6fb25d04",
   "essay_grading_criteria": "cc1caf1e3e648ebbf10f0e1d6f8553c08fa04cb3a2beff8f07b1230bfae3b9ad",
-  "essay_grading_slow": "22b1485efcedcfe39e2c4b6d6cb957e236a5e06c9b7dc54749b92622418669d7",
+  "essay_grading_slow": "0acd57be14434755c0fba3a865027ba05831b2680b7237a92db01b48128b2298",
   "essay_judged_on": "1dec3f545123817906b003c8809dad515c529b2bcc5f92f34c06f62853287ddc",
-  "essay_keep_writing": "bf22bf27cf32f08ae37cd730d1f6eeae538e1df81815ca856e1650ac794f73b6",
+  "essay_keep_writing": "95247fbd8621ae7e029016a62022ef2b2444c87b209d7cf5b7583622019b6802",
   "essay_language_errors": "b9eb56857210d14ccde45128812fec6b40a0d2fa81ba5046614ea10beb9bd591",
   "essay_left_for_tomorrow": "454cd2bfb46c9089cda20aa1875ab47f815d406c3f0f29f99c6af12b7c4fbf79",
   "essay_level_complete": "a409357539aa7929b73bd02d48b03aa490f5e198cf823558016e40421410f518",
@@ -69,7 +69,7 @@
   "essay_past_limit": "1bb26200aaeda46329f06f8189f0e295e20399f018335abbd1e70ea8e49accf6",
   "essay_past_line": "0517999fe475de47931f7571e5cada5d091b015d6de2c9b8f7e96181a49fa349",
   "essay_points": "cfd52f8436b365cd72fa2ee86a3d2fabd8057984a383ca1751d708d1a74d1372",
-  "essay_points_of": "74de6b45fab1d14d87a065be80d95d804d553e2d6a5c461bd23b56d54bde333d",
+  "essay_points_of": "ff889fc9d435f6a4926697175a196401f23842328b85ee60d4588c658ef9d83f",
   "essay_points_split": "b04f171879e988ce8686799338fdb3a9fa5795816912fb9f9222940af059268f",
   "essay_question": "0c6c4c97c1955f877273066c2ec3ffb1e9e9fee5a82e8bbaab171a870710ddc6",
   "essay_question_failed": "0f00c54282cd8d03aa902467812b86ffbaeddcba604708c87d18b41f5780d8b0",
@@ -79,7 +79,7 @@
   "essay_removed_detail": "a3dfc9492b56beffeb28b031c35d51fe0652e9ffbecc124f801715e9a8fbb569",
   "essay_rewrite": "44068783e30a2ffd2da39567a9c1c751554d85e8a75bcc2d722c2ee8721da784",
   "essay_rewrite_label": "4654f71e580d3450e41fc907c12100df0293aeb48ff8e74586224f050681d2b6",
-  "essay_score_of": "5ecd3430bfa212b660e7a02292e772773246c8c35aa3331e175fe05e78233261",
+  "essay_score_of": "79530b00db15f7250b5bb81110f86c844ef6a608205c1f4ec270806692bc3804",
   "essay_see_comments": "fb08822e3f1e67e39f418fc3a1a92f4fc1ab708c1f65986cfe15356cf2b3b890",
   "essay_send_failed": "eab999a6d7f51d76ee55b50bff100c053362019d7ed6bed028b5fd5305422fe9",
   "essay_short_exercise": "d3a293e64adae57861caadb790fb4cc9e1dfd2e9e723bc341dcf51a364cf7b3a",
@@ -106,12 +106,12 @@
   "essay_write_the_question": "41b0de0af8e4c166a0c8597cce7a4c0880003f4ee595418a1d15b6e4256687cb",
   "essay_writing_exercise": "82207c7b1133ad7f002d2a5c76824adfab10ca8fa4e3b607bb682cb3f46ab864",
   "essay_writing_exercise_detail": "45fceb67e385d6fc2102bb168e6e70a9a81bba03f4edfae0e50a057ff9a3d910",
-  "essay_writing_practice": "6cc69267401c7246e9111322a968e4eb40c4283c7dfabffe41bd0faf4ba90fc8",
+  "essay_writing_practice": "8fde6c04e1bf094eba1bd275a86138c49b6d55a4e12f9bf4c2c9ef83058b6124",
   "essay_writing_question": "192d1cca5b2f134ccaa1878d53b1125159f0ff2b2154a043b19216f8b3ccf972",
   "essay_writing_question_detail": "6f1c73f22440ff0c73c3f2674bcc2a1c334ec6415dd84885928699db0ce7b54b",
   "essay_written_answer": "7069699ad9155a697b2f3d28ebb7cf2406337affe2591ad8f09129eb0fcae8f8",
   "essay_you_wrote": "b33e12e5a41984c40129f35ee0e476f36489ef7a5c5106d436729a9564957038",
-  "essay_your_answer": "8d75c5c0bfb6a90c8ffff44e75d6009fe2a6cf70ffe5e21b49306d46ee299cdb",
+  "essay_your_answer": "b53ef2cc3931199c7a311f6f1ac9649a0f437c243457479b7d8d6799ac0f5c17",
   "essay_your_text": "0741229ac53703a02420d1c340e31c6c18c1b34ac6e23238cb406f91e23dea88",
   "essay_zero_blank_text": "5833e17abb7f64664c618d1ca0e0f0d1f7ebffe7c5a952ca410f32d58729c329",
   "essay_zero_blank_title": "8b7fb6cf3bd3b23c7da274f23126e2f887ed47cf3f001712a1b3d7840d22e143",
@@ -130,7 +130,7 @@
 }
 -->
 <resources>
-    <string name="essay_writing_practice">小論文の練習</string>
+    <string name="essay_writing_practice">文章を書く練習</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">短い記述練習</string>
     <!-- Under a short writing exercise after a lesson: what it's for. -->
@@ -156,19 +156,19 @@
     <string name="essay_graded_by_level">レベルで評価</string>
     <string name="essay_estimated_score">推定スコア</string>
     <string name="essay_written_answer">記述答案</string>
-    <string name="essay_your_answer">選んだ答え</string>
+    <string name="essay_your_answer">答え</string>
     <!-- A score's range, such as "610–680". -->
     <string name="essay_range">%1$s〜%2$s</string>
     <!-- Estimated points, like “54–61 of 100”: %1$s is the range, which a readout draws large wherever the sentence puts it. -->
-    <string name="essay_points_of">%1$s / %2$s</string>
+    <string name="essay_points_of">%1$s/%2$s</string>
     <!-- A criterion's score, such as "7.13 of 9.5". -->
-    <string name="essay_score_of">%1$s / %2$s</string>
+    <string name="essay_score_of">%1$s/%2$s</string>
     <string name="essay_not_measured">まだ測定されていません</string>
     <plurals name="essay_up_to_lines">
         <item quantity="other">最大%d行</item>
     </plurals>
     <string name="essay_points">%1$s点</string>
-    <string name="essay_about_time">%1$sほど</string>
+    <string name="essay_about_time">約%1$s</string>
     <string name="essay_support_text">参考文</string>
     <string name="essay_what_to_write">書く内容</string>
     <string name="essay_grading_criteria">採点基準</string>
@@ -214,10 +214,10 @@
     <string name="essay_not_saved">まだ保存されていません。この端末に保存されています。</string>
     <string name="essay_unsaved_title">回答はまだ保存されていません</string>
     <string name="essay_unsaved_body">この端末に保存されており、オンラインに戻ると同期されます。</string>
-    <string name="essay_keep_writing">書き続ける</string>
+    <string name="essay_keep_writing">続きを書く</string>
     <string name="essay_send_failed">うまくいきませんでした。文章はここに残っています。少し待ってからもう一度試してください。</string>
     <string name="essay_grading">各評価基準に沿って回答を確認しています。最大30秒かかります。</string>
-    <string name="essay_grading_slow">引き続き採点しています。いつもより時間がかかっています。</string>
+    <string name="essay_grading_slow">まだ採点しています。いつもより時間がかかっています。</string>
     <string name="essay_writing_question">問題を作成しています…</string>
     <string name="essay_writing_question_detail">試験に出る問題に似た新しい問題です。準備ができると、ここに表示されます。</string>
     <string name="essay_writing_exercise">練習問題を作成しています…</string>

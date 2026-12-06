@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mock_chooser_all_tests": "2d65b7865b2fd54ad90d6b00a2e136806483c82586598ab10f67f746609998e1",
+  "mock_chooser_all_tests": "bae0275abe1bfb4029d03d4773cd99d092f0ee7f8b0713abf0244c09de560e37",
   "mock_chooser_an_essay": "401bbf7465c125e39490fc55549ab2262b020a88d83e2b5795b1fcc9a5a3252e",
   "mock_chooser_bar_title": "3bddf787f370a329a928d32e3587d380eb43e4ba5921a4ff4ca4a06d0fc1931d",
-  "mock_chooser_both_tests": "50ccf96c58111328efdabcff5c118519da40417fbc245c582492a51a5ed738e6",
+  "mock_chooser_both_tests": "f57edd295919dd5e22e89b2a30ce3306b28d3e140329d7cd77a3434e80317a5e",
   "mock_chooser_day": "362d4b4b34578ac3ecc7d633518be97d873cbb1be4c2961330b566a376e79d35",
   "mock_chooser_day_without": "e966729c55f8dbe03b257ef9a74a413a582fe137219f3acda51e2e5240b662c4",
   "mock_chooser_essay": "cc37bd2d80c1d11226e07d99e129e81a1ec46e23575555e30531cdd2a47bac5b",
-  "mock_chooser_essays": "bbca7e33608cd7182a8403dcef3046a99089ee21995303256114e0ff1a09ef62",
-  "mock_chooser_exam_tests": "628b2ae861cf6d74998ca05f7296f917f529d4fa3fce9df260b9d44af95af320",
+  "mock_chooser_essays": "4b1c8f95013ae9ebde7fc271dd3e2a33397d5d6e8500a9055af20d1914ae8d67",
+  "mock_chooser_exam_tests": "12f91b0accf425e5063dcb806ee5908de0a918d8e8f69902ab9f49b7b2d658c0",
   "mock_chooser_failed": "931046e9d49fbeb43b8af6f88776bb90e72b1ec9bd51faa94b7ae46e459ccb03",
   "mock_chooser_full_exam": "8acfff91716edbecfcd969c8bca0096e4fb2b9a7fac4d6436afd16164077e616",
   "mock_chooser_full_exam_without": "98e3ca2b1bc92d4d3685841ccfe6fbf8c8519c2cce9ee773a3b8f5155662981b",
@@ -36,15 +36,15 @@
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
     <plurals name="mock_chooser_exam_tests">
         <item quantity="one">Sınavında %d test var</item>
-        <item quantity="other">Sınavında %d test bulunuyor</item>
+        <item quantity="other">Sınavında %d test var</item>
     </plurals>
     <string name="mock_chooser_objective_only">Daha kısa, yalnızca test soruları</string>
     <!-- The option that takes both tests of an exam of two tests. -->
-    <string name="mock_chooser_both_tests">Her iki test</string>
+    <string name="mock_chooser_both_tests">İki test de</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
     <plurals name="mock_chooser_all_tests">
-        <item quantity="one">Testin tamamı: %1$d</item>
-        <item quantity="other">Tüm testler: %1$d</item>
+        <item quantity="one">Tüm %1$d test</item>
+        <item quantity="other">Tüm %1$d test</item>
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">%1$d. gün</string>
@@ -63,7 +63,7 @@
     <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
     <plurals name="mock_chooser_essays">
         <item quantity="one">%1$d kompozisyon</item>
-        <item quantity="other">%1$d kompozisyonluk</item>
+        <item quantity="other">%1$d kompozisyon</item>
     </plurals>
     <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
     <string name="mock_chooser_an_essay">kompozisyon</string>

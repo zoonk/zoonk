@@ -13,7 +13,7 @@
   "buddy_glasses_monocle": "6f26f5bc173f864349d8248c7b9760d7970d44c024f5343602a487fce05c0e44",
   "buddy_glasses_retro": "c6dbfbdd15fc543223b4398d621b8a0fa3afd2dd2a44aa6ed1e4c73e4a989e9b",
   "buddy_glasses_round": "2ae3c3bcb068ba888d360a72e5c5e1ea6d24678ed2aeb27e7275190deee88b1f",
-  "buddy_glasses_star": "752bb862aeb57a6c4aa8d798607d3b3763aa734be06cacb0621eb883a043dff6",
+  "buddy_glasses_star": "25f6b270dad170d674b426a65093e3416bd4f63f81cf5289d1e070cafe125ddf",
   "buddy_glasses_worn_aviator": "11cc4a0eb6ebff51198a1437e0c7eeae4f7844d475ab6cff1a8ffb7cef0d2269",
   "buddy_glasses_worn_cat_eye": "910b44fb2ac0d0288981517df165e5b048e42cf07bb2999edd4f59bffbc7f8e6",
   "buddy_glasses_worn_monocle": "027361703053e604c29e9d3700f6934cac2910f25d938063b0c9930e1a433590",
@@ -28,7 +28,7 @@
 <resources>
     <string name="buddy_glasses">Lentes</string>
     <string name="buddy_glasses_round">Redondos</string>
-    <string name="buddy_glasses_star">Estrella</string>
+    <string name="buddy_glasses_star">De estrella</string>
     <string name="buddy_glasses_aviator">Aviador</string>
     <string name="buddy_glasses_cat_eye">Ojo de gato</string>
     <string name="buddy_glasses_retro">Retro</string>

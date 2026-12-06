@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "reminders_cancel": "79f8def944e0e859ce42d770c81e5a83463cb8120676d08a8585050c0787d8ea",
+  "reminders_cancel": "c63567dcb687cdad411683662089e08083422f91377017e0c6af665dfba8f92e",
   "reminders_change": "fb32751ef4a6aef1bab3fc7e99f0752ffffa80257eb09977e707ff5f06f5906b",
   "reminders_channel_description": "04ec539f9bdb1d0ffa4ac0d2d3cf58539277294a6dbb121bf9fd1b87e188ad1b",
   "reminders_channel_name": "6a17432697e217a52ac214cb4e078e4a4357c7463603ad99c4591b2e9889cb5d",
   "reminders_email": "8d9a99a8c15b98d03e475959b19bcd379ee8dfbe83af35cc54aaf8d16ef52d90",
   "reminders_email_instead": "b72031fe6916709f11a07b043dcf95005fbbc541484d48e94e2e82123ba5c38b",
   "reminders_email_needs_account": "fcc99fe0add9f8a76ac2a6ce2919c9f3c3693d8d1a6679ec38ec1246190f55f4",
-  "reminders_not_now": "97db0e11bbb687b9ef12256f6e5e199690d47440eed7abbf4af24eb6804d377a",
+  "reminders_not_now": "0f17a6094c722f37597c4be7b52e874fab30b4009bbaca0d450a1c2179f4017c",
   "reminders_notifications_off": "e8bba6c0ad80bb494c0e4c7069b083c107e257b27a73a56709926f8bf493e055",
   "reminders_open_settings": "2f613a29ae32c31b61d124d5003ed3eb1d87c4ba5b20d38d681c0f9c170f454f",
   "reminders_permission_body": "8c7f8ea341458672fddd2bfbba95640f6f92b3c34700f9b5712003c6747c45f2",
@@ -20,7 +20,7 @@
   "reminders_row_detail": "e9ee166e8994d0cb172290bb85552ad27b6258f06e8a6546338dc25371486282",
   "reminders_save": "9e604950a370a4c0faef4fe6b10ec17869b682d45306de18547127525a398ddf",
   "reminders_save_failed": "3f258696356444290a1b403aea58187994fa318a43d633ca38884866702e13ad",
-  "reminders_study_days_label": "138c95fdf01d3481db441f55e1b32fea48e8dd4b9940b0d67a4a3f8d64bb8f90",
+  "reminders_study_days_label": "8914c2bbef152990e37f1fa0b4f1a9cb69d9132dbde4cbf63421ae46c96592e1",
   "reminders_study_days_open": "8d23b4c080096785216da0ad45010bebfffcbb1c519c93d5216aa69ea5fc4161",
   "reminders_this_device": "d87fff155b56ba9d059aa0e4f32e2f401989ddccef1ab44a38458fea7e596f00",
   "reminders_time": "11972025c5144c6104076ec4845cc60dd849ce2f29f719122be2470ad7d33650",
@@ -47,11 +47,11 @@
     <string name="reminders_permission_title">Bildirimlere izin verilsin mi?</string>
     <string name="reminders_permission_body">Zoonk, çalışma günlerinde o günkü çalışmanı bitirmediysen tek bir hatırlatma gönderir.</string>
     <string name="reminders_permission_continue">Devam et</string>
-    <string name="reminders_not_now">Sonraya bırak</string>
+    <string name="reminders_not_now">Şimdi değil</string>
     <!-- The title of the clock that changes the reminder's time. -->
     <string name="reminders_time_title">Hatırlatma saati</string>
     <string name="reminders_save">Kaydet</string>
-    <string name="reminders_cancel">Vazgeç</string>
+    <string name="reminders_cancel">İptal et</string>
     <!-- The reminders page in Settings. -->
     <string name="reminders_title">Hatırlatmalar</string>
     <!-- The time of day a reminder goes out, not an amount of time. -->
@@ -59,7 +59,7 @@
     <!-- Opens the list of times to pick when the study reminder goes out. -->
     <string name="reminders_change">Değiştir</string>
     <!-- Small label over the seven weekday marks on Reminders: the days the learner's plan has them study. -->
-    <string name="reminders_study_days_label">Çalıştığın günler</string>
+    <string name="reminders_study_days_label">Çalışma günleri</string>
     <!-- Names the row of study day marks on Reminders, which opens the plan to change them, such as "Study days: Monday, Tuesday. Change them in your plan". -->
     <string name="reminders_study_days_open">Çalışma günleri: %1$s. Planından değiştir</string>
     <string name="reminders_email">E-posta hatırlatmaları</string>

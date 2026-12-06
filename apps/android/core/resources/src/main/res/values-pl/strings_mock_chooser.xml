@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mock_chooser_all_tests": "78fc282e317f2964803b0bf79cfaa32e04e96f7e3f6a64584690b5623803e317",
+  "mock_chooser_all_tests": "54424d0dfc6f237f922ab51d4e01471164a0e352cbd137558dd18fdd1e564c1d",
   "mock_chooser_an_essay": "ac8b6fe3de5e01e8cb84c03f49d1571bba155e73fd38cf944fec6762c1f8472a",
   "mock_chooser_bar_title": "8904802333acf04b683b1b9e68144501c99738d9c81bf1da16d685cf4743052d",
   "mock_chooser_both_tests": "1e353c2ca3d96b9267b842a895e5d625735d7bbd2045e03c8c1624e104e4fafc",
   "mock_chooser_day": "d86c8ad1de5e1c4eb67b678975fbbd2de4662bb6744ea20eb796cea68f52fe4e",
-  "mock_chooser_day_without": "91a0c45338efff009ea4eca6351241652ee83a41ac59a79bb0f335f2ac265e05",
+  "mock_chooser_day_without": "7a64f39ae0b0e6e33b8541bb4894f09ae1cd4b5bd29e0aa76b6a4ca58ce4319d",
   "mock_chooser_essay": "3fd6488e35570a67cd58fdcb1157a23f0bd9889457ccdb587c4303a8bce763f3",
   "mock_chooser_essays": "e567e1b6a24c3c543d0eab9faa7f19dbca530c9d42095a24a12a2b346cda99cf",
   "mock_chooser_exam_tests": "2ac82658cb8f00087ec107f3ad934e147c2885a0a43a5f26d9adf86c316943b6",
   "mock_chooser_failed": "efd8a305d6486868cf72eef782f4d440325db9b5ced6270f8f982ca9acafba6d",
   "mock_chooser_full_exam": "218b55567b91cf1381b38c787573fc90fc79ad70945845f02d5c670734f1d1a8",
-  "mock_chooser_full_exam_without": "806686d9cf5476a5d8d718727b31854e7cafae830550071b9f4891ebcd0cd485",
+  "mock_chooser_full_exam_without": "fa138f330e97bbefa32900a6ce3854237e4345cf3fe9f87e10b92adbcc280de5",
   "mock_chooser_half_day": "eb94145d58a260ce3bd48054b522189792b94b456a38dffe7f339862487c9880",
   "mock_chooser_half_exam": "2a2adc160b3e4d8f375d45c63313eaf7524cc415a8eee23a835c9fdb8bc67b5c",
   "mock_chooser_last_mock": "b7d8423c88cd598464a9d867b311e1cc1c58db8a34c4bbc5314a3d41e4891acd",
@@ -45,10 +45,10 @@
     <string name="mock_chooser_both_tests">Oba testy</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
     <plurals name="mock_chooser_all_tests">
-        <item quantity="one">Wszystkie %1$d testy</item>
-        <item quantity="few">Wszystkie %1$d testy</item>
-        <item quantity="many">Wszystkie %1$d testów</item>
-        <item quantity="other">Wszystkie %1$d testów</item>
+        <item quantity="one">Komplet złożony z %1$d testu</item>
+        <item quantity="few">Komplet złożony z %1$d testów</item>
+        <item quantity="many">Komplet złożony z %1$d testów</item>
+        <item quantity="other">Komplet złożony z %1$d testu</item>
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">Dzień %1$d</string>
@@ -57,9 +57,9 @@
     <string name="mock_chooser_full_exam">Cały egzamin</string>
     <string name="mock_chooser_half_exam">Połowa egzaminu</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->
-    <string name="mock_chooser_day_without">Dzień %1$d, bez: %2$s</string>
+    <string name="mock_chooser_day_without">Dzień %1$d, bez części: %2$s</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->
-    <string name="mock_chooser_full_exam_without">Cały egzamin, bez: %1$s</string>
+    <string name="mock_chooser_full_exam_without">Cały egzamin, bez części: %1$s</string>
     <string name="mock_chooser_failed">Nie udało nam się rozpocząć egzaminu próbnego. Spróbuj ponownie.</string>
     <string name="mock_chooser_last_mock">Twój ostatni egzamin próbny</string>
     <!-- A mock exam option that is only the exam's written part, an essay. -->

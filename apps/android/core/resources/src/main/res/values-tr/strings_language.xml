@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "language_alphabet_anytime": "91155c7af26915db545f8c7476fc515105faf49402e45606e06744032b5f2587",
+  "language_alphabet_anytime": "5b496e12e8fe369032360d756f8699048b512ccdc38b2d8aeb9e03ea97c1eec9",
   "language_alphabet_first_next_session": "74116305934c8a108ebb9fa5b7f231a4c634ea8b5502ce3ad982ce8a7d5c1c7d",
   "language_alphabet_skip": "c80ec36c323f4232c9dbaef8590e9f8513e48f070153640d045c32a5d234d1ce",
   "language_alphabet_skip_failed": "fffd59cf12dde40e22cfb9941a4dab9bc3f4d205612136766d391f5c625b3da4",
@@ -20,7 +20,7 @@
   "language_estimates_rose": "ab17d43cc9f0ac10834c8bbe83da009cf61f16ece8da889e080a9453e8729726",
   "language_level_down": "2908d2056be2f85860b9218ff6cb6de2b780aa5b5eae133d12f66de79bf2342b",
   "language_level_goal": "9e261aadab0e4439091c1b7dfc4f65ede67a2719dd4b5e6c5c4680628cdde4c7",
-  "language_level_goal_by": "80b61e492cea43620a2570072d4c0c34d5c4d90446903b464d9b1c3ddc5b94dc",
+  "language_level_goal_by": "54dee1f07358d1568d5a26111bbff237f36ff7c8d3d7c8475f28f0d6228f0186",
   "language_level_toward_goal": "eb31ddfb72db83757e2d5b8af0d15218ac602a48641df5faefcc8b714f7dd299",
   "language_level_up": "00d6956f3e1e21d5be17413c393dd7d907b7b72824731a4c9844b5412da3468d",
   "language_levels_move": "c961bdc961b541685cb943982fe033ee30884f99da5a1ccc81118813825daffa",
@@ -41,13 +41,13 @@
   "language_unit_mistakes": "44fc45071f8e63445e7a601454634189e2f3a3eebcc5794e6e5586484659a1bb",
   "language_unit_number": "fd42c0f33153ba17d288100b41d6b48e79f241ffe2317b487367c2438aade68a",
   "language_unit_objectives": "c4b909a47b4fe941724454e4736d34bf9920fa94f345b153ba52e9ffb5783321",
-  "language_unit_practice": "6dc18d64f605dde66e81b35d0ce15b1e0c55a6dbf5874214b13730f92a4f2b45",
+  "language_unit_practice": "2783aac844dfa3c3232028910f688f6f35f9932ff2c245349fe287ce846e6e83",
   "language_unit_practice_nothing": "55d478c76d2257a1540bf89d0fda3dbb88cd24c3799efef297853efff5d07c38",
-  "language_unit_reference": "bf172d96a8d8b2553d58dcdfb225078f032b322f8fb0b90292afe789530b771d",
+  "language_unit_reference": "ebe6d929e5872d832d9e1a8e69c3a85cc4b226764ec5e8ee9427d273d3de1b5f",
   "language_unit_start": "ebfc464a75518a2e04dba46b7469476fe016e2aefef9fb56176106729ffff853",
   "language_unit_summary": "069c082228090b7e64f237a7bfc4cad340e501eb86e9bc4daef5d83387fb99ac",
   "language_unit_words": "db9371eb07ac7b4cbcefcde1fd13d651eabe05377bda3a8b4042402d7e028d08",
-  "language_unit_words_more": "562713023b8d42ab97bcc8fe3a8f3b122db32d2d4c82fab62150b7b59241564f"
+  "language_unit_words_more": "22a42bca4f39f1e6918f36dcdd9472e8027d8042369ad27ee4ba55cd514e799d"
 }
 -->
 <resources>
@@ -58,15 +58,15 @@
     <string name="language_unit_continue">Devam et</string>
     <string name="language_unit_objectives">Bu ünitenin sonunda</string>
     <!-- [noun] Name of a practice section, phase, block, or study step. -->
-    <string name="language_unit_practice">Alıştırma yap</string>
+    <string name="language_unit_practice">Alıştırma</string>
     <string name="language_unit_practice_nothing">Bu ünitede henüz çalışılacak bir şey yok.</string>
     <string name="language_unit_mistakes">Yanlışların</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
-    <string name="language_unit_reference">Başvuru kaynakları</string>
+    <string name="language_unit_reference">Dönüp bakmak için</string>
     <string name="language_unit_grammar_tips">Dil bilgisi ipuçları</string>
     <string name="language_unit_words">Bu ünitedeki kelimeler</string>
     <!-- A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more". -->
-    <string name="language_unit_words_more">%1$s ve %2$s kelime daha</string>
+    <string name="language_unit_words_more">%1$s ve %2$s tane daha</string>
     <string name="language_unit_summary">Ünite özeti</string>
     <!-- TalkBack's name for the pane beside the unit's lessons. -->
     <string name="language_unit_about">Bu ünite hakkında</string>
@@ -78,7 +78,7 @@
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Tahmini beceri seviyeleri</string>
     <!-- The level the learner aims for and when: "Goal B2 by June 2027". %1$s is a CEFR level, %2$s a month and year. -->
-    <string name="language_level_goal_by">Hedef %1$s · %2$s tarihine kadar</string>
+    <string name="language_level_goal_by">Hedef %1$s, %2$s tarihine kadar</string>
     <!-- The level the learner aims for: "Goal B2". -->
     <string name="language_level_goal">Hedef %1$s</string>
     <!-- What TalkBack says for a skill's row. %1$s is a CEFR level, such as "B1". -->
@@ -122,7 +122,7 @@
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_first_next_session">Sonraki çalışmanda ilk sırada · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_anytime">İstediğin zaman çalış · %1$s</string>
+    <string name="language_alphabet_anytime">İstediğin zaman pratik yap · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">Zaten okuyabiliyorum</string>
     <string name="language_alphabet_skip_failed">Kaydedilemedi. Tekrar dene.</string>

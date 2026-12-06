@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "story_answers_right": "add22b3efb0f1c80a039237553e3c61a601df65598c9a57bcbf5612cd1e8180f",
+  "story_answers_right": "58d770e8518e8a7005ec2cae8e6695f11951be1c55d73f7b90c2c04c34450adb",
   "story_certificate_kind": "661b9200eddb6774c6c6c4ec54e030183ffb15de40db32c5565b6eae02bd3f00",
   "story_kind_call": "f7e13179038c5aa734179aa278e0680f7e7437fc8a9ec3859af18546a07dee64",
   "story_kind_challenge": "4c08d6f9c6ebbb864debad4d0cd5992d0bded6ab6bd8ca11cf13f2f331614c90",
@@ -10,7 +10,7 @@
   "story_kind_mistakes": "56ce0424e19e35bd14a0575376f3f537253baa3462285848144a96ffb3d6f343",
   "story_kind_mock": "73fc7f76c80fdd6a3e270a0f2633dd97451a9da416e08ec5568cc757fb2b691b",
   "story_kind_practice": "e498e049f19dcc23958c515feaf1f211cbae2bfffb2a4f575a572528ce46773f",
-  "story_kind_review": "9aa2cc1183cabaf340870fcd3c409c6285c18318f12847713d17fbcb05791558",
+  "story_kind_review": "95b8d84be722d4b43c33af811078a169ecd6d2155590ff84d234c63f99598b37",
   "story_kind_writing": "2fcf6492d11f6c111b88f32438499809a314ade66893e18c28f5aded3e63b693",
   "story_level_brain_power": "74227146f07f07411ffebfed4252aac69de2d4322ab2add3bbdf0e79fabdff56",
   "story_mission_done": "4d1a8916c2019b12fb79cafb6c0888a8c8875738e53622d2d062683d44df41b7",
@@ -34,9 +34,9 @@
     <string name="story_writing_complete">Redacción completada</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
-        <item quantity="one">%1$s de %2$s correctas</item>
-        <item quantity="many">%1$s de %2$s correctas</item>
-        <item quantity="other">%1$s de %2$s correctas</item>
+        <item quantity="one">%1$s acierto de %2$s</item>
+        <item quantity="many">%1$s aciertos de %2$s</item>
+        <item quantity="other">%1$s aciertos de %2$s</item>
     </plurals>
     <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
     <string name="story_score">puntaje</string>
@@ -67,7 +67,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lección</string>
     <!-- [noun] Title or type label for a review activity. -->
-    <string name="story_kind_review">Repasa</string>
+    <string name="story_kind_review">Repaso</string>
     <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">Práctica</string>
     <string name="story_kind_mistakes">Errores</string>

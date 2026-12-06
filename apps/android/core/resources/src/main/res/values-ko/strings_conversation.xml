@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "conversation_answer_out_loud": "e71ecd1d364c25f7a90bcf7a6b1d336c5378d9bbb1e57c09fe63556b24f899c1",
-  "conversation_answers_first": "9ca6979c984ab7c73214c01d1c59a3faaff9557c15e7bda47ec19a458d6ced09",
+  "conversation_answer_out_loud": "c67f29aa644c7d2c5db2b4282442fa49a77233d1eef563142b4c57f83da1161d",
+  "conversation_answers_first": "71d1fe9ebd6f1b672c20047baaefae284079bf4e20ee5344db12d667976025b9",
   "conversation_at_level": "37f04b9ea1e248bf9fe1e92004d5180e483864f2c45e20027842c1816044bb49",
-  "conversation_band": "c6515596468cffe98f306e99d6a7a8d733bf6452c571695743360153a8bf06de",
-  "conversation_band_points": "31400c6ae1a98c7da21e35a7d09da3c0c884f4554a0138a09d467afd93ed3718",
+  "conversation_band": "474dfbbc8c7d2c4cd63d29a7d28e363cb382500e8dbe012acc65abe3c7ae1145",
+  "conversation_band_points": "7528e557b0d2818b9642ccdd8de2aa72078fe4381f1b07ef0711aa15b4b7bd9c",
   "conversation_below_level": "af55ba208e9792e7a259901c5966a47381ad31dca9df61d467540cff6b2f3258",
   "conversation_better": "4d611379abe65f9285135d162816ea5cb76778a29ee19d8e9d7e841a91a6c554",
   "conversation_brain_power": "7f40edf482a0c9d7610de87d204478a0a95bf9a8e1b88d1873a74ffeececac6b",
-  "conversation_brief_note": "26c9baf22b0e4d82f3af23b02948ddcd4d4a0564d371563c3dc5df64dfa61086",
-  "conversation_by_criterion": "cc2f56c61d34d15faf91870905afa47290dec4ab3a680e40e59beebf6cc98de2",
+  "conversation_brief_note": "32b18a536074cfa690d6965d08e1c060f7d8a39d9f33c10fb0dabcc1dbe61039",
+  "conversation_by_criterion": "fbe902377ebc7405803d43657ae617d4c6c674f53a53b85c3f6c2cc0dfa876e4",
   "conversation_call": "614fcb2be031dfe09943a35ed19e701a9348a51ec9a3b018f94c55e3a87f2f46",
   "conversation_call_again": "5b0400453037656d25657bdcd0478de966a2f74096a9f3a6b393b7884e6e45ed",
   "conversation_call_ended": "3e4ceed218310cfa114016343817c38ac8cafec1f0a2ef4cd376d1095e84a633",
@@ -25,13 +25,13 @@
   "conversation_character_said": "25ac743252f51f560b64f7e3cb454806ee027aa0c9d389b42d63e97dbee38ff7",
   "conversation_criterion_accuracy": "99fb0d976c98d4694a58d32eb018ec8f7105f4cf8584e153e927d7145d7965de",
   "conversation_criterion_coherence": "f8ae686a58dc5ad19271ed0a6df47e75a0e4b8ed647fb96a02eb3f5e31c559a7",
-  "conversation_criterion_discourse": "8b610eb9c29c4a4f2a16638c712ba5816aa8897def296260f76dd36a4722ad3e",
+  "conversation_criterion_discourse": "7a184b7b8034252ecd3ff472d34bccd43144e5969abf57c2dce62a629f936d0f",
   "conversation_criterion_fluency": "3c4178a2a9f650cdbf706a3ac7a727f51b4ea5066f08de02d09d40834a34a662",
   "conversation_criterion_grammar": "1d76eda89518caebff720f0f394d2a625c9b83480f3a5a7f6ce14569028a0c3b",
   "conversation_criterion_grammar_vocabulary": "2f29870927ad9f4622dd5bacec797aca5d09a981b52a695363158b6ae749ac59",
   "conversation_criterion_interaction": "46fc2a5ee95a10c8af2152d1e8d7c801c11e8857af05531ff317891489daf07a",
   "conversation_criterion_interviewer": "a12be8a04f01fd55f0726dcb99be51ed164c4cc71459929dec54d3a048388583",
-  "conversation_criterion_language": "c7048f85783372eb893845132d91ab60e25ed8f90891b5f16e4828c9e8732613",
+  "conversation_criterion_language": "3e086f96b68a1c5db312400b0738850ac2b8a059880abeba329d498948ad2b4f",
   "conversation_criterion_language_use": "242733c0daf9b580723a174a95b8649e0965f97dc325b4dc5b5f3a5bfe2bf81f",
   "conversation_criterion_line": "936c322cc2f46e58745584687eebe29287060f8af5a13a0305be8503ef3a9fdb",
   "conversation_criterion_overall": "45e76b9d3bf0bf0bc139b7c7abac3dc875b887759b053ebf8ab432622a33e0b9",
@@ -47,41 +47,41 @@
   "conversation_end_description": "7f593309bb76c3d5cd5c7318098c47271977382559a6913713187ff4102aa4ef",
   "conversation_end_title": "82a61528825b7429cfe346c8864375e66060512c48918da4c2f8328ff253667e",
   "conversation_ended": "b8b70719ed70e7da5acd0ba456b65daac1af3aef494a5079e3cd99c2911aea60",
-  "conversation_ended_title": "28bd01102cd89c571439f270dc29f2725acf9a720c5447a0509e704b3ae4cd76",
+  "conversation_ended_title": "6c3159527394bc708201e19bb99269db19b5559077b0f0e0e615186cff61d0c5",
   "conversation_estimate": "6551636ecf5ec3910cb2722fc9b79fd7a4d345e061b1d9f8fea66f2d0ddcffd0",
   "conversation_every_criterion": "170eca5eae1dfe49c4cfb46c97804cef3c4fd57190bd30c59adece3c2f0d7062",
   "conversation_exam_task_title": "7cab3d34a4bf56292b2652e559ebacd06a51b0c2053a250221e572d8c86cc6af",
   "conversation_focus": "ac3ed349e833e6983d86f659c4712989056c51aedc2573d58a611cbd9247c04f",
   "conversation_get_across": "9246c9b2038858a13e33d61b8b4f2e28938d119847ec2b12eaf3bb77d14c0064",
-  "conversation_get_ready": "1e254f83a90ff53ddc70cb52f947bf5fe19e9b5a2c0c6165b55b71ec1f588c7a",
-  "conversation_get_ready_description": "3949cfff43ffd4fd590afdc494647ad4337a456077db59d432e95b829f1682b7",
+  "conversation_get_ready": "47ececdee0c6f66d0c0e4ce85166b573a8d36ce5d6b816325c772ac4f0e341b7",
+  "conversation_get_ready_description": "3aff2ff8ad7b00232e25207152a09913b3fb1697fc2624040fa73bd82d794f6c",
   "conversation_getting_ready": "55b6d78fec14499db377255d2bdced0ff6d00535b1144c5997dbf0e7861400ba",
   "conversation_goal_done": "eb89004df5f6822ee0a57b8c2ae19655e1547604e001d64c7b2a3a15f45d6133",
   "conversation_goal_not_yet": "5af3fff0f14accae2be14869b96d567b275459627917147070a27f2635c982aa",
   "conversation_goals": "19ce2e66e62fca77c6964c017ebff347c367f2ba000f95cc70eded765312f8f6",
-  "conversation_goals_met": "7d05bc7a5d313dcc97bfb0e1908403f4614385fe252d55028dfbd84b8bbcedb8",
+  "conversation_goals_met": "551feb7eefcce2f758fb33bdf5b9cae20d60ea0c1e028700f2d0c148e4463f3f",
   "conversation_help": "f959f39c5a317f0a079d11d8592052e2c1aee90f467c355bc20df8a3e8666ea3",
   "conversation_ielts_mock": "f54caacdc8bb5e1e86cd35577e6c5d2f6390c3b25682def90292a5176b0be6f7",
   "conversation_in_progress": "e5415fa55aeb8b52ac01c60b6b9ca12584dd8b8840a0132838101c0740c32646",
   "conversation_in_progress_title": "90d255053baa53043b3f146a8c0c21d3efd71fa679834261538992fcbc1a1d94",
   "conversation_intro_meta": "15370bd82f4f34c5aa579ebb183f3fad6a7a736ae164954ed17d6244553da589",
   "conversation_keep_talking": "39ba3655f6c032abaf321e4e43130291a08909ef496fdfc06a39045ecc956b70",
-  "conversation_level_line": "eb1e9bebd8bee50ed8e2bd0631d115dcf38faea4ad0ee5212931d3d938c5ffaf",
-  "conversation_listen_then_answer": "6cc0ccd46a9ff3aa93fd4f53e1d3ce3ccd04153e3571112af4c1d559ca62df0c",
+  "conversation_level_line": "048c368375dfc8d5f3ddbf91729e4478070635092e6b520f88368fc05799cd2d",
+  "conversation_listen_then_answer": "9b2d940d22c9971a8c7329c672e617de9dd41115abfbf7e7c03b2dae50aac670",
   "conversation_listen_to": "862f02e53b19e8d83eb3041994470d225551edbd1928bbaaf7fa479ec1a330b1",
   "conversation_listening": "798758ab15151423f161734043e676d997a377ed900c9be986a97e1a9cf133f5",
   "conversation_longer_calls_gate": "d5aa702a6e776906287ad7d3ec2e5f3c40e6b002691acca07391ce198a70ca16",
   "conversation_mic_off": "eae9561f0987df0bc0dba765d112d2f9a914ec4dc6b30946fcafa585519dc393",
   "conversation_minutes_range": "1f3f6a419306f9e1f3ce24c286927665c532c3c090c700e63b2a1a5a20f6c27d",
-  "conversation_mock_band_ielts": "a1a46b3b353f69a004d918dbd64837655b9b9c797c4f8b5756c74be091f3f47e",
-  "conversation_mock_band_toefl": "43069e3bb9e74beb7d664af0584f9dc03d2135b703c535ece311f08113ca0c57",
+  "conversation_mock_band_ielts": "c0e1c89a81425da28d747a8a636f23119cb2b164510218e44525b350ee4ef72b",
+  "conversation_mock_band_toefl": "152fd4e6a09985e8a28ec9341505bedacb3545b5c0a7f516c48e713318705e53",
   "conversation_mock_delivery": "2d1e834beb807b50320f52f3133b34ede7750984dd5393e367156066c414da3d",
   "conversation_mock_elaboration": "13954802d531ece912571953fd8513299a99a343b0c379668f4e3f2e8d71b225",
   "conversation_mock_estimate": "709d607d6db4c80535a531fba933fb674b0837befa053722eb1e2f6c06b5ef64",
   "conversation_mock_fluency_coherence": "11fc7ea40bce84d79a0264f956306784446c4a9206fc904c79fe9ef4eebfd2b0",
   "conversation_mock_repetition": "1cb869fd1a5e6661dc7efa1588eba98482e9b254b232689778566ebc120cbf05",
-  "conversation_mute": "ea765d503bc3cc4a217642f51b9bf7c05d2476a4f271cfab4bc1251368b5ba69",
-  "conversation_muted": "84bceb6f2d944f6971baccfa2a3e975b485a48c397619a9c63dcd5d981942f36",
+  "conversation_mute": "a2734182b908283ba3cf9478abf3c79415c3ac922f2c00f1cadcba5d994e1808",
+  "conversation_muted": "78957da277e305a8a88670fdc74e7cf03c7f6c85d5d73c6a69ee5c3ab68bb417",
   "conversation_muted_detail": "c2c6049a34a48c9235178390d9104ce51709369a8cccbd522cbb05216f5b3629",
   "conversation_near_level": "4a1c880574b8991fe9f507255211391b852d078088a7a51191bcd9c7c25a096d",
   "conversation_next_task": "d350540b31dd5056524b6492b34b492a4b994a4760b6f14cd1fee3dc36c74fd0",
@@ -91,21 +91,21 @@
   "conversation_no_score_title": "6eb9a5063257e6c038a5bf71e43eb212d4642ff3deeb463a2aab2265daa5457e",
   "conversation_not_connected": "fb61bcef91aae1fcd92b8532079073382d5dfcd15bcf7003aa3cae524f21ad0e",
   "conversation_not_connected_title": "fe41b5dc552e48f953c93c4d0033025ce5361417988a55af1b6f2abe8030f929",
-  "conversation_not_rated": "2af1db42b26c5f02a2f03afe1d9eb70ac4fd229786a8f5744bfceb002f2d1021",
+  "conversation_not_rated": "9a20237407a6f5d05a820dc6c78e036bb1d08943b2c0c011cc78fb43e246477b",
   "conversation_not_this_time": "81e4fb4b8e351c924c9d279356904ec1db5109985d581be9e4bfbaaf06981b09",
   "conversation_opens_here": "e7767a6bdc5930ec8e6794bbcfaa9aac4f387b4af1119afab75f0aa2f52e331f",
-  "conversation_opens_when_ready": "6502c56b57cda9553bb1cc25d97eb92b8475599a099f086295dcacdcbf7cd3b1",
-  "conversation_paused": "ae3733e95a5c295be59820d04b7de1504bb49a73b8117b685cf65905a5ef6202",
-  "conversation_paused_title": "4a5a5081bb0d18f093d55bd8905bf84b8f1fb8c9faf1d5cceeec005809d91408",
-  "conversation_phrase": "b921ff21fb8a27c914aea5c836aaa6b08c8a0cd443a1a2513fa4fa99b7366273",
+  "conversation_opens_when_ready": "2fd975b4a0fbfb8b77b027e536bb323dbecddfaa7386570a9ae34c78c8fd2c2b",
+  "conversation_paused": "ebdd5b3a889219eae8ac7e04ee367d0461cf78fd7cb986f1f9f7c3c26bcff950",
+  "conversation_paused_title": "6125b319140e9a2349c1658db434b0654328a1b2f4a233d0ea68df7931b0775c",
+  "conversation_phrase": "10b35b06a265c39fc94b34106daaabe1830984bbbb8cb3ce054b149ff8466d97",
   "conversation_phrases": "ddbf9b6f097d6ee3c3bda3b66f7c1ab17e3935434257a94fc4133f7be8b1d74f",
   "conversation_practice": "8a40f9cefaceadde1d65eb6a1cec8895c92bf0b405973b38ca96a4357bd84e41",
-  "conversation_practice_call": "4dfac4e2c4e9b5a64018f5500b1db3abe36d5c6f940354fa7265366df1bdd40b",
+  "conversation_practice_call": "afb565b20943cb97eb0ed5a5add256e7f2a10c04547715a5416e89415cc1bbd0",
   "conversation_practice_with": "e6e74990da3b4c273530dac4d7fdf15b2daccbefc77a02d0b759220ccbba568c",
   "conversation_prep": "8f2a679be5e262ada12da6d6d52d99c5b7eaa220691761ecabb241b9347bde04",
   "conversation_prep_again": "051d0a6407985b26ca77ed19dc25cb8f51001d330bb12b59079cc0f0a671772c",
   "conversation_prep_over": "b05af023b24c3af1f8df738260359fa50766a90880385955d65fd48a1ea08973",
-  "conversation_preparation": "887eb9db89d1ea9f761ad82cbdefe36420e6ab0504e2f9e2167cc361d48a9209",
+  "conversation_preparation": "26699a7e5034a42237ce2449ec49f7c138c6e29a709291f9e1947b3ae7cf43a7",
   "conversation_rating": "3bde501493feb3c2d096c7ab78ce6541bb3778e176bf0418511f653c904e123f",
   "conversation_rating_slow": "fbb2696c0944d3ce4b91ddd65e8cdde396b4796f61663052ba9d4cd3113c0e54",
   "conversation_reconnecting": "35631ffb07e79ab226e7a7122daf588e24dba36e2f2a83db5bcb8a799fba4dc0",
@@ -122,16 +122,17 @@
   "conversation_sound_note": "df76823556c3f91f48a472f40b94c25c1dbb84ac82ec65876a85689bf5c6dada",
   "conversation_star_earned": "2357b46fdbe2fbc5683a054805111795214dd4c4a189284244d897a3c1a05346",
   "conversation_star_finished": "43855952d6a98046d647dc27e356d525ceb35188320dfaaf70c8901b75b113d3",
+  "conversation_star_goals_met": "be9dc913e066adb348c8861ae8ebf020c1814f97f765565b138902309f7a57f8",
   "conversation_star_no_help": "47a97b93a1a2dcc06a46bc42ee07eb06629e9ddeae5c48b71d89b2665a288578",
   "conversation_star_not_earned": "8f146996f0a5908e05c541d53e7cbffd8b59309dd3487d36c073d27b97b20f38",
   "conversation_stars": "df88215f9b14fafcaad9856b9b26cb3bb6c09d3eeeafc8b47b951b563da8251b",
   "conversation_start": "0b181a145246b047ea8a9009480749c5781256045de1b9999bd56be6a9965268",
-  "conversation_start_failed": "22d1931bd3c5a20a1f0a5e7c8ba3378eea2734afe72c94caa36ae14d454743f3",
+  "conversation_start_failed": "dbdfb0c6af465eb06da1258ce0dd01a3f4a56bfbdc15282f98906646bea499ab",
   "conversation_start_preparing": "06daed1770416273515317d3cae894ab153b7d42ccd1cbb1a9899c968a003737",
   "conversation_still_closing": "273752f549ceeb91137ce806a71ab1c8fabca7996a449cdf148f542bd413c14b",
   "conversation_still_to_get_across": "bdab040420d137407153f92b227cac9bd2cd91f4a1c0810919eec59062ff0a15",
   "conversation_take_over": "66feaffff746b04a35dd09b4dd11226a421157e3073d9dec949a1635f1bc742d",
-  "conversation_take_your_time": "c4b922da26f3775d14ce0c4264e33e43d35affca6ee010d2b71d6407fac4f06c",
+  "conversation_take_your_time": "02711d9eb7dad27e5e4e72a8f26c83dcfcd1e54991b2f26f0d33d5b85bdedfb5",
   "conversation_taken_over": "41ed3612c3e2d9b8a8c9684da01a69e10ce2d86e6d7958fb9af2ce1d0f57e760",
   "conversation_talking": "4e22448f97e3c342fd0a1685b114bcf570689a4661e7d8228b029f911ed74661",
   "conversation_time_used": "4df90ceb3eda79d58d11c7e5d910286d95a8c78f29e27809d8dbba4da689d59a",
@@ -139,20 +140,20 @@
   "conversation_to_improve": "a1f298c11370ce2a50c48065e74e875bc1f787e381089b25107230de9341088b",
   "conversation_toefl_mock": "a86776e8532976537ec777d14660679538720d5d2d27988859221b3235df0f0b",
   "conversation_try_again": "a8b5beeddf383a7cf99449e3223698951412ef02fa22be50e87d5458acd4dffb",
-  "conversation_try_again_later": "f4c00591a94aea1b64223973588ccf2ed34fe3bb7535c76e3a0f8798a8011820",
-  "conversation_try_another_mock": "8b0a50f0b74b669f83554a321738b96a3d825756a15f11a48a5bbc5b109c2ebc",
-  "conversation_type_below": "4d14b678fe58f6091d24b67b6c2fc1e228af30c99a2f74df713d56d9f22d1574",
+  "conversation_try_again_later": "11f6ea78543565e0b9c128039bfbb69a22302ef97a6b8cd05420b86664e79c9c",
+  "conversation_try_another_mock": "689689ed733ca370e683fbcbd8439ada91ecd11c37f0dd87c58c9953dd8c2ec6",
+  "conversation_type_below": "19b4a1df754403557ce66990b423d3e2838984b75847ead3ebf14a792da4aef3",
   "conversation_type_instead": "8d01b22b1074a3447abb14f08079f33d4af9e1480810bf98a9a7955525765b1c",
   "conversation_type_reply": "b0445377a87ea545baf3fb3a45dfcf86590ef425960e1cbcd89d0f89d9d31133",
   "conversation_type_reply_hint": "14033ff56643c73dd3a1203f70f5707848a15dda08de424d69169e23ad4882fb",
-  "conversation_typed_note": "595a4b5808e727d3485ac2bf4507a1254b8ea18f583e748c97d40acd4026d9db",
+  "conversation_typed_note": "cb1253eec0e24ef5ded8eebb6280b98e067498d15c0c36a02bec252344733a57",
   "conversation_unit_challenge": "435050210b09e871b5be5f4f24c01c8652b9cbb4519705edd3776f7a4f009332",
   "conversation_weekly": "f17833e61da0de8ba0513a1be2ea92c851c8ee5604c2e8ef17f565ee73a4bebc",
   "conversation_went_well": "2364b8576bd16cce5a39005a744524c12925c8a5b14f1b455b37157117343164",
   "conversation_words_to_practice": "dd15b6d01fce6abf897f6beb399b7359ed81bb34b9aee100eb2655bf4081db8c",
   "conversation_work_on_first": "5ad1737d0fc416295750e57848ce75651997850ec10249e8c76109656bdd1a10",
-  "conversation_wrap_up_done": "91eb28a3df91673735d2ea39187d4e67613ee443b7b97489d2a4a67029b6e693",
-  "conversation_wrap_up_time": "26158a0f89158f72d53324abb1cbaea7b222cd608fc574a7808fa389826e9ac7",
+  "conversation_wrap_up_done": "ad925cca4950fc08daf40a7e5c711b63e4fa27e2304d86542c55cc33431527f6",
+  "conversation_wrap_up_time": "03fbdd1ef407774fe792d3a096fb693c81b86467037984d6696c97f9208dd659",
   "conversation_writing_call": "2425e0ebb19833cfe8ab2d1a55a4a2caf45de7fb18c0c65cb52ba300366cfa59",
   "conversation_writing_call_line_1": "70d3b80408fcb46f2b7693d13be2210e7385f2909833ddfaffa7ae054e7a85c2",
   "conversation_writing_call_line_2": "df42a4dd4be9c4176dfb62f6ad7ce8fac45415d4bc142298acb8d74379756773",
@@ -170,12 +171,12 @@
   "conversation_you_said": "ee3d7482625ce67456b3915b763b4a53f28c398640dbad83f5f2b56ba39a1081",
   "conversation_you_said_label": "0eca64a47705a33c51e642561ba8556ab0a91b82dd7fcba0b0678f1130efb0b7",
   "conversation_your_card": "328c117bdb9ad310c25bcc70c6686e4573dbee459c438a43539193f75fdad318",
-  "conversation_your_turn": "bcf3297784ed42b76d1c72a1f427624ddd30ac9cc9b59c94833af2326d6d0220"
+  "conversation_your_turn": "2ac98cd4940f386eecedafeeee4a3c66e2f228f9f8214c36743951db80ef4619"
 }
 -->
 <resources>
     <!-- A call is a spoken conversation with an AI character who plays a role (a waiter, a receptionist) in the language the learner studies. -->
-    <string name="conversation_practice_call">대화 연습</string>
+    <string name="conversation_practice_call">연습 대화</string>
     <string name="conversation_unit_challenge">단원 챌린지</string>
     <string name="conversation_ielts_mock">IELTS 말하기 모의고사</string>
     <string name="conversation_toefl_mock">TOEFL 말하기 모의고사</string>
@@ -188,7 +189,7 @@
     <!-- Starts a phone call with the character, whose name follows. -->
     <string name="conversation_call">%1$s와(과) 대화하기</string>
     <string name="conversation_start">대화 시작하기</string>
-    <string name="conversation_start_failed">대화를 시작하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
+    <string name="conversation_start_failed">대화를 시작하지 못했어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="conversation_challenge_gate_title">이 대화를 하려면 구독이 필요해요</string>
     <string name="conversation_challenge_gate_line">이 부분 없이도 계획은 계속 진행돼요.</string>
     <!-- [android-permission] The microphone permission was denied; the character's name. -->
@@ -203,7 +204,7 @@
     <string name="conversation_type_reply_hint">또는 답변을 입력하세요</string>
     <string name="conversation_send">보내기</string>
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
-    <string name="conversation_phrase">쓸 수 있는 표현</string>
+    <string name="conversation_phrase">쓸 수 있는 표현 한 가지</string>
     <string name="conversation_phrases">쓸 수 있는 표현</string>
     <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">힌트: %1$s</string>
@@ -212,7 +213,7 @@
     <string name="conversation_scroll_to_latest">최신 메시지로 이동</string>
     <string name="conversation_goals">대화 목표</string>
     <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
-    <string name="conversation_goals_met">%1$s / %2$s</string>
+    <string name="conversation_goals_met">%1$s/%2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">완료</string>
     <!-- [goal-status] The conversation goal has yet to be met. -->
@@ -220,23 +221,23 @@
     <string name="conversation_reconnecting">다시 연결하고 있어요…</string>
     <!-- The call is connecting; the character's name. -->
     <string name="conversation_calling">%1$s에게 연결하고 있어요…</string>
-    <string name="conversation_answers_first">%1$s(이)가 먼저 받아요.</string>
-    <string name="conversation_muted">음소거 중</string>
+    <string name="conversation_answers_first">%1$s(이)가 먼저 말해요.</string>
+    <string name="conversation_muted">음소거됨</string>
     <string name="conversation_muted_detail">소리 내어 답하려면 음소거를 해제하세요. 글로 답해도 돼요.</string>
     <!-- Says whose turn it is: the character, whose name comes first, is speaking. -->
     <string name="conversation_talking">%1$s(이)가 말하고 있어요</string>
-    <string name="conversation_listen_then_answer">먼저 듣고 답하세요.</string>
+    <string name="conversation_listen_then_answer">먼저 듣고 대답하세요.</string>
     <string name="conversation_saying_goodbye">%1$s(이)가 작별 인사를 하고 있어요</string>
     <!-- The learner is speaking and the app hears them. -->
     <string name="conversation_listening">듣고 있어요…</string>
-    <string name="conversation_your_turn">내 차례</string>
-    <string name="conversation_type_below">아래에 답을 입력하세요.</string>
-    <string name="conversation_take_your_time">천천히 해도 돼요.</string>
-    <string name="conversation_answer_out_loud">%1$s에게 소리 내어 답하세요.</string>
+    <string name="conversation_your_turn">대답할 차례예요</string>
+    <string name="conversation_type_below">아래에 답변을 입력하세요.</string>
+    <string name="conversation_take_your_time">천천히 해도 괜찮아요.</string>
+    <string name="conversation_answer_out_loud">%1$s에게 소리 내어 답해 보세요.</string>
     <!-- The call reached its length: the character says goodbye once the learner answers. -->
-    <string name="conversation_wrap_up_time">이제 곧 끝나요. 답을 마치면 %1$s(이)가 작별 인사를 해요.</string>
+    <string name="conversation_wrap_up_time">곧 대화를 마칠 시간이에요. 대답을 마치면 %1$s(이)가 작별 인사를 할 거예요.</string>
     <!-- The learner did every goal of the call: the character ends the call once they answer. -->
-    <string name="conversation_wrap_up_done">목표를 모두 마쳤어요. 답을 마치면 %1$s(이)가 대화를 마무리해요.</string>
+    <string name="conversation_wrap_up_done">모든 목표를 달성했어요. 대답을 마치면 %1$s(이)가 대화를 마무리할 거예요.</string>
     <string name="conversation_call_ended">대화 종료</string>
     <!-- [call-hints] The control that reveals suggested phrases during a practice call. -->
     <string name="conversation_help">도움말</string>
@@ -244,17 +245,17 @@
     <string name="conversation_end_title">대화를 끝낼까요?</string>
     <string name="conversation_end_description">지금까지 말한 내용에 대한 피드백을 받을 수 있어요.</string>
     <string name="conversation_keep_talking">계속 대화하기</string>
-    <string name="conversation_mute">마이크 끄기</string>
+    <string name="conversation_mute">음소거</string>
     <string name="conversation_end">끝내기</string>
     <string name="conversation_no_calls_today">오늘은 더 이상 대화할 수 없어요</string>
     <string name="conversation_calls_need_account">대화하려면 무료 계정이 필요해요</string>
-    <string name="conversation_ended_title">이 대화가 끝났어요</string>
+    <string name="conversation_ended_title">이 대화는 끝났어요</string>
     <string name="conversation_taken_over">다른 대화를 시작해서 이 대화가 끝났어요.</string>
     <string name="conversation_ended">새 대화를 시작해서 계속 연습해 보세요.</string>
-    <string name="conversation_paused_title">대화가 일시 중지됐어요</string>
+    <string name="conversation_paused_title">대화 기능이 일시 중지됐어요</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">일시 중지됨</string>
-    <string name="conversation_paused">지금은 모두 대화를 이용할 수 없어요. 나중에 다시 시도해 보세요.</string>
+    <string name="conversation_paused">지금은 모두 같은 상황이에요. 나중에 다시 시도해 보세요.</string>
     <string name="conversation_in_progress_title">다른 대화가 진행 중이에요</string>
     <string name="conversation_in_progress">다른 기기나 브라우저에서 대화가 진행 중이에요. 이 대화를 시작하면 피드백 없이 기존 대화가 끝나요.</string>
     <string name="conversation_take_over">여기서 시작하기</string>
@@ -279,6 +280,10 @@
     <string name="conversation_brain_power">두뇌력</string>
     <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">완료</string>
+    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
+    <plurals name="conversation_star_goals_met">
+        <item quantity="other">목표 %1$d개 달성 (전체 %2$s개)</item>
+    </plurals>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">도움 없이</string>
     <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
@@ -287,7 +292,7 @@
     <string name="conversation_star_not_earned">미획득</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
     <string name="conversation_weekly">대화</string>
-    <string name="conversation_try_again_later">다음에 공부할 때 재대결</string>
+    <string name="conversation_try_again_later">다음 학습 때 재대결</string>
     <string name="conversation_went_well">잘한 점</string>
     <string name="conversation_said_well">잘 사용한 표현</string>
     <string name="conversation_to_improve">보완할 점</string>
@@ -303,10 +308,10 @@
     <string name="conversation_practice_with">%1$s와(과) 함께 · %2$s</string>
     <string name="conversation_call_length">대화 시간</string>
     <string name="conversation_longer_calls_gate">더 오래 대화하려면 구독이 필요해요</string>
-    <string name="conversation_opens_when_ready">준비가 끝나면 대화 화면이 바로 열려요.</string>
+    <string name="conversation_opens_when_ready">대화가 준비되면 바로 열려요.</string>
     <!-- [start-button] Starts the speaking checkpoint. -->
-    <string name="conversation_get_ready">시작하기</string>
-    <string name="conversation_get_ready_description">이 단원에 대해 AI 캐릭터와 짧게 음성으로 대화해요.</string>
+    <string name="conversation_get_ready">시작</string>
+    <string name="conversation_get_ready_description">이 단원을 주제로 AI 캐릭터와 짧은 음성 대화를 나눠요.</string>
     <string name="conversation_getting_ready">대화를 준비하고 있어요</string>
     <string name="conversation_opens_here">약 30초가 걸려요.</string>
     <string name="conversation_writing_call">대화를 만들고 있어요</string>
@@ -320,7 +325,7 @@
     <string name="conversation_exam_task_title">%1$s · 과제 %2$s/%3$s</string>
     <string name="conversation_your_card">내 카드</string>
     <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
-    <string name="conversation_preparation">준비도</string>
+    <string name="conversation_preparation">준비 시간</string>
     <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">실제 시험과 같은 %1$s</string>
     <string name="conversation_start_preparing">준비 시작하기</string>
@@ -335,7 +340,7 @@
     <string name="conversation_role_examiner">면접관(AI)</string>
     <string name="conversation_criterion_accuracy">정확성</string>
     <string name="conversation_criterion_coherence">일관성</string>
-    <string name="conversation_criterion_discourse">말할 내용 구성</string>
+    <string name="conversation_criterion_discourse">내용 구성</string>
     <string name="conversation_criterion_fluency">유창성</string>
     <string name="conversation_criterion_overall">전반적인 인상</string>
     <string name="conversation_criterion_grammar">문법</string>
@@ -343,7 +348,7 @@
     <string name="conversation_criterion_interaction">상호작용</string>
     <string name="conversation_criterion_interviewer">면접관의 종합 평가</string>
     <!-- [speaking-criterion] The language criterion on a speaking assessment result. -->
-    <string name="conversation_criterion_language">언어</string>
+    <string name="conversation_criterion_language">언어 사용</string>
     <string name="conversation_criterion_language_use">언어 사용</string>
     <string name="conversation_criterion_vocabulary">어휘</string>
     <string name="conversation_criterion_pronunciation">발음</string>
@@ -352,32 +357,32 @@
     <string name="conversation_criterion_range">표현 범위</string>
     <string name="conversation_criterion_task">과제 수행</string>
     <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
-    <string name="conversation_band_points">%1$s점 / %2$s점 만점</string>
+    <string name="conversation_band_points">%1$s점 / %2$s점</string>
     <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
-    <string name="conversation_band">%1$s / %2$s</string>
+    <string name="conversation_band">%1$s/%2$s</string>
     <!-- How an estimate stands against the exam's level, such as "At B2". -->
     <string name="conversation_at_level">%1$s 수준</string>
     <string name="conversation_near_level">%1$s에 가까움</string>
     <string name="conversation_below_level">%1$s 미만</string>
-    <string name="conversation_level_line">이 평가 기준에서 %1$s의 수준은 %2$s에 해당해요.</string>
-    <string name="conversation_typed_note">답변을 글로 입력해서 실제로 어떻게 말하는지는 이 예상 점수에 반영되지 않았어요.</string>
-    <string name="conversation_brief_note">말한 내용이 많지 않아 이 예상은 정확도가 낮아요.</string>
+    <string name="conversation_level_line">이 척도에서 %1$s에 해당하면 %2$s 수준이에요.</string>
+    <string name="conversation_typed_note">답변을 글로 입력해서 이번 예상 점수에는 음성 평가가 포함되지 않아요.</string>
+    <string name="conversation_brief_note">답변이 짧아서 정확하게 추정하기 어려워요.</string>
     <string name="conversation_focus">집중할 점</string>
-    <string name="conversation_not_rated">평가하지 않음</string>
+    <string name="conversation_not_rated">평가 없음</string>
     <string name="conversation_estimate">공식 점수가 아닌 예상 점수예요.</string>
     <string name="conversation_work_on_first">먼저 연습할 부분</string>
     <string name="conversation_no_estimate_title">이 과제는 예상 점수가 없어요</string>
     <string name="conversation_next_task">다음 과제</string>
     <string name="conversation_every_criterion">모든 평가 기준 보기</string>
-    <string name="conversation_by_criterion">평가 기준별 결과</string>
+    <string name="conversation_by_criterion">평가 기준별</string>
     <!-- A criterion, its estimate and how it stands, such as "Fluency · 3–4 of 5 · At B2". -->
     <string name="conversation_criterion_line">%1$s · %2$s · %3$s</string>
-    <string name="conversation_mock_band_ielts">예상 밴드, 0~9점</string>
-    <string name="conversation_mock_band_toefl">예상 밴드, 1~6점</string>
+    <string name="conversation_mock_band_ielts">예상 밴드, 0~9</string>
+    <string name="conversation_mock_band_toefl">예상 밴드, 1~6</string>
     <string name="conversation_mock_estimate">짧은 모의고사 한 번으로 예상한 점수예요. 공식 점수는 아니에요.</string>
     <string name="conversation_no_score_title">이번 모의고사는 점수가 없어요</string>
     <string name="conversation_no_score">준비되면 다른 모의고사에 도전해 보세요.</string>
-    <string name="conversation_try_another_mock">다른 모의고사에 도전하기</string>
+    <string name="conversation_try_another_mock">다른 모의고사 보기</string>
     <string name="conversation_mock_delivery">말하기 속도와 발음</string>
     <string name="conversation_mock_elaboration">명확하고 구체적인 답변</string>
     <string name="conversation_mock_fluency_coherence">유창성과 일관성</string>
@@ -389,5 +394,4 @@
     <string name="conversation_writing_task_line_3">면접관이 할 말을 준비하고 있어요…</string>
     <string name="conversation_writing_task_line_4">도움이 될 표현을 더하고 있어요…</string>
     <string name="conversation_time_used">%1$s</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
 </resources>

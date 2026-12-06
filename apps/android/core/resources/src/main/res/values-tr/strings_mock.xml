@@ -6,7 +6,7 @@
   "mock_answered_count": "0147dff36c72bf2b63f483e2872a6e1ce3678cfbe224d439ba24414a25585b7e",
   "mock_answers_saved": "dad6bbfa7337f5ca171615312678f3f1b33341fa4e672da5932a8025a27a3629",
   "mock_break": "4a54df15a5d8b0cb757ae8c87ff8b73ede1781da59809e1a9888aa68ccec22a1",
-  "mock_break_detail": "2f59152a8edff312bed54bf9b19dc7cbfd6fed1fc0a53cd6a3f44d5362b33713",
+  "mock_break_detail": "82c2f9c732590b3bb754b1755219033ebf97b37930ff4e4d69a737df3069bfd5",
   "mock_break_time_left": "b130f4f76d1787e1c0806bb41ccd5b4caa8f56786adf15d477d21b4aa2b03376",
   "mock_cell_answered": "23ae19049484d4a490bb35bdb4a4ef2493e46d8cdb82c4797a64681f633e634a",
   "mock_cell_unsure": "03883e535d33c248349461c92bb6f7e784614ead98a611fc88c6b1c1bf1fcd6f",
@@ -33,15 +33,15 @@
   "mock_left_blank_and_unsure": "c55e500a6880e1a2f47dbd87543be5a0323e98e163570391b7be5cbcd8c4dfa1",
   "mock_left_blank_only": "08127ffb57058880ec7ce4fc9e1e0ab43f9ea0a79c3431e76c9e1b1265a65f40",
   "mock_left_unsure": "13d2751b42c58bad07b461e405f88599dee942c06ff113cabd404c7965815f3b",
-  "mock_left_unsure_only": "46acd088ecf70cc9dc9be4ccc299e8ce185c128432a9badc81839f8dd3231e65",
-  "mock_moves_forward": "0fd5fbd394370caf979d32c88e2e014e8319e96e0b07fc78871182ed03346c4d",
-  "mock_moves_forward_must": "8a2761fea44bcd787deff78e7461cfb9a8b109f9e66aa079defbaa804c605622",
-  "mock_moves_must": "5d50fdaef2eb822824c9c8f7a82876d06e04252082640f28957afe296422a023",
+  "mock_left_unsure_only": "d498d1506e67774972b113b3d3baae4a806049b7f8cf9d3d682bd8a08a529bec",
+  "mock_moves_forward": "16eef1310856dc8c84778cea4d1d7535356e6c323721a1c06bf475d93218f332",
+  "mock_moves_forward_must": "b11fd0a2d2897ac05d7ccfb50e069400c6d263f58d4a231f010aeb011cd47620",
+  "mock_moves_must": "b9e1496072eb6cbc8fdcb032bcf426fa0482c3a83355a86d8131617d0a72bb67",
   "mock_moves_review_any": "0a7d14dd9f794322fbccc7c53433771277a22e336b91ecc308526378bb78d4bf",
   "mock_moves_review_changes": "8898fc3f209942d16bb732cd8ce90c3a636f9987b39409413e8c35144a352641",
-  "mock_moves_review_none": "493b79ffa59f68543161993a6725d3d683773eb087c95724f3c2958782a341d5",
+  "mock_moves_review_none": "6fd377994cea47e760f6a40be55bf787c5ae85b4d74956007d955fc18587d766",
   "mock_net_score": "4e4ae87705791be9779af5db3e6e6b5633bafb74559c102c6a9846ba0dd4e61b",
-  "mock_next": "30bfed0fd45a7dda4859985d6196ec013685316695a46ef9ed39c2ca9f429a23",
+  "mock_next": "1eba6b0afded47c6db706ff4d7d86cb2a365d96a000431f927006c8e424e10b0",
   "mock_next_named": "7cadca0650766e03bc0a6e545bccccf2eecfe26068b446e314cb52434a8a00fb",
   "mock_next_section": "9accd0524c41c7ed9dabd437a95d03c394676217cab43dc1ae687d696acd7532",
   "mock_not_sure": "75c2dd39d3af6c2dd3819d2c609ada353f82c67e50b67325647251e9758d886b",
@@ -55,7 +55,7 @@
   "mock_preparing_line": "0f4e08961e0ebdf08b2b70d032d2bf9581b8e033bce5a0a1fed1a8221bbbd824",
   "mock_preparing_title": "852abcc0e8728d7236aed0d4c9d7d86b11e3ece244e58b7dd6754296ec639c6d",
   "mock_progress_label": "42a5783daff8b0691a7af628f7da8ef664483c608077253e7a35d10bbf763748",
-  "mock_question_number": "82da547f59fc81766d6b4ed814141783e85e6209da6c850d0a76e4aaa4d628ce",
+  "mock_question_number": "d0534eebe0f238aa8c4f198243de2b80883e74323a6f7678bd09c84e6f8f6ff1",
   "mock_question_place": "f3fb6bd6f364030bad9bfa3d7ca5e9ce86d6723f91be97c74e67c6f1a72c60bd",
   "mock_question_place_area": "fc8fb9ceeb8f9a3453e59f461ab0c3cdb70ea2e660cf4effb466513caf02ab90",
   "mock_questions": "2efb07f8ca59a04c084a583e6b8b734e1b274bdc0147e2f14dd3a3df8c5ef0df",
@@ -70,11 +70,11 @@
   "mock_speaking": "38e52dfa62c0f36fd950679fcc8119e8f823b5877088483d00ad950be55806e5",
   "mock_speaking_all_done": "6a6b14c348b5eea9dd7460863b9246e5eb7b82bb9e04cd17753c12f272cbc3b4",
   "mock_speaking_done": "3330f8b9de791e5b3eaf285b6d14a7e297a6b1a7cc3204b518de7fa36aa56bd7",
-  "mock_speaking_hand_in_done": "ac04e77efc66d78654a5e31ba923037eba205229e5a0b5a8faa59592bd930bfc",
+  "mock_speaking_hand_in_done": "be08f49a532f499260ea2070bc561acf14218ee251ab896e7e818e832ce43d48",
   "mock_speaking_hand_in_left": "d48efb9566039a71be3eeedf1e7f8521c3238e661f92d358f469c308a27a654a",
   "mock_speaking_intro": "716984746be5a82af0314c2adb7c51a2acaa0350f7773b3bc01fcaff1733bec2",
   "mock_speaking_left": "3e797fc8fee22928665960c9d66d6aaab0e6f3dcb895951a094420db4945722f",
-  "mock_speaking_paper_opens": "94d5a2bd35009995fd1735f1a4f2d4c9435bcac02c4ce9f8ace2cbb4786a9176",
+  "mock_speaking_paper_opens": "5f774d76fb216a7a2617c78ce8be7a090e4c7b138f85c7c35e95650a9a0402f0",
   "mock_speaking_start": "2a8b85631d8a773abad72fcd7e6179f6dd90c60030af2caf1d390f3177362125",
   "mock_speaking_start_task": "bd49a60e2540c0627481de667ee285d983e4fb3173b7cd443ad7bc5505b94174",
   "mock_speaking_start_task_number": "4bba4f76b70f15041badc3a5873f135cb0dcced70b19b3bd0ada77339088b3ff",
@@ -87,10 +87,10 @@
   "mock_speaking_writing_paper_phase": "01677f72c50699bf7776a2a27087d24b7dae69fb98912430f24e790e1a8b5f65",
   "mock_start_now": "5853344e23230ef0d9a13a33cedbc971031f7cd04c017728e3c847413bf36899",
   "mock_step_failed": "2662505ea4fe63031f234d1323bbccfe6a216b56083813a696ca6b8c5494decf",
-  "mock_step_failed_saved": "9f9155d9a285a276b839f23d3edcffcdca38d25c8fb239242b59fe7f7585e5fa",
+  "mock_step_failed_saved": "edf9d4f569a40a4dc97b289d48917d74813c145ce7cd9a4b6000f174704ecfce",
   "mock_step_slow": "0a48b08c6647383f33cc84b46e5ce4bc26cffa7267983236e03885dab2a45b06",
   "mock_take": "e9e08233bfa23cc522b02fcd36bd0efb85a6c49680e9d82ba978ad33c2af07f2",
-  "mock_take_another": "aa33d88a60829c2f662beb16e48a31679936bc3fc4b6447bf6c95371a73d3cfc",
+  "mock_take_another": "703eee3ed35dc28ab11e24f0dfc80c6ba0962d001bef92888de9d612160b996e",
   "mock_take_exam": "f25b6acf2bf45a8af71e90c9b08dcf9b2f7c1ebf50d03c15cdb83353b0326f94",
   "mock_take_extra": "5bb57d13dc62affe2a684126a0cf97d8cc9aab40543804c718100f7facdfc289",
   "mock_time_left_caption": "1f4ea93bc8c8d1634e04a8c184c884c2b09e99cc42a2765382d6b7592a1ed6be",
@@ -167,17 +167,17 @@
     <string name="mock_not_sure_tip">Teslim etmeden önce bir daha kontrol et. Sonucun bu cevapların nasıl gittiğini gösteriyor.</string>
     <string name="mock_not_sure_tip_forward_only">Sonucun bu cevapların nasıl geçtiğini gösteriyor.</string>
     <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="mock_next">Devam et</string>
+    <string name="mock_next">Sonrakine geç</string>
     <string name="mock_hand_in_section">Oturumu teslim et</string>
     <string name="mock_moves_review_any">Gözden geçirme: istediğin soruya geri dönebilirsin.</string>
-    <string name="mock_moves_review_none">Gözden geçirme: Artık cevaplarını değiştiremezsin.</string>
+    <string name="mock_moves_review_none">Gözden geçirme: artık cevaplarını değiştiremezsin.</string>
     <plurals name="mock_moves_review_changes">
         <item quantity="one">Gözden geçirme: %d cevap daha değiştirebilirsin.</item>
         <item quantity="other">Gözden geçirme: %d cevap daha değiştirebilirsin.</item>
     </plurals>
-    <string name="mock_moves_forward_must">İlerlemek için her soruyu cevapla. Cevapladığın soruya geri dönemezsin.</string>
-    <string name="mock_moves_forward">Bir soruyu geçtikten sonra ona geri dönemezsin.</string>
-    <string name="mock_moves_must">İlerlemek için her soruyu cevapla.</string>
+    <string name="mock_moves_forward_must">Devam etmek için her soruyu cevapla. Cevapladığın soruya geri dönemezsin.</string>
+    <string name="mock_moves_forward">Sonraki soruya geçtikten sonra geri dönemezsin.</string>
+    <string name="mock_moves_must">Devam etmek için her soruyu cevapla.</string>
     <string name="mock_hand_in_mock_title">Deneme sınavını teslim etmek istiyor musun?</string>
     <string name="mock_hand_in_section_title">Bu oturumu teslim etmek istiyor musun?</string>
     <!-- Read with mock_left_unsure: "3 questions are blank and you're not sure of 2." -->
@@ -198,8 +198,8 @@
     </plurals>
     <!-- The answers the learner marked "Not sure" (mock_not_sure), when none is blank. -->
     <plurals name="mock_left_unsure_only">
-        <item quantity="one">Emin olmadığın cevap sayısı: %d.</item>
-        <item quantity="other">Emin olmadığın cevap sayısı: %d.</item>
+        <item quantity="one">%d cevaptan emin değilsin.</item>
+        <item quantity="other">%d cevaptan emin değilsin.</item>
     </plurals>
     <string name="mock_every_answered">Tüm sorular cevaplandı.</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->
@@ -228,7 +228,7 @@
     <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="mock_questions">Sorular</string>
     <!-- A cell on the answer sheet, for screen readers: "Question 12". -->
-    <string name="mock_question_number">%1$d. soru</string>
+    <string name="mock_question_number">Soru %1$d</string>
     <string name="mock_cell_answered">cevaplandı</string>
     <!-- A cell of the mock exam's answer sheet the learner marked "Not sure" (mock_not_sure). %1$s is "Question 12" or "Written part", so use a form that agrees with both. -->
     <string name="mock_cell_unsure">%1$s (emin değilim)</string>
@@ -241,7 +241,7 @@
     <string name="mock_try_again">Tekrar dene</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">Bir cevap kaydedilmedi.</string>
-    <string name="mock_step_failed_saved">İşlem tamamlanamadı. Cevapların kayıtlı. Birazdan tekrar dene.</string>
+    <string name="mock_step_failed_saved">İşlem tamamlanamadı. Cevapların kaydedildi. Biraz sonra tekrar dene.</string>
     <string name="mock_step_failed">İşlem tamamlanamadı. Birazdan tekrar dene.</string>
     <string name="mock_step_slow">Teslim işlemini henüz tamamlayamadık. Normalden uzun sürüyor.</string>
     <string name="mock_handed_in_title">Deneme sınavı teslim edildi</string>
@@ -251,14 +251,14 @@
     <string name="mock_answers_saved">Cevapların kaydedildi.</string>
     <string name="mock_break">Mola</string>
     <string name="mock_break_time_left">Kalan mola süresi</string>
-    <string name="mock_break_detail">Mola bittiğinde sonraki oturum kendiliğinden başlar.</string>
+    <string name="mock_break_detail">Mola bitince sonraki oturum kendiliğinden başlar.</string>
     <!-- %1$s is the next section's name, such as Mathematics. -->
     <string name="mock_next_named">Sıradaki: %1$s</string>
     <string name="mock_next_section">Sonraki oturum</string>
     <string name="mock_start_now">Şimdi başla</string>
     <string name="mock_expired_title">Sen yokken süre doldu</string>
     <string name="mock_expired_detail">Bu deneme sınavı sayılmıyor.</string>
-    <string name="mock_take_another">Başka bir deneme sınavına gir</string>
+    <string name="mock_take_another">Yenisine başla</string>
     <plurals name="mock_words">
         <item quantity="one">%d kelime</item>
         <item quantity="other">%d kelime</item>
@@ -267,7 +267,7 @@
     <string name="mock_speaking_intro">Her bölümde, sınavdaki gibi bir değerlendiriciyle canlı sohbet edersin: bu rolü yapay zekâ üstlenir.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start">Başla</string>
-    <string name="mock_speaking_paper_opens">Konuşma sınavı kâğıdın hazır olur olmaz açılır.</string>
+    <string name="mock_speaking_paper_opens">Konuşma oturumun hazır olur olmaz açılır.</string>
     <string name="mock_speaking_writing_paper">Konuşma sınavı kâğıdını hazırlıyoruz</string>
     <string name="mock_speaking_writing_paper_phase">Her bölüm için bir kart hazırlanıyor</string>
     <string name="mock_speaking_writing_paper_line_1">Her bölüm için bir konu seçiyoruz…</string>
@@ -288,7 +288,7 @@
         <item quantity="one">%d bölüm tamamlanmadığı için bu oturumun tahmini puanı hesaplanmayacak. Teslim ettikten sonra bu deneme sınavında o bölümü yapamazsın.</item>
         <item quantity="other">%d bölüm tamamlanmadığı için bu oturumun tahmini puanı hesaplanmayacak. Teslim ettikten sonra bu deneme sınavında o bölümleri yapamazsın.</item>
     </plurals>
-    <string name="mock_speaking_hand_in_done">Tüm bölümleri tamamladın. Bundan sonra bu deneme sınavında onları tekrar yapamazsın.</string>
+    <string name="mock_speaking_hand_in_done">Tüm bölümler tamamlandı. Teslim ettikten sonra bu deneme sınavındaki bölümleri tekrar yapamazsın.</string>
     <string name="mock_keep_going">Devam et</string>
     <string name="mock_preparing_title">Deneme sınavın hazırlanıyor</string>
     <!-- Over the mock exam chooser's main button, after the learner picked a mock exam that isn't ready to start yet: we're writing its questions now. Other picks may start right away. -->

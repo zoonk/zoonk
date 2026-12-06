@@ -3,18 +3,18 @@
 {
   "exam_about": "944329e70eb1122402934b75f961972b14d71ef3ed1bd58efefbdb4f6afdbd3a",
   "exam_add_result": "f1ee60013102ea3379658d3f708a0d97accb19dbf5539d2795b08c2a27ba6e18",
-  "exam_add_result_detail": "cdaa43268e42c95966f3aa65f4e04f3fab32d429f0bd75abc523360a72501f53",
+  "exam_add_result_detail": "28b485bf2a1790c7d84d487ca5f7cf49e741736ea84e987bdd6a809ef3f2ac02",
   "exam_by_subject": "e49ff5a4867fcec51ed081a9313a4ae2c89a2e67b630b999f89620c04cd9e696",
   "exam_calibration": "eb814a3fae66c77474e72fa2a6238d8a56dd0c347a1033c065e5b03d3c28229d",
   "exam_calibration_blank_unsure": "538bf17b14c2c9da6343745c90c4d608796096da08e1a80b6c85eee5f68b667a",
   "exam_calibration_keep_answering": "7c84f9481a9857edd6b80085092268a1b30466144c55012df37b19940d812481",
-  "exam_calibration_right": "091681a62371a620a3166194174e48ce738aaedbbae11542615c5d47d5fc306c",
+  "exam_calibration_right": "eae307bff4629876a4f828c93b2e136e823b74776a2585e3c0302b71f9c41ca4",
   "exam_checklist_black_pen": "de04a0a9c8f1c507f7db103266b64f7b583bffc8082d11457b5cb4f66b865b5d",
-  "exam_checklist_count": "c6be146cc50291f6ece1c8ff10833f46b3441d4e9d1108b9637b23e12b202770",
+  "exam_checklist_count": "b4065b57ef8a8ebe6256efcc9d3d8e7aa681172a8cad1326f8f1a378da201814",
   "exam_checklist_documents": "1df794915f6a6a4f5d57124c972423577288d710fa892ff198157d88d1b30793",
   "exam_checklist_exam_time": "d2d662f48d68c7b0a7a49ca6d803722d30ef3350cb56fb0f98e8df3f1dad892b",
   "exam_checklist_materials": "7ca25cd8e91f5acbb491656a54045ea6f1a85c6d7d5d45a5fb5c327ea35448ab",
-  "exam_checklist_route": "9e95a274630e617a34f8fee7e4862c3c7b9315e2f8de322cf7f9526de4e4deb2",
+  "exam_checklist_route": "39fdba9c040c172458a24f285ec059b460f04651cd8be8747dbf6378d7a6a7cf",
   "exam_checklist_sleep": "886eace7651e1ce937e44694f0dedaf4ecb2e9220e22bf858c9d4e57197e4050",
   "exam_checklist_title": "f302a25ffc23effad27792385169d7f1e4dda88146c1d25257b772e3520c9f7d",
   "exam_coming_today": "ade6365cfe58a0ce2c7f7de4367e37e105b7eebae68a51401a068277d08c27c0",
@@ -27,7 +27,7 @@
   "exam_cutoff_title": "64608e831699a2f7b71da97c0d7b336055eec92b63b542c331875d6a2a9d4705",
   "exam_date_tag_day_not_set": "b2f30c6a4792cf24cb940bac9e24cb8d8d4caff373735902519286974920870d",
   "exam_date_tag_day_not_set_detail": "81606df37e2b0ce1a06fc25f2f101e08fb6f70765ebe965a259b251d1e47bee2",
-  "exam_date_tag_estimated": "b20b7c214e18fa6d38bbce9061cd0ae4558041e75ac018fb400471c031a661ac",
+  "exam_date_tag_estimated": "f6b04f3817b6755080e97622adb3e52ff3235a8d3de45945fd78e06232c41a93",
   "exam_date_tag_estimated_detail": "d0cc01350c395576c083257fb1556eb3ea50a3c9f252bf80ffdcc4eb59e9e722",
   "exam_day_time": "23a2aeb28391966196e81bbd289b8d8bdd9f42ddb4785fc9e2118242d19f80a7",
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
@@ -35,7 +35,7 @@
   "exam_final_stretch": "167a53fca215d85381233ec5efd1f44747ce4b3c7a11e2a7be64129c35249598",
   "exam_final_stretch_detail": "a39f909781ea4cdfceb37f3056ba2d1f6f0c5bb44becadd9f1393c02f492b2f8",
   "exam_format_day": "0d951be16af8812a6b7332babb9f4500b65a00bc313aa96f1624391af000e20c",
-  "exam_format_days": "0d5cd9ddd0cae2f4a25f119c3c045a7e1cb3f5fea37bab6b28a3e1d112e3bdb9",
+  "exam_format_days": "2e7d99e382687f3f66d679e15d48ea9c971a68d6a1a4d9299bc3db63cec2a573",
   "exam_format_one_day": "d06cbd296299bf7fdf298845ba2de24d6e962ab167d39d240c63e4c86686675b",
   "exam_format_two_days": "cf2916e23876ea00498ce5a9e9aab15ed6c132d0cf40ca8d3ab8612c40fdf2b2",
   "exam_how_did_it_go": "f6f3f18cdeb0d892158feefe0e9a0040a1d5ac81f2ff8a1e2b3b1372c4eaac16",
@@ -47,46 +47,46 @@
   "exam_mocks_taken": "ab3fcd74014508f1cfa59076dbf2a4a2175eabff70188dea0cf9b4b44a0b5d7e",
   "exam_mocks_title": "1e3b092e0518d3267b049e728cd3cd52f4420b974b567423697a21b2447320e7",
   "exam_next_mock": "e7d6005f910b211ab4ec17f0cb3a375c7a890f46879a37fca2f6b5f2198ac818",
-  "exam_no_sitting_detail_one": "021b397b12d4ff75849a0bdbf324c3cf48028e0a7b30dfc90b1aa993d231a2c9",
-  "exam_no_sitting_detail_several": "1dfdc8897e9b2767407f8b5442fb29b5fa1451dc7809ec543bcac58c504e3bf8",
-  "exam_no_sitting_title": "114ceea8e0f81e6202f3ca466ee532e200ce2e9fd98f294496f41ed1c25a17ac",
+  "exam_no_sitting_detail_one": "9cef34fb1dde8359aeb7815a51e51c087d77e6fb655f42d59e8215ab36013340",
+  "exam_no_sitting_detail_several": "03110c95104eb24b909ff7d9ac6d8242bd5e5dec87ff7a089ef8289d852ef840",
+  "exam_no_sitting_title": "caba13a0cbac46fc9269cb09643a7bbbe0d34bcb0b62b63c81a9bef34670cd86",
   "exam_out_of": "940d6514817e95fe6d2908cb978026e3caaaca10915a1f9a0e17ed9f6d12b155",
-  "exam_pass_marks_language": "825b592f013893e389243a19a8f676b8f67646cfe0313b0c7e04c82a060d7d42",
+  "exam_pass_marks_language": "75077a7e78992c5f4dff1664556507e839fb29e786686111f2f6de73689b73a9",
   "exam_passed_no": "e71d62513781732ea0999cc44984d167762149720b7925f873bdb1a8c7a52a94",
-  "exam_passed_unknown": "36960d68b5a5699f8d5e160a360eac91940f17126af8639bb93516e6f657b91e",
-  "exam_passed_yes": "5b5d5e7ecd0e318f8c72a65e83070cc7426b37bf7a7149b4ef3ba72c5ddc553b",
+  "exam_passed_unknown": "615df2771aee3805256209b4ff1df34383fb4d33e03ca01ef5c1bae86ccc5351",
+  "exam_passed_yes": "0fb0b587e7e8d7c2b663c5c0b7374e507f8c80be24170339b42f9393e42c92b1",
   "exam_prepared": "ec45eb4a472be82cc68652be95cf64ee1b711c99702e06cb0a605a3bd5553754",
-  "exam_questions": "e75a6a561d0c3997735d3b551545d1f4f909537425e80f3c150c11a43a6ad217",
-  "exam_result_detail": "f6012796e1092147260052af8bae4daf242cefeac9a2547b2dafb2cbc6577c01",
+  "exam_questions": "f520ff62aab0efbb2397af6068d2262bd11557c3276c9cdc1ea5c6c0df9fe5f3",
+  "exam_result_detail": "a58640edf4aed8ebe4c5b551cc5586a96cb778f3efdc20dee25bfe59b2307b79",
   "exam_result_saved": "b3b57854af30b40e9b2210f442c2b8ea198e70cf67d4466dca92811b92e652ae",
-  "exam_result_saved_score": "984f7c78173fd592939d09ff35633cf464a13e93d4b348be052ca7452fd25696",
-  "exam_rule_irt": "e8827ea59d0d66824c62055eafd294c0852249258db0c347b791744ea23aa1a6",
+  "exam_result_saved_score": "77060939f0ba5158b4c95bd23c35c7d95c839f6f9785ac6fac80e238e5ec5e8f",
+  "exam_rule_irt": "707f954ceb87bdccd3ee86e829d12821583a685042187aac20f47b6bc520d6a3",
   "exam_rule_irt_title": "7628f85de37dc0e62a527c754e8b157dda5cdc3db5044d951a9a5b275b9bb7a5",
   "exam_rule_net": "c8704baf235fe5f52bfb6e95e8fea83c327506b904723c5864274e09e62d344b",
-  "exam_rule_net_cancels": "275b141629bae56e771d8947ac55406c30026e8a847bda9a5d76fe2304b5533d",
-  "exam_rule_net_costs": "8509352a0368aec35897dc822bc6257be982bafc35402410099bde6bf7927c87",
+  "exam_rule_net_cancels": "6c89828912220a265b558a11a7761dc5803bef4fac508041aa3225a67574c3cb",
+  "exam_rule_net_costs": "54a8dd12c4c16b04ec250d75be2265d3ac371191b7e9c1e8a4abd4cbe76b9542",
   "exam_rule_raw": "cdd3b2a00703e7d0621f9a2295f8a2736a0a3a96547a8272cdc6a250147ec909",
   "exam_rule_raw_title": "01721cfee0d5f1ac2e139ce1ad2014fd5d4e7ab9ba7f07552b0c9c0131a43d28",
   "exam_save_result": "9320d62d6c350781ee8f47101de433a68c2a02839522b3156d4051f42c4216db",
-  "exam_scale_named": "d04093284908df34bb45f7a682ffb8891ed334d5d1703db8ebcf1edfe5cba6db",
+  "exam_scale_named": "6d16ebb9f1a89f776dbc292572d79b936130cb5eb663c837482157fe05b45384",
   "exam_scale_own": "7862fcec5d851d1118950f4bbca040618e0af76949a763c4db9684bf45877a7b",
   "exam_scale_pass": "467e13c8be2c89eab5a838a61f4393b719e535f3e7a4aaed5f85094f2a7beb0a",
   "exam_scale_range": "d5430630ea0795bf1b31011b207821346cc2194a65331b5d00a283b4087f15b4",
   "exam_score": "aea78ffa51960becc4a2d2d6d513124bd314e6740be5330e100a1e060f1d7b47",
-  "exam_score_ap": "b9f29b82bcab16ba7c66940bdf6ee42feeecfbc3edbbe1f8e1bc16b8ce13758d",
+  "exam_score_ap": "0e1b1b6fb5ad2594a143784a4d5caab84d178426f69d9028c1efb76b9aea09ef",
   "exam_score_invalid": "5659df78c9d06d2ba4bf608aa30329758073ac4d4dcf00f7f9b7416f4f7e2c5a",
-  "exam_score_irt": "574ae7e2683ba8afaa39455e0d3464f045c57ea2af28c4f10e911506ee849ff6",
+  "exam_score_irt": "2c00898e6b68f3b56905f80d628520dd1f45f6d2dbacb3a0139202d560f9fe85",
   "exam_score_off_scale": "0db78bdcebce46fd1bef9ae336f7c0ac55009eb500e1df4e6169eb7eff7d318e",
-  "exam_score_sat": "1f6068f5c0ed54d0517ad0492336adce6ca55f90f9f74dba260a81b46493c4f2",
-  "exam_score_toefl": "ff8319267b66ccf6bda9ed3f4d282405faedb0f1b55ce814e811dc32277923a0",
+  "exam_score_sat": "cea0e7cd1a693ca9d1c48b64ff3f968ffc23a5195ba5a866dfe5e8628d35ccb3",
+  "exam_score_toefl": "5ed7db203dc3e794fe6a24ab71793186a0a0cfbdbe8b39d1266120f92b6af148",
   "exam_scoring_title": "539ba0ee3bc3c08a91285aed7c78f17d2657028a05bb3513d87f94a22d9acb7e",
-  "exam_see_exam": "8e41ca0b74b9c693d97db1a42c3aaa00a58f90d765728020759e76cde5db9418",
+  "exam_see_exam": "2c7a5396f4a7a7d0f59329723c5813490cace8bb5769fd6fbb793102ba6266d3",
   "exam_to_pass": "a7c86c96f10e0477ee50273ae87b44b10fb4e3c85a65bcbcac374b293e66a310",
-  "exam_today": "3594f082e552c060144c588b3bd5c7e695750d4e3f361174914e1b0705ef298b",
-  "exam_tomorrow": "69eff264ff8c4ffafeb0aa47b690233b41722dddc9962b2153075d4063a2088c",
+  "exam_today": "a0db7f444771471a7a0d57a006e7cf1eeca5bdd74da2af4092aa0960262d33f6",
+  "exam_tomorrow": "bca54dbd1bf397c42460fbb2936aff0c174ea5c3a85e9c3861d713da74fec0ce",
   "exam_tools_title": "9fa7b73b9510683b40d4fcae346a55d7303b8681697aa690dafbbbfebcc5dcd6",
-  "exam_use_date": "bc11288327e915e875589094444b14ad98ee6a468f5a412e0f6673c9066c1cbd",
-  "exam_use_this_date": "7c1812c218eaded0610f0793a1eabda8d90eaf4f974951c3788994fcf09368b0",
+  "exam_use_date": "c656cea93b50b91e9fc19051558bd42b921d98540f5f26448f972b9091eb805a",
+  "exam_use_this_date": "28531b3b0d21d42bf6028ba68c2482f9cde83e5ccdc6b0c4e2a999885a0841f3",
   "exam_work_days": "585f159298d4f3b8408e1deded0482988fa9676b5bcff1b21c936f5768f2faac",
   "exam_work_days_and_mocks": "bf12079ea762493be19aa90dbb3e437aec8be8a12cf3ad367874fd7b838f9228"
 }
@@ -95,11 +95,11 @@
     <string name="exam_final_stretch">막바지 준비</string>
     <string name="exam_final_stretch_detail">이제부터는 복습과 모의고사에 집중해요.</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
-    <string name="exam_tomorrow">%1$s 시험이 내일이에요</string>
+    <string name="exam_tomorrow">내일은 %1$s 보는 날이에요</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
-    <string name="exam_today">%1$s 시험이 오늘이에요</string>
+    <string name="exam_today">오늘은 %1$s 보는 날이에요</string>
     <string name="exam_how_did_it_go">시험은 어땠어요?</string>
-    <string name="exam_add_result_detail">공식 결과가 나오면 추가해 주세요.</string>
+    <string name="exam_add_result_detail">공식 시험 결과가 나오면 입력해 주세요.</string>
     <plurals name="exam_work_days">
         <item quantity="other">%d일 공부했어요.</item>
     </plurals>
@@ -116,39 +116,39 @@
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">시험 당일 준비</string>
     <!-- How many of the exam day checklist's items the learner ticked: %1$d of %2$d. -->
-    <string name="exam_checklist_count">%1$d / %2$d</string>
+    <string name="exam_checklist_count">%1$d/%2$d</string>
     <string name="exam_checklist_documents">사진이 있는 신분증과 수험표</string>
     <string name="exam_checklist_black_pen">몸통이 투명한 검은색 펜</string>
-    <string name="exam_checklist_route">시험장까지 가는 길과 넉넉한 이동 시간</string>
+    <string name="exam_checklist_route">여유 있게 도착할 수 있는 이동 경로</string>
     <string name="exam_checklist_exam_time">입실 마감 시간과 시험 시작 시간</string>
     <!-- An item on the checklist before the exam: sleeping well the night before it. -->
     <string name="exam_checklist_sleep">전날 밤 푹 자기</string>
     <string name="exam_checklist_materials">펜이나 계산기 등 선생님이 허락한 준비물</string>
     <string name="exam_tools_title">사용 가능한 도구</string>
-    <string name="exam_see_exam">시험 정보 보기</string>
+    <string name="exam_see_exam">내 시험 보기</string>
     <string name="exam_add_result">결과 입력하기</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
-    <string name="exam_date_tag_estimated">예상 일정</string>
+    <string name="exam_date_tag_estimated">예상 날짜</string>
     <string name="exam_date_tag_estimated_detail">지난 시험 일정을 바탕으로 예상했어요. 공식 일정이 나오면 알려 드릴게요.</string>
     <!-- A tappable label under the exam's month; tapping it shows exam_date_tag_day_not_set_detail. -->
     <string name="exam_date_tag_day_not_set">날짜 미정</string>
     <string name="exam_date_tag_day_not_set_detail">날짜가 정해지면 알려 드릴게요.</string>
-    <string name="exam_use_this_date">이 날짜로 설정하기</string>
+    <string name="exam_use_this_date">이 날짜 선택하기</string>
     <!-- %1$s is a month and year, such as "November 2027". -->
-    <string name="exam_no_sitting_title">%1$s에는 시험 일정이 없어요</string>
-    <string name="exam_no_sitting_detail_one">가장 가까운 시험 날짜로 바꾸지 않으면 계획의 날짜는 그대로예요.</string>
-    <string name="exam_no_sitting_detail_several">가장 가까운 시험 날짜 중 하나로 바꾸지 않으면 계획의 날짜는 그대로예요.</string>
+    <string name="exam_no_sitting_title">%1$s에는 예정된 시험이 없어요</string>
+    <string name="exam_no_sitting_detail_one">가장 가까운 시험일로 바꾸지 않으면 계획의 날짜는 그대로예요.</string>
+    <string name="exam_no_sitting_detail_several">가장 가까운 시험일 중 하나로 바꾸지 않으면 계획의 날짜는 그대로예요.</string>
     <!-- [date-button] %1$s is a date, such as "November 8". -->
-    <string name="exam_use_date">%1$s 사용하기</string>
-    <string name="exam_result_detail">공식 결과가 나오면 입력해 주세요. 나중에 수정할 수 있어요.</string>
+    <string name="exam_use_date">%1$s 선택하기</string>
+    <string name="exam_result_detail">공식 결과가 나오면 입력해 주세요. 나중에 바꿀 수 있어요.</string>
     <string name="exam_result_saved">결과를 저장했어요. 알려 주셔서 고마워요.</string>
     <!-- %1$s is the score the learner reported, such as 712.4. -->
-    <string name="exam_result_saved_score">결과를 저장했어요: %1$s. 알려 주셔서 감사해요.</string>
+    <string name="exam_result_saved_score">결과를 저장했어요(%1$s). 알려 주셔서 고마워요.</string>
     <string name="exam_score">내 점수</string>
-    <string name="exam_score_irt">내 점수 (점수가 여러 개면 평균)</string>
-    <string name="exam_score_ap">내 AP 점수 (1~5점)</string>
-    <string name="exam_score_sat">내 총점 (400~1,600점)</string>
-    <string name="exam_score_toefl">내 종합 밴드 (1~6)</string>
+    <string name="exam_score_irt">내 점수(여러 개면 평균)</string>
+    <string name="exam_score_ap">내 AP 점수(1~5점)</string>
+    <string name="exam_score_sat">내 총점(400~1,600점)</string>
+    <string name="exam_score_toefl">내 종합 밴드(1~6)</string>
     <!-- The field for the most points possible, beside the score's field ("62" out of "80"). -->
     <string name="exam_out_of">만점</string>
     <string name="exam_score_invalid">숫자를 입력하세요.</string>
@@ -156,51 +156,51 @@
     <string name="exam_score_off_scale">점수는 %1$s부터 %2$s까지 %3$s 간격으로 입력할 수 있어요.</string>
     <string name="exam_did_you_pass">합격했나요?</string>
     <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
-    <string name="exam_passed_yes">예</string>
+    <string name="exam_passed_yes">네</string>
     <!-- [pass-option] Negative answer to whether the learner passed the exam. -->
     <string name="exam_passed_no">아니요</string>
     <!-- [pass-status] The learner does not yet know whether they passed the exam. -->
-    <string name="exam_passed_unknown">아직</string>
+    <string name="exam_passed_unknown">아직 모르겠어요</string>
     <string name="exam_save_result">내 결과 저장하기</string>
     <string name="exam_mocks_title">모의고사</string>
     <string name="exam_next_mock">다음 모의고사</string>
     <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
-        <item quantity="other">%d문제</item>
+        <item quantity="other">문제 %d개</item>
     </plurals>
     <string name="exam_by_subject">과목별</string>
     <string name="exam_format_one_day">시험 당일</string>
     <string name="exam_format_two_days">이틀간의 시험</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
     <plurals name="exam_format_days">
-        <item quantity="other">%d일간의 시험</item>
+        <item quantity="other">%d일간의 시험 일정</item>
     </plurals>
     <string name="exam_format_day">%1$d일 차</string>
     <string name="exam_about">시험 정보</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">현재</string>
     <string name="exam_scoring_title">점수 계산 방식</string>
-    <string name="exam_rule_net_cancels">한 문제 틀리면 한 문제 맞힌 점수가 깎여요</string>
+    <string name="exam_rule_net_cancels">한 문제 틀리면 정답 한 문제의 점수만큼 깎여요</string>
     <!-- %1$s is a share, such as 25%. -->
-    <string name="exam_rule_net_costs">오답 하나당 정답 점수의 %1$s 감점</string>
+    <string name="exam_rule_net_costs">오답 하나당 정답 점수의 %1$s만큼 감점돼요</string>
     <!-- %1$s is a share, such as 50%. -->
     <string name="exam_rule_net">정답일 가능성이 %1$s보다 높다고 생각할 때만 답하세요.</string>
     <string name="exam_rule_irt_title">쉬운 문제의 점수가 더 높아요</string>
-    <string name="exam_rule_irt">어려운 문제보다 쉬운 문제를 틀렸을 때 감점이 더 크니, 쉬운 문제부터 푸세요.</string>
+    <string name="exam_rule_irt">쉬운 문제를 틀리는 게 어려운 문제를 틀리는 것보다 점수에 더 불리해요. 쉬운 문제부터 푸세요.</string>
     <string name="exam_rule_raw_title">정답 하나당 1점이에요</string>
     <string name="exam_rule_raw">모든 문제에 답하세요.</string>
     <!-- How the learner did in mock exams on the answers they were sure of and on those they marked "Not sure". %1$s and %2$s are counts like "8 of 10 right". -->
     <string name="exam_calibration">모의고사에서 확신한 답은 %1$s, 헷갈린 답은 %2$s예요.</string>
     <plurals name="exam_calibration_right">
-        <item quantity="other">%1$d/%2$d문제 정답</item>
+        <item quantity="other">정답 %1$d개 / 전체 %2$d개</item>
     </plurals>
     <string name="exam_calibration_blank_unsure">헷갈릴 때는 답을 비워 두세요. 맞혀서 얻는 점수보다 틀려서 잃는 점수가 더 커요.</string>
     <string name="exam_calibration_keep_answering">헷갈려도 답을 고르세요. 그런 답도 점수를 얻을 수 있어요.</string>
     <string name="exam_to_pass">합격 기준</string>
     <!-- %1$s is a language's name, such as Spanish. -->
-    <string name="exam_pass_marks_language">시험 문서에 나온 %1$s 표기예요.</string>
+    <string name="exam_pass_marks_language">시험 문서에 쓰인 %1$s 표현이에요.</string>
     <!-- %1$s is the scale's name, such as CEFR. -->
-    <string name="exam_scale_named">%1$s 척도로 채점</string>
+    <string name="exam_scale_named">%1$s 척도로 점수를 매겨요</string>
     <string name="exam_scale_own">자체 척도로 점수를 매겨요</string>
     <string name="exam_scale_range">%1$s부터 %2$s까지예요.</string>
     <string name="exam_scale_pass">합격하려면 %1$s 이상이어야 해요.</string>

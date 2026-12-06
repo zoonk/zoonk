@@ -17,7 +17,7 @@
   "recap_start": "91de231fc622e36c9b811b6595305852754eb06c68f5f4257595c62e85e27c21",
   "recap_time_more": "cd4be00117d6ba10103b426dc816eda517408623ef676059d3c8f3fb28a5b638",
   "recap_trap_hunter_badge_count": "744d0dd7f34ffc1065ab75c21a867517036fb8f81e4cf76cef759acec139a040",
-  "recap_up_next": "06fe202b2eef9f795ea18d7b2d953cb3c8ec4414bf2dae7f2d89d396cd01daa7",
+  "recap_up_next": "a4563bb0b70e059e215e4b60f67156c7589111b0c03115e4b23146e3a2b7c2c7",
   "recap_what_a_week": "63a2c73c206e6c3b0b4dab2f5e307442ac3b26abef5f8c6d0427006ac39c3470",
   "recap_what_a_week_name": "1e3decbb943ec439b2df6ef094a389e44bfb28b7b90ca248a42255f54c75450e"
 }
@@ -59,7 +59,7 @@
     <string name="recap_most_improved">Maggiori progressi</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · da %2$s a %3$s</string>
-    <string name="recap_up_next">Prossima lezione</string>
+    <string name="recap_up_next">A seguire</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="recap_start">Inizia</string>
 </resources>

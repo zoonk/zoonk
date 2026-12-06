@@ -17,7 +17,7 @@
   "memory_empty": "4efa79fe23f6bf2d3244dccdcbc597eff3a2e63f54ac7dcfa6fbb2740957a4eb",
   "memory_fact_options": "5cd20bcb69f5c3887bf52ac6d06f8a9ba0dfa9cb081e53340b74e741cb36bd0d",
   "memory_fact_source": "ea89c2ba316d63868b8de220db424e3f03b942c1f9caa714a9e43f404201a03a",
-  "memory_save_failed": "70d14e88cd2dc39731fe880eca698cb0e0dbfaef3a96a2069cfcb7fe74d2f9ef",
+  "memory_save_failed": "e753236a6765c0ceca2bc1335521ec8f6dff609a2c716f4243f049d7702b3c6f",
   "memory_sensitive_note": "1f61173af6480b821550c3a40291eda706328c20ace7d24c33eb8c098b459aee",
   "memory_source_call": "f5dc6f5cc0d2ce8b69c1e252962e0672fe4fabfff0bd80a73422f62048c298c9",
   "memory_source_chat": "ed6415b7192e9c1a025f46e0cb1d1daf98279fa42c6c5fa888acaf9d94a6a818",
@@ -25,7 +25,7 @@
   "memory_source_session": "374808b272dcbc2ab91536ebcb17a57108b007a11882330977d127741473214a",
   "memory_source_you": "524090f7d573d37ee80f0fb53b6f10ef2e5adbc891e24f0d0ef15f2c229d28df",
   "memory_undo": "f6fed7b03ff129d6aa30bb0969d2597790c4ea0b3b9fe83b75f7a1c0d7c56c35",
-  "memory_undo_failed": "94cadd57634903f5f59ed78213992681ecea191b5e1af028ca3c995a952fdb6b",
+  "memory_undo_failed": "4220849a5b03d6ab4330b949796f8e74f5d5254196479c6963af1b432ad608bf",
   "memory_undo_retry": "8bf7f94aaca7b76eaae4ad4f73733cf8b76e0bbfc56e04e0db9ca2fc7f8398c7",
   "memory_updated": "90149d2e4e904ce504bd6460c2306a0845ca23caaebbc3f263576fdd439dfafd",
   "memory_updated_more": "0ff23ad08139feae4614c324c4c84fc02fcf2887accef731a847d6f61e24d5db",
@@ -37,7 +37,7 @@
     <string name="memory_description">Lo que Zoonk recuerda para darte ejemplos y planes adaptados a tu vida.</string>
     <string name="memory_use">Usar la memoria</string>
     <string name="memory_empty">Aún no hay nada. Lo que compartes aparecerá aquí mientras estudias y conversas.</string>
-    <string name="memory_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="memory_save_failed">No se guardó. Inténtalo de nuevo.</string>
     <string name="memory_category_goals">Objetivos</string>
     <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Perfil</string>
@@ -72,7 +72,7 @@
     </plurals>
     <string name="memory_undo">Deshacer</string>
     <string name="memory_change_undone">Cambio deshecho</string>
-    <string name="memory_undo_failed">No se pudo deshacer. Ya hubo otro cambio.</string>
+    <string name="memory_undo_failed">No pudimos deshacerlo. Volvió a cambiar.</string>
     <string name="memory_undo_retry">No se pudo deshacer. Inténtalo de nuevo.</string>
     <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->
     <string name="memory_use_description">Ejemplos personales, planes que se adaptan a tu semana y conversaciones con %1$s que recuerdan lo que compartes</string>

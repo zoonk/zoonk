@@ -35,7 +35,7 @@
   "essay_graded_earlier_version": "1f883c2b4c581d41e3cc0cf767eeba09240fc1ec7a28cb9082c96e0344b46e5f",
   "essay_grading": "f725ff98db7b5f5e387501c44431c428aded4b5b6f80fdf2b521d5018b7fc7f9",
   "essay_grading_criteria": "45429a4ff80b0f0b9ad9a180f91ba3d08d4d04ca275108145d219bc96fc7e629",
-  "essay_grading_slow": "74b44e881dfdba5ebd04042a83d7ef2d9a73c773f14158d4bbf98a30799fd8c4",
+  "essay_grading_slow": "7933ce2421d930a1c127547d7cd81da1135b801d3910ce88372082ab2b0c033b",
   "essay_judged_on": "9fb9b6477e7438b72803f6d830953a02c71ca6857701bdd4b9b564d3b52a405f",
   "essay_keep_writing": "288583ef1a26e57f36c601f61909d393200f3592d2131625d7f725857b873641",
   "essay_language_errors": "7f40aa16aee4c13c3b7f492ed965f181a8d12e64cd9b083ca3f0c339ce21d940",
@@ -223,7 +223,7 @@
     <string name="essay_keep_writing">Weiterschreiben</string>
     <string name="essay_send_failed">Das hat nicht geklappt. Dein Text ist noch da. Versuch es gleich noch einmal.</string>
     <string name="essay_grading">Wir gleichen deine Antwort mit den einzelnen Kriterien ab. Das kann bis zu 30 Sekunden dauern.</string>
-    <string name="essay_grading_slow">Wir bewerten noch. Das dauert länger als sonst.</string>
+    <string name="essay_grading_slow">Wir bewerten noch. Das dauert länger als üblich.</string>
     <string name="essay_writing_question">Wir erstellen deine Frage…</string>
     <string name="essay_writing_question_detail">Eine neue Frage, wie sie auch in deiner Prüfung vorkommt. Sie wird hier angezeigt, sobald sie fertig ist.</string>
     <string name="essay_writing_exercise">Wir erstellen deine Übung…</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "explain_deeper": "6e1f0eacbee8223d428080d9fbadd1ce0d396a5ef4c76c3bb5da3021ffe4514b",
+  "explain_deeper": "f227074b5543951bdd869a486c6e421f8302bed9ffbd1f7628110f8766a38787",
   "explain_deeper_course": "b4e29d1e1c250a7de9d121b8936b95639d65517089d9ae9e01939d1eb1e0f3d5",
   "explain_deeper_goal": "692d6bdcdb43f88cd19658f6b63d6359130ff11ca966d49e634ad7740dac04b7",
   "explain_deeper_subject": "3bce9e3c173ac0e85efb30b60f17b51a39b7ac9557c602bac1e344ac25a1885a",
@@ -18,10 +18,10 @@
   "explain_phase_write_review": "ed160ef59f6e987771f61ef0aae4963c71ec6f32646bdab861ba06eeee58a9f3",
   "explain_quick": "59c4d84ff640b4af9f9f242082928bf27f204e800893cacb8f0360f77109e5c6",
   "explain_recap": "7b9c016364c4f41f7afa9af7eeacffd1811b92be0f29c4d4fb8ad220a63dcdb6",
-  "explain_see": "4ac2dd62c77c70ebdeddbad9863aeca30eb3fdc1665d0dcde0f3e3312ae708d7",
+  "explain_see": "da19da4d49f34204fe46b9f3df60336bc8f01167bfa5a62b12889ec1221bab38",
   "explain_slow": "21b381150f1080696db9ec4feaafbb2a5b743a743e3f0ceee647f503e2cedb98",
   "explain_still_writing": "bbe063aee210035b4f6e9573cc83067ed901faa10225ac511915ea35c564c491",
-  "explain_try_again": "466e720ff76c58c1e7340339a6fad7332fbff4fcd07e044ac6755515f3873174",
+  "explain_try_again": "2ec1d4c47d2cbf77108356db262885755ae90fd12d7bac59d90495402e854492",
   "explain_writing": "b77b11b874a548ecf1246587e84997695474ea8958b3889def378b56761a1ddd"
 }
 -->
@@ -37,7 +37,7 @@
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Explicación rápida · %1$s</string>
     <string name="explain_one_question">1 pregunta rápida al final</string>
-    <string name="explain_deeper">Saber más sobre esto</string>
+    <string name="explain_deeper">Aprender más sobre esto</string>
     <!-- %1$s is a course's title. -->
     <string name="explain_deeper_course">Crear un plan para %1$s</string>
     <string name="explain_deeper_subject">Crear un plan para toda la materia</string>
@@ -45,9 +45,9 @@
     <string name="explain_deeper_goal">Quiero entender %1$s a fondo</string>
     <string name="explain_slow">Esto está tardando más de lo habitual.</string>
     <string name="explain_still_writing">Aún estamos preparando tu explicación.</string>
-    <string name="explain_try_again">Intentar de nuevo</string>
+    <string name="explain_try_again">Reintentar</string>
     <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
-    <string name="explain_see">Empezar</string>
+    <string name="explain_see">Iniciar</string>
     <string name="explain_load_failed">No pudimos cargar esta explicación</string>
     <string name="explain_now_you_know">Ahora lo sabes</string>
     <plurals name="explain_recap">

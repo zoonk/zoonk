@@ -5,7 +5,7 @@
   "questions_dont_know_yet": "3cf7dfdd2ab237db138c6d984cf7c659001db206b01cdec97b66ff9f843545f9",
   "questions_drill_no_guessing": "5d4d34ce226600b9120ef0a032b4d8ca3d6d4392aad060c6905b042160e6f4d4",
   "questions_drill_not_sure": "17ba0bebce51fc64e7b73d2bcd565179bed8045b080ac651c3a7c9c5d3d58aa5",
-  "questions_drill_not_sure_praise": "482c43fed6a96cf3f30ee79f35ff9646305810a523af0da81bdc11d17936f053",
+  "questions_drill_not_sure_praise": "4649fdbe1877e8eccb70c897443d5a090cad1ff17ba4b6284b0e4f0698104594",
   "questions_drill_open_lesson": "217687ab5a61a30bf2abfe83b2fca85dfa54f9fe5491587be41a9b3ec2966a89",
   "questions_drill_redo": "45b1cfa617421deb7012f96fd4c4b15c33cd676ca10980468db2835862ef248f",
   "questions_drill_spot_the_trap": "324a9816d921de8362947bf87850cd69a23a1725c18f3d9733063555662f1333",
@@ -34,7 +34,7 @@
   "questions_pick_count": "863b0475d69fede971d2f0eee1c6fa84e088952d4b2ee41533dd77342980a50d",
   "questions_place_right": "71968d44b7cd4a7e0c1ac506921de3934f5a69af0cec5c09547c27e367cec01e",
   "questions_place_wrong": "20de412472a81696e160d0cef8b1833d22536ea5a2bcc2b7ea286f3990dbac59",
-  "questions_placement_note": "a00b9f1f7645b53b66481e81ddd8d5431495874042a76944211d12bc88e6a2af",
+  "questions_placement_note": "a7c99836d2bfdcc84fc32b59d6c20b7bd40916081f23c998797a600076e5c5b7",
   "questions_quoted_source": "591f5bb40369d9fa526f33e9fe80c120c53ca4f55066e654a2a012b0067096c8",
   "questions_read_again": "03e35336b3ebbe43047ff9acda2f3dcb08892638c4d8624d9511b6dea0b00270",
   "questions_result": "062e76836c422c5dbe4995293e30c49be647430dfeaa18c695b528a96e46f9fc",
@@ -110,13 +110,13 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_case">Pergunta %1$d de %2$d sobre este caso</string>
     <string name="questions_set_place_chart">Pergunta %1$d de %2$d sobre este gráfico</string>
     <string name="questions_set_place_text">Pergunta %1$d de %2$d sobre este texto</string>
-    <string name="questions_placement_note">Ajustando seu plano. Um erro aqui nunca é salvo no seu caderno.</string>
+    <string name="questions_placement_note">Ajustando seu plano. Um erro aqui nunca é salvo no caderno de erros.</string>
     <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
     <string name="questions_drill_spot_the_trap">Tem uma pegadinha aqui. Encontre ela antes de responder.</string>
     <string name="questions_drill_no_guessing">Responda só quando tiver certeza. Tudo bem dizer que não tem certeza.</string>
     <string name="questions_drill_start">Começar as perguntas</string>
-    <string name="questions_drill_not_sure_praise">Boa escolha. É melhor dizer que não tem certeza do que chutar.</string>
+    <string name="questions_drill_not_sure_praise">Boa escolha. É melhor dizer que não tem certeza do que dar um palpite.</string>
     <string name="questions_drill_trap">A pegadinha:</string>
     <string name="questions_drill_not_sure">Não tenho certeza</string>
     <string name="questions_drill_open_lesson">Revisar a aula</string>

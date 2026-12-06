@@ -13,7 +13,7 @@
   "search_continue_failed": "4536cdf05522cc536d26e78e15d1e741eeb519dda0cebe799298faf8daf5f3b2",
   "search_group_account": "7856156d901309ccec0c854cf3711ca5decf934336df39857e80a6b29be2b551",
   "search_group_actions": "06254e5b0b8281d96e4bbc88c2a7c1b949d0b0dce6efcb9d70a62782e0180f7f",
-  "search_group_ask": "3b41af5b72c4bb90f803b74f1f810d3d627e44895aa0c9fc721e0d6398baecb9",
+  "search_group_ask": "677b01115781f24f325a316fed21358b9c3576169840841c3391cc8bf4548347",
   "search_group_catalog": "91d482bc1c7d276dd18c396c079995aab473ef3f2524b7e05ed609a27dcfcbeb",
   "search_group_explanations": "36b74f3984bd785d84e30406b3b10ed2ad8a3a7cd420034f5d18384310e60834",
   "search_group_go_to": "d851324784fc36a9a8e908434533f7e2cea263b3aa02dccbf9371df73ed38d0b",
@@ -38,7 +38,7 @@
   "search_profile": "9411a37d74973716667aeadb5d8bd3d6ca919efe5102ab05d7d2fa63e3d06fdd",
   "search_send_feedback_keywords": "e7578c1022e8a360e048f501dfb9d2af21ef87f01d38f322006ae43f1cf5b9f3",
   "search_settings": "0a1af45ee40896d17c8e076b654dc5630bef78f86a73c2c2989d76632ac77d25",
-  "search_start_goal": "57eb1ea8dc31ef0277e7287f9b385c80ebc91bb4301627a1bdf18ed9fb871834",
+  "search_start_goal": "ae6be8d765660c620868e47a8a49ebc9e38a0cdf1c5742891e5520a3eb93adb6",
   "search_start_goal_named": "b3bed4de5d4eb0ddcc54549a4032b278e0ffba2d208fbfd4547c4f0c03dbc7d9",
   "search_start_new_goal": "cbbd4220cf10734b2dabfecd615cf7b3b966186780fed06838e2f895c1a60119",
   "search_start_new_goal_named": "7f68102e92460f6f571daec631a1ac82f1ea3ade0f49428b39cf52cf360d5a33",
@@ -64,7 +64,7 @@
     <string name="search_group_account">アカウント</string>
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">ヘルプ</string>
-    <string name="search_group_ask">質問</string>
+    <string name="search_group_ask">質問する</string>
     <string name="search_continue">今日の学習を続ける</string>
     <string name="search_take_mock">模試を受ける</string>
     <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
@@ -78,7 +78,7 @@
     <string name="search_switch_goal">%1$sに切り替える</string>
     <string name="search_mock_exam">模試%1$s</string>
     <string name="search_home">ホーム</string>
-    <string name="search_start_goal">目標を始める</string>
+    <string name="search_start_goal">新しい目標を始める</string>
     <string name="search_pricing">料金</string>
     <string name="search_log_in">ログイン</string>
     <string name="search_log_out">ログアウト</string>

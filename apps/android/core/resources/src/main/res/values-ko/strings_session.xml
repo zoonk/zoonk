@@ -14,16 +14,16 @@
   "session_block_practice_number": "a777e3a18deeabc4a3435371b128b0c90f8d419f5d3258215ece76f0c0a90fbc",
   "session_block_practice_pattern": "4cea09cbc32b40a751d3fa348021c2e3bff78ec6fbdbd312df5b5a627fef09c2",
   "session_block_practice_subject": "5c29f3325dbd41c3ae887f815d062fb5deca23bd2966914f0bc3f27afaec4eac",
-  "session_block_questions": "19a794b7faf89c0a67ea3d017cea54e88034da483af3d7094e6b714b872e9340",
+  "session_block_questions": "0e3f533089380d7645f55c6065e4702c5d760e070c5b83b21133a5bfcfc48ad0",
   "session_block_rematch": "c04e54d8410d7e10fcd1fd427d2db969a52b710e578fd5945a90bc9d31a2f0ef",
   "session_block_rematch_lesson": "eb631647b8056ee099a86527f811c375a903bd3e705aa4a23968e856f1b8b655",
   "session_block_returning_again": "33c3cf7babc57d68405e95100df407ff307b8c3a6243dbf0ecb67992b0d6bd77",
   "session_block_returning_another_way": "41a5d2ffa72ea81cad7858f3258ac860074156d1fe05ad5d03689ada8d4f78f0",
-  "session_block_returning_asked": "87b9f5cd765a2ad952e08d3190752a902eadb184b1a7f4ce4fcd20975306c40d",
+  "session_block_returning_asked": "c674296c533005084ba89ac9d5c35a1b40b9e60f4328db7ff0f4d44adb74045a",
   "session_block_returning_missed": "9f3dc882ecc600e76c81e36697eddb92ecf21ab7375ecb71959d53a1d7c49598",
   "session_block_review": "03ec87823ca65de1ebbef67a443970072f2ff17b4a21b1eb2ee3711ad8977ce3",
   "session_block_review_topics": "382178e839ccfe6618409366a15b4fb9c7534453c41df1625829f5a1a05dbc05",
-  "session_block_weakest": "2f1e7d0f0d938fc3c542635802502ddc7d03c295201724ac3f562cd8af1c0aa7",
+  "session_block_weakest": "ebaa8381c17e57c0ccbd4e2c0bd8853c32b1a72e15ecf3e0ccee5890d0d5ad20",
   "session_block_weekly_call": "03b7c3f6334b58b0cb09c9d4f9b122e9b54cd542d6fda4aca7ff0b29f16aed3a",
   "session_block_what_you_know": "436e680ef117da403ee6e9272e3078a4c684c4bb575811d24af768e667a00dec",
   "session_block_writing_draft_saved": "72a3914047c9b15b2098b0f96fe748568b631b01db9a5762e135aa7f04e038da",
@@ -42,7 +42,7 @@
   "session_next_lesson_ready": "33fbd98216ad37d4342ee22ed126450634a737040aaf70c5931b2046d030c2ce",
   "session_next_practice_now": "1d70869f3147a087c9a74dc3838e9c91276b007a67b76dfba883047eeef99177",
   "session_next_review_now": "6f6690e71b300a99473b58949af9eee7359ed14e2691797d005edcfc94f24d3d",
-  "session_next_start": "2ce9cf29eb98766e210c3858b4e740f6977e95e735f63cd644fec32068d8aae4",
+  "session_next_start": "4d1aee797aa679091fe800b9113dc3a37ece7507d33e4367695c13d519c2a08f",
   "session_next_start_title": "4ab5ee63206a9d62d5f602753e0d2d9b58520719590bf26e9a0f953b179378d7",
   "session_next_stop": "0c3ea72636d0f181528d259ebb0a3ec93bd94cceddc2d77f9c88c398b6d4e360",
   "session_next_stop_failed": "7fc4f563b2bcc965a405745f3d9c19f917a3e2a6006ac6a3f44719aaac24e1a8",
@@ -63,15 +63,15 @@
   "session_review_intro_weakest_title": "0ba791eaebf8346c3c8411ae46c69bbd7fdd89ad96872820635a77b223fe9dd9",
   "session_summary_create_account": "7f6ea3fc111681c65f342dc71bdc6599df027b857bb9f3f1c76de52ae061a8b6",
   "session_summary_done_for_now": "d8d62528a0833843beb8f2ef3dba9c2248a5df2c843cdc041317cab747ceff83",
-  "session_summary_finish": "0c6abd0b31fa64ed8f2c7e55d2a65adad32333d569e7ee969d31e8b11cd329b3",
+  "session_summary_finish": "70fdd46acacb93eb8306751d33d58756406e49fdb36d8cce46bb48492971a5b9",
   "session_summary_preparation": "76a7dcbe744a206689bfced1bf12c67a36480fc681ad517a2726c18b53380472",
   "session_summary_progress": "8565284125f026d7e8faa688982b83c0fe5e27d24c74e92cffccc308df512262",
-  "session_summary_save_note": "43fc0af6b5299edf52943a27399752427ed1c74eb069fb352724297f834e91f2",
+  "session_summary_save_note": "276abb591bd1b00518021e114ad95bf8cdc139c5335574b2a7d6bf838de5a7ba",
   "session_summary_see_mistakes": "b0062c972569f8a37d52c04cb626466a16684922266f4221b3aaad41f40571cc",
   "session_summary_tomorrow": "5845b56f33287f1a6d377cbf843784306ecf5b646d544d6e6cc69a203c040956",
   "session_test_out_next_chapter": "060b8636fa81c5eab839f26813676b7a6c5cae83a62acef31bf7df5649edc8dc",
   "session_test_out_this_chapter": "568044a0dea59f6e3f2f74c2df847a34c37d94ea394146f6a3afe3723ce8f4bf",
-  "session_topics_and_more": "fbffcf62379f9f6c97343928b6eec9f4e12cad49e4deb4ad6931de2242b49e6f",
+  "session_topics_and_more": "db3373ec5e4429b0ea115e810ab4799b660e174bacb653559c130199675c1677",
   "today_step_practice_topics": "6558a8a0c08ca1752b2845adfeb277c3de590240163d7e21b039cf84cb31f466"
 }
 -->
@@ -112,14 +112,14 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">다르게 이해해 보기</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
-    <string name="session_block_returning_asked">이 레슨을 다시 해 달라고 하셨어요</string>
+    <string name="session_block_returning_asked">이 레슨을 다시 하고 싶다고 하셨어요</string>
     <string name="session_block_returning_missed">어려웠던 내용이에요</string>
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="session_block_questions">
-        <item quantity="other">%d문제</item>
+        <item quantity="other">문제 %d개</item>
     </plurals>
     <plurals name="session_block_weakest">
-        <item quantity="other">가장 어려웠던 내용을 다루는 문제 %d개</item>
+        <item quantity="other">가장 어려웠던 내용에 관한 문제 %d개</item>
     </plurals>
     <!-- %2$s lists the topics reviewed, such as "Fractions, Ratios and 2 more topics". -->
     <plurals name="session_block_review_topics">
@@ -135,7 +135,7 @@
         <item quantity="other">%1$d개 주제 · %2$s</item>
     </plurals>
     <plurals name="session_topics_and_more">
-        <item quantity="other">%1$s 외 %2$d개 주제</item>
+        <item quantity="other">%1$s 외 주제 %2$d개</item>
     </plurals>
     <string name="session_opening_slow">다음 단계를 열고 있어요…</string>
     <string name="session_opening_very_slow">평소보다 오래 걸리고 있어요. 자동으로 열리니 다시 누르지 않아도 돼요.</string>
@@ -146,7 +146,7 @@
     <string name="session_summary_tomorrow">내일</string>
     <string name="session_summary_see_mistakes">오답 보기</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
-    <string name="session_summary_finish">마치기</string>
+    <string name="session_summary_finish">완료</string>
     <!-- The day's end: the title once the day's list is done. -->
     <string name="session_day_done_today">오늘 학습 완료</string>
     <!-- [duration-caption] Under a duration such as "14 min": how long the learner studied today. -->
@@ -155,10 +155,10 @@
     <string name="session_day_points_today">오늘 %1$s포인트 증가</string>
     <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
     <string name="session_day_time_left">%1$s 남음</string>
-    <string name="session_summary_save_note">다음에도 볼 수 있도록 계획을 저장하세요.</string>
+    <string name="session_summary_save_note">다음에도 볼 수 있게 계획을 저장해 두세요.</string>
     <string name="session_summary_create_account">무료 계정 만들기</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="session_next_start">시작하기</string>
+    <string name="session_next_start">시작</string>
     <string name="session_next_continue">계속하기</string>
     <string name="session_review_intro_title">복습 진행 방식</string>
     <string name="session_review_intro_forget_title">잊기 바로 전에</string>

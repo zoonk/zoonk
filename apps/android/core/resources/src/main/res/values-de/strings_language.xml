@@ -3,9 +3,9 @@
 {
   "language_alphabet_anytime": "082f58734130631b412053dcdf2f576cfe0c405e6551144a2dd57268f87dc939",
   "language_alphabet_first_next_session": "65a54a498ae45dc987cfba1aa2cfe42d615eefafa96042f4ae5e6eb2ac014cc1",
-  "language_alphabet_skip": "7aa4ff1d45daf5f02ee1e8cbb026ff3a4c6f1a40a66d71382b2faf081aac4614",
-  "language_alphabet_skip_failed": "bc04b9bb0405d31b16291d3ba017bff25909cea84c24fb5d7b279d290abc594e",
-  "language_can_already": "a677e87438bdf07808060b28ab4ff9305a26aec0c137d5ad8ce73a5dce8655a2",
+  "language_alphabet_skip": "24c929d940b9746258715ce027de885115f02b73599606efdd826328137025a4",
+  "language_alphabet_skip_failed": "479b49a890ea9a15e946b6907ecb64522e71ca7300b279245e568fb51564a511",
+  "language_can_already": "639d161e6ab0910dc590a5ea22647fa09c4d7b71f77a04474b4387a9b159e7c5",
   "language_can_do_not_yet": "2efbf1115926df23a1110136b9d57ce2745351cb42172b5432ab465504d6d568",
   "language_estimate_listening": "eb28337ebc57ecd1468776a827420571b2651ba413ac5676c2e352c33d87499d",
   "language_estimate_reading": "87e5d7e8dbce869ba4f57f99056252f31a0f3c1373922ea373824a57d4ef1fae",
@@ -28,8 +28,8 @@
   "language_pattern_typos": "940d9d0fd9d278cc04d979a227d87f75bd72d55fad57a874a271e1c39cd7419a",
   "language_pattern_typos_description": "4f7fee5ac4d86f4df0d5139d577612076533c3192329486c4b2173208246306c",
   "language_practice_estimates": "3b822d7fb69787487299b4bfd571ced75a88b493494291c5d67c69cff02a3942",
-  "language_say_again": "3cff069cdc195c7d0ffe17f18905e5d9af2b0a1b9df2e1010941ffbf20744f47",
-  "language_say_them": "f5c689c9eb1b3263aa6d4a155825115e619abeb3a3fc7153cc97f1db87437c52",
+  "language_say_again": "3d3a275045e31eb15de523921bfe801c3d7540f8fefb0e096e9f2f2afe1d57b0",
+  "language_say_them": "f58d9952cc1286341bfb491d0c75f2178e2b8201083e5a04762dddd9effd17df",
   "language_skill_listening": "9f74258365d43e9adcb4c18eacc590c5fbf73059f8b0bc122729625227f28919",
   "language_skill_reading": "c145babaa69dd2dd08ea2ea370ca070f3bebfcbda66eec760b4d9d5938db66ec",
   "language_skill_speaking": "2574958596e22e9ab0f428c044258a9a84ee38a9721b750b32b78eaae38c84b3",
@@ -41,7 +41,7 @@
   "language_unit_mistakes": "67dd9125c671c4e3588213b9c1504141b108cbeb0e0c923b15d915362859b308",
   "language_unit_number": "a599c91327fea6e943fca56ce38c829a5ef8f54feb3c040102ef8578ce10a137",
   "language_unit_objectives": "07f8aa35b3fa52357115f828ee8a8d1c630feaef4a7f21abd6e0d02f498f112b",
-  "language_unit_practice": "5d4506905028064a212840c114c4931b70e08059f9b290ea2b176d718342e496",
+  "language_unit_practice": "9bcd96ca8d92d72c8f026a1bf9998cb5ff91578668293a91a81dbceda73e98de",
   "language_unit_practice_nothing": "0c266a553423d172617eabef77b9e3954a9afe9ecbcde743a304c945ed774afb",
   "language_unit_reference": "a22837305da2baa40cccba3f0713b8a41f1de57bb017cac853e09d8fa3153099",
   "language_unit_start": "6cd4b28e380b65e4522fd18abe8e583d9c1f65bee4012e630f99ecba95ea7a18",
@@ -58,7 +58,7 @@
     <string name="language_unit_continue">Weiter</string>
     <string name="language_unit_objectives">Am Ende dieser Einheit</string>
     <!-- [noun] Name of a practice section, phase, block, or study step. -->
-    <string name="language_unit_practice">Üben</string>
+    <string name="language_unit_practice">Übung</string>
     <string name="language_unit_practice_nothing">In dieser Einheit gibt es noch nichts zu üben.</string>
     <string name="language_unit_mistakes">Deine Fehler</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
@@ -106,7 +106,7 @@
         <item quantity="other">Die geschätzten Level für %1$s sind gestiegen</item>
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
-    <string name="language_can_already">Das kann ich schon…</string>
+    <string name="language_can_already">Ich kann schon…</string>
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Noch nicht</string>
     <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
@@ -116,16 +116,16 @@
     <string name="language_pattern_typos_description">Deine letzten Fehler waren Tippfehler, keine Regel zum Lernen.</string>
     <!-- A practice row. %d is how many words are due to be said out loud again, a count, never a word's number: "Say 2 words again" means repeat two words. -->
     <plurals name="language_say_again">
-        <item quantity="one">Sprich %d Wort noch einmal</item>
-        <item quantity="other">Sprich %d Wörter noch einmal</item>
+        <item quantity="one">Sag %d Wort noch einmal</item>
+        <item quantity="other">Sag %d Wörter noch einmal</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_first_next_session">Als Erstes in deiner nächsten Lerneinheit · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">Jederzeit üben · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <string name="language_alphabet_skip">Ich kann es schon lesen</string>
-    <string name="language_alphabet_skip_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="language_alphabet_skip">Ich kann das schon lesen</string>
+    <string name="language_alphabet_skip_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
-    <string name="language_say_them">Sprich sie aus</string>
+    <string name="language_say_them">Wörter aussprechen</string>
 </resources>

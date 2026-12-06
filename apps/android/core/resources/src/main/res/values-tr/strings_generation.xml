@@ -3,16 +3,16 @@
 {
   "generation_connection_lost": "744522c5aa4b807009fac622f166fcea91f22e04f51531a24a55a5aa5b516d7c",
   "generation_connection_lost_description": "0ab176b8ba6dfb5f00c74b6a65f949f4976561b8113027cfc4488f1b7286c6da",
-  "generation_curriculum": "565d25ccd86b76948051731d664b8c5d45440f2db2e0f4b8c7cc6a9bd1f4bd47",
-  "generation_curriculum_plan": "d7e97f737fdde93c5c90b1c4fa6be395113d04cd4f2e06fba7bf0dac2d2a5522",
-  "generation_curriculum_plan_line_1": "f67b5154330be9d0be1c5e494821305c78bdff15ecf620d165f824f8adca6818",
+  "generation_curriculum": "8c596c484908aa8002b3ebc3da360455a8a913c0bf5e85274d94e1e869c4141c",
+  "generation_curriculum_plan": "1d3422425e6a9fbe37080bce93032bf01d823c6a2e479f035de9d604af38710e",
+  "generation_curriculum_plan_line_1": "12b88e92faadd8d8a65593fdc479c818be54766b9abc77d5b64bd1ea6f66b457",
   "generation_curriculum_plan_line_2": "522cc114d104248c055cb2966d61d55c97ebca5db89b83236ca42df3af29ec3b",
   "generation_curriculum_plan_line_3": "bf34330cf6d21f5b81d1fcf9bf9324430f39aa33bd5a00d08ad2643aef82437c",
-  "generation_failed_description": "d21d9a30bdbd024210ef88467174d1470c972a6ed2aaba9f742c4e83413873d5",
-  "generation_failed_ours": "f52b314da90894d660846706ade1a7455449a2d9f6e175425a93e2fc93fdb3c0",
+  "generation_failed_description": "c625b5a5e73cecba0d76b158600a20044ed8ea283b32da8f0692350056ac6876",
+  "generation_failed_ours": "e2bb7ce5272a1873d407f6d7c85402dd5ea0ba00767df69020c4eb47133bd86d",
   "generation_first_lesson": "01391a7a647084301230c1f44ca8a4e8b2404ff814022b6ec1bfc3b82550c21e",
   "generation_first_lesson_day": "352dc57424e5c7d3027fe69b11841886bd765586590bcfbb9c1d9fb43b9adbff",
-  "generation_first_lesson_day_line_1": "e9ed9ab692e1a02f82078a508381423b94a9d5137667de425424f798e3022845",
+  "generation_first_lesson_day_line_1": "7901a5b28bb448c9c29dffcefb841653e2d8105bc4925cf22aeee95e8a45ab5b",
   "generation_first_lesson_day_line_2": "84b194a811f31389a031aeb9f2afe4e94e0d36861fbbf22b017581ad39cfbf80",
   "generation_goal": "7495ff612fa1a62016861b00c72e81e8f90a58b80f887af50c24648b64c26d82",
   "generation_goal_line_1": "1bbd6da69b9ed31ca6fcf88a64d0cd13c188cd7d8377cede828464b62b283d15",
@@ -41,7 +41,7 @@
   "generation_skills_line_2": "f7a46887ada10db36e49212b5ee220b6f2809e1ec40018fbd91e9847bcf01176",
   "generation_skills_line_3": "bbfd9b9d7197c5bc2d83d180e30a57143580eeb0f354d785d5a79989828158d9",
   "generation_try_again": "d639a7ad0c2210e42e4bb974ea057a501bff513d86bb45e9f5e6537dcaaca978",
-  "generation_understanding": "5c1275d139a21236dd2f0d089bd45c4ce3883b9241793528802e2d2ad67702d1",
+  "generation_understanding": "cc15936c29555320b3228a81604c3ea522095fc603f2532e5238a2fa4c6c993d",
   "generation_understanding_dates": "e88e6f170693663d4f0ba4c3780f2de751e3643073a1cc19869205a56edaffae",
   "generation_understanding_dates_line_1": "0490448ed46b9b1eedede87b5978409699eaca018a4b5305cbe3eb7f2533c061",
   "generation_understanding_dates_line_2": "b4da2a95e90af2c21dfb215a4be50776286f3b259d6270b4d1628287e6e2724e",
@@ -58,9 +58,9 @@
     <string name="generation_connection_lost_description">Güncellemeleri alamıyoruz. İşlem hâlâ sürüyor olabilir.</string>
     <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">Yeniden bağlan</string>
-    <string name="generation_failed_ours">Bizim tarafta bir sorun oluştu</string>
+    <string name="generation_failed_ours">Bizden kaynaklanan bir sorun oluştu</string>
     <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Bizim tarafımızda bir sorun oluştu.</string>
+    <string name="generation_failed_description">Bizden kaynaklanan bir sorun oluştu.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Tekrar dene</string>
     <!-- Screen reader state of a step of a wait. -->
@@ -84,7 +84,7 @@
     <string name="generation_skills_line_3">Önemli bir şeyin eksik kalmadığını kontrol ediyoruz…</string>
     <string name="generation_writing_prompt">Sorunu hazırlıyoruz</string>
     <!-- The wait while a typed goal is read. -->
-    <string name="generation_understanding">Hedefini okuyoruz</string>
+    <string name="generation_understanding">Hedefini inceliyoruz</string>
     <string name="generation_understanding_read">Hedefini inceliyoruz</string>
     <string name="generation_understanding_read_line_1">Yazdıklarını okuyoruz…</string>
     <string name="generation_understanding_read_line_2">Neyi hedeflediğini anlamaya çalışıyoruz…</string>
@@ -94,9 +94,9 @@
     <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
     <string name="generation_understanding_dates_line_2">Sınava gireceğin yılın sınav takvimini buluyoruz…</string>
     <!-- The wait while a plan is built. -->
-    <string name="generation_curriculum">Planını oluşturuyoruz</string>
-    <string name="generation_curriculum_plan">Planını çalışma günlerine göre düzenliyoruz</string>
-    <string name="generation_curriculum_plan_line_1">Hedefine uygun dersleri buluyoruz…</string>
+    <string name="generation_curriculum">Planını hazırlıyoruz</string>
+    <string name="generation_curriculum_plan">Planını günlük düzenine uyarlıyoruz</string>
+    <string name="generation_curriculum_plan_line_1">Hedefine uygun dersler buluyoruz…</string>
     <string name="generation_curriculum_plan_line_2">Becerileri çalışma günlerine dağıtıyoruz…</string>
     <string name="generation_curriculum_plan_line_3">Planını kaydediyoruz…</string>
     <string name="generation_placement">Testini hazırlıyoruz</string>
@@ -105,7 +105,7 @@
     <!-- The wait while the first day of a plan is prepared. -->
     <string name="generation_first_lesson">İlk gününü hazırlıyoruz</string>
     <string name="generation_first_lesson_day">İlk gününü planlıyoruz</string>
-    <string name="generation_first_lesson_day_line_1">Hedefine uygun dersleri buluyoruz…</string>
+    <string name="generation_first_lesson_day_line_1">Hedefine uygun dersler buluyoruz…</string>
     <string name="generation_first_lesson_day_line_2">Nereden başlayacağını seçiyoruz…</string>
     <!-- The wait while a language's level test questions are written. -->
     <string name="generation_level_test">Seviye tespit testini hazırlıyoruz</string>

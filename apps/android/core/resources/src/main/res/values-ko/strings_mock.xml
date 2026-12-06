@@ -3,7 +3,7 @@
 {
   "mock_answer_not_saved": "3656c38a3737414598e0e4e923034ff7b65a637aaef6e5debf466c796a5d680b",
   "mock_answer_sheet": "37e2694f593345c72eb32c34ba5b221063588c7c74ceeb2f577a669dc4ce907a",
-  "mock_answered_count": "8bed0e33b7e4d438b70c3ca9083821969c47de2bd2b32d4b7aca4b5b5eb069db",
+  "mock_answered_count": "e4118a01c0f1d48fa97d9ec9e2a17725719fb05f1063df8ded91ef8b85ddc533",
   "mock_answers_saved": "f0c9672022a5d118ec35abe5fc284b822bf06b597cf9564998d8a70961492287",
   "mock_break": "47bc96003b8843e137d7bf7e234ca807593c15873fa550986c2f9d97245bfda1",
   "mock_break_detail": "fa66b05003c70d083de4b61ac45f07679aa330c6f62df6bdd99de3e3774c1ef5",
@@ -14,17 +14,17 @@
   "mock_continue": "d484d6987ce9da48a0a05d13206675acecc4674a12e960efe25a96602b7a47e2",
   "mock_continue_section": "d7518f7a6c75b5991efb4df8505e92e801635257e828e414c4a45e5b694fa5f6",
   "mock_every_answered": "6db1c3f830e94e0f68512203d23d84cab1ae0e2eb50bda4699c21ecd988123df",
-  "mock_expired_detail": "619e04071a4f48d40ff60c588bd5fcd01daa52f6cec1098d516c0e393c561097",
-  "mock_expired_title": "fe96d54a878245903edf5242fbcb9bf20536f9fc3ac3c5956a8528c1e831d3b8",
+  "mock_expired_detail": "ca3e4071ba983d9f66b38de719d7a3ed306d6f4ee4e1f647d15e7d8ded225dcc",
+  "mock_expired_title": "972be9e0303c0232e3823717775f3e61bedcbc35822e3987ae96b27aaad08647",
   "mock_full_length": "29dd2fbf75a63f6bbb9a1f3961f6ddcf15020d89583f841067da44a90afed9e3",
   "mock_half_length": "24506f687a811428428c0bbc94a4a12415a916166caba2e543859b6070fdb53f",
   "mock_hand_in": "d575d9bcc15433fa77420f48975d339edb88907eb4639147a720d18adfe9b340",
-  "mock_hand_in_final": "3c0b92b4635e337993f3a6c3d44e73cc2995ad3ca03d09ccae7d1f440527d1b2",
+  "mock_hand_in_final": "d9671583324d31ea97b0825479b2a35537b6a08bbc4e08f2b025062c0e11328c",
   "mock_hand_in_mock_title": "234c8553f6382e20682115284e83efbedc8e85a9c6d5aa1895210fb37d361ee4",
   "mock_hand_in_section": "265a178ef7b99041ae84af48519d5eabbddda2ada680dd217aef3025dc938b8a",
   "mock_hand_in_section_title": "ad29edeb5833f71f6fa496b5cc74cb194ccb8c7108b255819118911d3693dc3a",
   "mock_handed_in": "a2227d859f0b537f5428a3feb0ac021bae1e2f0090319cfa8bebc54427809b58",
-  "mock_handed_in_title": "259256d1b24a9193e5d181bccf7240a90e890c86551eb951f13e05ca1e8f613c",
+  "mock_handed_in_title": "952acfd16f9707ee9134b5f546f5548908aff449fd0b96a630033f611651c6d4",
   "mock_keep_answering": "decb14996fdb3b1da0638c54e81e9bb85f91f502894db1be1de414edf114ed8d",
   "mock_keep_going": "86acc8ebe29a45bc9263485cc9c11dd3b7e947f55f0bc3ae4b8a37fbc0867bfe",
   "mock_label": "3066dc588bc3f8268b7830f124b64b4c0181cac79a9e7bcf866d2a68c509759e",
@@ -33,10 +33,10 @@
   "mock_left_blank_and_unsure": "6213eb9f890c8c2b4817979f420a6aba0b2a31ff402aab823e049bd1f5b9c229",
   "mock_left_blank_only": "f8aeb4b5416e71388da551b94ead015a4028341a1d7e597018b3c4c978129135",
   "mock_left_unsure": "e2698dc14e08d36c76dad43acfced562d2021ab0e42076ab5190c332662d70c1",
-  "mock_left_unsure_only": "ae96fa4cfa94bd6de157e63556cc53c8ca7a168f11ec2e19cba9164892780530",
-  "mock_moves_forward": "8dcdc9bddc870333d656d8ab2aa8def3e1009e7a49d7471e6e9ee0d1f5bbc424",
-  "mock_moves_forward_must": "a1c9af05b1e09fe98ff2aa86a845464b79c6bd494e1068a19a317085e2c84384",
-  "mock_moves_must": "ef5964c28d37c31d36d27a4f03ed47ffd4577111d87e3fb98cefb90960ac90a1",
+  "mock_left_unsure_only": "a350037850a595eb34e3670d0694eb63897cf6dc34616744457de8ea0caf4b19",
+  "mock_moves_forward": "efd6dd3e88c8386deae0ad22f920c61d5f8c7496893728776b65e62794457328",
+  "mock_moves_forward_must": "ece6fee5d67e3b06cd722740e32825bd92e02b7ecbdced9a38e91bb31d12faee",
+  "mock_moves_must": "1ce195288cca865933bdacb71eb8dc645b9c08fe51bfb4e2225660dde4b229c8",
   "mock_moves_review_any": "0a5398f3b60435acb9b36d5799e5dc9f45b0db0d867e576a22eb5b01eeceda8a",
   "mock_moves_review_changes": "638a4e45f5c394d24881788b9bd0a45d0fd61b246d36c39ad931fcbcf67d6e0f",
   "mock_moves_review_none": "557b8ce9a46bd97f9899dd16fb5a92aaad1159ae8d920a2bc6dbb170f9f67a3c",
@@ -48,7 +48,7 @@
   "mock_not_sure_tip": "16bf5e9389e4eb54b51062907c56dfe0b8c110c9a28453bd5e6f85d8453cc81e",
   "mock_not_sure_tip_forward_only": "8b7ccedd059c6afcf79462493fbb3b180ebf66f9094f1c2409dc135c3354691f",
   "mock_opens_at": "066b4c81cf01e97c964d21813a9a94e148e368abfd06b521afe193ee88b07319",
-  "mock_place": "e9eb53d1a8f80f75c0aff53b6fff21a0aa6b92046162912249e65e7c46c24be9",
+  "mock_place": "109420a7645c3c9c744d6c9d008a0447fd387b963b09e6ab8e2046835acce6fd",
   "mock_points_of": "1aa58bf2af61be9fe59464bc294e6e57a013a10c70094b514347408e4fe544a5",
   "mock_preparing_chooser_title": "c35083ca49b5f09c03a192ce3c5c9ed3553c9a1b0f8c1fb27b748b7eb5635ae9",
   "mock_preparing_keep_studying": "0c201c242f63fdf174df1f07bc8e01181eb96ddd052342e7a400ba5161132337",
@@ -70,13 +70,13 @@
   "mock_speaking": "8c1738c8c97b9972f7815533ef89a0846097bdb77110f10fa437265e0b022996",
   "mock_speaking_all_done": "b3251461ba015bbfc80987eb0dffa65e375f95df9e2d99cfb9591b54ce924364",
   "mock_speaking_done": "901c9f622454d5febe8fcbd7a438ae301e19cf086e8be03441dbbd8820192670",
-  "mock_speaking_hand_in_done": "478da16002933dca9b5524ff850bb9f429d1214751f199ff8c1d322c77c5bdba",
-  "mock_speaking_hand_in_left": "fa6154dfcdeaeca77d97180d68df4f000c3e7d3964c7cae8be8ab156a5c75e28",
+  "mock_speaking_hand_in_done": "d8622b36d6e1550ff9d58bbbbf495c6c3573d2d488fa1c6e9d6e70bb1a4b841c",
+  "mock_speaking_hand_in_left": "42533137089fc33e2ec7e8a63870b87ad4bd51261a11a5696dc86284063d3eb8",
   "mock_speaking_intro": "c3e84232f7ece83cb93d63ba8bedc38dd5c1f9a8e2c6c025c8cd607c320354e8",
   "mock_speaking_left": "255f82109ec8c59230db07911fb0cfc759f3571f76ce0f53dc9a54afa2132ca6",
   "mock_speaking_paper_opens": "e648d73e311a0c6502985e0fff70a9c1cd3866cb7468150ce953fd583f5ec8c8",
-  "mock_speaking_start": "3331ffceec60cac9c8cd7d05b9fab76e31f14109c680f9b35798c4101916eafe",
-  "mock_speaking_start_task": "49c13bafc670b6638bbe53769ef9c05b41dbd0078d3e3436564d7dcbfabda82e",
+  "mock_speaking_start": "f436627b7436eb9d2cc63525ec9dc684f8fb82ffc793c4e802c41790350e71e3",
+  "mock_speaking_start_task": "1010dc4229242bf1499b97e03a88a0d983564322b53ed82df77e1518a828e650",
   "mock_speaking_start_task_number": "ac86fe9504a2c0ee36d1f0e711ea00bd73373c227c4c7fa67477dd07266a3572",
   "mock_speaking_task": "220e6d3965b5e1676f75e4fd85e2532030a43891c22670a0351cbbeea1702130",
   "mock_speaking_writing_paper": "a43ec29644b9234f8b3d8b16aae8c56e09589a19d73aa8b3df9c4f89fbd76d27",
@@ -87,7 +87,7 @@
   "mock_speaking_writing_paper_phase": "691ccaa749af717874e59a1f899f981d3d1370f0511e45fd856b6eabacd1bedb",
   "mock_start_now": "92531fa6c923726cabac249f13502eab4e28165e7fd63637ab0883b89d2ae222",
   "mock_step_failed": "3dbba610a1878387bed694571803ce0aa5efe268b4b9b657074b34daef02a0a5",
-  "mock_step_failed_saved": "053cb1bded37cc0a3684e5eaf5dd2827f39b61c7134f3452d4699ea50a7f5728",
+  "mock_step_failed_saved": "57336a807c6e94503f2ef3e4e1c6d8511573f9508b7be15e07f98916c502830e",
   "mock_step_slow": "900ace26a3cad048d43188a3d91398ff15e61b7089c19218c10c01297774070b",
   "mock_take": "30928f615cde2694384e1defce2099fe2c6d984567068283e2c4c1ce369802fd",
   "mock_take_another": "9d561cbc5bcc5263d4741d3416619f07796be695d52b0d663a3c506a8657d012",
@@ -97,7 +97,7 @@
   "mock_time_left_label": "ec3512e5be433a79317e639b1b62cac9d7a80b3afe68228c6a54d26a226e6656",
   "mock_time_left_question": "95303d9bda308ddc2f36c055ffc08b9e217eee2e924442c3f1e1a882c7ffa6ba",
   "mock_time_up": "33dfcc946087707fb0c1fc363d8a343d4b30ec6150caaf91cf742c5452ebea77",
-  "mock_title": "aeafa0d58a77b0113cb0599a4741f3227bd99bdbbe8f911094da1b751e4260e4",
+  "mock_title": "865a006fc29e1bc712ca554544de67150e19288b2b8df76a4e2afcca0e50e788",
   "mock_try_again": "9f06fc629d5af40785b77beaede7da853c25fbd78be827502e12da8f4d6a6b88",
   "mock_unsure_count": "e3eaf630f2856038d65cd9d5aaccd8de4202c5d2b87657bad93f4e044956b3aa",
   "mock_words": "2789057cce340b7601e0721915cac98f9f3ffc79bdd8b30a5c5d841f36a4029c",
@@ -107,14 +107,14 @@
   "mock_writing_texts": "724d82741e28003352462d4b099f1af1c6d3a6079b48fe3ae43e656c2c3471f0",
   "mock_writing_time_left": "9a9cd11d895ea38ce0fab15287eddb9595f9759215d989bdd2b67a316c56447e",
   "mock_written_part": "dd88d03af827d99b9d67544619aacbb005cc7678405f18e596ac81b2bfb662dd",
-  "mock_written_part_area": "2657b965d01d5054a56c9b7857125c85e73df9d7f5e05c9950a47fb55fb33793",
+  "mock_written_part_area": "233bcbdd1de371148d761b2e24b6b89550a57c83853317084a155e01f0864b1e",
   "mock_written_question_blank": "838d174326440a73b56698f9e6edc7da3af34dc1d835bb10f5cebdc86196d136",
   "mock_written_question_place": "6656b5f134e42831582b60547f27037c4e4602ab0106874e901792011c252e80",
   "mock_written_questions_blank": "a889b5716c2a6c29fc5b5013dc5be3fb7fb01681747fd79c7cc8afe257fab166"
 }
 -->
 <resources>
-    <string name="mock_title">모의고사 %1$d</string>
+    <string name="mock_title">%1$d회 모의고사</string>
     <!-- A scheduled mock's start time, before it opens: "Opens 1:30 PM". -->
     <string name="mock_opens_at">%1$s에 시작해요</string>
     <!-- A scheduled mock that is as long as the real exam. -->
@@ -150,10 +150,10 @@
     <string name="mock_time_left_question">이 문제의 남은 시간</string>
     <string name="mock_progress_label">이 파트에서 푼 문제</string>
     <!-- Where the learner is among a section's questions: "12 of 45". -->
-    <string name="mock_place">%1$d / %2$d</string>
+    <string name="mock_place">%1$d/%2$d</string>
     <string name="mock_written_part">서술형</string>
     <!-- %1$s is the essay's area, such as Portuguese. -->
-    <string name="mock_written_part_area">쓰기 파트 · %1$s</string>
+    <string name="mock_written_part_area">서술형 · %1$s</string>
     <string name="mock_question_place">%1$d번 문제 (총 %2$d문제)</string>
     <!-- A question's position among the questions in an exam's written test. -->
     <string name="mock_written_question_place">%1$d번 문제 (총 %2$d문제)</string>
@@ -172,9 +172,9 @@
     <plurals name="mock_moves_review_changes">
         <item quantity="other">검토: 답을 %d개 더 바꿀 수 있어요.</item>
     </plurals>
-    <string name="mock_moves_forward_must">다음으로 넘어가려면 각 문제에 답하세요. 이전 문제로 돌아갈 수 없어요.</string>
-    <string name="mock_moves_forward">다음으로 넘어가면 이전 문제로 돌아갈 수 없어요.</string>
-    <string name="mock_moves_must">다음으로 넘어가려면 각 문제에 답하세요.</string>
+    <string name="mock_moves_forward_must">다음으로 넘어가려면 각 문제에 답해 주세요. 이전 문제로 돌아갈 수 없어요.</string>
+    <string name="mock_moves_forward">다음 문제로 넘어가면 이전 문제로 돌아갈 수 없어요.</string>
+    <string name="mock_moves_must">다음으로 넘어가려면 각 문제에 답해 주세요.</string>
     <string name="mock_hand_in_mock_title">모의고사를 제출할까요?</string>
     <string name="mock_hand_in_section_title">이 파트를 제출할까요?</string>
     <!-- Read with mock_left_unsure: "3 questions are blank and you're not sure of 2." -->
@@ -192,7 +192,7 @@
     </plurals>
     <!-- The answers the learner marked "Not sure" (mock_not_sure), when none is blank. -->
     <plurals name="mock_left_unsure_only">
-        <item quantity="other">헷갈리는 답은 %d개예요.</item>
+        <item quantity="other">‘헷갈려요’로 표시한 답이 %d개예요.</item>
     </plurals>
     <string name="mock_every_answered">모든 문제에 답했어요.</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->
@@ -201,7 +201,7 @@
     <plurals name="mock_written_questions_blank">
         <item quantity="other">서술형 문제 %d개가 비어 있어요.</item>
     </plurals>
-    <string name="mock_hand_in_final">제출하면 답안을 수정할 수 없어요.</string>
+    <string name="mock_hand_in_final">제출한 뒤에는 답을 바꿀 수 없어요.</string>
     <string name="mock_keep_answering">계속 풀기</string>
     <string name="mock_hand_in">제출하기</string>
     <!-- Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button "Answer sheet", so the label must be a word copied letter for letter from your translation of "Answer sheet", such as its first word. -->
@@ -209,7 +209,7 @@
     <string name="mock_answer_sheet">답안지</string>
     <!-- How many of the section's questions are answered: "12 answered". -->
     <plurals name="mock_answered_count">
-        <item quantity="other">%d개 풀었어요</item>
+        <item quantity="other">답한 문제 %d개</item>
     </plurals>
     <!-- On the mock exam's answer sheet, after "34 answered ·": how many answers the learner marked with the "Not sure" button, as in "34 answered · 3 not sure". Keep it as short as the English. The number is 1 or more. -->
     <plurals name="mock_unsure_count">
@@ -231,10 +231,10 @@
     <string name="mock_try_again">다시 시도</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">답변이 저장되지 않았어요.</string>
-    <string name="mock_step_failed_saved">처리하지 못했어요. 답안은 저장되어 있어요. 잠시 후에 다시 시도해 보세요.</string>
+    <string name="mock_step_failed_saved">요청을 처리하지 못했어요. 답은 저장되어 있어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="mock_step_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
     <string name="mock_step_slow">아직 제출하고 있어요. 평소보다 오래 걸리고 있어요.</string>
-    <string name="mock_handed_in_title">모의고사를 제출했어요</string>
+    <string name="mock_handed_in_title">모의고사 제출 완료</string>
     <string name="mock_see_result">결과 보기</string>
     <string name="mock_continue_section">계속하기</string>
     <string name="mock_time_up">시간이 다 됐어요</string>
@@ -246,8 +246,8 @@
     <string name="mock_next_named">다음: %1$s</string>
     <string name="mock_next_section">다음 파트</string>
     <string name="mock_start_now">지금 시작하기</string>
-    <string name="mock_expired_title">자리를 비운 사이에 시험 시간이 끝났어요</string>
-    <string name="mock_expired_detail">이번 결과는 반영되지 않아요.</string>
+    <string name="mock_expired_title">자리를 비운 사이에 시간이 다 됐어요</string>
+    <string name="mock_expired_detail">이번 모의고사는 기록에 반영되지 않아요.</string>
     <string name="mock_take_another">다른 모의고사 보기</string>
     <plurals name="mock_words">
         <item quantity="other">%d단어</item>
@@ -255,7 +255,7 @@
     <string name="mock_speaking">말하기</string>
     <string name="mock_speaking_intro">과제마다 실제 시험처럼 면접관과 실시간으로 대화해요. AI가 면접관 역할을 맡아요.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="mock_speaking_start">시작하기</string>
+    <string name="mock_speaking_start">시작</string>
     <string name="mock_speaking_paper_opens">말하기 시험지가 준비되면 바로 열려요.</string>
     <string name="mock_speaking_writing_paper">말하기 시험지를 만들고 있어요</string>
     <string name="mock_speaking_writing_paper_phase">과제별 카드를 만들고 있어요</string>
@@ -271,12 +271,12 @@
     <!-- [completion-status] Status beside a speaking task the learner has finished. -->
     <string name="mock_speaking_done">완료</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="mock_speaking_start_task">시작하기</string>
+    <string name="mock_speaking_start_task">시작</string>
     <string name="mock_speaking_start_task_number">%1$d번 과제 시작하기</string>
     <plurals name="mock_speaking_hand_in_left">
-        <item quantity="other">아직 끝내지 않은 과제가 %d개 있어 이 파트의 예상 점수는 나오지 않아요. 제출 후에는 이번 모의고사에서 남은 과제를 할 수 없어요.</item>
+        <item quantity="other">아직 끝내지 않은 과제가 %d개 있어 이 파트의 예상 점수가 나오지 않아요. 제출한 뒤에는 이번 모의고사에서 이 과제를 할 수 없어요.</item>
     </plurals>
-    <string name="mock_speaking_hand_in_done">모든 과제를 마쳤어요. 제출하면 이 모의고사에서는 과제를 다시 할 수 없어요.</string>
+    <string name="mock_speaking_hand_in_done">모든 과제를 마쳤어요. 제출하면 이번 모의고사에서 과제를 다시 할 수 없어요.</string>
     <string name="mock_keep_going">계속하기</string>
     <string name="mock_preparing_title">모의고사를 준비하고 있어요</string>
     <!-- Over the mock exam chooser's main button, after the learner picked a mock exam that isn't ready to start yet: we're writing its questions now. Other picks may start right away. -->

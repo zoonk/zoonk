@@ -11,8 +11,8 @@
   "mindmaps_chapter_finished": "3a8b695d3ad9facf4f74aee22a64c1e9cca4a2d1f397164de47f801333cc4a50",
   "mindmaps_chapter_map": "7b18352edff230e096db58d0208b603184171973e792f502e4523d597f88d769",
   "mindmaps_chapter_number": "8a6706a3a2c2a0d80f37dd7bdd4e2b19fd72e37dc5231f5cab21dfa14c7e3163",
-  "mindmaps_chapters_with_no_map": "933fe58bcd2fbfc0cf0760aa6f01af92c82fc03e417e8576f9a41d9ad1c85a81",
-  "mindmaps_count": "9602cf1f13f45f131177fbac99cbba96cade78d7359620fd99e846dc1f0080b4",
+  "mindmaps_chapters_with_no_map": "1513f0aa8df435e413384a2b0119b2203ddc0db690042e041343821ffd1eda22",
+  "mindmaps_count": "bed54602520a52d5d5aafe06c01c06720abaea86b23adc415ae32672ac3077b6",
   "mindmaps_create": "4fb9ee6373de0a1f6ccdde1782c0504b7fb6b76b3533d1b2d98791829cca7ea1",
   "mindmaps_create_all": "d1efd08a7dd2199e05ed28ff7a27c8d1894d1c4ec22ac6ae4a335a4303bbcc99",
   "mindmaps_create_spoken": "6cbd0db6b49dcad6585900388dc25abe7665ce5bc126b9d794119ee6a3578522",
@@ -27,33 +27,33 @@
   "mindmaps_fit": "25bb327d7426d900d38a8f3e341ea10e2843f67ceab5143fe12313a9419eaf7b",
   "mindmaps_in_short": "f0d66cba29693fc07d5eaa4b72204893e7db8d2905cdbdf1e417ef90a15f3ad7",
   "mindmaps_left_today": "afe52417cdeb718e42cc3e5635fcc2a2cb03b6726bd1c3543eea6b1182cdc114",
-  "mindmaps_lesson_map": "f56b79f9b7da17b37772870b15fff5673baf2c4d93af86e6407c145fd294cabf",
+  "mindmaps_lesson_map": "05304825a4affa9949dc1da60c0707e7b527343728127ce8c0433531bb211704",
   "mindmaps_lesson_maps": "349539b758b43accc1d45bac8ff1840eb8b7a0e23ac0a17fc1558763e47ed411",
-  "mindmaps_lessons_count_free": "63554283ae00dc489642152369038e00006cf35effa3e00d536223d713436928",
+  "mindmaps_lessons_count_free": "d003831d08ac65f5a8672c3fd92d03cf6a24735c4b5276599b8800cc116b356e",
   "mindmaps_lessons_empty": "fa5254cc0822ec5b5592a61ce3beb7f737e0c961ab7308d8baec1dbb0ea1777c",
   "mindmaps_lessons_first_free": "96768a9e8994e39fc18f80190029a833e8230c41f4c12553241cd1692e2cc36a",
   "mindmaps_lessons_first_plus": "45bd7694a9a0766ec694e400921b7f07094c20235520e08b020b2a7bc99f2c10",
   "mindmaps_lessons_to_write": "682e30358c4485203498540dd49fc181d014db95e1f7a8fa2358185ac90e9ad6",
-  "mindmaps_map_gone": "65d68242aa2ed68e3e09dfd31fe25fbe1ff948ac58dea67967ceceb43b8e539b",
+  "mindmaps_map_gone": "86b144ed9652373a854d3c16cf19bcd1f23c49a3f0c381ed54ae7855d653c49a",
   "mindmaps_next": "ace667eec871f6a29376e55b539d5524b8ad1266dd7e2b7536e91545f0e65141",
   "mindmaps_no_longer_available": "ec5fd467fcecc8a54e73d7250d99883fc1ecf9be4d7cfd7adf1fb44e090ff147",
   "mindmaps_open": "555ced5cad1d11804e1e1467a060f26651ead5fe1373051926930a67147bce2e",
   "mindmaps_open_chapter": "8f6b053064a6cedb229e1c19440781123f3f802d31f534e1d87cde39b540b2f4",
   "mindmaps_open_lesson": "dbb9a10fca56dbf9a69e1d6fc310e3de4af2293ea0642a2ee875f18eda3100e9",
   "mindmaps_open_spoken": "651992bf79a2f10d689b081edcee9e79397bd6e80334012453d28d545f7cdd41",
-  "mindmaps_options": "4eab07432b0d9a195080804f913efce210c55533cb6fef348d30be2ee40cafa3",
+  "mindmaps_options": "18b7375790cd53184f610aacd6316140f5419f3395e2fbdf8137795c3172791d",
   "mindmaps_other_chapters": "9fc9d1330b4a7645278b035225a80fa227f74ebe8fcb5123fe49f2564a5c9b38",
   "mindmaps_previous": "10efde32439cfe79f71f8a8d6ae160cf21ae20cfaa5121854969455d0edbc3f7",
   "mindmaps_ready": "a7e429accf13707bbd1ccf8d39642f19650d4afce0f34a1d93de0aac443fa844",
-  "mindmaps_remove": "0a5921892f1fcac49e215084bdb054762fffeb9ad2bbf538c71ad8a0bcbdd991",
+  "mindmaps_remove": "04244703d5cbac35cd8133d1d43b9d72bda0801510b7d823c0c11718b23dd24d",
   "mindmaps_remove_map_failed": "b6d9b2374f100951f69f878cbc39f83c5b1a4a67a2a4027676380d0bd3c1b55b",
   "mindmaps_remove_spoken": "6a1f50bd645f407e8b07e3f84c7e2f89a43c71ccaa2677b78528bda32b7edae9",
   "mindmaps_review_empty": "c927f0118828650e296dff29de00640fb42f5145493407cce69ed92e98066c27",
-  "mindmaps_review_offer": "088995f1a34cf28110210b2145c9a945955d7e627dd3cb6764417c52e03394d8",
+  "mindmaps_review_offer": "4cd51577271f414113948e794ef57f4cf2f2a513078cb6e65f0a13a3daa20013",
   "mindmaps_review_progress": "9ca43160d6dbed7c1ed49c48e0e74298c77c741c5991d807dca47e44bf3e8387",
   "mindmaps_row_description_finish": "626365dc0bbcec2d3df0cfd7de3b975a1845ec9e3824a29d7320b70aa5b0bdef",
   "mindmaps_row_title": "ca87cfc326c43b8e006d542244d318580d0f062a3db6da5b8fcdc14817412497",
-  "mindmaps_save": "2fdc4fc68ebb591b1b69b03c3dcea5fb0a603be476049735b9911ae58236b129",
+  "mindmaps_save": "f70109488da1e809d6a79642de33cfee54ce297edfc261fb5b5dffcc7503c8b6",
   "mindmaps_save_failed": "8a884e1f8793d596248094d48824eb635f74793dcee74f2f5d3fdef58c6d343c",
   "mindmaps_save_map_failed": "54a11c51b46f6846fddbfd6162ab9689a0d5b58f82fcbaa0c6643939ccc35f89",
   "mindmaps_save_named": "33e73ff6a32df00a76f5ad90344faa288bc4226aeb0d1da5ea539e9c6f88ceda",
@@ -75,7 +75,7 @@
   "mindmaps_try_again": "0084ff78e11bba0480a92380c3f6b03d17f7733a09e05b8ae2278ec775c60b74",
   "mindmaps_try_again_spoken": "6f746677bb9f9a77f935b26760c990abc0d2df5c994c4920b13bd65270c25e76",
   "mindmaps_unreachable": "d59eb654ef04e1a12532ece86b2ad37f1e4d6c047433b94aa03885e35813577d",
-  "mindmaps_unsave": "f138de07fe4f78e3da1c1f706440d75b216efc0e666abd4092cce78c139667c8",
+  "mindmaps_unsave": "2597310016e87225bfbbc5b033678eaab3b3bdbda4ec867c445301d5b939b46f",
   "mindmaps_viewer_hint": "6426aed7e665d16a415c8a413866afed750125905a8d7305bace5a16e3fae9d4",
   "mindmaps_writing_lessons": "e98d19518eb041dc373926bfe7aed54fcaf7ab1abef5c43f958cb358881fef1a",
   "mindmaps_writing_lessons_wait": "97ea6d439e51b0207b7eb61524d57cff1acf15ae7e7ff427312ca0360882cb56",
@@ -87,10 +87,10 @@
 -->
 <resources>
     <plurals name="mindmaps_count">
-        <item quantity="other">%d件のマインドマップ</item>
+        <item quantity="other">%d個のマインドマップ</item>
     </plurals>
     <plurals name="mindmaps_review_offer">
-        <item quantity="other">%d件のマインドマップを復習する</item>
+        <item quantity="other">マインドマップを%d個復習する</item>
     </plurals>
     <string name="mindmaps_review_progress">全%2$d件中%1$d件目のマインドマップ</string>
     <string name="mindmaps_review_empty">ここにはまだ学習できるマップがありません。</string>
@@ -129,7 +129,7 @@
         <item quantity="other">%1$sレッスンの作成が必要</item>
     </plurals>
     <!-- Above the chapters whose maps aren't made yet, for a free learner or a guest, when some need their lessons written first. -->
-    <string name="mindmaps_lessons_count_free">マップの作成分は、無料で利用できるレッスン数に含まれます。</string>
+    <string name="mindmaps_lessons_count_free">マップの作成も無料レッスンの上限に含まれます。</string>
     <string name="mindmaps_writing_lessons">レッスン、マインドマップの順に作成しています…</string>
     <string name="mindmaps_writing_lessons_wait">数分かかります。画面を離れても、後でここから確認できます。</string>
     <string name="mindmaps_drawing">マインドマップを作成しています…</string>
@@ -183,7 +183,7 @@
     <!-- A kind of mind map, under a saved map's title: one for a whole chapter. -->
     <string name="mindmaps_chapter_map">章のマップ</string>
     <!-- A kind of mind map, under a saved map's title: a small diagram of one lesson's main ideas, not the chapter's mind map. -->
-    <string name="mindmaps_lesson_map">レッスンのマップ</string>
+    <string name="mindmaps_lesson_map">レッスンマップ</string>
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">全%1$s件を表示する</string>
     <string name="mindmaps_lessons_empty">レッスンのマインドマップはまだありません。各レッスンの最後に表示されます。</string>
@@ -191,7 +191,7 @@
     <!-- Over saved maps that can't open anymore, such as a chapter that left the plan. -->
     <string name="mindmaps_no_longer_available">利用できなくなりました</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
-    <string name="mindmaps_remove">削除する</string>
+    <string name="mindmaps_remove">保存を解除する</string>
     <!-- What screen readers say for Remove, naming the map. -->
     <string name="mindmaps_remove_spoken">%1$sを保存済みのマップから削除する</string>
     <!-- Under "Not made yet", while chapter maps are being made. %1$s is how many. -->
@@ -204,21 +204,21 @@
     </plurals>
     <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
     <plurals name="mindmaps_chapters_with_no_map">
-        <item quantity="other">マップのない章が%1$d個</item>
+        <item quantity="other">マップのないチャプター%1$d件</item>
     </plurals>
     <!-- Saves a map to study again. -->
-    <string name="mindmaps_save">保存する</string>
+    <string name="mindmaps_save">保存</string>
     <!-- [map-status] A map the learner saved; tapping it again removes it. -->
     <string name="mindmaps_saved_state">保存済み</string>
     <string name="mindmaps_save_named">%1$sを保存</string>
     <!-- [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
     <string name="mindmaps_saved_named">「%1$s」は保存済み</string>
     <!-- Removes a map from the saved ones, from a row's menu. -->
-    <string name="mindmaps_unsave">保存済みから削除する</string>
+    <string name="mindmaps_unsave">保存を解除する</string>
     <string name="mindmaps_save_map_failed">このマップを保存できませんでした。もう一度試してください。</string>
     <string name="mindmaps_remove_map_failed">このマップの保存を解除できませんでした。もう一度お試しください。</string>
     <!-- The study screen's menu of other ways to go. -->
-    <string name="mindmaps_options">その他の操作</string>
+    <string name="mindmaps_options">その他のオプション</string>
     <string name="mindmaps_previous">前へ</string>
     <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mindmaps_next">次へ</string>
@@ -233,7 +233,7 @@
     <!-- What screen readers say a tap on a map's picture does. -->
     <string name="mindmaps_zoom">拡大する</string>
     <!-- A map the deck counted that can't open anymore. -->
-    <string name="mindmaps_map_gone">このマップはもう利用できません。</string>
+    <string name="mindmaps_map_gone">このマップは利用できなくなりました。</string>
     <!-- Names the study screen's switch between a map's picture and its text. -->
     <string name="mindmaps_shown_as">マップの表示方法</string>
     <!-- The study screen's switch: shows a map as its picture. -->

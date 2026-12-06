@@ -7,7 +7,7 @@
   "reminders_channel_name": "9c4729c07ea2ee7852fcbc42bf3ab2972a9d591962a9c426cacd415b173a40fe",
   "reminders_email": "5d77925e1bb1ddf5f0b5c8fffdde0046d70a86e9cfbeba03bd5c38a66a29b98e",
   "reminders_email_instead": "ac5df0ad3f573fa522fc291df708e6490155a77e9f82d0c08f19577c55196ad7",
-  "reminders_email_needs_account": "186691bb58b65f10e33e64df4e83f0a8fdabd9b9b14604ca8dca930aef5f09d7",
+  "reminders_email_needs_account": "ca660944c04c846bb09ffe419b3f5cfec820f852b1558a6859bb338b9ff92b4d",
   "reminders_not_now": "7b72b93670c30ecacd5be7ec7f99f4a5bf6b819cbce062f6eba5bbd5ca3b251c",
   "reminders_notifications_off": "e091d5dde5f351d152cb3784d8362005a03c9ebabf1d30a64ad414c9ed0776d6",
   "reminders_open_settings": "b78fbcea9a9bf0afac4d91f69566043cd66713ed3304ba90dc48a145745fb49e",
@@ -19,7 +19,7 @@
   "reminders_remind_me": "80eed86aad52145aefc609f369592f1bb38edc2e3e616ab52f9bd2b80774baa5",
   "reminders_row_detail": "86523a59692c0d11666b96aa474bd61d12a7e34a7bd778c07cbbadaec7cc18a9",
   "reminders_save": "037f893322600786ef0b87f08a4ca2f69da6b71b2228fa482b23f6757f7f7eb6",
-  "reminders_save_failed": "f7d78cd51e472948c9a8dace4686d75ffa87160ac7005c91f6ec42c50b4130a5",
+  "reminders_save_failed": "c66dfd0a0a60130123778609d44d2901bdfd6ef708bb65ea3ebc698cc259aaa2",
   "reminders_study_days_label": "613f572a3b94e84acd04de5eb8cf3f3d5636f2df804b0d106d07033d985d5ea7",
   "reminders_study_days_open": "016e8aef73c1ed1fb1422022ff67952178b8cf33504c48e0a4581d495f860e43",
   "reminders_this_device": "311658f314c1dc368fbe8daf17e135b500d909aa8a4bba864ef7cf9912b93e72",
@@ -64,12 +64,12 @@
     <string name="reminders_study_days_open">Lerntage: %1$s. Ändere sie in deinem Plan</string>
     <string name="reminders_email">E-Mail-Erinnerungen</string>
     <!-- Guests have no email address yet. -->
-    <string name="reminders_email_needs_account">Konto erstellen, um E-Mail-Erinnerungen zu erhalten</string>
+    <string name="reminders_email_needs_account">Konto erstellen, um E-Mail-Erinnerungen zu bekommen</string>
     <string name="reminders_push">Push-Benachrichtigungen</string>
     <!-- After the selected device's name, such as "Pixel 9 · This device", when it's the device in hand. -->
     <string name="reminders_this_device">Dieses Gerät</string>
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">Dieses Gerät verwenden</string>
     <string name="reminders_quiet">Pausiert, solange du weg bist. Sobald du wieder lernst, sind die Erinnerungen wieder aktiv.</string>
-    <string name="reminders_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="reminders_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
 </resources>
