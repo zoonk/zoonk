@@ -13,7 +13,6 @@ import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { findLessonFinish, markLessonBlockDone, readFinishedLessonId } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
-import { refreshFinishedUnitCall } from "./_utils/refresh-finished-unit-call";
 import { type SessionAnswer } from "./_utils/session-answers";
 import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
@@ -236,12 +235,6 @@ export async function finishLessonBlock({
       userId: owned.userId,
     }),
   ]);
-
-  await refreshFinishedUnitCall({
-    chapterId: readBlockPayload(owned.block).chapterId,
-    session: owned.session,
-    timeZone: owned.timeZone,
-  });
 
   const completion = await completeBlockMoment({
     blockId: owned.block.id,

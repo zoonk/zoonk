@@ -2,24 +2,39 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isConversationGoal } from "../../language/conversations/_utils/planned-unit-calls";
 import { isUnitFinished, loadLanguageUnits } from "../../language/units/language-units";
-import { readUnitCallFact } from "../../plans/_utils/selected-item-contract";
 import { readBlockPayload } from "../block-payload";
 import { isCurrentSession } from "./current-session";
 import { followPlanChangeToday } from "./refresh-day-session";
-import { type StudySessionRow } from "./study-session-access";
+import { STUDY_SESSION_INCLUDE } from "./study-session-access";
 
-export async function refreshFinishedUnitCall({
-  chapterId,
-  session,
+async function refreshGoalUnitCall({
+  goalId,
+  lessonId,
   timeZone,
+  userId,
 }: {
-  chapterId: string | null;
-  session: StudySessionRow;
+  goalId: string;
+  lessonId: string;
   timeZone: string;
+  userId: string;
 }) {
-  const { goal, localDate, userId } = session;
+  const [session, lessonItem] = await Promise.all([
+    prisma.studySession.findFirst({
+      include: STUDY_SESSION_INCLUDE,
+      orderBy: { localDate: "desc" },
+      where: { goalId, userId },
+    }),
+    prisma.planItem.findFirst({
+      select: { chapterId: true },
+      where: { chapterId: { not: null }, lessonId, plan: { goalId } },
+    }),
+  ]);
+
+  const chapterId = lessonItem?.chapterId;
+  const goal = session?.goal;
 
   if (
+    !session ||
     !chapterId ||
     !goal ||
     !isConversationGoal(goal) ||
@@ -34,11 +49,17 @@ export async function refreshFinishedUnitCall({
   }
 
   const item = await prisma.planItem.findFirst({
-    select: { facts: true },
-    where: { chapterId, kind: "checkpoint", plan: { goalId: goal.id }, status: "todo" },
+    select: { id: true },
+    where: {
+      chapterId,
+      facts: { gt: 0, path: ["unitCall", "minutes"] },
+      kind: "checkpoint",
+      plan: { goalId },
+      status: "todo",
+    },
   });
 
-  if (!readUnitCallFact(item?.facts)) {
+  if (!item) {
     return;
   }
 
@@ -46,6 +67,22 @@ export async function refreshFinishedUnitCall({
   const unit = units.find((entry) => entry.chapterId === chapterId);
 
   if (unit && isUnitFinished(unit)) {
-    await followPlanChangeToday({ goalId: goal.id, localDate, timeZone, userId });
+    await followPlanChangeToday({ goalId, localDate: session.localDate, timeZone, userId });
   }
+}
+
+export async function refreshFinishedUnitCalls({
+  goalIds,
+  lessonId,
+  timeZone,
+  userId,
+}: {
+  goalIds: readonly string[];
+  lessonId: string;
+  timeZone: string;
+  userId: string;
+}) {
+  await Promise.all(
+    goalIds.map((goalId) => refreshGoalUnitCall({ goalId, lessonId, timeZone, userId })),
+  );
 }

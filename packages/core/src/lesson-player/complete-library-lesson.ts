@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
+import { refreshFinishedUnitCalls } from "../sessions/_utils/refresh-finished-unit-call";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { getSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
@@ -208,6 +209,13 @@ export async function completeLibraryLesson({
   });
 
   announceFinishedRun({ finished, lessonId, run, userId });
+
+  await refreshFinishedUnitCalls({
+    goalIds: finished?.languageGoals.map((goal) => goal.id) ?? [],
+    lessonId,
+    timeZone,
+    userId,
+  });
 
   if (!finished) {
     const closedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
