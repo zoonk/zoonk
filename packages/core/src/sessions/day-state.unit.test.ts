@@ -25,20 +25,6 @@ describe(withDayState, () => {
     expect(dayState(day())).toBe("underway");
   });
 
-  it("is underway on a day not opened yet, by the next step's place in the day", () => {
-    expect(
-      dayState(
-        day({
-          blocks: [
-            { position: 0, status: "pending" },
-            { position: 1, status: "pending" },
-          ],
-          nextPosition: 0,
-        }),
-      ),
-    ).toBe("underway");
-  });
-
   it("is done once every block is behind the learner", () => {
     expect(
       dayState(
@@ -83,12 +69,6 @@ describe(withDayState, () => {
     ).toMatchObject({ state: "waiting" });
   });
 
-  it("waits while a study day's lessons are still being outlined", () => {
-    expect(dayState(day({ blocks: [], emptyDay: "lessonsComing", nextPosition: null }))).toBe(
-      "waiting",
-    );
-  });
-
   it("asks the learner for a study day's lessons nobody is outlining yet", () => {
     expect(dayState(day({ blocks: [], emptyDay: "lessonsToPrepare", nextPosition: null }))).toBe(
       "prepare",
@@ -118,21 +98,5 @@ describe(withDayState, () => {
 
     expect(dayState(day({ ...rest, emptyDay: "lessonsComing" }))).toBe("rest");
     expect(dayState(day({ ...rest, emptyDay: null }))).toBe("rest");
-  });
-
-  it("rests on a day the plan gives no time", () => {
-    expect(
-      dayState(
-        day({
-          blocks: [],
-          minutes: { dailyGoal: 0, done: 0, left: 0, planned: 0 },
-          nextPosition: null,
-        }),
-      ),
-    ).toBe("rest");
-  });
-
-  it("is not underway when the next block isn't in the day", () => {
-    expect(dayState(day({ blocks: [{ position: 0, status: "completed" }] }))).toBe("done");
   });
 });

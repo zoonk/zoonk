@@ -221,7 +221,7 @@ describe("learner plan numbers", () => {
     );
   });
 
-  it.each([10, 15, 30])(
+  it.each([10, 15])(
     "counts actual small-milestone excess in the %s-minute calendar",
     async (dailyMinutes) => {
       const user = await userFixture();

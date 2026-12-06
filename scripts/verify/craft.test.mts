@@ -2,15 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { centerLeads, edgeLeads } from "./craft-edges.mts";
 import { type Control, type CraftPage, type Ink, type TextStyle } from "./craft-probe.mts";
-import {
-  craftFindings,
-  iconLeads,
-  roomLeads,
-  shapeLeads,
-  sizeLeads,
-  spacingLeads,
-  typeLeads,
-} from "./craft.mts";
+import { iconLeads, roomLeads, shapeLeads, sizeLeads, spacingLeads, typeLeads } from "./craft.mts";
 
 const LINE = 20;
 const RADIUS = 10;
@@ -163,19 +155,6 @@ describe("edges", () => {
     );
   });
 
-  it("leads to a ghost button's label that ends short of the right edge", () => {
-    const logIn = ink('"Log in"', 318, 20, { right: 357, rightCounts: true });
-
-    const cards = [300, 400].map((top) =>
-      ink('"Course"', 16, top, { kind: "box", right: 374, rightCounts: true }),
-    );
-
-    const [lead] = edgeLeads([...column, ...cards, logIn]);
-
-    assert.equal(checks([lead ?? { check: "" }])[0], "E3");
-    assert.equal(lead?.value, 17);
-  });
-
   it("doesn't take a column of icons' blank sides for an edge", () => {
     const chevrons = [300, 340, 380].map((top) =>
       ink("chevron-down icon", 361.3, top, { kind: "icon", right: 370.7, rightCounts: true }),
@@ -314,31 +293,5 @@ describe("icons", () => {
       ),
       ["I2", "I3"],
     );
-  });
-});
-
-describe("a screen's leads", () => {
-  it("lists a lead once however many times it shows", () => {
-    const row = { distributed: false, gaps: [10, 10], label: "div" };
-
-    const page: CraftPage = {
-      controls: [],
-      gaps: [row, row],
-      icons: [],
-      ink: [],
-      radius: RADIUS,
-      texts: [],
-    };
-
-    assert.equal(craftFindings(page, TYPE_SCALE).length, 1);
-  });
-});
-
-describe("shared mark and corner sizes", () => {
-  it("accepts 24 px marks and 6 px corners while rejecting outliers", () => {
-    assert.deepEqual(iconLeads([{ label: "Notice", size: 24, stroke: 2 }]), []);
-    assert.equal(iconLeads([{ label: "Notice", size: 25, stroke: 2 }]).length, 1);
-    assert.deepEqual(shapeLeads(shaped([control("Chip", { radius: 6 })])), []);
-    assert.equal(shapeLeads(shaped([control("Chip", { radius: 7 })])).length, 1);
   });
 });

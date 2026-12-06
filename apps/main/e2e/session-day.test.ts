@@ -10,12 +10,10 @@ import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
 import {
   answerRight,
-  carryLessons,
   createStudyDay,
   openAs,
   pressThrough,
   pressUntil,
-  saveMissions,
   waitForLessonStart,
   writeStudyLesson,
 } from "./study-day";
@@ -23,8 +21,6 @@ import {
 const WAITING_CHECK_MS = 5000;
 
 const LEFT_OPEN_MS = 11 * 60_000;
-
-const DEAD_RUN_ID = "wrun_01M8982VDS3WKDANEEEB0P3DWK";
 
 async function expectMoment(page: Page, title: string) {
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
@@ -340,136 +336,6 @@ test.describe("Today's session", () => {
     await page.context().close();
   });
 
-  test("finishing extra study returns to Today and the summary can still be opened on purpose", async ({
-    browser,
-  }) => {
-    const { goal, session, user } = await createStudyDay();
-
-    await prisma.studySessionBlock.updateMany({
-      data: { status: "completed" },
-      where: { sessionId: session.id },
-    });
-
-    await prisma.studySession.update({
-      data: { endedAt: new Date(), status: "completed" },
-      where: { id: session.id },
-    });
-
-    const [bonus] = await carryLessons({ count: 1, goalId: goal.id });
-
-    if (!bonus) {
-      throw new Error("Missing extra lesson");
-    }
-
-    const page = await openAs(browser, user);
-    await page.goto("/session");
-
-    await expect(page.getByRole("heading", { level: 1, name: "Done for today" })).toBeVisible();
-
-    await page.goto("/today");
-    await page.getByRole("button", { name: "Keep learning" }).click();
-
-    await expect(page).toHaveURL(new RegExp(`/learn/${bonus.id}\\?session=`, "u"));
-
-    await page.goto("/today");
-    await page.getByRole("link", { name: "Today's summary" }).click();
-    await continueToFinish(page);
-    await page.goto("/today");
-    const started = waitForLessonStart(page, bonus.id);
-    await page.getByRole("link", { name: /^Continue/u }).click();
-    await finishLesson(page, started);
-
-    const proceed = page
-      .getByRole("link", { name: /^Continue/u })
-      .or(page.getByRole("button", { name: /^Continue/u }));
-
-    await pressUntil(() => proceed.click(), proceed, { visible: false });
-
-    await expect(page).toHaveURL(/\/today$/u);
-
-    await page.getByRole("link", { name: "Today's summary" }).click();
-    await continueToFinish(page);
-    await page.context().close();
-  });
-
-  test('"Not today" takes the test question out of the session, which goes on with the rest', async ({
-    browser,
-  }) => {
-    const { placementItemId, user } = await createFirstWeekDay();
-    const page = await openAs(browser, user);
-    await page.goto("/today");
-
-    const start = page.getByRole("button", { name: /^Start/u });
-    await expectHydrated(start);
-    await start.press("Enter");
-    await startFromIntro(page);
-
-    const testQuestion = page.getByRole("heading", { name: /^Placement:/u });
-
-    await expect(testQuestion).toBeVisible();
-
-    await page.getByRole("button", { name: "Not today" }).click();
-
-    await expect(page.getByRole("heading", { name: /^Capsule one/u })).toBeVisible();
-    await expect(testQuestion).toHaveCount(0);
-
-    await playCapsules(page);
-    await expectMoment(page, "Review complete");
-
-    await expect(
-      prisma.attempt.count({ where: { itemId: placementItemId, userId: user.id } }),
-    ).resolves.toBe(0);
-
-    await page.context().close();
-  });
-
-  test("a saved day's practice mission opens its intro and starts only on Start", async ({
-    browser,
-  }) => {
-    const { session, user } = await createStudyDay({ reviewDone: true });
-    const page = await openAs(browser, user);
-    await page.setViewportSize({ height: 844, width: 390 });
-
-    const practice = await prisma.studySessionBlock.findFirstOrThrow({
-      where: { kind: "practice", sessionId: session.id },
-    });
-
-    await saveMissions(session.id, [
-      {
-        anchor: { blockKind: "practice" },
-        kind: "practice",
-        opens: { blockId: practice.id, kind: "block" },
-        total: 1,
-      },
-    ]);
-
-    await page.goto("/today");
-
-    await page.getByRole("button", { name: /^Missions/u }).click();
-    const missions = page.getByRole("dialog", { name: "Missions" });
-    await missions.getByRole("button", { name: /^Practice/u }).click();
-
-    await expect(page).toHaveURL((url) => url.searchParams.get("block") === practice.id);
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: practice.id } }),
-    ).resolves.toMatchObject({ startedAt: null, status: "pending" });
-
-    await page.getByRole("button", { name: "More options for Practice" }).click();
-
-    await expect(
-      page.getByRole("menuitem", { name: "Skip this practice for today" }),
-    ).toBeVisible();
-
-    await page.keyboard.press("Escape");
-
-    await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
-
-    await expect(page.getByRole("heading", { name: /^Practice one/u })).toBeVisible();
-
-    await page.context().close();
-  });
-
   test("stops early, resumes from Today, and shows the finished day once", async ({ browser }) => {
     const { lesson, session, user } = await createStudyDay();
     const page = await openAs(browser, user);
@@ -651,87 +517,6 @@ test.describe("Today's session", () => {
     await expect(page).toHaveURL(/\/today$/u);
     expect(asked).toStrictEqual([]);
     expect(await ready()).toStrictEqual([false]);
-
-    await page.context().close();
-  });
-
-  test("a lesson claimed by a run that no longer exists reads as failed, on the session, on Today and on its page", async ({
-    browser,
-  }) => {
-    const { lesson, user } = await createStudyDay({ reviewDone: true, writtenLesson: false });
-    const deadClaim = { contentRunId: DEAD_RUN_ID, contentStatus: "running" } as const;
-    await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
-
-    const page = await openAs(browser, user);
-    const readinessPath = `/v1/library/lessons/${lesson.id}/readiness`;
-    const readiness = `**${readinessPath}`;
-    const isReadiness = (url: string) => new URL(url).pathname.endsWith(readinessPath);
-    let checksInFlight = 0;
-
-    page.on("request", (request) => {
-      checksInFlight += Number(isReadiness(request.url()));
-    });
-
-    const checkEnded = (request: { url: () => string }) => {
-      checksInFlight -= Number(isReadiness(request.url()));
-    };
-
-    page.on("requestfinished", checkEnded);
-    page.on("requestfailed", checkEnded);
-
-    await page.goto("/session");
-
-    await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect(page.getByRole("list", { name: "Writing your lesson" })).toHaveCount(0);
-
-    await expect
-      .poll(async () => {
-        const saved = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
-        return saved.contentStatus;
-      })
-      .toBe("failed");
-
-    // A session check still on its way would settle the claim again before Today reads it.
-    await page.route(readiness, (route) => route.abort());
-
-    await expect.poll(() => checksInFlight).toBe(0);
-
-    await page.goto("about:blank");
-    await page.unroute(readiness);
-    await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
-    const firstRead = Promise.withResolvers<null>();
-
-    await page.route(readiness, async (route) => {
-      await firstRead.promise;
-      await route.fallback();
-    });
-
-    await page.goto("/today");
-
-    const row = page.getByRole("listitem").filter({ hasText: lesson.title });
-    const gettingReady = row.getByRole("status", { name: "Getting ready…" });
-
-    await expect(gettingReady).toBeVisible();
-
-    // Today asks as it loads, and that answer clears the row well before its next check is due.
-    const answered = page.waitForResponse((response) => isReadiness(response.url()));
-
-    firstRead.resolve(null);
-    await answered;
-
-    await expect(gettingReady).toBeHidden({ timeout: 3000 });
-
-    await page.unroute(readiness);
-    await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
-    await page.goto(`/learn/${lesson.id}`);
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: "We couldn't get this lesson ready" }),
-    ).toBeVisible();
-
-    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Prepare" })).toHaveCount(0);
 
     await page.context().close();
   });

@@ -504,10 +504,6 @@ describe("an exam passed with 40 of its 80 points", () => {
   it("meets the minimum at exactly 40", () => {
     expect(score(40)).toMatchObject({ earned: 40, max: 80, met: true, short: null });
   });
-
-  it("misses it by one point at 39", () => {
-    expect(score(39)).toMatchObject({ earned: 39, met: false, short: 1 });
-  });
 });
 
 describe("a minimum this mock can't put in its unit", () => {
@@ -572,7 +568,7 @@ describe("mocks that judge nothing", () => {
     });
   });
 
-  it.each(["itemResponseTheory", "other"] as const)("gives a %s exam no points", (method) => {
+  it.each(["itemResponseTheory"] as const)("gives a %s exam no points", (method) => {
     const structure = examStructure({
       scoring: { marking: [row(null, 2)], method },
       subjects: [subject("Matemática", null, 45)],

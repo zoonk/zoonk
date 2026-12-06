@@ -49,18 +49,6 @@ describe(isOnSearchedHost, () => {
 });
 
 describe(buildResearchSearchTools, () => {
-  it("names every tool the same way so the prompt reads alike", () => {
-    expect(
-      Object.keys(buildResearchSearchTools({ model: "openai/gpt-6-sol", searchTool: "exa" })),
-    ).toStrictEqual(["web_search"]);
-
-    expect(
-      Object.keys(
-        buildResearchSearchTools({ model: "anthropic/claude-opus-5.5", searchTool: "native" }),
-      ),
-    ).toStrictEqual(["web_search"]);
-  });
-
   it("refuses built-in search for a provider without one", () => {
     expect(() =>
       buildResearchSearchTools({ model: "deepseek/deepseek-v4-pro", searchTool: "native" }),

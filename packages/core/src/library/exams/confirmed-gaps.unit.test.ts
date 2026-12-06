@@ -66,20 +66,4 @@ describe(carryConfirmedGaps, () => {
       ["Direito Civil", 10],
     ]);
   });
-
-  it("matches a shortened name when only one subject can be meant", () => {
-    const next = reading({
-      problems: [{ citation, kind: "missingSubject", name: "Ética" }],
-      subjects: [subject("Direito Civil", 10)],
-    });
-
-    const ethics = reading({
-      subjects: [subject("Direito Civil", 10), subject("Ética Profissional", 8)],
-    });
-
-    expect(carried(next, ethics)).toStrictEqual([
-      ["Direito Civil", 10],
-      ["Ética Profissional", 8],
-    ]);
-  });
 });

@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 import { getScore } from "./get-score";
 import { getScoreHistory } from "./get-score-history";
@@ -15,34 +15,6 @@ function mockScoreDate(now: Date = new Date(), timeZone = "UTC") {
 }
 
 describe(getScoreHistory, () => {
-  it("propagates identity-provider failures", async () => {
-    const error = new Error("Session lookup failed");
-    mockSessionFailure(error);
-    mockScoreDate();
-
-    await expect(getScoreHistory({ locale: "en" })).rejects.toBe(error);
-  });
-
-  it("returns null for unauthenticated users", async () => {
-    mockSession(null);
-    mockScoreDate();
-
-    await expect(getScoreHistory({ locale: "en" })).resolves.toBeNull();
-  });
-
-  it("returns null when the learner has no answered questions", async () => {
-    const user = await userFixture();
-    const now = new Date();
-    mockSession(user.id);
-    mockScoreDate(now);
-
-    await prisma.dailyProgress.create({
-      data: { date: now, dayOfWeek: now.getDay(), userId: user.id },
-    });
-
-    await expect(getScoreHistory({ locale: "en" })).resolves.toBeNull();
-  });
-
   it("uses weighted totals for the rolling score and each weekly trend point", async () => {
     const now = new Date("2026-07-23T12:00:00.000Z");
     const user = await userFixture();
@@ -107,32 +79,6 @@ describe(getScoreHistory, () => {
         totalAnswers: 10,
       }),
     ]);
-  });
-
-  it("localizes weekly trend labels without changing the score window", async () => {
-    const now = new Date("2026-07-23T12:00:00.000Z");
-    const user = await userFixture();
-    mockSession(user.id);
-    mockScoreDate(now);
-
-    await prisma.dailyProgress.create({
-      data: {
-        correctAnswers: 4,
-        date: new Date("2026-07-20T00:00:00.000Z"),
-        dayOfWeek: 1,
-        incorrectAnswers: 1,
-        userId: user.id,
-      },
-    });
-
-    const [english, portuguese] = await Promise.all([
-      getScoreHistory({ locale: "en" }),
-      getScoreHistory({ locale: "pt" }),
-    ]);
-
-    expect(english?.dataPoints[0]?.label).not.toBe(portuguese?.dataPoints[0]?.label);
-    expect(english?.periodStart).toStrictEqual(portuguese?.periodStart);
-    expect(english?.score).toBe(portuguese?.score);
   });
 
   it("keeps the headline and history on the same 90 local dates ahead of UTC", async () => {

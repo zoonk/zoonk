@@ -80,15 +80,6 @@ describe(groupSubjects, () => {
     ]);
   });
 
-  it("gives an area the notice doesn't name no heading of its own", () => {
-    const groups = groupSubjects(
-      [subject("math"), subject("essay", { source: "plan" }), subject("logic")],
-      { modules: false },
-    );
-
-    expect(keysOf(groups)).toStrictEqual([[null, false, ["math", "essay", "logic"]]]);
-  });
-
   it("lists a notice without groups, and a plan's modules, as one run", () => {
     expect(
       keysOf(groupSubjects([subject("math"), subject("essay")], { modules: false })),

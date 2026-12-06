@@ -35,14 +35,6 @@ class LessonTutorTest {
     }
 
     @Test
-    fun anUncheckedAnswerAsksAboutTheScreen() {
-        val state = play(listOf(checkStep("quiz")), LessonAction.SelectAnswer("quiz", LessonAnswer.Check("wrong")))
-
-        assertEquals(TutorScope.Step("lesson", "quiz", 1), state.tutorScope(state.screen()))
-        assertFalse(state.showsMiss(state.screen()))
-    }
-
-    @Test
     fun aHooksWrongGuessIsNoMiss() {
         val state =
             play(

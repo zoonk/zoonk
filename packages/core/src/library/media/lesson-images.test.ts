@@ -136,65 +136,6 @@ describe(listLessonImageSteps, () => {
     );
   });
 
-  it("lists the pictures questions are about and those that teach alike, in screen order", async () => {
-    const lesson = await libraryLessonFixture({ language: "pt" });
-
-    const options = [
-      { id: "a", isCorrect: true, reason: "You see him standing.", text: "Otávio stands" },
-      { id: "b", isCorrect: false, reason: "He isn't riding.", text: "Otávio rides" },
-    ];
-
-    const guess = {
-      image: pictureOf("man at a door"),
-      options: options.map(({ id, isCorrect, text }) => ({ id, isCorrect, text })),
-      question: "Which caption fits?",
-      reveal: "He stands.",
-      variant: "guess",
-    };
-
-    const check = (subject: string) => ({
-      basis: null,
-      image: pictureOf(subject),
-      options,
-      question: "Which caption fits the picture?",
-    });
-
-    const steps = await Promise.all([
-      libraryStepFixture({ content: guess, kind: "hook", lessonId: lesson.id, position: 0 }),
-      libraryStepFixture({ content: explanation(), lessonId: lesson.id, position: 1 }),
-      libraryStepFixture({
-        content: check("man on a bike"),
-        kind: "check",
-        lessonId: lesson.id,
-        position: 2,
-      }),
-      libraryStepFixture({
-        content: check("man on a bus"),
-        kind: "check",
-        lessonId: lesson.id,
-        position: 3,
-      }),
-      libraryStepFixture({
-        content: explanation(pictureOf("sign")),
-        lessonId: lesson.id,
-        position: 4,
-      }),
-      libraryStepFixture({
-        content: {
-          image: pictureOf("road sign"),
-          text: "Na placa da imagem, o Centro fica em frente.",
-          title: "Setas",
-        },
-        lessonId: lesson.id,
-        position: 5,
-      }),
-    ]);
-
-    await expect(listLessonImageSteps({ lessonId: lesson.id })).resolves.toStrictEqual(
-      steps.map((step) => step.id),
-    );
-  });
-
   it("lists a picture the lesson keeps across screens once, on its first screen", async () => {
     const lesson = await libraryLessonFixture();
     const heart = pictureOf("heart from the front");

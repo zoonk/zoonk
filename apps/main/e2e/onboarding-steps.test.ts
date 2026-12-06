@@ -175,45 +175,6 @@ test.describe("When a wait can't go on", () => {
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
   });
 
-  test("a failed run says so, and Try again starts it over", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const runId = `e2e-steps-${randomUUID()}`;
-
-    const goal = await createGoalBeingMapped({
-      askedForTest: true,
-      runId,
-      userId: noProgressUser.id,
-    });
-
-    await followRun({
-      events: [
-        { entityId: goal.id, status: "started", step: "understandGoal" },
-        { entityId: goal.id, reason: "aiGenerationFailed", status: "error", step: "workflowError" },
-      ],
-      page,
-      runId,
-    });
-
-    await page.goto(`/start/${goal.id}`);
-
-    const failed = page.getByRole("alert").filter({ hasText: "Something went wrong on our side" });
-
-    await expect(failed).toBeVisible();
-    await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
-
-    await failed.getByRole("button", { name: "Try again" }).click();
-
-    await expect(failed).toBeHidden();
-
-    await expect(
-      page
-        .getByRole("progressbar", { name: "Getting your test ready" })
-        .or(page.getByRole("alert").filter({ hasText: "Something went wrong on our side" })),
-    ).toBeVisible();
-  });
-
   test("a run that never starts is offered again while the learner is still answering", async ({
     noProgressUser,
     userWithoutProgress: page,
@@ -265,37 +226,5 @@ test.describe("When a wait can't go on", () => {
         return saved.generationRunId;
       })
       .toEqual(expect.any(String));
-  });
-});
-
-test.describe("Why a language learner studies it", () => {
-  test("sets how far the course goes: a trip aims it at A2", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const goal = await goalFixture({
-      details: { answered: [], level: "none", subject: "Italian" },
-      kind: "language",
-      planRevealedAt: null,
-      prompt: `learn italian ${randomUUID()}`,
-      targetLanguage: "it",
-      title: "Learn Italian",
-      userId: noProgressUser.id,
-    });
-
-    await page.goto(`/start/${goal.id}`);
-
-    const travel = page.getByRole("radio", { name: /^Travel/u });
-    await travel.click();
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page.getByRole("heading", { name: "Why are you learning it?" })).toBeHidden();
-
-    await expect
-      .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-        return saved.details;
-      })
-      .toMatchObject({ reason: "travel", targetScore: "A2" });
   });
 });

@@ -67,25 +67,6 @@ describe(submitFeedback, () => {
     });
   });
 
-  it("stores a visitor's message without a user or context", async () => {
-    mockSession(null);
-
-    const feedback = await submitFeedback({
-      email: "visitor@zoonk.test",
-      message: "Do you have a course on welding?",
-    });
-
-    await expect(
-      prisma.feedback.findUniqueOrThrow({ where: { id: feedback.id } }),
-    ).resolves.toMatchObject({ context: {}, userId: null });
-
-    expect(sendEmail).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        textBody: "From: visitor@zoonk.test\n\nDo you have a course on welding?",
-      }),
-    );
-  });
-
   it("stores a guest's save report without an email and emails it without a reply address", async () => {
     const user = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });

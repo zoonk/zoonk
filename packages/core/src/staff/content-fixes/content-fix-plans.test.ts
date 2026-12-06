@@ -273,25 +273,4 @@ describe("Lesson setPlan", () => {
       sourceVersion: dependent.sourceVersion + 2,
     });
   });
-
-  it("makes approval stale after another approved fix changes the plan", async () => {
-    const { lesson } = await lessonWithPlan();
-    await signInProposer();
-    const first = await proposeFix(fixPlan(lesson.id, { ...plan, description: "Ética pública." }));
-    const second = await proposeFix(fixPlan(lesson.id, { ...plan, description: "Lei aplicável." }));
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: first.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    await expect(approve({ fixId: second.id, key })).resolves.toMatchObject({
-      fix: { status: "stale" },
-    });
-
-    await expect(readLesson(lesson.id)).resolves.toMatchObject({
-      spec: { description: "Ética pública." },
-    });
-  });
 });

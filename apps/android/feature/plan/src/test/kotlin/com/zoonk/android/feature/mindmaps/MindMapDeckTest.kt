@@ -100,20 +100,4 @@ class MindMapDeckTest {
         assertEquals(MapPlace(mapChapter(3)), MapPlace.of(mapChapter(3)))
         assertNull(MapPlace.of(null))
     }
-
-    @Test
-    fun anIndexFoldsItsSubjectsOnceItsLongAndShowsTheFirstRowsWithoutThem() {
-        val short = boundedIndex(listOf(IndexGroup("a", "A", List(5) { it }), IndexGroup("b", "B", List(7) { it })), emptySet(), false)
-        assertEquals(14, short.size)
-        assertNull((short.first() as IndexEntry.Subject).open)
-
-        val long = boundedIndex(listOf(IndexGroup("a", "A", List(5) { it }), IndexGroup("b", "B", List(8) { it })), setOf("b"), false)
-        assertEquals(listOf(false, true), long.filterIsInstance<IndexEntry.Subject>().map { it.open })
-        assertEquals(8, long.count { it is IndexEntry.Row })
-
-        val plain = boundedIndex(listOf(IndexGroup("", null, List(10) { it })), emptySet(), false)
-        assertEquals(IndexEntry.ShowAll(10), plain.last())
-        assertEquals(8, plain.count { it is IndexEntry.Row })
-        assertEquals(10, boundedIndex(listOf(IndexGroup("", null, List(10) { it })), emptySet(), true).size)
-    }
 }

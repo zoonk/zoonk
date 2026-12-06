@@ -1718,21 +1718,6 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "Activité par jour"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "Mnl25I"
-msgid "Past month"
-msgstr "Mois dernier"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "zml1_y"
-msgid "Past 3 months"
-msgstr "3 derniers mois"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "o0dtS_"
-msgid "Past year"
-msgstr "Année dernière"
-
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
 msgid "{count, plural, one {# day studied} other {# days studied}}"
@@ -1957,6 +1942,11 @@ msgstr "{correct} bonnes réponses sur {total} ces {days} derniers jours"
 msgctxt "Q0jtuV"
 msgid "Your belt, Energy, study days, right answers and when you do best."
 msgstr "Ta ceinture, ton Énergie, tes jours d’étude, tes bonnes réponses et les moments où tu réussis le mieux."
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "CjJYVQ"
+msgid "Days studied"
+msgstr "Jours d’étude"
 
 #. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
