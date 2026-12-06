@@ -94,3 +94,19 @@ test("a page's title keeps its letters inside its column, and words a sideways s
     ['"Learn Spanish for travel" starts 16 past it and ends 16 inside it'],
   );
 });
+
+test("a public page's text keeps to the container its band lays out in (#3958)", () => {
+  document.body.innerHTML = `<div data-slot="public-page" data-box="0,0,390,800">
+    <main data-box="0,0,390,800">
+      <section style="max-width:1200px; padding:0 16px" data-box="0,0,390,200">
+        <h1 id="hero" data-box="16,0,358,80">Learn anything, at your level</h1>
+      </section>
+    </main>
+  </div>`;
+
+  assert.deepEqual(textColumnMisses(), []);
+  const hero = document.querySelector<HTMLElement>("#hero");
+  assert.ok(hero);
+  hero.dataset.box = "4,0,358,80";
+  assert.equal(textColumnMisses().length, 1);
+});

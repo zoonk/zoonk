@@ -1668,6 +1668,26 @@ export function readAlignment({
   }
 
   /**
+   * A public page (the landing, pricing, the catalog's marketing pages) lays each band out in a
+   * container of its own: the closest one with a measure and even side padding is its column.
+   */
+  function publicColumn(element: Element): Element | null {
+    const page = element.closest("[data-slot=public-page]");
+    const { pixels } = globalThis.zoonkPage;
+
+    for (let box = element.parentElement; box && page?.contains(box); box = box.parentElement) {
+      const style = getComputedStyle(box);
+      const side = pixels(style.paddingLeft);
+
+      if (style.maxWidth !== "none" && side > 0 && side === pixels(style.paddingRight)) {
+        return box;
+      }
+    }
+
+    return null;
+  }
+
+  /**
    * A page text's column and the letters it shows, which `textColumnLeads` keeps inside it. A text
    * in no column (a dialog, a pinned bar) isn't judged, nor what a box or a sideways strip clips.
    */
@@ -1675,12 +1695,13 @@ export function readAlignment({
     element: Element,
     letters: Rect | null,
   ): Partial<Pick<CaptureElement, "column" | "ink">> {
-    const column =
-      element.closest(columns) && !element.closest("[data-slot=bottom-bar]")
-        ? columnOf(element)
-        : null;
+    if (!letters || element.closest("[data-slot=bottom-bar]")) {
+      return {};
+    }
 
-    if (!column || !letters) {
+    const column = element.closest(columns) ? columnOf(element) : publicColumn(element);
+
+    if (!column) {
       return {};
     }
 

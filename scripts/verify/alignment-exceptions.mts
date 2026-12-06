@@ -29,6 +29,7 @@ function androidExceptions(): AlignmentException[] {
       case "end-edge":
       case "lone-word":
       case "one-height":
+      case "text-column":
         return { ...entry, relation };
       default:
         throw new Error(`Invalid Android alignment exception rule: ${relation}`);
