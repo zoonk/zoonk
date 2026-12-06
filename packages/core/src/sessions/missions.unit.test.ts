@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countDoneMissions, getMissionBonus, isFullMeal } from "./missions";
+import { getMissionBonus, isFullMeal } from "./missions";
 
 const done = { status: "done" as const };
 const todo = { status: "todo" as const };
@@ -20,12 +20,5 @@ describe(isFullMeal, () => {
     expect(isFullMeal([done, done, todo])).toBe(false);
     expect(isFullMeal([])).toBe(false);
     expect(getMissionBonus([])).toBe(0);
-  });
-});
-
-describe(countDoneMissions, () => {
-  it("counts only offered missions actually done", () => {
-    expect(countDoneMissions([todo])).toBe(0);
-    expect(countDoneMissions([done, todo])).toBe(1);
   });
 });

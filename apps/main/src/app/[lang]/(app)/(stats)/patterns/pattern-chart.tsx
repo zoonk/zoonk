@@ -33,7 +33,17 @@ const BAR_CLASS = "w-full max-w-8 shrink-0 rounded-t-meter";
 
 const NAME_CLASS = "max-w-full truncate px-0.5 text-xs leading-4";
 
-const DASH = "–";
+export const PATTERN_DASH = "–";
+
+export async function PatternLegend() {
+  const t = await getExtracted();
+
+  return (
+    <p className="text-muted-foreground text-xs">
+      {PATTERN_DASH} {t("Not enough answers yet")}
+    </p>
+  );
+}
 
 export type PatternColumnView = {
   best: boolean;
@@ -43,7 +53,7 @@ export type PatternColumnView = {
   shortName?: string;
 };
 
-type PatternState = "best" | "counted" | "empty";
+export type PatternState = "best" | "counted" | "empty";
 
 const PATTERN_STATE = {
   best: {
@@ -55,7 +65,10 @@ const PATTERN_STATE = {
   empty: { bar: "", name: "text-muted-foreground", value: "text-muted-foreground" },
 } as const satisfies Record<PatternState, Record<"bar" | "name" | "value", string>>;
 
-function getPatternState({ best, pattern }: Pick<PatternColumnView, "best" | "pattern">) {
+export function getPatternState({
+  best,
+  pattern,
+}: Pick<PatternColumnView, "best" | "pattern">): PatternState {
   if (pattern.totalAnswers < MIN_PATTERN_ANSWERS) {
     return "empty";
   }
@@ -72,7 +85,7 @@ function getBarHeight(score: number): string {
   return `calc(var(--pattern-bar) * ${Math.min(PERCENT, Math.max(0, score)) / PERCENT})`;
 }
 
-async function getPatternTexts(pattern: ScorePerformance) {
+export async function getPatternTexts(pattern: ScorePerformance) {
   const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
 
   const answers = t("{count, plural, =0 {No answers} one {# answer} other {# answers}}", {
@@ -141,7 +154,7 @@ function PatternColumn({
         )}
 
         <span className={cn("font-mono text-xs leading-4 tabular-nums", tone.value)}>
-          {state === "empty" ? DASH : value}
+          {state === "empty" ? PATTERN_DASH : value}
         </span>
 
         {state !== "empty" && (
@@ -172,8 +185,6 @@ export async function PatternChart({
   id: string;
   title: string;
 }) {
-  const t = await getExtracted();
-
   const points = await Promise.all(
     columns.map(async (column) => ({ column, ...(await getPatternTexts(column.pattern)) })),
   );
@@ -211,12 +222,6 @@ export async function PatternChart({
 
         <ChartInspectorTooltip within={PROGRESS_CONTENT_SELECTOR} />
       </ChartInspector>
-
-      {columns.some((column) => getPatternState(column) === "empty") && (
-        <p className="text-muted-foreground text-xs">
-          {DASH} {t("Not enough answers yet")}
-        </p>
-      )}
     </PageSection>
   );
 }

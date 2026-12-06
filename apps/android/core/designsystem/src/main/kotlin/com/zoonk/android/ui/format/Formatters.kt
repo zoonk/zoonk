@@ -188,19 +188,20 @@ fun formatTimeOfDay(
 ): String = formatUtc(Date(time.toSecondOfDay() * MILLIS_PER_SECOND), if (is24Hour) "Hm" else "hm", locale)
 
 /**
- * Whole hours from [startHour] to [endHour] in the locale's interval style ("12–6 AM", "18–00").
- * Both are read on one day, since a range ending on the next day's midnight would name both dates.
+ * Whole hours from [startHour] to [endHour] as main's `getScoreTimePeriodRange` writes them: "06–12" on a 24-hour clock,
+ * and on a 12-hour one each end as the language writes an hour ("6 AM–12 PM", "오전 6시–오후 12시"), kept whole so a
+ * narrow column wraps the range after its dash.
  */
 fun formatHourRange(
     startHour: Int,
     endHour: Int,
     locale: Locale,
     is24Hour: Boolean,
-): String =
-    DateIntervalFormat
-        .getInstance(if (is24Hour) "HH" else "h", ULocale.forLocale(locale))
-        .apply { timeZone = TimeZone.GMT_ZONE }
-        .format(DateInterval(startHour * MILLIS_PER_HOUR, endHour % HOURS_PER_DAY * MILLIS_PER_HOUR))
+): String {
+    if (is24Hour) return "%02d–%02d".format(Locale.ROOT, startHour, endHour)
+
+    return listOf(startHour, endHour).joinToString("–") { formatUtc(Date(it * MILLIS_PER_HOUR), "h", locale) }
+}
 
 enum class DateStyle(
     internal val skeleton: String,
@@ -311,7 +312,6 @@ private const val SECONDS_PER_MINUTE = 60L
 private const val MINUTES_PER_HOUR = 60L
 private const val MILLIS_PER_SECOND = 1_000L
 private const val MILLIS_PER_HOUR = 3_600_000L
-private const val HOURS_PER_DAY = 24
 private const val MILLIS_PER_DAY = 86_400_000L
 
 private const val WHOLE_PERCENT = 0.01

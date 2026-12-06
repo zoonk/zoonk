@@ -24,6 +24,12 @@ export const CHAPTER_PARAM = "chapter";
 
 export const MINUTES_PARAM = "minutes";
 
+/** A Server Action has no route params to read the page's language from, so the start form sends it. */
+export const LOCALE_FIELD = "locale";
+
+/** Why the last start failed, so the page says so after a redirect without JavaScript. */
+export const COURSE_START_ERROR_PARAM = "error";
+
 export function readDailyMinutes(value: string | string[] | undefined): number | null {
   const minutes = typeof value === "string" && /^\d+$/u.test(value) ? Number(value) : null;
 
@@ -35,10 +41,12 @@ export function readDailyMinutes(value: string | string[] | undefined): number |
 export function getCourseStartHref({
   chapterId,
   courseId,
+  error,
   minutes,
 }: {
   chapterId?: string | null;
   courseId: string;
+  error?: string;
   minutes?: number | null;
 }) {
   const query = new URLSearchParams();
@@ -49,6 +57,10 @@ export function getCourseStartHref({
 
   if (minutes) {
     query.set(MINUTES_PARAM, String(minutes));
+  }
+
+  if (error) {
+    query.set(COURSE_START_ERROR_PARAM, error);
   }
 
   const search = query.toString();

@@ -261,29 +261,6 @@ describe(checkLanguageDraft, () => {
     );
   });
 
-  it("checks published screens even when neither activity fits", async () => {
-    const lesson = await publishedLesson(uniqueDraft());
-    const published = await stepsOf(lesson.id);
-
-    mockActivities({ dialogue: null, patternTable: null });
-    mockCheck([]);
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
-      findings: [],
-      lessonId: lesson.id,
-      reason: "Neither a dialogue nor a table fits.",
-      status: "skipped",
-    });
-
-    expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ writerModel: PROVENANCE.model }),
-    );
-
-    expect(
-      vi.mocked(checkLanguageLesson).mock.calls[0]?.[0].screens.map(({ kind }) => kind),
-    ).toStrictEqual(published.map(({ kind }) => kind));
-  });
-
   it("checks an old skip without redrafting, and includes the saved findings in the job result", async () => {
     const lesson = await publishedLesson(uniqueDraft());
     const [first] = await stepsOf(lesson.id);

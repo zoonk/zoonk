@@ -50,37 +50,41 @@ function CatalogCourseRow({
   );
 }
 
+/** Its press sends the learner's words to goal setup, which opens already reading them. */
 export function StartGoalOffer({
-  hrefs,
+  courseHref,
   offer,
+  onStart,
 }: {
-  hrefs: { course: (course: { brandSlug: string; slug: string }) => string; start: string };
+  courseHref: (course: { brandSlug: string; slug: string }) => string;
   offer: Offer<"startGoal">;
+  onStart: (goal: string) => void;
 }) {
   const t = useExtracted();
   const locked = offer.access === "plusRequired";
 
   return (
     <OfferCard
-      description={t("“{goal}”", { goal: offer.goal })}
+      description={offer.topic ? t("New goal") : t("“{goal}”", { goal: offer.goal })}
       tile={
         <OfferTile>
           <PlusIcon />
         </OfferTile>
       }
-      title={t("Start a new goal")}
+      title={offer.topic ?? t("Start a new goal")}
     >
       <OfferAction
         gate={locked ? t("Starting another goal needs a subscription") : null}
-        href={hrefs.start}
+        onPress={() => onStart(offer.goal)}
+        variant="default"
       >
-        {t("Start")}
+        {t("Build my plan")}
       </OfferAction>
 
       {offer.course && (
         <CatalogCourseRow
           course={offer.course}
-          href={hrefs.course({ brandSlug: offer.course.brandSlug, slug: offer.course.slug })}
+          href={courseHref({ brandSlug: offer.course.brandSlug, slug: offer.course.slug })}
         />
       )}
     </OfferCard>

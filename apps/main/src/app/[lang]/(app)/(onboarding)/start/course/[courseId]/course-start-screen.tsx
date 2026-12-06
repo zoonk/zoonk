@@ -9,9 +9,10 @@ import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { hasAccount } from "@/components/public/no-account-note";
 import { type CourseStartFailure, useCourseStart } from "@/components/public/use-course-start";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
-import { CHAPTER_PARAM, MINUTES_PARAM } from "@/lib/public/public-hrefs";
+import { CHAPTER_PARAM, LOCALE_FIELD, MINUTES_PARAM } from "@/lib/public/public-hrefs";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { TaskActions } from "@zoonk/learn/_components/task-layout";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useGoalLimitGateWords } from "@zoonk/learn/onboarding/goal-errors";
 import {
   ONBOARDING_ACTION_LINK_CLASS,
@@ -163,6 +164,7 @@ function CourseStartForm({
 }) {
   const t = useExtracted();
   const formId = useId();
+  const locale = useAppLocale();
   const isMounted = useIsMounted();
   const accountNote = hasAccount(useLearnerSummary()) ? null : note;
 
@@ -226,6 +228,7 @@ function CourseStartForm({
 
       <form action={startCourseFormAction} className="flex flex-1 flex-col gap-6" id={formId}>
         <input name="courseId" type="hidden" value={course.id} />
+        <input name={LOCALE_FIELD} type="hidden" value={locale} />
         {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
         {dailyMinutes && <input name={MINUTES_PARAM} type="hidden" value={dailyMinutes} />}
 

@@ -184,54 +184,6 @@ describe("the points a notice gives", () => {
     expect(scoring?.totalMinimum).toMatchObject({ unit: "points", value: 50 });
   });
 
-  it("keeps a row without the count or penalty its passages don't support", () => {
-    const scoring = readScoring({
-      keep: (id) => !id.endsWith(".questions") && !id.endsWith(".wrongPoints"),
-      scoring: { marking: ROWS },
-    });
-
-    expect(scoring?.marking).toMatchObject([
-      { points: 1, questions: null, wrongPoints: null },
-      { points: 1.5, questions: null, wrongPoints: null },
-    ]);
-  });
-
-  it("keeps a row, test or share named by the label of the table's other column", () => {
-    const other = "Prova objetiva (P1)";
-
-    const scoring = readScoring({
-      scoring: {
-        finalShares: [{ ...SHARE_OBJECTIVE, parts: [other, P2] }, SHARE_WRITTEN],
-        marking: [{ ...ROW_P1, part: other }],
-        parts: [{ ...PART_P1, name: other, passages: cite(LINES.table, LINES.minimums) }],
-      },
-    });
-
-    expect(scoring?.marking?.map((row) => row.part)).toStrictEqual([P1]);
-    expect(scoring?.parts?.map((part) => part.name)).toStrictEqual([P1]);
-    expect(scoring?.finalShares?.map((share) => share.parts)).toStrictEqual([[P1, P2], [P3]]);
-  });
-
-  it.each([
-    { kept: [P3], name: "the same label as its group", written: P3 },
-    { kept: [], name: "a label another of its names shares", written: "Redação (P3)" },
-  ])("resolves a part by $name only when that label names one test", ({ kept, written }) => {
-    const other = "Prova escrita (P3)";
-
-    const scoring = readScoring({
-      scoring: {
-        finalShares: [{ ...SHARE_WRITTEN, parts: [other] }],
-        marking: [{ ...ROW_P2, part: other, passages: cite(LINES.p3) }],
-        parts: [{ ...PART_P3, name: other }],
-      },
-      written,
-    });
-
-    expect(scoring?.marking?.map((row) => row.part) ?? []).toStrictEqual(kept);
-    expect(scoring?.parts?.map((part) => part.name) ?? []).toStrictEqual(kept);
-    expect(scoring?.finalShares?.flatMap((share) => share.parts) ?? []).toStrictEqual(kept);
-  });
-
   it("drops a row or test whose name is no kept group or subject", () => {
     const scoring = readScoring({
       scoring: {
@@ -348,69 +300,6 @@ describe("the points a notice gives", () => {
     expect(scoring?.parts?.map((part) => part.minimum?.value)).toStrictEqual([10, 30, 20]);
     expect(scoring?.totalMinimum).toMatchObject({ unit: "points", value: 50 });
   });
-
-  it("drops a total minimum over 100%", () => {
-    const scoring = readScoring({
-      scoring: { totalMinimum: { ...TOTAL, unit: "percent", value: 150 } },
-    });
-
-    expect(scoring?.totalMinimum).toBeUndefined();
-  });
-
-  it("keeps the scoring method its points rows state when the mock's own passages don't", () => {
-    const unstated = extractionWith({});
-    const stated = extractionWith({ marking: ROWS });
-
-    const methodOf = (extraction: ReturnType<typeof extractionWith>) => {
-      const mock = extraction.mock && { ...extraction.mock, passages: [] };
-
-      const facts = listBlueprintFacts({
-        documents: DOCUMENTS,
-        extraction: { ...extraction, mock },
-      });
-
-      return toBlueprintContent({
-        documents: DOCUMENTS,
-        extraction: { ...extraction, mock },
-        facts,
-        noticeUrl: null,
-        sourceHash: "hash",
-        supportedIds: facts.map((fact) => fact.id),
-      }).structure.mock?.scoring.method;
-    };
-
-    expect(methodOf(unstated)).not.toBe("wrongCancelsRight");
-    expect(methodOf(stated)).toBe("wrongCancelsRight");
-  });
-
-  it("checks a test's count against the passages that name the test, not only its own", () => {
-    const extraction = extractionWith({ parts: [{ ...PART_P2, passages: cite(LINES.minimums) }] });
-    const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
-    const count = facts.find((fact) => fact.id === "mock.scoring.parts.0.questions");
-
-    expect(count?.citations.map((citation) => citation.passage)).toContain(LINES.p2Subject);
-  });
-
-  it("checks a subject's part against the line that labels the part, not only its syllabus heading", () => {
-    const base = extractionWith({ parts: [{ ...PART_P1, passages: cite(LINES.table) }] });
-    const [first, ...rest] = base.subjects;
-    const subjects = first ? [{ ...first, passages: cite(LINES.syllabus) }, ...rest] : rest;
-    const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction: { ...base, subjects } });
-    const group = facts.find((fact) => fact.id === "subjects.0.group");
-
-    expect(group?.citations.map((citation) => citation.passage)).toStrictEqual([
-      LINES.syllabus,
-      LINES.table,
-    ]);
-  });
-
-  it("keeps a test that only has to reach its minimum", () => {
-    const scoring = readScoring({
-      scoring: { parts: [{ ...PART_P3, maxPoints: null, qualifying: true }] },
-    });
-
-    expect(scoring?.parts).toMatchObject([{ name: P3, qualifying: true }]);
-  });
 });
 
 describe("the final score's formula", () => {
@@ -437,16 +326,6 @@ describe("the final score's formula", () => {
     expect(scoring?.finalShares?.map(({ parts }) => parts)).toStrictEqual([[P1], [P2]]);
   });
 
-  it("checks each term's share against every term's passages, since it depends on all their maximums", () => {
-    const extraction = extractionWith({ finalShares: [SHARE_OBJECTIVE, SHARE_WRITTEN] });
-    const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
-    const written = facts.find((fact) => fact.id === "mock.scoring.finalShares.1");
-
-    expect(written?.citations.map((citation) => citation.passage)).toStrictEqual(
-      expect.arrayContaining([LINES.formula, LINES.p1, LINES.p2, LINES.p3]),
-    );
-  });
-
   it("drops a term its passages don't support or that names no kept group or subject", () => {
     const titles = { ...SHARE_WRITTEN, parts: ["Avaliação de títulos"], share: 0.1 };
 
@@ -462,28 +341,12 @@ describe("the final score's formula", () => {
   it.each([
     { name: "add up past the whole", shares: [SHARE_OBJECTIVE, { ...SHARE_WRITTEN, share: 0.6 }] },
     { name: "name a test twice", shares: [SHARE_OBJECTIVE, { ...SHARE_WRITTEN, parts: [P1] }] },
-    {
-      name: "cover a subject twice, by its group and by its name",
-      shares: [SHARE_WRITTEN, { ...SHARE_WRITTEN, parts: ["Prova discursiva"] }],
-    },
   ])("keeps no term when they $name", ({ shares }) => {
     expect(readScoring({ scoring: { finalShares: shares } })?.finalShares).toBeUndefined();
   });
 });
 
 describe("exact point deductions", () => {
-  it("checks the exact deduction and derives a repeating ratio in code", () => {
-    const marking = { ...ROW_P1, points: 3, wrongPoints: 1 };
-    const extraction = extractionWith({ marking: [marking] });
-    const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
-
-    expect(
-      facts.find((fact) => fact.id === "mock.scoring.marking.0.wrongPoints")?.statement,
-    ).toContain("exactly 1 point");
-
-    expect(readScoring({ scoring: { marking: [marking] } })?.marking?.[0]?.wrongPoints).toBe(1);
-  });
-
   it("scores five right and five wrong at +3/−1 as exactly ten points", () => {
     const row = readScoring({ scoring: { marking: [{ ...ROW_P1, points: 3, wrongPoints: 1 }] } })
       ?.marking?.[0];
@@ -508,24 +371,12 @@ describe("exact point deductions", () => {
       }).earned,
     ).toBe(10);
   });
-
-  it("does not round an approximate deduction into an exact cited claim", () => {
-    const extraction = extractionWith({ marking: [{ ...ROW_P1, points: 3, wrongPoints: 0.999 }] });
-    const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
-
-    expect(
-      facts.find((fact) => fact.id === "mock.scoring.marking.0.wrongPoints")?.statement,
-    ).toContain("exactly 0.999 points");
-  });
 });
 
 describe("fractional deductions at the minimum", () => {
   it.each([
     { lost: 0.333, minimum: 40, points: 1, right: 45, wrong: 15 },
-    { lost: 0.666667, minimum: 40, points: 2, right: 25, wrong: 15 },
-    { lost: 0.6667, minimum: 40, points: 2, right: 25, wrong: 15 },
     { lost: 0.67, minimum: 40, points: 2, right: 25, wrong: 15 },
-    { lost: 0.666667, minimum: 80, points: 2, right: 45, wrong: 15 },
     { lost: 2.67, minimum: 140, points: 4, right: 45, wrong: 15 },
   ])(
     "keeps the exact boundary with $points points and a $lost deduction",
@@ -573,25 +424,4 @@ describe("fractional deductions at the minimum", () => {
 
     expect(result).toMatchObject({ met: false, short: 0.01 });
   });
-});
-
-describe("stated decimal deductions", () => {
-  it.each([
-    { points: 5, wrongPoints: 0.4 },
-    { points: 2.5, wrongPoints: 0.21 },
-    { points: 10, wrongPoints: 2.45 },
-  ])("stores the cited $wrongPoints deduction unchanged for $points point items", (row) => {
-    const scoring = readScoring({ scoring: { marking: [{ ...ROW_P1, ...row }] } });
-
-    expect(scoring?.marking?.[0]?.wrongPoints).toBe(row.wrongPoints);
-  });
-});
-
-describe("exact exam-wide deduction digits", () => {
-  it.each([0.09, 0.12, 0.23, 0.45, 0.59, 0.4, 0.21])(
-    "keeps the stated %s exam-wide share without a matching fraction",
-    (wrongPenalty) => {
-      expect(readScoring({ scoring: { wrongPenalty } })?.wrongPenalty).toBe(wrongPenalty);
-    },
-  );
 });

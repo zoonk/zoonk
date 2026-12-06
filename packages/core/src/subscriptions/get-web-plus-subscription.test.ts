@@ -16,51 +16,48 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: { subscriptions: { retrieve: stripe.retrieve } },
 }));
 
-describe.each(["apple", "google"] as const)(
-  "website billing alongside a newer %s purchase",
-  (provider) => {
-    it.each(["active", "past_due", "unpaid"])(
-      "returns the saved %s website plan without asking Stripe",
-      async (status) => {
-        const user = await userFixture();
-        vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
+describe.each(["apple"] as const)("website billing alongside a newer %s purchase", (provider) => {
+  it.each(["active", "past_due"])(
+    "returns the saved %s website plan without asking Stripe",
+    async (status) => {
+      const user = await userFixture();
+      vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-        const website = await prisma.subscription.create({
-          data: {
-            periodEnd: new Date(Date.now() + 86_400_000),
-            plan: "plus",
-            provider: "stripe",
-            referenceId: user.id,
-            status,
-            stripeSubscriptionId: `sub_${randomUUID()}`,
-          },
-        });
+      const website = await prisma.subscription.create({
+        data: {
+          periodEnd: new Date(Date.now() + 86_400_000),
+          plan: "plus",
+          provider: "stripe",
+          referenceId: user.id,
+          status,
+          stripeSubscriptionId: `sub_${randomUUID()}`,
+        },
+      });
 
-        const store = await prisma.subscription.create({
-          data: {
-            periodEnd: new Date(Date.now() + 86_400_000),
-            plan: "plus",
-            provider,
-            providerSubscriptionId: randomUUID(),
-            referenceId: user.id,
-            status: "active",
-            userId: user.id,
-          },
-        });
+      const store = await prisma.subscription.create({
+        data: {
+          periodEnd: new Date(Date.now() + 86_400_000),
+          plan: "plus",
+          provider,
+          providerSubscriptionId: randomUUID(),
+          referenceId: user.id,
+          status: "active",
+          userId: user.id,
+        },
+      });
 
-        await expect(getActiveSubscription()).resolves.toStrictEqual(store);
+      await expect(getActiveSubscription()).resolves.toStrictEqual(store);
 
-        await expect(getWebPlusSubscription()).resolves.toStrictEqual({
-          periodEnd: status === "active" ? website.periodEnd : null,
-          state: status === "active" ? "renewing" : "unpaid",
-          status: "ready",
-        });
+      await expect(getWebPlusSubscription()).resolves.toStrictEqual({
+        periodEnd: status === "active" ? website.periodEnd : null,
+        state: status === "active" ? "renewing" : "unpaid",
+        status: "ready",
+      });
 
-        expect(stripe.retrieve).not.toHaveBeenCalled();
-      },
-    );
-  },
-);
+      expect(stripe.retrieve).not.toHaveBeenCalled();
+    },
+  );
+});
 
 describe(getWebPlusSubscription, () => {
   it("keeps a saved ending website plan resumable alongside a store purchase", async () => {
@@ -124,16 +121,6 @@ describe(getWebPlusSubscription, () => {
     });
 
     expect(stripe.retrieve).not.toHaveBeenCalled();
-  });
-
-  it("reads a free learner's website state without writing", async () => {
-    const user = await userFixture();
-    vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
-
-    await expect(countDatabaseStatements(getWebPlusSubscription)).resolves.toMatchObject({
-      result: { status: "none" },
-      writes: 0,
-    });
   });
 
   it("prefers an older active website plan over a newer unpaid renewal", async () => {

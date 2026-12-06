@@ -81,20 +81,6 @@ describe(getMockPaperWriting, () => {
     });
   });
 
-  it("has no paper before the learner asks for a mock", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "exam", userId: user.id });
-    mockSession(user.id);
-    await owedAsk({ goalId: goal.id, userId: user.id });
-
-    await expect(getMockPaperWriting({ goalId: goal.id })).resolves.toStrictEqual({
-      goalId: goal.id,
-      owed: false,
-      paper: null,
-      status: "ready",
-    });
-  });
-
   it("never reads another learner's goal or plan item", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 

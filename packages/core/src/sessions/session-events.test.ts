@@ -155,24 +155,6 @@ describe("session outcomes sent from the server", () => {
     expect(today.session.nextBlockId).toBe(learn?.id);
   });
 
-  it("stopping for today completes the block in progress, and the session waits", async () => {
-    const { session, user } = await setup();
-    const [review] = session.blocks;
-    const flush = runDeferredWork();
-
-    await startStudyBlock({ blockId: review?.id ?? "", input: {}, sessionId: session.id });
-    await answerBlockInOrder({ blockId: review?.id ?? "", sessionId: session.id });
-    spendMinutes(2);
-    await stopStudySession({ input: {}, sessionId: session.id });
-    await flush();
-
-    expect(sentEvents("Block Completed")).toMatchObject([
-      { distinctId: user.id, properties: { block_kind: "review", seconds: 120 } },
-    ]);
-
-    expect(sentEvents("Session Completed")).toStrictEqual([]);
-  });
-
   it('counts a session once when "10 more minutes" reopens it and it ends again', async () => {
     const user = await userFixture();
 

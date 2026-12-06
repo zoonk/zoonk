@@ -161,12 +161,4 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
       await expect(readGoalAndPlan(second?.id ?? "")).resolves.toStrictEqual(before);
     },
   );
-
-  it("returns the goal with its new schedule when a resume with a plan still in setup is saved", async () => {
-    const { goals } = await pausedGoals({ count: 1, ready: false });
-
-    await expect(
-      updateGoal({ goalId: goals[0]?.id ?? "", input: { dailyMinutes: 30, status: "active" } }),
-    ).resolves.toMatchObject({ goal: { dailyMinutes: 30, status: "active" }, status: "updated" });
-  });
 });

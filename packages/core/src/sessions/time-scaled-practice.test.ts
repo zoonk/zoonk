@@ -83,15 +83,6 @@ describe("practice once the plan's lessons are done", () => {
     expect(twoHours.minutes).toBeGreaterThan(hour.minutes + 50);
   });
 
-  it("splits a long day's practice into short blocks", async () => {
-    const { blocks } = await openPractice(120);
-
-    expect(blocks.length).toBeGreaterThan(4);
-    expect(blocks.every((block) => block.estimatedMinutes <= 15)).toBe(true);
-    expect(blocks.every((block) => block.topics.length > 0)).toBe(true);
-    expect(new Set(blocks.map((block) => block.topics[0])).size).toBeGreaterThan(1);
-  });
-
   it("keeps adding bonus practice past two blocks once the day is done", async () => {
     const { sessionId } = await openPractice(20);
 

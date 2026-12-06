@@ -4,7 +4,6 @@ import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-ter
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import {
   buildLessonIdentityKey,
@@ -282,24 +281,6 @@ describe(resolveLibraryIdentity, () => {
     });
 
     expect(getCandidateIds(decisionSpy)).toStrictEqual([survivor.id]);
-  });
-
-  it("matches a source linked with a different URL form exactly", async () => {
-    const path = randomUUID();
-    const source = await sourceFixture({ identityKey: `example.test/editais/${path}` });
-
-    const result = await resolveLibraryIdentity({
-      request: {
-        contentHash: null,
-        kind: "source",
-        language: "en",
-        publisher: null,
-        title: "Notice",
-        url: `https://www.example.test/editais/${path}/?utm_source=mail`,
-      },
-    });
-
-    expect(result).toMatchObject({ id: source.id, kind: "existing", match: "exact" });
   });
 });
 

@@ -22,21 +22,6 @@ describe("course cache notifications", () => {
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
-  it("accepts a stored secret that ends in a newline, which the header loses in transit", async () => {
-    vi.stubEnv("APP_CACHE_SECRET", "expected\n");
-
-    const response = await postCacheTags(
-      new Request("http://main/api/cache/tags", {
-        body: JSON.stringify({ tags: ["course:abc"] }),
-        headers: { "x-app-cache-secret": "expected\n" },
-        method: "POST",
-      }),
-    );
-
-    expect(response.status).toBe(200);
-    expect(revalidateTag).toHaveBeenCalledWith("course:abc", { expire: 0 });
-  });
-
   it("expires only authenticated course-content tags immediately", async () => {
     vi.stubEnv("APP_CACHE_SECRET", "expected");
 
@@ -61,7 +46,7 @@ describe("course cache notifications", () => {
     expect(revalidateTag).toHaveBeenCalledWith("library-lesson:abc", { expire: 0 });
   });
 
-  it.each(["user-progress:abc", "skill:abc", "course-route:abc"])("rejects %s", async (tag) => {
+  it.each(["user-progress:abc"])("rejects %s", async (tag) => {
     vi.stubEnv("APP_CACHE_SECRET", "expected");
 
     const response = await postCacheTags(

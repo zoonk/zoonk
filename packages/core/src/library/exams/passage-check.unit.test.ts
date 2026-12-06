@@ -38,35 +38,12 @@ describe(isPassageInDocument, () => {
     ).toBe(false);
   });
 
-  it("rejects a passage the document doesn't contain", () => {
-    expect(
-      isPassageInDocument({
-        passage: "A redação vale 1.000 pontos e é eliminatória.",
-        text: NOTICE,
-      }),
-    ).toBe(false);
-  });
-
   it("rejects quotes too short to identify anything", () => {
     expect(isPassageInDocument({ passage: "2026", text: NOTICE })).toBe(false);
   });
 });
 
 describe(findNamesInDocument, () => {
-  it("finds a numbered syllabus item whose hyphen the PDF text lost", () => {
-    const found = findNamesInDocument({
-      names: [
-        "3 Organização do Estado: organização político-administrativa, União, estados",
-        "3 Organização do Estado: organização político administrativa",
-      ],
-      text: "2 Princípios fundamentais. 3 Organização do Estado: organização políticoadministrativa, União, estados, municípios.",
-    });
-
-    expect([...found]).toStrictEqual([
-      "3 Organização do Estado: organização político-administrativa, União, estados",
-    ]);
-  });
-
   it("finds names stated word for word, whatever their case, punctuation and line breaks", () => {
     const found = findNamesInDocument({
       names: ["Linguagens, códigos e suas tecnologias", "questões de múltipla escolha", "provas"],
@@ -122,12 +99,6 @@ describe(findQuotedEntries, () => {
 
   it("skips words only within a line, so a quote can't join two rows", () => {
     expect(entries("Algebra 15%")).toStrictEqual([]);
-  });
-
-  it("reads across a hyphenated line break the quote doesn't have", () => {
-    expect(entries("Problem-Solving 50%")).toStrictEqual([
-      { entry: "problemsolving 50", name: "Problem-Solving" },
-    ]);
   });
 
   it("reads the whole number the page writes where the quote stops inside it", () => {

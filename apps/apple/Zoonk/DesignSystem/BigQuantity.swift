@@ -82,17 +82,18 @@ struct BigQuantity: View {
 }
 
 /// A readout whose one `lead` is large and the rest of the line small, as main's readouts set
-/// "Tuesday best day" or "4 of 11 answered", where a second number is part of the words.
+/// "Same every day" or "4 of 11 answered", where a second number is part of the words.
 struct LeadReadout: View {
   let text: String
   let lead: String
+  var style = TypeStyle.readout
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
 
   var body: some View {
     let unitFont = BigQuantity.unitFont(
-      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, beside: style)
 
     Group {
       if let range = text.range(of: lead) {
@@ -103,7 +104,7 @@ struct LeadReadout: View {
         BigQuantity.text(text, unitFont: unitFont)
       }
     }
-    .typeStyle(.readout)
+    .typeStyle(style)
     .foregroundStyle(Color(.foreground))
   }
 }

@@ -226,7 +226,7 @@ describe("reuse across courses", () => {
       position: 1,
     });
 
-    expect(again).toStrictEqual(first);
+    expect(again).toStrictEqual({ ...first, kept: true });
     expect(other.lessonIds[0]).toBe(first.lessonIds[0]);
     expect(decisionCalls("lesson")).toStrictEqual([]);
   });

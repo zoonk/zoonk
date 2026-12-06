@@ -82,7 +82,7 @@ export function usePatternDrill({
 
       save(answers);
     },
-    pick: (option: string) => {
+    pick: (option: string | null) => {
       if (step.kind === "question" && answer === null) {
         setPicked(option);
       }

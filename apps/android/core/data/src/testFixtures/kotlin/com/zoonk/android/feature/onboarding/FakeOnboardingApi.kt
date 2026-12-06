@@ -7,7 +7,6 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
@@ -520,9 +519,6 @@ class FakeOnboardingApi : OnboardingApi {
     var replyLost = false
     var finishedLevelTests = 0
 
-    /** Holds the level test's reads until it completes, or fails them when it completes exceptionally. */
-    var levelTestGate: CompletableDeferred<Unit>? = null
-
     /** Holds the level test's answers and its close until it completes. */
     var levelTestWriteGate: CompletableDeferred<Unit>? = null
 
@@ -532,7 +528,6 @@ class FakeOnboardingApi : OnboardingApi {
         attemptId: UUID?,
     ): LanguageLevelTest {
         levelTestReads++
-        levelTestGate?.await()
         return levelTest
     }
 

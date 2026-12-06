@@ -526,6 +526,7 @@
     "./library/sources/material-question-contract": "./src/library/sources/material-question-contract.ts",
     "./library/sources/material-reading-scope": "./src/library/sources/material-reading-scope.ts",
     "./library/sources/parse-document": "./src/library/sources/parse-document.ts",
+    "./library/sources/read-page": "./src/library/sources/read-page.ts",
     "./library/sources/read-upload-pages": "./src/library/sources/read-upload-pages.ts",
     "./library/sources/record-reuse-policy": "./src/library/sources/record-reuse-policy.ts",
     "./library/sources/register-upload": "./src/library/sources/register-upload.ts",

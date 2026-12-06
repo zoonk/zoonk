@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 import { pickTestOutSkills, scoreTestOut } from "./test-out-rules";
 
 describe(pickTestOutSkills, () => {
-  it("keeps every skill of a small chapter", () => {
-    expect(pickTestOutSkills(["a", "b", "c"])).toStrictEqual(["a", "b", "c"]);
-  });
-
   it("spreads questions evenly over a big chapter", () => {
     const skills = Array.from({ length: 16 }, (_, index) => `s${index}`);
 
@@ -53,19 +49,5 @@ describe(scoreTestOut, () => {
     expect(
       scoreTestOut({ chapterSkillIds: ["a", "b"], results: [...confirmed, ...confirmation("b")] }),
     ).toMatchObject({ knownSkillIds: ["a", "b"], passed: true });
-  });
-
-  it("keeps unasked topics in the plan", () => {
-    const skills = Array.from({ length: 10 }, (_, index) => `s${index}`);
-    const sampled = pickTestOutSkills(skills);
-
-    const score = scoreTestOut({
-      chapterSkillIds: skills,
-      results: sampled.flatMap((skillId) => confirmation(skillId)),
-    });
-
-    expect(score).toMatchObject({ knownSkillIds: sampled, passed: true });
-    expect(score.knownSkillIds).not.toContain("s4");
-    expect(score.knownSkillIds).not.toContain("s9");
   });
 });

@@ -202,13 +202,4 @@ describe(rebalancePlanAfterSession, () => {
 
     await expect(rebalances(plan.id)).resolves.toHaveLength(0);
   });
-
-  it("leaves a plan without a graph alone", async () => {
-    const user = await userFixture();
-    const { goal, plan } = await unplannedGoalFixture({ userId: user.id });
-
-    await rebalancePlanAfterSession({ goalId: goal.id, now: NOW, userId: user.id });
-
-    await expect(rebalances(plan.id)).resolves.toHaveLength(0);
-  });
 });

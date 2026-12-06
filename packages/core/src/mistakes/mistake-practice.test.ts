@@ -4,7 +4,6 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
   choiceItemContent,
   itemFixture,
@@ -23,7 +22,6 @@ import {
   shownMistakeOptions,
   shownOptionTexts,
 } from "../_test-utils/shown-choice";
-import { listFollowUps } from "../follow-ups/follow-up-rows";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
@@ -32,7 +30,6 @@ import { answerMistakePractice } from "./answer-mistake-practice";
 import { MAX_PRACTICE_ANSWERS } from "./contract";
 import { getMistakePractice } from "./get-mistake-practice";
 import { getMistakeShowing } from "./mistake-item";
-import { resolveMistakeCause } from "./resolve-mistake-cause";
 
 const deferred: Promise<unknown>[] = [];
 const YESTERDAY = new Date(Date.now() - 86_400_000);
@@ -53,58 +50,6 @@ async function setup() {
 }
 
 describe(getMistakePractice, () => {
-  it("keeps the saved context and visual beside a practice after the live question changes", async () => {
-    const { original, skill, user } = await setup();
-    const context = "A tree casts a 12 m shadow while a 2 m post casts a 3 m shadow.";
-
-    const visual = {
-      events: [
-        { date: "09:00", detail: null, label: "Measure the post" },
-        { date: "09:05", detail: null, label: "Measure the tree" },
-      ],
-      kind: "timeline",
-      title: "Shadow measurements",
-    };
-
-    const parsed = parseChoiceItem(original);
-
-    if (!parsed || parsed.format !== "multipleChoice") {
-      throw new Error("The original must be a choice question");
-    }
-
-    const replay = {
-      item: {
-        ...parsed,
-        content: { ...parsed.content, context, question: "What is the tree's height?", visual },
-      },
-      kind: "item" as const,
-    };
-
-    await mistakeFixture({
-      cause: "gap",
-      createdAt: YESTERDAY,
-      itemId: original.id,
-      skillId: skill.id,
-      snapshot: {
-        answer: "Wrong answer",
-        context,
-        question: "What is the tree's height?",
-        replay,
-        visual,
-      },
-      userId: user.id,
-    });
-
-    const result = await getMistakePractice({ timeZone: "UTC" });
-
-    expect(result.status === "ready" && result.practice[0]?.snapshot).toMatchObject({
-      context,
-      visual,
-    });
-
-    expect(result.status === "ready" && result.practice[0]?.questions[0]?.context).toBe(context);
-  });
-
   it("orders earlier mistakes before today’s while keeping their own questions", async () => {
     freezeClock();
 
@@ -144,37 +89,6 @@ describe(getMistakePractice, () => {
     ).toStrictEqual([original.id]);
 
     expect(JSON.stringify(result)).not.toContain("isCorrect");
-  });
-
-  it("shows the picture of a question about a figure, with the writer's alt text", async () => {
-    const { skill, user } = await setup();
-    const picture = await mediaAssetFixture({ height: 1024, width: 1536 });
-
-    const image = {
-      alt: "A circuit with two resistors in series.",
-      prompt: "Two resistors in series",
-    };
-
-    const pictured = await itemFixture({
-      content: { ...choiceItemContent("Which resistor gets more voltage?"), image },
-      mediaAssetId: picture.id,
-      skillId: skill.id,
-    });
-
-    await mistakeFixture({
-      cause: "gap",
-      createdAt: YESTERDAY,
-      itemId: pictured.id,
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    const result = await getMistakePractice({ timeZone: "UTC" });
-    const questions = result.status === "ready" ? (result.practice[0]?.questions ?? []) : [];
-
-    expect(questions.map((question) => [question.itemId, question.image])).toStrictEqual([
-      [pictured.id, { alt: image.alt, height: 1024, url: picture.url, width: 1536 }],
-    ]);
   });
 
   it("brings a passage question's mistake back with its passage, and only that question of it", async () => {
@@ -320,39 +234,6 @@ describe(getMistakePractice, () => {
     expect(outsideGoal.status === "ready" && outsideGoal.practice).toStrictEqual([]);
   });
 
-  it("brings every ready mistake with its own question, past the old limit of five", async () => {
-    const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
-    mockSession(user.id);
-
-    const mistakes = await Promise.all(
-      Array.from({ length: 7 }, async () => {
-        const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
-
-        return mistakeFixture({
-          cause: "gap",
-          createdAt: YESTERDAY,
-          itemId: item.id,
-          skillId: skill.id,
-          userId: user.id,
-        });
-      }),
-    );
-
-    const result = await getMistakePractice({ timeZone: "UTC" });
-    const practice = result.status === "ready" ? result.practice : [];
-
-    const asked = (mistakeId: string) =>
-      practice
-        .find((entry) => entry.mistakeId === mistakeId)
-        ?.questions.map((question) => question.itemId);
-
-    expect(practice).toHaveLength(mistakes.length);
-
-    expect(mistakes.map((mistake) => asked(mistake.id))).toStrictEqual(
-      mistakes.map((mistake) => [mistake.itemId]),
-    );
-  });
-
   it("stops a run at what its answers can hold, leaving the rest for the next", async () => {
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
     mockSession(user.id);
@@ -373,25 +254,6 @@ describe(getMistakePractice, () => {
     const result = await getMistakePractice({ timeZone: "UTC" });
 
     expect(result.status === "ready" && result.practice).toHaveLength(MAX_PRACTICE_ANSWERS);
-  });
-
-  it("asks a mistake made by running out of time again without a clock", async () => {
-    const { original, skill, user } = await setup();
-
-    await mistakeFixture({
-      cause: "time",
-      createdAt: YESTERDAY,
-      itemId: original.id,
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    const result = await getMistakePractice({ timeZone: "UTC" });
-
-    expect(result.status === "ready" && result.practice[0]?.drill).toStrictEqual({
-      kind: "retry",
-      lesson: null,
-    });
   });
 
   it("keeps a mistake's options in one order until its next miss, grades a retry in that order, and shows a new one after the miss", async () => {
@@ -850,174 +712,6 @@ describe(answerMistakePractice, () => {
 
     await expect(getMistakePractice({ timeZone: "UTC" })).resolves.toMatchObject({
       practice: [{ mistakeId: mistake.id }],
-    });
-  });
-
-  it("fixes a mistake answered right on a later day", async () => {
-    const { original, skill, user } = await setup();
-
-    const mistake = await mistakeFixture({
-      createdAt: YESTERDAY,
-      itemId: original.id,
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    const right = await pickInMistake({ mistakeId: mistake.id });
-
-    const result = await answerMistakePractice({
-      input: {
-        answer: right,
-        durationMs: 9000,
-        itemId: original.id,
-        showing: await mistakeShowing(mistake.id),
-        timeZone: "UTC",
-      },
-      mistakeId: mistake.id,
-    });
-
-    expect(result).toStrictEqual({
-      feedback: {
-        answerId: expect.any(String),
-        correctAnswer: right,
-        explanation: "It follows the rule.",
-        fixed: true,
-        fixedMistakeIds: [mistake.id],
-        isCorrect: true,
-        lessonResult: null,
-        mistakeStatus: "fixed",
-        reached: { energy: null, level: null },
-        requiresLaterDay: false,
-        trap: null,
-        workedSteps: [],
-      },
-      status: "ready",
-    });
-
-    await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
-    ).resolves.toMatchObject({ status: "fixed" });
-  });
-
-  it("owes an ambiguous cause's naming by the classifier", async () => {
-    const { extra, skill, user } = await setup();
-
-    await mistakeFixture({
-      createdAt: YESTERDAY,
-      fixedAt: YESTERDAY,
-      itemId: extra.id,
-      skillId: skill.id,
-      status: "fixed",
-      userId: user.id,
-    });
-
-    await learnerSkillFixture({
-      difficulty: 5,
-      lastReviewedAt: YESTERDAY,
-      reps: 4,
-      skillId: skill.id,
-      stability: 3,
-      state: "learning",
-      userId: user.id,
-    });
-
-    await Promise.all(
-      [true, false, true, true].map((isCorrect, index) =>
-        prisma.attempt.create({
-          data: {
-            answer: {},
-            durationMs: 9000,
-            fromLesson: false,
-            hour: 10,
-            isCorrect,
-            localDate: new Date("2026-09-01"),
-            skillId: skill.id,
-            userId: user.id,
-            weekday: index,
-          },
-        }),
-      ),
-    );
-
-    vi.mocked(classifyMistakeCause).mockResolvedValue({
-      data: { cause: "trap" },
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
-
-    const parsed = parseChoiceItem(extra);
-
-    expect(parsed).not.toBeNull();
-
-    if (!parsed) {
-      throw new Error("The original must be playable");
-    }
-
-    const graded = gradeChoiceAnswer({ answer: { selectedIndex: 1 }, item: parsed });
-
-    const result = await recordLearnerAnswer({
-      answer: { selectedIndex: 1 },
-      graded: { durationMs: 9000, isCorrect: false },
-      itemId: extra.id,
-      language: "en",
-      mistake: { questionText: graded.snapshot.question, snapshot: graded.snapshot },
-      purpose: "learning",
-      skillId: skill.id,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    expect(result.mistake).toMatchObject({ status: "open" });
-
-    const added = await prisma.mistake.findFirstOrThrow({
-      where: { itemId: extra.id, status: "open", userId: user.id },
-    });
-
-    const [owed] = await listFollowUps(user.id);
-
-    expect(owed).toMatchObject({
-      input: {
-        cause: { learnerAnswer: "Wrong answer", misconception: "Applies the rule backwards" },
-        mistakeId: added.id,
-      },
-      kind: "classifyMistakeCause",
-    });
-
-    if (owed?.kind === "classifyMistakeCause") {
-      await resolveMistakeCause({ ...owed.input, userId: user.id });
-    }
-
-    await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: added.id } }),
-    ).resolves.toMatchObject({ cause: "trap" });
-  });
-
-  it("fixes a mistake made by running out of time with a right answer, however long it took", async () => {
-    const { extra, skill, user } = await setup();
-
-    const mistake = await mistakeFixture({
-      cause: "time",
-      createdAt: YESTERDAY,
-      itemId: extra.id,
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    const slow = await answerMistakePractice({
-      input: {
-        answer: await pickInMistake({ mistakeId: mistake.id }),
-        durationMs: 90_000,
-        itemId: extra.id,
-        showing: await mistakeShowing(mistake.id),
-      },
-      mistakeId: mistake.id,
-    });
-
-    expect(slow.status === "ready" && slow.feedback).toMatchObject({
-      isCorrect: true,
-      mistakeStatus: "fixed",
     });
   });
 

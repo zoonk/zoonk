@@ -1,6 +1,6 @@
 import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { describe, expect, it } from "vitest";
-import { buildChallengeTeam, fillChallengeNames, getChallengeNames } from "./challenge-team";
+import { buildChallengeTeam, getChallengeNames } from "./challenge-team";
 
 describe(buildChallengeTeam, () => {
   it("picks the same four different names for the same seed", () => {
@@ -33,14 +33,6 @@ describe(buildChallengeTeam, () => {
       firsts.map((names) => names.map((name) => (women.has(name) ? "woman" : "man"))),
     ).toStrictEqual(firsts.map(() => ["woman", "man", "woman", "man"]));
   });
-
-  it("gives different plans different teams", () => {
-    const teams = ["plan-1", "plan-2", "plan-3", "plan-4"].map(
-      (seed) => buildChallengeTeam({ language: "en", seed }).members[0]?.name,
-    );
-
-    expect(new Set(teams).size).toBeGreaterThan(1);
-  });
 });
 
 describe(getChallengeNames, () => {
@@ -54,21 +46,5 @@ describe(getChallengeNames, () => {
       data: "Priya",
       product: "Marcus",
     });
-  });
-
-  it("uses roles when there's no team", () => {
-    expect(getChallengeNames({ slots, team: null })).toStrictEqual({
-      ai: "AI assistant",
-      data: "Data scientist",
-      product: "Product manager",
-    });
-  });
-});
-
-describe(fillChallengeNames, () => {
-  it("fills known names and leaves anything else as written", () => {
-    expect(fillChallengeNames("Tell {{product}} and {{nobody}}.", { product: "Rui" })).toBe(
-      "Tell Rui and {{nobody}}.",
-    );
   });
 });

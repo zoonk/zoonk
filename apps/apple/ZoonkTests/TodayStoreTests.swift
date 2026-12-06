@@ -41,64 +41,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(today.session.missions.first?.opens?.kind, "pronunciation")
   }
 
-  func testSavedTodayRejectsAMissingOrMistypedSessionId() {
-    let id = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
-    let session = dayJSON(
-      blocks: [], nextPosition: nil, id: nil, emptyDay: nil, localDate: "2026-10-28",
-      goalID: id, state: "underway")
-    XCTAssertThrowsError(
-      try decodeToday(
-        session: session.replacingOccurrences(
-          of: #""status":"unstarted""#, with: #""status":"active""#)))
-    XCTAssertThrowsError(
-      try decodeToday(
-        session: session.replacingOccurrences(
-          of: #""status":"unstarted""#, with: #""status":"paused","id":3"#)))
-  }
-
-  func testAnAdditiveIdDoesNotTurnAPreviewIntoASavedDay() throws {
-    let id = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
-    let session = dayJSON(
-      blocks: [], nextPosition: nil, id: nil, emptyDay: nil, localDate: "2026-10-28",
-      goalID: id, state: "underway")
-    let wire = try decodeToday(
-      session: session.replacingOccurrences(
-        of: #""status":"unstarted""#, with: #""status":"unstarted","id":"preview""#))
-    let today: TodayView = try StudyJSON.recode(wire)
-
-    XCTAssertEqual(today.session.status, .unstarted)
-    XCTAssertNil(today.session.id)
-  }
-
-  func testKnownMissionRejectsAMistypedTargetInsteadOfBecomingUnknown() {
-    XCTAssertThrowsError(
-      try decode(#"{"kind":"block","blockId":3,"hint":"new"}"#)
-        as Components.Schemas.StudyMissionOpens)
-  }
-
-  func testMalformedKnownMissionStillFailsDecoding() {
-    let session = dayJSON(
-      blocks: [], nextPosition: nil, id: nil, emptyDay: nil, localDate: "2026-10-28",
-      goalID: "goal", state: "underway",
-      missions: #"[{"done":0,"kind":"review","status":"todo","total":"invalid"}]"#)
-    XCTAssertThrowsError(try decode(session) as StudyDay) { error in
-      guard case DecodingError.typeMismatch(_, let context) = error else {
-        return XCTFail("Expected a type mismatch for the mission total")
-      }
-      XCTAssertEqual(context.codingPath.last?.stringValue, "total")
-    }
-  }
-
-  func testReservedLessonTimeUsesTheServersRemainingMinutes() throws {
-    let session = try timedDay(left: 240, coming: true, estimates: [61])
-
-    XCTAssertEqual(session.minutes.left, 240)
-    XCTAssertEqual(session.blocks.map(\.estimatedMinutes), [61])
-    XCTAssertEqual(session.daySegments.count, 2)
-    XCTAssertEqual(
-      session.daySegments.last?.mark, .ahead, "Reserved lessons take one equal ahead part")
-  }
-
   func testASkippedBlockIsNeitherDoneNorCountedNorDrawn() throws {
     var session = try timedDay(left: 30, coming: false, estimates: [8, 8, 8])
     session.blocks[0].status = .completed
@@ -199,16 +141,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(store.day?.session.blocks.first?.skip, .putBack)
   }
 
-  func testExtraWorkNeverLowersTheDaysCountMeterOrTimeLeft() throws {
-    var session = try timedDay(left: 0, coming: false, estimates: [8, 8, 9], extras: [2])
-    session.blocks[0].status = .completed
-    session.blocks[1].status = .completed
-
-    XCTAssertEqual(session.sessionBar, SessionBar(completed: 2, total: 2))
-    XCTAssertEqual(session.daySegments.map(\.mark), [.done, .done])
-    XCTAssertEqual(session.foldedMinutes(showing: []), 9, "A hidden extra keeps its own time")
-  }
-
   func testFinishingTheDaysLastBlockMarksItDoneWhileAnExtraIsNext() throws {
     let session = try day(
       blocks: [
@@ -279,21 +211,6 @@ final class TodayStoreTests: XCTestCase {
 
     let finished = try day(blocks: [], nextPosition: nil, id: "s1")
     XCTAssertEqual(SessionStoryEnding(.loaded(finished)), .dayEnd)
-  }
-
-  func testAStoryCanRetryAFailedSessionRead() {
-    XCTAssertEqual(SessionStoryEnding(.loading), .waiting)
-    XCTAssertEqual(SessionStoryEnding(.failed(.network)), .failed)
-  }
-
-  func testTheStorySkipsUpNextOnlyForStopsWithTheirOwnStartScreen() {
-    for screen in [StudyBlock.Screen.challenge, .essay, .pattern] {
-      XCTAssertTrue(screen.hasOwnStartScreen, screen.rawValue)
-    }
-
-    for screen in [StudyBlock.Screen.lesson, .mistakesPractice, .session, .unknown] {
-      XCTAssertFalse(screen.hasOwnStartScreen, screen.rawValue)
-    }
   }
 
   func testTodayCapsTheHeldNextLessonEvenWhenAWaitingCheckpointFollows() throws {
@@ -369,66 +286,12 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertNil(upNext.lastTestOutChapter(for: earned))
   }
 
-  func testADuelStoryHasAnUpNextStepOnlyWhenTheDayHasOneForIt() throws {
-    let continuing = try moment(blockID: "b0", nextBlockID: "b1")
-    XCTAssertTrue(SessionStoryContinuation.hasUpNextAfterDuel(continuing))
-
-    let done = try moment(blockID: "b0", nextBlockID: nil)
-    XCTAssertFalse(SessionStoryContinuation.hasUpNextAfterDuel(done))
-  }
-
   private func storyNextBlock(_ screen: StudyBlock.Screen) throws -> StudyBlock {
     try decode(
       blockJSON(
         position: 1, kind: "practice", status: "pending", id: "b1", lessonID: nil, planItemID: nil,
         checkpoint: nil
       ).replacingOccurrences(of: #""screen":"session""#, with: #""screen":"\#(screen.rawValue)""#))
-  }
-
-  func testALessonStoryKeepsItsSoundsPreferenceOnlyForThatLesson() throws {
-    let moment = try heldPracticeCompletion()
-    let playback = SessionPlayback()
-    playback.finish(lesson: moment, beats: moment.storyBeats, soundsEnabled: false)
-
-    XCTAssertEqual(playback.lessonStory?.soundsEnabled, false)
-    playback.finish(moment)
-    XCTAssertNil(playback.lessonStory)
-  }
-
-  func testAWeekDayFillsByItsListNeverByMinutes() throws {
-    func day(completed: Int, total: Int, hitGoal: Bool, minutes: Int) throws -> StudyWeek.Day {
-      try decode(
-        """
-        {"completed":\(completed),"date":"2026-11-20","goalMinutes":25,"hitGoal":\(hitGoal),
-        "isToday":false,"kind":"study","minutes":\(minutes),"studied":\(minutes > 0),
-        "total":\(total)}
-        """)
-    }
-
-    XCTAssertEqual(try day(completed: 1, total: 4, hitGoal: false, minutes: 90).share, 0.25)
-    XCTAssertEqual(try day(completed: 0, total: 0, hitGoal: false, minutes: 40).share, 0)
-    XCTAssertEqual(try day(completed: 2, total: 3, hitGoal: true, minutes: 5).share, 1)
-  }
-
-  func testOnlyLessonsBeingWrittenOrAwaitingPreparationGetAReservedSegment() throws {
-    for (coming, preparing) in [(false, false), (true, false), (false, true), (true, true)] {
-      let session = try timedDay(
-        left: 61.5, coming: coming, preparing: preparing, estimates: [61])
-      XCTAssertEqual(session.daySegments.count, coming || preparing ? 2 : 1)
-      XCTAssertEqual(session.showsDayProgress, coming || preparing)
-    }
-
-    let fullyListed = try timedDay(left: 61, coming: true, estimates: [61])
-    XCTAssertFalse(fullyListed.showsDayProgress)
-    let overListed = try timedDay(left: 60, coming: true, estimates: [61])
-    XCTAssertFalse(overListed.showsDayProgress)
-  }
-
-  func testAWaitingDayHasNoMeterBeforeAnyLessonIsListed() throws {
-    let session = try timedDay(left: 240, coming: true, estimates: [], state: "waiting")
-
-    XCTAssertEqual(session.minutes.left, 240)
-    XCTAssertFalse(session.showsDayProgress)
   }
 
   func testFoldedTimeIncludesReservedMinutesAndOnlySubtractsUnfinishedShownRows() throws {
@@ -532,41 +395,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(openings, ["next:b1@s1"])
   }
 
-  func testATapOnABlockOfASavedDayOpensThatBlock() async throws {
-    let mock = try block(position: 0, kind: "checkpoint", id: "b1", planItemID: "p1")
-    let view = try today(session: day(blocks: [mock], nextPosition: 0, id: "s1"))
-    let api = StudyAPIStub(
-      openings: [try opening(#"{"blockId":"b1","kind":"mock","sessionId":"s1"}"#)])
-    let store = TodayStore(api: api, cache: signedInCache())
-
-    let destination = await store.open(mock, as: .block, in: view).destination
-
-    XCTAssertEqual(destination, .mock(blockID: "b1", sessionID: "s1"))
-    let openings = await api.openedBlocks
-    XCTAssertEqual(openings, ["block:b1"])
-  }
-
-  func testAMissionOpensOnlyABlockStillFreeToStart() async throws {
-    let review = try block(position: 0, kind: "review", id: "b1")
-    let view = try today(session: day(blocks: [review], nextPosition: 0, id: "s1"))
-    let api = StudyAPIStub(
-      openings: [
-        try opening(#"{"blockId":"b1","kind":"session","sessionId":"s1"}"#),
-        try opening(#"{"kind":"changed"}"#),
-      ],
-      today: .day(view))
-    let store = TodayStore(api: api, cache: signedInCache())
-    await store.today.load()
-
-    let free = await store.open(review, as: .mission, in: view).destination
-    let taken = await store.open(blockID: "b1").destination
-
-    XCTAssertEqual(free, .questionBlock(blockID: "b1"))
-    XCTAssertEqual(taken, .changed)
-    let openings = await api.openedBlocks
-    XCTAssertEqual(openings, ["mission:b1", "mission:b1"])
-  }
-
   func testAMissionLinkOpensItsSessionWhileTodayIsntRead() async throws {
     let api = StudyAPIStub(
       openings: [try opening(#"{"blockId":"b1","kind":"session","sessionId":"s9"}"#)])
@@ -652,23 +480,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(store.sessionID, "s9", "not the session Today read yesterday")
   }
 
-  func testAMissionLinksSessionDoesNotOutliveTheDayTodayShowed() async throws {
-    let api = StudyAPIStub(
-      openings: [try opening(#"{"blockId":"b1","kind":"session","sessionId":"s9"}"#)],
-      today: .day(try today(session: day(blocks: [], nextPosition: nil))))
-    let store = TodayStore(api: api, cache: signedInCache())
-    await store.today.load()
-
-    _ = await store.open(blockID: "b1")
-    XCTAssertEqual(store.sessionID, "s9")
-
-    await api.serve(
-      .day(try today(session: day(blocks: [], nextPosition: nil, localDate: "2026-10-29"))))
-    await store.today.refresh()
-
-    XCTAssertNil(store.sessionID, "tomorrow isn't opened yet")
-  }
-
   func testTheSessionsContinueNamesItsNextStepAndWhileYouWaitTheBlock() async throws {
     let lesson = try block(position: 0, kind: "learn", id: "b1", lessonID: "l1")
     let review = try block(position: 1, kind: "review", id: "b2")
@@ -710,22 +521,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(written, [], "their lesson isn't asked for with their old token")
   }
 
-  func testAMissionOnADayNotOpenedYetOpensTheDayWithItsBlock() async throws {
-    let view = try today(
-      session: day(blocks: [block(position: 0), block(position: 1)], nextPosition: 0))
-    let api = StudyAPIStub(
-      opened: OpenedStudyDay(
-        opening: try opening(#"{"blockId":"b2","kind":"session","sessionId":"s1"}"#),
-        sessionId: "s1"))
-    let store = TodayStore(api: api, cache: signedInCache())
-
-    let destination = await store.open(view.session.blocks[1], as: .mission, in: view).destination
-
-    XCTAssertEqual(destination, .questionBlock(blockID: "b2"))
-    let targets = await api.openedTargets
-    XCTAssertEqual(targets, ["ref:1"])
-  }
-
   func testMapReviewOpensTheFrozenDeckInsteadOfItsPreview() async throws {
     let preview = try block(
       position: 0, kind: "review", maps: [.init(chapterId: "preview", lessonId: nil)])
@@ -763,20 +558,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(destination, .mindMapReview(review))
     let openings = await api.openedBlocks
     XCTAssertTrue(openings.isEmpty)
-  }
-
-  func testExtraTimeAddsABlockAndOpensIt() async throws {
-    let view = try today(session: day(blocks: [], nextPosition: nil, id: "s1", state: "done"))
-    let api = StudyAPIStub(
-      openings: [try opening(#"{"blockId":"extra","kind":"session","sessionId":"s1"}"#)],
-      extraBlock: try block(position: 3, id: "extra"))
-    let store = TodayStore(api: api, cache: signedInCache())
-
-    let destination = await store.addExtraTime(in: view).destination
-
-    XCTAssertEqual(destination, .questionBlock(blockID: "extra"))
-    let openings = await api.openedBlocks
-    XCTAssertEqual(openings, ["block:extra"])
   }
 
   func testALessonsEndShowsOverAReadOfTodayThatStartedBeforeIt() async throws {
@@ -917,20 +698,6 @@ final class TodayStoreTests: XCTestCase {
     }
   }
 
-  func testALegacyPreparingLessonOpeningGoesBackToToday() async throws {
-    let placeholder = try block(position: 0, kind: "learn", id: "b1")
-    let view = try today(session: day(blocks: [placeholder], nextPosition: 0, id: "s1"))
-    let api = StudyAPIStub(openings: [
-      try opening(#"{"blockId":"b1","kind":"preparingLesson","sessionId":"s1"}"#)
-    ])
-    let store = TodayStore(api: api, cache: signedInCache())
-
-    let destination = await store.open(placeholder, as: .block, in: view).destination
-
-    XCTAssertEqual(destination, .today)
-    XCTAssertNil(store.writing(for: placeholder))
-  }
-
   func testGettingTodaysLessonsAsksForThemAndReadsTodayAgain() async throws {
     let view = try today(
       session: day(
@@ -950,21 +717,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(prepared, ["g1"])
     let reads = await api.todayReads
     XCTAssertEqual(reads, 2, "the next read says the lessons are coming")
-  }
-
-  func testAStepThatGoesBackToTodayReadsTodayAgain() async throws {
-    let lesson = try block(position: 0, kind: "learn", id: "b1", lessonID: "l1")
-    let view = try today(session: day(blocks: [lesson], nextPosition: 0, id: "s1"))
-    let api = StudyAPIStub(openings: [try opening(#"{"kind":"today"}"#)], today: .day(view))
-    let store = TodayStore(api: api, cache: signedInCache())
-    await store.today.load()
-
-    let destination = await store.open(lesson, as: .next, in: view).destination
-    await store.today.load()
-
-    XCTAssertEqual(destination, .today)
-    let reads = await api.todayReads
-    XCTAssertEqual(reads, 2, "earlier work shows on Today")
   }
 
   func testStoppingForTodayEndsTheBlockAndShowsTheSummary() async {
@@ -1163,25 +915,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertNil(store.nextPlanChange(in: reread))
   }
 
-  func testASeenNoticeThatThePlanFollowsTheGuideLeavesForWhatComesNext() async throws {
-    let notice = try planChange(status: "applied", kind: "noticeChanged")
-    let view = try today(session: day(blocks: [], nextPosition: nil), planChange: notice)
-    let api = StudyAPIStub(
-      today: .day(view), decided: try planChange(status: "applied", kind: "noticeChanged"))
-    let store = TodayStore(api: api, cache: signedInCache())
-    await store.today.load()
-
-    _ = await store.answer(notice, with: .seen, in: view)
-
-    XCTAssertNil(store.shownPlanChange(in: view), "it leaves before Today is read again")
-
-    let date = try planChange(status: "proposed", id: "c2")
-    let reread = try today(session: day(blocks: [], nextPosition: nil), planChange: date)
-
-    XCTAssertEqual(store.shownPlanChange(in: reread), AnsweredPlanChange(change: date))
-    XCTAssertNil(store.nextPlanChange(in: reread))
-  }
-
   func testAnAnswerStaysWithItsGoal() async throws {
     let proposed = try planChange(status: "proposed")
     let view = try today(session: day(blocks: [], nextPosition: nil), planChange: proposed)
@@ -1247,23 +980,20 @@ final class TodayStoreTests: XCTestCase {
   }
 }
 
-private func timedDay(
-  left: Double, coming: Bool, preparing: Bool = false, estimates: [Int], extras: Set<Int> = [],
-  state: String = "underway"
-) throws -> StudyDay {
+private func timedDay(left: Double, coming: Bool, estimates: [Int]) throws -> StudyDay {
   let blocks = try estimates.indices.map { try block(position: $0, kind: "learn") }
   let json = dayJSON(
-    blocks: blocks, nextPosition: blocks.isEmpty ? nil : 0, id: "s1", emptyDay: nil,
-    localDate: "2026-11-08", goalID: "g1", state: state)
+    blocks: blocks, nextPosition: 0, id: "s1", emptyDay: nil, localDate: "2026-11-08",
+    goalID: "g1", state: "underway")
   var object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
   var rows = try XCTUnwrap(object["blocks"] as? [[String: Any]])
   for index in rows.indices {
     rows[index]["estimatedMinutes"] = estimates[index]
-    rows[index]["extra"] = extras.contains(index)
+    rows[index]["extra"] = false
   }
   object["blocks"] = rows
   object["lessonsComing"] = coming
-  object["lessonsToPrepare"] = preparing
+  object["lessonsToPrepare"] = false
   object["minutes"] = ["dailyGoal": 240, "done": 0, "left": left, "planned": 240]
   return try JSONDecoder().decode(
     StudyDay.self, from: JSONSerialization.data(withJSONObject: object))

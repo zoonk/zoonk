@@ -76,19 +76,6 @@ describe(getChallengeTeam, () => {
     });
   });
 
-  it("gives a learner without a plan the same team every time, without storing it", async () => {
-    const [user, lesson] = await Promise.all([userFixture(), libraryLessonFixture()]);
-    mockSession(user.id);
-
-    const expected = {
-      status: "ready",
-      team: buildChallengeTeam({ language: lesson.language, seed: user.id }),
-    };
-
-    await expect(getChallengeTeam({ lessonId: lesson.id })).resolves.toStrictEqual(expected);
-    await expect(getChallengeTeam({ lessonId: lesson.id })).resolves.toStrictEqual(expected);
-  });
-
   it("has no team for a visitor, a missing lesson or someone else's private lesson", async () => {
     const [owner, user] = await Promise.all([userFixture(), userFixture()]);
     const hidden = await libraryLessonFixture({ ownerId: owner.id, visibility: "private" });

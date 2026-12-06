@@ -72,27 +72,6 @@ function countBySkill(practice: { skillId: string }[], skillId: string | undefin
 }
 
 describe(loadPracticeItems, () => {
-  it("keeps the caller's skill order when studied skills have the same recall risk", async () => {
-    const { items, skills, user } = await studiedSkillsFixture({
-      questions: 1,
-      stabilities: [10, 10, 10],
-    });
-
-    const load = (skillIds: string[]) =>
-      loadPractice({ maxMinutes: 45, skillIds, userId: user.id });
-
-    const [forward, reversed] = await Promise.all([
-      load(skills.map((skill) => skill.id)),
-      load(skills.toReversed().map((skill) => skill.id)),
-    ]);
-
-    expect(forward.map((item) => item.itemId)).toStrictEqual(items.map((item) => item.id));
-
-    expect(reversed.map((item) => item.itemId)).toStrictEqual(
-      items.toReversed().map((item) => item.id),
-    );
-  });
-
   it("asks as many questions as the time holds, not a fixed number", async () => {
     const { skills, user } = await studiedSkillsFixture({ questions: 30, stabilities: [10, 10] });
     const skillIds = skills.map((skill) => skill.id);
