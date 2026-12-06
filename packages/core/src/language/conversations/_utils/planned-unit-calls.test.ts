@@ -153,6 +153,26 @@ describe(loadPlannedUnitCalls, () => {
     await expect(load()).resolves.toMatchObject({ unitCall: null });
   });
 
+  it("holds the call once the lessons the plan keeps are done, whatever it leaves out", async () => {
+    const { arriving, finish, load, plan } = await setup();
+
+    const [kept, leftOut] = await prisma.planItem.findMany({
+      orderBy: { position: "asc" },
+      where: { chapterId: arriving.id, kind: "lesson", planId: plan.id },
+    });
+
+    await prisma.planItem.delete({ where: { id: leftOut!.id } });
+    await finish(arriving.id);
+
+    await expect(prisma.planItem.findUnique({ where: { id: kept!.id } })).resolves.toMatchObject({
+      status: "done",
+    });
+
+    await expect(load()).resolves.toMatchObject({
+      unitCall: { unitCall: { chapterId: arriving.id } },
+    });
+  });
+
   it("picks the most recently finished never-called unit for the weekly call", async () => {
     const { arriving, context, finish, load, plan, renting } = await setup({ level: "A2" });
 

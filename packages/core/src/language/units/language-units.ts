@@ -4,6 +4,7 @@ import { type CourseLevel, type PlanItem, type TransactionClient, prisma } from 
 type LanguageUnitLesson = {
   completedAt: Date | null;
   done: boolean;
+  held: boolean;
   lessonId: string;
   title: string;
 };
@@ -59,6 +60,10 @@ export async function loadLanguageUnits(
 
   const done = getDoneLessons(items);
 
+  const held = new Set(
+    items.flatMap((item) => (item.lessonId && item.status !== "skipped" ? [item.lessonId] : [])),
+  );
+
   return chapterIds
     .flatMap((chapterId) => chapters.find((chapter) => chapter.id === chapterId) ?? [])
     .map((chapter, index) => ({
@@ -67,6 +72,7 @@ export async function loadLanguageUnits(
       lessons: chapter.lessons.map(({ lesson }) => ({
         completedAt: done.get(lesson.id) ?? null,
         done: done.has(lesson.id),
+        held: held.has(lesson.id),
         lessonId: lesson.id,
         title: lesson.title,
       })),
@@ -78,7 +84,8 @@ export async function loadLanguageUnits(
 }
 
 export function isUnitFinished(unit: LanguageUnit): boolean {
-  return unit.lessons.length > 0 && unit.lessons.every((lesson) => lesson.done);
+  const held = unit.lessons.filter((lesson) => lesson.held);
+  return held.length > 0 && held.every((lesson) => lesson.done);
 }
 
 export function findCurrentUnit({
