@@ -214,22 +214,36 @@ private fun Stars(
     }
 }
 
-/** An earned star in success's color, settling once where the result celebrates; one not earned stays muted. */
+/**
+ * An earned star in success's color, settling once where the result celebrates; one not earned stays a pale star with a
+ * faint outline, as main draws it.
+ */
 @Composable
 private fun Star(earned: Boolean) {
     val plays = celebrates() && earned
     val scale = remember { Animatable(if (plays) SETTLE_FROM else 1f) }
     LaunchedEffect(plays) { if (plays) scale.animateTo(1f, tween(SETTLE_MILLIS, easing = ZoonkMotion.EaseOut)) }
-    Icon(
-        painterResource(R.drawable.ic_star_filled),
-        contentDescription = null,
-        modifier =
-            Modifier.size(STAR_SIZE).graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-            },
-        tint = if (earned) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant,
-    )
+    val size =
+        Modifier.size(STAR_SIZE).graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        }
+    Box {
+        Icon(
+            painterResource(R.drawable.ic_star_filled),
+            contentDescription = null,
+            modifier = size,
+            tint = if (earned) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant,
+        )
+        if (!earned) {
+            Icon(
+                painterResource(R.drawable.ic_star_outline),
+                contentDescription = null,
+                modifier = size,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = UNEARNED_OUTLINE_ALPHA),
+            )
+        }
+    }
 }
 
 /** Main's `EarnedStep`: the Brain Power the call earned, large, counting up, with its name under it. */
@@ -373,3 +387,4 @@ private const val SETTLE_MILLIS = 400
 /** Main's `size-14` star in a `w-24` column. */
 private val STAR_SIZE = 56.dp
 private val STAR_WIDTH = 96.dp
+private const val UNEARNED_OUTLINE_ALPHA = 0.3f
