@@ -137,15 +137,16 @@ function isExact(answer: string, accepted: string): boolean {
  */
 const CASE_LOCALES = ["und", "tr"] as const;
 
-function toCaseKeys(text: string): string[] {
-  return CASE_LOCALES.map((locale) => normalizeTypedAnswer(text, locale));
+function toCaseKeys(text: string, locales: readonly string[] = CASE_LOCALES): string[] {
+  return locales.map((locale) => normalizeTypedAnswer(text, locale));
 }
 
 const CYRILLIC_LETTER = /\p{Script=Cyrillic}/u;
 
 /**
  * Serbian typed in Latin matches its Cyrillic answer by comparing both in Latin. Two answers in the
- * same script compare as written, so "ињекција" never passes for "инјекција".
+ * same script compare as written, so "ињекција" never passes for "инјекција". Latin written from
+ * Cyrillic has no Turkish letters, so it compares in plain casing: "ındija" isn't "Индија".
  */
 function inSharedScript({
   accepted,
@@ -155,7 +156,7 @@ function inSharedScript({
   accepted: string;
   answer: string;
   language?: string;
-}): { accepted: string; answer: string } {
+}): { accepted: string; answer: string; locales?: readonly string[] } {
   if (!language || CYRILLIC_LETTER.test(answer) === CYRILLIC_LETTER.test(accepted)) {
     return { accepted, answer };
   }
@@ -163,6 +164,7 @@ function inSharedScript({
   return {
     accepted: inReadingScript({ language, script: "Latn", text: accepted }),
     answer: inReadingScript({ language, script: "Latn", text: answer }),
+    locales: ["und"],
   };
 }
 
@@ -190,8 +192,8 @@ export function matchTypedAnswer({
 
       return {
         accepted,
-        answerKeys: toCaseKeys(compared.answer),
-        keys: toCaseKeys(compared.accepted),
+        answerKeys: toCaseKeys(compared.answer, compared.locales),
+        keys: toCaseKeys(compared.accepted, compared.locales),
       };
     })
     .filter((candidate) => Boolean(candidate.keys[0]));

@@ -135,6 +135,16 @@ describe("matching Serbian typed in either script", () => {
     ).toBe("exact");
   });
 
+  it("never reads a Turkish dotless i into Serbian typed in Latin", () => {
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["Индија"], answer: "ındija", language: "sr" }).kind,
+    ).not.toBe("exact");
+
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["Индија"], answer: "Indija", language: "sr" }).kind,
+    ).toBe("exact");
+  });
+
   it("keeps a slip across scripts a typo", () => {
     expect(
       matchTypedAnswer({ acceptedAnswers: ["Хвала лепо"], answer: "hvala lepa", language: "sr" })
