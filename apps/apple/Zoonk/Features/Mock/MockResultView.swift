@@ -1405,6 +1405,7 @@ private struct MockSkipRows: View {
           ButtonRow {
             MockPlanAnswerButtons(run: run, inBar: false, answers: $answers)
           }
+          .layoutCellControl("button")
         }
       }
 

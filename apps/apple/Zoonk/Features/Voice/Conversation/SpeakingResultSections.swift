@@ -122,10 +122,13 @@ private struct ExamCriteriaStep: View {
 
     Section {
       ForEach(rows) { row in
+        let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
+
         HStack(alignment: .firstTextBaseline, spacing: 12) {
           VStack(alignment: .leading, spacing: 2) {
-            Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
+            name
               .typeWeight(.medium)
+              .layoutPart(.label, text: name)
             if speakingCriterionName(row.criterion.key, officialName: row.criterion.name)
               .lowercased() != row.criterion.name.lowercased()
             {
@@ -133,18 +136,23 @@ private struct ExamCriteriaStep: View {
                 .typeStyle(.meta)
                 .foregroundStyle(.mutedForeground)
                 .typesettingLanguage(.init(identifier: language))
+                .layoutPart(.note, text: Text(row.criterion.name))
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
 
-          if let grade = row.grade {
-            estimate(grade, isFocus: row.criterion.key == feedback.focus)
-          } else {
-            Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
-              .typeStyle(.body)
-              .foregroundStyle(.mutedForeground)
+          Group {
+            if let grade = row.grade {
+              estimate(grade, isFocus: row.criterion.key == feedback.focus)
+            } else {
+              Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+                .typeStyle(.body)
+                .foregroundStyle(.mutedForeground)
+            }
           }
+          .layoutPart(.value)
         }
+        .layoutRow(.listGroup)
       }
     } footer: {
       SectionFooter {
@@ -421,23 +429,30 @@ private struct SpeakingMockCriteriaStep: View {
 
     Section {
       ForEach(expected, id: \.self) { key in
+        let name = Text(speakingCriterionName(key, officialName: nil))
+
         LabeledContent {
-          if let grade = grades.first(where: { $0.key == key }) {
-            Text(SpeakingMockSteps.band(low: grade.low, high: grade.high))
-              .typeWeight(.medium)
-              .monospacedDigit()
-          } else {
-            Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+          Group {
+            if let grade = grades.first(where: { $0.key == key }) {
+              Text(SpeakingMockSteps.band(low: grade.low, high: grade.high))
+                .typeWeight(.medium)
+                .monospacedDigit()
+            } else {
+              Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+            }
           }
+          .layoutPart(.value)
         } label: {
           HStack(spacing: 8) {
-            Text(speakingCriterionName(key, officialName: nil))
+            name
               .typeWeight(.medium)
+              .layoutPart(.label, text: name)
             if key == focus {
               Text("Focus", tableName: "Voice", comment: "The criterion to work on first").chip()
             }
           }
         }
+        .layoutRow(.listGroup)
       }
     }
   }
@@ -472,11 +487,14 @@ private struct SpeakingFocusStep: View {
     Section {
       Label {
         Text(tip)
+          .layoutPart(.label, text: Text(tip))
       } icon: {
         Image(systemName: "lightbulb")
+          .layoutPart(.mark)
       }
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
+      .layoutRow(.listGroup)
     }
   }
 }

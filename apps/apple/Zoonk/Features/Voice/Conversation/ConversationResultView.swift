@@ -503,9 +503,14 @@ private struct CallWentWellStep: View {
     if let phrases = feedback?.wentWell, !phrases.isEmpty {
       Section {
         ForEach(phrases, id: \.self) { phrase in
-          Text("“\(phrase)”", tableName: "Voice", comment: "A phrase the learner said well, quoted")
+          let quoted = Text(
+            "“\(phrase)”", tableName: "Voice", comment: "A phrase the learner said well, quoted")
+
+          quoted
             .typeWeight(.medium)
             .typesettingLanguage(.init(identifier: language))
+            .layoutPart(.label, text: quoted)
+            .layoutRow(.listGroup)
         }
       } header: {
         SectionTitle(Text("Phrases you said well", tableName: "Voice"))
@@ -534,7 +539,9 @@ private struct CallImproveStep: View {
           labeled(
             Text("You said", tableName: "Voice", comment: "What the learner said in the call")
           ) {
-            Text(improve.said).typesettingLanguage(.init(identifier: language))
+            Text(improve.said)
+              .typesettingLanguage(.init(identifier: language))
+              .layoutPart(.label, text: Text(improve.said))
           }
 
           labeled(Text("Better", tableName: "Voice", comment: "A better way to say it")) {
@@ -547,11 +554,13 @@ private struct CallImproveStep: View {
             Text(improve.why)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
+              .layoutPart(.note, text: Text(improve.why))
               .frame(maxWidth: .infinity, alignment: .leading)
 
             SpeakButton(sound: .text(improve.better, language: language, personal: true))
           }
         }
+        .layoutRow(.listGroup)
       }
     }
 
@@ -582,12 +591,14 @@ private struct CallImproveStep: View {
               Text(item.tip)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
+                .layoutPart(.note, text: Text(item.tip))
             }
 
             Spacer()
 
             SpeakButton(sound: .text(item.word, language: language))
           }
+          .layoutRow(.listGroup)
         }
       } header: {
         SectionTitle(Text("Words to practice saying", tableName: "Voice"))
@@ -601,6 +612,7 @@ extension CallImproveStep {
     Text(word)
       .typeWeight(.medium)
       .typesettingLanguage(.init(identifier: language))
+      .layoutPart(.label, text: Text(word))
   }
 
   fileprivate func respelling(_ respelling: String) -> some View {
@@ -630,11 +642,15 @@ private struct CallGoalRow: View {
 
   var body: some View {
     Label {
-      Text(label).typesettingLanguage(.init(identifier: language))
+      Text(label)
+        .typesettingLanguage(.init(identifier: language))
+        .layoutPart(.label, text: Text(label))
     } icon: {
       Image(systemName: met ? "checkmark.circle.fill" : "circle")
         .foregroundStyle(met ? .success : .faint)
+        .layoutPart(.mark)
     }
+    .layoutRow(.listGroup)
   }
 }
 
