@@ -1,10 +1,8 @@
 package com.zoonk.android.feature.today
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -23,9 +20,12 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NoticeListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Today
 
@@ -55,36 +55,35 @@ internal fun TodayRebuildRow(
             headline = {
                 Text(stringResource(if (failed) R.string.country_rebuild_failed_title else R.string.country_rebuild_title))
             },
-            modifier = rowModifier,
+            modifier = rowModifier.bleed(LIST_ITEM_INSET),
+            // Try again is a line of its own under the words, as Plan's notice has it: with it the row is three lines, so
+            // its mark sits on the title's.
             supporting = {
-                // Try again sits under the words, as Plan's notice has it, so a narrow column never squeezes them.
-                Column {
-                    Text(
-                        stringResource(
-                            when {
-                                failed && viewModel.rebuildRetryFailed -> R.string.suggestion_save_failed
-                                failed -> R.string.country_rebuild_failed_body
-                                else -> R.string.country_rebuild_body
-                            },
-                        ),
-                    )
-                    if (failed) {
-                        OutlinedButton(
-                            onClick = { viewModel.retryRebuild(state.read) },
-                            busy = viewModel.isRetryingRebuild,
-                            enabled = !viewModel.isRetryingRebuild,
-                            size = ButtonSize.Small,
-                            leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
-                            modifier = Modifier.padding(top = 8.dp),
-                        ) {
-                            Text(stringResource(R.string.plan_try_again))
-                        }
+                Text(
+                    stringResource(
+                        when {
+                            failed && viewModel.rebuildRetryFailed -> R.string.suggestion_save_failed
+                            failed -> R.string.country_rebuild_failed_body
+                            else -> R.string.country_rebuild_body
+                        },
+                    ),
+                )
+                if (failed) {
+                    OutlinedButton(
+                        onClick = { viewModel.retryRebuild(state.read) },
+                        busy = viewModel.isRetryingRebuild,
+                        enabled = !viewModel.isRetryingRebuild,
+                        size = ButtonSize.Small,
+                        leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) {
+                        Text(stringResource(R.string.plan_try_again))
                     }
                 }
             },
             leading = {
                 if (failed) {
-                    Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = MaterialTheme.zoonk.warning)
+                    MarkIcon(R.drawable.ic_warning, tint = MaterialTheme.zoonk.warning)
                 } else {
                     CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp)
                 }
