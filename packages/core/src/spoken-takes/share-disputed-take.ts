@@ -72,7 +72,8 @@ function claimRecordingPlace({
  * The take may have gone while its file was written, with the account or once retention ended, or
  * moved to the account a guest signed up with. Only a take still kept gets the file; otherwise the
  * file is deleted, since nothing would find it again. Another try of the same upload may have
- * attached it first.
+ * attached it first; once retention ended, the sweep may already have deleted that copy, so this
+ * one goes too.
  */
 async function attachRecording({
   take,
@@ -106,7 +107,7 @@ async function attachRecording({
 
   const attached = await prisma.spokenTake.findFirst({
     select: { id: true },
-    where: { id: take.id, recordingUrl: url },
+    where: { ...unexpiredTakesWhere(), id: take.id, recordingUrl: url },
   });
 
   if (attached) {

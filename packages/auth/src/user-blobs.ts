@@ -1,5 +1,6 @@
 import { del, list } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import {
@@ -75,6 +76,35 @@ async function deleteMovedPictures(userId: string): Promise<void> {
 }
 
 /**
+ * A recording can still be on its way after the folders were emptied. A take claims its place,
+ * under the learner's lock, before its upload, so deleting the takes under that lock finds every
+ * file already claimed by its path; an upload that lands afterwards finds no take and deletes its
+ * own file.
+ */
+async function deleteTakesAndRecordings(userId: string): Promise<void> {
+  const takes = await prisma.$transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+
+    const recordings = await tx.spokenTake.findMany({
+      select: { recordingPath: true, recordingUrl: true },
+      where: { userId },
+    });
+
+    await tx.spokenTake.deleteMany({ where: { userId } });
+
+    return recordings;
+  });
+
+  const files = takes
+    .map((take) => take.recordingUrl ?? take.recordingPath)
+    .filter((file): file is string => file !== null);
+
+  if (files.length > 0) {
+    await del(files, getPrivateBlobStore());
+  }
+}
+
+/**
  * Call before the account goes: its rows cascade away with it and nothing else would find the files
  * again. Idempotent, so a retried account deletion finishes it.
  */
@@ -87,4 +117,6 @@ export async function deleteUserBlobs(userId: string): Promise<void> {
     ...getUserBlobFolders(userId).map((prefix) => deleteFolderPage({ prefix })),
     deleteMovedPictures(userId),
   ]);
+
+  await deleteTakesAndRecordings(userId);
 }

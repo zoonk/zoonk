@@ -378,9 +378,9 @@ describe("deleting a learner's private files", () => {
       expect.objectContaining({ prefix: `audio/${user.id}/`, ...PRIVATE_STORE }),
     );
 
-    expect(del).toHaveBeenCalledOnce();
+    const deletedFiles = vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat());
 
-    expect(vi.mocked(del).mock.calls[0]?.[0]).toStrictEqual(
+    expect(deletedFiles).toStrictEqual(
       expect.arrayContaining([takes[1]?.recordingUrl, takes[2]?.recordingPath]),
     );
 

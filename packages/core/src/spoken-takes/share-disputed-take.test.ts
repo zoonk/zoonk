@@ -1,4 +1,5 @@
-import { del, put } from "@vercel/blob";
+import { del, list, put } from "@vercel/blob";
+import { deleteUserBlobs } from "@zoonk/auth/user-blobs";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -296,6 +297,54 @@ describe(shareDisputedTake, () => {
 
     vi.mocked(put).mockImplementationOnce(async (pathname) => {
       await prisma.spokenTake.delete({ where: { id: takeId } });
+      return storedAt({ pathname, url });
+    });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    expect(del).toHaveBeenCalledWith(url, expect.objectContaining({ storeId: "store_private" }));
+  });
+
+  it("leaves no file when the account is deleted while the recording is being sent", async () => {
+    const { learner, takeId } = await learnerTake();
+    const url = `${STORE}/audio/${learner.id}/${takeId}.webm`;
+
+    vi.mocked(list).mockResolvedValue({
+      blobs: [],
+      cursor: undefined,
+      folders: [],
+      hasMore: false,
+    } as never);
+
+    vi.mocked(put).mockImplementationOnce(async (pathname) => {
+      await deleteUserBlobs(learner.id);
+      return storedAt({ pathname, url });
+    });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    expect(del).toHaveBeenCalledWith(url, expect.objectContaining({ storeId: "store_private" }));
+  });
+
+  it("deletes the copy a slower try wrote once retention ended, though a faster try saved the same address", async () => {
+    const { learner, takeId } = await learnerTake();
+    const url = `${STORE}/audio/${learner.id}/${takeId}.webm`;
+    storeBlobUploads({ url });
+
+    vi.mocked(put).mockImplementationOnce(async (pathname) => {
+      await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+        status: "stored",
+      });
+
+      await prisma.spokenTake.update({
+        data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
+        where: { id: takeId },
+      });
+
       return storedAt({ pathname, url });
     });
 
