@@ -13,13 +13,24 @@ describe(mapClassTones, () => {
     [2, ["fill-viz-step-2", "fill-viz-step-4"]],
     [3, ["fill-viz-step-1", "fill-viz-step-3", "fill-viz-step-5"]],
     [4, ["fill-viz-step-1", "fill-viz-step-2", "fill-viz-step-4", "fill-viz-step-5"]],
-    [5, ["fill-viz-step-1", "fill-viz-step-2", "fill-viz-step-3", "fill-viz-step-4", "fill-viz-step-5"]],
+    [
+      5,
+      [
+        "fill-viz-step-1",
+        "fill-viz-step-2",
+        "fill-viz-step-3",
+        "fill-viz-step-4",
+        "fill-viz-step-5",
+      ],
+    ],
   ])("spreads %i ranges over the ramp, lowest first", (count, fills) => {
     expect(mapClassTones(ranges(count)).map((tone) => tone.fill)).toStrictEqual(fills);
   });
 
   it("gives categories the chart's series colors in order", () => {
-    expect(mapClassTones({ ...ranges(6), scale: "categories" }).map((tone) => tone.fill)).toStrictEqual([
+    expect(
+      mapClassTones({ ...ranges(6), scale: "categories" }).map((tone) => tone.fill),
+    ).toStrictEqual([
       "fill-viz-accent",
       "fill-viz-secondary",
       "fill-viz-highlight",
@@ -87,7 +98,10 @@ describe(mapCrop, () => {
 
   it("keeps a wide map wide", () => {
     const crop = mapCrop({
-      drawing: { ...drawing, regions: [{ box: { height: 100, width: 900, x: 50, y: 200 }, id: "listed" }] },
+      drawing: {
+        ...drawing,
+        regions: [{ box: { height: 100, width: 900, x: 50, y: 200 }, id: "listed" }],
+      },
       visual,
     });
 

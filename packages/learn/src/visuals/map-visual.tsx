@@ -55,8 +55,11 @@ function DrawnMap({
             side && "@2xs:flex-row @2xs:items-center @2xs:gap-4",
           )}
         >
-          <MapDrawing className={side ? "w-full @2xs:w-[58%]" : "w-full"} state={state} />
-          <div className="min-w-0 flex-1">
+          <MapDrawing
+            className={side ? "w-full @2xs:w-auto @2xs:min-w-0 @2xs:flex-1" : "w-full"}
+            state={state}
+          />
+          <div className={side ? "min-w-0 @2xs:max-w-1/2 @2xs:shrink-0" : "min-w-0"}>
             <MapLegend column={side} readoutId={readoutId} state={state} />
           </div>
         </div>
