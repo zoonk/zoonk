@@ -18,6 +18,7 @@ import { getWrittenKinds } from "./written-lesson-schema";
 type LessonActivityTemplate = { id: string; description: string; schema: string };
 
 export type LessonWritingContext = {
+  practitioner?: boolean;
   language: string;
   /** The country the course is set in; null is the language's own. */
   country: string | null;

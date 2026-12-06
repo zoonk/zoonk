@@ -21,7 +21,10 @@ export async function findSecondTakeSource({
       canDo: true,
       description: true,
       homeChapter: {
-        select: { homeCourse: { select: { country: true, title: true } }, title: true },
+        select: {
+          homeCourse: { select: { audience: true, country: true, title: true } },
+          title: true,
+        },
       },
       id: true,
       identityKey: true,

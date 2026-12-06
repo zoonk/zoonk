@@ -101,6 +101,7 @@ export async function planOutlineBandStep({
   }
 
   return {
+    audience: context.audience,
     country: context.country,
     courseTitle: context.title,
     extensions: extended,
@@ -273,11 +274,10 @@ export async function writeOutlineBandStep({
 }: BandInput & BandWait): Promise<BandOutline> {
   "use step";
 
-  const { plan } = input;
-  const waitedKey = plan.skills.find((skill) => skill.id === waitedSkillId)?.key;
-  const serviceTier = getBandTier({ background, plan, waitedSkillId });
+  const waitedKey = input.plan.skills.find((skill) => skill.id === waitedSkillId)?.key;
+  const serviceTier = getBandTier({ background, plan: input.plan, waitedSkillId });
 
-  if (waitedKey && plan.extensions.length === 0) {
+  if (waitedKey && input.plan.extensions.length === 0) {
     return writeWaitedBand({ input, serviceTier, waitedKey });
   }
 
@@ -286,7 +286,7 @@ export async function writeOutlineBandStep({
     serviceTier,
   });
 
-  return { chapters: pickChapters({ outline: data, plan }), early: null, provenance };
+  return { chapters: pickChapters({ outline: data, plan: input.plan }), early: null, provenance };
 }
 
 /** One chapter per step, so a chapter that fails retries alone. */

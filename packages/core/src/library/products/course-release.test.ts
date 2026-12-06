@@ -29,9 +29,8 @@ import {
   advanceCourseRelease,
   loadReleaseComparison,
   recordUncomparableRelease,
-  saveWhatsNewSkills,
 } from "./release-advance";
-import { saveWhatsNewChapter } from "./release-offers";
+import { saveWhatsNewChapter, saveWhatsNewSkills } from "./release-offers";
 
 const NOW = new Date("2026-11-06T12:00:00Z");
 

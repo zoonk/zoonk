@@ -89,7 +89,7 @@ export async function buildPlanSkillGraph({
       where: { prerequisiteId: { in: skillIds }, skillId: { in: skillIds } },
     }),
     prisma.course.findMany({
-      select: { country: true, id: true, title: true },
+      select: { audience: true, country: true, id: true, title: true },
       where: { id: { in: courseIds } },
     }),
   ]);
@@ -115,6 +115,7 @@ export async function buildPlanSkillGraph({
       ...(planGraph.courseOutline && { courseOutline: planGraph.courseOutline }),
       courses: courses.map((course) => ({
         countrySpecific: Boolean(course.country),
+        ...(course.audience && { practitioner: true }),
         key: course.id,
         levels: [],
         title: course.title,

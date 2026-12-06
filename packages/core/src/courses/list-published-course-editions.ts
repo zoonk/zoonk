@@ -8,6 +8,7 @@ export async function findPublishedCourseEditions(familyId: string) {
   return prisma.course.findMany({
     orderBy: { language: "asc" },
     select: {
+      audience: true,
       country: true,
       format: true,
       id: true,

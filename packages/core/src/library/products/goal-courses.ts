@@ -58,7 +58,12 @@ export async function findGoalProductCourse({
     return null;
   }
 
-  return findOrCreateProductCourse({ ...key, language: scope.language, provenance });
+  return findOrCreateProductCourse({
+    ...key,
+    audience: scope.audience,
+    language: scope.language,
+    provenance,
+  });
 }
 
 export async function findGoalCourse({

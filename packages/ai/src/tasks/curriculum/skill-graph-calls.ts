@@ -36,6 +36,7 @@ export const courseSchema = z.object({
   countrySpecific: z.boolean(),
   key: z.string(),
   levels: z.array(z.enum(COURSE_LEVELS)),
+  practitioner: z.boolean().optional(),
   title: z.string(),
 });
 
@@ -100,6 +101,7 @@ type GraphFrame = z.infer<typeof frameSchema>;
 export { type ExamLibrary, type LibrarySkill } from "./_utils/library-skills";
 
 export type SkillGraphParams = {
+  practitioner?: boolean;
   language: string;
   /**
    * The learner's words only for their own private course; a shared graph gets the goal's general

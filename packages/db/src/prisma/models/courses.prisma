@@ -1,6 +1,11 @@
 /// A private course is built for one learner's too-specific goal: `userId` is its owner, and it is
 /// never indexed or reused.
+enum ContentAudience {
+  practitioner
+}
+
 model Course {
+  audience              ContentAudience?
   country               String?              @db.VarChar(2)
   id                    String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
   familyId              String?              @map("family_id") @db.Uuid

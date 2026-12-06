@@ -32,6 +32,7 @@ const schema = z.object({ cards: z.array(rawWarmUpCardSchema) });
 export type WarmUpGoalKind = "exam" | "language" | "learn";
 
 export type WriteWarmUpCardsParams = {
+  practitioner?: boolean;
   /** The goal's general form, never the learner's words: the deck is shared. */
   goal: string;
   kind: WarmUpGoalKind;
@@ -61,6 +62,7 @@ function buildSystemPrompt(params: WriteWarmUpCardsParams): string {
       exam: params.kind === "exam",
       language: params.kind === "language",
       learn: params.kind === "learn",
+      practitioner: Boolean(params.practitioner),
     },
   });
 

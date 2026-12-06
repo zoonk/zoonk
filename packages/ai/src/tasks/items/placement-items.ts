@@ -44,6 +44,7 @@ type PlacementItemsSkill = {
 };
 
 export type PlacementItemsParams = {
+  practitioner?: boolean;
   skills: PlacementItemsSkill[];
   quickFormat: QuickItemFormat;
   language: string;
@@ -147,7 +148,11 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
 
   const prompt = selectPromptVariants({
     template: taskPrompt,
-    variants: { ...writes, trueFalse: writes.quick && params.quickFormat === "trueFalse" },
+    variants: {
+      ...writes,
+      practitioner: Boolean(params.practitioner),
+      trueFalse: writes.quick && params.quickFormat === "trueFalse",
+    },
   });
 
   return fillPromptLanguages({

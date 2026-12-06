@@ -55,7 +55,7 @@ export async function prepareSkillGraphStep({
   await goalProgressStep({ entityId: inputs.goal.id, status: "started", step: "buildSkillGraph" });
 
   const examBlueprintId =
-    inputs.graphPrompt.examBlueprint && isSharedExamGraph({ inputs, scope })
+    !scope.audience && inputs.graphPrompt.examBlueprint && isSharedExamGraph({ inputs, scope })
       ? inputs.goal.examBlueprintId
       : null;
 

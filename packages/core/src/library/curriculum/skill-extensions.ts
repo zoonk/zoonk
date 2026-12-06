@@ -183,7 +183,10 @@ async function loadSoonStandInSkillIds(input: Parameters<typeof getOutlineWindow
   return new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
 }
 
-type ExtensionCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility">;
+type ExtensionCourse = Pick<
+  Course,
+  "audience" | "id" | "language" | "targetLanguage" | "userId" | "visibility"
+>;
 
 function groupByBand({
   extensions,
@@ -287,7 +290,14 @@ export async function listSkillExtensions({
 
   const [courses, skills, withToolChapters, lessons] = await Promise.all([
     prisma.course.findMany({
-      select: { id: true, language: true, targetLanguage: true, userId: true, visibility: true },
+      select: {
+        audience: true,
+        id: true,
+        language: true,
+        targetLanguage: true,
+        userId: true,
+        visibility: true,
+      },
       where: { id: { in: courseIds } },
     }),
     prisma.skill.findMany({

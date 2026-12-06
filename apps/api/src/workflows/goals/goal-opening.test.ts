@@ -59,6 +59,7 @@ function isolated(): { graph: SkillGraph; opening: Opening } {
     ...recordedGraph,
     courses: recordedGraph.courses.map((course) => ({
       ...course,
+      countrySpecific: false,
       title: `${course.title} ${token}`,
     })),
     skills: recordedGraph.skills.map((skill) => ({ ...skill, name: `${skill.name} ${token}` })),

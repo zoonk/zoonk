@@ -25,6 +25,7 @@ export function dayTooShort({ goals, minutes }: { goals: number; minutes: number
 }
 
 const OPERATION_MESSAGES = {
+  audienceChangeUnavailable: "This plan cannot switch its lesson audience yet.",
   badMove: "A weekly challenge can move to a later day within a week",
   baseChoiceClosed:
     "That prerequisite isn't open to that choice: one whose core the learner studied can only be studied in depth",

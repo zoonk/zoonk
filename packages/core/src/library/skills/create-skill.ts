@@ -1,5 +1,11 @@
 import "server-only";
-import { type CourseLevel, type Skill, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type ContentAudience,
+  type CourseLevel,
+  type Skill,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -15,6 +21,7 @@ import { getContentCountryScope } from "../content-country";
 import { lockSkillPlanInputs } from "./_utils/skill-input-write";
 
 export type CreateSkillInput = {
+  audience?: ContentAudience | null;
   country?: string | null;
   identityKey: string;
   language: string;
@@ -38,6 +45,7 @@ export async function createSkill(
     create: () =>
       prisma.skill.create({
         data: {
+          audience: input.audience ?? null,
           country: getContentCountryScope(input),
           description: input.description,
           example: input.example,

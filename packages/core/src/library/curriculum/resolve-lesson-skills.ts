@@ -75,6 +75,7 @@ async function toSkillRow({
   }
 
   const created = await createSkill({
+    audience: scope.audience,
     country: scope.country,
     description: skill.description,
     example: null,
@@ -106,6 +107,7 @@ async function resolveScopeSkillRows({
   const resolutions = await resolveLibraryIdentities({
     analytics,
     requests: unique.map((skill) => ({
+      audience: scope.audience,
       country: scope.country,
       course: skill.course ?? null,
       description: skill.description,
@@ -189,6 +191,7 @@ function toLessonBase({ context, lesson }: { context: LessonContext; lesson: Sco
   const { course, level, scope } = context;
 
   return {
+    audience: scope.audience,
     country: scope.country,
     course,
     description: lesson.description,

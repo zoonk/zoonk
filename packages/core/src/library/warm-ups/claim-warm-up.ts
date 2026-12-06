@@ -1,6 +1,6 @@
 import "server-only";
 import { type generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
-import { type WarmUp, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type GoalKind, type WarmUp, prisma } from "@zoonk/db";
 import { getContentCountryScope } from "../content-country";
 import { type CurriculumScope } from "../curriculum/curriculum-scope";
 import { examStructureSchema } from "../exams/blueprint-contract";
@@ -10,7 +10,7 @@ import { getWarmUpKey } from "./warm-up-key";
 
 export type WarmUpInput = Pick<
   Parameters<typeof generateWarmUpCards>[0],
-  "country" | "goal" | "kind" | "language" | "subjects" | "targetLanguage"
+  "practitioner" | "country" | "goal" | "kind" | "language" | "subjects" | "targetLanguage"
 >;
 
 export type WarmUpClaim =
@@ -43,12 +43,13 @@ export async function claimWarmUp({
     where: { id: goalId },
   });
 
-  if (!goal || goal.kind === "explain") {
+  if (!goal || goal.kind === "explain" || goal.audience !== (scope.audience ?? null)) {
     return { status: "none" };
   }
 
   const identityKey = getWarmUpKey({ ...scope, kind: goal.kind });
-  const kept = await readKeptReadyDeck({ current, goal, identityKey });
+  const replace = shouldReplaceDeck({ current, goal, identityKey });
+  const kept = await readReadyWarmUpId(replace ? null : goal.warmUpId);
 
   if (kept) {
     return { id: kept, status: "ready" };
@@ -68,7 +69,7 @@ export async function claimWarmUp({
   const stored = await prisma.warmUp.findUniqueOrThrow({ where: { languageIdentity } });
 
   if (stored.status === "ready") {
-    await linkWarmUp({ current, goalId, id: stored.id });
+    await linkWarmUp({ audience: goal.audience, current: replace, goalId, id: stored.id });
     return { id: stored.id, status: "ready" };
   }
 
@@ -77,7 +78,7 @@ export async function claimWarmUp({
   }
 
   // Linked while it's written, so the goal's waits know a deck is on its way.
-  await linkWarmUp({ current, goalId, id: stored.id });
+  await linkWarmUp({ audience: goal.audience, current: replace, goalId, id: stored.id });
 
   const claimed = await prisma.warmUp.updateMany({
     data: { claimedAt: new Date(), runId: workflowRunId },
@@ -98,13 +99,6 @@ export async function claimWarmUp({
     return ready.status === "ready" ? { id: stored.id, status: "ready" } : { status: "none" };
   }
 
-  const blueprint = goal.examBlueprint;
-
-  const structure =
-    goal.kind === "exam" && blueprint?.visibility === "public" && !blueprint.ownerId
-      ? examStructureSchema.safeParse(blueprint.structure).data
-      : null;
-
   return {
     id: stored.id,
     input: {
@@ -112,41 +106,67 @@ export async function claimWarmUp({
       goal: scope.generalGoal,
       kind: goal.kind,
       language: goal.language,
-      ...(structure && { subjects: structure.subjects.map(({ name }) => name) }),
+      practitioner: goal.audience === "practitioner",
+      subjects: readWarmUpSubjects(goal),
       ...(scope.targetLanguage && { targetLanguage: scope.targetLanguage }),
     },
     status: "claimed",
   };
 }
 
-function readKeptReadyDeck({
+function readWarmUpSubjects({
+  examBlueprint,
+  kind,
+}: {
+  examBlueprint: ExamBlueprint | null;
+  kind: GoalKind;
+}): string[] | undefined {
+  if (kind !== "exam" || examBlueprint?.visibility !== "public" || examBlueprint.ownerId) {
+    return undefined;
+  }
+
+  return examStructureSchema
+    .safeParse(examBlueprint.structure)
+    .data?.subjects.map(({ name }) => name);
+}
+
+function shouldReplaceDeck({
   current,
   goal,
   identityKey,
 }: {
   current: boolean;
-  goal: { warmUp: { identityKey: string } | null; warmUpId: string | null };
+  goal: { audience: CurriculumScope["audience"]; warmUp: { identityKey: string } | null };
   identityKey: string | null;
-}): Promise<string | null> {
-  const keeps = !current || !identityKey || goal.warmUp?.identityKey === identityKey;
-  return keeps ? readReadyWarmUpId(goal.warmUpId) : Promise.resolve(null);
+}): boolean {
+  const storedKey = goal.warmUp?.identityKey;
+
+  if (storedKey && storedKey.startsWith("practitioner:") !== (goal.audience === "practitioner")) {
+    return true;
+  }
+
+  return Boolean(current && identityKey && storedKey !== identityKey);
 }
 
 /** A goal keeps its first ready deck; until it has one, it follows the deck claimed for it. */
 async function linkWarmUp({
+  audience,
   current,
   goalId,
   id,
 }: {
+  audience: CurriculumScope["audience"];
   current: boolean;
   goalId: string;
   id: string;
 }): Promise<void> {
   await prisma.goal.updateMany({
     data: { warmUpId: id },
-    where: current
-      ? { id: goalId }
-      : { OR: [{ warmUpId: null }, { warmUp: { status: { not: "ready" } } }], id: goalId },
+    where: {
+      audience: audience ?? null,
+      id: goalId,
+      ...(!current && { OR: [{ warmUpId: null }, { warmUp: { status: { not: "ready" } } }] }),
+    },
   });
 }
 

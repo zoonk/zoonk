@@ -12,11 +12,15 @@ import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { writeSearchTerms } from "../identity/write-search-terms";
 import { type CurriculumAnalytics, type CurriculumScope } from "./curriculum-scope";
 
-type CourseScope = Pick<CurriculumScope, "country" | "language" | "ownerId" | "targetLanguage"> &
+type CourseScope = Pick<
+  CurriculumScope,
+  "audience" | "country" | "language" | "ownerId" | "targetLanguage"
+> &
   Partial<Pick<CurriculumScope, "generalGoal">>;
 
 function toCourseRequest({ scope, title }: { scope: CourseScope; title: string }) {
   return {
+    audience: scope.audience ?? null,
     country: getContentCountryScope(scope),
     goal: scope.generalGoal,
     kind: "course" as const,
@@ -91,6 +95,7 @@ async function createCourse({
     const course = await tx.course.create({
       data: {
         ...toProvenanceData(provenance),
+        audience: scope.audience ?? null,
         country: getContentCountryScope(scope),
         format,
         isPublished: false,

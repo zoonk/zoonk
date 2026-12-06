@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, DbNull, prisma } from "@zoonk/db";
+import { type Course, type CourseLevel, DbNull, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import {
   COURSE_LIST_CACHE_TAG,
@@ -78,6 +78,7 @@ export async function getCourseBandContext({
   courseId: string;
   level: CourseLevel;
 }): Promise<{
+  audience: Course["audience"];
   country: string | null;
   chapterTitles: string[];
   material: string | null;
@@ -99,6 +100,7 @@ export async function getCourseBandContext({
   const band = course.courseChapters.filter((placement) => placement.level === level);
 
   return {
+    audience: course.audience,
     chapterTitles: course.courseChapters.map((placement) => placement.chapter.title),
     country: course.country,
     material: await loadCourseMaterial(course),

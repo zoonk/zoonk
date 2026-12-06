@@ -1,5 +1,8 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
+import {
+  type CurriculumScope,
+  getGraphCourseScope,
+} from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
 import { sleep } from "workflow";
@@ -110,6 +113,7 @@ async function writeOpening({
         countrySpecific: course.countrySpecific,
         id: courseId,
         key: course.key,
+        practitioner: course.practitioner,
         title: course.title,
       },
       skill: {
@@ -154,7 +158,7 @@ async function writeOpeningChapter({
         chapter: opening.written.chapter,
         opening: opening.opening,
         provenance: opening.written.provenance,
-        scope,
+        scope: getGraphCourseScope({ course: opening.opening.course, scope }),
         serviceTier: LEARNER_TIER,
         userId,
       }),
@@ -194,6 +198,7 @@ async function saveOpeningLesson({
 
   return lessonId
     ? saveGoalOpeningStep({
+        audience: scope.audience,
         country: scope.country ?? null,
         goalId,
         lessonId,
@@ -292,7 +297,7 @@ export function openGoal({
   scope: CurriculumScope;
 }): GoalOpening {
   const { goal } = inputs;
-  const known = readSavedGoalOpeningStep(goal.id, scope.country ?? null);
+  const known = readSavedGoalOpeningStep(goal.id, scope.country ?? null, scope.audience);
 
   const failed = async () => {
     await trackGenerationFailedStep({

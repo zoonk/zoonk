@@ -1,6 +1,6 @@
 import "server-only";
 import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
-import { type Lesson } from "@zoonk/db";
+import { type Course, type Lesson } from "@zoonk/db";
 import { type ChallengeLessonSpec } from "../challenge-lesson-spec";
 
 export type ChallengeCaseInputs = Omit<
@@ -11,7 +11,7 @@ export type ChallengeCaseInputs = Omit<
 type ChallengeLesson = Pick<Lesson, "language" | "level" | "title"> & {
   homeChapter: {
     description: string | null;
-    homeCourse: { country: string | null; title: string } | null;
+    homeCourse: Pick<Course, "audience" | "country" | "title"> | null;
     title: string;
   } | null;
 };
@@ -32,6 +32,7 @@ export function toChallengeCaseInputs({
     courseTitle: chapter?.homeCourse?.title ?? chapter?.title ?? lesson.title,
     language: lesson.language,
     level: lesson.level,
+    practitioner: chapter?.homeCourse?.audience === "practitioner",
     skills: spec.skills,
     variant: spec.variant,
   };

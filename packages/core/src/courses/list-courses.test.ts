@@ -138,6 +138,7 @@ describe(listCourses, () => {
     const organization = await organizationFixture({ kind: "brand" });
 
     const course = await courseFixture({
+      audience: "practitioner",
       isPublished: true,
       language,
       organizationId: organization.id,
@@ -149,6 +150,7 @@ describe(listCourses, () => {
     ]);
 
     const cardKeys = [
+      "audience",
       "categories",
       "description",
       "estimatedMinutes",
@@ -164,7 +166,7 @@ describe(listCourses, () => {
     ];
 
     for (const listed of [list[0], page.courses[0]]) {
-      expect(listed?.id).toBe(course.id);
+      expect(listed).toMatchObject({ audience: "practitioner", id: course.id });
       expect(Object.keys(listed ?? {}).toSorted()).toStrictEqual(cardKeys);
 
       expect(Object.keys(listed?.organization ?? {}).toSorted()).toStrictEqual([

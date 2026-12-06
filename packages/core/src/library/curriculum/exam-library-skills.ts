@@ -12,6 +12,7 @@ async function listExamSkillIds({
 }) {
   const skills = await prisma.skill.findMany({
     where: {
+      audience: null,
       items: { some: { examBlueprintId, language, retiredAt: null } },
       language,
       mergedIntoId: null,
@@ -89,7 +90,7 @@ async function listCourseSkills({
         MAX(membership.lessons)) AS lessons
     FROM memberships AS membership
     JOIN courses AS course ON course.id::text = membership.course_id
-    WHERE course.visibility = 'public' AND course.language = ${language}
+    WHERE course.audience IS NULL AND course.visibility = 'public' AND course.language = ${language}
       AND course.target_language IS NULL
       AND (membership.course_id = ANY(${[...courseIds]}::text[])
         OR membership.skill_id = ANY(${[...skillIds]}::text[]))
@@ -154,6 +155,7 @@ async function loadExamLibrarySkills({
 
   const skills = await prisma.skill.findMany({
     where: {
+      audience: null,
       id: { in: [...new Set(placed.map((entry) => entry.skillId))] },
       language,
       mergedIntoId: null,
