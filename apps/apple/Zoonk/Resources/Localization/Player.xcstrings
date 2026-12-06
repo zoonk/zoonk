@@ -4075,7 +4075,7 @@
       }
     },
     "Fixing what the check found" : {
-      "comment" : "A step of the wait while a challenge is written, after \"Writing the challenge\" : its check found a problem, so Zoonk fixes it and checks the challenge again",
+      "comment" : "A step of the wait while a challenge is written, after \"Writing the challenge\": its check found a problem, so Zoonk fixes it and checks the challenge again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5969,7 +5969,7 @@
       }
     },
     "listenInstead" : {
-      "comment" : "After \"I can't talk now\" : the spoken screen is answered by listening",
+      "comment" : "After \"I can't talk now\": the spoken screen is answered by listening",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -9336,7 +9336,7 @@
       }
     },
     "Speaking is off for today." : {
-      "comment" : "Shown after the learner chose \"I can't talk now\" : the lesson's questions answered out loud are off until tomorrow. Word it like its twin \"Writing is off for today.\" (shown after \"Can't write now\"), naming the spoken questions the way that line names the written ones.",
+      "comment" : "Shown after the learner chose \"I can't talk now\": the lesson's questions answered out loud are off until tomorrow. Word it like its twin \"Writing is off for today.\" (shown after \"Can't write now\"), naming the spoken questions the way that line names the written ones.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11339,7 +11339,7 @@
       }
     },
     "Turn back on" : {
-      "comment" : "Takes back \"Skip writing questions today\" or \"I can't talk now\" : the questions it left out come back",
+      "comment" : "Takes back \"Skip writing questions today\" or \"I can't talk now\": the questions it left out come back",
       "localizations" : {
         "de" : {
           "stringUnit" : {
