@@ -68,6 +68,11 @@ type GoalTutorInput = {
   learnerNeeds?: LearnerNeeds;
   /** Never sent to a web search, and never in the model's context. */
   learnerNames?: readonly string[];
+  /**
+   * The learner works in the field they study here: the screen's course is written for
+   * practitioners, or core decided they are one.
+   */
+  practitioner?: boolean;
   /** The buddy links only what it's given, copied as it reads it. */
   links: GoalTutorLinks;
   /** Only the model sees what it finds. */
@@ -177,11 +182,16 @@ function getSystemPrompt({
   contextSnapshot,
   learnerNeeds,
   links,
-}: Pick<GoalTutorInput, "addressForm" | "contextSnapshot" | "learnerNeeds" | "links">): string {
+  practitioner,
+}: Pick<
+  GoalTutorInput,
+  "addressForm" | "contextSnapshot" | "learnerNeeds" | "links" | "practitioner"
+>): string {
   const template = contextSnapshot.goal.kind === "exam" ? examSystemPrompt : systemPrompt;
 
   const goalPrompt = selectTutorLanguage({
     language: contextSnapshot.language,
+    practitioner,
     template,
     variety: contextSnapshot.goal.variety !== undefined,
   });
@@ -192,7 +202,7 @@ function getSystemPrompt({
   const screenPrompt = screen
     ? selectPromptVariants({
         template: SCREEN_PROMPTS[screen.scope.kind],
-        variants: getLessonScreenVariants(screen),
+        variants: getLessonScreenVariants({ context: screen, practitioner }),
       })
     : "";
 
@@ -213,6 +223,7 @@ function getPromptVersionText({
 }: Pick<GoalTutorInput, "contextSnapshot" | "links">): string {
   return [
     getSystemPrompt({ contextSnapshot, links }),
+    getSystemPrompt({ contextSnapshot, links, practitioner: true }),
     learnerNeedsPrompt,
     addressFormTemplate,
   ].join("\n");

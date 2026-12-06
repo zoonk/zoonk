@@ -332,7 +332,7 @@ describe("the tutor beyond lessons", () => {
 
     await expect(
       completeLessonQuestionAnswer({ ...ANSWER_RUN, questionId: question.id, revision }),
-    ).resolves.toStrictEqual({ status: "updated" });
+    ).resolves.toStrictEqual({ planChange: null, status: "updated" });
 
     await expect(rememberLessonQuestionAnswer({ questionId: question.id })).resolves.toStrictEqual(
       [],

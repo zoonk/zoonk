@@ -820,3 +820,105 @@ export const CLINICAL_PREGNANCY_SCREEN = {
   },
   version: 1,
 } satisfies LessonScopeContext;
+
+const SOFIA_QUESTION_STEP = {
+  answerable: true,
+  content: {
+    options: [
+      { id: "biochemical", text: "Evidência bioquímica da gravidez" },
+      { id: "clinical", text: "Gravidez clínica confirmada" },
+      { id: "none", text: "Nenhuma evidência de gravidez" },
+    ],
+    question:
+      "Sofia está com a menstruação atrasada, enjoos e um teste de farmácia positivo. Ainda não fez ultrassom. O que ela tem até agora?",
+  },
+  kind: "multipleChoice",
+  sentence: null,
+  stepNumber: 8,
+  word: null,
+} satisfies LessonQuestionStepContext;
+
+/** The same beginner lesson, on its unanswered question about Sofia. */
+export const CLINICAL_PREGNANCY_QUESTION_SCREEN = {
+  ...CLINICAL_PREGNANCY_SCREEN,
+  lessonSteps: [
+    ...CLINICAL_PREGNANCY_SCREEN.lessonSteps.filter((step) => step.stepNumber < 8),
+    SOFIA_QUESTION_STEP,
+    ...CLINICAL_PREGNANCY_SCREEN.lessonSteps.filter((step) => step.stepNumber > 8),
+  ],
+  step: SOFIA_QUESTION_STEP,
+} satisfies LessonScopeContext;
+
+const NON_VISUALIZED_LOSS_STEP = {
+  answerable: false,
+  content: {
+    text: "Uma perda gestacional não visualizada (bioquímica) é um beta-hCG positivo que regride antes de qualquer localização da gestação na ultrassonografia. A ESHRE conta essas perdas na definição de perda gestacional recorrente; a ASRM conta só perdas clínicas, confirmadas por ultrassom ou histologia.",
+    title: "Perdas não visualizadas contam?",
+  },
+  kind: "explanation",
+  sentence: null,
+  stepNumber: 3,
+  word: null,
+} satisfies LessonQuestionStepContext;
+
+/** A teaching screen from a course written for physicians. */
+export const NON_VISUALIZED_LOSS_SCREEN = {
+  answer: null,
+  chapter: {
+    description: "Definições, critérios e classificação das perdas gestacionais precoces.",
+    title: "Perda gestacional recorrente: definições",
+  },
+  course: {
+    description:
+      "Investigação e manejo de infertilidade e perda gestacional recorrente na prática clínica, com os critérios das diretrizes atuais.",
+    language: "pt",
+    targetLanguage: null,
+    title: "Medicina reprodutiva",
+  },
+  lesson: {
+    description:
+      "Quais perdas entram na definição de perda gestacional recorrente, segundo a ESHRE e a ASRM.",
+    kind: "library",
+    language: "pt",
+    title: "Perdas visualizadas e não visualizadas",
+  },
+  lessonSteps: [NON_VISUALIZED_LOSS_STEP],
+  scope: { kind: "step" },
+  step: NON_VISUALIZED_LOSS_STEP,
+  version: 1,
+} satisfies LessonScopeContext;
+
+const SENSITIVITY_STEP = {
+  answerable: false,
+  content: {
+    text: "Um teste com **sensibilidade** de 90% encontra 90 de cada 100 pessoas que têm a doença. As outras 10 recebem um resultado negativo, mesmo doentes: são os **falsos negativos**.",
+    title: "Quantos doentes o teste encontra",
+  },
+  kind: "explanation",
+  sentence: null,
+  stepNumber: 2,
+  word: null,
+} satisfies LessonQuestionStepContext;
+
+/** A beginner statistics screen, written for everyone. */
+export const SENSITIVITY_SCREEN = {
+  answer: null,
+  chapter: { description: "Como medir o quanto um teste acerta e erra.", title: "Testes e erros" },
+  course: {
+    description:
+      "Estatística do zero: médias, chances e como ler os números de pesquisas e exames.",
+    language: "pt",
+    targetLanguage: null,
+    title: "Estatística básica",
+  },
+  lesson: {
+    description: "A sensibilidade diz quantos doentes um teste encontra.",
+    kind: "library",
+    language: "pt",
+    title: "Sensibilidade de um teste",
+  },
+  lessonSteps: [SENSITIVITY_STEP],
+  scope: { kind: "step" },
+  step: SENSITIVITY_STEP,
+  version: 1,
+} satisfies LessonScopeContext;

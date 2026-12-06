@@ -17,7 +17,9 @@ vi.mock("../_utils/address-form.prompt.md", () => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("../tutor/learner-needs.prompt.md", () => ({ default: "Learner needs rules." }));
-vi.mock("./lesson-question.prompt.md", () => ({ default: "Tutor in {{LEARNER_LANGUAGE}}." }));
+vi.mock("./lesson-question.prompt.md", () => ({
+  default: "Tutor in {{LEARNER_LANGUAGE}}.{{#practitioner}} For a colleague.{{/practitioner}}",
+}));
 
 vi.mock("./lesson-question-lesson.prompt.md", () => ({
   default:
@@ -25,7 +27,8 @@ vi.mock("./lesson-question-lesson.prompt.md", () => ({
 }));
 
 vi.mock("./lesson-screen-rules.prompt.md", () => ({
-  default: "{{#guessScreen}}Hint until it's revealed.{{/guessScreen}}Weigh their reasoning.",
+  default:
+    "{{#guessScreen}}Hint until it's revealed.{{/guessScreen}}Weigh their reasoning.{{#unansweredStep}} Never settle its case.{{/unansweredStep}}",
 }));
 
 vi.mock("./lesson-question-beyond.prompt.md", () => ({ default: "Beyond a lesson." }));
@@ -166,7 +169,7 @@ describe(generateLessonQuestionAnswer, () => {
 
   it("sends each scope only its own rules after the shared ones", async () => {
     await expect(getInstructions(lessonSnapshot("step"))).resolves.toBe(
-      "Tutor in US English.\nHint, never reveal.\nWeigh their reasoning.\nNeutral address.",
+      "Tutor in US English.\nHint, never reveal.\nWeigh their reasoning. Never settle its case.\nNeutral address.",
     );
 
     await expect(getInstructions(lessonSnapshot("answer"))).resolves.toBe(
@@ -193,6 +196,23 @@ describe(generateLessonQuestionAnswer, () => {
 
     await expect(getInstructions(MOCK)).resolves.toBe(
       "Tutor in US English.\nBeyond a lesson.\nMock rules.\nNeutral address.",
+    );
+  });
+
+  it("writes for a colleague only when the learner works in the field", async () => {
+    const { systemPrompt } = await generateLessonQuestionAnswer({
+      contextSnapshot: lessonSnapshot("step", false),
+      practitioner: true,
+      priorTurns: [],
+      question: "Why?",
+    });
+
+    expect(systemPrompt).toBe(
+      "Tutor in US English. For a colleague.\nAnswer directly.\nWeigh their reasoning.\nNeutral address.",
+    );
+
+    await expect(getInstructions(lessonSnapshot("step", false))).resolves.toBe(
+      "Tutor in US English.\nAnswer directly.\nWeigh their reasoning.\nNeutral address.",
     );
   });
 
