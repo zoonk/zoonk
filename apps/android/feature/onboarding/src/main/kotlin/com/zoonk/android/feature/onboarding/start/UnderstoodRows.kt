@@ -22,6 +22,7 @@ import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingExamDate
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.RegionChoice
+import com.zoonk.api.models.ScriptChoice
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TargetCutoff
 import com.zoonk.api.models.UnderstoodGoal
@@ -36,7 +37,7 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-enum class EditorKind { Text, Date, Time, Region, Country }
+enum class EditorKind { Text, Date, Time, Region, Script, Country }
 
 enum class EditableField(
     val key: String,
@@ -52,6 +53,7 @@ enum class EditableField(
     TargetScore("targetScore", EditorKind.Text),
     StudyTime("studyTime", EditorKind.Time),
     TargetRegion("targetRegion", EditorKind.Region),
+    ReadingScript("readingScript", EditorKind.Script),
     ContentCountry("contentCountry", EditorKind.Country),
 }
 
@@ -70,6 +72,8 @@ data class GoalFacts(
     val language: String,
     /** The alphabet the learner said they read the language in; null when they named none. */
     val readingScript: ReadingScript? = null,
+    /** The alphabets the learner can switch to on the card; empty where the alphabet doesn't change. */
+    val scriptChoices: List<ScriptChoice> = emptyList(),
 )
 
 fun UnderstoodGoal.facts() =
@@ -82,6 +86,7 @@ fun UnderstoodGoal.facts() =
         draft.displayName.orEmpty(),
         draft.language,
         draft.readingScript,
+        scriptChoices,
     )
 
 fun Goal.facts() =
@@ -103,6 +108,7 @@ data class UnderstoodRow(
     /** Offered with one tap, never put in place of the learner's date. */
     val suggestedDate: LocalDate? = null,
     val choiceDates: List<LocalDate> = emptyList(),
+    val scriptChoices: List<ScriptChoice> = emptyList(),
 )
 
 class UnderstoodRows(
@@ -259,7 +265,16 @@ class UnderstoodRows(
                 note = varietyNote(resources, locale, target, region, draft.taughtRegion),
                 editable = EditableField.TargetRegion.takeIf { choosing },
             ).takeUnless { !choosing && isSaidIn(draft.displayName, language) },
-            draft.readingScript?.let { UnderstoodRow("readingScript", text(R.string.language_reading_script), scriptName(it)) },
+            draft.readingScript?.let {
+                UnderstoodRow(
+                    "readingScript",
+                    text(R.string.language_reading_script),
+                    scriptName(it),
+                    editable = EditableField.ReadingScript.takeIf { draft.scriptChoices.isNotEmpty() },
+                    editDefault = it.value,
+                    scriptChoices = draft.scriptChoices,
+                )
+            },
             UnderstoodRow("nativeLanguage", text(R.string.onboarding_row_you_speak), languageName(native)),
         )
     }

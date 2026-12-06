@@ -1218,7 +1218,7 @@ private fun ScreenMenu(
                             role = Role.Switch
                             toggleableState = ToggleableState(latin)
                         },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_translate), contentDescription = null) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_match_case), contentDescription = null) },
                     trailingIcon = { Switch(checked = latin, onCheckedChange = null, enabled = !saving) },
                 )
             }

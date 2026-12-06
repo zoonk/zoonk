@@ -58,6 +58,7 @@ import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.TargetDatePicker
 import com.zoonk.android.feature.onboarding.setup.goalZone
 import com.zoonk.android.feature.onboarding.setup.targetDateBounds
+import com.zoonk.android.feature.plan.ReadingScriptList
 import com.zoonk.android.feature.plan.Variety
 import com.zoonk.android.feature.plan.VarietySheet
 import com.zoonk.android.feature.subscription.GateWords
@@ -84,10 +85,12 @@ import com.zoonk.api.models.OnboardingDraftEdit
 import com.zoonk.api.models.OnboardingDraftEditContentCountry
 import com.zoonk.api.models.OnboardingDraftEditDetails
 import com.zoonk.api.models.OnboardingDraftEditName
+import com.zoonk.api.models.OnboardingDraftEditReadingScript
 import com.zoonk.api.models.OnboardingDraftEditStudyTime
 import com.zoonk.api.models.OnboardingDraftEditTargetDate
 import com.zoonk.api.models.OnboardingDraftEditTargetRegion
 import com.zoonk.api.models.OnboardingDraftSource
+import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
@@ -379,6 +382,13 @@ private fun FactRow(
 
             if (editing && editor == EditorKind.Text) {
                 TextEditor(label, editValue, editField, onSubmitEdit)
+            } else if (editing && editor == EditorKind.Script) {
+                ReadingScriptList(
+                    row.scriptChoices,
+                    row.scriptChoices.firstOrNull { it.code.value == editValue }?.code,
+                    onPick = { save(it.value) },
+                    pending = saving,
+                )
             } else {
                 RowNote(row)
                 row.suggestedDate?.takeIf { it in offered }?.let { date ->
@@ -408,7 +418,7 @@ private fun FactRow(
             }
         }
 
-        if (row.editable != null && !(editing && editor == EditorKind.Text)) {
+        if (row.editable != null && !(editing && (editor == EditorKind.Text || editor == EditorKind.Script))) {
             IconButton(onClick = { onEdit(true) }, modifier = Modifier.iconButtonEdge(ButtonEdge.End)) {
                 Icon(
                     painterResource(R.drawable.ic_edit),
@@ -543,7 +553,7 @@ private fun editValue(
     row: UnderstoodRow,
 ): String =
     when (row.editable) {
-        null, EditableField.StudyTime, EditableField.TargetRegion, EditableField.ContentCountry -> {
+        null, EditableField.StudyTime, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry -> {
             row.editDefault ?: row.value
         }
 
@@ -577,6 +587,16 @@ private fun draftEdit(
         EditableField.ContentCountry -> {
             OnboardingDraftEdit.OnboardingDraftEditContentCountryValue(
                 OnboardingDraftEditContentCountry(OnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
+            )
+        }
+
+        EditableField.ReadingScript -> {
+            OnboardingDraftEdit.OnboardingDraftEditReadingScriptValue(
+                OnboardingDraftEditReadingScript(
+                    OnboardingDraftEditReadingScript.Field.READING_SCRIPT,
+                    goal.toLong(),
+                    ReadingScript.entries.first { it.value == value },
+                ),
             )
         }
 

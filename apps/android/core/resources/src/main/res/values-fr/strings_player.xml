@@ -91,6 +91,7 @@
   "player_key_point_stated": "be3c6cac9418870258e0648ec6cc49b0ccb3eef061aeca17db4bf27d3dc40e67",
   "player_key_points": "4901e6706743504d5f18a54878043caa97b88de829fd24bfe29aa9126c3c4291",
   "player_know_this": "4fa389d976991325532b1e1df8f79e816c734a16c0e2f3f8cb7bc44053b5b98b",
+  "player_latin_letters": "3edeb556d2063ed2e87e6bb06e20089c2d661fb4da7dcb93d26247a068d4b6cb",
   "player_leave_description": "7832a09b222a44f22220cb866ba75f90acbf75131f4294a0c5354a6a08e633d1",
   "player_leave_title": "134c50ec794c495beeae551a86b1a72be768e400a249cef36200071f73217d57",
   "player_lesson_complete": "6233462eee97f4fce15433c2cf99884419f1fcb6cb0d52ce6549c6228c2b10a5",
@@ -438,4 +439,6 @@
     <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">Ne figure pas dans tes documents</string>
     <string name="player_not_found_description">Le lien est peut-être ancien ou mal saisi.</string>
+    <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
+    <string name="player_latin_letters">Lettres latines</string>
 </resources>

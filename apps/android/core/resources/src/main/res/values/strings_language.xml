@@ -75,6 +75,6 @@
     <string name="language_alphabet_skip_failed">That didn\'t save. Try again.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Say them</string>
-    <!-- Labels the choice of the letters a language that is written two ways is read in, such as Serbian in Cyrillic or Latin letters; each option shows a greeting written its way. -->
+    <!-- Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alphabet</string>
 </resources>

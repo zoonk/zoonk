@@ -91,6 +91,7 @@
   "player_key_point_stated": "9b64d43d306336c00d362b67d69eaad599668e345bdb540d9991adb8366b932f",
   "player_key_points": "b152cc5b85f94b933f69d2c4397a4bc0171b07b672e8d9e889049034515b081b",
   "player_know_this": "dce0d9d89665098e1c83783f05708d3190724704767da2c4442e89bf14b88100",
+  "player_latin_letters": "ac8415f935b797003b99e182d146bc878401c02066483cf081b5ff9cac4c1d30",
   "player_leave_description": "98fd9201e811608e71584d17dc6de9a763f420cbc4ad8973e20ee98e46559b51",
   "player_leave_title": "a65c7705b864c473545c4d8b0c1aaa495e206019bdf0e5073d1444821211ec50",
   "player_lesson_complete": "e9d16a9667842ea37376ed0d6fb87f21d3a712eae0d2ac07ee1f7b5e47a925cc",
@@ -444,4 +445,6 @@
     <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">Brak w twoich materiałach</string>
     <string name="player_not_found_description">Link może być nieaktualny lub zawierać literówkę.</string>
+    <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
+    <string name="player_latin_letters">Alfabet łaciński</string>
 </resources>

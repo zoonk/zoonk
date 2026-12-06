@@ -158,26 +158,36 @@ internal fun ReadingScriptChoice(
     failed: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val label = stringResource(R.string.language_reading_script)
-    var picked by rememberSaveable { mutableStateOf<ReadingScript?>(null) }
-
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(label)
-        ChoiceList(
-            choices = choices.map { Choice(it.code, it.sample, description = it.name) },
-            value = selected,
-            label = label,
-            readOnly = pending,
-            busyValue = picked.takeIf { pending },
-            onChange = {
-                if (it != selected) {
-                    picked = it
-                    onPick(it)
-                }
-            },
-        )
+        SectionLabel(stringResource(R.string.language_reading_script))
+        ReadingScriptList(choices, selected, onPick, pending)
         if (failed) SaveFailedText()
     }
+}
+
+/** The alphabets a language is read in, each a greeting written its way (Здраво, Zdravo); the one being saved stays busy. */
+@Composable
+fun ReadingScriptList(
+    choices: List<ScriptChoice>,
+    selected: ReadingScript?,
+    onPick: (ReadingScript) -> Unit,
+    pending: Boolean,
+) {
+    var picked by rememberSaveable { mutableStateOf<ReadingScript?>(null) }
+
+    ChoiceList(
+        choices = choices.map { Choice(it.code, it.sample, description = it.name) },
+        value = selected,
+        label = stringResource(R.string.language_reading_script),
+        readOnly = pending,
+        busyValue = picked.takeIf { pending },
+        onChange = {
+            if (it != selected) {
+                picked = it
+                onPick(it)
+            }
+        },
+    )
 }
 
 /** "No preference" in the list, sent as null. */
