@@ -6,7 +6,6 @@ private struct MockResultChoices {
   var showsDetails = false
   var opened: Set<String> = []
   var plan = MockPlanAnswers()
-  var speakingTask: MockSpeaking.Task?
   /// The question to review at the top of its list where the learner last left it, nil at the
   /// list's start: either layout opens the list there.
   var reviewPlace: String?
@@ -112,6 +111,11 @@ struct MockResultView: View {
     view.purpose == .placement ? nil : .mock(blockId: view.blockId)
   }
 
+  /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
+  private func openTask(_ task: MockSpeaking.Task) {
+    router.open(.conversation(conversationId: task.conversationId))
+  }
+
   /// Main's steps, then what the mock earned, one screen each; the way on is the last screen's.
   var body: some View {
     ResultStory(
@@ -134,10 +138,6 @@ struct MockResultView: View {
         }
       }
       .sheet(isPresented: $choices.showsDetails) { details }
-      .sheet(item: $choices.speakingTask) { task in
-        ConversationScreen(conversationId: task.conversationId)
-          .zoonkSheet()
-      }
     } wayOn: {
       storyActions
     }
@@ -171,7 +171,7 @@ struct MockResultView: View {
     if let speaking = view.speaking {
       steps.append(
         ResultStep(id: "speaking") {
-          MockSpeakingSection(paper: speaking) { choices.speakingTask = $0 }
+          MockSpeakingSection(paper: speaking, open: openTask)
         })
     }
 
@@ -277,7 +277,7 @@ struct MockResultView: View {
     }
 
     if let speaking = view.speaking {
-      MockSpeakingSection(paper: speaking) { choices.speakingTask = $0 }
+      MockSpeakingSection(paper: speaking, open: openTask)
     }
   }
 

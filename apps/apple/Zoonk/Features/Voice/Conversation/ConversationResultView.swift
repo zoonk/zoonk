@@ -26,7 +26,7 @@ struct ConversationResultView: View {
       earned: StoryBeat.earned(from: day, id: "call:\(conversation.id)"),
       goalID: conversation.goalId, openingSound: day != nil
     ) { page in
-      ResultSteps(page: page, steps: steps, note: barNote) {
+      ResultSteps(page: page, steps: steps, ask: ask, note: barNote) {
         mainAction
       } finalOptions: {
         finalOptions
@@ -60,6 +60,37 @@ struct ConversationResultView: View {
     }
 
     return CallSteps(conversation: conversation, result: result, feedback: callFeedback).steps
+  }
+
+  /// The buddy, last in the bar on every step, about this call and with the call's own goal. A
+  /// locked checkpoint has none: its gate is the only way on.
+  private var ask: TutorScope? {
+    guard !conversation.locked else { return nil }
+
+    let topic: TutorScope.CallTopic
+    let suggestions: [TutorSuggestion]
+
+    if conversation.kind == .speakingMock {
+      topic = .speakingMock
+      suggestions = TutorSuggestion.speaking(
+        graded: SpeakingMockSteps(conversation: conversation, feedback: mockFeedback).isGraded)
+    } else if let task = conversation.speakingTask {
+      topic = .task
+      suggestions = TutorSuggestion.speaking(
+        graded: ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback)
+          .isGraded)
+    } else {
+      topic = .call
+      suggestions = TutorSuggestion.call(
+        hasFeedback: callFeedback != nil,
+        missedGoal: conversation.objectives.contains { !$0.met },
+        betterWay: callFeedback?.improve != nil,
+        word: callFeedback?.pronunciation.first?.word)
+    }
+
+    return .call(
+      callId: conversation.id, topic: topic, goalId: conversation.goalId,
+      suggestions: suggestions)
   }
 
   private var callFeedback: Components.Schemas.LanguageCallFeedback? {
@@ -118,7 +149,7 @@ struct ConversationResultView: View {
 
     if let task = conversation.speakingTask {
       return ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback)
-        .hasDetails
+        .isGraded
     }
 
     return false
@@ -537,12 +568,17 @@ private struct CallImproveStep: View {
         ForEach(words, id: \.word) { item in
           HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-              Text(item.word)
-                .typeWeight(.medium)
-                .typesettingLanguage(.init(identifier: language))
-              Text(item.respelling)
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
+              ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                  word(item.word, language: language)
+                  respelling(item.respelling)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                  word(item.word, language: language)
+                  respelling(item.respelling)
+                }
+              }
               Text(item.tip)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
@@ -561,6 +597,18 @@ private struct CallImproveStep: View {
 }
 
 extension CallImproveStep {
+  fileprivate func word(_ word: String, language: String) -> some View {
+    Text(word)
+      .typeWeight(.medium)
+      .typesettingLanguage(.init(identifier: language))
+  }
+
+  fileprivate func respelling(_ respelling: String) -> some View {
+    Text(respelling)
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+  }
+
   /// A line of the better way under its small label, as main's `DiffLines` labels them.
   fileprivate func labeled(_ label: Text, @ViewBuilder content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: 2) {

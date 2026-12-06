@@ -9,6 +9,7 @@ struct ConversationScreen: View {
   }
 
   @Environment(VoiceServices.self) private var voice
+  @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
   /// A call in progress can't be swiped away: End hangs it up and saves it.
   @State private var isInCall = false
@@ -20,7 +21,7 @@ struct ConversationScreen: View {
 
   let source: Source
   /// A running mock's speaking task goes back to the mock without the call's own result: the mock's
-  /// result reads it.
+  /// result reads it once the sitting ends.
   var onSaved: (() -> Void)? = nil
 
   init(conversationId: String, onSaved: (() -> Void)? = nil) {
@@ -82,13 +83,26 @@ struct ConversationScreen: View {
   ) -> some View {
     ConversationLoad(
       conversationId: conversationId, callsRightAway: callsRightAway, isInCall: $isInCall,
-      checkpointBlockId: checkpointBlockId, day: $day, onSaved: onSaved
+      checkpointBlockId: checkpointBlockId, day: $day, onSaved: onSaved,
+      onRunningMock: openRunningMock
     ) { again in
       day = nil
       callsNow = false
       started = again
     }
     .id(conversationId)
+  }
+
+  /// Main's redirect: a finished task of a mock still running opens the mock, which it closes back
+  /// to when the mock opened it.
+  private func openRunningMock(_ mockId: String) {
+    if let onSaved {
+      onSaved()
+      return
+    }
+
+    router.dismissTask()
+    router.open(.mock(blockId: mockId))
   }
 }
 
@@ -101,6 +115,7 @@ private struct ConversationLoad: View {
   let checkpointBlockId: String?
   @Binding var day: DayResult?
   let onSaved: (() -> Void)?
+  let onRunningMock: (String) -> Void
   let onStartedAgain: (String) -> Void
 
   var body: some View {
@@ -125,7 +140,11 @@ private struct ConversationLoad: View {
       }
       .navigationTitle(untitledCall)
     case .loaded(let value):
-      if value.result != nil {
+      if let mockId = value.runningMockId {
+        ProgressView()
+          .navigationTitle(ConversationTitle(conversation: value).text)
+          .onAppear { onRunningMock(mockId) }
+      } else if value.result != nil {
         ConversationResultView(conversation: value, day: day, onStartedAgain: onStartedAgain)
           .navigationTitle(ConversationTitle(conversation: value).text)
       } else {

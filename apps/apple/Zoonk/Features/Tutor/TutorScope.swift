@@ -20,12 +20,23 @@ enum TutorScope: Hashable, Sendable {
   /// A session's or practice's question: whether it was checked (`answered`), the session block
   /// it's asked in (absent in mistakes practice).
   case item(itemId: String, blockId: String?, answered: Bool, mistakeId: String? = nil)
+  /// A finished call's result, by the call's id: `topic` says whether it was a call, a speaking
+  /// mock or an exam task, `goalId` is the call's own goal (never the active one), and
+  /// `suggestions` are the ones its result calls for.
+  case call(callId: String, topic: CallTopic, goalId: String?, suggestions: [TutorSuggestion])
+
+  /// What a finished call was, as its result's panel and labels name it.
+  enum CallTopic: Hashable, Sendable {
+    case call
+    case speakingMock
+    case task
+  }
 
   var lessonId: String? {
     switch self {
     case .lesson(let lessonId, _, _), .step(let lessonId, _, _, _, _, _):
       lessonId
-    case .plan, .subject, .chapter, .mock, .item:
+    case .plan, .subject, .chapter, .mock, .item, .call:
       nil
     }
   }
@@ -47,6 +58,8 @@ enum TutorScope: Hashable, Sendable {
       "step:\(stepId):\(mistakeId ?? "-")"
     case .item(let itemId, _, _, let mistakeId):
       "item:\(itemId):\(mistakeId ?? "-")"
+    case .call(let callId, _, _, _):
+      "call:\(callId)"
     }
   }
 
@@ -57,7 +70,7 @@ enum TutorScope: Hashable, Sendable {
       answer != nil
     case .item(_, _, let answered, _):
       answered
-    case .plan, .subject, .chapter, .mock, .lesson:
+    case .plan, .subject, .chapter, .mock, .lesson, .call:
       false
     }
   }
@@ -72,6 +85,7 @@ enum TutorScope: Hashable, Sendable {
     case .lesson: .lesson
     case .step: isAboutCheckedAnswer ? .answer : .step
     case .item: isAboutCheckedAnswer ? .answer : .item
+    case .call: .call
     }
   }
 
@@ -84,6 +98,10 @@ enum TutorScope: Hashable, Sendable {
     if case .subject(_, _, true) = self { true } else { false }
   }
 
+  var callTopic: CallTopic? {
+    if case .call(_, let topic, _, _) = self { topic } else { nil }
+  }
+
   var mistakeId: String? {
     switch self {
     case .step(_, _, _, _, _, let id), .item(_, _, _, let id): id
@@ -94,6 +112,8 @@ enum TutorScope: Hashable, Sendable {
   var goalId: String? {
     switch self {
     case .plan(let goalId, _), .subject(let goalId, _, _):
+      goalId
+    case .call(_, _, let goalId, _):
       goalId
     case .chapter, .mock, .lesson, .step, .item:
       nil
