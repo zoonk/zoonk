@@ -129,3 +129,26 @@ export async function spreadBranches(
   await applySpreads(spreads);
   return spreads.length;
 }
+
+export function needsFill({ occurrence, locale }: { occurrence: Occurrence; locale: string }) {
+  return !hasTranslation(occurrence, locale) && !occurrence.message.retranslate?.includes(locale);
+}
+
+/** A missing or stale copy takes its string's wording when every translated copy already reads the same. */
+export function fillsOf(group: Group<ReadCatalog>): Spread[] {
+  const locales = group.occurrences[0]?.catalog.locales ?? [];
+
+  return locales.flatMap((locale) => {
+    const translated = group.occurrences.filter((occurrence) => hasTranslation(occurrence, locale));
+    const wordings = new Set(translated.map((occurrence) => wordingOf({ locale, occurrence })));
+    const [from] = translated;
+
+    if (!from || wordings.size !== 1) {
+      return [];
+    }
+
+    return spreadFrom({ from, group, locales: [locale] }).filter((spread) =>
+      needsFill({ locale, occurrence: spread.occurrence }),
+    );
+  });
+}

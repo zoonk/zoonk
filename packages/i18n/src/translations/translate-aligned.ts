@@ -11,32 +11,9 @@ import {
   wordingOf,
 } from "./groups.ts";
 import { withCatalogLock } from "./lock.ts";
-import { type Spread, applySpreads, spreadBranches, spreadFrom } from "./spread.ts";
+import { applySpreads, fillsOf, needsFill, spreadBranches, spreadFrom } from "./spread.ts";
 
 type Snapshot = Map<string, Partial<Record<string, string>>>;
-
-function needsFill({ occurrence, locale }: { occurrence: Occurrence; locale: string }) {
-  return !hasTranslation(occurrence, locale) && !occurrence.message.retranslate?.includes(locale);
-}
-
-/** A missing or stale copy takes its string's wording when every translated copy already reads the same. */
-function fills(group: Group<ReadCatalog>): Spread[] {
-  const locales = group.occurrences[0]?.catalog.locales ?? [];
-
-  return locales.flatMap((locale) => {
-    const translated = group.occurrences.filter((occurrence) => hasTranslation(occurrence, locale));
-    const wordings = new Set(translated.map((occurrence) => wordingOf({ locale, occurrence })));
-    const [from] = translated;
-
-    if (!from || wordings.size !== 1) {
-      return [];
-    }
-
-    return spreadFrom({ from, group, locales: [locale] }).filter((spread) =>
-      needsFill({ locale, occurrence: spread.occurrence }),
-    );
-  });
-}
 
 function snapshotOf({
   catalogs,
@@ -118,7 +95,7 @@ if (isHelp) {
   execFileSync("eloqnt", ["translate", ...translateArguments], { stdio: "inherit" });
 } else {
   await withCatalogLock(async () => {
-    const filled = groupsOf(await readCatalogs()).flatMap((group) => fills(group));
+    const filled = groupsOf(await readCatalogs()).flatMap((group) => fillsOf(group));
     await applySpreads(filled);
 
     const filledBranches = await spreadBranches((copy, locale) =>
