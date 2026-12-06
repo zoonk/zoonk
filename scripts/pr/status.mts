@@ -6,6 +6,16 @@ const SHOWN_NAMES = 8;
 const NAME_LENGTH = 80;
 const REVIEWER_START_SECONDS = 300;
 
+const CLOSES_ISSUE =
+  /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+(?:[\w.-]+\/[\w.-]+#\d+|#\d+|https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+)/iu;
+
+const OUTCOME_HEADING = /^#{1,6}\s+Outcome\s*$/imu;
+
+/** A PR that closes an issue states the learner's outcome on the issue's case (zoonk-address-issue, "Check it on the case"). */
+export function lacksOutcome(body: string): boolean {
+  return CLOSES_ISSUE.test(body) && !OUTCOME_HEADING.test(body);
+}
+
 export function prProgress(facts: PrFacts): PrProgress {
   const reported = new Set(facts.checks.map((check) => check.name));
   const runningChecks = facts.checks.filter((check) => check.outcome === "running");
@@ -37,6 +47,11 @@ export function prProgress(facts: PrFacts): PrProgress {
     ...(facts.isDraft ? ["it is still a draft"] : []),
     ...(facts.conflicts
       ? ["it conflicts with its base branch, so GitHub runs no CI on it: merge the base branch in"]
+      : []),
+    ...(lacksOutcome(facts.body)
+      ? [
+          'its body closes an issue but has no "## Outcome" section: the issue\'s case, what that learner gets once it\'s fixed and what this branch produced on that case (zoonk-address-issue, "Check it on the case")',
+        ]
       : []),
     ...(facts.unresolvedThreads > 0
       ? [`${facts.unresolvedThreads} review thread(s) are unresolved`]

@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 import { type PrFacts } from "./pr-facts.mts";
-import { prProgress } from "./status.mts";
+import { lacksOutcome, prProgress } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
+    body: "",
     checks: [
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
       { name: "vitest", outcome: "passed", workflow: "Vitest" },
@@ -105,4 +106,21 @@ test("cubic counts only while its check on the head commit runs", () => {
 
   expect(prProgress(reviewing).running).toStrictEqual(["cubic · AI code reviewer"]);
   expect(prProgress(facts()).running).toStrictEqual([]);
+});
+
+test("a PR that closes an issue isn't done until its body states the outcome on the issue's case", () => {
+  const closing = "Fixes #12\n\n## What changes\n\nA check runs.";
+  const stated = `${closing}\n\n## Outcome\n\nTheir plan starts where they are.`;
+  const mentioning = "Mentions #12 without closing it.";
+
+  expect(prProgress(facts({ body: closing })).problems).toHaveLength(1);
+  expect(prProgress(facts({ body: stated })).problems).toStrictEqual([]);
+  expect(prProgress(facts({ body: mentioning })).problems).toStrictEqual([]);
+});
+
+test("every GitHub closing form counts as closing an issue", () => {
+  expect(lacksOutcome("Closes zoonk/zoonk#3")).toBe(true);
+  expect(lacksOutcome("resolved: #3")).toBe(true);
+  expect(lacksOutcome("Fixes https://github.com/zoonk/zoonk/issues/3")).toBe(true);
+  expect(lacksOutcome("Refs #3")).toBe(false);
 });

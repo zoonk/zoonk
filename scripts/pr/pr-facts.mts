@@ -16,6 +16,7 @@ const checkSchema = z.union([
 
 const prSchema = z.object({
   baseRefName: z.string(),
+  body: z.string(),
   createdAt: z.string(),
   headRefOid: z.string(),
   isDraft: z.boolean(),
@@ -29,6 +30,7 @@ const prSchema = z.object({
 type Check = { name: string; outcome: "failed" | "passed" | "running"; workflow?: string };
 
 export type PrFacts = {
+  body: string;
   checks: Check[];
   conflicts: boolean;
   headSha: string;
@@ -182,7 +184,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "view",
         ...(pr ? [pr] : []),
         "--json",
-        "baseRefName,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,url",
+        "baseRefName,body,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,url",
       ]),
     ),
   );
@@ -269,6 +271,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
   const checks = view.statusCheckRollup.map((check) => checkOutcome(check));
 
   return {
+    body: view.body,
     checks,
     conflicts: view.mergeable === "CONFLICTING",
     headSha: view.headRefOid,
