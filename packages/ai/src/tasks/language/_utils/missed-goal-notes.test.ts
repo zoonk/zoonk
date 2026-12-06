@@ -15,23 +15,31 @@ function note(label: string, said: string | null): MissedGoalNote {
   return { better: `Better for ${label}`, label, said, why: `Why ${label}` };
 }
 
-function check({
+function checkFeedback({
   improve = null,
   missedGoals,
+  objectives = OBJECTIVES,
   objectivesMet = ["Is it available?"],
+  turns = TURNS,
   wentWell = [],
 }: {
   improve?: { better: string; said: string; why: string } | null;
   missedGoals: MissedGoalNote[];
+  objectives?: string[];
   objectivesMet?: string[];
+  turns?: { speaker: "character" | "learner"; text: string }[];
   wentWell?: string[];
 }) {
   return checkMissedGoalNotes({
     feedback: { encouragement: "", improve, missedGoals, pronunciation: [], wentWell },
-    objectives: OBJECTIVES,
+    objectives,
     objectivesMet,
-    turns: TURNS,
-  }).missedGoals;
+    turns,
+  });
+}
+
+function check(input: Parameters<typeof checkFeedback>[0]) {
+  return checkFeedback(input).missedGoals;
 }
 
 describe(checkMissedGoalNotes, () => {
@@ -61,7 +69,7 @@ describe(checkMissedGoalNotes, () => {
         ],
       }),
     ).toStrictEqual([
-      note("Book a viewing", "i can go saturday"),
+      note("Book a viewing", "I can go Saturday"),
       note("Ask about the deposit", null),
     ]);
 
@@ -112,12 +120,42 @@ describe(checkMissedGoalNotes, () => {
     ]);
   });
 
-  it("keeps every note's quote out when the shown phrases already pass the budget", () => {
+  it("keeps the learner's own spelling, never the model's", () => {
     expect(
       check({
-        missedGoals: [note("Book a viewing", "I can go Saturday?")],
-        wentWell: ["Hello.", "Is available the apartment?", "Maybe Saturday", "how much?", "And"],
+        missedGoals: [note("Order a drink", "mi papa le gusta")],
+        objectives: ["Order a drink"],
+        objectivesMet: [],
+        turns: [{ speaker: "learner", text: "A mi papá le gusta." }],
       }),
-    ).toStrictEqual([note("Book a viewing", null)]);
+    ).toStrictEqual([note("Order a drink", "mi papá le gusta")]);
+  });
+
+  it("finds an attempt inside a line written without spaces between words", () => {
+    expect(
+      check({
+        missedGoals: [note("Book a table", "予約をお願いします")],
+        objectives: ["Book a table"],
+        objectivesMet: [],
+        turns: [{ speaker: "learner", text: "明日の予約をお願いします。" }],
+      }),
+    ).toStrictEqual([note("Book a table", "予約をお願いします")]);
+  });
+
+  it("keeps the learner's phrases to four across the whole feedback, the fix first", () => {
+    const checked = checkFeedback({
+      improve: { better: "", said: "how much?", why: "" },
+      missedGoals: [note("Book a viewing", "I can go Saturday?")],
+      wentWell: ["Hello.", "Is available the apartment?", "Maybe Saturday", "how much?", "And"],
+    });
+
+    expect(checked.wentWell).toStrictEqual([
+      "Hello.",
+      "Is available the apartment?",
+      "Maybe Saturday",
+      "how much?",
+    ]);
+
+    expect(checked.missedGoals).toStrictEqual([note("Book a viewing", null)]);
   });
 });
