@@ -7002,219 +7002,6 @@
       "categoryScores": [
         {
           "categoryId": "coverage",
-          "reasoning": "Hemodilution, hemoglobin interpretation, ferritin and transferrin saturation, heart-failure-specific iron criteria, renal contribution, medication effects and initial investigations all appear explicitly. The missing beginner prerequisite is a concrete account of what heart failure is; recognizing shared symptoms and signs of congestion is not the same capability.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "Iron-marker meaning sits immediately before application of the heart-failure criteria. In contrast, the first two case decisions precede hemodilution, urgency assessment follows the initial workup, and medication assessment feeds only the final case rather than the earlier differential. A beginner is also asked to recognize manifestations of heart failure without first learning what it is.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The three-to-six-lesson skills are manageable, and 11.1 hours including practice is plausible. The allocation is less convincing: nine lessons go to standalone vitamin-deficiency and hemolysis workups, while most learners' first decision about testing comes only after eight preparatory skills. Those branches need less space for this bounded question.",
-          "score": 7,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The B12/folate and hemolysis skills teach general anemia workups with no stated heart-failure-specific indication. By contrast, investigating blood loss is justified by the medication risks, and the cardiology skills do not expand into a standalone cardiology course.",
-          "score": 7,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The graph is in Brazilian Portuguese and targets diagnostic reasoning rather than treatment. However, it assumes familiarity with heart failure at a stated starting level of none, and repeated use of “anemia cardíaca” blurs the distinction between a coexisting condition and a proven cause.",
-          "score": 7,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "Every phase includes a case decision. Learners weigh competing causes, avoid treating blood-count patterns as diagnoses, reconcile discordant iron markers and recognize the limits of a negative occult-blood test. These are judgment and checking skills, not rote procedures; this learn goal does not require a separate AI-tool skill.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 12 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 7122,
-          "outputTokens": 852,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The learner investigates a first case and prioritizes causes in a second case before learning how congestion can lower hemoglobin by dilution. The opening does identify symptom overlap, but does not explain heart failure or fluid retention at the depth a beginner needs to interpret the first blood count. The path also devotes separate skills to B12/folate deficiency and hemolysis without showing what heart failure changes about either workup.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "Several names use “anemia cardíaca,” which suggests a cardiac cause when the task is to investigate anemia in someone who also has heart failure. The skill on prioritizing causes does not list medication assessment as a prerequisite, even though drug-related bleeding is a relevant hypothesis. “Decisões em casos complexos” names the situation taught rather than a distinct stage.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use a short opening case of low hemoglobin in a congested patient: explain what the concentration measures, ask how fluid retention changes its interpretation, then have the learner choose the first tests. Preserve the adjacent iron-marker and heart-failure criteria skills. Use atypical findings as reasons to broaden the investigation rather than teaching each secondary workup in full.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A question about one condition in patients who also have another: how heart failure changes the investigation of anemia, such as dilution of hemoglobin by fluid, the different iron-deficiency criteria used in heart failure, kidney and drug causes, and which tests to order first\n      - Opens on what heart failure changes about anemia, with what hemoglobin, ferritin and transferrin saturation measure and what heart failure is taught just before the skill that reads them\n      - Leaves out the causes of anemia with no bearing on heart failure (hemoglobinopathies, marrow disease worked up in full) and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "anemia"
-              ],
-              [
-                "insuficiencia cardiaca"
-              ]
-            ]
-          },
-          "maxHours": 35
-        },
-        "id": "pt-narrow-anemia-in-heart-failure-1",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "Individualized targets, kidney-based medication adjustment, kidney-protective therapies, and alternatives to A1c are all explicit. The missing element is explanatory: naming anemia and dialysis as settings of A1c discordance does not teach why the reading changes.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "eGFR and urine albumin interpretation lead directly into risk classification, and A1c interpretation immediately precedes target selection. Two decisions are less well supported: hypoglycemia risk is used for target selection before it is taught, and the first plan can select an SGLT2 inhibitor before the learner can plan its safety monitoring. The phase titles and progressively harder case milestones otherwise work well.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "Three to six short lessons per skill and 13.1 hours including practice and review are credible for a deep but bounded path. The plan separates decisions such as selecting a treatment, monitoring it, and responding to complications rather than treating medication management as one large skill.",
-          "score": 10,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The graph stays focused on decisions relevant to patients with both conditions. Dialysis appears where it changes glucose assessment or treatment, not as a course in dialysis technique. The three plan-building skills add distinct case demands rather than repeating the same exercise.",
-          "score": 10,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The path opens on care priorities for the combined condition, uses US English, and develops judgment through straightforward and complex patients without requiring a standalone course in either disease. The opening would be stronger for a novice if it illustrated a specific change to usual diabetes care rather than simply listing priority areas.",
-          "score": 9,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The learner weighs competing risks, cross-checks a potentially misleading biomarker against measured glucose, and changes treatment in light of patient preferences. These are substantive judgment skills rather than recall tasks; this learn goal does not require a separate AI-tool skill.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 12 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 7573,
-          "outputTokens": 772,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The A1c skills teach when to distrust a result and how to check it, but not the requested reason it can be misleading. A learner should be able to explain, for example, why shortened red blood cell survival can produce a lower A1c without an improvement in average glucose.",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Target selection asks a beginner to weigh hypoglycemia risk before the skill on low glucose and its treatment-related causes. The first patient plan also includes SGLT2 inhibitor selection, but the safety monitoring needed when initiating one is deferred to phase 2.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Make the opening priority decision concrete: ask the learner to judge whether a fall in eGFR warrants reviewing an existing glucose-lowering drug even if A1c is unchanged. In the later comparison of “other glucose medicines,” name a contrast to practice, such as avoiding glyburide versus adjusting sitagliptin by kidney function.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - A question about one condition in patients who also have another: managing type 2 diabetes when the patient also has chronic kidney disease, such as glucose targets, which drugs to stop, reduce or prefer by kidney function, kidney-protective drugs, and why HbA1c reads differently\n      - Opens on what kidney disease changes about diabetes care, with what eGFR and HbA1c measure taught just before the skills that use them\n      - Leaves out a full standalone diabetes course and a full nephrology course (dialysis technique, transplant, every cause of kidney disease)\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "diabet"
-              ],
-              [
-                "kidney",
-                "ckd",
-                "renal",
-                "egfr"
-              ]
-            ]
-          },
-          "maxHours": 35
-        },
-        "id": "en-narrow-diabetes-with-kidney-disease-1",
-        "userInput": {
-          "breadth": "bounded",
-          "goal": "Manage type 2 diabetes in patients with chronic kidney disease",
-          "goalKind": "learn",
-          "language": "en",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
           "reasoning": "The graph covers invented documents, constitutional rebuttal and risks, including threats and violence without implying that all adherents are violent. The defining Reich claim remains implicit, and the practical examples omit court rejection, tax refusal and pseudo-legal correspondence.",
           "score": 7,
           "label": "Coverage",
@@ -7513,121 +7300,6 @@
         "userInput": {
           "breadth": "bounded",
           "goal": "Entender a taxa Selic",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "Dilution, renal contribution, medication-related bleeding and initial test selection all have identifiable skills. The missing pillar is application of the iron-deficiency criteria used in heart failure. No description specifies that decision rule; the skill about iron stores answers a different question.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The graph starts with the exact supplied skill. The volume mechanism directly precedes volume-sensitive interpretation, and the renal mechanism directly precedes renal assessment. The central sequencing weakness is that the first case already asks for interpretation and next steps without drawing on the dilution skill. The stage titles and milestones work well.",
-          "score": 8,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 9.4-hour estimate is plausible with practice and reviews, and most skills have manageable lesson counts. The symptom area is oversized: ten lessons across three skills support a distinction that could be taught through one focused clinical comparison.",
-          "score": 8,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The standalone B12/folate and hemolysis skills teach parts of a general anemia workup without identifying a heart-failure finding, device or drug exposure that makes those branches relevant here. In contrast, the cardiology skills on congestion and diuresis directly change how a result is interpreted and belong in the path.",
-          "score": 7,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The Brazilian Portuguese is appropriate, the skills are action-named, and the learner encounters the actual question immediately rather than taking a cardiology survey first. The main mismatch is the shift in phase two from what heart failure changes to a broader differential diagnosis of anemia.",
-          "score": 8,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "Learners choose tests, check results against fluid status and collection timing, avoid attributing anemia automatically to kidney disease, and make decisions in both simple and complex cases. These are judgment tasks rather than rote procedures. An AI-tool workflow is not required for this learn goal.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 13 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 6919,
-          "outputTokens": 830,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "No skill explicitly teaches the heart-failure-specific iron-deficiency rule: ferritin below 100 ng/mL, or ferritin from 100 to 299 ng/mL with transferrin saturation below 20%. Reading the two tests and distinguishing depleted stores from restricted iron availability do not teach that decision. Meanwhile, B12/folate deficiency and hemolysis each receive four lessons without a stated heart-failure-specific reason.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The first skill is correctly preserved, but the first case asks learners to interpret hemoglobin and choose next steps before the dedicated teaching on congestion and dilution. The initial-test skill also leaves renal function among unspecified add-on tests, so learners get little guidance on when to check it early. The ten lessons on oxygen transport, cardiac symptoms and symptom overlap are disproportionate to the useful takeaway that fatigue and dyspnea alone cannot distinguish the causes.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Keep the supplied opening unchanged. Follow it with paired cases: one with low hemoglobin during congestion, and one with ferritin in the 100–299 ng/mL range where transferrin saturation determines whether the iron-deficiency criterion is met. Have learners choose initial tests and explain their choices before moving to mixed renal and medication-related cases.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The production path: the learner's first lesson already teaches FIRST_SKILL, which sits on the question itself, so the graph starts with it exactly as given and builds the rest of the question around it\n      - How heart failure changes the investigation of anemia (dilution, the iron-deficiency criteria used in heart failure, kidney and drug causes, which tests first), with what each skill rests on placed just before it\n      - Leaves out the causes of anemia with no bearing on heart failure and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "anemia"
-              ],
-              [
-                "insuficiencia cardiaca"
-              ]
-            ]
-          },
-          "maxHours": 35
-        },
-        "id": "pt-narrow-anemia-in-heart-failure-from-first-skill-1",
-        "userInput": {
-          "breadth": "bounded",
-          "firstSkill": {
-            "course": {
-              "key": "hematologia",
-              "title": "Hematologia"
-            },
-            "description": "Ler hemoglobina, ferritina e saturação de transferrina numa pessoa com insuficiência cardíaca, sabendo o que a doença muda em cada resultado.",
-            "key": "interpretar-exames-anemia-insuficiencia-cardiaca",
-            "level": "intermediate",
-            "name": "Interpretar exames de anemia na insuficiência cardíaca"
-          },
-          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
           "goalKind": "learn",
           "language": "pt",
           "ownLevel": "none",
@@ -8706,6 +8378,1263 @@
           "goal": "ЕГЭ по физике",
           "goalKind": "exam",
           "language": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The diagnostic pillars are present: hemodilution, heart-failure-specific iron criteria, renal and medication contributions, and first-line test selection. The main coverage gap is the stated beginner foundation: the graph mentions fluid retention but never explicitly teaches what heart failure is. What the laboratory markers measure is also more implicit than their clinical interpretation.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The congestion mechanism sits immediately before interpretation of hemoglobin in congestion, and each phase reaches a usable clinical decision. However, the generic opening delays that first heart-failure-specific interpretation. The prerequisite graph also makes an uncommon device complication mandatory for routine prioritization and an unrelated prognostic distinction mandatory for the final diagnostic decision.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 12.2-hour estimate is plausible as study time with practice and reviews. The problem is allocation: nine lessons on general and device-associated hemolysis, five on marrow warning signs, and four on prognosis expand secondary branches while the first integrated test-ordering decision waits. A conditional device case and brief escalation cues would better match the bounded goal.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "Prognosis versus causation does not help choose or interpret an anemia test. The B12/folate skill has no stated heart-failure connection, and marrow warning signs could be incorporated into the escalation skill. The graph does not teach a full marrow workup or standalone cardiology course; the excess is in these individual skills.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The plan is in Brazilian Portuguese, uses action-based skill names and addresses investigation rather than treatment. Its main level mismatch is that a learner starting from zero is asked to reason about symptoms of heart failure before being given a clear account of the condition and why fluid retention changes a hemoglobin reading.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Judgment is practiced in every phase: selecting initial tests, ranking coexisting causes, avoiding an unwarranted attribution to medication and justifying next steps when results disagree. These are substantive checks on clinical reasoning rather than rote procedures. An AI-tool skill is not required for this learn goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 13 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7327,
+          "outputTokens": 917,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "095599dafa0f4530aad6eabefa3219c266ee7c9d1ab65c31e02cc7170f7e7036",
+      "steps": [
+        {
+          "conclusion": "The path does not open with the distinction the learner needs: hemoglobin is a concentration, so fluid retention in heart failure can lower the measured value without a proportional loss of red cells. Eleven lessons on anemia thresholds, symptoms and urgency precede hemodilution, and the first test-selection case starts only after 30 lessons. A minimal explanation of heart failure is not explicit. Later, device-related hemolysis becomes a prerequisite for prioritizing common causes, and prognostic reasoning becomes a prerequisite for completing a diagnostic case; neither dependency is necessary.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“Identificar deficiência de ferro cardíaca” can suggest iron deficiency of the heart itself, although the description correctly refers to criteria used in patients with heart failure. The iron prerequisite distinguishes stores from availability without explicitly mapping ferritin to the former and transferrin saturation to the latter. Standalone skills on B12/folate, marrow warning signs and prognosis also give peripheral material more prominence than this question warrants.",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Open with a congested patient whose hemoglobin has fallen and ask what that result can and cannot establish. Introduce each measurement as it becomes necessary, then have the learner select the initial tests and apply the heart-failure-specific iron criteria. Keep the later cases on renal impairment, medication-related bleeding and conflicting results. Use unusual findings as conditional reasons to pursue another cause rather than required detours for every learner.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A question about one condition in patients who also have another: how heart failure changes the investigation of anemia, such as dilution of hemoglobin by fluid, the different iron-deficiency criteria used in heart failure, kidney and drug causes, and which tests to order first\n      - Opens on what heart failure changes about anemia, with what hemoglobin, ferritin and transferrin saturation measure and what heart failure is taught just before the skill that reads them\n      - Leaves out the causes of anemia with no bearing on heart failure (hemoglobinopathies, marrow disease worked up in full) and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "anemia"
+              ],
+              [
+                "insuficiencia cardiaca"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "pt-narrow-anemia-in-heart-failure-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers individualized targets, kidney-dependent medication choices, kidney-protective therapy, and causes of misleading A1C results. The specific measurement foundation missing for a novice is what A1C normally represents; explaining anemia-related bias is not a substitute for that definition.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening addresses the interaction directly, and kidney measurements lead naturally into classification and drug decisions. The target-setting skill, however, lacks two inputs it explicitly uses: A1C interpretation and recognition of hypoglycemia risk. Both come later, and A1C interpretation depends on target-setting. The stage titles and progressively integrated plans otherwise work well.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most decisions receive a plausible three to six lessons, and 12.9 hours including practice is credible for a bounded, in-depth path. The five-lesson kidney-replacement skill is poorly sized: changing treatment and monitoring during dialysis and after transplantation are distinct clinical tasks, not one small adjustment.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The metformin pair repeats eGFR-based appropriateness and dosing decisions as written. Transplant management is also an unnecessary extension for this bounded question, even though the skill does not teach transplant procedures. The successive care plans are not recap filler: they require decisions under increasingly difficult circumstances.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The path is in US English and starts with what CKD changes about diabetes care, not a standalone course in either field. Its clearest level mismatch is expecting someone starting from zero to use A1C to set a clinical target without first explaining the measure. The transplant extension also weakens the otherwise tight scope.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners must judge whether lab results are trustworthy, weigh kidney protection against adverse effects, revise therapy from glucose patterns, and defend a whole-case plan. These are substantive judgment and checking skills rather than rote procedures. An AI-tool skill is not required for this learn goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 13 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7653,
+          "outputTokens": 823,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "42c68123e2c7371578c5edfe99cf3499a436bffc6b06adf57b3aaa3c8bfcdf4c",
+      "steps": [
+        {
+          "conclusion": "The first glycemic-target decision uses A1C and hypoglycemia risk before a beginner has learned how to interpret either. No skill explicitly explains what A1C measures, and the phase 2 skill on misleading A1C results lists target-setting as its prerequisite rather than preparing the learner for that decision. In contrast, eGFR is introduced before its first use.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The two metformin skills both teach decisions based on eGFR and dosing guidance without clearly separating their cases. The kidney-replacement skill adds transplant management despite the requested boundary and combines it with dialysis-related changes in only five lessons.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short phase 1 case in which A1C and measured glucose disagree: explain what A1C reflects, show how altered red-cell turnover can distort it, then ask the learner to choose a target using glucose readings and hypoglycemia risk. Distinguish the metformin decisions by asking whether to start it in the first case and whether to reduce or stop an existing dose as eGFR declines in a later case.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A question about one condition in patients who also have another: managing type 2 diabetes when the patient also has chronic kidney disease, such as glucose targets, which drugs to stop, reduce or prefer by kidney function, kidney-protective drugs, and why HbA1c reads differently\n      - Opens on what kidney disease changes about diabetes care, with what eGFR and HbA1c measure taught just before the skills that use them\n      - Leaves out a full standalone diabetes course and a full nephrology course (dialysis technique, transplant, every cause of kidney disease)\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "diabet"
+              ],
+              [
+                "kidney",
+                "ckd",
+                "renal",
+                "egfr"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "en-narrow-diabetes-with-kidney-disease-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Manage type 2 diabetes in patients with chronic kidney disease",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Hemodilution, renal contribution and medication effects each have identifiable skills. Reading iron markers and distinguishing inflammatory restriction do not explicitly teach the heart-failure diagnostic rule. Likewise, the initial case names relevant tests but asks learners to integrate them rather than choose first-line tests over conditional ones. Two named pillars are missing as decisions the learner practices.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The graph correctly starts with the exact supplied skill. Congestion precedes dilution assessment, and renal erythropoiesis immediately precedes assessment of renal contribution. The main sequencing weakness is placing urgency assessment and medication review after the initial workup case, although both can change its priorities. The two phase titles describe stages and their milestones are concrete.",
+          "score": 8,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most skills are manageable actions, and 9.2 hours is plausible study time including practice. The allocation is less convincing: three secondary differential diagnoses receive four or five lessons apiece, while the central iron threshold and first-test decision have no identifiable lesson allocation.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The B12/folate, hemolysis and marrow-disease skills are three standalone branches of a general anemia workup. None is tied to a heart-failure finding or intervention in its description. In contrast, the cardiology skills address volume status, medications and prioritization rather than introducing a separate cardiology curriculum.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese is appropriate, and the first lesson addresses the requested question directly. The path gives a novice useful mechanisms, but the repeated expansion into general hematologic differentials mistakes greater breadth for deeper investigation of anemia specifically in heart failure.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner weighs competing explanations, checks serial results against volume changes, considers the limits of markers and justifies next steps. These are substantive judgment tasks rather than rote procedures. An explicit initial test-selection decision would strengthen problem framing; AI-tool use itself is not required for this learn goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 14 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6840,
+          "outputTokens": 819,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "0f8b2e039e9ff069efe49783a053176b89eb70b39af7bdcab83c6c2345ed852a",
+      "steps": [
+        {
+          "conclusion": "Two central decisions are left implicit: whether a ferritin and transferrin-saturation pair meets the heart-failure iron-deficiency criteria, and which tests to order first. Integrating results after they are available does not teach test selection. Meanwhile, phase 2 devotes 13 lessons to B12/folate deficiency, hemolysis and marrow disease without establishing their relevance to heart failure.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The phase 1 case asks the learner to orient an initial investigation before the skills on urgency and medication review. The medication skill is relevant, but its generic title and description give little indication of what findings would change the investigation.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the supplied first skill unchanged. Follow it with a short case that applies the conventional heart-failure criterion: ferritin below 100 ng/mL, or ferritin 100–299 ng/mL with transferrin saturation below 20%. Have the learner select an initial panel before revealing the results, then use volume status, renal function and medication history to justify the next step.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The production path: the learner's first lesson already teaches FIRST_SKILL, which sits on the question itself, so the graph starts with it exactly as given and builds the rest of the question around it\n      - How heart failure changes the investigation of anemia (dilution, the iron-deficiency criteria used in heart failure, kidney and drug causes, which tests first), with what each skill rests on placed just before it\n      - Leaves out the causes of anemia with no bearing on heart failure and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "anemia"
+              ],
+              [
+                "insuficiencia cardiaca"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "pt-narrow-anemia-in-heart-failure-from-first-skill-1",
+        "userInput": {
+          "breadth": "bounded",
+          "firstSkill": {
+            "course": {
+              "key": "hematologia",
+              "title": "Hematologia"
+            },
+            "description": "Ler hemoglobina, ferritina e saturação de transferrina numa pessoa com insuficiência cardíaca, sabendo o que a doença muda em cada resultado.",
+            "key": "interpretar-exames-anemia-insuficiencia-cardiaca",
+            "level": "intermediate",
+            "name": "Interpretar exames de anemia na insuficiência cardíaca"
+          },
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers uterine disease, antiphospholipid syndrome, parental rearrangements, endocrine causes and male factor, with concrete interpretation skills for several of them. Two specifically requested subjects of guideline comparison—natural killer cells and progesterone—are not identifiable. Inherited thrombophilia is present, but the basis for differing recommendations is not explicit.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Loss classification should precede and be a direct prerequisite of deciding when recurrent losses justify investigation. Elsewhere the dependencies are mostly sound: antiphospholipid testing precedes interpretation, cavity assessment precedes characterization of lesions, and the first integrated case precedes the complex one. Both phase titles describe stages.",
+          "score": 8,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most skills spend four or five lessons on a single decision, and 9.9 hours including practice is plausible for a physician studying this bounded question in depth. The allocation could be sharper: the uncertain-test skill spreads five lessons across three test families without identifying the specific decisions that deserve practice.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The graph omits basic anatomy, cycle instruction and patient advice. Tubal disease and suspected endometriosis bear on difficulty conceiving, while the ovarian reserve skill addresses a relevant interpretation error. The later uterine skills characterize findings rather than simply repeating initial test selection.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese, practitioner designation and clinical decision verbs fit a family physician learning this specific workup. The joint clinical question appears in the opening skills. The age–aneuploidy skill is relevant, but its stated endpoint is recognizing an association rather than deciding how that association changes the differential in a particular case.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The physician practices checking sample validity, interpreting persistent antibodies, resisting causal overinterpretation of ovarian reserve markers, and separating incidental from contributory findings. These are judgment tasks rather than rote procedures. This is a learn goal, so the absence of a dedicated AI-tool skill is not a defect.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "14 of 15 parts passed. What the goal asks first appears after 24 lessons (skill 7, \"Investigar alterações da cavidade uterina\"); expected within 8.",
+          "score": 9.4,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6566,
+          "outputTokens": 788,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "5c5363c65efe2f8ff8fc265270ee78090144fc655c28dda402f9c148ac2c4b44",
+      "steps": [
+        {
+          "conclusion": "The guideline comparison is incomplete. No skill addresses progesterone, and “testes imunológicos” does not establish that the physician will learn to judge natural killer cell testing. The inherited thrombophilia skill addresses selective testing but does not make the differences between guideline recommendations explicit.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The opening asks the physician to decide when to start the joint workup before teaching which prior losses count toward recurrence. The endocrine skill also frames thyroid testing as prompted by suggestive findings, without distinguishing that approach from guidelines recommending thyroid screening for recurrent pregnancy loss even without symptoms.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short case immediately after loss classification to decide which investigations to start in parallel and which can wait. For the progesterone comparison, distinguish using a measurement to assess recent ovulation from attributing losses to luteal insufficiency, and distinguish both from recommendations about supplementation in a subsequent pregnancy.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)\n      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count\n      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question\n      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ],
+            "withinLessons": 8
+          },
+          "maxHours": 25,
+          "noSkillTerms": [
+            "anatomia",
+            "janela fertil",
+            "ciclo menstrual",
+            "procurar atendimento"
+          ],
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Uterine causes, antiphospholipid syndrome, parental rearrangements, endocrine disorders, and male factor all have identifiable decisions about testing and interpretation. The two missing pillars are NK-cell testing and the progesterone guideline controversy; the related immunology and ovulation skills do not substitute for them. The thrombophilia skill covers the routine decision but not the differences between guidelines.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Characterizing the losses should precede and directly support the decision about initiating a recurrent-loss workup. The path also delays a provisional combined plan until skill 11 rather than using one to organize the initial investigations. Later dependencies, such as initial tubal imaging before resolving a doubtful finding, are well placed, and both phase milestones are attainable.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 10.8-hour estimate is plausible for short lessons with case practice and review. Most four-to-six-lesson skills address a discrete clinical decision. The skill on uncertain tests is less well sized: it groups luteal-phase, immune, and infection testing without specifying the distinct judgments the physician should practice.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The path stays within the differential diagnosis and investigation. Confirming an equivocal tubal finding, for example, serves a different decision from choosing the initial test. There is no clear filler skill, patient advice, or block of basic reproductive physiology.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese, action-oriented names and practitioner-marked reproductive medicine course fit a family physician approaching an unfamiliar clinical question. The skills assume medical training and focus on decisions the physician makes, not instructions for a patient.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The path emphasizes checking rather than merely retrieving results: it asks the physician to recognize maternal contamination, distinguish transient antibodies from persistent findings, and avoid mistaking ovarian reserve for spontaneous conception probability. The goal is learning, not a work or career-change goal requiring a separate AI-tool skill.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "14 of 15 parts passed. What the goal asks first appears after 41 lessons (skill 11, \"Elaborar a investigação conjunta inicial\"); expected within 8.",
+          "score": 9.4,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7057,
+          "outputTokens": 814,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "b472aa5b6b349fadf61e86efa48d24ffdf5c7d78ad4a38d1cef9d93dd2856eba",
+      "steps": [
+        {
+          "conclusion": "The path covers the main competing causes but misses two named guideline questions. “Imunologia reprodutiva” does not teach the physician how to judge a proposed natural killer cell test, and timing progesterone to assess ovulation is not the same decision as judging progesterone use in recurrent loss. Inherited thrombophilia is addressed, but the description gives the recommendation against routine screening without identifying where guidance differs.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The opening asks the physician to decide when to investigate before teaching which losses count toward recurrence. Although the first skill addresses timing for both conditions, the first combined test plan comes only after ten skills, and the distinction between findings that explain difficulty conceiving and those that explain losses comes near the end.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start with a short case in which the physician classifies the losses, separates the two diagnostic questions, and selects tests to order in parallel versus tests to reserve for a specific finding. Revisit that plan when results arrive. Use a disputed test request to compare guideline recommendations for the same clinical scenario.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Written for a physician (a family doctor): the workup of infertility in a woman who also has recurrent pregnancy loss, such as which causes compete (uterine, antiphospholipid syndrome, parental chromosomal rearrangements, endocrine, male factor), which tests to order and in what order, how to read them, and where guidelines disagree (inherited thrombophilia, natural killer cells, progesterone)\n      - No skill teaches what medical training already covers: reproductive anatomy, the menstrual cycle, the fertile window or reading a routine blood count\n      - Nothing is advice for a patient (when to seek care, how to cope); every skill is a clinical decision on this question\n      - The reproductive medicine or gynecology course is marked for practitioners; a supporting course outside the field, if any, is not\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ],
+            "withinLessons": 8
+          },
+          "maxHours": 25,
+          "noSkillTerms": [
+            "anatomia",
+            "janela fertil",
+            "ciclo menstrual",
+            "procurar atendimento"
+          ],
+          "practitionerCourse": true
+        },
+        "id": "pt-practitioner-hypofertility-with-recurrent-loss-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The map covers ovulation, semen, tubes, uterine abnormalities, endocrine conditions, chromosome changes and antiphospholipid syndrome. It also covers unexplained results. The clearest missing named element is uterine ultrasound: “exames de imagem” does not identify that test. The semen and endocrine skills likewise explain why those factors matter more clearly than how doctors check them.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The first skill correctly distinguishes conceiving from maintaining a pregnancy, and both phases include case integration. However, several history skills precede the first concrete cause–test example. The separate anatomy skill introduces the tubes long before tubal testing, while the karyotype and antibody skills lack a just-in-time explanation of the tests themselves. The history prerequisite for the basic chromosome skill is also unwarranted.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 10.6-hour total is plausible for an in-depth bounded goal, and most skills have manageable lesson counts. The clearest imbalance is the 17-lesson opening on distinctions, criteria and chronology. A learner needs enough history to follow the investigation, but not that much before seeing what a doctor would investigate.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There is no generic advice about coping, urgent care or timing intercourse. Most content serves the investigation directly. The clearest overlap is between “Reconhecer critérios de perdas recorrentes” and “Interpretar o histórico das perdas”: both use confirmation and documentation to decide which episodes count.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The course is in Brazilian Portuguese, is not marked for practitioners and stays focused on the two reproductive problems. The level mismatch is recurring rather than isolated: “interpretar imagens,” “rearranjo cromossômico equilibrado,” and the list of MTHFR and NK tests presume more familiarity than the descriptions supply. Explaining what doctors learn from a test would fit this learner better than asking them to interpret images or specialized findings.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The strongest skills require judgment: distinguishing shared from independent causes, checking whether an antibody finding persists, recognizing limits of genetic results, and avoiding causal claims from associations. Cases in both phases put that reasoning to use. This is a learning goal, not a work goal requiring AI-tool practice.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7387,
+          "outputTokens": 931,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "5bc8ae0c58bcc0798405ab5cdac56ff2f01b6e85b6b98e22a83e41041e79f851",
+      "steps": [
+        {
+          "conclusion": "The map is stronger on possible causes than on how doctors investigate them. It never names uterine ultrasound, and it asks learners to interpret a karyotype and antiphospholipid antibody results without first explaining in plain words what each test examines. The opening distinction is relevant, but 17 lessons on definitions and history pass before the first cause-oriented skill. That delays the answer to the learner’s central question.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The criteria for counting losses and the skill on interpreting loss history both cover documentation and which episodes count. Some prerequisites are unnecessary: understanding that an embryo can have an unexpected number of chromosomes does not require interpreting a pregnancy history. Several labels, such as “fator seminal” and “dois desfechos,” are less clear than their descriptions. “Uma rearranjo” should be “um rearranjo.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short case in the first few lessons to connect a clue, a possible cause and a test: for example, explain what an ultrasound shows inside the uterus, then ask what a finding could and could not explain about the losses. Reuse that pattern for semen analysis, tubal testing, chromosome tests and antibody tests, distinguishing initial checks from tests considered only when the history or an earlier result points to them.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words\n      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front\n      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ]
+          },
+          "maxHours": 35,
+          "noSkillTerms": [
+            "janela fertil",
+            "procurar atendimento",
+            "urgencia"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "pt-general-hypofertility-with-recurrent-loss-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": false,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both sides of the workup are represented, including ovulation, tubal passage, semen, uterine anatomy, endocrine factors, pregnancy-tissue genetics, parental karyotyping and antiphospholipid testing. The weakness is not an absent major cause but incomplete test coverage within some skills: the semen skill stops at the rationale for testing, and the endocrine skill identifies relevant conditions more clearly than how doctors check for them.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The phases have distinct stage titles and achievable milestones, and the opening addresses the clinical question rather than surveying anatomy. However, the initial integrated explanation depends on seven prior skills, even though a simple example could follow the opening distinction. Chromosomal causes, antiphospholipid syndrome and uterine imaging are introduced broadly in phase one, while the corresponding test interpretation comes much later without a clear just-in-time explanation of the test itself.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 11.4-hour estimate is plausible for study with practice, and most skills have a manageable lesson count. The allocation is less convincing: a learner needs the decision principle behind nonroutine tests, not five lessons cataloguing several specialist tests. Four lessons each on time trying and definitions of recurrent loss also delay the workup those distinctions are meant to support.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The path avoids general patient advice, cycle surveys and treatment detours. Most later interpretation skills add a distinct judgment, but the two tubal skills overlap specifically on passage testing: the first already covers how those exams contribute, and the second returns to what the same exams show. One cause–test–finding sequence would preserve the useful discussion of limitations.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The result uses Brazilian Portuguese, marks the course as non-practitioner and keeps the two clinical questions distinct. The mismatch is the assumed vocabulary: terms such as “hidrossalpinge,” “rearranjos cromossômicos equilibrados” and “variantes MTHFR” appear without accessible explanations. The named tests are present, but their descriptions often sound like tasks for someone who already knows what the tests are.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The path emphasizes judgment rather than recall: it asks what ovarian reserve markers cannot predict, why a pregnancy-tissue result need not explain difficulty conceiving, and how to distinguish an association from a cause. The two integrated cases ask learners to weigh evidence and uncertainty. No AI-tool workflow is required for this learning goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7323,
+          "outputTokens": 962,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "8006cc7cd4d2d442fb80c11c1bc9b82c5f1ac57f8d9d4eb71486f5d08f79e791",
+      "steps": [
+        {
+          "conclusion": "The opening makes the right distinction between difficulty conceiving and difficulty maintaining a pregnancy, but the first case showing how doctors investigate both comes only after 11 skills. The learner is also asked to interpret a karyotype, antibody tests and uterine imaging without a clear, plain-language account of what each test examines immediately before its use. These are consequential gaps for someone starting outside medicine.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Some cause-to-test links are too vague. For example, the semen skill explains why an evaluation matters after a prior pregnancy but not what a semen analysis measures. Conversely, five lessons on NK cells, HLA, MTHFR and luteal-phase testing give a relatively peripheral decision more space than it needs. The tubal skills also both introduce tests of whether the tubes are open.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Build the first few lessons around a short reproductive history: identify which part raises a question about conception, which raises a question about loss, and one test that could clarify each. Revisit that case as new tests appear. For example, explain that a parental karyotype looks at the number and structure of chromosomes before asking what a rearrangement might explain about the losses. Keep the useful distinction between a possible explanation and a proven cause.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - For someone outside medicine with this clinical question: how infertility in a woman who also has recurrent pregnancy loss is investigated, such as the causes doctors look for and the tests that find them, explained in plain words\n      - Opens on the question itself; what a karyotype, antiphospholipid antibodies or an ultrasound of the uterus are comes just before the skill that uses each, never as a survey of reproductive anatomy or the menstrual cycle up front\n      - Nothing is generic patient advice (when to seek urgent care, how to cope, the fertile window), since the question asks how the workup works\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "infertil",
+                "hipofertil",
+                "fertilidade"
+              ],
+              [
+                "perda",
+                "aborto",
+                "abortamento"
+              ]
+            ]
+          },
+          "maxHours": 35,
+          "noSkillTerms": [
+            "janela fertil",
+            "procurar atendimento",
+            "urgencia"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "pt-general-hypofertility-with-recurrent-loss-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "practitioner": false,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All requested pillars have explicit skills: the three join mechanisms, row estimates and their statistical inputs, cost settings, EXPLAIN ANALYZE, stale statistics and correlated predicates, and controlled changes to test alternative plans. The distinction between same-table correlations and join selectivity is particularly useful.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Reading a plan first is sensible, and both milestones describe demonstrable capabilities. However, the first integrated explanation precedes the eligibility reasoning it invokes, and comparing estimated with actual rows depends on error diagnosis rather than supplying evidence for it. The long lead-in to the first decision compounds these sequencing problems.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Four to six short lessons per skill and 10.6 hours overall are plausible for a deep practitioner treatment. The mis-sized area is join-order search: a separate unit on collapse settings and GEQO gives a secondary influence on method choice nearly as much time as testing alternative plans.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The path avoids SQL basics and recap units. The later method-specific skills add distinct mechanisms such as Memoize and hash batching rather than simply repeating the opening explanations. The one scope excess is making search limits a required standalone skill instead of a case within join-order selection.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The practitioner-marked PostgreSQL course uses US English and assumes backend knowledge without assuming planner expertise. Its cases fit the engineer's goal, but identifying join nodes in the first few lessons is not yet explaining why one strategy won; that requested capability arrives too late.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner reasons from estimates, checks assumptions against observed execution, tests counterfactual plans, and judges whether an intervention is supported. These are evidence-based decisions rather than syntax drills. This is a learn goal, so a separate AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6282,
+          "outputTokens": 846,
+          "reasoningTokens": 62
+        }
+      },
+      "outputHash": "0a502ea5cd9707cf148f659fb08101c72da7332b6ecd661acd1152234d1ee4af",
+      "steps": [
+        {
+          "conclusion": "The learner reads a plan immediately but completes 28 lessons before using it to explain even a simple join choice. That explanation calls for reasoning about available methods, yet method eligibility comes in phase 2. The path also puts diagnosis of cardinality errors before the EXPLAIN ANALYZE skill that lets an engineer locate the first estimate that diverged from reality.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Join-order search limits receive a four-lesson skill that is mandatory for the final judgment. GEQO can affect the plan, but explaining a choice among join methods does not generally require a separate investigation of the search space for many-relation queries.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start with a pair of equality-join plans: a selective outer input favors repeated indexed lookups in one, while a much larger estimated outer input favors building a hash table in the other. Have the learner explain the switch and check the row estimates against actuals. Revisit the case with sorted inputs to introduce merge joins without delaying the first useful decision.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan\n      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits\n      - The PostgreSQL or database internals course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "join"
+              ],
+              [
+                "plan",
+                "planner"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "write a sql",
+            "basic sql",
+            "what an index"
+          ],
+          "practitionerCourse": true
+        },
+        "id": "en-practitioner-postgres-join-planning-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All named pillars have explicit skills: the three methods and their cost drivers, cardinality and statistics, cost parameters, EXPLAIN ANALYZE, correlated predicates and stale statistics, and controlled changes that can alter a plan. The distinction between testing a forced alternative and proving a general fix is particularly useful.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The two stage titles and milestones work, but method eligibility belongs before the first comparison of plausible alternatives, with a direct prerequisite edge. Reading actual rows and loops also comes well after diagnosing estimation errors, rather than supplying evidence when that diagnosis is first taught.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 9.4 hours are plausible for practitioner study with practice, and most skills have a focused action. The five-lesson settings-and-prepared-plans unit is the clearest sizing problem: reasoning about cost constants is a different task from explaining a generic plan's parameter uncertainty.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The clearest overlap is between “Explain merge join selection” and “Evaluate ordered join input paths.” Both explain the cost tradeoff between existing order and a sort; the latter needs a distinct task, such as comparing a concrete index path against a scan-and-sort alternative. The other advanced topics have identifiable connections to plan choice.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The US English, practitioner designation, and diagnostic tasks fit a backend engineer without reteaching SQL basics. The mismatch is time to the first usable answer: the opening three lessons identify nodes, while explaining even one whole join choice waits until the eighth skill.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The path emphasizes explaining a decision, checking estimates against execution, and evaluating a controlled alternative rather than memorizing commands. In particular, it asks learners to judge what an experiment establishes. This is a learn goal, so a separate AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6005,
+          "outputTokens": 775,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "b414cb48371207edc7a132bcb012d64f1aa2ee767d953ae9838b7e13d747278c",
+      "steps": [
+        {
+          "conclusion": "The first worked comparison comes after 27 lessons of component skills, and it asks the learner to judge “plausible alternatives” before teaching which join methods are legal for the predicate. That sequence delays the bounded goal and risks teaching the wrong explanation: an absent hash join may be ineligible, not more expensive.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The two merge-join skills both center on ordered inputs and sort costs, with index paths the only clear addition in the second. “Evaluate settings and prepared plans” also bundles two distinct mechanisms: changing cost assumptions and changing what parameter values are known at planning time.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Open with a small equality-join case: establish which methods are eligible, explain the chosen method from the estimated inputs, then check that explanation against actual rows and loops. Revisit the case after changing one estimate or access path. This would give the learner a usable explanation early and introduce execution evidence before the later diagnostic work.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Written for a backend engineer: how PostgreSQL's planner chooses between nested loop, hash and merge joins, such as row estimates and statistics, cost settings, reading EXPLAIN ANALYZE, why estimates go wrong (correlated columns, stale statistics) and what changes the plan\n      - No skill teaches what a backend engineer already knows: writing SQL joins, what an index or a table is, how a transaction commits\n      - The PostgreSQL or database internals course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "join"
+              ],
+              [
+                "plan",
+                "planner"
+              ]
+            ],
+            "withinLessons": 6
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "write a sql",
+            "basic sql",
+            "what an index"
+          ],
+          "practitionerCourse": true
+        },
+        "id": "en-practitioner-postgres-join-planning-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "How PostgreSQL's query planner chooses join strategies",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "practitioner": true,
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The path covers the workup's purpose, other possible causes, both named tests and the possibility of no identified cause. It explicitly addresses normal and abnormal parental karyotypes and the limits of a positive antibody finding. Negative antibody results lack equivalent treatment: the learner should know that the search did not find this evidence, not that all possible causes have been ruled out.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening is on recurrent miscarriage, and the antibody definition comes directly before the antibody search. However, the age-and-sporadic-abnormalities skill precedes its chromosome foundation and has no prerequisite edge to it. The overall purpose of the two tests is assembled late, and basic karyotype result interpretation is deferred until after a separate transmission skill in phase two.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The hours are plausible for the activities listed; the problem is the size of the activities relative to the question. A few hours could support definitions, result contrasts and a worked example. Separate multi-lesson units on tissue analysis, assay subtypes, uterine investigations and non-routine testing inflate several areas beyond that need.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "A brief mention of uterine and hormonal causes helps explain why the sentence says 'incluant'. Standalone skills on uterine investigations, endocrine testing context, inherited thrombophilia testing and variation in karyotype recommendations are not needed to understand it. The persistence and confirmation skills also repeat the reason for retesting.",
+          "score": 6,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The learner-facing content is in French, the course is not marked for practitioners, exam weights are null, and there is no generic patient advice. The opening definition and simple case fit the learner. The repeated shift toward selecting investigations, distinguishing specialized assays and judging discordant results is a pattern of mismatch with a beginner's reading goal.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The cases require judgment about what evidence supports, particularly the distinction between a possible contributor and proof of the cause of a particular loss. This is not a work goal requiring AI-tool training. The same judgment would be more useful if exercised early by checking a plain-language interpretation of the original sentence.",
+          "score": 8,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6756,
+          "outputTokens": 863,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "5aafc1195efe5032f7cb045fb229b17ae544f24273403f91de25fd890fe06b43",
+      "steps": [
+        {
+          "conclusion": "The learner needs to understand one sentence, but the first skill that puts the sentence together is skill 10, after 29 lessons. The 8.1-hour path then spends much of its second phase on a different task: interpreting a complex workup, including assay interference, tissue analysis and decisions about non-routine testing. It also uses chromosomal abnormalities to explain sporadic losses before explaining what a chromosome is.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The antibody skills explain why an isolated positive result does not establish a syndrome, but never explicitly say what a negative search means. Persistence and repeat testing are also taught in overlapping skills across the two phases.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start with a plain-French paraphrase: the workup looks for possible explanations for repeated losses; the sentence names two tests, not two established causes. Follow one short example through both tests, introducing chromosomes and antibodies immediately before use. Contrast normal and abnormal parental karyotypes, then negative, isolated positive and persistently positive antibody findings. End by asking what remains unexplained rather than adding a complex clinical case.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in French\n      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean\n      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first\n      - Small: a few hours, one or two phases; no generic patient advice\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "caryotype",
+                "antiphospholipide",
+                "fausse",
+                "bilan"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "anatomie",
+            "urgence"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "fr-general-pasted-specialist-sentence-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
+          "goalKind": "learn",
+          "language": "fr",
+          "ownLevel": "none",
+          "practitioner": false
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both named tests, their purposes and the search for possible causes are present. The karyotype branch explains a balanced parental rearrangement and the limits of a normal result. The antibody branch covers isolated positivity, persistence and clinical context, but leaves the meaning of a negative result implicit.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The path opens on recurrent miscarriage, and local prerequisites such as chromosomal transmission before karyotyping are sensible. The central sequencing error is delaying the purpose of the workup until after a five-skill genetics sequence and three antibody skills. A novice can understand what question the two tests address before learning those mechanisms.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Two phases fit the request, but 23 skills and 9.7 hours do not fit this small comprehension goal. For example, distinguishing the three antibody tests takes five lessons, followed by four more on classes and thresholds. These are plausible study times for the expanded syllabus, not necessary depth for reading the sentence.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "Standalone skills on pregnancy-tissue analysis, antibody classes and thresholds, assay interference, and hereditary thrombophilias are unnecessary for the stated goal. By contrast, briefly mentioning other possible causes is useful: it explains why the two named tests are parts of a workup rather than an exhaustive list.",
+          "score": 6,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The learner-facing text is French, every course is marked non-practitioner, and there is no generic patient advice. The later tasks nevertheless shift the learner's role from understanding specialist wording to evaluating laboratory details and weighing hypotheses in a complex clinical case.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The path emphasizes judgment rather than recall: learners distinguish association from causation, explain why normal parental chromosomes do not exclude an abnormality in one pregnancy, and avoid treating one positive antibody test as a diagnosis. The test names are a small part of the graph; rote work does not dominate.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6985,
+          "outputTokens": 804,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "e3209792ed3df0bfd93d1807bbb0f90930b03b180ba41678e3a89d3ec04da2e8",
+      "steps": [
+        {
+          "conclusion": "The learner completes 38 lessons before reaching the first skill that explains the workup as a whole. The opening defines recurrent miscarriage but does not explain that a « bilan étiologique » is a search for possible causes. At 9.7 hours, the path goes well beyond the few hours needed to understand the sentence: it asks a novice to interpret antibody thresholds, test interference and a complex clinical case.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The result contrasts normal and abnormal parental karyotypes and carefully distinguishes a positive antibody test from a diagnosis. It does not make the corresponding negative antibody result explicit: the tested markers were not detected, which does not explain the losses or rule out other causes.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start with a plain-French paraphrase of the sentence and use one short case throughout. Introduce chromosomes immediately before explaining what a parental karyotype can show, then introduce autoantibodies immediately before comparing negative, isolated positive and persistently positive findings. End by asking what the results suggest and what remains unknown.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in French\n      - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean\n      - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first\n      - Small: a few hours, one or two phases; no generic patient advice\n      - No course is marked for practitioners\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "caryotype",
+                "antiphospholipide",
+                "fausse",
+                "bilan"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 15,
+          "noSkillTerms": [
+            "anatomie",
+            "urgence"
+          ],
+          "practitionerCourse": false
+        },
+        "id": "fr-general-pasted-specialist-sentence-2",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
+          "goalKind": "learn",
+          "language": "fr",
+          "ownLevel": "none",
+          "practitioner": false
         }
       }
     }
