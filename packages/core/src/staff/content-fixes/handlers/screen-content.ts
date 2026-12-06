@@ -12,6 +12,7 @@ import { ROMANIZATION_RULE, isRomanizationOf } from "../../../library/language/_
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
+import { toSourceVersions } from "../../../library/sources/content-review-flags";
 import {
   describeContentIssues,
   safeParseStepContent,
@@ -43,6 +44,30 @@ function romanizationProblem(kind: StepKind, content: Json): string | null {
 
 function field(content: unknown, key: string) {
   return isJsonObject(content) ? content[key] : undefined;
+}
+
+function challengeNodes(content: unknown): unknown[] {
+  const nodes = field(content, "nodes");
+  return Array.isArray(nodes) ? nodes : [];
+}
+
+export function screenTableSources({ content, tables }: { content: Json; tables: DataTables }) {
+  const bindings = [
+    field(content, "data"),
+    field(field(content, "explore"), "data"),
+    field(content, "visual"),
+    ...challengeNodes(content).map((node) => field(node, "visual")),
+  ];
+
+  const drawn = bindings.map((binding) => field(binding, "drawnFrom"));
+
+  return toSourceVersions(
+    tables.filter(({ id, sourceHash }) =>
+      drawn.some(
+        (binding) => field(binding, "table") === id && field(binding, "sourceHash") === sourceHash,
+      ),
+    ),
+  );
 }
 
 function screenSourceCredit({
@@ -102,17 +127,11 @@ function visualProblems({
 }
 
 function challengeVisualProblems({ before, content, tables }: DataCheck): string[] {
-  const nodes = field(content, "nodes");
-  const previous = field(before, "nodes");
-
   const beforeById = new Map(
-    (Array.isArray(previous) ? previous : []).map((node) => [
-      field(node, "id"),
-      field(node, "visual"),
-    ]),
+    challengeNodes(before).map((node) => [field(node, "id"), field(node, "visual")]),
   );
 
-  return (Array.isArray(nodes) ? nodes : []).flatMap((node) =>
+  return challengeNodes(content).flatMap((node) =>
     visualProblems({
       before: beforeById.get(field(node, "id")),
       tables,

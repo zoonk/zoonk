@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { activityDataSchema } from "../../../../library/activities/activity-schemas";
 import { getLessonScreenSkillId } from "../../../../library/lessons/_utils/lesson-screen-skill";
 import { findQuestionMatch } from "../../../../library/lessons/_utils/screen-question-item";
-import { toTableSourceVersion } from "../../../../library/quality/_utils/table-cells";
 import { toCheckQuestion } from "../../../../library/steps/_utils/check-question";
 import { STEP_CONTRACT_VERSION } from "../../../../library/steps/contract/step-contract";
 import { type ContentFixEffect } from "../../contract";
+import { screenTableSources } from "../screen-content";
 import { prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
 import { editVariants, setContent } from "./content";
@@ -20,19 +19,6 @@ import { type resolveVocabulary } from "./vocabulary";
 type Entry = ScreenList["screens"][number];
 type AddedEntry = Extract<Entry, { kind: string }>;
 type Vocabulary = Awaited<ReturnType<typeof resolveVocabulary>>;
-
-function activitySources({ entry, tables }: { entry: AddedEntry; tables: ScreenLesson["tables"] }) {
-  const data = entry.kind === "activity" ? activityDataSchema.safeParse(entry.content?.data) : null;
-
-  if (!data?.success || !("source" in data.data) || !data.data.drawnFrom) {
-    return [];
-  }
-
-  const { sourceHash, table } = data.data.drawnFrom;
-  const confirmed = tables.find((row) => row.id === table && row.sourceHash === sourceHash);
-
-  return confirmed ? [toTableSourceVersion(confirmed)] : [];
-}
 
 function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesson }): Screen {
   return {
@@ -55,7 +41,7 @@ function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesso
     }),
     sourceId: null,
     sourcePage: null,
-    sources: activitySources({ entry, tables: lesson.tables }),
+    sources: [],
     variants: [],
     wordId: null,
   };
@@ -210,6 +196,8 @@ export function buildScreens({
         screen,
         vocabulary,
       });
+
+      screen.sources = screenTableSources({ content: screen.content, tables: lesson.tables });
     }
 
     setPictureRequest({ entry, path, problems, screen });
