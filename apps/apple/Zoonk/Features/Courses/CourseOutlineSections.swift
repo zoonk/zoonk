@@ -142,7 +142,8 @@ struct CourseOutlineSections: View {
             isOpen: learner.opens(level, isFirst: level == bands.first?.level),
             disclosures: $disclosures)
         } else {
-          UnwrittenLevel(level: level, isHere: learner.isHere(level: level))
+          UnwrittenLevel(
+            level: level, audience: detail.course.audience, isHere: learner.isHere(level: level))
         }
       }
     }
@@ -187,7 +188,9 @@ private struct CourseLevelOutline: View {
           disclosures: $disclosures, key: key)
       } label: {
         OutlineZoneLabel(chapters: band.chapters, expanded: isExpanded.wrappedValue) {
-          LevelTitle(level: band.level, isHere: learner.isHere(level: band.level))
+          LevelTitle(
+            level: band.level, audience: course.audience,
+            isHere: learner.isHere(level: band.level))
         }
       }
     }
@@ -273,12 +276,13 @@ private struct OutlineDisclosure<Label: View, Content: View>: View {
 /// promises. It has nothing to open.
 private struct UnwrittenLevel: View {
   let level: CourseLevel
+  let audience: String?
   let isHere: Bool
 
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 2) {
-        LevelTitle(level: level, isHere: isHere)
+        LevelTitle(level: level, audience: audience, isHere: isHere)
 
         Text(
           "Chapters are ready by the time you reach this level.", tableName: "Courses",
@@ -295,6 +299,7 @@ private struct UnwrittenLevel: View {
 
 private struct LevelTitle: View {
   let level: CourseLevel
+  let audience: String?
   let isHere: Bool
 
   var body: some View {
@@ -312,7 +317,7 @@ private struct LevelTitle: View {
   }
 
   private var title: some View {
-    Text(level.localizedTitle)
+    Text(level.title(audience: audience))
       .typeStyle(.body.weight(.semibold))
   }
 

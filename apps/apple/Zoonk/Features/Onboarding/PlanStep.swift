@@ -640,6 +640,7 @@ private struct PlanReveal: View {
             PlanChoiceLine(line: line) { adjusting = .choice(choice.group) }
           }
         }
+        PlanAudienceLine(goal: goal) { adjusting = .audience }
       }
       .listRowBackground(Color.clear)
     } header: {

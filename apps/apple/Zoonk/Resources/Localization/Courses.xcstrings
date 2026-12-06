@@ -7868,6 +7868,12 @@
           }
         }
       }
+    },
+    "Essentials" : {
+      "comment" : "Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong"
+    },
+    "For everyone" : {
+      "comment" : "Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field."
     }
   },
   "version" : "1.0"

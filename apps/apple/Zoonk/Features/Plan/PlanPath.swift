@@ -842,7 +842,7 @@ struct PlanChoiceLine: View {
       AttributedString(line),
       action: String(
         localized: "Change", table: "Plan",
-        comment: "Opens the plan's settings to change the option of an exam's choice it follows"),
+        comment: "Opens the plan's settings to change what the line before it says"),
       separator: "\u{00A0}· ", perform: change
     )
     .typeStyle(.body)

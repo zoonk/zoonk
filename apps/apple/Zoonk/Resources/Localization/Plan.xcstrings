@@ -14424,7 +14424,7 @@
       }
     },
     "Change" : {
-      "comment" : "Opens how the learner will use a tool\nOpens the plan's prerequisites to change them\nOpens the plan's settings to change the option of an exam's choice it follows",
+      "comment" : "Opens how the learner will use a tool\nOpens the plan's prerequisites to change them\nOpens the plan's settings to change what the line before it says",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14484,65 +14484,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Değiştir"
-          }
-        }
-      }
-    },
-    "Change background" : {
-      "comment" : "Confirms a new background for the goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hintergrund ändern"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambiar experiencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changer d’expérience"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambia esperienza"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "経験を変更する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "경험 변경"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmień swoje doświadczenie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mudar experiência"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan deneyimini değiştir"
           }
         }
       }
@@ -14661,65 +14602,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planımı değiştir"
-          }
-        }
-      }
-    },
-    "Change your background?" : {
-      "comment" : "Title of the question before a goal's lessons are written for another reader",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deinen Hintergrund ändern?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cambiar tu experiencia?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changer ton expérience ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuoi cambiare la tua esperienza?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "経験を変更しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "경험을 변경할까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmienić swoje doświadczenie?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mudar sua experiência?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan deneyimini değiştirmek istiyor musun?"
           }
         }
       }
@@ -17477,65 +17359,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamam."
-          }
-        }
-      }
-    },
-    "Done. Keep studying these lessons until the new ones are ready." : {
-      "comment" : "The learner switched whom their lessons are written for; new ones are being written",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erledigt. Lern weiter mit diesen Lektionen, bis die neuen fertig sind."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listo. Sigue estudiando estas lecciones hasta que las nuevas estén listas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est fait. Continue à étudier ces leçons jusqu’à ce que les nouvelles soient prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fatto. Continua a studiare queste lezioni finché le nuove non saranno pronte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了しました。新しいレッスンができるまで、今あるレッスンを続けて学習できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "변경했어요. 새 레슨이 준비될 때까지 지금 레슨을 계속 학습해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gotowe. Ucz się dalej z tymi lekcjami, aż przygotujemy nowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feito. Continue estudando estas aulas até as novas ficarem prontas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamam. Yeni dersler hazır olana kadar bu derslerle çalışmaya devam et."
           }
         }
       }
@@ -23219,242 +23042,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alan terimleri derslerde geçtikçe açıklanır"
-          }
-        }
-      }
-    },
-    "Lessons for someone in the field from now on." : {
-      "comment" : "Says the lessons are written for someone who works in the goal's field",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektionen für jemanden, der von jetzt an in diesem Fachgebiet arbeitet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecciones para alguien que trabaja en este campo de ahora en adelante."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des leçons pour quelqu’un qui travaille dans ce domaine à partir de maintenant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni per chi lavora nel settore, d’ora in poi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからは、この分野で働く人向けのレッスン。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앞으로 이 분야에서 일하는 분을 위한 레슨."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od teraz lekcje dla osoby pracującej w tej dziedzinie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas para quem trabalha na área daqui em diante."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bundan böyle dersler bu alanda çalışan biri için hazırlanacak."
-          }
-        }
-      }
-    },
-    "Lessons for someone in the field?" : {
-      "comment" : "Asks to write the lessons for someone who works in the goal's field",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektionen für jemanden, der in diesem Fachgebiet arbeitet?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Lecciones para alguien que trabaja en este campo?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des leçons pour quelqu’un qui travaille dans ce domaine ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni per chi lavora nel settore?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この分野で働く人向けのレッスン？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 분야에서 일하는 분을 위한 레슨?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lekcje dla osoby pracującej w tej dziedzinie?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas para quem trabalha na área?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu alanda çalışan biri için dersler?"
-          }
-        }
-      }
-    },
-    "Lessons for someone new to the field from now on." : {
-      "comment" : "Says the lessons are written for someone new to the goal's field",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektionen für jemanden, der von jetzt an neu in diesem Fachgebiet ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecciones para alguien que está empezando en este campo de ahora en adelante."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des leçons pour quelqu’un qui débute dans ce domaine à partir de maintenant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni per chi è alle prime armi nel settore, d’ora in poi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからは、この分野が初めての人向けのレッスン。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앞으로 이 분야를 처음 접하는 분을 위한 레슨."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od teraz lekcje dla osoby, która dopiero poznaje tę dziedzinę."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas para quem está começando na área daqui em diante."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bundan böyle dersler bu alanda yeni olan biri için hazırlanacak."
-          }
-        }
-      }
-    },
-    "Lessons for someone new to the field?" : {
-      "comment" : "Asks to write the lessons for someone new to the goal's field",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektionen für jemanden, der neu in diesem Fachgebiet ist?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Lecciones para alguien que está empezando en este campo?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des leçons pour quelqu’un qui débute dans ce domaine ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni per chi è alle prime armi nel settore?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この分野が初めての人向けのレッスン？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 분야를 처음 접하는 분을 위한 레슨?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lekcje dla osoby, która dopiero poznaje tę dziedzinę?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas para quem está começando na área?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu alanda yeni olan biri için dersler?"
           }
         }
       }
@@ -38022,124 +37609,6 @@
         }
       }
     },
-    "We'll write your next lessons for someone new to this field. Finished lessons stay done." : {
-      "comment" : "Under the question before switching to lessons for a newcomer",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erstellen deine nächsten Lektionen für jemanden, der neu in diesem Fachgebiet ist. Abgeschlossene Lektionen bleiben abgeschlossen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepararemos tus próximas lecciones para alguien que está empezando en este campo. Las lecciones que ya completaste no cambian."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous préparerons tes prochaines leçons pour quelqu’un qui débute dans ce domaine. Les leçons terminées le resteront."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepareremo le prossime lezioni per chi è alle prime armi in questo settore. Le lezioni completate restano tali."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからのレッスンは、この分野が初めての人向けに作成します。完了したレッスンはそのまま完了です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 레슨은 이 분야를 처음 접하는 분을 대상으로 만들게요. 완료한 레슨은 그대로 완료 상태로 남아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotujemy kolejne lekcje dla osoby, która dopiero poznaje tę dziedzinę. Ukończone lekcje pozostaną ukończone."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vamos criar suas próximas aulas para quem está começando nessa área. Aulas concluídas continuam concluídas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki derslerini bu alanda yeni olan biri için hazırlayacağız. Tamamladığın dersler tamamlanmış kalacak."
-          }
-        }
-      }
-    },
-    "We'll write your next lessons for someone who works in this field. Finished lessons stay done." : {
-      "comment" : "Under the question before switching to lessons for someone in the field",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erstellen deine nächsten Lektionen für jemanden, der in diesem Fachgebiet arbeitet. Abgeschlossene Lektionen bleiben abgeschlossen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepararemos tus próximas lecciones para alguien que trabaja en este campo. Las lecciones que ya completaste no cambian."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous préparerons tes prochaines leçons pour quelqu’un qui travaille dans ce domaine. Les leçons terminées le resteront."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepareremo le prossime lezioni per chi lavora in questo settore. Le lezioni completate restano tali."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからのレッスンは、この分野で働く人向けに作成します。完了したレッスンはそのまま完了です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 레슨은 이 분야에서 일하는 분을 대상으로 만들게요. 완료한 레슨은 그대로 완료 상태로 남아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotujemy kolejne lekcje dla osoby pracującej w tej dziedzinie. Ukończone lekcje pozostaną ukończone."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vamos criar suas próximas aulas para quem trabalha nessa área. Aulas concluídas continuam concluídas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki derslerini bu alanda çalışan biri için hazırlayacağız. Tamamladığın dersler tamamlanmış kalacak."
-          }
-        }
-      }
-    },
     "Wednesdays" : {
       "comment" : "Every Wednesday, as in 'Mock exams: Wednesdays'",
       "localizations" : {
@@ -42060,65 +41529,6 @@
         }
       }
     },
-    "Your background" : {
-      "comment" : "Title of a choice between working in the field of the goal's subject or being new to it",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Hintergrund"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu experiencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton expérience"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua esperienza"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "経験"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 경험"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje doświadczenie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua experiência"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu alandaki deneyimin"
-          }
-        }
-      }
-    },
     "Your call opens as soon as it's ready." : {
       "comment" : "A practice call opens by itself once it's written",
       "localizations" : {
@@ -45184,6 +44594,21 @@
           }
         }
       }
+    },
+    "Lessons for everyone from now on." : {
+      "comment" : "Says the goal's lessons are now written for anyone, explaining the field's terms"
+    },
+    "Lessons for everyone?" : {
+      "comment" : "Asks whether the goal's next lessons should be written for anyone, explaining the field's terms"
+    },
+    "Lessons for professionals from now on." : {
+      "comment" : "Says the goal's lessons are now written for people who work in its field, such as doctors"
+    },
+    "Lessons for professionals?" : {
+      "comment" : "Asks whether the goal's next lessons should be written for people who work in its field, such as doctors"
+    },
+    "Who your lessons are for" : {
+      "comment" : "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it"
     }
   },
   "version" : "1.0"

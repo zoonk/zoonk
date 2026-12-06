@@ -188,6 +188,7 @@ private func makeCourseSummary(
 ) -> CourseSummary {
   CourseSummary(
     audience: payload.audience?.rawValue,
+    audienceTwin: payload.audienceTwin,
     description: payload.description,
     estimatedMinutes: payload.estimatedMinutes,
     id: payload.id,

@@ -43,6 +43,7 @@ struct PlanDateSection: View {
           } label: {
             label.foregroundStyle(.primary)
           }
+          .disclosureChevron()
         }
       }
 

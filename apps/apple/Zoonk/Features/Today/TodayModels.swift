@@ -64,6 +64,7 @@ struct TodayView: Decodable, Equatable, Sendable {
     case insight
     case planChange
     case practice
+    case rebuild
     case sourceChange
     case suggestedGoal
     case uploadRequest
@@ -176,6 +177,9 @@ struct TodayView: Decodable, Equatable, Sendable {
   let notice: Notice?
   let planChange: PlanChange?
   let progress: Progress?
+  /// New lessons the learner asked for (another country or audience) while they're written, or
+  /// after writing them stopped; nil when none are owed.
+  var rebuild: ContentCountry.Rebuild? = nil
   var session: StudyDay
   /// The newest change to the source material the goal follows, in a sentence.
   let sourceChange: String?

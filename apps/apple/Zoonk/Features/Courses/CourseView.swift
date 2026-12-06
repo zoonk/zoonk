@@ -144,7 +144,7 @@ private struct CourseHeroSection: View {
         CourseMark(detail.course)
 
         if let subject = detail.course.subject {
-          Chip(Text(subject.localizedTitle))
+          CourseSubjectLabel(subject: subject)
         }
 
         Text(detail.course.title)
@@ -323,7 +323,7 @@ struct CheckLine<Content: View>: View {
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
       Image(systemName: "checkmark")
-        .foregroundStyle(.success)
+        .foregroundStyle(.mutedForeground)
         .markColumn()
         .accessibilityHidden(true)
 

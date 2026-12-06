@@ -6,6 +6,7 @@ struct TodayDayView: View {
   @Environment(AppRouter.self) private var router
   @Environment(TodayStore.self) private var store
   @Environment(PlanStore.self) private var plans
+  @Environment(LearnerSummaryStore.self) private var learner
 
   let view: TodayView
 
@@ -59,7 +60,7 @@ struct TodayDayView: View {
       PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
         ZoonkList {
           UnfinishedGoalSection()
-          aside
+          aside(leadsNotice: false)
           TodayPracticeSection(goalID: view.goal.id, language: language)
         }
       } content: { isBeside in
@@ -67,7 +68,10 @@ struct TodayDayView: View {
           ForEach(TodayPart.order(isBeside: isBeside), id: \.self) { part in
             switch part {
             case .header: header
-            case .notice: notice
+            case .notice:
+              if isBeside || !noticeIsRow {
+                notice
+              }
             case .day: day
             case .rest: rest
             }
@@ -127,6 +131,11 @@ struct TodayDayView: View {
     .task(id: lessonsReturnAt) {
       await rereadWhenLessonsReturn()
     }
+    .task(id: view.rebuild) {
+      if view.rebuild == .preparing {
+        await learner.followRebuild(goalID: view.goal.id)
+      }
+    }
     .onDisappear {
       tapTask.leave()
       examChoice?.cancel()
@@ -146,11 +155,11 @@ struct TodayDayView: View {
     // Main's tablet column: missions beside the week, preparation beside practice.
     if horizontalSizeClass == .regular {
       BlockGridSection {
-        aside
+        aside(leadsNotice: true)
         TodayPracticeSection(goalID: view.goal.id, language: language)
       }
     } else {
-      aside
+      aside(leadsNotice: true)
       TodayPracticeSection(goalID: view.goal.id, language: language)
     }
   }
@@ -318,7 +327,7 @@ struct TodayDayView: View {
   }
 
   @ViewBuilder
-  private var planChange: some View {
+  private func planChange(grouped: Bool = false) -> some View {
     if let shown = store.shownPlanChange(in: view) {
       TodayPlanChangeSection(
         view: view, shown: shown, next: store.nextPlanChange(in: view),
@@ -333,6 +342,7 @@ struct TodayDayView: View {
       } adjust: { section in
         adjusting = section
       }
+      .grouped(grouped)
     }
   }
 
@@ -348,7 +358,13 @@ struct TodayDayView: View {
   private var notice: some View {
     switch shownNotice ?? view.notice {
     case .planChange:
-      planChange
+      planChange()
+    case .rebuild:
+      if let rebuild = view.rebuild {
+        Section {
+          TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild)
+        }
+      }
     case .insight:
       if let insight = view.insight ?? answeredInsight {
         Section {
@@ -406,9 +422,41 @@ struct TodayDayView: View {
     }
   }
 
-  private var aside: some View {
+  /// Beside the day, the notice leads the day instead; under it, a notice that is a row leads these
+  /// rows, as main's `TodayStatusRows` does.
+  private func aside(leadsNotice: Bool) -> some View {
     TodayStatusSection(
-      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission)
+      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission
+    ) {
+      if leadsNotice, noticeIsRow {
+        noticeRow
+      }
+    }
+  }
+
+  private var noticeIsRow: Bool {
+    switch shownNotice ?? view.notice {
+    case .rebuild:
+      view.rebuild != nil
+    case .planChange:
+      store.shownPlanChange(in: view).map(TodayPlanChangeSection.isRow) ?? false
+    default:
+      false
+    }
+  }
+
+  @ViewBuilder
+  private var noticeRow: some View {
+    switch shownNotice ?? view.notice {
+    case .rebuild:
+      if let rebuild = view.rebuild {
+        TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild)
+      }
+    case .planChange:
+      planChange(grouped: true)
+    default:
+      EmptyView()
+    }
   }
 
   /// One line under the title at most, and only what changes today: a normal day has none. A

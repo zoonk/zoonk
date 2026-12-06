@@ -298,7 +298,7 @@ private struct ChapterStrip: View {
       return courseLevelBands(outline).map {
         StripGroup(
           chapters: $0.chapters, id: $0.level.rawValue,
-          label: String(localized: $0.level.localizedTitle))
+          label: String(localized: $0.level.title(audience: course.audience)))
       }
     }
 

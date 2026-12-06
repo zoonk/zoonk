@@ -82,7 +82,7 @@ enum PlanChangeEffect {
     PlanChangeConsequence(key: "audience", text: audienceText(audience), whole: true)
   }
 
-  private static func audienceText(_ audience: PlanEffect.AudienceMove) -> String {
+  static func audienceText(_ audience: PlanEffect.AudienceMove) -> String {
     let practitioner = audience.after == "practitioner"
 
     switch audience.cause {

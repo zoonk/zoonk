@@ -44,6 +44,8 @@ struct CourseOrganization: Codable, Equatable, Identifiable, Sendable {
 
 struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
   var audience: String? = nil
+  /// Another listed course shares its title, written for the other audience.
+  var audienceTwin = false
   let description: String?
   let estimatedMinutes: Int
   let id: String

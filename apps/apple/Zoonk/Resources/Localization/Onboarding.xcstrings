@@ -9297,65 +9297,6 @@
         }
       }
     },
-    "Lessons for someone in the field" : {
-      "comment" : "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektionen für Fachkräfte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecciones para alguien que trabaja en este campo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leçons pour les professionnels du domaine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni per chi lavora nel settore"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "その分野で働く人向けのレッスン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해당 분야 종사자를 위한 레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lekcje dla osób z branży"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas para quem trabalha na área"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alanında çalışanlara yönelik dersler"
-          }
-        }
-      }
-    },
     "Level test" : {
       "localizations" : {
         "de" : {
@@ -26985,6 +26926,9 @@
           }
         }
       }
+    },
+    "Lessons" : {
+      "comment" : "Row with whom the learner's lessons are written for, such as \"For professionals\""
     }
   },
   "version" : "1.0"

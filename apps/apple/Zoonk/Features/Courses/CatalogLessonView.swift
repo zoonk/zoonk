@@ -181,8 +181,16 @@ private struct CatalogLessonList: View {
 
 /// Main's chapter fold and closing: the chapter's other lessons, then the way into a plan.
 private struct LessonPlanDay: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
   let lesson: LessonReference
   let chapterLessons: [CourseLesson]
+
+  /// The learner's goal that follows this course: its lessons say what its page says, never a new
+  /// plan.
+  private var goal: LearnerGoal? {
+    learner.summary.value?.goals.first { $0.opens(for: lesson.chapter.courseID) }
+  }
 
   var body: some View {
     if !chapterLessons.isEmpty {
@@ -231,19 +239,29 @@ private struct LessonPlanDay: View {
     // the plan starts from this one.
     Section {
       VStack(alignment: .leading, spacing: 8) {
-        Text(
-          "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
-          comment:
-            "Heads the way into a plan on a lesson's Library page; the argument is the course"
-        )
+        Group {
+          if goal != nil {
+            Text(
+              "Your plan follows this course", tableName: "Courses",
+              comment: "A course page's last call for a learner whose goal follows the course")
+          } else {
+            Text(
+              "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
+              comment:
+                "Heads the way into a plan on a lesson's Library page; the argument is the course"
+            )
+          }
+        }
         .typeStyle(.section)
         .accessibilityAddTraits(.isHeader)
 
-        PlanLine(start: startsAtChapter ? .chapter : .course)
+        if goal == nil {
+          PlanLine(start: startsAtChapter ? .chapter : .course)
+        }
 
         CatalogStartActions(
           courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-          tryLessonID: nil, isSecondary: true
+          goal: goal, tryLessonID: nil, isSecondary: true
         )
         .padding(.top, 8)
       }

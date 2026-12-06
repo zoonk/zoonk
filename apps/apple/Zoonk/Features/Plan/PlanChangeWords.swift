@@ -97,13 +97,11 @@ enum PlanChangeWords {
     operations.map { statement($0, dateKind: dateKind) }.joinedSentences()
   }
 
-  /// The line under a change once it's answered.
-  static func appliedLine(todaySession: String?, switchesAudience: Bool = false) -> String {
+  /// The line under a change once it's answered. A switch of whom the lessons are for has none:
+  /// its new lessons are still being written, and the goal's rebuild says how that goes.
+  static func appliedLine(todaySession: String?, switchesAudience: Bool = false) -> String? {
     if switchesAudience {
-      return String(
-        localized: "Done. Keep studying these lessons until the new ones are ready.", table: "Plan",
-        comment:
-          "The learner switched whom their lessons are written for; new ones are being written")
+      return nil
     }
 
     return switch todaySession {
@@ -410,13 +408,7 @@ enum PlanChangeWords {
         localized: "Change your prerequisites?", table: "Plan",
         comment: "Asks to change how much of the prerequisites the plan studies")
     case "setAudience":
-      return operation.audience == "practitioner"
-        ? String(
-          localized: "Lessons for someone in the field?", table: "Plan",
-          comment: "Asks to write the lessons for someone who works in the goal's field")
-        : String(
-          localized: "Lessons for someone new to the field?", table: "Plan",
-          comment: "Asks to write the lessons for someone new to the goal's field")
+      return AudienceWords.question(GoalAudience.Audience(operation: operation.audience))
     case "setAim":
       return String(
         localized: "Study up to \(operation.aim ?? "")?", table: "Plan",
@@ -604,13 +596,7 @@ enum PlanChangeWords {
     case "setBaseChoices":
       return planBaseChoicesStatement((operation.choices ?? []).map(\.choice))
     case "setAudience":
-      return operation.audience == "practitioner"
-        ? String(
-          localized: "Lessons for someone in the field from now on.", table: "Plan",
-          comment: "Says the lessons are written for someone who works in the goal's field")
-        : String(
-          localized: "Lessons for someone new to the field from now on.", table: "Plan",
-          comment: "Says the lessons are written for someone new to the goal's field")
+      return AudienceWords.statement(GoalAudience.Audience(operation: operation.audience))
     case "setAim":
       return aimStatement(operation.aim ?? "")
     case "fitLessons":

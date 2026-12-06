@@ -71,7 +71,10 @@ struct PlanFact: Identifiable, Equatable {
       + (understood ?? []).map {
         PlanFact(id: $0.id, label: $0.label, value: $0.value, note: $0.note)
       }
-      + [level(details, of: goal), time(of: goal, answered: details?.answered ?? [])].compactMap {
+      + [
+        level(details, of: goal), audience(of: goal),
+        time(of: goal, answered: details?.answered ?? []),
+      ].compactMap {
         $0
       }
   }
@@ -170,17 +173,7 @@ struct PlanFact: Identifiable, Equatable {
         own.map { String(localized: $0.label) }
       }
 
-    // Lessons written for someone in the field say so beside the level, which alone reads as a
-    // beginner's course when the learner knows nothing of this topic yet.
-    let field: String? =
-      GoalAudience(goal.audience)?.built == .practitioner
-      ? String(
-        localized: "Lessons for someone in the field", table: "Onboarding",
-        comment:
-          "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor."
-      ) : nil
-
-    return (value ?? field).map {
+    return value.map {
       PlanFact(
         id: "level",
         label: LocalizedStringResource(
@@ -188,9 +181,23 @@ struct PlanFact: Identifiable, Equatable {
           comment:
             "Row with what the learner said they already know about their goal's subject, such as \"I know a few things\"."
         ),
-        value: $0,
-        note: value == nil ? nil : field)
+        value: $0)
     }
+  }
+
+  private static func audience(of goal: Components.Schemas.Goal) -> PlanFact? {
+    guard GoalAudience(goal.audience)?.built == .practitioner else {
+      return nil
+    }
+
+    return PlanFact(
+      id: "audience",
+      label: LocalizedStringResource(
+        "Lessons", table: "Onboarding",
+        comment:
+          "Row with whom the learner's lessons are written for, such as \"For professionals\""
+      ),
+      value: AudienceWords.name(.practitioner))
   }
 
   private static func time(of goal: Components.Schemas.Goal, answered: [String]) -> PlanFact? {

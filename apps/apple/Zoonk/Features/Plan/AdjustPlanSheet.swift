@@ -4,6 +4,8 @@ import SwiftUI
 /// away, this week included.
 struct AdjustPlanSheet: View {
   enum Section: Hashable, Identifiable {
+    /// Whom the lessons are written for.
+    case audience
     /// One of the exam's choices, by its group.
     case choice(String)
     case date
@@ -255,13 +257,14 @@ struct PlanEditorLatestSection: View {
               options: PlanChangeOptions(
                 byDate: plan.schedule.targetDate != nil, dateKind: dateKind))
 
-            Text(
-              PlanChangeWords.appliedLine(
-                todaySession: change.todaySession,
-                switchesAudience: change.effect?.audience != nil)
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+            if let applied = PlanChangeWords.appliedLine(
+              todaySession: change.todaySession,
+              switchesAudience: change.effect?.audience != nil)
+            {
+              Text(applied)
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+            }
           }
 
           if change.canUndo {

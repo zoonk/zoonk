@@ -15874,6 +15874,9 @@
           }
         }
       }
+    },
+    "This suggestion no longer applies." : {
+      "comment" : "After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn"
     }
   },
   "version" : "1.0"

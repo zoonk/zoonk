@@ -220,6 +220,7 @@ private struct PlanContent: View {
                 PlanSummary(context: context, syllabus: syllabus, opensPath: structure != nil)
                   .rowSeparatorHiddenBelow()
                 PlanStandingRow(context: context)
+                PlanAudienceRow(context: context)
               } header: {
                 EmptyView()
               }
@@ -239,6 +240,7 @@ private struct PlanContent: View {
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {
             PlanStandingRow(context: context)
+            PlanAudienceRow(context: context)
           }
           structureSections(context: context, structure: structure)
           PlanMoreSection(goal: goal, testRow: moreTestRow(structure: structure))

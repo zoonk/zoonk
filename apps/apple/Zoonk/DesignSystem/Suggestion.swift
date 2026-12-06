@@ -433,6 +433,9 @@ struct SuggestionSheet<Content: View>: View {
     // The home indicator's room the sheet adds itself. Until its body is drawn, such as while a
     // plan's suggestion loads, the sheet opens at half the screen.
     .presentationDetents(size.height.map { [.height($0 - homeIndicator)] } ?? [.medium, .large])
+    // A short sheet is glass by default, which lets the page show through its words and fades its
+    // outline buttons; main's sheet is the page's own surface.
+    .presentationBackground(.background)
     .closesOnNavigation()
   }
 }
