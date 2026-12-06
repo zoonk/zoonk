@@ -24,8 +24,12 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.memory.MemoryUndo
 import com.zoonk.android.feature.memory.memoryUndo
+import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangeDecisionInput
 import kotlinx.coroutines.Job
@@ -101,6 +105,8 @@ class TutorViewModel internal constructor(
     private val saved: SavedStateHandle,
     /** When a refusal arrives, as [com.zoonk.android.ui.components.Limit.Reached.received] reads it. */
     private val clock: Clock = Clock.systemUTC(),
+    /** Reads a new goal's words, as the goal box does: the draft it saved opens setup already reading them. */
+    private val sendGoal: suspend (goal: String, language: String) -> WriteOutcome<OnboardingDraft> = { _, _ -> WriteOutcome.Obsolete },
     /** Null when the step isn't free to start anymore. */
     private val openMission: suspend (UUID) -> MutationResult<AppRoute?>,
 ) : ViewModel() {
@@ -165,7 +171,7 @@ class TutorViewModel internal constructor(
                         if (route == null) {
                             notice.send(started, BlockNotice(turnId, closed = true))
                         } else {
-                            blockRoute.send(started, route)
+                            answerRoute.send(started, route)
                         }
                     }
 
@@ -187,13 +193,55 @@ class TutorViewModel internal constructor(
     /** This visit to the conversation: a step link's open leads and says something only on it. */
     private val visit = Visit()
 
-    /** Where an answer's step link leads once it opened, even after the answer scrolled away or the screen was made again. */
-    val blockRoute = visit.outcome<AppRoute>()
+    /**
+     * Where an answer's step link or new-goal card leads once its request answered, even after the answer scrolled away or
+     * the screen was made again.
+     */
+    val answerRoute = visit.outcome<AppRoute>()
 
     private val notice = visit.outcome<BlockNotice>()
 
     /** Why a step link opened nothing, said under its answer on this visit. */
     val blockNotice get() = notice.value
+
+    /** The turn whose new-goal card is sending its words; one at a time, so two presses never start two goals. */
+    var startingGoal by mutableStateOf<String?>(null)
+        private set
+
+    private val goalFailure = visit.outcome<GoalNotice>()
+
+    /** Why a new-goal card's press opened nothing, said on that card on this visit. */
+    val goalNotice get() = goalFailure.value
+
+    /** Main's `sendGoal`: the card's press reads [goal], and goal setup opens on the draft it saved, already reading it. */
+    fun startGoal(
+        turnId: String,
+        goal: String,
+        language: String,
+    ) {
+        if (startingGoal != null) return
+        startingGoal = turnId
+        goalFailure.clear()
+        val started = visit.number
+
+        viewModelScope.launch {
+            try {
+                when (val outcome = sendGoal(goal, language)) {
+                    is WriteOutcome.Done -> {
+                        answerRoute.send(started, AppRoute.StartGoal(draftId = outcome.value.id.toString()))
+                    }
+
+                    WriteOutcome.Obsolete -> {}
+
+                    else -> {
+                        goalFailure.send(started, GoalNotice(turnId, outcome.startError()))
+                    }
+                }
+            } finally {
+                startingGoal = null
+            }
+        }
+    }
 
     /**
      * The learner left the conversation, so a step link's open still on its way leads and says
@@ -737,6 +785,12 @@ private fun MutationResult<*>.saved(): Boolean? =
         is MutationResult.Failed -> false
         MutationResult.Obsolete -> null
     }
+
+@Immutable
+data class GoalNotice(
+    val turnId: String,
+    val error: GoalError,
+)
 
 @Immutable
 data class BlockNotice(

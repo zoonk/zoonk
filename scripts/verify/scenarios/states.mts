@@ -130,7 +130,7 @@ export const STATE_SCENARIOS: Scenario[] = [
     anchors: [],
     id: "stats.activity",
     prerequisites: { persona: { name: "maya" } },
-    proof: "Past month",
+    proof: "Study time",
     reach: [],
     screen: "/activity",
     sizes: [

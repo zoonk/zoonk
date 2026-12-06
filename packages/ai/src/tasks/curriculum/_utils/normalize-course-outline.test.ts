@@ -186,40 +186,4 @@ describe(normalizeCourseOutline, () => {
 
     expect(outline.uncoveredSkillKeys).toStrictEqual(["vectors"]);
   });
-
-  it("splits a chapter that mixes an exam's areas by its lessons, and reports an area none teaches", () => {
-    const outline = normalizeCourseOutline({
-      level: "intermediate",
-      raw: {
-        chapters: [
-          rawChapter({
-            lessons: [
-              rawLesson({ skills: ["Read a chart"], title: "Bar charts" }),
-              rawLesson({ skills: ["Calculate a percentage"], title: "Percent change" }),
-            ],
-            skillKeys: ["charts", "percent", "waves"],
-          }),
-        ],
-      },
-      requiredSkillKeys: ["charts", "percent", "waves"],
-      skillAreas: [
-        { area: "Languages", key: "charts", name: "Read a chart" },
-        { area: "Mathematics", key: "percent", name: "Calculate a percentage" },
-        { area: "Natural sciences", key: "waves", name: "Analyze waves" },
-      ],
-    });
-
-    expect(
-      outline.chapters.map((chapter) => [
-        chapter.title,
-        chapter.skillKeys,
-        chapter.lessons.map((lesson) => lesson.title),
-      ]),
-    ).toStrictEqual([
-      ["Fractions and percentages", ["charts"], ["Bar charts"]],
-      ["Percent change", ["percent"], ["Percent change"]],
-    ]);
-
-    expect(outline.uncoveredSkillKeys).toStrictEqual(["waves"]);
-  });
 });

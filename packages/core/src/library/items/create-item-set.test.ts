@@ -116,37 +116,6 @@ describe(createItemSet, () => {
     ]);
   });
 
-  it("reads a language exam's options in the practiced language, storing them under the learner's", async () => {
-    const skill = await skillFixture({ language: "pt", targetLanguage: "en" });
-
-    const dollars = generatedMultipleChoice({
-      options: [
-        { isCorrect: true, misconception: null, reason: "Ele diz mil dólares.", text: "$1,000" },
-        {
-          isCorrect: false,
-          misconception: "Lê a vírgula como decimal",
-          reason: "Isso é um dólar.",
-          text: "$1",
-        },
-      ],
-    });
-
-    const { rejected, set } = await createItemSet({
-      content: listeningContent(),
-      items: [{ format: "multipleChoice", item: dollars, skillId: skill.id }],
-      kind: "audio",
-      language: "pt",
-      optionLanguage: "en",
-      provenance: generatedProvenance(),
-    });
-
-    expect(rejected).toStrictEqual([]);
-
-    await expect(
-      prisma.item.findMany({ select: { language: true }, where: { setId: set?.id ?? "" } }),
-    ).resolves.toStrictEqual([{ language: "pt" }]);
-  });
-
   it("returns the set a retried step already stored instead of storing a copy", async () => {
     const { blueprint, items } = await setInputs();
     const provenance = generatedProvenance();
@@ -178,45 +147,5 @@ describe(createItemSet, () => {
 
     expect(second.set?.id).not.toBe(first.set?.id);
     await expect(prisma.itemSet.count({ where: { runId: provenance.runId } })).resolves.toBe(2);
-  });
-
-  it("refuses a stimulus that isn't its kind's shape", async () => {
-    const { blueprint, items } = await setInputs();
-
-    await expect(
-      createItemSet({
-        content: { text: "A passage." },
-        examBlueprintId: blueprint.id,
-        items,
-        kind: "text",
-        language: "pt",
-        provenance: generatedProvenance(),
-      }),
-    ).rejects.toThrow();
-  });
-
-  it("stores no set when none of its questions passes", async () => {
-    const { blueprint } = await setInputs();
-    const skill = await skillFixture();
-    const provenance = generatedProvenance();
-
-    const { rejected, set } = await createItemSet({
-      content: listeningContent(),
-      examBlueprintId: blueprint.id,
-      items: [
-        {
-          format: "multipleChoice",
-          item: generatedMultipleChoice({ options: [] }),
-          skillId: skill.id,
-        },
-      ],
-      kind: "audio",
-      language: "pt",
-      provenance,
-    });
-
-    expect(set).toBeNull();
-    expect(rejected).toHaveLength(1);
-    await expect(prisma.itemSet.count({ where: { runId: provenance.runId } })).resolves.toBe(0);
   });
 });

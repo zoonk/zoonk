@@ -5,10 +5,9 @@ import { TaskNotFound } from "@/components/learn/task-not-found";
 import { MainStoryHost } from "@/components/session/main-story-host";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { getTutorAsker } from "@/lib/learn/tutor-viewer";
 import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
-import { withQuery } from "@/lib/with-query";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
@@ -48,9 +47,9 @@ async function CheckpointContent({ params, searchParams }: Props) {
   const [{ blockId, lang }, query] = await Promise.all([params, searchParams]);
 
   // Its read is cached for the learner's browser, so a link's prefetch draws the call.
-  const [call, buddy, session, skip] = await Promise.all([
+  const [call, tutor, session, skip] = await Promise.all([
     openLanguageCheckpointCall(blockId),
-    getLearnerBuddy(),
+    getTutorAsker(),
     getSession(),
     readStudyBlockSkip(isUuid(blockId) ? blockId : null, (block) => block.kind === "checkpoint"),
   ]);
@@ -69,8 +68,8 @@ async function CheckpointContent({ params, searchParams }: Props) {
         <TaskStudyBlockSkip noun="call" offer={skip}>
           <CheckpointCallPreviewClient
             blockId={blockId}
-            buddy={buddy}
             intro={call.intro}
+            tutor={tutor}
             userId={session.user.id}
           />
         </TaskStudyBlockSkip>
@@ -95,7 +94,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
   const [result, profile] = await Promise.all([loadCheckpoint(blockId), getLearningProfile()]);
 
   if (result.status === "unauthorized") {
-    return <AuthGateScreen next={withQuery(`/checkpoint/${blockId}`, query)} />;
+    return <AuthGateScreen next={{ pathname: `/checkpoint/${blockId}`, query }} />;
   }
 
   if (result.status !== "ready") {
@@ -122,20 +121,23 @@ async function CheckpointContent({ params, searchParams }: Props) {
       );
     }
 
-    redirect({ href: `/challenge/${checkpoint.planItemId}${sessionReturn.search}`, locale: lang });
+    redirect({
+      href: { pathname: `/challenge/${checkpoint.planItemId}`, query: sessionReturn.query },
+      locale: lang,
+    });
   }
 
   if (checkpoint.mock) {
-    redirect({ href: `/mock/${blockId}${sessionReturn.search}`, locale: lang });
+    redirect({ href: { pathname: `/mock/${blockId}`, query: sessionReturn.query }, locale: lang });
   }
 
   return (
     <MainLearnProvider>
       <TaskStudyBlockSkip offer={skip}>
         <DrawnMath content={checkpoint}>
-          <MainStoryHost buddy={buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
+          <MainStoryHost buddy={tutor.buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
             <CheckpointClient
-              buddy={buddy}
+              buddy={tutor.buddy}
               checkpoint={checkpoint}
               continueHref={sessionReturn.continueHref}
               soundsEnabled={profile?.soundsEnabled ?? true}

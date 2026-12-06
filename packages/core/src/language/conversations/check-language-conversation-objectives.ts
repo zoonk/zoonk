@@ -5,12 +5,12 @@ import { getSession } from "../../users/get-session";
 import { readSavedScenario } from "./_utils/conversation-view";
 import { getObjectivesProgressCue } from "./_utils/live-call-script";
 import { NOTHING_FOUND, type ObjectiveCheck, runObjectiveCheck } from "./_utils/objective-check";
-import { getMetObjectives } from "./conversation-rules";
-import { findOwnedConversation } from "./get-language-conversation";
 import {
   type LanguageConversationObjectiveCheck,
   type LanguageConversationObjectiveCheckInput,
-} from "./objective-check-contract";
+} from "./conversation-contract";
+import { getMetObjectives } from "./conversation-rules";
+import { findOwnedConversation } from "./get-language-conversation";
 
 /** The exchange before a check's new turns, so a short answer reads with its question. */
 const CONTEXT_TURNS = 2;

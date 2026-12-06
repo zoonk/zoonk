@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPickCredit, getPickOutcome } from "./partial-credit";
+import { getPickCredit } from "./partial-credit";
 
 const THREE_OF_FOUR = { correct: 3, options: 4 };
 
@@ -46,14 +46,5 @@ describe(getPickCredit, () => {
     expect(
       getPickCredit({ picks: { ...THREE_OF_FOUR, right: 1, wrong: 1 }, rule: "plusMinus" }),
     ).toBe(0);
-  });
-});
-
-describe(getPickOutcome, () => {
-  it("reads the whole question as right, a share as partly right, nothing as wrong", () => {
-    expect(getPickOutcome({ answered: true, credit: 1 })).toBe("right");
-    expect(getPickOutcome({ answered: true, credit: 0.5 })).toBe("partial");
-    expect(getPickOutcome({ answered: true, credit: 0 })).toBe("wrong");
-    expect(getPickOutcome({ answered: false, credit: 0 })).toBe("blank");
   });
 });

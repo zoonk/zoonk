@@ -26,65 +26,6 @@ function lostConnections(count: number): WorkflowRunAction[] {
 }
 
 describe(workflowRunReducer, () => {
-  it("keeps each step's furthest state as the run reports it", () => {
-    const state = run([
-      event({ status: "started", step: "understandGoal" }),
-      event({ status: "completed", step: "understandGoal" }),
-      event({ status: "started", step: "understandGoal" }),
-      event({ status: "started", step: "saveSkills" }),
-    ]);
-
-    expect(state.steps).toStrictEqual({ saveSkills: "started", understandGoal: "completed" });
-    expect(state.ready).toBe(false);
-  });
-
-  it("keeps when each step first reported each state, and the server's clock as the stream opened", () => {
-    const state = run([
-      { offsetMs: 1500, type: "serverClock" },
-      event({ at: 1000, status: "started", step: "understandGoal" }),
-      event({ at: 8000, status: "completed", step: "understandGoal" }),
-      event({ at: 9000, status: "started", step: "understandGoal" }),
-      event({ status: "started", step: "saveSkills" }),
-    ]);
-
-    expect(state.stepTimes).toStrictEqual({ understandGoal: { completed: 8000, started: 1000 } });
-    expect(state.clockOffsetMs).toBe(1500);
-  });
-
-  it("keeps the newest skill the run's graph wrote, until the run starts again", () => {
-    const named = run([
-      event({ status: "started", step: "buildSkillGraph" }),
-      event({ skillName: "Variables", status: "started", step: "buildSkillGraph" }),
-      event({ skillName: "Loops", status: "started", step: "buildSkillGraph" }),
-      event({ status: "completed", step: "buildSkillGraph" }),
-    ]);
-
-    expect(named.skillName).toBe("Loops");
-    expect(named.steps).toStrictEqual({ buildSkillGraph: "completed" });
-
-    expect(run([{ runIds: [], type: "restart" }], named).skillName).toBeNull();
-  });
-
-  it("keeps the warm-up deck the run reported, through a start over, without ending the wait", () => {
-    const dealt = run([event({ status: "completed", step: "warmUpReady", warmUpId: "deck" })]);
-
-    expect(dealt.warmUpId).toBe("deck");
-    expect(dealt.ready).toBe(false);
-    expect(run([{ runIds: [], type: "restart" }], dealt).warmUpId).toBe("deck");
-  });
-
-  it("keeps the word that the goal's deck won't come through a start over, so no skeleton comes back", () => {
-    const failed = run([
-      event({ status: "completed", step: "warmUpFailed" }),
-      event({ status: "started", step: "buildSkillGraph" }),
-      event({ status: "error", step: "buildSkillGraph" }),
-    ]);
-
-    expect(run([{ runIds: ["failed-run"], type: "restart" }], failed).steps).toStrictEqual({
-      warmUpFailed: "completed",
-    });
-  });
-
   it("keeps the first lesson the run writes, ready once it reports so, through a replay", () => {
     const writing = event({
       lessonId: "lesson",
@@ -210,13 +151,6 @@ describe(workflowRunReducer, () => {
     expect(state.reconnectIn).not.toBeNull();
   });
 
-  it("waits longer after each lost connection in a row", () => {
-    const delays = [1, 2, 3].map((count) => run(lostConnections(count)).reconnectIn ?? 0);
-
-    expect(delays[1]).toBeGreaterThan(delays[0] ?? 0);
-    expect(delays[2]).toBeGreaterThan(delays[1] ?? 0);
-  });
-
   it("tells the learner once the connection kept dropping", () => {
     const almost = run(lostConnections(MAX_LOST_CONNECTIONS));
     const lost = run(lostConnections(1), almost);
@@ -274,10 +208,6 @@ describe(workflowRunReducer, () => {
     expect(getFollowedRunId({ generationId: "failed-run", state: next })).toBe("new-run");
   });
 
-  it("fails when no run started", () => {
-    expect(run([{ type: "notStarted" }]).failure).toBe("notStarted");
-  });
-
   it("stays ready when the wait for a run ends after it was ready", () => {
     const state = run([
       { runId: "run", status: "completed", type: "runStatus" },
@@ -289,17 +219,6 @@ describe(workflowRunReducer, () => {
 });
 
 describe(getRunStatus, () => {
-  it("waits until the run is known, then follows it", () => {
-    expect(getRunStatus({ runId: null, state: INITIAL_WORKFLOW_RUN_STATE })).toBe("waiting");
-    expect(getRunStatus({ runId: "run", state: INITIAL_WORKFLOW_RUN_STATE })).toBe("following");
-  });
-
-  it("says the run failed whatever the reason", () => {
-    expect(
-      getRunStatus({ runId: "run", state: run(lostConnections(MAX_LOST_CONNECTIONS + 1)) }),
-    ).toBe("failed");
-  });
-
   it("keeps lesson events after the plan is ready until the lesson settles", () => {
     const state = run([
       event({

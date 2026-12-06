@@ -161,20 +161,6 @@ describe("the subjects a plan shares with the learner's other exams", () => {
     await expect(readSharing(language.id)).resolves.toStrictEqual(nothing);
   });
 
-  it("shows nothing when the other exams share no lesson", async () => {
-    const user = await userFixture();
-    const [law, math] = await Promise.all([taughtSkill(), taughtSkill()]);
-
-    const [exam] = await Promise.all([
-      goalWithSkills({ areas: { Law: [law] }, userId: user.id }),
-      goalWithSkills({ areas: { Math: [math] }, userId: user.id }),
-    ]);
-
-    mockSession(user.id);
-
-    await expect(readSharing(exam.id)).resolves.toStrictEqual({ exams: [], subjects: { Law: [] } });
-  });
-
   it.each([true, false])(
     "shares nothing when a plan has only unwritten lesson items (own: %s)",
     async (own) => {

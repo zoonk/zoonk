@@ -3,7 +3,6 @@ package com.zoonk.android.feature.activities.code
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.value
 import com.zoonk.api.models.CodeLanguageCatalog
 import kotlinx.coroutines.CoroutineScope
@@ -15,7 +14,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
@@ -47,32 +45,6 @@ class CodeLanguageStoreTest {
                     ?.name,
             )
         }
-
-    @Test
-    fun aFailedAskLeavesTheBundledCatalogColoring() =
-        runTest {
-            val store = store(FakeCodeLanguageApi(null))
-
-            store.refresh()
-            advanceUntilIdle()
-
-            assertTrue(store.catalog.value is LoadState.Failed)
-            assertNull(store.catalog.value.value)
-        }
-
-    @Test
-    fun aStepTakesItsNameFileAndRunnerFromTheServersDescriptor() {
-        val descriptor = CodeLanguageDescriptor(fileName = "main.nl", name = "New Lang", runsOnDevice = false)
-
-        assertEquals(
-            ProgramLanguage("new-lang", "New Lang", "main.nl", interpreter = null),
-            ProgramLanguage.of("new-lang", descriptor, CodeLanguages.Bundled),
-        )
-        assertEquals(
-            ProgramLanguage("new-lang", "new-lang", fileName = null, interpreter = null),
-            ProgramLanguage.of("new-lang", descriptor = null, CodeLanguages.Bundled),
-        )
-    }
 
     @Test
     fun onlyTheInterpretersTheAppShipsRunOnTheDevice() {

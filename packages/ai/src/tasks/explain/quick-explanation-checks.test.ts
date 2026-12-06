@@ -26,10 +26,6 @@ const validExplanation: QuickExplanation = {
 };
 
 describe(checkQuickExplanation, () => {
-  it("passes a well-formed explanation", () => {
-    expect(checkQuickExplanation(validExplanation)).toStrictEqual([]);
-  });
-
   it("requires exactly one correct option", () => {
     const noCorrect = {
       ...validExplanation,

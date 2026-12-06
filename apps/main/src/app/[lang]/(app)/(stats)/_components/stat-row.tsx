@@ -24,7 +24,7 @@ export function StatRow({
   title,
   value,
 }: {
-  /** The fact drawn small: a `StatRowMeter` or `StatRowBars`. */
+  /** The fact drawn small: a `StatRowMeter`, `StatRowBars` or `StatRowDays`. */
   children?: React.ReactNode;
   href?: string;
   mark: React.ReactNode;
@@ -104,6 +104,21 @@ export function StatRowBars({ best, shares }: { best: number | null; shares: (nu
           />
         );
       })}
+    </span>
+  );
+}
+
+/** The last seven days as squares, oldest first, each shaded as the Activity calendar shades it. */
+export function StatRowDays({ classes }: { classes: string[] }) {
+  return (
+    <span aria-hidden="true" className={cn(DRAWING_CLASS, "flex items-center justify-between")}>
+      {classes.map((className, index) => (
+        <span
+          className={cn("size-2.5 rounded-xs", className)}
+          // oxlint-disable-next-line react/no-array-index-key -- one square per day, in order
+          key={index}
+        />
+      ))}
     </span>
   );
 }

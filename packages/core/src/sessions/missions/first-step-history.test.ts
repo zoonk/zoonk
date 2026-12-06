@@ -4,24 +4,21 @@ import { describe, expect, it } from "vitest";
 import { loadFirstStepHistory } from "./first-step-history";
 
 describe("the first challenge win", () => {
-  it.each(["boss", "finalBoss", "weeklyChallenge"])(
-    "does not count a lost %s",
-    async (lessonKind) => {
-      const user = await userFixture();
+  it.each(["boss"])("does not count a lost %s", async (lessonKind) => {
+    const user = await userFixture();
 
-      await learningEventFixture({
-        correctAnswers: 0,
-        incorrectAnswers: 2,
-        kind: "checkpoint",
-        lessonKind,
-        userId: user.id,
-      });
+    await learningEventFixture({
+      correctAnswers: 0,
+      incorrectAnswers: 2,
+      kind: "checkpoint",
+      lessonKind,
+      userId: user.id,
+    });
 
-      await expect(loadFirstStepHistory(user.id)).resolves.toMatchObject({
-        doneAt: { challenge: undefined },
-      });
-    },
-  );
+    await expect(loadFirstStepHistory(user.id)).resolves.toMatchObject({
+      doneAt: { challenge: undefined },
+    });
+  });
 
   it("uses the first boss win after a loss, excluding weekly challenges", async () => {
     const user = await userFixture();

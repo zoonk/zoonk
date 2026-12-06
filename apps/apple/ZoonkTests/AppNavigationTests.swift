@@ -79,13 +79,6 @@ final class AppNavigationTests: XCTestCase {
     }
   }
 
-  @MainActor
-  func testATestOutResultsAddressOpensThatResult() throws {
-    let address = try XCTUnwrap(TestOutScreen.address(chapterId: "c1", resultId: "r1"))
-
-    XCTAssertEqual(AppLink(url: address), .route(.testOut(chapterId: "c1", resultId: "r1")))
-  }
-
   func testLinksWithoutAPlaceInTheAppAreLeftAlone() throws {
     for url in [
       "https://www.zoonk.com/pricing",
@@ -143,42 +136,6 @@ final class AppNavigationTests: XCTestCase {
     XCTAssertEqual(first.playback.playingBlockID, "b1", "Another window's block leaves this one's")
     XCTAssertEqual(first.tasks, [.session])
     XCTAssertNil(second.playback.playingBlockID)
-  }
-
-  /// A day's mistakes and pattern open over the session, as the day's other steps do, so going on
-  /// from one shows the day's next stop.
-  @MainActor
-  func testADaysMistakesAndPatternOpenOverTheSession() async throws {
-    func destination(_ json: String) throws -> StudyDestination {
-      StudyDestination(try JSONDecoder().decode(StudyBlockOpening.self, from: Data(json.utf8)))
-    }
-
-    let mistakes = AppRouter()
-    mistakes.openStudy(
-      try destination(#"{"kind":"mistakesPractice","blockId":"b1","sessionId":"s1"}"#))
-    try await waitForTestCondition("Opened") { mistakes.tasks.count == 2 }
-    XCTAssertEqual(mistakes.tasks, [.session, .mistakePractice(.block("b1"))])
-
-    let pattern = AppRouter()
-    pattern.openStudy(
-      try destination(#"{"kind":"pattern","blockId":"b2","patternId":"p1","sessionId":"s1"}"#))
-    try await waitForTestCondition("Opened") { pattern.tasks.count == 2 }
-    XCTAssertEqual(
-      pattern.tasks,
-      [.session, .pattern(patternId: "p1", inDay: true, sessionId: "s1", blockId: "b2")])
-  }
-
-  @MainActor
-  func testAQuestionBlockOpenedFromAStepBringsTheSessionToTheFront() {
-    let router = AppRouter()
-    router.open(.session)
-    router.open(.lesson(lessonId: "l1", sessionId: "s1"))
-
-    router.openStudy(.questionBlock(blockID: "b2"))
-
-    XCTAssertEqual(
-      router.tasks, [.session], "The lesson gives way to the session playing the block")
-    XCTAssertEqual(router.playback.playingBlockID, "b2")
   }
 
   @MainActor

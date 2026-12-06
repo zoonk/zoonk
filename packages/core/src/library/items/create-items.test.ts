@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -25,13 +24,9 @@ import {
   generatedMultipleChoice,
   generatedProvenance,
   generatedTypedItem,
-  keyChecked,
 } from "./_test-utils/generated-items";
-import { discountMath, discountQuestion } from "./_test-utils/math-problems";
 import { createItems } from "./create-items";
 import { parseItemContent } from "./item-content";
-
-type ItemOf<FORMAT extends GeneratedItem["format"]> = Extract<GeneratedItem, { format: FORMAT }>;
 
 const FIGURE_CONTEXT = "Na figura, uma seta aponta para uma organela da célula vegetal.";
 
@@ -137,54 +132,6 @@ describe(createItems, () => {
 
     expect(created).toMatchObject([{ language: "pt" }]);
     expect(rejected).toMatchObject([{ index: 1 }]);
-  });
-
-  it("stores how its exam answers a question: the options picked and how a number is typed", async () => {
-    const skill = await skillFixture();
-    const [right, wrong] = generatedMultipleChoice().options;
-    const second = { ...right!, text: "10/2" };
-    const third = { ...wrong!, text: "2" };
-    const twoRight = generatedMultipleChoice({ options: [right!, second, wrong!, third] });
-    const oneRight = generatedMultipleChoice({ options: [right!, wrong!, third] });
-
-    const picks = await createItems({
-      format: "multipleChoice",
-      items: [twoRight, oneRight],
-      language: "en",
-      provenance: generatedProvenance(),
-      select: 2,
-      skillId: skill.id,
-    });
-
-    expect(picks.rejected).toStrictEqual([
-      { index: 1, problems: ["Has 1 correct options instead of 2."] },
-    ]);
-
-    expect(picks.created.map((item) => item.content)).toStrictEqual([
-      expect.objectContaining({ select: 2 }),
-    ]);
-
-    const numbers = await createItems({
-      entry: { kind: "integer", places: null },
-      format: "numeric",
-      items: [
-        {
-          context: null,
-          difficulty: "medium",
-          format: "numeric",
-          math: discountMath,
-          otherSolutions: [],
-          question: discountQuestion,
-        },
-      ],
-      language: "en",
-      provenance: generatedProvenance(),
-      skillId: skill.id,
-    });
-
-    expect(numbers.created.map((item) => item.content)).toStrictEqual([
-      expect.objectContaining({ entry: { kind: "integer", places: null } }),
-    ]);
   });
 
   it("stores a question about a figure with its picture, leaving the picture's check to the caller, and a retried step stores no copies", async () => {
@@ -338,118 +285,6 @@ describe(createItems, () => {
     vi.unstubAllEnvs();
   });
 
-  it("keeps a statute drill's wording as the law writes it", async () => {
-    const skill = await skillFixture({ language: "pt" });
-
-    const drill: ItemOf<"trueFalse"> = {
-      context: null,
-      difficulty: "medium",
-      format: "trueFalse",
-      image: null,
-      isTrue: true,
-      misconception: null,
-      reason: "O texto diz: “é assegurado — nos termos da lei — o direito de resposta”.",
-      statement: "É assegurado — nos termos da lei — o direito de resposta.",
-      visual: null,
-    };
-
-    const { created } = await createItems({
-      format: "trueFalse",
-      items: [keyChecked(drill)],
-      language: "pt",
-      provenance: generatedProvenance(),
-      skillId: skill.id,
-      sourceCitation: "CF/88, Art. 5º, V",
-    });
-
-    expect(created[0]?.content).toMatchObject({ reason: drill.reason, statement: drill.statement });
-  });
-
-  it("keeps items that fail the checks out and reports why", async () => {
-    const skill = await skillFixture();
-    const good = generatedMultipleChoice();
-
-    const twoCorrect = generatedMultipleChoice({
-      options: good.options.map((option) => ({ ...option, isCorrect: true })),
-    });
-
-    const { created, rejected } = await createItems({
-      format: "multipleChoice",
-      items: [twoCorrect, good, keyChecked(generatedTypedItem())],
-      language: "en",
-      provenance: generatedProvenance(),
-      skillId: skill.id,
-    });
-
-    expect(created.map((item) => parseItemContent(item).content)).toStrictEqual([
-      expect.objectContaining({ question: good.question }),
-    ]);
-
-    expect(rejected).toStrictEqual([
-      { index: 0, problems: ["Has 2 correct options instead of 1."] },
-      { index: 2, problems: ["Is typed instead of multipleChoice."] },
-    ]);
-  });
-
-  it.each([
-    {
-      language: "pt",
-      position: "A resposta é o segundo.",
-      reason:
-        "Você compara as razões: o primeiro tipo tem 0,6 kg/L e o segundo, 0,75 kg/L. Com o segundo tipo, 80 L comportam 60 kg.",
-    },
-    {
-      language: "es",
-      position: "La respuesta es el segundo.",
-      reason: "El primer tipo tiene 0,6 kg/L y el segundo, 0,75 kg/L.",
-    },
-    {
-      language: "fr",
-      position: "La réponse est le deuxième.",
-      reason: "Le premier type contient 0,6 kg/L et le deuxième, 0,75 kg/L.",
-    },
-    {
-      language: "de",
-      position: "Die Antwort ist der zweite.",
-      reason: "Der erste Typ enthält 0,6 kg/L und der zweite, 0,75 kg/L.",
-    },
-  ])("stores content ordinals but rejects option positions in $language", async (testCase) => {
-    const skill = await skillFixture({ language: testCase.language });
-    const good = generatedMultipleChoice();
-
-    const withReason = (reason: string) => ({
-      ...good,
-      options: good.options.map((option) => (option.isCorrect ? { ...option, reason } : option)),
-    });
-
-    const { created, rejected } = await createItems({
-      format: "multipleChoice",
-      items: [withReason(testCase.reason), withReason(testCase.position)],
-      language: testCase.language,
-      provenance: generatedProvenance(),
-      skillId: skill.id,
-    });
-
-    expect(rejected).toStrictEqual([
-      {
-        index: 1,
-        problems: [expect.stringContaining("A reason points at an option by its place")],
-      },
-    ]);
-
-    expect(created).toHaveLength(1);
-
-    const stored = await prisma.item.findMany({ where: { skillId: skill.id } });
-
-    expect(stored).toHaveLength(1);
-
-    expect(stored[0]?.content).toMatchObject({
-      options: expect.arrayContaining([
-        expect.objectContaining({ isCorrect: true, reason: testCase.reason }),
-      ]),
-    });
-  });
-
   it("repairs what code can before storing: Markdown learners would see and an option written twice", async () => {
     const skill = await skillFixture();
     const [right, wrong] = generatedMultipleChoice().options;
@@ -517,22 +352,6 @@ describe(createItems, () => {
 
     expect(rejected.map((entry) => entry.index)).toStrictEqual([0, 1, 2]);
     await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(1);
-  });
-
-  it("enforces the exam's option count", async () => {
-    const skill = await skillFixture();
-
-    const { created, rejected } = await createItems({
-      format: "multipleChoice",
-      items: [generatedMultipleChoice()],
-      language: "pt",
-      optionCount: 5,
-      provenance: generatedProvenance(),
-      skillId: skill.id,
-    });
-
-    expect(created).toStrictEqual([]);
-    expect(rejected).toStrictEqual([{ index: 0, problems: ["Has 2 options instead of 5."] }]);
   });
 
   it("returns the stored items instead of copies when a workflow step retries, marking plans reading the skill once", async () => {

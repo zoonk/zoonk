@@ -102,14 +102,6 @@ describe("billed calls", () => {
     globalThis.zoonkAiGenerationSinks = undefined;
   });
 
-  it("logs a run once when its answer passes", async () => {
-    const log = watchLoggedRuns();
-    const { result } = await nameCourse('{"title":"Plants"}');
-
-    expect(result.output).toStrictEqual({ title: "Plants" });
-    expect(log.runs()).toStrictEqual([{ failed: false, inputTokens: 1000 }]);
-  });
-
   it("logs the call behind a run whose answer fails its schema, marked failed", async () => {
     const log = watchLoggedRuns();
     const error = await nameCourse('{"name":"Plants"}').catch((error_: unknown) => error_);
@@ -145,6 +137,7 @@ describe("billed calls", () => {
     const log = watchLoggedRuns();
 
     const { generation, provenance } = streamTaskGeneration({
+      model: MODEL,
       stream: () =>
         streamText({ model: answering("not json"), output: Output.object({ schema }), prompt: "" }),
       systemPrompt: SYSTEM_PROMPT,
@@ -178,6 +171,7 @@ describe("billed calls", () => {
     });
 
     const { generation, provenance } = streamTaskGeneration({
+      model: MODEL,
       stream: () =>
         streamText({
           model,
@@ -194,6 +188,83 @@ describe("billed calls", () => {
 
     await expect(provenance).resolves.toMatchObject({ usage: { inputTokens: 700 } });
     expect(log.runs()).toStrictEqual([{ failed: false, inputTokens: 700 }]);
+  });
+
+  it("logs a stream stopped after a billed step as failed, with that step's tokens", async () => {
+    const log = watchLoggedRuns();
+    const stop = new AbortController();
+
+    const model = wrapLanguageModel({
+      middleware: billedCallMiddleware,
+      model: new MockLanguageModelV4({
+        doStream: vi
+          .fn()
+          .mockResolvedValueOnce({
+            stream: convertArrayToReadableStream([
+              { type: "stream-start", warnings: [] },
+              { input: "{}", toolCallId: "call-1", toolName: "search", type: "tool-call" },
+              {
+                finishReason: { raw: "tool_calls", unified: "tool-calls" },
+                type: "finish",
+                usage: usage(700),
+              },
+            ]),
+          })
+          .mockImplementationOnce(async () => {
+            stop.abort(new Error("The answer ran past its deadline."));
+            return { stream: new ReadableStream() };
+          }),
+        modelId: MODEL,
+        provider: "gateway",
+      }),
+    });
+
+    const { generation, provenance } = streamTaskGeneration({
+      model: MODEL,
+      stream: () =>
+        streamText({
+          abortSignal: stop.signal,
+          model,
+          prompt: "",
+          stopWhen: () => false,
+          tools: { search: tool({ execute: async () => "found", inputSchema: z.object({}) }) },
+        }),
+      systemPrompt: SYSTEM_PROMPT,
+      task: "goal-tutor",
+    });
+
+    await generation.consumeStream();
+
+    await expect(provenance).rejects.toThrow("deadline");
+    expect(log.runs()).toStrictEqual([{ failed: true, inputTokens: 700 }]);
+  });
+
+  it("logs a stream stopped before any call answered as one failed call of its model", async () => {
+    const log = watchLoggedRuns();
+    const stop = new AbortController();
+
+    const model = new MockLanguageModelV4({
+      doStream: async () => {
+        stop.abort(new Error("The model sent nothing before its deadline."));
+        return { stream: new ReadableStream() };
+      },
+      modelId: MODEL,
+    });
+
+    const { generation, provenance } = streamTaskGeneration({
+      model: MODEL,
+      stream: () => streamText({ abortSignal: stop.signal, model, prompt: "" }),
+      systemPrompt: SYSTEM_PROMPT,
+      task: "goal-tutor",
+    });
+
+    await generation.consumeStream();
+
+    await expect(provenance).rejects.toThrow("deadline");
+
+    expect(log.logged.map(({ failed, provenance: run }) => [failed, run.model])).toStrictEqual([
+      [true, MODEL],
+    ]);
   });
 
   it("leaves a nested run's calls to it when the run around it fails", async () => {

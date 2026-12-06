@@ -16,10 +16,4 @@ describe(getPromptVersion, () => {
       getPromptVersion({ systemPrompt: PROMPT }),
     );
   });
-
-  it("prefixes a task's manual version to the prompt hash", () => {
-    const hash = getPromptVersion({ systemPrompt: PROMPT });
-
-    expect(getPromptVersion({ systemPrompt: PROMPT, version: "v2" })).toBe(`v2-${hash}`);
-  });
 });

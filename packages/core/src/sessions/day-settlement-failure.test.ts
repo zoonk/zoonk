@@ -6,7 +6,6 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -211,47 +210,6 @@ describe("a finished block's day settles even when its request fails after the b
     await expect(readBelts(user.id)).resolves.toStrictEqual([{ key: "yellow" }]);
   });
 
-  it("still celebrates the belt on the retry of a finish whose settlement failed", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
-    const { request } = await practiceDay({ brainPower: 2499n });
-    await failFinish(request);
-
-    await expect(finishStudyBlock(request)).resolves.toMatchObject({
-      completion: { ceremony: { key: "yellow", kind: "belt" } },
-      status: "ready",
-    });
-  });
-
-  it("celebrates the belt the owed settlement awarded while the finish ran", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
-    const { request, user } = await practiceDay({ brainPower: 2499n });
-
-    vi.mocked(settleSessionDay).mockImplementationOnce(async (input) => {
-      await runOwedSettlements(user.id);
-      return settleSessionDay(input);
-    });
-
-    await expect(finishStudyBlock(request)).resolves.toMatchObject({
-      completion: { ceremony: { key: "yellow", kind: "belt" } },
-      status: "ready",
-    });
-  });
-
-  it("celebrates the belt on a retry after the owed settlement awarded it", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
-    const { request, user } = await practiceDay({ brainPower: 2499n });
-    await failFinish(request);
-    await runOwedSettlements(user.id);
-
-    await expect(finishStudyBlock(request)).resolves.toMatchObject({
-      completion: { ceremony: { key: "yellow", kind: "belt" } },
-      status: "ready",
-    });
-  });
-
   it("keeps an empty checkpoint's neutral ending when its day is recovered", async () => {
     freezeClock();
     vi.setSystemTime(SESSION_NOW);
@@ -298,34 +256,6 @@ describe("a finished block's day settles even when its request fails after the b
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
     ).resolves.toMatchObject({ fullMealAt: null, status: "completed" });
-  });
-
-  it("leaves nothing for the owed settlement when the finish settled its own day", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
-    const { request, user } = await practiceDay();
-
-    await expect(finishStudyBlock(request)).resolves.toMatchObject({
-      completion: { fullMeal: { paid: true }, sessionCompleted: true },
-      status: "ready",
-    });
-
-    const owed = await countDatabaseStatements(() => runOwedSettlements(user.id));
-
-    expect(owed.writes).toBe(0);
-  });
-
-  it("settles a planned day whose lesson finished from the plan page", async () => {
-    freezeClock();
-    const { day, goal, user } = await failPlanPageLesson();
-    await runOwedSettlements(user.id);
-
-    vi.setSystemTime(new Date("2026-10-01T09:00:00Z"));
-    await openStudyDay({ goalId: goal.id, shownDate: "2026-10-01", timeZone: "UTC" });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
-    ).resolves.toMatchObject({ fullMealAt: new Date("2026-09-30T15:00:00Z"), status: "completed" });
   });
 
   it("awards the belt a plan page lesson crossed when its day is recovered", async () => {

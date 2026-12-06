@@ -7,9 +7,29 @@ import { SKILL_GRAPH_SCORE_CATEGORIES } from "./score-categories";
 import { type SkillGraphOutput, checkSkillGraphOutput, scoreSkillGraph } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
-async function generate({ library, ...params }: SkillGraphCase) {
-  const findLibrarySkills = library ? toLibraryLookup(library) : undefined;
-  const { repaired, ...result } = await generateSkillGraph({ ...params, findLibrarySkills });
+/**
+ * As in production, a shared exam graph lists every course other exams use, its library's too, and
+ * one with a notice writes its frame first even when that list is empty.
+ */
+async function generate({ library, libraryCourses, ...params }: SkillGraphCase) {
+  const listed = [
+    ...(libraryCourses ?? []),
+    ...(library ?? []).map((course) => ({
+      skills: course.skills.map((skill) => skill.name),
+      title: course.courseTitle,
+    })),
+  ];
+
+  const shared = library !== undefined || libraryCourses !== undefined;
+  const framed = shared && params.examBlueprint !== undefined;
+  const findLibrarySkills = framed ? toLibraryLookup(library ?? []) : undefined;
+
+  const { repaired, ...result } = await generateSkillGraph({
+    ...params,
+    findLibrarySkills,
+    libraryCourses: listed,
+  });
+
   return { ...result, data: { ...result.data, repaired } };
 }
 

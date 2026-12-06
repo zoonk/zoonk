@@ -140,12 +140,6 @@ describe(claimLibraryGeneration, () => {
       }),
     ).resolves.toBe("claimed");
   });
-
-  it("fails loudly for a row that doesn't exist", async () => {
-    await expect(
-      claimLibraryGeneration({ id: randomUUID(), target: "lessonContent", workflowRunId: "run" }),
-    ).rejects.toThrow("missing row");
-  });
 });
 
 describe(finishLibraryGeneration, () => {

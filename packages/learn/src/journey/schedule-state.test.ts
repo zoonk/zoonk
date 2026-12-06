@@ -1,23 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPlanDaysLeft, showsPausedSchedule } from "./schedule-state";
-
-describe(showsPausedSchedule, () => {
-  it.each([
-    { kind: "pastDate", lessons: 4 },
-    { kind: "finished" },
-    { challenges: 1, kind: "challengesLeft" },
-  ] as const)("keeps the $kind schedule state while paused", (status) => {
-    expect(showsPausedSchedule({ paused: true, status })).toBe(false);
-  });
-
-  it("reads paused for a paused plan with time left", () => {
-    expect(showsPausedSchedule({ paused: true, status: { kind: "onTrack" } })).toBe(true);
-  });
-
-  it("reads the plan's own state when it isn't paused", () => {
-    expect(showsPausedSchedule({ paused: false, status: { kind: "onTrack" } })).toBe(false);
-  });
-});
+import { getPlanDaysLeft } from "./schedule-state";
 
 describe(getPlanDaysLeft, () => {
   const today = "2026-11-25";

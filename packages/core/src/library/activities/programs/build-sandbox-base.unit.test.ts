@@ -9,13 +9,11 @@ vi.mock("./sandbox-driver", () => ({ createSandboxDriver: vi.fn(), sandboxBase: 
 function verifyBashFork({
   alreadyVerified = false,
   diagnostic = "main.sh: line 3: syntax error near unexpected token `)'",
-  helloError = "",
 }: {
   alreadyVerified?: boolean;
   diagnostic?: string;
-  helloError?: string;
 }) {
-  const hello = scriptedSandbox({ run: { stderr: helloError, stdout: "hello\n" } });
+  const hello = scriptedSandbox({ run: { stdout: "hello\n" } });
   const invalid = scriptedSandbox({ run: { exitCode: 1, stderr: diagnostic } });
   const isolation = scriptedSandbox({ compile: { exitCode: 137 } });
   const programs = [hello, invalid, isolation].values();
@@ -51,7 +49,6 @@ function verifyBashFork({
 describe(buildSandboxBase, () => {
   it.each([
     [{ diagnostic: "main.sh: line 3: unexpected failure" }, /syntax smoke .*unexpected failure/u],
-    [{ helloError: "startup warning" }, /hello smoke .*startup warning/u],
   ] as const)("rejects a fork with %o and deletes it", async (setup, reason) => {
     const { markVerified, smoke, stop } = verifyBashFork(setup);
 

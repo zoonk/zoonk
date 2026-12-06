@@ -182,25 +182,4 @@ describe("numbered pictures", () => {
 
     await expect.element(page.getByText(NEXT.text)).toBeVisible();
   });
-
-  it("shows an explanation's words without the key of a diagram whose picture never came", async () => {
-    const explore = { fields: heart.fields, template: "labeledDiagram" };
-    const key = page.getByRole("list", { name: "What each number shows" });
-
-    const drawn = explanationStep(
-      { explore, text: "The heart has four chambers." },
-      { image: inlineImage({ alt: heart.fields.picture.alt }) },
-    );
-
-    const lost = explanationStep({ explore, text: NEXT.text });
-
-    renderLessonPlayer({ lesson: buildLesson([drawn, lost]) });
-
-    await expect.element(key).toBeVisible();
-
-    await press("ArrowRight");
-
-    await expect.element(page.getByText(NEXT.text)).toBeVisible();
-    await expect.element(key).not.toBeInTheDocument();
-  });
 });

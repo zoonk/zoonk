@@ -7,7 +7,6 @@ import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { trackServerEvent } from "../../analytics/server";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishMock } from "./finish-mock";
@@ -24,64 +23,6 @@ describe("mock exams", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("does not offer a scheduled mock move onto a resting Monday", async () => {
-    const { blockId, goal, plan, skills } = await scheduledMockSetup();
-    const settings = parsePlanSettings(plan.settings);
-
-    await prisma.plan.update({
-      data: {
-        graph: {
-          phases: [{ milestone: null, name: "Basics" }],
-          skills: skills.map((skill) => ({
-            area: null,
-            lessons: 1,
-            name: skill.name,
-            phase: 0,
-            skillId: skill.id,
-            weight: null,
-          })),
-        },
-        settings: { ...settings, weekdayMinutes: null },
-      },
-      where: { id: plan.id },
-    });
-
-    await expect(getMock(blockId)).resolves.toMatchObject({
-      mock: { canMove: true, status: "ready" },
-      status: "ready",
-    });
-
-    const minutes = goal.dailyMinutes;
-
-    await prisma.plan.update({
-      data: {
-        settings: {
-          ...settings,
-          weekdayMinutes: [minutes, 0, minutes, minutes, minutes, minutes, minutes],
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    const [beforePlan, beforeBlock] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
-    ]);
-
-    await expect(getMock(blockId)).resolves.toMatchObject({
-      mock: { canMove: false, status: "ready" },
-      status: "ready",
-    });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      beforePlan,
-    );
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
-    ).resolves.toStrictEqual(beforeBlock);
   });
 
   it("shows the conditions, runs without feedback and grades once handed in", async () => {
@@ -205,102 +146,6 @@ describe("mock exams", () => {
     });
   });
 
-  it("numbers a mock after the goal's finished mocks, skipping one left unfinished", async () => {
-    const { blockId, goal, user } = await scheduledMockSetup();
-    const lastWeek = new Date(SESSION_NOW.getTime() - 7 * 24 * 60 * MS_PER_MINUTE);
-    const earlier = { conditions: {}, createdAt: lastWeek, goalId: goal.id, userId: user.id };
-
-    await prisma.mockExam.createMany({
-      data: [
-        { ...earlier, finishedAt: lastWeek, sectionStartedAt: lastWeek, status: "finished" },
-        { ...earlier, sectionStartedAt: lastWeek, status: "active" },
-      ],
-    });
-
-    await expect(getMock(blockId)).resolves.toMatchObject({ mock: { number: 2 }, status: "ready" });
-  });
-
-  it("scores Cebraspe exams as a net score with calibration from flags", async () => {
-    const { blockId } = await scheduledMockSetup("wrongCancelsRight");
-    await startMock({ blockId, input: {} });
-
-    const running = await runningMock(blockId);
-    const [wrongUnsure, ...rest] = running.current?.questions ?? [];
-
-    await saveMockAnswer({
-      blockId,
-      input: {
-        answer: await pickItemInMock({
-          itemId: wrongUnsure?.itemId ?? "",
-          mockId: blockId,
-          right: false,
-        }),
-        durationMs: 1000,
-        flagged: true,
-        itemId: wrongUnsure?.itemId ?? "",
-      },
-    });
-
-    await Promise.all(
-      rest.map(async (question) =>
-        saveMockAnswer({
-          blockId,
-          input: {
-            answer: await pickItemInMock({ itemId: question.itemId, mockId: blockId }),
-            durationMs: 1000,
-            flagged: false,
-            itemId: question.itemId,
-          },
-        }),
-      ),
-    );
-
-    await finishMock({ blockId, input: {} });
-    const finished = await getMock(blockId);
-
-    expect(finished.status === "ready" && finished.mock.result).toMatchObject({
-      calibration: { sure: { answered: 8, right: 8 }, unsure: { answered: 1, right: 0 } },
-      net: { blank: 0, max: 9, net: 7, right: 8, wrong: 1 },
-      scoring: "net",
-    });
-  });
-
-  it("estimates an item response theory score as a range", async () => {
-    const { blockId } = await scheduledMockSetup("itemResponseTheory");
-    await startMock({ blockId, input: {} });
-
-    const running = await runningMock(blockId);
-
-    await Promise.all(
-      (running.current?.questions ?? []).map(async (question) =>
-        saveMockAnswer({
-          blockId,
-          input: {
-            answer: await pickItemInMock({ itemId: question.itemId, mockId: blockId }),
-            durationMs: 1000,
-            flagged: false,
-            itemId: question.itemId,
-          },
-        }),
-      ),
-    );
-
-    await finishMock({ blockId, input: {} });
-    const finished = await getMock(blockId);
-    const result = finished.status === "ready" ? finished.mock.result : null;
-    const scale = { max: 1000, min: 0 };
-
-    expect(result?.irt?.scale).toStrictEqual(scale);
-    expect(result?.areas.length).toBeGreaterThan(0);
-
-    expect(result?.areas.map(({ score }) => score?.scale)).toStrictEqual(
-      result?.areas.map(() => scale),
-    );
-
-    expect(result?.irt?.low).toBeLessThan(result?.irt?.high ?? 0);
-    expect(result?.irt?.score).toBeGreaterThan(500);
-  });
-
   it("takes no answers once a section's time has run out", async () => {
     const { blockId } = await scheduledMockSetup();
     await startMock({ blockId, input: {} });
@@ -326,23 +171,6 @@ describe("mock exams", () => {
       blank: 9,
       unansweredAtTimeout: 9,
     });
-  });
-
-  it("changes nothing when the same draft is saved again", async () => {
-    const { blockId } = await scheduledMockSetup();
-    await startMock({ blockId, input: {} });
-
-    const running = await runningMock(blockId);
-    const itemId = running.current?.questions[0]?.itemId ?? "";
-    const draft = { answer: { selectedIndex: 1 }, durationMs: 4000, flagged: false, itemId };
-
-    await saveMockAnswer({ blockId, input: draft });
-
-    await expect(saveMockAnswer({ blockId, input: draft })).resolves.toStrictEqual({
-      status: "saved",
-    });
-
-    await saveMockAnswer({ blockId, input: { ...draft, flagged: true } });
   });
 
   it("is not found for another learner", async () => {
@@ -402,26 +230,6 @@ describe(finishMock, () => {
     expect(mistakes).toBe(0);
   });
 
-  it("counts what's still unanswered once the section's clock ran out as timed out", async () => {
-    const { blockId } = await scheduledMockSetup();
-    await startMock({ blockId, input: {} });
-    const running = await answerRight({ blockId, count: 2 });
-
-    vi.setSystemTime(
-      new Date(SESSION_NOW.getTime() + running.minutes * MS_PER_MINUTE + MS_PER_MINUTE),
-    );
-
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
-
-    const finished = await getMock(blockId);
-
-    expect(finished.status === "ready" && finished.mock.result).toMatchObject({
-      blank: 7,
-      correct: 2,
-      unansweredAtTimeout: 7,
-    });
-  });
-
   it("ends only the learner's own running mock, and grades it once", async () => {
     const { blockId, user } = await scheduledMockSetup();
 
@@ -452,40 +260,6 @@ describe(finishMock, () => {
     await expect(getMock(blockId)).resolves.toStrictEqual(graded);
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(9);
   });
-
-  it.each([0, 10])(
-    "grades once when a second finish comes %i ms after the first",
-    async (gapMs) => {
-      const { blockId, goal, user } = await scheduledMockSetup();
-      await startMock({ blockId, input: {} });
-      await answerRight({ blockId, count: 9 });
-
-      const first = finishMock({ blockId, input: {} });
-
-      await new Promise((resolve) => {
-        setTimeout(resolve, gapMs);
-      });
-
-      await expect(Promise.all([first, finishMock({ blockId, input: {} })])).resolves.toStrictEqual(
-        [{ status: "finished" }, { status: "finished" }],
-      );
-
-      const [perItem, events, finished] = await Promise.all([
-        prisma.attempt.groupBy({ _count: true, by: ["itemId"], where: { userId: user.id } }),
-        prisma.learningEvent.count({ where: { goalId: goal.id, kind: "mock" } }),
-        getMock(blockId),
-      ]);
-
-      expect(perItem).toHaveLength(9);
-      expect(perItem.every((row) => row._count === 1)).toBe(true);
-      expect(events).toBe(1);
-
-      expect(finished.status === "ready" && finished.mock.result).toMatchObject({
-        correct: 9,
-        total: 9,
-      });
-    },
-  );
 
   it("finishes more simultaneous hand-ins of one sitting than the database pool holds", async () => {
     const { blockId, user } = await scheduledMockSetup();

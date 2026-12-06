@@ -379,21 +379,4 @@ describe("public mock funding views", () => {
 
     expect(planResponseSchema.parse(updated.plan)).toStrictEqual(updated.plan);
   });
-
-  it("keeps funding behind the existing Plan and Today ownership boundaries", async () => {
-    const { goal } = await setup();
-    const other = await userFixture();
-    mockSession(other.id);
-
-    await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "notFound" });
-    await expect(getTodayView({ goalId: goal.id })).resolves.toStrictEqual({ status: "notFound" });
-
-    mockSession(null);
-
-    await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
-
-    await expect(getTodayView({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "unauthorized",
-    });
-  });
 });

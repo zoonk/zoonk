@@ -74,6 +74,43 @@ const numberedBicycle = numberedScene("a bicycle seen from the side", [
   "frame",
 ]);
 
+const uterusFrontWithVagina: ImageScene = {
+  ...numberedScene(
+    "a frontal cut section of a non-pregnant uterus on top of the upper vagina, with thick muscular side walls, a light pink inner lining around the narrow uterine cavity, and a narrowed lower part with a central canal leading into the vagina",
+    [
+      "thick muscular side wall of the uterus",
+      "pink inner lining around the uterine cavity",
+      "narrow lower part of the uterus with the central canal",
+    ],
+  ),
+  relation:
+    "The narrow lower part of the uterus sits directly above the upper vagina, with the central canal running through its center into the vagina",
+};
+
+const uterusFront: ImageScene = {
+  ...numberedScene(
+    "a frontal cross-section of a pear-shaped non-pregnant uterus with thick muscular side walls, a light pink inner lining around the narrow internal cavity, and a narrowed firmer lower part with a thin central canal",
+    [
+      "thick muscular side wall of the uterus",
+      "pink inner lining around the uterine cavity",
+      "narrow lower part of the uterus",
+    ],
+  ),
+  relation: "The thick side walls surround the cavity above and narrow into the lower part below",
+};
+
+const uterusLiningFirst: ImageScene = {
+  ...numberedScene(
+    "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+    [
+      "pink inner lining around the uterine cavity",
+      "thick muscular wall of the uterus",
+      "narrow lower part of the uterus with its canal",
+    ],
+  ),
+  relation: "The uterus is above the vagina, connected to it through its narrow lower part",
+};
+
 const wallAndMembrane: ImageScene = {
   focalObject:
     "a simplified plant cell outline with a thick green outer hexagonal boundary and a thin inner line running just inside it with a small gap in between",
@@ -438,6 +475,36 @@ export const TEST_CASES = [
     id: "numbered-bicycle-tire",
     imageFile: "numbered-bicycle.webp",
     input: { language: "en", scene: numberedBicycle },
+  }),
+  checkCase({
+    expected: false,
+    id: "numbered-uterus-wall-on-lining",
+    imageFile: "numbered-uterus-wall-on-lining.webp",
+    input: {
+      alt: "Corte de frente do útero sobre a vagina: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo, com um canal no meio.",
+      language: "pt",
+      scene: uterusFrontWithVagina,
+    },
+  }),
+  checkCase({
+    expected: true,
+    id: "numbered-uterus-layers",
+    imageFile: "numbered-uterus-layers.webp",
+    input: {
+      alt: "Corte de frente de um útero em forma de pera: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo.",
+      language: "pt",
+      scene: uterusFront,
+    },
+  }),
+  checkCase({
+    expected: true,
+    id: "numbered-uterus-layers-reversed",
+    imageFile: "numbered-uterus-layers-reversed.webp",
+    input: {
+      alt: "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+      language: "pt",
+      scene: uterusLiningFirst,
+    },
   }),
   checkCase({
     expected: false,

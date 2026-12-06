@@ -1,10 +1,10 @@
 "use client";
 
+import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import {
   type ConversationActions,
   type ConversationHrefs,
@@ -12,7 +12,7 @@ import {
   type TappedCallAudio,
 } from "@zoonk/learn/language/conversation/conversation-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import {
   checkObjectivesAction,
   completeConversationAction,
@@ -53,19 +53,18 @@ function getHrefs({
   return { exit: "/plan", next: "/plan" };
 }
 
-/** A mock's task goes straight back to the mock once saved: the mock shows no feedback until it's over. */
 export function ConversationClient({
-  buddy,
   callAudio,
   conversation,
   fromExam,
   fromMock,
+  tutor,
 }: {
-  buddy: LearnBuddy;
   callAudio?: TappedCallAudio;
   conversation: LanguageConversationView;
   fromExam: boolean;
   fromMock: string | null;
+  tutor: Omit<TutorViewer, "goalId">;
 }) {
   const router = useRouter();
   const locale = useAppLocale();
@@ -93,14 +92,25 @@ export function ConversationClient({
     [examTaskKey, goalId, id, kind, locale, startConversation],
   );
 
+  const target = useMemo(() => ({ callId: id, kind: "call" as const }), [id]);
+
+  // The buddy acts on the call's own goal, which can differ from the learner's active one.
+  const ask = useCallback(
+    (call: LanguageConversationView) => (
+      <MainAskTutor {...tutor} call={call} goalId={call.goalId} size="task" target={target} />
+    ),
+    [target, tutor],
+  );
+
   return (
     <ConversationScreen
       actions={actions}
-      buddy={buddy}
+      ask={ask}
+      buddy={tutor.buddy}
       callAudio={callAudio}
       conversation={conversation}
       hrefs={getHrefs({ conversation, fromExam, fromMock })}
-      onSaved={fromMock ? () => router.replace(`/mock/${fromMock}`) : undefined}
+      openMock={(mockId) => router.replace(`/mock/${mockId}`)}
     />
   );
 }

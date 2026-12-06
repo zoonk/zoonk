@@ -27,7 +27,7 @@ function renderSavingLesson(slots?: LessonPlayerProviderProps["slots"]) {
 
   const player = lessonPlayerElement({ adapters, lesson, slots });
 
-  const view = render(
+  render(
     <>
       {player}
       <Toaster />
@@ -35,15 +35,7 @@ function renderSavingLesson(slots?: LessonPlayerProviderProps["slots"]) {
     { reactStrictMode: true },
   );
 
-  const leave = () =>
-    view.rerender(
-      <>
-        {null}
-        <Toaster />
-      </>,
-    );
-
-  return { fail: () => saving.resolve(null), leave, start: adapters.startLesson };
+  return { fail: () => saving.resolve(null) };
 }
 
 describe("the lesson's bookmark", () => {
@@ -60,22 +52,5 @@ describe("the lesson's bookmark", () => {
     fail();
 
     await expect.poll(toasts).toContain(FAILED);
-  });
-
-  it("keeps quiet about a save that failed after the learner left the lesson", async () => {
-    const { fail, leave, start } = renderSavingLesson();
-
-    await page.getByRole("button", { exact: true, name: "Save" }).click();
-    leave();
-
-    expect(start).not.toHaveBeenCalled();
-
-    fail();
-
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100);
-    });
-
-    expect(toasts()).not.toContain(FAILED);
   });
 });

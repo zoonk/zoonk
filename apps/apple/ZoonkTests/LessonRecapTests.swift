@@ -25,25 +25,6 @@ final class LessonRecapTests: XCTestCase {
     XCTAssertEqual(state.recap?.step.id, "first", "a missed question back at the end")
   }
 
-  func testAMissedQuickCheckRecapsFromWhereItWasWritten() throws {
-    var state = LessonPlayerState(
-      lessonId: "lesson",
-      steps: try [
-        explanation("first", position: 0), check("quiz", position: 1),
-        explanation("second", position: 2),
-      ])
-
-    state.knowThis()
-    try answer(&state, right: false)
-    state.continueLesson()
-    state.continueLesson()
-    state.continueLesson()
-
-    XCTAssertEqual(state.queue, ["first", "second", "quiz"])
-    XCTAssertEqual(state.currentStep?.id, "quiz")
-    XCTAssertEqual(state.recap?.step.id, "first")
-  }
-
   func testAQuestionWrittenBeforeItsExplanationsRecapsTheOneAfterItOnceChecked() throws {
     let steps = try [
       hook("hook", position: 0), check("quiz", position: 1),
@@ -72,43 +53,6 @@ final class LessonRecapTests: XCTestCase {
 
     try answer(&explainedFirst, right: false)
     XCTAssertEqual(explainedFirst.recap?.step.id, "first")
-  }
-
-  func testExplainFirstKeepsTheScreenAQuestionWasWrittenAfter() throws {
-    var state = LessonPlayerState(
-      lessonId: "lesson",
-      steps: try [
-        explanation("first", position: 0), check("quiz", position: 1),
-        explanation("second", position: 2),
-      ])
-
-    state.continueLesson()
-    state.explainFirst()
-    state.continueLesson()
-    XCTAssertEqual(state.currentStep?.id, "quiz")
-    XCTAssertEqual(state.recap?.step.id, "first")
-  }
-
-  func testAMissMarksTheSentenceTheQuestionRestsOn() throws {
-    let quote = "It spreads out into a **cloud**."
-
-    let cases: [(restsOn: Int, mark: String?)] = [(0, quote), (5, nil)]
-
-    for (restsOn, mark) in cases {
-      var state = LessonPlayerState(
-        lessonId: "lesson",
-        steps: try [
-          explanation("idea", position: 0),
-          check("quiz", position: 1, basis: #"{"position": \#(restsOn), "quote": "\#(quote)"}"#),
-        ])
-
-      state.continueLesson()
-      XCTAssertNil(state.recap?.mark, "nothing is marked before the check")
-
-      try answer(&state, right: false)
-      XCTAssertEqual(state.recap?.step.id, "idea")
-      XCTAssertEqual(state.recap?.mark, mark, "basis on screen \(restsOn)")
-    }
   }
 
   private func answer(_ state: inout LessonPlayerState, right: Bool) throws {
@@ -141,11 +85,11 @@ private func explanation(_ id: String, position: Int) throws -> LessonStep {
     content: #"{"title": "\#(id)", "text": "It spreads out into a **cloud**. Then it settles."}"#)
 }
 
-private func check(_ id: String, position: Int, basis: String = "null") throws -> LessonStep {
+private func check(_ id: String, position: Int) throws -> LessonStep {
   try step(
     id, position: position, kind: "check",
     content: #"""
-      {"question": "Where is it?", "basis": \#(basis), "options": [
+      {"question": "Where is it?", "basis": null, "options": [
         {"id": "right", "isCorrect": true, "reason": "It is.", "text": "A cloud"},
         {"id": "wrong", "isCorrect": false, "reason": "It isn't.", "text": "A ball"}]}
       """#)

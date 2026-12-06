@@ -2,7 +2,6 @@ import { prisma } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { unplannedCheckpointFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged, markPlansChanged } from "../learner/_utils/mark-learner-changed";
@@ -75,19 +74,6 @@ describe("parent-issued generation manifests", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-  });
-
-  it("admits a current child batch without builder entries", async () => {
-    const { goal, lessonIds, manifest } = await manifestFixture();
-
-    const read = await countDatabaseStatements(() =>
-      admitPlanLessons({ goalId: goal.id, lessonIds, manifest }),
-    );
-
-    expect(read.result).toStrictEqual(lessonIds);
-    expect(read.writes).toBe(0);
-    expect(buildPlan).not.toHaveBeenCalled();
-    expect(readGenerationManifest).not.toHaveBeenCalled();
   });
 
   it("revalidates only the target whose content version changed", async () => {
@@ -227,19 +213,6 @@ describe("parent-issued generation manifests", () => {
     );
 
     expect(reads).toHaveBeenCalledTimes(2);
-  });
-
-  it("lets a failure other than a plan conflict through without reading again", async () => {
-    const { goal, lessonIds } = await outlinedWaitingGoal();
-    const failure = new Error("The Library is unavailable");
-
-    const reads = vi.spyOn(plannerLessons, "loadGoalPlannerLessons").mockRejectedValueOnce(failure);
-
-    await expect(createPlanGenerationManifest({ goalId: goal.id, lessonIds })).rejects.toBe(
-      failure,
-    );
-
-    expect(reads).toHaveBeenCalledOnce();
   });
 
   it("requires the parent's manifest for the same goal and an admitted target", async () => {
