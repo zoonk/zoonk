@@ -121,12 +121,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld profil"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -137,6 +131,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld profili"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld profil"
                 }
               },
               "other" : {
@@ -658,7 +658,6 @@
       }
     },
     "How can we help you?" : {
-      "comment" : "Placeholder in the feedback message field.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -675,7 +674,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment peut-on t’aider ?"
+            "value" : "Comment pouvons-nous t’aider ?"
           }
         },
         "it" : {
@@ -687,7 +686,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かお手伝いできることはありますか？"
+            "value" : "どのようなことでお困りですか？"
           }
         },
         "ko" : {
@@ -717,7 +716,6 @@
       }
     },
     "I couldn't save my answers." : {
-      "comment" : "Editable starting message when reporting repeated answer save failures",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -776,7 +774,7 @@
       }
     },
     "Idea" : {
-      "comment" : "A kind of message on the Help form: an idea for Zoonk.",
+      "comment" : "A kind of message on the Help page: an idea for Zoonk.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -835,7 +833,6 @@
       }
     },
     "Message" : {
-      "comment" : "Message field label in the feedback form.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -894,7 +891,7 @@
       }
     },
     "Problem" : {
-      "comment" : "A kind of message on the Help form: something in Zoonk that went wrong.",
+      "comment" : "A kind of message on the Help page: something in Zoonk that went wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -953,7 +950,7 @@
       }
     },
     "Question" : {
-      "comment" : "A kind of message on the Help form: a question about Zoonk.",
+      "comment" : "A kind of message on the Help page: a question about Zoonk.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1012,7 +1009,6 @@
       }
     },
     "Report a problem" : {
-      "comment" : "Navigation title for the form reporting a problem with a page\nOpens the feedback form to report a problem",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1053,19 +1049,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "문제 신고"
+            "value" : "문제 신고하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgłoszenie problemu"
+            "value" : "Zgłoś problem"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informar um problema"
+            "value" : "Relatar um problema"
           }
         },
         "tr" : {
@@ -1077,7 +1073,6 @@
       }
     },
     "Send feedback" : {
-      "comment" : "Navigation title for the feedback form.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1118,7 +1113,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja opinia"
+            "value" : "Wyślij opinię"
           }
         },
         "pt" : {
@@ -1194,12 +1189,11 @@
       }
     },
     "Thanks! We got your message." : {
-      "comment" : "Confirmation after feedback is sent.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Danke! Deine Nachricht ist angekommen."
+            "value" : "Danke! Deine Nachricht ist bei uns angekommen."
           }
         },
         "es" : {
@@ -1229,7 +1223,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "고마워요! 메시지를 잘 받았어요."
+            "value" : "고마워요! 메시지를 받았어요."
           }
         },
         "pl" : {
@@ -1241,7 +1235,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valeu! Recebemos sua mensagem."
+            "value" : "Obrigado! Recebemos sua mensagem."
           }
         },
         "tr" : {
@@ -1253,12 +1247,11 @@
       }
     },
     "This screen is attached" : {
-      "comment" : "Says the message is sent with the page it was written on",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Seite wird mitgesendet"
+            "value" : "Diese Seite ist angehängt"
           }
         },
         "es" : {
@@ -1270,7 +1263,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette page est jointe au message"
+            "value" : "Cet écran est joint"
           }
         },
         "it" : {
@@ -1282,13 +1275,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この画面も添付されます"
+            "value" : "この画面が添付されています"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 화면이 함께 첨부돼요"
+            "value" : "이 화면이 첨부되어 있어요"
           }
         },
         "pl" : {
@@ -1370,7 +1363,6 @@
       }
     },
     "We couldn't send your message. Try again, or email us at hello@zoonk.com." : {
-      "comment" : "Feedback could not be sent; the learner can retry or email support",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1604,7 +1596,7 @@
       }
     },
     "What's your message about?" : {
-      "comment" : "Names the Question, Problem and Idea choices on the Help form.",
+      "comment" : "Names the Question, Problem and Idea choices on the Help page.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1722,7 +1714,6 @@
       }
     },
     "Your email, if you'd like a reply" : {
-      "comment" : "Optional reply email for a report about answers that repeatedly failed to save",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -316,7 +316,7 @@ class LessonPlayerFlowTest {
                 ApiJson.decodeFromString(
                     SpokenAnswerGrade.serializer(),
                     """
-                    {"attemptId":"00000000-0000-4000-8000-000000000021","explanation":null,"isCorrect":true,"score":1,
+                    {"attemptId":"00000000-0000-4000-8000-000000000021","disputeId":null,"explanation":null,"isCorrect":true,"score":1,
                      "transcript":"Tengo hambre","words":[],"wordsToPractice":[]}
                     """.trimIndent(),
                 )

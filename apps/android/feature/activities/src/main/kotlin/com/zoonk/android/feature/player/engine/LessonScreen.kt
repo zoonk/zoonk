@@ -103,12 +103,14 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
 
 private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val stepId = queue[index]
-    val verdict = if (queue.indexOf(stepId) == index) firstVerdicts[stepId] else results[stepId]?.isCorrect
+    val isFirstCopy = queue.indexOf(stepId) == index
+    val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
+    val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
 
     return when (verdict) {
         null -> TaskSegment.Read
         true -> TaskSegment.Right
-        false -> TaskSegment.Wrong
+        false -> if ((shown?.score ?: 0.0) > 0.0) TaskSegment.Almost else TaskSegment.Wrong
     }
 }
 
@@ -120,7 +122,7 @@ private fun LessonPlayerState.segment(index: Int): TaskSegment {
 
     return when {
         inView -> TaskSegment.Current
-        toPlay -> TaskSegment.Ahead
+        toPlay -> if (queue.indexOf(id) == index) TaskSegment.Ahead else TaskSegment.Returns
         else -> passedSegment(index)
     }
 }

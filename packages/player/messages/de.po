@@ -3248,7 +3248,7 @@ msgstr "So sprichst du {word} aus"
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
-msgstr "Hör zu"
+msgstr "Anhören"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"

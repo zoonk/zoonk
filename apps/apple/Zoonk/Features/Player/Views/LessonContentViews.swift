@@ -330,7 +330,7 @@ struct LessonPicturePlaceholder: View {
 
       if saysItIsDrawing {
         Text(
-          "Drawing the picture…", tableName: "Player", comment: "While a screen's picture is drawn")
+          "Drawing the picture…", tableName: "Player")
       }
 
       if let alt {
@@ -472,15 +472,13 @@ struct LessonCitationView: View {
         .foregroundStyle(.mutedForeground)
         .accessibilityLabel(
           Text(
-            "From your material: \(source)", tableName: "Player",
-            comment: "A screen comes from the learner's own material"))
+            "From your material: \(source)", tableName: "Player"))
     case .source(let title, let publisher, let url, let checkedAt):
       SourcesChip(title: title, publisher: publisher, url: url, checkedAt: checkedAt)
     case .notInMaterial:
       Label {
         Text(
-          "Not in your material", tableName: "Player",
-          comment: "A screen that doesn't come from the learner's material")
+          "Not in your material", tableName: "Player")
       } icon: {
         Image(systemName: "doc.questionmark")
       }

@@ -148,7 +148,6 @@ private struct PracticeBar: ViewModifier {
       .frame(maxWidth: readableWidth)
       // The bottom bar's inset, so a run's actions sit where every screen's do.
       .scenePadding()
-      .barHalfWindowCap()
       .frame(maxWidth: .infinity)
       .barBackdrop(hairline: !hasNote, tone: tone)
   }
@@ -254,31 +253,43 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
       centersContent: centersContent, content: content
     )
     .pageHeader(header)
-    .barNote(note) {
-      $0.barNoteLines(isWide: isWide)
-        .frame(maxWidth: readableWidth)
-        .scenePadding(.horizontal)
-        .frame(maxWidth: .infinity)
+    .barNote(note, inBar: usesPracticeBar && band != nil) {
+      noteLines($0)
     }
     .safeAreaBar(edge: .bottom) {
       if usesPracticeBar {
-        VStack(spacing: 16) {
-          if let band {
-            BarBandView(band: band)
+        VStack(spacing: 0) {
+          if band != nil, let note {
+            noteLines(note)
+              .barNoteOverVerdict()
+              .barNoteBackdrop(overVerdict: true)
           }
 
-          actions()
+          VStack(spacing: 16) {
+            if let band {
+              BarBandView(band: band)
+            }
+
+            actions()
+          }
+          .modifier(
+            PracticeBar(
+              readableWidth: readableWidth, isWide: isWide, hasNote: note != nil, tone: band?.tone)
+          )
+          .bandArrival(band)
         }
-        .modifier(
-          PracticeBar(
-            readableWidth: readableWidth, isWide: isWide, hasNote: note != nil, tone: band?.tone)
-        )
-        .bandArrival(band)
       } else {
         actions()
       }
     }
     .scrollEdgeEffectHidden(band != nil, for: .bottom)
+  }
+
+  private func noteLines(_ note: BarNote) -> some View {
+    note.barNoteLines(isWide: isWide)
+      .frame(maxWidth: readableWidth)
+      .scenePadding(.horizontal)
+      .frame(maxWidth: .infinity)
   }
 }
 
@@ -450,7 +461,9 @@ struct QuestionDontKnowButton: View {
   var body: some View {
     PracticeSecondaryButton(
       title: title, icon: nil, steadyAmong: steadyAmong, isTight: true, isBusy: isBusy,
-      isDisabled: isDisabled, action: action)
+      isDisabled: isDisabled, action: action
+    )
+    .containerValue(\.isBarAnswer, true)
   }
 }
 
@@ -491,8 +504,7 @@ struct SaveFailureNotice<Line: View>: View {
       line(
         isRepeated
           ? LocalizedStringResource(
-            "Still not going through. You can come back later.", table: "Practice",
-            comment: "Second or later save failure in a row; the learner can retry or return later")
+            "Still not going through. You can come back later.", table: "Practice")
           : firstMessage)
 
       if isRepeated {
@@ -505,8 +517,7 @@ struct SaveFailureNotice<Line: View>: View {
 extension SaveFailureNotice {
   static var answersKept: LocalizedStringResource {
     LocalizedStringResource(
-      "That didn't go through. Your answers are kept.", table: "Practice",
-      comment: "An answer or finish didn't reach the server; the learner's answers stay on screen"
+      "That didn't go through. Your answers are kept.", table: "Practice"
     )
   }
 }
@@ -524,9 +535,7 @@ extension SaveFailureNotice where Line == FailureLine {
 
 /// Answers are saved as they go, so it just leaves.
 struct PracticeCloseButton: View {
-  var label: LocalizedStringResource = LocalizedStringResource(
-    "Close. Your answers are saved.", table: "Practice",
-    comment: "VoiceOver label of a practice task's close button.")
+  var label: LocalizedStringResource = LocalizedStringResource("Leave", table: "Practice")
   let action: () -> Void
 
   var body: some View {

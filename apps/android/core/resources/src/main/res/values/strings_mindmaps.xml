@@ -19,19 +19,13 @@
     <string name="mindmaps_chapter_number">Chapter %1$s</string>
     <string name="mindmaps_empty">No chapter maps yet. Every chapter you finish gets one.</string>
     <string name="mindmaps_empty_stopped">No chapter maps yet.</string>
-    <!-- A mind map's description for screen readers when it has no words yet. -->
     <string name="mindmaps_alt_chapter">Mind map of %1$s</string>
-    <!-- A mind map's description for screen readers: its title, then its central idea. -->
     <string name="mindmaps_alt">Mind map: %1$s. %2$s</string>
-    <!-- The same, for a title that already ends a sentence. -->
     <string name="mindmaps_alt_sentence">Mind map: %1$s %2$s</string>
-    <!-- A map whose picture had mistakes, in its row on the Mind maps page; also what screen readers say for the viewer's switch that shows the map in words. -->
     <string name="mindmaps_as_text">As text</string>
-    <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">Mind map</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">A mind map of its main ideas</string>
-    <!-- A mind map whose picture failed, so it opens as text. -->
     <string name="mindmaps_shown_as_text">Shown as text</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -48,7 +42,6 @@
         <item quantity="one">%1$s lesson to write</item>
         <item quantity="other">%1$s lessons to write</item>
     </plurals>
-    <!-- Above the chapters whose maps aren't made yet, for a free learner or a guest, when some need their lessons written first. -->
     <string name="mindmaps_lessons_count_free">Creating maps counts toward your free lessons.</string>
     <string name="mindmaps_writing_lessons">Writing the lessons, then the mind map…</string>
     <string name="mindmaps_writing_lessons_wait">This takes a few minutes. You can leave; it\'ll be here.</string>
@@ -56,11 +49,8 @@
     <string name="mindmaps_drawing_wait">About half a minute. You can leave; it\'ll be here.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_ready">Mind map ready</string>
-    <!-- Where a lesson or a test ends, over the row of the chapter it finished and its mind map. -->
     <string name="mindmaps_chapter_finished">Chapter finished</string>
-    <!-- Makes a chapter's mind map. -->
     <string name="mindmaps_create">Create</string>
-    <!-- Opens a chapter's mind map. -->
     <string name="mindmaps_open">Open</string>
     <string name="mindmaps_try_again">Try again</string>
     <!-- What screen readers say for a row's Create, naming its chapter. -->
@@ -72,16 +62,15 @@
     <string name="mindmaps_failed">It couldn\'t be made this time.</string>
     <string name="mindmaps_unreachable">We couldn\'t reach the server. Check your connection.</string>
     <string name="mindmaps_as_text_note">Its picture had mistakes, so here\'s the mind map as text.</string>
-    <!-- Saves the mind map's picture. -->
     <string name="mindmaps_download">Download</string>
     <string name="mindmaps_saved">Mind map saved</string>
     <string name="mindmaps_save_failed">The mind map didn\'t save. Try again.</string>
-    <!-- Starts the one-line gist at the end of a mind map in words. -->
     <string name="mindmaps_in_short">In short:</string>
     <string name="mindmaps_zoom_in">Zoom in</string>
     <string name="mindmaps_zoom_out">Zoom out</string>
     <string name="mindmaps_fit">Fit to screen</string>
     <string name="mindmaps_viewer_hint">Pinch, scroll or use + and - to zoom; drag or use the arrows to move.</string>
+    <!-- Button on the Mind maps page that starts studying its maps. -->
     <string name="mindmaps_study">Study maps</string>
     <string name="mindmaps_create_all">Create all</string>
     <!-- Heading over the chapters whose mind map hasn't been made yet. -->
@@ -90,6 +79,7 @@
     <string name="mindmaps_tab_chapters">Chapter maps</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
     <string name="mindmaps_tab_lessons">Lesson maps</string>
+    <!-- A tab's name: the list of mind maps the learner saved. -->
     <string name="mindmaps_tab_saved">Saved</string>
     <!-- What screen readers say for a tab: its name and how many maps it holds. -->
     <plurals name="mindmaps_tab_spoken">
@@ -101,17 +91,15 @@
         <item quantity="one">%1$s lesson map</item>
         <item quantity="other">%1$s lesson maps</item>
     </plurals>
-    <!-- A kind of mind map, under a saved map's title: one for a whole chapter. -->
+    <!-- A kind of mind map: one for a whole chapter. -->
     <string name="mindmaps_chapter_map">Chapter map</string>
-    <!-- A kind of mind map, under a saved map's title: a small diagram of one lesson's main ideas, not the chapter's mind map. -->
+    <!-- A small diagram of one lesson's main ideas. Not the chapter's mind map. -->
     <string name="mindmaps_lesson_map">Lesson map</string>
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Show all %1$s</string>
     <string name="mindmaps_lessons_empty">No lesson maps yet. Every lesson ends with one.</string>
     <string name="mindmaps_saved_empty">Nothing saved yet. Tap the bookmark on a map to keep it here.</string>
-    <!-- Over saved maps that can't open anymore, such as a chapter that left the plan. -->
     <string name="mindmaps_no_longer_available">No longer available</string>
-    <!-- Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Remove</string>
     <!-- What screen readers say for Remove, naming the map. -->
     <string name="mindmaps_remove_spoken">Remove %1$s from saved maps</string>
@@ -130,9 +118,8 @@
         <item quantity="one">%1$d chapter with no map</item>
         <item quantity="other">%1$d chapters with no map</item>
     </plurals>
-    <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Save</string>
-    <!-- A map the learner saved; tapping it again removes it. -->
+    <!-- A mind map the learner saved: the Save button's state, and a mark on its row. -->
     <string name="mindmaps_saved_state">Saved</string>
     <string name="mindmaps_save_named">Save %1$s</string>
     <!-- Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
@@ -145,24 +132,15 @@
     <string name="mindmaps_options">More options</string>
     <string name="mindmaps_previous">Previous</string>
     <string name="mindmaps_next">Next</string>
-    <!-- Closes the maps being studied after the last one. -->
     <string name="mindmaps_done">Done</string>
-    <!-- In the study menu: goes back to the first map. -->
     <string name="mindmaps_start_from_first">Start from the first map</string>
-    <!-- In the study menu: opens the chapter of the map shown. -->
     <string name="mindmaps_open_chapter">Open chapter</string>
-    <!-- In the study menu: opens the lesson of the map shown. -->
     <string name="mindmaps_open_lesson">Open lesson</string>
     <!-- What screen readers say a tap on a map's picture does. -->
     <string name="mindmaps_zoom">Zoom</string>
-    <!-- A map the deck counted that can't open anymore. -->
     <string name="mindmaps_map_gone">This map isn\'t available anymore.</string>
-    <!-- Names the study screen's switch between a map's picture and its text. -->
     <string name="mindmaps_shown_as">Show the map as</string>
-    <!-- The study screen's switch: shows a map as its picture. -->
     <string name="mindmaps_shown_map">Map</string>
-    <!-- The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Text</string>
-    <!-- Under a map's picture on the study screen: tapping it opens the picture to zoom. -->
     <string name="mindmaps_zoom_hint">Tap the map to zoom in</string>
 </resources>

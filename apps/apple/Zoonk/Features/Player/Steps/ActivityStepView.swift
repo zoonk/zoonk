@@ -187,7 +187,7 @@ private struct NumericAnswerField: View {
       }
 
       let example = Text(
-        "Your answer", tableName: "Player", comment: "Placeholder of a number answer")
+        "Your answer", tableName: "Player")
       TextField(
         text: Binding(get: { checkedText ?? typed ?? shown }, set: type),
         prompt: example.fieldPrompt()

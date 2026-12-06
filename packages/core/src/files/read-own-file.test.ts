@@ -3,9 +3,12 @@ import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { SPOKEN_TAKE_RETENTION_DAYS } from "../spoken-takes/spoken-take-contract";
 import { readOwnFile, toOwnFileResponse } from "./read-own-file";
 
 const ETAG = '"etag-1"';
@@ -87,6 +90,43 @@ describe(readOwnFile, () => {
     expect(response.headers.get("ETag")).toBe(ETAG);
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     await expect(response.text()).resolves.toBe("webp-bytes");
+  });
+
+  it("serves an account the recording it brought from its guest, while its take is kept", async () => {
+    const account = await userFixture();
+    const pathname = `audio/${randomUUID()}/${randomUUID()}.webm`;
+
+    await spokenTakeFixture({
+      recordingUrl: `https://store.private.blob.vercel-storage.com/${pathname}`,
+      userId: account.id,
+    });
+
+    mockSession(account.id);
+    vi.mocked(get).mockResolvedValue(storedFile({ bytes: "webm", pathname }));
+
+    await expect(readOwnFile({ ifNoneMatch: null, pathname })).resolves.toMatchObject({
+      status: "ready",
+    });
+  });
+
+  it("stops serving a recording once its take's retention ends, before the sweep deletes it", async () => {
+    const learner = await userFixture();
+    const pathname = `audio/${learner.id}/${randomUUID()}.webm`;
+
+    await spokenTakeFixture({
+      disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY),
+      recordingUrl: `https://store.private.blob.vercel-storage.com/${pathname}`,
+      userId: learner.id,
+    });
+
+    mockSession(learner.id);
+    vi.mocked(get).mockResolvedValue(storedFile({ bytes: "webm", pathname }));
+
+    await expect(readOwnFile({ ifNoneMatch: null, pathname })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    expect(get).not.toHaveBeenCalled();
   });
 
   it("answers another learner as if the file didn't exist, without reading it", async () => {

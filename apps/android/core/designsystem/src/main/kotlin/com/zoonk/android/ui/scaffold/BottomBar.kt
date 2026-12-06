@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +65,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalButtonSize
 import com.zoonk.android.ui.components.barColor
+import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.markColor
 import com.zoonk.android.ui.components.windowHeight
@@ -126,7 +126,7 @@ fun BottomBar(
             // bar's hairline.
             Box(
                 Modifier
-                    .aboveBar(room, overlap = (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp)) { barTop }
+                    .aboveBar(room, overlap = if (shownTone == null) (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp) else 0.dp) { barTop }
                     .zIndex(1f)
                     .fillMaxWidth()
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -140,7 +140,14 @@ fun BottomBar(
                                 foldEnd = foldEnd,
                                 columnWidth = columnWidth,
                                 columnAtStart = columnAtStart,
-                                padding = PaddingValues(start = columnMargin, top = columnMargin, end = columnMargin),
+                                // Over a verdict's band, the same room under it as above, clear of the verdict's line.
+                                padding =
+                                    PaddingValues(
+                                        start = columnMargin,
+                                        top = columnMargin,
+                                        end = columnMargin,
+                                        bottom = if (shownTone == null) 0.dp else columnMargin,
+                                    ),
                                 alignment = if (noteAtEnd) Alignment.End else Alignment.Start,
                             ) { CompositionLocalProvider(LocalBarNoteAtEnd provides noteAtEnd) { it() } }
                         }
@@ -177,8 +184,8 @@ fun BottomBar(
 /**
  * Main's band: after a check the bar grows upward by what [band] holds (the verdict), in the task's column so it starts on the
  * question's edge, and the buttons under it stay where they were. [arrives] plays the rise for a verdict a press just earned; a
- * verdict shown again is still. It's read out once, whole, as it comes, and never takes more than half the window: past that it
- * scrolls inside the bar.
+ * verdict shown again is still. It's read out once, whole, as it comes, and never takes more than half the window: past that its
+ * words scroll inside the bar, over its [BarBandFoot], which stays in reach.
  */
 @Composable
 private fun BarBand(
@@ -190,6 +197,7 @@ private fun BarBand(
     foldEnd: Dp,
 ) {
     val half = windowHeight() * BAND_SHARE
+    val foot = remember { BandFootSlot() }
     Box(
         Modifier
             .fillMaxWidth()
@@ -204,11 +212,44 @@ private fun BarBand(
                 columnAtStart = columnAtStart,
                 padding = PaddingValues(start = columnMargin, top = columnMargin, end = columnMargin),
             ) {
-                Box(Modifier.heightIn(max = half).verticalScroll(rememberScrollState())) { band() }
+                CompositionLocalProvider(LocalBandFoot provides foot) {
+                    Column(Modifier.heightIn(max = half)) {
+                        Box(Modifier.weight(1f, fill = false).fadingVerticalScroll(rememberScrollState())) { band() }
+                        foot.content?.let { Box(Modifier.padding(top = BAND_FOOT_GAP)) { it() } }
+                    }
+                }
             }
         }
     }
 }
+
+@Stable
+private class BandFootSlot {
+    var content by mutableStateOf<(@Composable () -> Unit)?>(null)
+}
+
+private val LocalBandFoot = staticCompositionLocalOf<BandFootSlot?> { null }
+
+/**
+ * A band's button its words ask for, on its own line under them: in a [BottomBar]'s band it stays in reach while the words
+ * scroll. Outside a bar it draws in place.
+ */
+@Composable
+fun BarBandFoot(content: @Composable () -> Unit) {
+    val slot = LocalBandFoot.current
+    if (slot == null) {
+        Box(Modifier.padding(top = BAND_FOOT_GAP)) { content() }
+        return
+    }
+    val latest = rememberUpdatedState(content)
+    val foot = remember { @Composable { latest.value() } }
+    DisposableEffect(slot, foot) {
+        slot.content = foot
+        onDispose { if (slot.content === foot) slot.content = null }
+    }
+}
+
+private val BAND_FOOT_GAP = 12.dp
 
 /** What a [BottomBarBand] put in its screen's bar. */
 @Immutable

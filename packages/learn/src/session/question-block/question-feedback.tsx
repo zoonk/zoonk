@@ -18,6 +18,7 @@ import {
   VerdictBarVerdict,
   type VerdictTone,
 } from "../../_components/verdict-bar";
+import { VerdictBarEnd } from "../../_components/verdict-bar-end";
 import { VerdictExplainRow } from "../../_components/verdict-explain";
 import { useAppLocale } from "../../_utils/locale";
 import { getVerdictReason } from "../../_utils/verdict-reason";
@@ -245,7 +246,7 @@ export function QuestionVerdict({
     <VerdictBar aria-label={t("Answer feedback")} tone={getQuestionTone(checked)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(checked)} />
-        {end}
+        <VerdictBarEnd>{end}</VerdictBarEnd>
       </VerdictBarHeader>
 
       {line && <VerdictBarAnswer>{line}</VerdictBarAnswer>}
