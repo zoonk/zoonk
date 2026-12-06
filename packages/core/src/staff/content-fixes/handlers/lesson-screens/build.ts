@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
+import { activityDataSchema } from "../../../../library/activities/activity-schemas";
 import { getLessonScreenSkillId } from "../../../../library/lessons/_utils/lesson-screen-skill";
 import { findQuestionMatch } from "../../../../library/lessons/_utils/screen-question-item";
+import { toTableSourceVersion } from "../../../../library/quality/_utils/table-cells";
 import { toCheckQuestion } from "../../../../library/steps/_utils/check-question";
 import { STEP_CONTRACT_VERSION } from "../../../../library/steps/contract/step-contract";
 import { type ContentFixEffect } from "../../contract";
@@ -16,15 +18,23 @@ import { type ScreenLesson } from "./snapshot";
 import { type resolveVocabulary } from "./vocabulary";
 
 type Entry = ScreenList["screens"][number];
+type AddedEntry = Extract<Entry, { kind: string }>;
 type Vocabulary = Awaited<ReturnType<typeof resolveVocabulary>>;
 
-function blankScreen({
-  entry,
-  lesson,
-}: {
-  entry: Extract<Entry, { kind: string }>;
-  lesson: ScreenLesson;
-}): Screen {
+function activitySources({ entry, tables }: { entry: AddedEntry; tables: ScreenLesson["tables"] }) {
+  const data = entry.kind === "activity" ? activityDataSchema.safeParse(entry.content?.data) : null;
+
+  if (!data?.success || !("source" in data.data) || !data.data.drawnFrom) {
+    return [];
+  }
+
+  const { sourceHash, table } = data.data.drawnFrom;
+  const confirmed = tables.find((row) => row.id === table && row.sourceHash === sourceHash);
+
+  return confirmed ? [toTableSourceVersion(confirmed)] : [];
+}
+
+function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesson }): Screen {
   return {
     content: {},
     contractVersion: STEP_CONTRACT_VERSION,
@@ -45,7 +55,7 @@ function blankScreen({
     }),
     sourceId: null,
     sourcePage: null,
-    sources: [],
+    sources: activitySources({ entry, tables: lesson.tables }),
     variants: [],
     wordId: null,
   };
