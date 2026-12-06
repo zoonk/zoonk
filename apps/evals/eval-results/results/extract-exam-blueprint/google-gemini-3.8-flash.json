@@ -3524,156 +3524,6 @@
       }
     },
     {
-      "outputHash": "1c9f4e8d0262bced231a0f04e0ab57ed320e7e107d524ceab6735f7a0514c6d4",
-      "steps": [
-        {
-          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
-          "kind": "majorErrors",
-          "score": 9.542857142857143
-        },
-        {
-          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
-          "kind": "minorErrors",
-          "score": 9.542857142857143
-        },
-        {
-          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
-          "kind": "potentialImprovements",
-          "score": 9.542857142857143
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "date": "2027-04-02",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-05-22",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-07-09",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-10-15",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-11-13",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-02-10",
-              "dateKind": "registrationEnd",
-              "kind": "date"
-            },
-            {
-              "kind": "testedLanguage",
-              "language": "es"
-            }
-          ]
-        },
-        "id": "dele-b2-sittings-1",
-        "language": "es",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Cuándo es el DELE",
-              "url": "https://examenes.cervantes.es/es/dele/cuando"
-            },
-            {
-              "title": "Guía de examen DELE B2",
-              "url": "https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf"
-            }
-          ],
-          "exam": "DELE B2"
-        }
-      }
-    },
-    {
-      "outputHash": "d71afdc6b884f45c8487d0c639e9c8c335b89b842c4a7d392fad1bdc116c64f5",
-      "steps": [
-        {
-          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
-          "kind": "majorErrors",
-          "score": 9.542857142857143
-        },
-        {
-          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
-          "kind": "minorErrors",
-          "score": 9.542857142857143
-        },
-        {
-          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
-          "kind": "potentialImprovements",
-          "score": 9.542857142857143
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "date": "2027-04-02",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-05-22",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-07-09",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-10-15",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-11-13",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-02-10",
-              "dateKind": "registrationEnd",
-              "kind": "date"
-            },
-            {
-              "kind": "testedLanguage",
-              "language": "es"
-            }
-          ]
-        },
-        "id": "dele-b2-sittings-2",
-        "language": "es",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Cuándo es el DELE",
-              "url": "https://examenes.cervantes.es/es/dele/cuando"
-            },
-            {
-              "title": "Guía de examen DELE B2",
-              "url": "https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf"
-            }
-          ],
-          "exam": "DELE B2"
-        }
-      }
-    },
-    {
       "outputHash": "cca52d12cad8b1fa4cb7382996aaa31e545be3fea3e93af7a8539527d762b703",
       "steps": [
         {
@@ -7489,6 +7339,301 @@
             }
           ],
           "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
+        }
+      }
+    },
+    {
+      "outputHash": "530987ad942024e033084cef88df5d8ae7d853f70aa1eeb39cde2021371e019e",
+      "steps": [
+        {
+          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "majorErrors",
+          "score": 9.542857142857143
+        },
+        {
+          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "minorErrors",
+          "score": 9.542857142857143
+        },
+        {
+          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "potentialImprovements",
+          "score": 9.542857142857143
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "date": "2027-04-02",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-05-22",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-07-09",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-10-15",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-11-13",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-02-10",
+              "dateKind": "registrationEnd",
+              "kind": "date"
+            },
+            {
+              "kind": "testedLanguage",
+              "language": "es"
+            }
+          ]
+        },
+        "id": "dele-b2-sittings-1",
+        "language": "es",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Información para las convocatorias DELE y CCSE 2027",
+              "url": "https://cervantes.org/es/examenes/dele"
+            },
+            {
+              "title": "Guía de examen DELE B2",
+              "url": "https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf"
+            }
+          ],
+          "exam": "DELE B2"
+        }
+      }
+    },
+    {
+      "outputHash": "7095b3b46ccd6daa2023b71fc21c84310414057b8bbfad5b1684c61ae93a5303",
+      "steps": [
+        {
+          "conclusion": "Facts kept 4/7 (read 4). passages found 8/8. problems left 0. missing: {\"date\":\"2027-05-22\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2027-11-13\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "majorErrors",
+          "score": 8.628571428571428
+        },
+        {
+          "conclusion": "Facts kept 4/7 (read 4). passages found 8/8. problems left 0. missing: {\"date\":\"2027-05-22\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2027-11-13\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "minorErrors",
+          "score": 8.628571428571428
+        },
+        {
+          "conclusion": "Facts kept 4/7 (read 4). passages found 8/8. problems left 0. missing: {\"date\":\"2027-05-22\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2027-11-13\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "potentialImprovements",
+          "score": 8.628571428571428
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "date": "2027-04-02",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-05-22",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-07-09",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-10-15",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-11-13",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-02-10",
+              "dateKind": "registrationEnd",
+              "kind": "date"
+            },
+            {
+              "kind": "testedLanguage",
+              "language": "es"
+            }
+          ]
+        },
+        "id": "dele-b2-sittings-2",
+        "language": "es",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Información para las convocatorias DELE y CCSE 2027",
+              "url": "https://cervantes.org/es/examenes/dele"
+            },
+            {
+              "title": "Guía de examen DELE B2",
+              "url": "https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf"
+            }
+          ],
+          "exam": "DELE B2"
+        }
+      }
+    },
+    {
+      "outputHash": "5ad35585f47816af1194be16964605b246ec1bb976a58395b6232d7da4d4e1a1",
+      "steps": [
+        {
+          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "majorErrors",
+          "score": 9.542857142857143
+        },
+        {
+          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "minorErrors",
+          "score": 9.542857142857143
+        },
+        {
+          "conclusion": "Facts kept 6/7 (read 6). passages found 14/14. problems left 0. missing: {\"kind\":\"testedLanguage\",\"language\":\"es\"}",
+          "kind": "potentialImprovements",
+          "score": 9.542857142857143
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "date": "2027-04-02",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-05-22",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-07-09",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-10-15",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-11-13",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-02-10",
+              "dateKind": "registrationEnd",
+              "kind": "date"
+            },
+            {
+              "kind": "testedLanguage",
+              "language": "es"
+            }
+          ]
+        },
+        "id": "dele-b2-sittings-3",
+        "language": "es",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Información para las convocatorias DELE y CCSE 2027",
+              "url": "https://cervantes.org/es/examenes/dele"
+            },
+            {
+              "title": "Guía de examen DELE B2",
+              "url": "https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf"
+            }
+          ],
+          "exam": "DELE B2"
+        }
+      }
+    },
+    {
+      "outputHash": "fad59e7514e88e56ef38828a58cbe1ab7f3d5070389f71e8366b288243a37178",
+      "steps": [
+        {
+          "conclusion": "Facts kept 2/4 (read 4). passages found 44/44. problems left 0. missing: {\"kind\":\"section\",\"minutes\":60,\"questions\":40}; {\"format\":\"oral\",\"kind\":\"format\"}",
+          "kind": "majorErrors",
+          "score": 8.4
+        },
+        {
+          "conclusion": "Facts kept 2/4 (read 4). passages found 44/44. problems left 0. missing: {\"kind\":\"section\",\"minutes\":60,\"questions\":40}; {\"format\":\"oral\",\"kind\":\"format\"}",
+          "kind": "minorErrors",
+          "score": 8.4
+        },
+        {
+          "conclusion": "Facts kept 2/4 (read 4). passages found 44/44. problems left 0. missing: {\"kind\":\"section\",\"minutes\":60,\"questions\":40}; {\"format\":\"oral\",\"kind\":\"format\"}",
+          "kind": "potentialImprovements",
+          "score": 8.4
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "timeLimit",
+              "minutes": 165
+            },
+            {
+              "kind": "section",
+              "minutes": 60,
+              "questions": 40
+            },
+            {
+              "format": "essay",
+              "kind": "format"
+            },
+            {
+              "format": "oral",
+              "kind": "format"
+            }
+          ]
+        },
+        "id": "ielts-academic-research-pages-1",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "title": "IELTS Academic test format and sections",
+              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test"
+            },
+            {
+              "title": "IELTS Academic: Writing test format",
+              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing"
+            },
+            {
+              "title": "Speaking Band Descriptors",
+              "url": "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-speaking-band-descriptors.pdf"
+            },
+            {
+              "title": "Writing Band Descriptors",
+              "url": "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf"
+            },
+            {
+              "title": "IELTS Academic: Reading test format",
+              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading"
+            }
+          ],
+          "exam": "IELTS Academic"
         }
       }
     }
