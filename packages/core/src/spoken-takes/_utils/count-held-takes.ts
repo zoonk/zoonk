@@ -3,10 +3,7 @@ import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { type ZodType } from "zod";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
-import {
-  pronunciationAnswerSchema,
-  writePronunciationAnswer,
-} from "../../language/pronunciation/_utils/record-pronunciation-answer";
+import { countHeldReviewTake } from "../../language/pronunciation/_utils/count-held-review-take";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import {
@@ -18,7 +15,7 @@ import {
   spokenPracticeAnswerSchema,
 } from "../../mistakes/_utils/record-spoken-practice";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
-import { HELD_TAKE_GONE, claimHeldTake, dropHeldTake } from "./held-takes";
+import { HELD_TAKE_GONE, dropHeldTake } from "./held-takes";
 
 type Counting = { platform?: AnalyticsPlatform | null; take: SpokenTake };
 
@@ -86,29 +83,12 @@ async function countReplayTake({ platform, take }: Counting) {
 }
 
 async function countReviewTake({ platform, take }: Counting) {
-  const answer = readAnswer(take, pronunciationAnswerSchema);
-
-  if (!answer) {
-    return dropHeldTake(take.id);
-  }
-
   const { userId } = take;
 
-  const counted = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    if (!(await claimHeldTake(tx, take.id))) {
-      return unchanged(null);
-    }
-
-    const answered = await writePronunciationAnswer(tx, {
-      answer,
-      attemptId: take.id,
-      reviewId: take.questionId,
-      userId,
-    });
-
-    // The review is gone, so the take has nothing left to count toward; its claim still drops it.
-    return answered ?? { events: [] };
-  });
+  const counted = await writeLearnerChange(
+    { planInputs: true, userId },
+    async (tx) => (await countHeldReviewTake(tx, take)) ?? unchanged(null),
+  );
 
   if (counted) {
     publishLearnerAnswer({ events: counted.events, platform, userId });

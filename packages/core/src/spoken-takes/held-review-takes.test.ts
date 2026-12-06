@@ -1,3 +1,5 @@
+import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
+import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -128,4 +130,73 @@ describe("held pronunciation review takes", () => {
 
     expect(saved?.result).toStrictEqual({ status: "disputed" });
   });
+
+  it("a later answer cannot count outside a finished round's saved totals", async () => {
+    const { goal, review, user, word } = await learnerWithReview();
+    const roundId = crypto.randomUUID();
+    const round = { goalId: goal.id, reviewId: review.id, roundId };
+    const first = { ...round, attemptId: crypto.randomUUID() };
+    const right = await sayReview({ ...first, heard: word.word });
+
+    const finish = () =>
+      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId });
+
+    const finished = await finish();
+
+    expect(finished).toMatchObject({ result: { correct: 1, total: 1 }, status: "ready" });
+
+    const { mock } = vi.mocked(assessPronunciation);
+
+    const callsBeforeLateAnswer = mock.calls.length;
+
+    await expect(sayReview({ ...round, heard: "hent" })).rejects.toThrow("notFound");
+
+    const retry = await submitReview(first);
+
+    await expect(finish()).resolves.toStrictEqual(finished);
+    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+    await expect(prisma.spokenTake.count({ where: { roundId } })).resolves.toBe(0);
+
+    expect(retry).toStrictEqual({ grade: right, status: "graded" });
+    expect(mock.calls).toHaveLength(callsBeforeLateAnswer);
+  });
+
+  it.each(["correct", "wrong"])(
+    "refuses a %s recording still being graded when its round finishes",
+    async (verdict) => {
+      const { goal, review, user, word } = await learnerWithReview();
+      const roundId = crypto.randomUUID();
+      const round = { goalId: goal.id, reviewId: review.id, roundId };
+      await sayReview({ ...round, heard: word.word });
+
+      const grading = Promise.withResolvers<null>();
+      const resume = Promise.withResolvers<null>();
+      const transcribe = vi.mocked(transcribeSpeech);
+
+      transcribe.mockImplementationOnce(async (input) => {
+        grading.resolve(null);
+        await resume.promise;
+
+        const hear = transcribe.getMockImplementation();
+        assert(hear);
+        return hear(input);
+      });
+
+      const pending = sayReview({ ...round, heard: verdict === "correct" ? word.word : "hent" });
+      await grading.promise;
+
+      const finished = await finishPronunciationRound({
+        input: { goalId: goal.id, timeZone: TIME_ZONE },
+        roundId,
+      }).finally(() => resume.resolve(null));
+
+      await expect(pending).rejects.toThrow("notFound");
+
+      expect(finished).toMatchObject({ result: { correct: 1, total: 1 }, status: "ready" });
+
+      await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+      await expect(prisma.spokenTake.count({ where: { roundId } })).resolves.toBe(0);
+    },
+  );
 });

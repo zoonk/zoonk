@@ -21,6 +21,7 @@ import {
   toGradedRecording,
 } from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
+import { findFinishedPronunciationRound } from "./_utils/finished-round";
 import { heardTakeSchema, recordOrHoldTake } from "./_utils/record-or-hold-take";
 import { type PronunciationAnswer } from "./_utils/record-pronunciation-answer";
 import {
@@ -43,6 +44,44 @@ export type AnswerPronunciationReviewResult =
   | { status: "noSpeech" }
   | { status: "notFound" }
   | { status: "unauthorized" };
+
+async function replayFinishedRoundGrade({
+  recordingId,
+  userId,
+}: {
+  recordingId: string;
+  userId: string;
+}): Promise<AnswerPronunciationReviewResult> {
+  const saved = await prisma.modelGrade.findFirst({ where: { id: recordingId, userId } });
+  const result = saved?.result;
+
+  if (!isJsonObject(result)) {
+    return { status: "notFound" };
+  }
+
+  if (result.status === "graded" && isJsonObject(result.grade)) {
+    return {
+      grade: pronunciationAnswerGradeSchema.parse({ ...result.grade, disputeId: null }),
+      status: "graded",
+    };
+  }
+
+  const heard = heardTakeSchema.safeParse(result);
+
+  if (!heard.success || !(await prisma.attempt.findFirst({ where: { id: recordingId, userId } }))) {
+    return { status: "notFound" };
+  }
+
+  return {
+    grade: {
+      attemptId: recordingId,
+      disputeId: null,
+      isCorrect: heard.data.answer.isCorrect,
+      pieces: heard.data.pieces,
+    },
+    status: "graded",
+  };
+}
 
 /**
  * Grades the review's word inside its sentence. A take of the word alone isn't graded: said alone,
@@ -107,6 +146,21 @@ async function gradeTake({
   return { graded, status: "graded" as const, transcript, words: match.words };
 }
 
+function toReviewResult({ grade, status }: JsonObject): AnswerPronunciationReviewResult {
+  if (status === "notFound" || status === DISPUTED_REVIEW_GRADE.status) {
+    return { status: "notFound" };
+  }
+
+  return status === "noSpeech" || status === "missedStart"
+    ? { status }
+    : {
+        grade: pronunciationAnswerGradeSchema.parse(
+          isJsonObject(grade) ? { disputeId: null, ...grade } : grade,
+        ),
+        status: "graded",
+      };
+}
+
 export async function answerPronunciationReview({
   audio,
   fields,
@@ -153,16 +207,20 @@ export async function answerPronunciationReview({
     return { status: "notFound" };
   }
 
+  const recordingId = getAnswerAttemptId({
+    key: fields.attemptId,
+    questionId: `pronunciation-recording:${review.id}`,
+    userId,
+  });
+
+  if (await findFinishedPronunciationRound({ roundId: fields.roundId, userId })) {
+    return replayFinishedRoundGrade({ recordingId, userId });
+  }
+
   await saveDayBeforeActivity({
     goalId: fields.goalId,
     language: review.language,
     timeZone: fields.timeZone,
-    userId,
-  });
-
-  const recordingId = getAnswerAttemptId({
-    key: fields.attemptId,
-    questionId: `pronunciation-recording:${review.id}`,
     userId,
   });
 
@@ -226,9 +284,9 @@ export async function answerPronunciationReview({
     result = await runAnswerGrade({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
-      grade: async () => {
+      grade: async (): Promise<JsonObject> => {
         const grade = await recordOrHoldTake({ heard, recordingId, review, sentence, userId });
-        return grade ? { grade, status: "graded" } : DISPUTED_REVIEW_GRADE;
+        return grade ? { grade, status: "graded" } : { status: "notFound" };
       },
     });
   }
@@ -237,18 +295,5 @@ export async function answerPronunciationReview({
     return { retryAfterSeconds: 1, status: "slowDown" };
   }
 
-  const { grade, status } = result.result;
-
-  if (status === DISPUTED_REVIEW_GRADE.status) {
-    return { status: "notFound" };
-  }
-
-  return status === "noSpeech" || status === "missedStart"
-    ? { status }
-    : {
-        grade: pronunciationAnswerGradeSchema.parse(
-          isJsonObject(grade) ? { disputeId: null, ...grade } : grade,
-        ),
-        status: "graded",
-      };
+  return toReviewResult(result.result);
 }

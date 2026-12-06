@@ -1,7 +1,7 @@
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { publishLearnerAnswer } from "../../../learner/record-learner-answer";
 import {
   DISPUTED_REVIEW_GRADE,
@@ -12,6 +12,7 @@ import {
   type PronunciationAnswerGrade,
   pronunciationAnswerGradeSchema,
 } from "../pronunciation-contract";
+import { findFinishedPronunciationRound } from "./finished-round";
 import {
   type PronunciationAnswer,
   pronunciationAnswerSchema,
@@ -34,8 +35,12 @@ async function recordTake({
   reviewId: string;
   take: Pick<HeardTake, "pieces">;
   userId: string;
-}): Promise<PronunciationAnswerGrade> {
-  const { events, grade } = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+}): Promise<PronunciationAnswerGrade | null> {
+  const counted = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+    if (await findFinishedPronunciationRound({ roundId: answer.roundId, tx, userId })) {
+      return unchanged(null);
+    }
+
     const answered = await writePronunciationAnswer(tx, {
       answer,
       attemptId: recordingId,
@@ -64,9 +69,11 @@ async function recordTake({
     return { events: answered?.events ?? [], grade: saved };
   });
 
-  publishLearnerAnswer({ events, userId });
+  if (counted) {
+    publishLearnerAnswer({ events: counted.events, userId });
+  }
 
-  return grade;
+  return counted?.grade ?? null;
 }
 
 /**
@@ -106,7 +113,12 @@ export async function recordOrHoldTake({
   const held = await holdSpokenTake({
     canHold: async (tx) => {
       const saved = await tx.modelGrade.findUnique({ where: { id: recordingId } });
-      return !isJsonObject(saved?.result) || saved.result.status !== DISPUTED_REVIEW_GRADE.status;
+
+      if (isJsonObject(saved?.result) && saved.result.status === DISPUTED_REVIEW_GRADE.status) {
+        return false;
+      }
+
+      return !(await findFinishedPronunciationRound({ roundId: answer.roundId, tx, userId }));
     },
     context: answer,
     focusWord: review.word.word,
