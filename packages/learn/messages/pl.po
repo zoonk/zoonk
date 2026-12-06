@@ -9598,9 +9598,9 @@ msgid "Nothing, I'm just starting"
 msgstr "Nic, dopiero zaczynam"
 
 #: src/onboarding/steps/level-choices.tsx
-msgctxt "HGiiLi"
-msgid "From scratch, with everyday examples"
-msgstr "Od zera, z przykładami z życia"
+msgctxt "5PIxsI"
+msgid "Start at the beginning of the topic"
+msgstr ""
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "uzFoxW"

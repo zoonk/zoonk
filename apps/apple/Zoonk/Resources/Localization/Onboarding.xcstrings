@@ -7113,65 +7113,6 @@
         }
       }
     },
-    "From scratch, with everyday examples" : {
-      "comment" : "Level choice detail",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von Grund auf, mit Beispielen aus dem Alltag"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde cero, con ejemplos cotidianos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En partant de zéro, avec des exemples du quotidien"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da zero, con esempi di vita quotidiana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "身近な例で基礎から学ぶ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일상 속 예시로 기초부터"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od zera, na przykładach z życia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do zero, com exemplos do dia a dia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlük hayattan örneklerle sıfırdan"
-          }
-        }
-      }
-    },
     "Get a plan with dates, and your first lesson" : {
       "comment" : "How it works, last step: the plan",
       "localizations" : {
@@ -16208,6 +16149,9 @@
           }
         }
       }
+    },
+    "Start at the beginning of the topic" : {
+      "comment" : "Level choice detail"
     },
     "Start free, no account needed." : {
       "comment" : "Under a course's Build my plan for a visitor\nUnder onboarding's steps for a visitor or a guest",
