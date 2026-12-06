@@ -567,7 +567,7 @@ msgstr "más el <strong>{day}</strong>"
 #: src/_components/lesson-allowance.tsx
 msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
-msgstr "<strong>{left}</strong> de {total} disponibles"
+msgstr "Quedan <strong>{left}</strong> de {total}"
 
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
@@ -2499,7 +2499,7 @@ msgstr "Empezará aquí cuando esté listo."
 #: src/challenge/challenge-status-line.tsx
 msgctxt "O274f-"
 msgid "{count, plural, one {Opens tomorrow} other {Opens in <mono>#</mono> days}}"
-msgstr "{count, plural, one {Se abre en <mono>#</mono> día} other {Se abre en <mono>#</mono> días}}"
+msgstr "{count, plural, =1 {Se abre mañana} one {Se abre en <mono>#</mono> día} other {Se abre en <mono>#</mono> días}}"
 
 #: src/challenge/challenge-status-line.tsx
 msgctxt "rnxGr1"
@@ -2550,7 +2550,7 @@ msgstr "{count, plural, one {# respuesta correcta para ganar} other {# respuesta
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# aciertos de {total}} one {# acierto de {total}} other {# aciertos de {total}}}"
+msgstr "{correct, plural, =0 {# de {total} acertadas} one {# de {total} correcta} other {# de {total} correctas}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4140,7 +4140,7 @@ msgstr "Aún no lo sabes"
 #: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# aciertos de {total, number}} one {# acierto de {total, number}} other {# aciertos de {total, number}}}"
+msgstr "{correct, plural, =0 {# de {total, number} acertadas} one {# de {total, number} correcta} other {# de {total, number} correctas}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5213,7 +5213,7 @@ msgstr "{count, plural, one {Con base en # revisión de todos los temas} other {
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "DJCbLV"
 msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
-msgstr "{count, plural, one {Basado en # simulacro, el más reciente} other {Basado en # simulacros, los más recientes}}"
+msgstr "{count, plural, =1 {Según tu último simulacro} one {Basado en # simulacro, el más reciente} other {Basado en # simulacros, los más recientes}}"
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx

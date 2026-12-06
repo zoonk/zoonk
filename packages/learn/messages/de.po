@@ -2550,7 +2550,7 @@ msgstr "{count, plural, one {# richtige Antwort zum Sieg} other {# richtige Antw
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# von {total} richtig} other {# von {total} richtig}}"
+msgstr "{correct, plural, =0 {# von {total} waren richtig} one {# von {total} ist richtig} other {# von {total} sind richtig}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4140,7 +4140,7 @@ msgstr "Noch nicht bekannt"
 #: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# von {total, number} richtig} other {# von {total, number} richtig}}"
+msgstr "{correct, plural, =0 {# von {total, number} waren richtig} one {# von {total, number} ist richtig} other {# von {total, number} sind richtig}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts

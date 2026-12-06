@@ -567,7 +567,7 @@ msgstr "więcej <strong>{day}</strong>"
 #: src/_components/lesson-allowance.tsx
 msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
-msgstr "<strong>{left}</strong> z {total} pozostało"
+msgstr "Pozostało <strong>{left}</strong> z {total}"
 
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
@@ -2550,7 +2550,7 @@ msgstr "{count, plural, one {# poprawna odpowiedź daje wygraną} few {# poprawn
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# z {total} poprawnie} other {# z {total} poprawnie}}"
+msgstr "{correct, plural, =0 {# z {total} odpowiedzi było poprawnych} one {# poprawna odpowiedź z {total}} few {# poprawne odpowiedzi z {total}} many {# poprawnych odpowiedzi z {total}} other {# poprawnej odpowiedzi z {total}}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4140,7 +4140,7 @@ msgstr "Jeszcze nieznane"
 #: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# z {total, number} poprawnie} other {# z {total, number} poprawnie}}"
+msgstr "{correct, plural, =0 {# z {total, number} odpowiedzi było poprawnych} one {# poprawna odpowiedź z {total, number}} few {# poprawne odpowiedzi z {total, number}} many {# poprawnych odpowiedzi z {total, number}} other {# poprawnej odpowiedzi z {total, number}}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5800,7 +5800,7 @@ msgstr "Cele rozmowy"
 #: src/language/conversation/call-phrases.tsx
 msgctxt "L4PVup"
 msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
-msgstr "{count, plural, one {# zwrot do wykorzystania} few {# zwroty do wykorzystania} many {# zwrotów do wykorzystania} other {# zwrotu do wykorzystania}}"
+msgstr "{count, plural, =1 {Zwrot, którego możesz użyć} one {# zwrot do wykorzystania} few {# zwroty do wykorzystania} many {# zwrotów do wykorzystania} other {# zwrotu do wykorzystania}}"
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "ll0AMp"

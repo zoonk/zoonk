@@ -567,7 +567,7 @@ msgstr "<strong>{day}</strong>に追加"
 #: src/_components/lesson-allowance.tsx
 msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
-msgstr "残り<strong>{left}</strong> / {total}"
+msgstr "残り<strong>{left}</strong>/{total}"
 
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
@@ -2499,7 +2499,7 @@ msgstr "準備ができたら、ここで始まります。"
 #: src/challenge/challenge-status-line.tsx
 msgctxt "O274f-"
 msgid "{count, plural, one {Opens tomorrow} other {Opens in <mono>#</mono> days}}"
-msgstr "{count, plural, other {あと<mono>#</mono>日で挑戦できます}}"
+msgstr "{count, plural, =1 {明日から挑戦できます} other {あと<mono>#</mono>日で挑戦できます}}"
 
 #: src/challenge/challenge-status-line.tsx
 msgctxt "rnxGr1"
@@ -2550,7 +2550,7 @@ msgstr "{count, plural, other {正解#問で勝利}}, {misses, plural, other {�
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {#問正解（全{total}問）} other {#問正解（全{total}問）}}"
+msgstr "{correct, plural, =0 {正解は#問でした（全{total}問）} other {#問に正解しました（全{total}問）}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4140,7 +4140,7 @@ msgstr "まだわからない"
 #: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {#問正解（全{total, number}問）} other {#問正解（全{total, number}問）}}"
+msgstr "{correct, plural, =0 {正解は#問でした（全{total, number}問）} other {#問に正解しました（全{total, number}問）}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5213,7 +5213,7 @@ msgstr "{count, plural, other {全トピックを#回復習した結果に基づ
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "DJCbLV"
 msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
-msgstr "{count, plural, other {直近#回の模試の結果に基づいています}}"
+msgstr "{count, plural, =1 {前回の模試をもとに算出} other {直近#回の模試の結果に基づいています}}"
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
@@ -12657,7 +12657,7 @@ msgstr "過去問・{source}"
 #: src/session/question-block/swipe-score.tsx
 msgctxt "jgqLSK"
 msgid "{count, plural, =0 {# right} one {# right} other {# right}}"
-msgstr "{count, plural, =0 {正解は#問} other {#問正解}}"
+msgstr "{count, plural, =0 {#問正解} other {#問正解}}"
 
 #: src/session/question-block/swipe-score.tsx
 msgctxt "ASTLn9"
@@ -14348,7 +14348,7 @@ msgstr "{topic}・{from}から{to}へ"
 #: src/writing/points-readout.tsx
 msgctxt "1OFkqD"
 msgid "<big>{score}</big> of {max}"
-msgstr "<big>{score}</big>／{max}点"
+msgstr "<big>{score}</big>/{max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx

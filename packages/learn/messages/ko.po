@@ -2499,7 +2499,7 @@ msgstr "준비되면 여기서 시작돼요."
 #: src/challenge/challenge-status-line.tsx
 msgctxt "O274f-"
 msgid "{count, plural, one {Opens tomorrow} other {Opens in <mono>#</mono> days}}"
-msgstr "{count, plural, other {<mono>#</mono>일 후에 열려요}}"
+msgstr "{count, plural, =1 {내일 열려요} other {<mono>#</mono>일 후에 열려요}}"
 
 #: src/challenge/challenge-status-line.tsx
 msgctxt "rnxGr1"
@@ -2550,7 +2550,7 @@ msgstr "{count, plural, other {#개 맞히면 승리}}, {misses, plural, other {
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {#문제 정답(전체 {total}문제)} other {#문제 정답(전체 {total}문제)}}"
+msgstr "{correct, plural, =0 {맞힌 문제는 #개예요 (전체 {total}개)} other {문제 #개를 맞혔어요 (전체 {total}개)}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4140,7 +4140,7 @@ msgstr "아직 모름"
 #: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {#문제 정답(전체 {total, number}문제)} other {#문제 정답(전체 {total, number}문제)}}"
+msgstr "{correct, plural, =0 {맞힌 문제는 #개예요 (전체 {total, number}개)} other {문제 #개를 맞혔어요 (전체 {total, number}개)}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5213,7 +5213,7 @@ msgstr "{count, plural, other {모든 주제를 #회 복습한 결과를 바탕�
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "DJCbLV"
 msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
-msgstr "{count, plural, other {최근 모의고사 #회 기준}}"
+msgstr "{count, plural, =1 {최근 모의고사 기준} other {최근 모의고사 #회 기준}}"
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
@@ -14348,7 +14348,7 @@ msgstr "{topic} · {from}에서 {to}로"
 #: src/writing/points-readout.tsx
 msgctxt "1OFkqD"
 msgid "<big>{score}</big> of {max}"
-msgstr "총 {max}점 중 <big>{score}</big>"
+msgstr "<big>{score}</big>/{max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx
