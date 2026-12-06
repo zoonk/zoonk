@@ -278,6 +278,21 @@ internal object LayoutCapture {
         }
 
         /**
+         * The sides on which the kit's sideways strip around a text fades past the column, the sides it continues to: what's
+         * under the fade is the strip's sign, not words off the column.
+         */
+        private fun fades(ancestors: List<SemanticsNode>): Pair<Boolean, Boolean> {
+            if (ancestors.none { it.config.getOrNull(LayoutScrollSignKey) == true }) return false to false
+            val strip = ancestors.firstOrNull { it.config.contains(SemanticsProperties.HorizontalScrollAxisRange) } ?: return false to false
+            val range = strip.config[SemanticsProperties.HorizontalScrollAxisRange]
+            val back = range.value() > 0f
+            val more = range.value() < range.maxValue()
+            val toStart = if (range.reverseScrolling) more else back
+            val toEnd = if (range.reverseScrolling) back else more
+            return if (strip.layoutInfo.layoutDirection == LayoutDirection.Rtl) toEnd to toStart else toStart to toEnd
+        }
+
+        /**
          * A page text's column, the room of the page around it ([LayoutPageMarginKey]) less its margin, and the letters it laid out
          * as far as they show, which the alignment check keeps inside it. A text on no page (a dialog, a piece alone) isn't judged.
          */
@@ -294,10 +309,9 @@ internal object LayoutCapture {
             val at = node.positionInRoot.x + alignmentShift(layout)
             val lines = 0 until layout.lineCount
             val shown = node.boundsInRoot
-            // The kit's sideways strip fades past the column where it continues: what's under the fade is the strip's sign.
-            val faded = ancestors.any { it.config.getOrNull(LayoutScrollSignKey) == true }
-            val shownLeft = if (faded) maxOf(shown.left, originX + column[0] * density) else shown.left
-            val shownRight = if (faded) minOf(shown.right, originX + column[1] * density) else shown.right
+            val (fadesLeft, fadesRight) = fades(ancestors)
+            val shownLeft = if (fadesLeft) maxOf(shown.left, originX + column[0] * density) else shown.left
+            val shownRight = if (fadesRight) minOf(shown.right, originX + column[1] * density) else shown.right
             val left = maxOf(at + lines.minOf(layout::getLineLeft), shownLeft)
             val right = minOf(at + lines.maxOf(layout::getLineRight), shownRight)
             if (right <= left) return emptyMap()
