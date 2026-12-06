@@ -88,6 +88,15 @@ function drawFromTable({
   };
 }
 
+export function getActivitySourceCredit(content: unknown): string | null {
+  if (!isJsonObject(content)) {
+    return null;
+  }
+
+  const { data: _data, ...visible } = content;
+  return findUnboundSourceCredit({ texts: collectJsonStrings(visible) });
+}
+
 /**
  * Fills an activity whose `data` names a `DATA` table's cells with those cells' values, and names
  * the table as its source. Other content comes back unchanged, for validation to judge.
@@ -103,14 +112,13 @@ export function drawActivityData({
     return { content, problems: [], table: null };
   }
 
-  const { data, ...visible } = content;
-  const credit = findUnboundSourceCredit({ texts: collectJsonStrings(visible) });
+  const credit = getActivitySourceCredit(content);
 
   if (credit) {
     return { content, problems: [credit], table: null };
   }
 
-  const parsed = writtenActivityDataSchema.optional().safeParse(data);
+  const parsed = writtenActivityDataSchema.optional().safeParse(content.data);
 
   if (!parsed.success) {
     return {

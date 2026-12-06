@@ -1,11 +1,16 @@
 import { isDeepStrictEqual } from "node:util";
 import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type StepKind } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
-import { checkDrawnActivityData } from "../../../library/activities/activity-data";
+import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
+import {
+  checkDrawnActivityData,
+  getActivitySourceCredit,
+} from "../../../library/activities/activity-data";
 import { validateActivity } from "../../../library/activities/validate-activity";
+import { getChallengeEditableTexts } from "../../../library/challenges/challenge-edits";
 import { ROMANIZATION_RULE, isRomanizationOf } from "../../../library/language/_utils/romanization";
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
+import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
 import {
   describeContentIssues,
@@ -40,6 +45,32 @@ function field(content: unknown, key: string) {
   return isJsonObject(content) ? content[key] : undefined;
 }
 
+function screenSourceCredit({
+  kind,
+  content,
+}: {
+  kind: StepKind;
+  content: unknown;
+}): string | null {
+  if (kind === "activity") {
+    return getActivitySourceCredit(content);
+  }
+
+  if (kind === "challenge") {
+    return findUnboundSourceCredit({ texts: getChallengeEditableTexts(content) });
+  }
+
+  if (!isJsonObject(content)) {
+    return null;
+  }
+
+  const { explore, visual: _visual, ...text } = content;
+
+  return (
+    findUnboundSourceCredit({ texts: collectJsonStrings(text) }) ?? getActivitySourceCredit(explore)
+  );
+}
+
 /** A drawn chart kept as the screen had it was checked when it was stored. */
 function visualProblems({
   before,
@@ -54,6 +85,12 @@ function visualProblems({
 
   if (!visual.success) {
     return [];
+  }
+
+  const credit = findUnboundSourceCredit({ texts: [], visual: visual.data });
+
+  if (credit) {
+    return [credit];
   }
 
   const kept =
@@ -129,6 +166,12 @@ export function screenContentProblem({
 
   if (!parsed.success) {
     return `content doesn't fit a ${kind} screen: ${describeContentIssues(parsed.error).join("; ")}`;
+  }
+
+  const credit = screenSourceCredit({ content, kind });
+
+  if (credit) {
+    return credit;
   }
 
   const dataProblem = drawnDataProblem({ before, content, kind, tables });

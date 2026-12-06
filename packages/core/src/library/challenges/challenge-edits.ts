@@ -78,7 +78,7 @@ function listEditableTexts({ editable, value }: { editable: boolean; value: unkn
   return [];
 }
 
-export function getChallengeEditableTexts(written: WrittenChallengeCase): string[] {
+export function getChallengeEditableTexts(written: unknown): string[] {
   return listEditableTexts({ editable: false, value: written });
 }
 
