@@ -10,11 +10,14 @@ import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
+import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.focustest.unusedFocusTests
+import com.zoonk.android.feature.mistakes.noChoices
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.practice.block.BlockKey
@@ -28,6 +31,9 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.SayItListeningInput
+import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
@@ -163,6 +169,21 @@ internal fun practiceViewModel(
                 key: BlockKey,
                 timeZone: String,
             ): StudyBlockCompletion = error("Not used")
+
+            override suspend fun speakSayIt(
+                session: AuthenticatedSession,
+                key: BlockKey,
+                stepId: UUID,
+                recording: VoiceRecording,
+                attemptId: UUID,
+                timeZone: String,
+            ): SpokenAnswerGrade = error("Not used")
+
+            override suspend fun listenSayIt(
+                session: AuthenticatedSession,
+                key: BlockKey,
+                input: SayItListeningInput,
+            ): LessonStepCheckResult = error("Not used")
         }
     return QuestionBlockViewModel(
         BlockKey(
@@ -174,13 +195,16 @@ internal fun practiceViewModel(
         },
         UnusedSessionSteps,
         unusedFocusTests(cache),
+        noChoices(),
+        FakeSession(null),
     )
 }
 
 /** Loads the block and starts its run, as the screen does once its questions show. */
 internal fun QuestionBlockViewModel.started() =
     runBlocking { block.load() }.let {
-        questions((block.state.value as LoadState.Loaded).value).also { begin(it.questions) }
+        begin((block.state.value as LoadState.Loaded).value)
+        requireNotNull(read.value)
     }
 
 internal class FailingSessionContinuation : SessionSteps {

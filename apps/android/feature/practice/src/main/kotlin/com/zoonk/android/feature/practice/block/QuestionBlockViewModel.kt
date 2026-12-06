@@ -10,12 +10,29 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.mindmaps.MapPlace
+import com.zoonk.android.feature.player.DayChoices
 import com.zoonk.android.feature.player.SessionMover
 import com.zoonk.android.feature.player.SessionSteps
+import com.zoonk.android.feature.player.TodayChoices
+import com.zoonk.android.feature.player.engine.LessonPhase
+import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.model.toApi
+import com.zoonk.android.feature.player.model.toLessonStep
+import com.zoonk.android.feature.player.model.toStepResult
+import com.zoonk.android.feature.player.steps.forThisApp
+import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunControls
@@ -27,10 +44,13 @@ import com.zoonk.android.feature.questions.NotToday
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.api.models.CheckpointQuestionsInner
 import com.zoonk.api.models.FocusTestControlsInput
+import com.zoonk.api.models.LessonStepAnswer
+import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
+import com.zoonk.api.models.StudyBlockSayIt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,11 +59,53 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** The block the learner plays, as the kit's questions. */
+/**
+ * The block the learner plays, as the kit's questions. A [sayIt] this visit plays takes the place of the questions it
+ * replaces, after the rest (main's `getSayItRun`); [sayItAnswered] is its answer from an earlier visit.
+ */
 data class BlockQuestions(
     val detail: StudyBlockDetail,
     val questions: List<Question>,
+    val sayIt: SayItTask? = null,
+    val sayItAnswered: Boolean? = null,
+) {
+    /** The say-it's place in the run: after the questions. */
+    val sayItIndex: Int get() = questions.size
+
+    /** Resumes at the first unanswered question, then the say-it; a fully answered block waits for Finish. */
+    fun begin(): QuestionRun {
+        val run = QuestionRun.begin(questions)
+        return if (run.phase == RunPhase.FinishReady && sayIt != null &&
+            sayItAnswered == null
+        ) {
+            run.copy(phase = RunPhase.Answering)
+        } else {
+            run
+        }
+    }
+}
+
+/** A practice or review block's sentence to say out loud: the lesson's own speaking screen, as a one-step lesson. */
+data class SayItTask(
+    val lessonId: String,
+    val language: String,
+    val targetLanguage: String?,
+    val step: LessonStep,
 )
+
+/**
+ * The say-it while the run shows it. [refused] turns it into its listening version for the rest of the visit once a
+ * spoken answer's check was refused for its help limit; [isCorrect] is its answer once given.
+ */
+data class SayItState(
+    val task: SayItTask,
+    val lesson: LessonPlayerState,
+    val refused: Boolean = false,
+    val failures: Int = 0,
+    val isCorrect: Boolean? = null,
+) {
+    val answered: Boolean get() = isCorrect != null
+}
 
 /** What a map review's finish owes the visit that asked for it. */
 internal sealed interface MapReviewFinish {
@@ -63,6 +125,8 @@ class QuestionBlockViewModel(
     private val store: QuestionBlockStore,
     steps: SessionSteps,
     private val focusTests: FocusTestStore,
+    choices: TodayChoices,
+    private val sessions: SessionSource,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel(),
     RunControls {
@@ -89,24 +153,77 @@ class QuestionBlockViewModel(
     internal val sessionMover = SessionMover(steps, viewModelScope)
 
     private var shownAt = now()
-    private var read: BlockQuestions? = null
+    private val shownRead = MutableStateFlow<BlockQuestions?>(null)
+
+    /** The block as this visit plays it; null until a say-it's place is decided, which waits on the day's choices. */
+    val read: StateFlow<BlockQuestions?> = shownRead.asStateFlow()
     private var sent: Submission? = null
     private var finishing: Job? = null
+
+    private val day = DayChoices(choices)
+
+    /** Whether this visit plays the block's say-it: decided once, as it first shows. */
+    private var sayItPlays: Boolean? = null
+    private var latest: StudyBlockDetail? = null
+    private var deciding: Job? = null
+
+    private val saying = MutableStateFlow<SayItState?>(null)
+
+    /** The block's say-it while the run is on it. */
+    val sayIt: StateFlow<SayItState?> = saying.asStateFlow()
+    private var sayItHeard: Pair<LessonStepAnswer, UUID>? = null
+    private var sayItSpoken: Pair<ByteArray, UUID>? = null
 
     override val canRetry: Boolean get() = sent != null
 
     val block get() = store.blocks[key]
 
-    fun questions(detail: StudyBlockDetail): BlockQuestions =
-        read?.takeIf { it.detail === detail }
-            ?: BlockQuestions(detail, detail.questions.map { it.recode<CheckpointQuestionsInner, Question>() }).also { read = it }
+    /**
+     * The block's questions as this visit plays them. A learner who can neither talk nor listen today gets the questions
+     * a say-it replaces, as a lesson leaves that screen out.
+     */
+    private fun questions(
+        detail: StudyBlockDetail,
+        plays: Boolean,
+    ): BlockQuestions {
+        val all = detail.questions.map { it.recode<CheckpointQuestionsInner, Question>() }
+        val given = detail.sayIt?.takeIf { plays } ?: return BlockQuestions(detail, all)
+        val sayIt = given.toTask() ?: return BlockQuestions(detail, all)
+        val replaced = given.replacesItemIds.map(UUID::toString).toSet()
+        return BlockQuestions(detail, all.filterNot { it.itemId in replaced }, sayIt, given.answered?.isCorrect)
+    }
 
-    /** Starts the run once its questions first show; later reads of the block keep it. */
-    fun begin(questions: List<Question>) {
+    /** Shows each read of the block, and starts the run once its questions first show; later reads keep it. */
+    fun begin(detail: StudyBlockDetail) {
+        latest = detail
+        val plays = sayItPlays ?: if (detail.sayIt?.toTask() == null) false else null
+        if (plays != null) return show(detail, plays)
+        if (deciding?.isActive == true) return
+        deciding =
+            viewModelScope.launch {
+                day.read(sessions.current, this).join()
+                val decided = !day.cantTalk || !day.cantListen
+                sayItPlays = decided
+                show(latest ?: detail, decided)
+            }
+    }
+
+    private fun show(
+        detail: StudyBlockDetail,
+        plays: Boolean,
+    ) {
+        val read = questions(detail, plays)
+        shownRead.value = read
         if (run.value != null) return
-        run.value = QuestionRun.begin(questions)
+        start(read)
+        if (read.questions.any { it.placement }) viewModelScope.launch { examGoal = focusTests.examGoal(key.sessionId) }
+    }
+
+    private fun start(read: BlockQuestions) {
+        val begun = read.begin()
+        run.value = begun
+        saying.value = read.sayIt?.takeIf { begun.index == read.sayItIndex && begun.phase == RunPhase.Answering }?.let(::sayItState)
         shownAt = now()
-        if (questions.any { it.placement }) viewModelScope.launch { examGoal = focusTests.examGoal(key.sessionId) }
     }
 
     override fun startDrill() = run.update { it?.start() }
@@ -155,7 +272,138 @@ class QuestionBlockViewModel(
         if (run.value?.phase !is RunPhase.Checked || sessionMover.move.busy) return
         shownAt = now()
         run.update { it?.next(questions) }
+        val read = shownRead.value
+        val sayIt = read?.sayIt
+        // The say-it plays last, in place of the questions it replaces.
+        if (run.value?.phase == RunPhase.Finishing && sayIt != null && read.sayItAnswered == null) {
+            run.update { it?.copy(phase = RunPhase.Answering) }
+            saying.value = sayItState(sayIt)
+            return
+        }
         if (run.value?.phase == RunPhase.Finishing) finish()
+    }
+
+    private fun sayItState(task: SayItTask) = SayItState(task, LessonPlayerState.initial(task.lessonId, listOf(task.step), 0))
+
+    /** "I can't talk now", the same for the rest of the day as in lessons; a refused check listens for the rest of the visit. */
+    val cantTalk: Boolean get() = day.cantTalk || saying.value?.refused == true
+
+    fun setCantTalk(chosen: Boolean) = day.setCantTalk(chosen, sessions.current, viewModelScope)
+
+    val cantListen: Boolean get() = day.cantListen
+
+    fun setCantListen(chosen: Boolean) = day.setCantListen(chosen, sessions.current, viewModelScope)
+
+    /** Until the learner's choices for the day are read, the say-it plays no sound on its own. */
+    val todayChoicesRead: Boolean get() = day.isRead
+
+    fun selectSayIt(answer: LessonAnswer?) {
+        saying.update { state ->
+            val step = state?.lesson?.currentStep
+            if (state == null || step == null || state.answered || state.lesson.phase != LessonPhase.Playing) return@update state
+            val answers = if (answer == null) state.lesson.answers - step.id else state.lesson.answers + (step.id to answer)
+            state.copy(lesson = state.lesson.copy(answers = answers))
+        }
+    }
+
+    /** The say-it's answer on its listening screen: no help, and its one answer. */
+    fun checkSayIt() {
+        val state = saying.value ?: return
+        val step = state.task.step
+        if (state.answered || state.lesson.phase == LessonPhase.Checking) return
+        val answer = state.lesson.answers[step.id]?.toApi() ?: return
+        // A retry of the same answer sends the same attempt, so it's recorded once.
+        val attemptId = sayItHeard?.takeIf { it.first == answer }?.second ?: UUID.randomUUID().also { sayItHeard = answer to it }
+        val reason =
+            when {
+                state.refused -> SayItListeningInput.Reason.HELP_REFUSED
+                day.cantTalk -> SayItListeningInput.Reason.CANT_TALK
+                else -> SayItListeningInput.Reason.NO_MICROPHONE
+            }
+        saying.value = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
+        viewModelScope.launch {
+            when (val result = store.listenSayIt(key, step.id, answer, attemptId, now() - shownAt, reason)) {
+                is MutationResult.Done -> {
+                    sayItAnswered(result.value.toStepResult(null))
+                }
+
+                is MutationResult.Failed -> {
+                    sayItFailed(result.code, counts = true)
+                }
+
+                MutationResult.Obsolete -> {}
+            }
+        }
+    }
+
+    /** The say-it said out loud. A check refused for its help limit turns it into its listening version, quietly. */
+    suspend fun gradeSayIt(recording: VoiceRecording): GradeOutcome<Unit> {
+        val state = saying.value ?: return GradeOutcome.Obsolete
+        if (state.answered) return GradeOutcome.Obsolete
+        val step = state.task.step
+        val attemptId =
+            sayItSpoken?.takeIf { it.first.contentEquals(recording.audio) }?.second
+                ?: UUID.randomUUID().also { sayItSpoken = recording.audio to it }
+        saying.value = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
+        val result = store.speakSayIt(key, step.id, recording, attemptId)
+        return when (val outcome = result.toGradeOutcome()) {
+            is GradeOutcome.Graded -> {
+                val target = (step.content as? StepContent.SpokenAnswer)?.content?.targetText.orEmpty()
+                sayItAnswered(outcome.value.toStepResult(target))
+                GradeOutcome.Graded(Unit)
+            }
+
+            is GradeOutcome.Limited -> {
+                sayItSpoken = null
+                saying.update { it?.copy(refused = true, lesson = it.lesson.copy(phase = LessonPhase.Playing, answers = emptyMap())) }
+                GradeOutcome.Obsolete
+            }
+
+            GradeOutcome.Obsolete -> {
+                GradeOutcome.Obsolete
+            }
+
+            GradeOutcome.NoSpeech, GradeOutcome.MissedStart, GradeOutcome.Failed -> {
+                sayItFailed((result as? MutationResult.Failed)?.code, counts = false)
+                when (outcome) {
+                    GradeOutcome.NoSpeech -> GradeOutcome.NoSpeech
+                    GradeOutcome.MissedStart -> GradeOutcome.MissedStart
+                    else -> GradeOutcome.Failed
+                }
+            }
+        }
+    }
+
+    private fun sayItAnswered(result: StepResult) {
+        sayItHeard = null
+        sayItSpoken = null
+        saying.update { state ->
+            state?.copy(
+                lesson = state.lesson.copy(phase = LessonPhase.Feedback, results = state.lesson.results + (state.task.step.id to result)),
+                failures = 0,
+                isCorrect = result.isCorrect,
+            )
+        }
+    }
+
+    /** Answered elsewhere, or the block isn't open: read the block again. A recording says its own problem. */
+    private fun sayItFailed(
+        code: String?,
+        counts: Boolean,
+    ) {
+        if (code == ALREADY_ANSWERED || code == BLOCK_NOT_ACTIVE) return reread()
+        saying.update { state ->
+            state?.copy(lesson = state.lesson.copy(phase = LessonPhase.Playing), failures = state.failures + if (counts) 1 else 0)
+        }
+    }
+
+    /** Continue after the say-it's verdict: the block finishes, as after its last question. */
+    fun sayItDone() {
+        if (saying.value?.answered != true || sessionMover.move.busy) return
+        saying.value = null
+        shownRead.update { it?.copy(sayItAnswered = true) }
+        run.update { it?.finishing() }
+        finish()
     }
 
     /** From Finish on a fully answered block, or Try again after finishing failed. */
@@ -234,8 +482,11 @@ class QuestionBlockViewModel(
                 closing.value = true
                 return@launch
             }
-            run.value = QuestionRun.begin(questions(loaded).questions)
-            shownAt = now()
+            val read = questions(loaded, sayItPlays ?: false)
+            shownRead.value = read
+            sayItHeard = null
+            sayItSpoken = null
+            start(read)
         }
     }
 
@@ -276,4 +527,11 @@ class QuestionBlockViewModel(
         const val ALREADY_ANSWERED = "ALREADY_ANSWERED"
         const val BLOCK_NOT_ACTIVE = "BLOCK_NOT_ACTIVE"
     }
+}
+
+/** The say-it as this app plays it, or null when its screen is one this app can't show. */
+private fun StudyBlockSayIt.toTask(): SayItTask? {
+    val step = lesson.step.toLessonStep().forThisApp()
+    if (step.isUnsupported) return null
+    return SayItTask(lesson.lessonId.toString(), lesson.language, lesson.targetLanguage, step)
 }

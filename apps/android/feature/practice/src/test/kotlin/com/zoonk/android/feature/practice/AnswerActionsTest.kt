@@ -126,7 +126,9 @@ class AnswerActionsTest {
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
         val detail = blockDetail(listOf(blockQuestion(ITEM, "question" to "Which is a planet?", "options" to strings("Mars", "Moon"))))
-        return practiceViewModel(cache, detail).questions(detail).questions.single()
+        val viewModel = practiceViewModel(cache, detail)
+        viewModel.begin(detail)
+        return requireNotNull(viewModel.read.value).questions.single()
     }
 
     private companion object {
