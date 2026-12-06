@@ -77,15 +77,19 @@ export function usePronunciationRound({
     setCounted(answered.current > 0);
   };
 
-  /** A round with nothing counted has no result: by then its last action leaves (`counted`). */
-  const finish = async () => {
-    await disputes.settled();
-
-    if (answered.current === 0) {
-      return;
-    }
-
+  /**
+   * Busy from the tap, while the round's disputes land and its end is saved, so no take starts
+   * under a round that's ending. A round with nothing counted has no result: by then its last
+   * action leaves (`counted`).
+   */
+  const finish = () => {
     startTransition(async () => {
+      await disputes.settled().catch(() => null);
+
+      if (answered.current === 0) {
+        return;
+      }
+
       const result = await actions.finish(roundId).catch(() => null);
       setFailures((failed) => (result ? 0 : failed + 1));
 
@@ -106,7 +110,7 @@ export function usePronunciationRound({
       return;
     }
 
-    void finish();
+    finish();
   };
 
   const record = ({ audio, durationMs, micStartupMs }: Recording) => {
@@ -118,6 +122,10 @@ export function usePronunciationRound({
     const measured = missedStartAt === index ? undefined : micStartupMs;
 
     startTransition(async () => {
+      // A take counts the round's earlier takes of its sentence, so a dispute still on its way
+      // lands first.
+      await disputes.settled().catch(() => null);
+
       const outcome = await actions
         .answer({
           attemptId: crypto.randomUUID(),
@@ -213,7 +221,7 @@ export function usePronunciationRound({
     marked: graded && !isDisputed(graded.dispute) ? graded.grade : null,
     next,
     record,
-    retryFinish: () => void finish(),
+    retryFinish: finish,
     segments,
     spokenTakes: actions.spokenTakes,
     step,

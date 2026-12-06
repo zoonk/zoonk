@@ -252,6 +252,7 @@ function WordActions({
         {!graded.isCorrect && (
           <Button
             className={TASK_WRAPPING_ACTION_CLASS}
+            disabled={round.isPending}
             onClick={round.tryAgain}
             size="lg"
             variant="outline"

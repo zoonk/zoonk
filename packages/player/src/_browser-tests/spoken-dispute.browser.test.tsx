@@ -8,11 +8,16 @@ import {
   type SpokenDisputeOutcome,
   type SpokenTakeRequests,
 } from "@zoonk/learn/speech/spoken-dispute";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { allowMicrophone } from "../_test-utils/microphone";
-import { type Actions, openPractice, practiceFeedback } from "../_test-utils/mistake-practice";
+import {
+  type Actions,
+  openPractice,
+  practiceEntries,
+  practiceFeedback,
+} from "../_test-utils/mistake-practice";
 import {
   buildAdapters,
   renderLessonPlayer,
@@ -122,26 +127,24 @@ function stillTake(
   };
 }
 
-function renderSayItAgain(actions: PronunciationRoundActions) {
+function renderSayItAgain(actions: PronunciationRoundActions, count = 1) {
   const reviews: PronunciationReviewsView = {
     goalId: crypto.randomUUID(),
     language: "en",
     nextDay: null,
-    sentences: [
-      {
-        audioUrl: null,
-        id: crypto.randomUUID(),
-        pieces: [
-          { focus: false, text: "Is the apartment " },
-          { focus: true, text: "still" },
-          { focus: false, text: " available?" },
-        ],
-        respelling: "STIL",
-        romanization: null,
-        tip: null,
-        word: "still",
-      },
-    ],
+    sentences: Array.from({ length: count }, () => ({
+      audioUrl: null,
+      id: crypto.randomUUID(),
+      pieces: [
+        { focus: false, text: "Is the apartment " },
+        { focus: true, text: "still" },
+        { focus: false, text: " available?" },
+      ],
+      respelling: "STIL",
+      romanization: null,
+      tip: null,
+      word: "still",
+    })),
   };
 
   renderLearnScreen(
@@ -487,17 +490,116 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await page.getByRole("button", { name: "Try again" }).click();
     await sayIt();
 
-    await expect.poll(segments).toStrictEqual(["right"]);
-
-    // The round's end waits for the dispute, so its answer lands before the finish is sent.
-    await page.getByRole("button", { name: "See result" }).click();
-
-    expect(finish).not.toHaveBeenCalled();
+    // A take counts the earlier takes of its sentence, so the retake waits for the dispute.
+    expect(answerTake).toHaveBeenCalledOnce();
 
     answer.resolve({ recording: "wanted", status: "disputed" });
+
+    await expect.poll(segments).toStrictEqual(["right"]);
+    expect(answerTake).toHaveBeenCalledTimes(2);
+
+    await page.getByRole("button", { name: "See result" }).click();
 
     await expect.element(page.getByText("That didn't go through.", { exact: false })).toBeVisible();
     expect(finish).toHaveBeenCalledOnce();
     expect(segments()).toStrictEqual(["right"]);
+  });
+
+  it("grades a round's next sentence only once an earlier sentence's dispute is answered, then ends", async () => {
+    allowMicrophone();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+    const finish = vi.fn<PronunciationRoundActions["finish"]>().mockResolvedValue(null);
+
+    const answerTake = vi
+      .fn<PronunciationRoundActions["answer"]>()
+      .mockResolvedValueOnce(stillTake(crypto.randomUUID()))
+      .mockResolvedValueOnce(stillTake(null));
+
+    renderSayItAgain(
+      { answer: answerTake, finish, spokenTakes: spokenTakes(() => answer.promise) },
+      2,
+    );
+
+    await sayIt();
+    await iSaidItRight().click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await sayIt();
+
+    expect(answerTake).toHaveBeenCalledOnce();
+
+    answer.resolve({ recording: "notWanted", status: "disputed" });
+
+    await expect.poll(segments).toStrictEqual(["read", "right"]);
+
+    await page.getByRole("button", { name: "See result" }).click();
+
+    await expect.poll(() => finish.mock.calls.length).toBe(1);
+  });
+
+  it("sends a lesson's next answer only once a dispute on its way is answered", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+
+    const gradeSpokenAnswer = vi
+      .fn<GradeSpokenAnswer>()
+      .mockResolvedValue({ grade: wrongGrade(takeId), status: "graded" });
+
+    const lesson = buildLesson([
+      spokenAnswerStep({ id: "first" }),
+      spokenAnswerStep({ id: "second" }),
+      teachingStep("summary"),
+    ]);
+
+    const adapters = buildAdapters(lesson, {
+      gradeSpokenAnswer,
+      spokenTakes: spokenTakes(() => answer.promise),
+    });
+
+    renderLessonPlayer({ adapters, lesson });
+
+    await sayIt();
+    await iSaidItRight().click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await sayIt();
+
+    // The next answer counts the takes held before it, so the dispute reaches the server first.
+    expect(gradeSpokenAnswer).toHaveBeenCalledOnce();
+
+    answer.resolve({ recording: "notWanted", status: "disputed" });
+
+    await expect.poll(() => gradeSpokenAnswer.mock.calls.length).toBe(2);
+  });
+
+  it("sends a notebook replay's next answer only once a dispute on its way is answered", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+    const grade = wrongGrade(takeId);
+    const [entry] = practiceEntries(spokenAnswerStep());
+    assert(entry);
+
+    const record = vi
+      .fn<NonNullable<Actions["record"]>>()
+      .mockResolvedValue({ feedback: missedReplay(grade), grade, status: "graded" });
+
+    openPractice(
+      null,
+      { record, spokenTakes: spokenTakes(() => answer.promise) },
+      undefined,
+      undefined,
+      { practice: [entry, { ...entry, mistakeId: "second-mistake", showing: "mistake:second:1" }] },
+    );
+
+    await sayIt();
+    await iSaidItRight().click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await sayIt();
+
+    expect(record).toHaveBeenCalledOnce();
+
+    answer.resolve({ recording: "notWanted", status: "disputed" });
+
+    await expect.poll(() => record.mock.calls.length).toBe(2);
   });
 });

@@ -32,6 +32,17 @@ export type MistakePracticeActions = {
   finish: (run: { answerIds: string[] }) => Promise<MistakePracticeSummary | null>;
 };
 
+/** Records a take once the run's disputes still on their way have landed. */
+function afterDisputes(
+  disputes: ReturnType<typeof useSpokenDisputes>,
+  record: RecordMistakeAction,
+): RecordMistakeAction {
+  return async (input) => {
+    await disputes.settled();
+    return record(input);
+  };
+}
+
 /** A day's block (`dayBlock`) is over only once its finish is acknowledged: it completes Today's row. */
 export function useMistakePractice({
   actions,
@@ -46,18 +57,19 @@ export function useMistakePractice({
   const { steps } = state;
   const step = steps[state.index];
   const shownAt = useRef(0);
+  const disputes = useSpokenDisputes();
 
+  // Each answer counts the run's earlier takes, so a dispute still on its way lands first.
   const recording = usePracticeRecording({
     answerIds: state.answerIds,
     dispatch,
     elapsedMs: () => Date.now() - shownAt.current,
     index: state.index,
-    record: actions.record,
+    record: actions.record && afterDisputes(disputes, actions.record),
     step,
   });
 
   const attempt = useRef<{ answer: string; id: string; index: number } | null>(null);
-  const disputes = useSpokenDisputes();
   const [again, setAgain] = useState<"failed" | "idle" | "loading">("idle");
 
   useEffect(() => {
@@ -93,6 +105,8 @@ export function useMistakePractice({
         index: state.index,
       };
     }
+
+    await disputes.settled();
 
     const feedback = await actions
       .answer(
