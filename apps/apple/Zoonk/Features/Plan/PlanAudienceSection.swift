@@ -28,12 +28,13 @@ struct PlanAudienceSection: View {
           Text("Cancel", tableName: "Plan", comment: "Cancels a change")
         }
 
-        // The action is the alert's one strongest button, as on Today's sheet and the web.
+        // The alert's preferred action, its one strongest button, as on Today's sheet and the web.
         Button(role: .confirm) {
           save(picked)
         } label: {
           Text("Change my plan", tableName: "Plan")
         }
+        .keyboardShortcut(.defaultAction)
       } message: { picked in
         Text(
           PlanChangeEffect.audienceText(
