@@ -2,7 +2,6 @@ import { type GoalKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { detectLanguageExam } from "../../exams/language-exam";
 
-/** What a language plan gives the most time to: speaking with people, or every skill alike. */
 export const LANGUAGE_FOCUSES = ["conversation", "balanced"] as const;
 
 export type LanguageFocus = (typeof LANGUAGE_FOCUSES)[number];

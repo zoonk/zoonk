@@ -7,14 +7,10 @@ import { type MovedEvent } from "../planner/plan-state";
 import { type ComputedPlan } from "./replan";
 import { readUnitCallFact } from "./selected-item-contract";
 
-export function hasMissingWeeklyMove({
-  items,
-  operations,
-}: {
-  items: readonly PlannedItem[];
-  operations: readonly PlanOperation[];
-}): boolean {
-  const days = new Set(
+function getWeeklyEventDays(
+  items: readonly Pick<ExistingPlanItem, "facts" | "kind" | "scheduledFor" | "status">[],
+): Set<string> {
+  return new Set(
     items.flatMap((item) =>
       (item.kind === "checkpoint" || item.kind === "mock") &&
       !readUnitCallFact(item.facts) &&
@@ -24,6 +20,16 @@ export function hasMissingWeeklyMove({
         : [],
     ),
   );
+}
+
+export function hasMissingWeeklyMove({
+  items,
+  operations,
+}: {
+  items: readonly PlannedItem[];
+  operations: readonly PlanOperation[];
+}): boolean {
+  const days = getWeeklyEventDays(items);
 
   return operations.some(
     (operation) => operation.kind === "moveWeeklyEvent" && !days.has(operation.to),
@@ -43,16 +49,7 @@ export function hasWeeklyEventCollision({
     operation.kind === "moveWeeklyEvent" ? [operation] : [],
   );
 
-  const held = new Set(
-    items.flatMap((item) =>
-      (item.kind === "checkpoint" || item.kind === "mock") &&
-      !readUnitCallFact(item.facts) &&
-      item.status === "todo" &&
-      item.scheduledFor
-        ? [toIsoDate(item.scheduledFor)]
-        : [],
-    ),
-  );
+  const held = getWeeklyEventDays(items);
 
   const isSaved = (move: MovedEvent) =>
     moves.some((saved) => saved.from === move.from && saved.to === move.to);
