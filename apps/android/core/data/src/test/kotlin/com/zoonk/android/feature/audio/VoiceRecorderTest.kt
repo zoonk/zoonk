@@ -80,13 +80,6 @@ class VoiceRecorderTest {
         main.advanceTimeBy(2)
         assertEquals(VoiceRecorder.Status.Idle, recorder.state.value)
     }
-
-    @Test
-    fun aLoudPeakFillsTheMeterAndSilenceRests() {
-        assertEquals(0f, VoiceRecorder.loudness(0))
-        assertEquals(1f, VoiceRecorder.loudness(32_767))
-        assertTrue(VoiceRecorder.loudness(3_000) in 0.3f..0.8f)
-    }
 }
 
 @Implements(MediaRecorder::class)

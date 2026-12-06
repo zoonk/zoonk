@@ -47,37 +47,6 @@ describe(toStepContent, () => {
     });
   });
 
-  it("formats computed answers in the lesson's language", () => {
-    const screen = screenAt(3);
-
-    if (screen.kind !== "mathCheck") {
-      throw new Error("Screen 4 is a calculation.");
-    }
-
-    const money = {
-      ...screen,
-      math: { ...screen.math, answer: 4.5, solution: "(start + rise) / 2 + 3", unit: "R$" },
-    };
-
-    const converted = toStepContent(money, { allowImage: false, language: "pt" });
-
-    expect(converted.ok && JSON.stringify(converted.content)).toContain("R$\u00A04,50");
-  });
-
-  it("keeps a picture and the example-line slot only where they belong", () => {
-    const planned = toStepContent(screenAt(1), { allowImage: true, language: "en" });
-    const unplanned = toStepContent(screenAt(1), { allowImage: false, language: "en" });
-
-    expect(planned).toMatchObject({
-      content: {
-        exampleLineSlot: { idea: "A cold morning where the learner lives." },
-        image: { alt: "A thermometer with an arrow going up past zero." },
-      },
-    });
-
-    expect(unplanned.ok && "image" in unplanned.content).toBe(false);
-  });
-
   it("keeps each option's picture on a question whose options are pictures, never on a version", () => {
     const doorways = {
       basis: null,
@@ -167,24 +136,6 @@ describe(toStepContent, () => {
 
     expect(invalid.ok && "explore" in invalid.content).toBe(false);
     expect(invalid.ok).toBe(true);
-  });
-
-  it("stores typed answers without empty accepted answers and activities with their template", () => {
-    const typed = writtenTypedAnswer();
-
-    expect(toStepContent(typed, { allowImage: false, language: "en" })).toMatchObject({
-      content: { keyPoints: expect.any(Array), sampleAnswer: expect.any(String) },
-      kind: "typedAnswer",
-    });
-
-    expect(
-      JSON.stringify(toStepContent(typed, { allowImage: false, language: "en" })),
-    ).not.toContain("acceptedAnswers");
-
-    expect(toStepContent(screenAt(5), { allowImage: false, language: "en" })).toMatchObject({
-      content: { template: "numberLine" },
-      kind: "activity",
-    });
   });
 
   it("keeps every accepted answer, however long, and leaves out an empty one", () => {

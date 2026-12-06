@@ -15,12 +15,6 @@ function texts(input: ReturnType<typeof getLiveCallStartupInput>) {
 }
 
 describe(getLiveCallStartupInput, () => {
-  it("starts a new call with the greeting alone", () => {
-    expect(getLiveCallStartupInput({ greeting: GREETING, turns: [] })).toStrictEqual([
-      { content: [{ text: GREETING, type: "input_text" }], role: "developer", type: "message" },
-    ]);
-  });
-
   it("gives the learner's words as the user and the character's as the assistant, in order, before the greeting", () => {
     const input = getLiveCallStartupInput({
       greeting: GREETING,

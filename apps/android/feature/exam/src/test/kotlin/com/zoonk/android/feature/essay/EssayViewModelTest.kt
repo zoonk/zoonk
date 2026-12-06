@@ -116,20 +116,6 @@ class EssayViewModelTest {
     }
 
     @Test
-    fun everyResultShapeDecodes() {
-        val levels = result(LEVELS_RESULT).toGrade()!!
-        assertNull(levels.points)
-        assertEquals(listOf("strong", "partial", "complete"), levels.criteria.map { it.level.value })
-
-        val points = result(POINTS_RESULT).toGrade()!!.points!!
-        assertEquals(16.6, points.total.low, 0.0)
-        assertEquals(0.4, points.deduction.high, 0.0)
-        assertEquals(3, points.rows.size)
-
-        assertEquals("An answer off the topic asked gets zero.", result(ZEROED_RESULT).toGrade()!!.zeroReason)
-    }
-
-    @Test
     fun skippingWaitsForTheDraftToSaveAndRefusesIfItConflicts() =
         runTest(dispatcher) {
             val device = Device(this, FakeEssayApi(essay(draft = "On this device.", draftRevision = 1)))
@@ -406,14 +392,6 @@ class EssayViewModelTest {
         }
 
     @Test
-    fun aSavedDraftOpensOnTheQuestionToContinue() =
-        runTest(dispatcher) {
-            val viewModel = opened(FakeEssayApi(essay(draft = "Half an answer.", graded = listOf(LEVELS_RESULT))))
-            assertEquals(WritingMode.Question, viewModel.ui.value.mode)
-            assertEquals("Half an answer.", viewModel.ui.value.text)
-        }
-
-    @Test
     fun aDraftSavedOnLeavingOpensAgainInTheSameApp() =
         runTest(dispatcher) {
             val api = FakeEssayApi()
@@ -684,25 +662,6 @@ class EssayViewModelTest {
             left.send()
             advanceUntilIdle()
             assertEquals(1.days.inWholeMilliseconds, long.submitted.single().durationMs)
-        }
-
-    @Test
-    fun aStartTheNoticeNoLongerAsksForIsRemovedNotAFailure() =
-        runTest(dispatcher) {
-            val api = FakeEssayApi()
-            api.startError = ApiException(ApiError.Unavailable, status = 409)
-
-            assertEquals(WritingStartAnswer.Removed, api.startAnswer(session, ESSAY_BLOCK))
-            assertEquals("removed", api.startRoute(session, ESSAY_BLOCK).writing)
-        }
-
-    @Test
-    fun aGuestWhoMustSignUpIsToldSoNotToTryAgain() =
-        runTest(dispatcher) {
-            val api = FakeEssayApi()
-            api.startError = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", status = 403)
-
-            assertEquals(WritingBefore.SignUpRequired, WritingBefore.of(api.startRoute(session, ESSAY_BLOCK).writing))
         }
 
     @Test

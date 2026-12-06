@@ -22,6 +22,7 @@
     "./provider-options": "./src/provider-options.ts",
     "./tasks/_utils/fit-options": "./src/tasks/_utils/fit-options.ts",
     "./tasks/_utils/novice-rules": "./src/tasks/_utils/novice-rules.ts",
+    "./tasks/_utils/screen-length": "./src/tasks/_utils/screen-length.ts",
     "./tasks/audio/_test-utils/wav-fixture": "./src/tasks/audio/_test-utils/wav-fixture.ts",
     "./tasks/audio/check-clip-ending": "./src/tasks/audio/check-clip-ending.ts",
     "./tasks/audio/check-clip-reading": "./src/tasks/audio/check-clip-reading.ts",

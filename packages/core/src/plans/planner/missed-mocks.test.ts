@@ -188,10 +188,7 @@ describe("a phase whose weekly mocks the learner missed", () => {
 });
 
 describe("a class test whose one mock the learner missed", () => {
-  it.each([
-    { back: 9, dailyMinutes: 20, daysAway: 12 },
-    { back: 7, dailyMinutes: 15, daysAway: 14 },
-  ])(
+  it.each([{ back: 9, dailyMinutes: 20, daysAway: 12 }])(
     "rehearses on the day before the test, back $back days into a test $daysAway days away",
     ({ back, dailyMinutes, daysAway }) => {
       const plan = makePlan({

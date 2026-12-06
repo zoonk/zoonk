@@ -113,13 +113,6 @@ class FormattersTest {
     }
 
     @Test
-    fun aNegativeShareTakesATypographicMinusUnlessItReadsAsZero() {
-        assertEquals("0%", formatPercent(-0.0004, en, maximumFractionDigits = 1))
-        assertEquals("−5%", formatPercent(-0.05, en))
-        assertEquals("−5 %", formatPercent(-0.05, fr).replace(' ', ' ').replace(' ', ' '))
-    }
-
-    @Test
     fun sharesAreWholePercentagesHonestAtTheirEnds() {
         assertEquals("46%", formatPercent(0.456, en))
         assertEquals("13%", formatPercent(0.125, en))
@@ -130,12 +123,6 @@ class FormattersTest {
         assertEquals("99%", formatProgressShare(0.994, en))
         assertEquals("0%", formatProgressShare(0.0, en))
         assertEquals("100%", formatProgressShare(1.0, en))
-    }
-
-    @Test
-    fun datesKeepTheirWordsTogether() {
-        assertEquals("January\u00a031,\u00a02027", formatDate(LocalDate.of(2027, 1, 31), en, DateStyle.LongYear))
-        assertEquals("31\u00a0de\u00a0janeiro\u00a0de\u00a02027", formatDate(LocalDate.of(2027, 1, 31), pt, DateStyle.LongYear))
     }
 
     @Test

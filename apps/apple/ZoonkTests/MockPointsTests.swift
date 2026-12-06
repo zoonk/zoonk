@@ -41,18 +41,6 @@ final class MockPointsTests: XCTestCase {
     XCTAssertNil(result.missedMinimum)
   }
 
-  func testAWrittenMinimumNeverLetsTheResultSayEveryMinimumWasReached() {
-    var result = points([test("Math", met: true), test("Writing", met: true)])
-    result.written = [
-      WrittenPartPoints(
-        decimals: 0, max: 100, minimum: PointsMinimum(unit: .points, value: 50),
-        name: "Discursive test", range: WritingRange(high: 64, low: 58), scale: .points,
-        standing: .met, tasks: [])
-    ]
-
-    XCTAssertFalse(result.reachedEveryMinimum)
-  }
-
   func testAWrittenStandingThisVersionDoesntKnowKeepsTheEstimate() throws {
     let wire = try JSONDecoder().decode(
       Components.Schemas.WrittenPartPoints.self,

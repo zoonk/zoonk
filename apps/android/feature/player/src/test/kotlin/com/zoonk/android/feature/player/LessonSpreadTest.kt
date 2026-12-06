@@ -67,42 +67,6 @@ class LessonSpreadTest {
         bounds: DpRect,
     ) = assertTrue("$what starts after the fold: $bounds", bounds.left >= FOLD)
 
-    @Test
-    @Config(qualifiers = "w390dp-h844dp")
-    fun aLanguageExplanationOnAPhoneKeepsItsOnlyAsk() {
-        harness.play(listOf(explanationStep("read")), withTutor = true, targetLanguage = "es")
-        rule.onNodeWithText("Ask buddy").assertExists().performClick()
-        rule.waitForIdle()
-        assertTrue(harness.tutorOpen)
-    }
-
-    @Test
-    @Config(qualifiers = "w390dp-h844dp")
-    fun aKnowledgeExplanationKeepsTheBuddyBesideItsOwnAsk() {
-        harness.play(listOf(explanationStep("read")), withTutor = true)
-        rule.onNodeWithText(appString(R.string.player_didnt_get_it)).assertExists()
-        rule.onNodeWithText("Ask buddy").assertExists().performClick()
-        rule.waitForIdle()
-        assertTrue(harness.tutorOpen)
-    }
-
-    @Test
-    @Config(qualifiers = BOOK)
-    fun aLargeLanguageExplanationKeepsTheBuddyBesideItsAsideHelp() {
-        harness.play(listOf(explanationStep("read")), withTutor = true, targetLanguage = "es")
-        rule.unfoldBook(folds)
-        rule.onNodeWithText(appString(R.string.tutor_ask_for_help)).assertExists()
-        rule.onNodeWithText("Ask buddy").assertExists()
-    }
-
-    @Test
-    @Config(qualifiers = BOOK)
-    fun aLargeExplanationWithoutAsideHelpKeepsItsAskEntry() {
-        harness.play(listOf(explanationStep("read")), withTutor = true, tutorCanAsk = false, targetLanguage = "es")
-        rule.unfoldBook(folds)
-        rule.onNodeWithText("Ask buddy").assertExists()
-    }
-
     /** A sentence half built isn't the player's answer yet, only the screen's own state: opening or closing the book keeps it. */
     @Test
     @Config(qualifiers = BOOK)

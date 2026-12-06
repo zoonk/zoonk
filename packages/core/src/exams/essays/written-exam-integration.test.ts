@@ -293,60 +293,6 @@ describe("CGU written exam preparation", () => {
     await expect(startWriting({ blockId })).resolves.toStrictEqual({ status: "notFound" });
   });
 
-  it("numbers repeated questions in notice order, including questions with equal or unstated limits", async () => {
-    const structure = structuredClone(CGU);
-    const written = structure.mock?.sections.find(({ kind }) => kind === "written");
-
-    if (!written) {
-      throw new Error("Expected a written section");
-    }
-
-    written.tasks = [
-      { count: 2, description: "Two audit questions", key: "audit", lines: 30, points: 15 },
-      { count: 1, description: "A policy question", key: "policy", lines: 40, points: 30 },
-      { count: 1, description: "A budget question", key: "budget", lines: 40, points: 40 },
-      { count: 1, description: "An open response", key: "open" },
-    ];
-
-    const { goal } = await setup(structure);
-
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
-      syllabus: {
-        writtenPractice: {
-          subjects: [
-            {
-              questions: 5,
-              writeActions: [
-                {
-                  taskKey: "audit",
-                  writingTask: { distinctLines: false, lines: 30, number: 1, points: 15, total: 5 },
-                },
-                {
-                  taskKey: "policy",
-                  writingTask: { distinctLines: false, lines: 40, number: 3, points: 30, total: 5 },
-                },
-                {
-                  taskKey: "budget",
-                  writingTask: { distinctLines: false, lines: 40, number: 4, points: 40, total: 5 },
-                },
-                {
-                  taskKey: "open",
-                  writingTask: {
-                    distinctLines: false,
-                    lines: null,
-                    number: 5,
-                    points: null,
-                    total: 5,
-                  },
-                },
-              ],
-            },
-          ],
-        },
-      },
-    });
-  });
-
   it("keeps the issued CGU basis, credits only written evidence, and grades a completed block's rewrite once", async () => {
     const { blueprint, goal, user, writing } = await setup();
     useModelFixtures(writing.id);

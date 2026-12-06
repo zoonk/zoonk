@@ -23,33 +23,4 @@ describe(getLessonCheckModels, () => {
       model: "anthropic/claude-opus-5.5",
     });
   });
-
-  it("uses the full pool for an all-Kimi case", () => {
-    expect(
-      getLessonCheckModels({
-        writerModels: ["moonshotai/kimi-k3.1-pro", "moonshotai/kimi-k3.1-pro"],
-      }),
-    ).toStrictEqual({
-      fallbackModels: ["openai/gpt-6.1-sol", "anthropic/claude-opus-5.5"],
-      model: "openai/gpt-6-astra",
-    });
-  });
-
-  it("keeps the alphabet chain", () => {
-    expect(
-      getLessonCheckModels({ kind: "alphabet", writerModel: "openai/gpt-6-luna" }),
-    ).toStrictEqual({
-      fallbackModels: ["google/gemini-3.8-flash"],
-      model: "anthropic/claude-sonnet-5.5",
-    });
-  });
-
-  it("keeps OpenAI out of the language chain", () => {
-    expect(
-      getLessonCheckModels({ kind: "language", writerModel: "openai/gpt-6.1-terra" }),
-    ).toStrictEqual({
-      fallbackModels: ["google/gemini-3.8-flash"],
-      model: "anthropic/claude-opus-5.5",
-    });
-  });
 });

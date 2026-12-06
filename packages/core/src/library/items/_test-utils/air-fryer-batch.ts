@@ -101,5 +101,3 @@ export const OVEN_ITEM = {
   question: "Qual é o tempo máximo de funcionamento diário para atender a esse limite?",
   visual: null,
 } satisfies ItemOf<"multipleChoice">;
-
-export const AIR_FRYER_EXAM = { language: "pt", optionCount: 5 } as const;

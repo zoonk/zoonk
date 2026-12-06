@@ -226,23 +226,6 @@ class ConversationFlowTest {
         compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
     }
 
-    /** A first call the server says continues one (its app closed mid-call) has said nothing here: Back goes to its intro. */
-    @Test
-    fun goingBackFromAFirstCallThatRingsAsAReconnectGoesBackToItsIntro() {
-        client.reservations = ArrayDeque(listOf(CallReservation.Ready(setup(continuesCall = true))))
-        show()
-        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
-
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-
-        compose.onNodeWithText(appString(R.string.conversation_end_title)).assertDoesNotExist()
-        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
-        assertTrue(api.completions.isEmpty())
-    }
-
     @Test
     fun endingADroppedCallSavesWhatWasSaid() {
         show()

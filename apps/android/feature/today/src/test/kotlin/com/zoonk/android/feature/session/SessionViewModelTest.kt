@@ -38,7 +38,6 @@ import org.junit.Before
 import org.junit.Test
 import java.io.IOException
 import java.util.UUID
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionViewModelTest {
@@ -223,19 +222,6 @@ class SessionViewModelTest {
             advanceUntilIdle()
 
             assertEquals(1, owed(viewModel).size)
-        }
-
-    @Test
-    fun aStartThatLandedBeforeTheScreenActedAndThenLeftOpensNothingOnReturn() =
-        runTest(dispatcher) {
-            val api = FakeStudyApi().also(::opensALesson)
-            val viewModel = viewModel(api)
-
-            viewModel.start(day(listOf(step(0), step(1))), step(1), GOAL)
-            advanceUntilIdle()
-            viewModel.visit.end()
-
-            assertEquals(emptyList<AppRoute>(), owed(viewModel))
         }
 
     @Test

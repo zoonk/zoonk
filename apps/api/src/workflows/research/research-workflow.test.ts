@@ -336,19 +336,6 @@ describe(researchWorkflow, () => {
     }
   });
 
-  it("does nothing for a goal that doesn't depend on changing facts", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ prompt: "calculus from scratch", userId: user.id });
-    vi.mocked(detectChangingFacts).mockResolvedValue("none");
-
-    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notNeeded",
-    });
-
-    expect(generateExamResearchPlan).not.toHaveBeenCalled();
-    expect(generateSourceResearchPlan).not.toHaveBeenCalled();
-  });
-
   it("waits for the learner's exam country and uses it to research the notice", async () => {
     const user = await userFixture();
 

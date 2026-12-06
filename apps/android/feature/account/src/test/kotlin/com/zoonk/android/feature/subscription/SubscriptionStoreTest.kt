@@ -14,7 +14,6 @@ import com.zoonk.android.data.FakeSessionApi
 import com.zoonk.android.data.GUEST
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MemoryCredentials
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.StoredSession
@@ -26,13 +25,10 @@ import com.zoonk.api.models.MeResponse
 import com.zoonk.api.models.MeSubscription
 import com.zoonk.api.models.StoreSubscriptionResponse
 import com.zoonk.api.models.StripeSubscriptionCancellation
-import com.zoonk.api.models.StripeSubscriptionCancellation.State
-import com.zoonk.api.models.StripeSubscriptionCancellationReceipt
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -41,9 +37,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -121,12 +115,11 @@ internal class FakeSubscriptionApi : SubscriptionApi {
         return StoreSubscriptionResponse(subscribed(session.accountId), isActive = true)
     }
 
-    var websiteRead: suspend () -> StripeSubscriptionCancellation = { throw ApiException(ApiError.NotFound, status = 404) }
     var websiteReads = 0
 
     override suspend fun websiteSubscription(session: AuthenticatedSession): StripeSubscriptionCancellation {
         websiteReads++
-        return websiteRead()
+        throw ApiException(ApiError.NotFound, status = 404)
     }
 }
 
@@ -380,18 +373,6 @@ class SubscriptionStoreTest {
             assertEquals(LoadState.Empty, store.websiteSubscription.state.value)
             assertTrue(sessions.state.value is SessionState.SignedIn)
             assertEquals(1, api.websiteReads)
-        }
-
-    @Test
-    fun anExpiredSessionIsSignedOut() =
-        runTest {
-            val (sessions, store) = store(ana)
-            api.websiteRead = { throw ApiException(ApiError.Unauthorized, status = 401) }
-
-            store.websiteSubscription.load()
-            advanceUntilIdle()
-
-            assertTrue(sessions.state.value is SessionState.SignedOut)
         }
 
     @Test

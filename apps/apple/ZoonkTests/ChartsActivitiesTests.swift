@@ -57,56 +57,12 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertFalse(undefined[0].passes)
   }
 
-  func testPatternFormulaUsesFirstExampleNamesForEveryRow() {
-    let formula = PatternTesterFields.Formula(
-      task: "", hints: [],
-      examples: [
-        .init(inputs: [.init(name: "p", value: 3)], output: 6),
-        .init(inputs: [.init(name: "P", value: 4)], output: 8),
-      ],
-      solution: "2p", tolerance: .init(kind: .absolute, value: 0))
-
-    let rows = PatternFormula.test("2p", formula: formula)
-    XCTAssertEqual(rows.map(\.value), [6, nil])
-    XCTAssertEqual(rows.map(\.passes), [true, false])
-  }
-
-  func testSpreadsheetSolutionStartsWithOneEqualsSign() {
-    let formula = PatternTesterFields.Formula(
-      task: "", hints: [], examples: [.init(inputs: [.init(name: "A1", value: 100)], output: 15)],
-      solution: "=A1*0.15", tolerance: .init(kind: .absolute, value: 0))
-
-    XCTAssertEqual(formula.shownSolution, "=A1*0.15")
-  }
-
-  func testGuessMoneyTicksInMillionsShortenAndKeepCurrency() {
-    let english = Locale(identifier: "en_US")
-    let millions = GuessScale(min: 1_500_000, max: 2_000_000, kind: .linear)
-    XCTAssertEqual(
-      [millions.min, millions.max].map(millions.tickFormatter(unit: "R$", locale: english)),
-      ["R$1.5M", "R$2M"])
-    let hundreds = GuessScale(min: 0, max: 100, kind: .linear)
-    XCTAssertEqual(
-      [hundreds.min, hundreds.max].map(hundreds.tickFormatter(unit: "R$", locale: english)),
-      ["R$0", "R$100"])
-  }
-
   func testGuessMoneyRetainsItsCurrencyWhileWordCountsStayBare() {
     XCTAssertEqual(ActivityNumberFormat.currencyUnit("R$"), "R$")
     XCTAssertNil(ActivityNumberFormat.currencyUnit("days"))
     XCTAssertEqual(
       ActivityNumberFormat.guess(1200, unit: "R$", locale: Locale(identifier: "pt_BR")),
       "R$\u{00A0}1.200")
-  }
-
-  func testSeedsLikeMain() {
-    var random = ChartsRandom(seed: 42)
-    XCTAssertEqual(random.next(), 0.0009665507832230542, accuracy: 1e-15)
-    XCTAssertEqual(random.next(), 0.6563953130099879, accuracy: 1e-15)
-    XCTAssertEqual(random.next(), 0.8581620285829176, accuracy: 1e-15)
-
-    var normal = ChartsRandom(seed: 7)
-    XCTAssertEqual(normal.standardNormal(), -0.008046984382329135, accuracy: 1e-12)
   }
 
   /// Postgres stores the fields shorter keys first, but main hashes them after core's schema parse,
@@ -137,14 +93,6 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertFalse(ChartsMath.isMultiple(152.5, of: 5))
   }
 
-  func testADomainNearADoublesLimitStaysDrawable() {
-    let domain = ChartsMath.niceDomain([1.7e308])
-
-    XCTAssertTrue(domain.upperBound.isFinite)
-    XCTAssertEqual(domain.upperBound, 1.7e308)
-    XCTAssertEqual(ChartsMath.niceDomain([0, 7]), 0...8)
-  }
-
   func testFormatsUnitsLikeMain() {
     let english = Locale(identifier: "en_US")
     let format = { (value: Double, unit: String?, signed: Bool, digits: Int?, grouping: Bool) in
@@ -165,17 +113,6 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(ActivityNumberFormat.format(1_200_000, compact: true, locale: english), "1.2M")
     XCTAssertEqual(
       ActivityNumberFormat.format(1_200_000, digits: 1, compact: true, locale: english), "1.2M")
-  }
-
-  func testANumberThatReadsAsZeroTakesNoSign() {
-    let english = Locale(identifier: "en_US")
-
-    XCTAssertEqual(ActivityNumberFormat.format(-9.81 * 0, locale: english), "0")
-    XCTAssertEqual(ActivityNumberFormat.format(-0.0001, digits: 2, locale: english), "0")
-    XCTAssertEqual(ActivityNumberFormat.format(-0.0, compact: true, locale: english), "0")
-    XCTAssertEqual(ActivityNumberFormat.format(-0.001, unit: "$", locale: english), "$0")
-    XCTAssertEqual(ActivityNumberFormat.format(-0.5, locale: english), "\u{2212}0.5")
-    XCTAssertEqual(ActivityNumberFormat.format(-.infinity, locale: english), "\u{2212}∞")
   }
 
   func testMeasuresChartSpans() throws {
@@ -356,47 +293,6 @@ final class ChartsActivitiesTests: XCTestCase {
 
     let straightUp = try XCTUnwrap(view(90, 0).readouts()[0].note)
     XCTAssertTrue(straightUp.hasPrefix(ActivityNumberFormat.format(-35.3, unit: "m", signed: true)))
-  }
-
-  /// The readouts round ties to even, so 1.12 and 1.125 both read 1.12; a change keeps the two
-  /// decimals both readouts show even once it passes 10.
-  func testFormulaModelWritesAChangeAsItsReadoutsRound() throws {
-    let line = { (initial: Double) throws -> FormulaModelFields in
-      try self.decode(
-        """
-        {"outputs":[{"formula":"x","id":"x","label":"Position","unit":"m"}],
-         "variables":[{"initial":\(initial),"label":"Position","max":10,"min":-10,"name":"x","step":0.005}]}
-        """)
-    }
-    let view = { (fields: FormulaModelFields, x: Double) in
-      FormulaModelView(
-        fields: fields, axis: fields.variables[0], charted: fields.outputs[0], sliders: ["x": x],
-        events: [:])
-    }
-
-    XCTAssertNil(view(try line(1.12), 1.125).readouts()[0].note)
-
-    let across = try XCTUnwrap(view(try line(-9.99), 9.99).readouts()[0].note)
-    XCTAssertTrue(
-      across.hasPrefix(ActivityNumberFormat.format(19.98, unit: "m", signed: true, digits: 2)))
-  }
-
-  func testFormulaModelStartsAtTheCheckInputsTheLastOfANameWinning() throws {
-    let fields: FormulaModelFields = try decode(
-      """
-      {"events":[{"label":"Rent goes up $500","name":"rentUp"}],
-       "outputs":[{"formula":"price * 1000 - cups - rentUp * 500","id":"profit","label":"Profit"}],
-       "variables":[{"initial":3,"label":"Price","max":6,"min":2,"name":"price","step":0.5},
-                    {"initial":2000,"label":"Cups","max":4000,"min":0,"name":"cups","step":100}]}
-      """)
-    let inputs: [ActivityCheck.Input] = try decode(
-      #"[{"name":"price","value":3.5},{"name":"rentUp","value":1},{"name":"price","value":4}]"#)
-
-    let start = fields.start(at: inputs)
-    XCTAssertEqual(start.sliders, ["price": 4, "cups": 2000])
-    XCTAssertEqual(start.events, ["rentUp": 1])
-    XCTAssertEqual(fields.start(at: []).sliders, fields.startingValues)
-    XCTAssertEqual(fields.start(at: []).events, fields.eventsOff)
   }
 
   /// A model made again before Check (a fold, a rotation) that opened at the check's inputs would

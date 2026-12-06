@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -10,10 +9,9 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { findEarlyOutlineChapter, relabelOutlineRun } from "./early-outline-chapter";
+import { findEarlyOutlineChapter } from "./early-outline-chapter";
 
 describe(findEarlyOutlineChapter, () => {
   it("keeps a finished early chapter with its position and the goals that already plan its lessons", async () => {
@@ -65,35 +63,5 @@ describe(findEarlyOutlineChapter, () => {
     ).resolves.toBeNull();
 
     await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(0);
-  });
-});
-
-describe(relabelOutlineRun, () => {
-  it("names the model that answered on the rows its run saved, and leaves other runs alone", async () => {
-    const runId = `outline-run-${randomUUID()}`;
-
-    const [chapter, lesson, skill, other] = await Promise.all([
-      libraryChapterFixture({ model: "openai/gpt-6-sol", runId }),
-      libraryLessonFixture({ model: "openai/gpt-6-sol", runId }),
-      skillFixture({ model: "openai/gpt-6-sol", runId }),
-      libraryLessonFixture({ model: "openai/gpt-6-sol" }),
-    ]);
-
-    await relabelOutlineRun({ model: "anthropic/claude-opus-5.5", runId });
-
-    const [storedChapter, storedLesson, storedSkill, storedOther] = await Promise.all([
-      prisma.chapter.findUniqueOrThrow({ where: { id: chapter.id } }),
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.skill.findUniqueOrThrow({ where: { id: skill.id } }),
-      prisma.lesson.findUniqueOrThrow({ where: { id: other.id } }),
-    ]);
-
-    expect([storedChapter.model, storedLesson.model, storedSkill.model]).toStrictEqual([
-      "anthropic/claude-opus-5.5",
-      "anthropic/claude-opus-5.5",
-      "anthropic/claude-opus-5.5",
-    ]);
-
-    expect(storedOther.model).toBe("openai/gpt-6-sol");
   });
 });

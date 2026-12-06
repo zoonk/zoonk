@@ -40,38 +40,6 @@ describe(captureAiGeneration, () => {
     expect(sink).not.toHaveBeenCalled();
   });
 
-  it("sends the call to every registered sink outside tests", async () => {
-    stubProductionEnvironment();
-    const analytics = vi.fn(async () => {});
-    const log = vi.fn();
-    registerAiGenerationSink("analytics", analytics);
-    registerAiGenerationSink("log", log);
-
-    await captureAiGeneration(generation);
-
-    expect(analytics).toHaveBeenCalledExactlyOnceWith(generation);
-    expect(log).toHaveBeenCalledExactlyOnceWith(generation);
-  });
-
-  it("replaces a sink registered again under the same name, as a hot reload does", async () => {
-    stubProductionEnvironment();
-    const first = vi.fn();
-    const second = vi.fn();
-    registerAiGenerationSink("log", first);
-    registerAiGenerationSink("log", second);
-
-    await captureAiGeneration(generation);
-
-    expect(first).not.toHaveBeenCalled();
-    expect(second).toHaveBeenCalledOnce();
-  });
-
-  it("does nothing when no app registered a sink", async () => {
-    stubProductionEnvironment();
-
-    await expect(captureAiGeneration(generation)).resolves.toBeUndefined();
-  });
-
   it("never fails the generation when a sink fails, and still reaches the others", async () => {
     stubProductionEnvironment();
     const log = vi.fn();

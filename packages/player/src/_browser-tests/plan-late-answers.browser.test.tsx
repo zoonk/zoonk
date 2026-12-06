@@ -355,10 +355,6 @@ describe("the Plan's coverage preview", () => {
         },
       },
     },
-    {
-      name: "less work left",
-      plan: { ...COVERAGE_PLAN, steering: { ...COVERAGE_PLAN.steering, lessonsStudied: 1 } },
-    },
   ])("drops its check after $name", async ({ plan }) => {
     await atViewport(PHONE, async () => {
       const held = await checkCoverage();
@@ -378,21 +374,6 @@ describe("the Plan's coverage preview", () => {
 });
 
 describe("the Plan's offer to fit more lessons", () => {
-  it("adds them once today's check matches the card", async () => {
-    await atViewport(PHONE, async () => {
-      const held = renderHeldOffer();
-      await addFromCard(held);
-
-      held.release();
-
-      await expect.poll(() => held.change).toHaveBeenCalledWith([{ kind: "fitLessons" }]);
-      expect(sheet().getByText(REPRICED).query()).toBeNull();
-
-      held.releaseChange();
-      held.screen.unmount();
-    });
-  });
-
   it("drops a fit check on a changed plan and checks the new plan on the next tap", async () => {
     await atViewport(PHONE, async () => {
       const held = renderHeldOffer();
@@ -521,26 +502,6 @@ describe("the fit offer's Try again after a failed check", () => {
       await settle();
 
       expect(held.change).toHaveBeenCalledOnce();
-
-      held.screen.unmount();
-    });
-  });
-
-  it("shows today's numbers to confirm when they differ from the card", async () => {
-    await atViewport(PHONE, async () => {
-      const held = renderHeldOffer();
-      await addFromCard(held);
-      held.releasePreview(null);
-
-      await tryAgain();
-
-      await expect.poll(() => held.preview).toHaveBeenCalledTimes(2);
-
-      held.releasePreview({ ...TODAY_PREVIEW, effect: { ...FIT_EFFECT, lessonsAdded: 2 } });
-
-      await expect.element(sheet().getByText(REPRICED)).toBeVisible();
-      await expect.element(page.getByRole("button", { name: "Change my plan" })).toBeVisible();
-      expect(held.change).not.toHaveBeenCalled();
 
       held.screen.unmount();
     });

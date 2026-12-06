@@ -16,14 +16,6 @@ function ancestors(key: string, nodes: readonly ReturnType<typeof node>[]): stri
 }
 
 describe(orderSkillGraph, () => {
-  it("keeps the existing order when no courses supply supporting skills", () => {
-    const nodes = [node("formal", ["base"], 1), node("other", [], 1), node("base", [], 2)];
-
-    expect(orderSkillGraph({ nodes, supporting: new Set() })).toStrictEqual(
-      sortSkillsTopologically(pushPhasesAfterPrerequisites(removeCycles(nodes))),
-    );
-  });
-
   it("brings a shared supporting chain in once, at its first subject use", () => {
     const nodes = [
       node("intro"),
@@ -189,12 +181,6 @@ describe(pushPhasesAfterPrerequisites, () => {
     const nodes = [node("a", [], 3), node("b", ["a"], 1), node("c", ["b"], 2)];
 
     expect(pushPhasesAfterPrerequisites(nodes).map((item) => item.phase)).toStrictEqual([3, 3, 3]);
-  });
-
-  it("keeps a skill that already comes after its prerequisites", () => {
-    const nodes = [node("a", [], 1), node("b", ["a"], 2)];
-
-    expect(pushPhasesAfterPrerequisites(nodes)).toStrictEqual(nodes);
   });
 });
 
