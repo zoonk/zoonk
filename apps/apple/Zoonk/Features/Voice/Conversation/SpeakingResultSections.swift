@@ -34,7 +34,7 @@ struct ExamSpeakingSteps {
     rows.compactMap { row in row.grade.map { Graded(criterion: row.criterion, grade: $0) } }
   }
 
-  var hasDetails: Bool { feedback != nil && !graded.isEmpty }
+  var isGraded: Bool { feedback != nil && !graded.isEmpty }
 
   var steps: [ResultStep] {
     guard let feedback, !graded.isEmpty else {
@@ -251,6 +251,8 @@ struct SpeakingMockSteps {
   let feedback: Components.Schemas.LanguageSpeakingMockFeedback?
 
   var hasDetails: Bool { !(mock?.grades.isEmpty ?? true) }
+
+  var isGraded: Bool { mock != nil }
 
   var steps: [ResultStep] {
     guard let mock else {

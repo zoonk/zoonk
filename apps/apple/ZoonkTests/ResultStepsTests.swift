@@ -43,8 +43,8 @@ final class ResultStepMovesTests: XCTestCase {
   }
 }
 
-/// A result's steps and what it earned are one story: the dots count both, and coming back from
-/// what was earned opens the steps on their last.
+/// A result's steps and what it earned are one story: the dots count both, the buddy stays in every
+/// step's bar, and coming back from what was earned opens the steps on their last.
 @MainActor
 final class ResultStepsWalkTests: XCTestCase {
   func testStepsLeadIntoWhatWasEarnedAndBackToTheirLast() async throws {
@@ -65,7 +65,8 @@ final class ResultStepsWalkTests: XCTestCase {
                   PageHeader(name)
                 }
               }
-            }
+            },
+            ask: .call(callId: "call", topic: .call, goalId: nil, suggestions: [])
           ) {
             Button("Leave") { left += 1 }
           }
@@ -79,6 +80,7 @@ final class ResultStepsWalkTests: XCTestCase {
 
     try await waitFor("Step 1 of 4", in: window)
     XCTAssertTrue(spoken(in: window).contains("One"))
+    XCTAssertTrue(spoken(in: window).contains("Ask Zu about this call"))
 
     try await activate("Two", in: window)
     try await waitFor("Step 2 of 4", in: window)
@@ -89,6 +91,7 @@ final class ResultStepsWalkTests: XCTestCase {
     try await activate("Two", in: window)
     try await activate("Three", in: window)
     try await waitFor("Step 3 of 4", in: window)
+    XCTAssertTrue(spoken(in: window).contains("Ask Zu about this call"))
 
     try await activate("Continue", in: window)
     try await waitFor("Step 4 of 4", in: window)

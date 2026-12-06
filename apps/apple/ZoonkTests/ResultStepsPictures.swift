@@ -6,19 +6,21 @@ import XCTest
 @testable import Zoonk
 
 /// On-demand review pictures of every result drawn as steps: each call kind, fresh and reopened,
-/// and a mock's result, at a phone's and an iPad's width and at large text. Run with
-/// `ZOONK_CALLS_CAPTURE` set to a folder and layout capture on; the suite skips it.
+/// with the buddy's panel it opens, and a mock's result, at a phone's and an iPad's width, at large
+/// text and in dark mode. Run with `ZOONK_CALLS_CAPTURE` set to a folder and layout capture on; the
+/// suite skips it.
 @MainActor
 final class ResultStepsPictures: XCTestCase {
   private enum Size: String, CaseIterable {
     case phone
     case phoneLarge = "phone-large"
+    case phoneDark = "phone-dark"
     case ipad
     case wide
 
     var frame: CGRect {
       switch self {
-      case .phone, .phoneLarge: CGRect(x: 0, y: 0, width: 390, height: 844)
+      case .phone, .phoneLarge, .phoneDark: CGRect(x: 0, y: 0, width: 390, height: 844)
       case .ipad: CGRect(x: 0, y: 0, width: 1032, height: 1376)
       case .wide: CGRect(x: 0, y: 0, width: 1376, height: 1032)
       }
@@ -40,13 +42,20 @@ final class ResultStepsPictures: XCTestCase {
         "practice-reopened", Self.practiceCall, false, ["What went well", "To improve", "Continue"]
       ),
       ("boss", Self.bossCall, false, ["What went well", "To improve", "Continue"]),
+      (
+        "boss-locked",
+        Self.bossCall.replacingOccurrences(of: #""locked": false"#, with: #""locked": true"#),
+        false, []
+      ),
       ("speaking-mock", Self.speakingMock, false, ["By criterion", "Work on this first"]),
       ("exam-task", Self.examTask, false, ["Work on this first"]),
     ]
 
     for (name, json, fresh, walk) in calls {
       let conversation = try JSONDecoder().decode(LanguageConversation.self, from: Data(json.utf8))
-      for size in name == "practice-reopened" ? Size.allCases : [.phone, .phoneLarge, .ipad] {
+      for size in name == "practice-reopened"
+        ? Size.allCases : [.phone, .phoneLarge, .phoneDark, .ipad]
+      {
         try await capture(name, size: size, walk: walk, returns: fresh) {
           ConversationResultView(
             conversation: conversation,
@@ -55,6 +64,31 @@ final class ResultStepsPictures: XCTestCase {
                 ceremony: nil, certificates: [], missionMoment: nil,
                 reached: DayResult.Reached(energy: 60, level: nil)) : nil,
             onStartedAgain: { _ in })
+        }
+      }
+    }
+
+    // The buddy's panel from each kind of call, before anything is asked and with a turn to
+    // restore.
+    let panels: [(String, TutorScope.CallTopic, [TutorSuggestion])] = [
+      (
+        "call", .call,
+        TutorSuggestion.call(hasFeedback: true, missedGoal: true, betterWay: true, word: "cuenta")
+      ),
+      ("speaking-mock", .speakingMock, TutorSuggestion.speaking(graded: true)),
+      ("task", .task, TutorSuggestion.speaking(graded: true)),
+    ]
+    for (name, topic, suggestions) in panels {
+      for asked in [false, true] {
+        let scope = TutorScope.call(
+          callId: Self.callID, topic: topic, goalId: Self.goalID, suggestions: suggestions)
+        for size in [Size.phone, .phoneLarge, .phoneDark] {
+          try await capture(
+            "panel-\(name)\(asked ? "-asked" : "")", size: size, walk: [], returns: false,
+            dependencies: .hosted(transport: CallThreadTransport(asked: asked)), navigation: false
+          ) {
+            TutorPanel(scope: scope)
+          }
         }
       }
     }
@@ -77,14 +111,21 @@ final class ResultStepsPictures: XCTestCase {
 
   private func capture(
     _ name: String, size: Size, walk: [String], returns: Bool,
-    dependencies: AppDependencies = .hosted(), @ViewBuilder _ screen: () -> some View
+    dependencies: AppDependencies = .hosted(), navigation: Bool = true,
+    @ViewBuilder _ screen: () -> some View
   ) async throws {
     await dependencies.learnerSummaryStore.summary.load()
     let window = try show(
-      NavigationStack { screen() }
-        .appDependencies(dependencies)
-        .environment(AppRouter())
-        .zoonkStyles())
+      Group {
+        if navigation {
+          NavigationStack { screen() }
+        } else {
+          screen()
+        }
+      }
+      .appDependencies(dependencies)
+      .environment(AppRouter())
+      .zoonkStyles())
     defer { window.isHidden = true }
     window.frame = size.frame
     window.rootViewController?.traitOverrides.horizontalSizeClass =
@@ -93,26 +134,39 @@ final class ResultStepsPictures: XCTestCase {
       size.frame.height > 700 ? .regular : .compact
     window.rootViewController?.traitOverrides.preferredContentSizeCategory =
       size == .phoneLarge ? .accessibilityLarge : .large
+    window.overrideUserInterfaceStyle = size == .phoneDark ? .dark : .light
     try await waitForLayout(in: window)
     try await settle()
 
     var step = 1
-    try captureCallsRoundTwo("\(name)-\(size.rawValue)-\(step)")
+    try save("\(name)-\(size.rawValue)-\(step)")
     for label in walk {
       guard try await press(label, in: window) else { break }
       step += 1
       try await settle()
-      try captureCallsRoundTwo("\(name)-\(size.rawValue)-\(step)")
+      try save("\(name)-\(size.rawValue)-\(step)")
     }
 
     if returns, try await press("Back", in: window) {
       try await settle()
-      try captureCallsRoundTwo("\(name)-\(size.rawValue)-back")
+      try save("\(name)-\(size.rawValue)-back")
     }
   }
 
   private func settle() async throws {
     try await Task.sleep(for: .milliseconds(600))
+  }
+
+  /// The key window's picture and layout capture, as `<name>.png` and `.json` in the folder.
+  private func save(_ name: String) throws {
+    let path = try XCTUnwrap(ProcessInfo.processInfo.environment["ZOONK_CALLS_CAPTURE"])
+    XCTAssertTrue(LayoutCapture.isOn, "Capture runner must pass -ZOONK_LAYOUT_CAPTURE 1")
+    let folder = URL(fileURLWithPath: path, isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let capture = LayoutCaptureWriter.capture(
+      scenario: name, screen: name, picture: folder.appending(path: "\(name).png"))
+    try JSONSerialization.data(withJSONObject: capture, options: [.sortedKeys, .prettyPrinted])
+      .write(to: folder.appending(path: "\(name).json"))
   }
 
   /// Presses the enabled control VoiceOver reads as `label`, if the screen has one.
@@ -129,6 +183,7 @@ final class ResultStepsPictures: XCTestCase {
   // MARK: - Fixtures
 
   private static let goalID = "44444444-4444-4444-8444-444444444444"
+  private static let callID = "11111111-1111-4111-8111-111111111111"
 
   private static let practiceCall = """
     {
@@ -331,6 +386,39 @@ private struct MockResultTransport: ClientTransport {
       "speaking": null, "startTime": null, "status": "finished", "timeZone": "UTC",
       "trueFalseLabels": "trueFalse",
       "verdict": {"strongest": "Reading", "weakest": "Listening"}
+    }
+    """
+}
+
+/// Answers a call's buddy thread: empty, or with one question already answered.
+private struct CallThreadTransport: ClientTransport {
+  let asked: Bool
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    guard operationID == "getLanguageConversationQuestionThread" else {
+      throw URLError(.notConnectedToInternet)
+    }
+    return (
+      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
+      HTTPBody(asked ? Self.thread : "null")
+    )
+  }
+
+  private static let thread = """
+    {
+      "hasMore": false, "id": "55555555-5555-4555-8555-555555555555", "lessonId": null,
+      "nextCursor": null,
+      "questions": [
+        {
+          "answer": "You asked for the coffee and the price, but not for the bill. Next time, try “¿Me trae la cuenta, por favor?” when you're ready to go.",
+          "context": {"kind": "call"}, "createdAt": "2026-12-05T10:00:00.000Z",
+          "id": "66666666-6666-4666-8666-666666666666", "planChange": null,
+          "question": "Why didn't I get every goal across?", "status": "completed",
+          "toolOffer": null, "updatedAt": "2026-12-05T10:00:05.000Z"
+        }
+      ]
     }
     """
 }
