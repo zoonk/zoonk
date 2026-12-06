@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { PHASE_DATES_SOURCE } from "../plan-change-contract";
 import { getFullCourseFinishDate } from "../planner/after-exam";
 import { fromIsoDate } from "../planner/plan-calendar";
+import { findAudienceOperation } from "./audience-change";
 import { toComputedPlanWrite } from "./computed-plan-write";
 import { computeCheckedChange, loadExtraOffer } from "./extra-offer";
 import { loadFitOffer } from "./fit-offer";
@@ -111,16 +112,18 @@ async function prepareProposalPreviews({
     replacement ? getReplacedProposalIds({ replacement, waiting: proposals }) : [],
   );
 
-  const survivors = proposals.filter(
-    (proposal) =>
-      !replaced.has(proposal.id) &&
-      proposal.id !== replacement?.except &&
-      parsePlanChangePayload(proposal.payload).source !== PHASE_DATES_SOURCE,
-  );
-
-  return Promise.all(
-    survivors.map(async (proposal) => {
+  const previews = await Promise.all(
+    proposals.map(async (proposal) => {
       const payload = parsePlanChangePayload(proposal.payload);
+
+      if (
+        replaced.has(proposal.id) ||
+        proposal.id === replacement?.except ||
+        payload.source === PHASE_DATES_SOURCE ||
+        findAudienceOperation(payload.operations)
+      ) {
+        return null;
+      }
 
       const result = await applyChangeOperations({ context, operations: payload.operations });
 
@@ -149,6 +152,8 @@ async function prepareProposalPreviews({
       };
     }),
   );
+
+  return previews.filter((preview) => preview !== null);
 }
 
 export async function preparePlanWrite(input: {
