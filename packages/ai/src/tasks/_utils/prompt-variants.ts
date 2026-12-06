@@ -1,9 +1,10 @@
 /** With its line break, so a dropped block leaves no blank line. */
-const OWN_LINE_MARKER = /^(?<marker>\{\{[#/]\w+\}\})\n/gmu;
+const OWN_LINE_MARKER = /^(?<marker>\{\{[#^/]\w+\}\})\n/gmu;
 
-const VARIANT_BLOCK = /\{\{#(?<name>\w+)\}\}(?<body>[\s\S]*?)\{\{\/\k<name>\}\}/gu;
+/** `{{#name}}` keeps its body for the variant; `{{^name}}` keeps it for every call that isn't. */
+const VARIANT_BLOCK = /\{\{(?<kind>[#^])(?<name>\w+)\}\}(?<body>[\s\S]*?)\{\{\/\k<name>\}\}/gu;
 
-const LEFTOVER_MARKER = /\{\{[#/]\w+\}\}/u;
+const LEFTOVER_MARKER = /\{\{[#^/]\w+\}\}/u;
 
 function resolveBlocks({
   text,
@@ -12,12 +13,12 @@ function resolveBlocks({
   text: string;
   variants: Readonly<Record<string, boolean>>;
 }): string {
-  return text.replaceAll(VARIANT_BLOCK, (_block, name: string, body: string) => {
+  return text.replaceAll(VARIANT_BLOCK, (_block, kind: string, name: string, body: string) => {
     if (!Object.hasOwn(variants, name)) {
       throw new Error(`Unknown prompt variant "${name}"`);
     }
 
-    return variants[name] ? resolveBlocks({ text: body, variants }) : "";
+    return variants[name] === (kind === "#") ? resolveBlocks({ text: body, variants }) : "";
   });
 }
 

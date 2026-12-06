@@ -34,6 +34,7 @@ export type RawUnderstoodGoal = {
   level: string | null;
   nativeLanguage: string | null;
   ownLevel: UnderstoodOwnLevel | null;
+  practitionerSubject: boolean;
   purpose: UnderstoodPurpose | null;
   reason: string | null;
   role: string | null;
@@ -96,6 +97,11 @@ export type UnderstoodGoal = {
   level?: string;
   nativeLanguage?: string;
   ownLevel?: UnderstoodOwnLevel;
+  /**
+   * A learn goal whose subject belongs to a profession or discipline, so a learner who practices
+   * it may get lessons written for practitioners.
+   */
+  practitionerSubject?: true;
   purpose?: UnderstoodPurpose;
   reason?: string;
   role?: string;
