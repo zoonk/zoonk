@@ -5,9 +5,19 @@ import SwiftUI
 struct PlanUnitCallRow: View {
   let call: PlanUnitCall
   let context: PlanContext
+  /// A new plan's path only says what's there: none of its rows opens.
+  var opens = true
 
   var body: some View {
-    if call.locked && call.state == .todo {
+    if !opens {
+      if call.locked && call.state == .todo {
+        content
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .disclosureLock()
+      } else {
+        content
+      }
+    } else if call.locked && call.state == .todo {
       Button {
         context.show(.callGate)
       } label: {
@@ -91,21 +101,17 @@ struct PlanUnitCallRow: View {
 
 /// Main's locked unit call: what it needs, and that the plan goes on without it.
 struct PlanCallGateSheet: View {
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.planSheetOpen) private var sheetOpen
 
   var body: some View {
-    NavigationStack {
-      VStack(alignment: .leading, spacing: 16) {
-        GateWords(title: CallStartFooter.lockedTitle, line: CallStartFooter.lockedLine)
-
-        SubscribeButton(action: sheetOpen.map { open in { open.subscribe() } })
-          .buttonStyle(.mainAction)
+    DetailsSheet(title: CallStartFooter.lockedTitle) {
+      Section {
+        CallStartFooter.lockedLine
+          .foregroundStyle(.mutedForeground)
       }
-      .scenePadding()
-      .frame(maxHeight: .infinity, alignment: .top)
-      .sheetClose { dismiss() }
+    } footer: {
+      SubscribeButton(action: sheetOpen.map { open in { open.subscribe() } })
+        .buttonStyle(.mainAction)
     }
-    .presentationDetents([.medium])
   }
 }

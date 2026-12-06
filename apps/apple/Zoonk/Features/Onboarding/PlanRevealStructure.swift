@@ -34,6 +34,10 @@ private struct RevealPath: View {
         if phases.count == 1, only.chapters.contains(where: { !$0.isWritingAhead }) {
           ForEach(only.chapters.filter { !$0.isWritingAhead }) { chapter in
             PlanChapterRow(context: context, chapter: chapter, opens: false)
+
+            if let call = chapter.unitCall {
+              PlanUnitCallRow(call: call, context: context, opens: false)
+            }
           }
 
           LeftOutTopicsRows(
@@ -85,6 +89,10 @@ private struct RevealPhaseRow: View {
         Group {
           ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
             PlanChapterRow(context: context, chapter: chapter, opens: false)
+
+            if let call = chapter.unitCall {
+              PlanUnitCallRow(call: call, context: context, opens: false)
+            }
           }
 
           LeftOutTopicsRows(names: phase.leftOutTopics, isUnfolded: $showsLeftOut)
