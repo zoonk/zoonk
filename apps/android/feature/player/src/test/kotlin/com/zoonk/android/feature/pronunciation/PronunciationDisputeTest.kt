@@ -100,7 +100,35 @@ class PronunciationDisputeTest {
         }
 
     @Test
-    fun theEndWaitsForAllOutstandingDisputes() =
+    fun theNextSentenceIsGradedOnlyOnceThePreviousSentencesDisputeLands() =
+        runTest(dispatcher) {
+            val first = CompletableDeferred<DisputeAnswer>()
+            api.dispute = { first.await() }
+            val round =
+                round(
+                    grade(isCorrect = false, disputeId = TAKE),
+                    grade(isCorrect = true, of = sentence(2, "b")),
+                )
+            round.record(round.attempt, RECORDING)
+            launch { round.disputeTake() }
+            advanceUntilIdle()
+            round.next()
+
+            val recording = launch { round.record(round.attempt, RECORDING) }
+            try {
+                advanceUntilIdle()
+                assertEquals("The server would count the first take before its dispute", 1, answered.size)
+            } finally {
+                first.complete(DisputeAnswer.Disputed(recordingWanted = false))
+            }
+
+            recording.join()
+            assertEquals(2, answered.size)
+            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Right), round.outcomes)
+        }
+
+    @Test
+    fun theEndWaitsForTheLastSentencesDispute() =
         runTest(dispatcher) {
             val first = CompletableDeferred<DisputeAnswer>()
             val second = CompletableDeferred<DisputeAnswer>()
@@ -114,7 +142,9 @@ class PronunciationDisputeTest {
             launch { round.disputeTake() }
             advanceUntilIdle()
             round.next()
-            round.record(round.attempt, RECORDING)
+            val recording = launch { round.record(round.attempt, RECORDING) }
+            first.complete(DisputeAnswer.Disputed(recordingWanted = false))
+            recording.join()
             launch { round.disputeTake() }
             advanceUntilIdle()
 
@@ -122,11 +152,7 @@ class PronunciationDisputeTest {
             try {
                 advanceUntilIdle()
                 assertTrue(finished.isEmpty())
-                first.complete(DisputeAnswer.Disputed(recordingWanted = false))
-                advanceUntilIdle()
-                assertTrue(finished.isEmpty())
             } finally {
-                first.complete(DisputeAnswer.Disputed(recordingWanted = false))
                 second.complete(DisputeAnswer.Counted)
             }
 
@@ -213,51 +239,31 @@ class PronunciationDisputeTest {
         }
 
     @Test
-    fun anotherSentencesDisputeStartsImmediatelyAndADoubleTapDoesNotRetryIt() =
+    fun aDoubleTapSendsOneDisputeAndAFailedOneCanBeTriedAgain() =
         runTest(dispatcher) {
-            val first = UUID.fromString(TAKE)
-            val second = UUID.fromString(SECOND_TAKE)
-            val firstResponse = CompletableDeferred<Unit>()
-            val secondResponse = CompletableDeferred<Unit>()
-            api.dispute = { takeId ->
-                if (takeId == first) {
-                    firstResponse.await()
-                    DisputeAnswer.Disputed(recordingWanted = false)
-                } else {
-                    secondResponse.await()
-                    throw ApiException(ApiError.Network)
-                }
+            val take = UUID.fromString(TAKE)
+            val response = CompletableDeferred<Unit>()
+            api.dispute = {
+                response.await()
+                throw ApiException(ApiError.Network)
             }
-            val round =
-                round(
-                    grade(isCorrect = false, disputeId = TAKE),
-                    grade(isCorrect = false, of = sentence(2, "b"), disputeId = SECOND_TAKE),
-                )
+            val round = round(grade(isCorrect = false, disputeId = TAKE))
             round.record(round.attempt, RECORDING)
-            launch { round.disputeTake() }
-            advanceUntilIdle()
 
             try {
-                round.next()
-                round.record(round.attempt, RECORDING)
                 launch { round.disputeTake() }
                 launch { round.disputeTake() }
                 advanceUntilIdle()
                 assertEquals(DisputeStep.Asking, round.dispute?.step)
-                assertEquals(listOf(first, second), api.disputes)
-
-                secondResponse.complete(Unit)
-                advanceUntilIdle()
-                assertEquals(DisputeStep.Open, round.dispute?.step)
-                assertEquals(listOf(first, second), api.disputes)
+                assertEquals(listOf(take), api.disputes)
             } finally {
-                firstResponse.complete(Unit)
-                secondResponse.complete(Unit)
+                response.complete(Unit)
             }
 
             advanceUntilIdle()
-            assertEquals(listOf(first, second), api.disputes)
-            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Wrong), round.outcomes)
+            assertEquals(DisputeStep.Open, round.dispute?.step)
+            assertEquals(listOf(take), api.disputes)
+            assertEquals(mapOf(0 to TaskSegment.Wrong), round.outcomes)
         }
 
     @Test

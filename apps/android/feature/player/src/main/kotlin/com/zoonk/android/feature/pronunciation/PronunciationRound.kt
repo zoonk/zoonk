@@ -129,8 +129,8 @@ class PronunciationRound(
         val sent = if (missedStartAt == index) recording.withoutMicStartup() else recording
         pending = true
         try {
-            // Only a retake of this review can count its held take.
-            disputes.await(reviewId)
+            // A new answer counts every take held earlier in the round, so each dispute lands first.
+            disputes.await()
             val issue =
                 when (val outcome = answer(reviewId.toString(), roundId, sent)) {
                     is GradeOutcome.Graded -> {
@@ -182,7 +182,7 @@ class PronunciationRound(
         val takes = takes ?: return
         val index = (step as? RoundStep.Sentence)?.index ?: return
         val takeAttempt = attempt
-        disputes.dispute(held, takes, reviewId = sentences[index].id) {
+        disputes.dispute(held, takes) {
             counted--
             // Try again on this sentence started another take, whose outcome stays.
             if (markedAttempts[index] == takeAttempt) outcomes = outcomes + (index to TaskSegment.Read)
