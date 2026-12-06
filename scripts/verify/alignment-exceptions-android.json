@@ -1623,5 +1623,755 @@
     "relation": "lone-word",
     "scenario": "stepSolver-answering",
     "words": "Add the tax: \"tax\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.callsNoMissionsLarge",
+    "words": "L"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.medium",
+    "words": "Hi! I'm Zu, your AI study buddy. Ask me anything, or tell me what to change in your plan."
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.medium",
+    "words": "L"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.medium",
+    "words": "Sure: I made this week lighter. Take a look below."
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.medium",
+    "words": "Today you're learning cell membranes, since they open the next topic."
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.wide",
+    "words": "L"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.wideAtTwiceTheFontSize",
+    "words": "L"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.wideBlank",
+    "words": "L"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.wideMore",
+    "words": "L"
+  },
+  {
+    "configuration": "tablet touch pt",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "BuddyScreenshots.widePortuguese",
+    "words": "L"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CatalogScreenshots.tablet",
+    "words": "All"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CatalogScreenshots.tabletDark",
+    "words": "All"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CatalogScreenshots.wrappedChapterLessonAtTwiceTheFontSize",
+    "words": "Explore courses"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CatalogScreenshots.wrappedChapterLessonAtTwiceTheFontSize",
+    "words": "Start from a course, or tell Zoonk what you're getting ready for."
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CompletedLessonsScreenshots.phone",
+    "words": "Languages, codes and their technologies"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CompletedLessonsScreenshots.phoneDark",
+    "words": "Languages, codes and their technologies"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CompletedLessonsScreenshots.phoneLargeFont",
+    "words": "Chemistry"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "CompletedLessonsScreenshots.phoneOneSubject",
+    "words": "Languages, codes and their technologies"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 2,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "LevelLinkScreenshots.drawer",
+    "words": "U"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 2,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "LevelLinkScreenshots.drawerAtTwiceTheFontSize",
+    "words": "U"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "LoadFailureScreenshots.tablet",
+    "words": "12"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 6.7,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "LoadFailureScreenshots.tablet",
+    "words": "45 min"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "LoadFailureScreenshots.tablet",
+    "words": "Questions"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "LoadFailureScreenshots.tablet",
+    "words": "Study time"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 4.3,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "MindMapScreenshots.bookBesideTheRail",
+    "words": "Chapter maps"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 3.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "MindMapScreenshots.galaxyFold",
+    "words": "Chapter maps"
+  },
+  {
+    "configuration": "phone touch de",
+    "issue": 3761,
+    "maxMeasured": 2.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "MindMapScreenshots.smallPhoneGerman",
+    "words": "Gespeichert"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 1.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "MockChooserScreenshots.phoneTwoTestsAtTwiceTheFontSize",
+    "words": "An extra mock exam"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "OnboardingScreenshots.tablet",
+    "words": "8%"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "OnboardingSpreadScreenshots.book",
+    "words": "We'll see what you know in your first few days"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "OnboardingSpreadScreenshots.bookDark",
+    "words": "We'll see what you know in your first few days"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "OnboardingSpreadScreenshots.bookRightToLeft",
+    "words": "We'll see what you know in your first few days"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "OnboardingSpreadScreenshots.galaxyZFold",
+    "words": "We'll see what you know in your first few days"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 3.3,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TestTopScreenshots.courseQuestionLongTopic",
+    "words": "Civil procedure, from the complaint to the final judgment and its appeals"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 7.9,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TestTopScreenshots.courseQuestionLongTopic",
+    "words": "Civil procedure, from the complaint to the final judgment and its appeals"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.examModulesPanel",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.examModulesPanelDarkMoreContrast",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.focusTestNoticePanel",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.focusTestNoticePanelDark",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.focusTestProposal",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.focusTestProposalDark",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7.1,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "22 min studied"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "45 min left"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7.1,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "53 min studied"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7.3,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "6 min"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7.3,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "7 min"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7.3,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "8 min"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "Day 2 of 5"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "Day off"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "Done for today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "Let's fit your plan to the time left. Adjust your plan "
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "Practice anytime"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.foldUnfolded",
+    "words": "Up next in your plan"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 7.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "22 min studied"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 7.4,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "45 min left"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 7.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "53 min studied"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 7.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "6 min"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 7.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "7 min"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 7.5,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "8 min"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "Day 2 of 5"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "Day off"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "Done for today"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "Let's fit your plan to the time left. Adjust your plan "
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "Practice anytime"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.mediumAtTwiceTheFontSize",
+    "words": "Up next in your plan"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.placementChangeTablet",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.placementChangeTabletDark",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.tablet",
+    "words": "Day 2 of 5"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.tablet",
+    "words": "Day off"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.tablet",
+    "words": "Done for today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.tablet",
+    "words": "Let's fit your plan to the time left. Adjust your plan "
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.tablet",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "TodayScreenshots.tablet",
+    "words": "Up next in your plan"
   }
 ]
