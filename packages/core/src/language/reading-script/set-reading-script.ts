@@ -87,7 +87,7 @@ export async function saveDraftReadingScript(
   }
 }
 
-/** Sending the saved script again changes nothing and answers the same. */
+/** Sending the saved script again changes nothing and answers the same; a first choice is always saved. */
 export async function setReadingScript({
   input,
   language: sentLanguage,
@@ -116,7 +116,9 @@ export async function setReadingScript({
       where: { userId_language: { language, userId } },
     });
 
-    if ((saved?.readingScript ?? getStoredScript(language)) === readingScript) {
+    // A first explicit choice is saved even when it's the default, so a guest's choice merged in
+    // later never replaces it.
+    if (saved?.readingScript === readingScript) {
       return unchanged(false);
     }
 

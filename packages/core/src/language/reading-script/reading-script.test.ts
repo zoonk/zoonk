@@ -163,4 +163,18 @@ describe("reading Serbian in Latin", () => {
       setReadingScript({ input: { readingScript: "Latn" }, language: "ru" }),
     ).resolves.toStrictEqual({ status: "notOffered" });
   });
+
+  it("saves a first choice of Cyrillic, the default, so it stays the learner's", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    await setReadingScript({ input: { readingScript: "Cyrl" }, language: "sr" });
+
+    await expect(
+      prisma.learnerLanguage.findMany({
+        select: { language: true, readingScript: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ language: "sr", readingScript: "Cyrl" }]);
+  });
 });
