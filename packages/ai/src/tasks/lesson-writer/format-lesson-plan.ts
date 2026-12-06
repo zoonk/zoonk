@@ -1,7 +1,7 @@
 import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
-import { formatDataTables } from "../_utils/data-tables-prompt";
 import { formatLocalContext, formatMoneyContext } from "../_utils/language-context";
+import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { getPromptLanguageName } from "../_utils/prompt-language";
@@ -180,5 +180,5 @@ ${screens.join("\n")}
 
 ACTIVITY_TEMPLATES:
 ${formatTemplates(context.activityTemplates)}
-${formatLessonDocuments({ data: formatDataTables(context.data), material: context.material, sources: context.sources })}`;
+${formatLessonDocuments({ data: formatDataTables(context.data ?? []), material: context.material, sources: context.sources })}`;
 }

@@ -4,17 +4,18 @@ import {
   regionLiteracyChart,
 } from "../../../library/quality/_test-utils/data-tables";
 import { drawWrittenVisual } from "../../../library/quality/_utils/drawn-visuals";
+import { type Json, toJson } from "../_utils/resolved-change";
 import { screenContentProblem } from "./screen-content";
 
 const tables = [censoLiteracyTable()];
 const visual = drawWrittenVisual({ tables, visual: regionLiteracyChart() }).visual;
 
-function explanation(chart: unknown) {
-  return {
+function explanation(chart: unknown): Json {
+  return toJson({
     text: "Most adults read, but how many depends on the region.",
     title: "Literacy",
     visual: chart,
-  };
+  });
 }
 
 describe(screenContentProblem, () => {

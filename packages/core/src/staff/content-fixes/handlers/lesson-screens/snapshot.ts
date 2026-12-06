@@ -1,5 +1,5 @@
 import { type Step, type TransactionClient } from "@zoonk/db";
-import { loadLessonDataTables } from "../../../../library/lessons/_utils/data-table-loaders";
+import { loadLessonDataTables } from "../../../../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../../../../library/lessons/lesson-versions";
 import { snapshotSchema } from "./schema";
 

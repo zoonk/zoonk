@@ -47,3 +47,20 @@ export function drawItemVisual({
     table: drawn.table,
   };
 }
+
+/**
+ * Internal workflow bridge: the written questions whose visuals could be drawn, drawn, so the blind
+ * key check solves each one from the chart a learner will see. `createItems` checks them again.
+ */
+export function drawGeneratedItems({
+  items,
+  tables,
+}: {
+  items: readonly GeneratedItem[];
+  tables: DataTables;
+}): GeneratedItem[] {
+  return items.flatMap((item) => {
+    const drawn = drawItemVisual({ item, tables });
+    return drawn.problems.length === 0 ? [drawn.item] : [];
+  });
+}

@@ -11,13 +11,13 @@ import {
   describeActivityTemplates,
 } from "../../activities/writer-templates";
 import { getLessonCountry } from "../../content-country";
+import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
 import { loadUsedSituations } from "../../items/used-situations";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
-import { loadLessonDataTables } from "./data-table-loaders";
 import { loadLessonExams, loadLessonShortAnswers } from "./lesson-exams";
 import { loadLessonDocuments } from "./lesson-sources";
 import { parseStoredLessonSpec } from "./stored-lesson-spec";

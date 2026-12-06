@@ -4,8 +4,10 @@ import {
   type PlacementSkillItems,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
+import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
+import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { type PlacementChoice } from "@zoonk/core/lookahead/item-exam";
 import {
   type PlacementItemFormat,
@@ -77,6 +79,7 @@ async function storeSkillItems({
     optionLanguage: skill.targetLanguage,
     provenance,
     skillId: skill.id,
+    tables: await loadSkillDataTables([skill.id]),
   });
 
   await startPictureChecks({ analytics, assetIds: unchecked });
@@ -198,9 +201,12 @@ export async function writePlacementBatchStep({
     return null;
   }
 
+  const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
+
   const { data, provenance } = await generatePlacementItems({
     analytics: toContentAnalytics({ analytics, scope: first, workflowRunId }),
     country: first.country,
+    data: tables,
     examFormat: first.exam,
     language: first.language,
     quickFormat,
@@ -217,8 +223,8 @@ export async function writePlacementBatchStep({
   });
 
   const items = data.skills.map(({ quick, taps }) => ({
-    quick,
-    taps: taps.filter((item) => isTapWorthStoring(item)),
+    quick: drawGeneratedItems({ items: quick, tables }),
+    taps: drawGeneratedItems({ items: taps, tables }).filter((item) => isTapWorthStoring(item)),
   }));
 
   return { items, provenance };

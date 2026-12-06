@@ -18,14 +18,13 @@ describe(drawItemVisual, () => {
 
     expect(drawItemVisual({ item: first.item, tables: [table] })).toStrictEqual(first);
 
-    const edited = {
-      ...first.item,
-      visual: {
-        ...regionLiteracyChart(),
-        ...("visual" in first.item ? first.item.visual : {}),
-        series: [{ name: "Literacy", values: [1, 2, 3] }],
-      },
-    };
+    const edited = structuredClone(first.item);
+
+    if (!("visual" in edited) || edited.visual?.kind !== "chart" || "table" in edited.visual) {
+      throw new Error("The drawn question shows a chart");
+    }
+
+    edited.visual.series = [{ name: "Literacy", values: [1, 2, 3] }];
 
     expect(drawItemVisual({ item: edited, tables: [table] }).problems).toStrictEqual([
       expect.stringContaining("differ from what table"),

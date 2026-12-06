@@ -164,7 +164,6 @@ export const challengeVisualSchema = z.union([
 ]);
 
 export type WrittenVisual = z.infer<typeof writtenVisualSchema>;
-export type WrittenChallengeVisual = z.infer<typeof writtenChallengeVisualSchema>;
 export type TableChart = z.infer<typeof tableChartSchema>;
 export type TablePlot = z.infer<typeof tablePlotSchema>;
 export type DrawnFrom = z.infer<typeof drawnFromSchema>;
