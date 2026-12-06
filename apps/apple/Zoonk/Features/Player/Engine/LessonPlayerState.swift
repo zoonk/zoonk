@@ -909,9 +909,21 @@ struct LessonPlayerState: Equatable, Sendable {
       steps[step.id] = step
     }
 
-    for answer in saved where results[answer.stepId] != nil {
-      results[answer.stepId] = answer.result
-      answers[answer.stepId] = answer.answer
+    let savedByStep = Dictionary(grouping: saved, by: \.stepId)
+
+    // A retried question's earlier copy shows its first attempt, which the run saved first.
+    for (id, attempt) in firstAttempts {
+      if let first = savedByStep[id]?.first {
+        firstAttempts[id] = Attempt(
+          answer: first.answer, result: first.result, round: attempt.round)
+      }
+    }
+
+    for (id, stepAnswers) in savedByStep where results[id] != nil {
+      if let last = stepAnswers.last {
+        results[id] = last.result
+        answers[id] = last.answer
+      }
     }
 
     if phase == .playing, let id = currentStep?.id, results[id] == nil {

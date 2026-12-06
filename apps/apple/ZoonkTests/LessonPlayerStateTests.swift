@@ -245,6 +245,30 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentAnswer, .check(optionId: "wrong"))
   }
 
+  func testAnAlphabetSwitchDuringARetryRewritesItsFirstAttempt() throws {
+    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
+    state.continueLesson()
+    state.continueLesson()
+    try answerCheck(&state, optionId: "wrong")
+    state.continueLesson()
+    state.continueLesson()
+    XCTAssertEqual(state.currentStep?.id, "check")
+    XCTAssertNil(state.results["check"])
+
+    let latin = LessonRunAnswer(
+      stepId: "check", answeredAt: .now, answer: .check(optionId: "wrong"),
+      result: LessonStepResult(
+        isCorrect: false, answerText: nil, correctAnswer: nil, feedback: "Pogrešno"))
+    state.showWords(of: try lessonSteps(), saved: [latin])
+    state.goBack()
+    state.goBack()
+
+    XCTAssertEqual(state.currentStep?.id, "check")
+    XCTAssertEqual(
+      state.showingAttemptInView().currentResult?.feedback, "Pogrešno",
+      "the earlier copy shows its first attempt in the new letters")
+  }
+
   func testPreviousGoesBackPastARetryStillToAnswerShowingItsFirstAttempt() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()
