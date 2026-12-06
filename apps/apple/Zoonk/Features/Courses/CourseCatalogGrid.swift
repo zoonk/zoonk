@@ -114,7 +114,10 @@ struct CourseCatalogGrid: View {
       Button {
         router.push(destination)
       } label: {
+        // A line of cards is one list cell, so each card is a group of its own.
         cell
+          .layoutRow(.listGroup)
+          .layoutBlock(.rows(.listGroup))
       }
       .buttonStyle(.plain)
     } else {
