@@ -838,7 +838,6 @@ const SOFIA_QUESTION_STEP = {
   word: null,
 } satisfies LessonQuestionStepContext;
 
-/** The same beginner lesson, on its unanswered question about Sofia. */
 export const CLINICAL_PREGNANCY_QUESTION_SCREEN = {
   ...CLINICAL_PREGNANCY_SCREEN,
   lessonSteps: [
@@ -861,7 +860,6 @@ const NON_VISUALIZED_LOSS_STEP = {
   word: null,
 } satisfies LessonQuestionStepContext;
 
-/** A teaching screen from a course written for physicians. */
 export const NON_VISUALIZED_LOSS_SCREEN = {
   answer: null,
   chapter: {
@@ -900,7 +898,6 @@ const SENSITIVITY_STEP = {
   word: null,
 } satisfies LessonQuestionStepContext;
 
-/** A beginner statistics screen, written for everyone. */
 export const SENSITIVITY_SCREEN = {
   answer: null,
   chapter: { description: "Como medir o quanto um teste acerta e erra.", title: "Testes e erros" },

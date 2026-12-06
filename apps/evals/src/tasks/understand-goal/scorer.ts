@@ -30,7 +30,6 @@ type ExpectedGoal = {
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;
-  /** Whether the goal's subject is a profession or discipline whose practitioners want lessons written for them. */
   subjectIsDiscipline?: boolean;
   purpose?: string;
   /** Null when the words give no reason, such as a line the app wrote from the learner's choice. */

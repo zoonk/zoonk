@@ -15,7 +15,6 @@ export function selectTutorLanguage({
   variety,
 }: {
   language: string;
-  /** The learner works in the field they study here, so the buddy writes for a colleague. */
   practitioner?: boolean;
   template: string;
   variety: boolean;

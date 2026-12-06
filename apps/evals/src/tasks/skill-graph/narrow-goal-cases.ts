@@ -1,8 +1,6 @@
 import { type TestCase } from "@/lib/types";
+import { HYPOFERTILITY_GOAL } from "@/tasks/_fixtures/hypofertility-goal";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
-
-const HYPOFERTILITY_GOAL =
-  "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)";
 
 const SHARED_EXPECTATIONS = `
   - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them

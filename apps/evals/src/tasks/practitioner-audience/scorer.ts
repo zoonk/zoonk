@@ -4,7 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 export type PractitionerAudienceExpected = { practitioner: boolean };
 
-function label(practitioner: boolean | null): string | null {
+function audienceLabel(practitioner: boolean | null): string | null {
   if (practitioner === null) {
     return null;
   }
@@ -30,7 +30,11 @@ export const scorePractitionerAudience: TaskScorer<PractitionerAudienceExpected>
 }) => {
   const practitioner = readPractitioner(output);
   const expected = testCase.expected?.practitioner ?? false;
-  const classification = { expected: label(expected) ?? "", predicted: label(practitioner) };
+
+  const classification = {
+    expected: audienceLabel(expected) ?? "",
+    predicted: audienceLabel(practitioner),
+  };
 
   if (practitioner === expected) {
     return { ...createFixedScore({ conclusion: "None", score: 10 }), classification };
@@ -39,7 +43,7 @@ export const scorePractitionerAudience: TaskScorer<PractitionerAudienceExpected>
   const conclusion =
     practitioner === null
       ? "The output has no `practitioner` verdict."
-      : `Expected ${label(expected)}, but the verdict gives ${label(practitioner)}.`;
+      : `Expected ${audienceLabel(expected)}, but the verdict gives ${audienceLabel(practitioner)}.`;
 
   return { ...createFixedScore({ conclusion, score: 0 }), classification };
 };

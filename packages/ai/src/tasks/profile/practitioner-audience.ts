@@ -14,7 +14,6 @@ import systemPrompt from "./practitioner-audience.prompt.md";
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
 
-/** More than a learner's background ever holds; the rest would only dilute the job and studies. */
 const MAX_BACKGROUND_STATEMENTS = 12;
 
 const schema = z.object({ practitioner: z.boolean() });
@@ -22,7 +21,6 @@ const schema = z.object({ practitioner: z.boolean() });
 export type PractitionerAudienceResult = z.infer<typeof schema>;
 
 type PractitionerAudienceInput = {
-  /** Other things the learner said about themselves, in their language. */
   background: string[];
   goal: string;
   job: string | null;
@@ -53,7 +51,6 @@ function buildUserPrompt({
   });
 }
 
-/** Whether a learn goal's lessons should be written for practitioners of its field. */
 export async function judgePractitionerAudience({
   analytics,
   model = defaultModel,

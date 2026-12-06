@@ -12,7 +12,6 @@ function isGuess(step: LessonQuestionStepContext | null | undefined): boolean {
   );
 }
 
-/** `practitioner`: the learner works in the field the screen teaches, so it's written for a colleague. */
 export function getLessonScreenVariants({
   context,
   practitioner = false,

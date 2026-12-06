@@ -68,10 +68,6 @@ type GoalTutorInput = {
   learnerNeeds?: LearnerNeeds;
   /** Never sent to a web search, and never in the model's context. */
   learnerNames?: readonly string[];
-  /**
-   * The learner works in the field they study here: the screen's course is written for
-   * practitioners, or core decided they are one.
-   */
   practitioner?: boolean;
   /** The buddy links only what it's given, copied as it reads it. */
   links: GoalTutorLinks;
@@ -217,7 +213,7 @@ function getSystemPrompt({
 }
 
 /** Every variant's rules, so editing any of them changes the prompt version. */
-function getPromptVersionText({
+function getGoalTutorPromptVersionText({
   contextSnapshot,
   links,
 }: Pick<GoalTutorInput, "contextSnapshot" | "links">): string {
@@ -301,7 +297,7 @@ export async function generateGoalTutorAnswer({
   const { provenance, result } = await runTaskGeneration({
     analytics: context,
     generate: () => generateText(options),
-    systemPrompt: getPromptVersionText(input),
+    systemPrompt: getGoalTutorPromptVersionText(input),
     task: GOAL_TUTOR_TASK,
   });
 
@@ -349,7 +345,7 @@ export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {
         }),
         ...answerStreamOptions(GOAL_TUTOR_TASK),
       }),
-    systemPrompt: getPromptVersionText(input),
+    systemPrompt: getGoalTutorPromptVersionText(input),
     task: GOAL_TUTOR_TASK,
   });
 

@@ -4,7 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 export type BackgroundPlacementExpected = { covers: boolean };
 
-function label(covers: boolean | null): string | null {
+function placementLabel(covers: boolean | null): string | null {
   if (covers === null) {
     return null;
   }
@@ -27,7 +27,11 @@ export const scoreBackgroundPlacement: TaskScorer<BackgroundPlacementExpected> =
 }) => {
   const covers = readCovers(output);
   const expected = testCase.expected?.covers ?? false;
-  const classification = { expected: label(expected) ?? "", predicted: label(covers) };
+
+  const classification = {
+    expected: placementLabel(expected) ?? "",
+    predicted: placementLabel(covers),
+  };
 
   if (covers === expected) {
     return { ...createFixedScore({ conclusion: "None", score: 10 }), classification };
@@ -36,7 +40,7 @@ export const scoreBackgroundPlacement: TaskScorer<BackgroundPlacementExpected> =
   const conclusion =
     covers === null
       ? "The output has no `covers` verdict."
-      : `Expected to ${label(expected)}, but the verdict would ${label(covers)}.`;
+      : `Expected to ${placementLabel(expected)}, but the verdict would ${placementLabel(covers)}.`;
 
   return { ...createFixedScore({ conclusion, score: 0 }), classification };
 };

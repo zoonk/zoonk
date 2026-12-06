@@ -27,10 +27,8 @@ export type SkillGraphExpected = {
   maxHours?: number;
   minHours?: number;
   noCourses?: string[];
-  /** Words no skill's name or description may hold, such as a survey of the field's basics. */
   noSkillTerms?: string[];
   noReuse?: string[];
-  /** Whether some course is the practitioner edition, or none is. */
   practitionerCourse?: boolean;
   reuse?: string[];
   writtenOptionSection?: string;

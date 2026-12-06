@@ -1,6 +1,5 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 
-/** The same lesson planned for physicians and for everyone, as the planner wrote them. */
 export const PRACTITIONER_LESSON_SPECS = {
   "pt-general-antiphospholipid": {
     canDo: "Indicar quando investigar SAF e quais exames solicitar",

@@ -85,7 +85,7 @@ function getSystemPrompt({
 }
 
 /** Every variant's rules, so editing any of them changes the prompt version. */
-function getPromptVersionText(contextSnapshot: LessonTutorContextSnapshot): string {
+function getLessonQuestionPromptVersionText(contextSnapshot: LessonTutorContextSnapshot): string {
   return [
     getSystemPrompt({ contextSnapshot }),
     getSystemPrompt({ contextSnapshot, practitioner: true }),
@@ -267,7 +267,7 @@ export async function generateLessonQuestionAnswer({
   const { provenance, result } = await runTaskGeneration({
     analytics: { contentScope: "personal", ...analytics },
     generate: () => generateText(generationOptions),
-    systemPrompt: getPromptVersionText(contextSnapshot),
+    systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot),
     task: LESSON_QUESTION_TASK,
   });
 
@@ -318,7 +318,7 @@ export function streamLessonQuestionAnswer({
         }),
         ...answerStreamOptions(LESSON_QUESTION_TASK),
       }),
-    systemPrompt: getPromptVersionText(contextSnapshot),
+    systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot),
     task: LESSON_QUESTION_TASK,
   });
 

@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { HYPOFERTILITY_GOAL } from "@/tasks/_fixtures/hypofertility-goal";
 import { type PractitionerAudienceParams } from "@zoonk/ai/tasks/profile/practitioner-audience";
 import { type PractitionerAudienceExpected } from "./scorer";
 
@@ -26,9 +27,6 @@ function audienceCase({
     userInput: { background, goal, job, studies, workStatus },
   };
 }
-
-const HYPOFERTILITY_GOAL =
-  "Abordagem diagnóstica/etiológica da hipofertilidade em mulheres que também têm história de perda gestacional recorrente (vários abortos)";
 
 export const TEST_CASES: AudienceCase[] = [
   audienceCase({
