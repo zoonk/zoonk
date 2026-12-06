@@ -8,6 +8,26 @@ import { libraryIds } from "../../library/library-ids";
  */
 const pedroNarrowGoal = {
   connections: {
+    brokers: t(
+      "Buying income-paying shares goes through a broker, whose fees eat into each payout.",
+      "Comprar ações que pagam renda passa por uma corretora, e as taxas dela comem parte de cada pagamento.",
+    ),
+    "order-book": t(
+      "Seeing who buys and sells at each price shows what a share paying dividends costs right now.",
+      "Ver quem compra e vende em cada preço mostra quanto custa agora uma ação que paga dividendos.",
+    ),
+    "price-last-trade": t(
+      "The price paid for a share sets how much income each real invested earns from its dividend.",
+      "O preço pago por uma ação define quanta renda cada real investido rende com o dividendo.",
+    ),
+    "read-market-headline": t(
+      "Headlines about the market help tell a passing scare from news that threatens a payout.",
+      "Manchetes sobre a Bolsa ajudam a separar um susto passageiro de uma notícia que ameaça um pagamento.",
+    ),
+    "share-ownership": t(
+      "Owning a share is what gives a right to part of the profit a company pays out.",
+      "Ser dono de uma ação é o que dá direito a parte do lucro que a empresa distribui.",
+    ),
     bubbles: t(
       "A payout from a hyped stock can vanish with its price, so this tells a bubble from steady income.",
       "Um pagamento de uma ação da moda pode sumir junto com o preço, então isso separa bolha de renda estável.",
