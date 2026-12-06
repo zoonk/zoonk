@@ -15,8 +15,9 @@ struct TodayRebuildRow: View {
 
   var body: some View {
     // Try again sits under the words, as Plan's notice has it, so a narrow column never squeezes
-    // them. It's a line of its own: beside three lines the mark sits on the title's.
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    // them. It's a line of its own: beside three lines the mark sits on the title's, beside two on
+    // the row's center.
+    HStack(alignment: failed ? .firstTextBaseline : .center, spacing: 12) {
       Group {
         if failed {
           Image(systemName: "exclamationmark.triangle")
