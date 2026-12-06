@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DrawnDescriptionsKey
 import com.zoonk.android.ui.components.LayoutNoWordsKey
+import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.components.LayoutScrollSignKey
@@ -272,7 +273,34 @@ internal object LayoutCapture {
                             }
                         }
                     role?.let { put("textRole", it) }
+                    putAll(textColumn(node, layout, ancestors))
                 }
+        }
+
+        /**
+         * A page text's column, the room of the page around it ([LayoutPageMarginKey]) less its margin, and the letters it laid out
+         * as far as they show, which the alignment check keeps inside it. A text on no page (a dialog, a piece alone) isn't judged.
+         */
+        private fun textColumn(
+            node: SemanticsNode,
+            layout: TextLayoutResult,
+            ancestors: List<SemanticsNode>,
+        ): Map<String, Any?> {
+            val page = ancestors.firstOrNull { it.config.contains(LayoutPageMarginKey) }
+            if (page == null || layout.lineCount == 0) return emptyMap()
+            val margin = page.config[LayoutPageMarginKey].value
+            val (x, _, width) = bounds(page)
+            val at = node.positionInRoot.x + alignmentShift(layout)
+            val lines = 0 until layout.lineCount
+            val shown = node.boundsInRoot
+            val left = maxOf(at + lines.minOf(layout::getLineLeft), shown.left)
+            val right = minOf(at + lines.maxOf(layout::getLineRight), shown.right)
+            if (right <= left) return emptyMap()
+            val (_, y, _, height) = bounds(node)
+            return mapOf(
+                "column" to listOf(x + margin, x + width - margin),
+                "ink" to listOf((left - originX) / density, y, (right - left) / density, height),
+            )
         }
 
         private fun walk(

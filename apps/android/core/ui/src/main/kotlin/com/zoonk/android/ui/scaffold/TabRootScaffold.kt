@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.WithStatusAction
+import com.zoonk.android.ui.components.layoutPageMargin
 
 /**
  * The parts of a tab root's app bar that come from features above the tabs (the goal switcher,
@@ -47,7 +48,7 @@ fun TabRootScaffold(
     val bar = LocalTabRootBar.current
     val searchScroll = bar?.searchScroll?.invoke()
 
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.layoutPageMargin(pageMargin())) {
         // The title starts 16dp into the bar and ends as far before the fold.
         val title = pageFold(maxWidth)?.let { Modifier.widthIn(max = it.start - 32.dp) } ?: Modifier
 

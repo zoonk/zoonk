@@ -51,6 +51,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.layoutNoWords
+import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -159,6 +160,36 @@ class LayoutCaptureTest {
         )
         assertEquals("label", text.getString("textRole"))
         assertTrue(parts.has("control"))
+    }
+
+    @Test
+    fun aPageTextCarriesItsPagesColumnAndTheLettersItShows() {
+        val parts =
+            capture {
+                Text("Off the page")
+                Column(Modifier.fillMaxWidth().layoutPageMargin(16.dp)) {
+                    Text("Learn Spanish", Modifier.padding(horizontal = 16.dp))
+                    Text("Past the margin")
+                    Row(Modifier.padding(horizontal = 16.dp).clipToBounds().horizontalScroll(rememberScrollState())) {
+                        Text("Monday Tuesday Wednesday Thursday Friday Saturday Sunday Monday Tuesday", softWrap = false)
+                    }
+                }
+            }
+
+        fun text(words: String) = parts.elements().first { it.optString("part") == "text" && it.optString("text").startsWith(words) }
+
+        fun edges(
+            field: String,
+            words: String,
+        ) = text(words).getJSONArray(field).let { listOf(it.getDouble(0), it.getDouble(0) + if (field == "ink") it.getDouble(2) else 0.0) }
+
+        assertFalse(text("Off the page").has("column"))
+        assertEquals(listOf(16.0, 395.0), text("Learn Spanish").getJSONArray("column").let { listOf(it.getDouble(0), it.getDouble(1)) })
+        assertEquals(16.0, edges("ink", "Learn Spanish")[0], 0.5)
+        assertEquals(0.0, edges("ink", "Past the margin")[0], 0.5)
+        val strip = edges("ink", "Monday")
+        assertEquals(16.0, strip[0], 0.5)
+        assertEquals(395.0, strip[1], 0.5)
     }
 
     @Test
