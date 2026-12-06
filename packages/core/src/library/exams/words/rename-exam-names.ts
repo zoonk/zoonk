@@ -8,11 +8,26 @@ import {
   renameGraphNames,
   renameResultName,
   renameSettingNames,
+  renameWritingNames,
 } from "./rename-stored-names";
 
-type RenameInput = { examBlueprintId: string; language: string; names: ExamRenames };
+type RenameInput = {
+  examBlueprintId: string;
+  goalId?: string;
+  language: string;
+  names: ExamRenames;
+  shared?: boolean;
+};
 
 const storedJson = z.record(z.string(), z.json());
+
+function inLanguage(language: string) {
+  return [
+    { language: { equals: language, mode: "insensitive" as const } },
+    { language: { mode: "insensitive" as const, startsWith: `${language}-` } },
+    { language: { mode: "insensitive" as const, startsWith: `${language}\\_` } },
+  ];
+}
 
 async function renameSharedGraphs(
   tx: TransactionClient,
@@ -20,46 +35,63 @@ async function renameSharedGraphs(
 ): Promise<void> {
   const graphs = await tx.examSkillGraph.findMany({
     select: { graph: true, id: true },
-    where: { OR: [{ language }, { examBlueprint: { language }, language: null }], examBlueprintId },
+    where: {
+      OR: [
+        ...inLanguage(language),
+        { examBlueprint: { OR: inLanguage(language) }, language: null },
+      ],
+      examBlueprintId,
+    },
   });
 
   for (const stored of graphs) {
-    const graph = storedJson.parse(renameGraphNames(stored.graph, names));
+    const graph = renameGraphNames(stored.graph, names);
 
     if (!isDeepStrictEqual(graph, stored.graph)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.examSkillGraph.update({ data: { graph }, where: { id: stored.id } });
+      await tx.examSkillGraph.update({
+        data: { graph: storedJson.parse(graph) },
+        where: { id: stored.id },
+      });
     }
   }
 }
 
 async function renamePlans(
   tx: TransactionClient,
-  { examBlueprintId, language, names }: RenameInput,
+  { examBlueprintId, goalId, language, names }: RenameInput,
 ): Promise<void> {
   const plans = await tx.plan.findMany({
     select: { graph: true, id: true, settings: true },
-    where: { goal: { examBlueprintId, kind: "exam", language } },
+    where: { goal: { OR: inLanguage(language), examBlueprintId }, ...(goalId && { goalId }) },
   });
 
   for (const plan of plans) {
-    const graph = storedJson.parse(renameGraphNames(plan.graph, names));
-    const settings = storedJson.parse(renameSettingNames(plan.settings, names));
+    const graph = renameGraphNames(plan.graph, names);
+    const settings = renameSettingNames(plan.settings, names);
 
     if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.plan.update({ data: { graph, settings }, where: { id: plan.id } });
+      await tx.plan.update({
+        data: {
+          ...(!isDeepStrictEqual(graph, plan.graph) && { graph: storedJson.parse(graph) }),
+          ...(!isDeepStrictEqual(settings, plan.settings) && {
+            settings: storedJson.parse(settings),
+          }),
+        },
+        where: { id: plan.id },
+      });
     }
   }
 }
 
 async function renameResults(
   tx: TransactionClient,
-  { examBlueprintId, language, names }: RenameInput,
+  { examBlueprintId, goalId, language, names }: RenameInput,
 ): Promise<void> {
   const results = await tx.examResult.findMany({
     select: { examName: true, id: true },
-    where: { examBlueprintId, goal: { language } },
+    where: { examBlueprintId, goal: { OR: inLanguage(language) }, ...(goalId && { goalId }) },
   });
 
   for (const result of results) {
@@ -72,23 +104,49 @@ async function renameResults(
   }
 }
 
+async function renameWritingItems(
+  tx: TransactionClient,
+  { examBlueprintId, language, names }: RenameInput,
+): Promise<void> {
+  const items = await tx.item.findMany({
+    select: { content: true, id: true },
+    where: { OR: inLanguage(language), examBlueprintId, format: "essay" },
+  });
+
+  for (const item of items) {
+    const content = renameWritingNames(item.content, names);
+
+    if (!isDeepStrictEqual(content, item.content)) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
+      await tx.item.update({
+        data: { content: storedJson.parse(content) },
+        where: { id: item.id },
+      });
+    }
+  }
+}
+
 /**
  * Renames what was stored under an exam's names for the learners who read it in `language`: the
- * shared graph in that language, their plans' graphs and settings, and their results. Skills,
+ * shared graph and writing items, their plans' graphs and settings, and their results. Skills,
  * progress and picks stay the same rows under new names. The caller's transaction must already
  * hold the exam's plan-input lock, which marks those plans to be read again.
  */
 export async function renameExamNames(
   tx: TransactionClient,
-  { examBlueprintId, language, names }: RenameInput,
+  { shared = true, ...input }: RenameInput,
 ): Promise<void> {
-  if (names.size === 0) {
+  if (input.names.size === 0) {
     return;
   }
 
-  const input = { examBlueprintId, language: getBaseLanguage(language), names };
+  const normalized = { ...input, language: getBaseLanguage(input.language) };
 
-  await renameSharedGraphs(tx, input);
-  await renamePlans(tx, input);
-  await renameResults(tx, input);
+  if (shared) {
+    await renameSharedGraphs(tx, normalized);
+    await renameWritingItems(tx, normalized);
+  }
+
+  await renamePlans(tx, normalized);
+  await renameResults(tx, normalized);
 }

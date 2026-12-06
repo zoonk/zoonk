@@ -218,6 +218,7 @@ model ExamBlueprintWords {
   examBlueprint   ExamBlueprint @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade)
   language        String        @db.VarChar(10)
   words           Json          @default("{}")
+  repairedGoalIds String[]      @default([]) @map("repaired_goal_ids") @db.Uuid
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at")
 

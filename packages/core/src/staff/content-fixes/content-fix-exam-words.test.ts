@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -31,6 +31,7 @@ async function wordedExam() {
         name: "Add vectors",
         phase: 0,
         skillId: skill.id,
+        subject: "Geometry",
         topics: ["Vectors"],
       },
     ],
@@ -50,7 +51,10 @@ async function wordedExam() {
 
   const settings = {
     examChoices: [{ group: "Elective subject", subjects: ["Algebra"] }],
+    examSubjects: ["Algebra"],
     focusAreas: ["Algebra"],
+    reducedAreas: ["Geometry"],
+    skippedAreas: ["Geometry"],
   };
 
   const goalOf = (userId: string, language: string) =>
@@ -66,7 +70,27 @@ async function wordedExam() {
 
   const provenance = { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "x" };
 
-  await Promise.all([
+  const [item, otherItem] = await Promise.all([
+    itemFixture({
+      content: {
+        rubric: [{ criterion: "Algebra", description: "Algebra", points: 2 }],
+        writing: {
+          criteria: [{ id: "method", name: "Algebra", points: 2 }],
+          grading: { criteria: [{ id: "method", text: "Algebra" }] },
+        },
+      },
+      examBlueprintId: blueprint.id,
+      format: "essay",
+      language: "en",
+      skillId: skill.id,
+    }),
+    itemFixture({
+      content: { writing: { criteria: [{ id: "method", name: "Algebra", points: 2 }] } },
+      examBlueprintId: blueprint.id,
+      format: "essay",
+      language: "ru",
+      skillId: skill.id,
+    }),
     planFixture({ goalId: reader.id, graph, settings }),
     planFixture({ goalId: native.id, graph, settings }),
     prisma.examSkillGraph.create({
@@ -82,7 +106,7 @@ async function wordedExam() {
     }),
   ]);
 
-  return { blueprint, native, reader, words };
+  return { blueprint, item, native, otherItem, reader, words };
 }
 
 function areas(graph: unknown): (string | null)[] {
@@ -92,7 +116,7 @@ function areas(graph: unknown): (string | null)[] {
 
 describe("fixing an exam's words", () => {
   it("rewords a text and renames what learners of that language stored under the old word", async () => {
-    const { blueprint, native, reader, words } = await wordedExam();
+    const { blueprint, item, native, otherItem, reader, words } = await wordedExam();
 
     const versions = () =>
       prisma.plan.findUniqueOrThrow({
@@ -108,7 +132,16 @@ describe("fixing an exam's words", () => {
         {
           id: words.id,
           model: "ExamBlueprintWords",
-          set: { words: { ...EGE_WORDS, Алгебра: "Algebra and Analysis", ЕГЭ: "Russian EGE" } },
+          set: {
+            words: {
+              ...EGE_WORDS,
+              Алгебра: "Algebra and Analysis",
+              Векторы: "Vector geometry",
+              Геометрия: "Plane Geometry",
+              ЕГЭ: "Russian EGE",
+              "Предмет по выбору": "Optional subject",
+            },
+          },
         },
       ],
       reason: "The subject covers analysis too",
@@ -120,26 +153,53 @@ describe("fixing an exam's words", () => {
       fix: { status: "applied" },
     });
 
-    const [renamed, untouched, shared, result, kept] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { goalId: reader.id } }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: native.id } }),
-      prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
-      prisma.examResult.findUniqueOrThrow({ where: { goalId: reader.id } }),
-      prisma.examBlueprintWords.findUniqueOrThrow({ where: { id: words.id } }),
+    const [renamed, untouched, shared, result, kept, renamedItem, untouchedItem] =
+      await Promise.all([
+        prisma.plan.findUniqueOrThrow({ where: { goalId: reader.id } }),
+        prisma.plan.findUniqueOrThrow({ where: { goalId: native.id } }),
+        prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
+        prisma.examResult.findUniqueOrThrow({ where: { goalId: reader.id } }),
+        prisma.examBlueprintWords.findUniqueOrThrow({ where: { id: words.id } }),
+        prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
+        prisma.item.findUniqueOrThrow({ where: { id: otherItem.id } }),
+      ]);
+
+    expect(kept.words).toMatchObject({
+      Алгебра: "Algebra and Analysis",
+      Геометрия: "Plane Geometry",
+    });
+
+    expect(areas(renamed.graph)).toStrictEqual(["Algebra and Analysis", "Plane Geometry"]);
+    expect(parsePlanGraph(renamed.graph).skills[0]?.subject).toBe("Algebra and Analysis");
+    expect(parsePlanGraph(renamed.graph).optionSkills?.[0]?.subject).toBe("Plane Geometry");
+    expect(areas(shared.graph)).toStrictEqual(["Algebra and Analysis", "Plane Geometry"]);
+
+    expect(parsePlanGraph(shared.graph).optionSkills?.[0]?.topics).toStrictEqual([
+      "Vector geometry",
     ]);
 
-    expect(kept.words).toMatchObject({ Алгебра: "Algebra and Analysis", Геометрия: "Geometry" });
-    expect(areas(renamed.graph)).toStrictEqual(["Algebra and Analysis", "Geometry"]);
-    expect(parsePlanGraph(renamed.graph).skills[0]?.subject).toBe("Algebra and Analysis");
-    expect(areas(shared.graph)).toStrictEqual(["Algebra and Analysis", "Geometry"]);
     expect(areas(untouched.graph)).toStrictEqual(["Algebra", "Geometry"]);
     expect(result.examName).toBe("Russian EGE, Advanced Mathematics");
 
     expect(parsePlanSettings(renamed.settings)).toMatchObject({
-      examChoices: [{ group: "Elective subject", subjects: ["Algebra and Analysis"] }],
+      examChoices: [{ group: "Optional subject", subjects: ["Algebra and Analysis"] }],
+      examSubjects: ["Algebra and Analysis"],
       focusAreas: ["Algebra and Analysis"],
+      reducedAreas: ["Plane Geometry"],
+      skippedAreas: ["Plane Geometry"],
     });
 
+    expect(renamedItem.content).toMatchObject({
+      rubric: [
+        { criterion: "Algebra and Analysis", description: "Algebra and Analysis", points: 2 },
+      ],
+      writing: {
+        criteria: [{ id: "method", name: "Algebra and Analysis", points: 2 }],
+        grading: { criteria: [{ id: "method", text: "Algebra and Analysis" }] },
+      },
+    });
+
+    expect(untouchedItem).toStrictEqual(otherItem);
     expect(parsePlanSettings(untouched.settings).focusAreas).toStrictEqual(["Algebra"]);
     await expect(versions()).resolves.not.toStrictEqual(before);
   });

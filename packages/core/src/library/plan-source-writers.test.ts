@@ -286,8 +286,8 @@ const REGISTRY: Record<string, Registration[]> = {
   "library/exams/words/rename-exam-names.ts": [
     {
       verdict: "covered",
-      why: "its caller, the staff word fix, locks the exam and marks its plans",
-      writes: ["examSkillGraph.update"],
+      why: "the exam word fix and release repair lock the exam and mark its plans",
+      writes: ["examSkillGraph.update", "item.update"],
     },
   ],
   "library/explanations/save-explanation.ts": [
@@ -1147,7 +1147,7 @@ async function itemsCase(): Promise<WriterCase> {
 }
 
 async function writingPromptCase(): Promise<WriterCase> {
-  const blueprint = await examBlueprintFixture({ structure: CGU });
+  const blueprint = await examBlueprintFixture({ language: "pt", structure: CGU });
   const plan = await examPlan(blueprint.id);
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: plan.goalId } });
 

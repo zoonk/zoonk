@@ -46,6 +46,10 @@ function renameEach(value: unknown, change: (record: Json) => Json): unknown {
     : value;
 }
 
+function renameRecord(value: unknown, change: (record: Json) => Json): unknown {
+  return isJsonObject(value) ? change(value) : value;
+}
+
 function renameSkill(skill: Json, names: ExamRenames): Json {
   const named = renameKeys({
     change: (value) => renameText(value, names),
@@ -126,6 +130,65 @@ export function renameSettingNames(settings: unknown, names: ExamRenames): unkno
       ),
     keys: ["focusParts"],
     record: picked,
+  });
+}
+
+function renameCriteria(record: Json, key: string, names: ExamRenames): Json {
+  return renameKeys({
+    change: (criteria) =>
+      renameEach(criteria, (criterion) =>
+        renameKeys({ change: (value) => renameText(value, names), keys: [key], record: criterion }),
+      ),
+    keys: ["criteria"],
+    record,
+  });
+}
+
+function renameWritingPlacement(writing: Json, names: ExamRenames): Json {
+  const named = renameKeys({
+    change: (value) => renameText(value, names),
+    keys: ["part", "subject"],
+    record: writing,
+  });
+
+  return renameKeys({
+    change: (value) =>
+      Array.isArray(value) && value.every((subject) => typeof subject === "string")
+        ? value.map((subject) => names.get(subject) ?? subject).toSorted()
+        : value,
+    keys: ["chosenSubjects"],
+    record: named,
+  });
+}
+
+export function renameWritingNames(content: unknown, names: ExamRenames): unknown {
+  return renameRecord(content, (item) => {
+    const withRubric = renameKeys({
+      change: (rubric) =>
+        renameEach(rubric, (entry) =>
+          renameKeys({
+            change: (value) => renameText(value, names),
+            keys: ["criterion", "description"],
+            record: entry,
+          }),
+        ),
+      keys: ["rubric"],
+      record: item,
+    });
+
+    return renameKeys({
+      change: (value) =>
+        renameRecord(value, (writing) =>
+          renameKeys({
+            change: (grading) =>
+              renameRecord(grading, (sheet) => renameCriteria(sheet, "text", names)),
+            keys: ["grading"],
+            record: renameCriteria(renameWritingPlacement(writing, names), "name", names),
+          }),
+        ),
+      keys: ["writing"],
+      record: withRubric,
+    });
   });
 }
 

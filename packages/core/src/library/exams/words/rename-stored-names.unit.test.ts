@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renameGraphNames, renameResultName, renameSettingNames } from "./rename-stored-names";
+import {
+  renameGraphNames,
+  renameResultName,
+  renameSettingNames,
+  renameWritingNames,
+} from "./rename-stored-names";
 
 const NAMES = new Map([
   ["Алгебра", "Algebra"],
@@ -91,5 +96,40 @@ describe(renameResultName, () => {
     expect(renameResultName("ЕГЭ, Профильная математика", NAMES)).toBe("EGE, Advanced Mathematics");
     expect(renameResultName("ЕГЭ, Физика", NAMES)).toBe("EGE, Физика");
     expect(renameResultName("ENEM", NAMES)).toBe("ENEM");
+  });
+});
+
+describe(renameWritingNames, () => {
+  it("changes the stored criterion labels and placement while keeping the grading keys", () => {
+    const content = {
+      question: "Алгебра",
+      rubric: [{ criterion: "Уравнения", description: "Уравнения", points: 2 }],
+      writing: {
+        aspects: [{ criterionId: "method", description: "Алгебра", points: 2 }],
+        chosenSubjects: ["Логарифмы", "Уравнения"],
+        criteria: [{ id: "method", name: "Уравнения", points: 2 }],
+        grading: {
+          criteria: [{ citation: { passage: "Уравнения" }, id: "method", text: "Уравнения" }],
+        },
+        part: "Алгебра",
+        subject: "Алгебра",
+        taskKey: "method",
+      },
+    };
+
+    expect(renameWritingNames(content, NAMES)).toStrictEqual({
+      ...content,
+      rubric: [{ criterion: "Equations", description: "Equations", points: 2 }],
+      writing: {
+        ...content.writing,
+        chosenSubjects: ["Equations", "Logarithms"],
+        criteria: [{ id: "method", name: "Equations", points: 2 }],
+        grading: {
+          criteria: [{ citation: { passage: "Уравнения" }, id: "method", text: "Equations" }],
+        },
+        part: "Algebra",
+        subject: "Algebra",
+      },
+    });
   });
 });

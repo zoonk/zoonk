@@ -797,6 +797,7 @@
     "./staff/read": "./src/staff/read.ts",
     "./staff/records": "./src/staff/records.ts",
     "./staff/repair-exam-goal": "./src/staff/repair-exam-goal.ts",
+    "./staff/repair-exam-names": "./src/staff/repair-exam-names.ts",
     "./staff/repair-goal-breadth": "./src/staff/repair-goal-breadth.ts",
     "./staff/repair-language-bands": "./src/staff/repair-language-bands.ts",
     "./staff/repair-warm-up": "./src/staff/repair-warm-up.ts",
