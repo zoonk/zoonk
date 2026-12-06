@@ -56,6 +56,10 @@ struct LessonMapFigure: View {
         LessonChartSource(source: source)
       }
     }
+    .onChange(of: map) {
+      selection = nil
+      isEnlarged = false
+    }
     .fullScreenCover(isPresented: $isEnlarged) {
       if let geometry {
         LessonMapEnlarged(model: model, geometry: geometry, selection: $selection)

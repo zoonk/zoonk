@@ -99,7 +99,8 @@ export function MapVisualView({
   visual: MapVisual;
 }) {
   const readoutId = useId();
-  const [selection, setSelection] = useState<MapSelection>(null);
+  const [picked, setPicked] = useState<{ selection: MapSelection; visual: MapVisual } | null>(null);
+  const selection = picked?.visual === visual ? picked.selection : null;
   const index = baseMapIndex[visual.baseMapId];
 
   if (!index) {
@@ -120,7 +121,7 @@ export function MapVisualView({
   const state: MapFigureData = {
     crop,
     entries: mapEntries(visual),
-    onSelect: setSelection,
+    onSelect: (next) => setPicked({ selection: next, visual }),
     selection,
     tones: mapClassTones(visual),
     visual,
