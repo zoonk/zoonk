@@ -43780,7 +43780,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gespräche"
+            "value" : "Gespräch"
           }
         },
         "es" : {
@@ -43804,7 +43804,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "会話練習"
+            "value" : "会話"
           }
         },
         "ko" : {
@@ -43828,7 +43828,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konuşma"
+            "value" : "Sohbet"
           }
         }
       }
