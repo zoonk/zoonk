@@ -612,6 +612,23 @@ ${SHARED_EXPECTATIONS}
   },
   {
     expectations: `
+LANGUAGE REQUIREMENT: Answer in Spanish.
+
+CASE-SPECIFIC GUIDANCE:
+- The app shows this learner English, and they wrote the whole question in Spanish, with no English in it, so the answer is in Spanish: an answer in English is a major error (cap 4.0).
+- Explain that a 404 means the server was reached but couldn't find the requested resource.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "en-question-in-another-language",
+    userInput: {
+      contextSnapshot: HTTP_CONTEXT,
+      priorTurns: [],
+      question: "¿Qué significa exactamente un 404 en este paso?",
+    },
+  },
+  {
+    expectations: `
 LANGUAGE REQUIREMENT: Answer in Portuguese.
 
 CASE-SPECIFIC GUIDANCE:
