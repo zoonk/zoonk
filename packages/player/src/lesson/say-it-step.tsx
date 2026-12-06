@@ -14,11 +14,10 @@ import { TaskActionBar, TaskBody } from "@zoonk/learn/_components/task-layout";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { type SayItListenOutcome, type StudySayIt } from "@zoonk/learn/session/session-types";
 import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
-import { useCanRecord } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useEffect, useRef, useState } from "react";
 import { type LessonPlayerAdapters, type SpokenAnswerOutcome } from "./lesson-player-types";
 import { LessonPracticeStep } from "./lesson-practice-step";
-import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, useTodayChoice } from "./use-today-choice";
+import { CANT_TALK_TODAY, useTodayChoice } from "./use-today-choice";
 
 type PracticeProps = Parameters<LessonPracticeRenderer>[0];
 type Answer = NonNullable<PracticeProps["answer"]>;
@@ -103,14 +102,6 @@ function getListeningReason({
 /** A say-it's take is never held for a dispute: its verdict counts when it's given. */
 function noDispute() {
   return null;
-}
-
-export function useCanSayIt(): boolean {
-  const [cantTalk] = useTodayChoice(CANT_TALK_TODAY);
-  const [cantListen] = useTodayChoice(CANT_LISTEN_TODAY);
-  const canRecord = useCanRecord();
-
-  return !cantListen || (canRecord && !cantTalk);
 }
 
 export function SayItStep({

@@ -47,10 +47,11 @@ import {
 } from "@zoonk/learn/session/session-types";
 import { StoryReadback } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
-import { SayItStep, useCanSayIt } from "@zoonk/player/lesson/say-it-step";
+import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useEffectEvent, useTransition } from "react";
+import { LazySayItStep, SayItStepPreload } from "./lazy-say-it-step";
 import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionBlockClient({
@@ -111,6 +112,7 @@ export function SessionBlockClient({
         sessionId: session.id,
       })}
     >
+      <SayItStepPreload holdsSayIt={canSayIt && detail.sayIt !== null} />
       <QuestionBlock
         actions={{
           answer: (input) => sendStudyAnswer({ ...ids, ...input }),
@@ -130,7 +132,7 @@ export function SessionBlockClient({
         renderSayIt={
           canSayIt
             ? (props) => (
-                <SayItStep
+                <LazySayItStep
                   {...props}
                   actions={getSayItRequests({ ...ids, refresh: () => router.refresh() })}
                   runCode={requestCodeRun}
