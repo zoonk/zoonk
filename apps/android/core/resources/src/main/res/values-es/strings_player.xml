@@ -4,7 +4,6 @@
   "player_action_check": "d64b314d3cc862dbdbdab6b972708d4db1a224b7bb979f9bf0a0e7fa3c465e24",
   "player_action_confirm": "26cc9f66d7030b4e8e619fa452faff3d75b0dcb3459a7aa91ba1c87193afa03c",
   "player_action_continue": "85770cfd5eea0d43b9c240d3cd0b65d835b5c524b3e9a08eeef6219d18621e45",
-  "player_action_next": "f5e8dae2b065850c16cab07f0b5da7cfa67feeec6f0394922dbfca7eab4ef900",
   "player_action_next_step": "e88a15a7b9e26510e3bcbbee7545cda32ac898717f424e008042b2aefe544f80",
   "player_action_see_answer": "fe156ca51bbe668188d405be66319353f80a419e337bad93573313d25b2842f4",
   "player_action_see_how_it_went": "3186d4e37bab758b5484a1e08231cf806a6536e89cc1c5a10ec18a91c1d1fdf1",
@@ -212,7 +211,6 @@
     <string name="player_action_check">Comprobar</string>
     <string name="player_action_confirm">Confirmar</string>
     <string name="player_action_continue">Continuar</string>
-    <string name="player_action_next">Siguiente</string>
     <string name="player_action_next_step">Siguiente paso</string>
     <string name="player_action_see_answer">Ver respuesta</string>
     <string name="player_action_see_how_it_went">Ver resultado</string>

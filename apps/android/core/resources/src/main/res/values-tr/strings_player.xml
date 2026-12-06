@@ -4,7 +4,6 @@
   "player_action_check": "baa4248a33e2d464f660d742ec31f0d284c0f42afa5199998da9164b2e7483c1",
   "player_action_confirm": "2f8022b74816958c0fadd4716252c83c3bc3d42ded05b4409c2caac7c72ed333",
   "player_action_continue": "0ebe4de04fe13db94a959fbcc219c2cb7d4196439f264397f1229bec211662d6",
-  "player_action_next": "28a4f66d58d3a20568fb9a746a32e209302ce6d354d2799c234d9fdad08e912c",
   "player_action_next_step": "a26c5bc13ffd33fbf03e1cd71999eeb6fd32df4c42f761c2e750d09284c41926",
   "player_action_see_answer": "485ccd0cff40786259da59a1faf1eeaa86870214c4d669e61610e3da18e2b629",
   "player_action_see_how_it_went": "004d76c606569168c93cf2fe678917fbe6670839cb782d39eea9e826b8f0b16e",
@@ -212,7 +211,6 @@
     <string name="player_action_check">Kontrol et</string>
     <string name="player_action_confirm">Onayla</string>
     <string name="player_action_continue">Devam et</string>
-    <string name="player_action_next">Devam et</string>
     <string name="player_action_next_step">Sonraki adım</string>
     <string name="player_action_see_answer">Cevabı gör</string>
     <string name="player_action_see_how_it_went">Sonucu gör</string>
