@@ -287,6 +287,40 @@ internal class TurnsSeen {
     }
 }
 
+/** The sheet's header: the buddy's face and name, what it's asked about, and the close button, over a divider. */
+@Composable
+internal fun TutorSheetHeader(
+    scope: TutorScope,
+    identity: TutorIdentity,
+    onClose: () -> Unit,
+) {
+    Row(
+        Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TutorAvatar(identity, HEADER_AVATAR_SIZE)
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = identity.name,
+                modifier = Modifier.semantics { heading() },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                descriptionLabel(scope),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        IconButton(onClick = onClose) {
+            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.tutor_close))
+        }
+    }
+    HorizontalDivider()
+}
+
 /** Main's drawer: on every window the conversation opens from the screen it's about. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -333,31 +367,7 @@ internal fun TutorSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.heightIn(min = minHeight).fillMaxHeight(share).semantics { paneTitle = identity.name }) {
-            Row(
-                Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TutorAvatar(identity, HEADER_AVATAR_SIZE)
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = identity.name,
-                        modifier = Modifier.semantics { heading() },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        descriptionLabel(scope),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                IconButton(onClick = close) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.tutor_close))
-                }
-            }
-            HorizontalDivider()
+            TutorSheetHeader(scope, identity, onClose = close)
             quote?.let { TutorQuote(scope, it, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp)) }
             TutorPanel(vm, rememberTutorAccess(app), identity, routes, Modifier.weight(1f), lessonSuggestions)
         }
@@ -400,7 +410,42 @@ private fun tutorSuggestions(
                 suggestion(R.string.tutor_suggest_item_idea),
             )
         }
+
+        is TutorScope.Call -> {
+            callSuggestions(scope.kind)
+        }
     }
+
+/** Main's call suggestions: at most two, the first that apply to what the result shows. */
+@Composable
+private fun callSuggestions(kind: TutorScope.Call.Kind): List<TutorSuggestion> =
+    when (kind) {
+        is TutorScope.Call.Kind.Practice -> {
+            val feedback = kind.feedback
+            if (feedback == null) {
+                listOf(suggestion(R.string.tutor_suggest_call_approach))
+            } else {
+                listOfNotNull(
+                    suggestion(R.string.tutor_suggest_call_goals).takeIf { feedback.missedGoal },
+                    suggestion(R.string.tutor_suggest_call_fix).takeIf { feedback.fix },
+                    feedback.word?.let { TutorSuggestion(stringResource(R.string.tutor_suggest_call_word, it)) },
+                    suggestion(R.string.tutor_suggest_call_next),
+                ).take(CALL_SUGGESTIONS)
+            }
+        }
+
+        is TutorScope.Call.Kind.SpeakingMock -> {
+            estimateSuggestions(kind.graded)
+        }
+
+        is TutorScope.Call.Kind.ExamTask -> {
+            estimateSuggestions(kind.graded)
+        }
+    }
+
+@Composable
+private fun estimateSuggestions(graded: Boolean): List<TutorSuggestion> =
+    listOfNotNull(suggestion(R.string.tutor_suggest_estimate).takeIf { graded }, suggestion(R.string.tutor_suggest_mock_practice))
 
 @Composable
 private fun suggestion(
@@ -415,6 +460,7 @@ fun lessonTutorSuggestions(): List<TutorSuggestion> =
         TutorSuggestion(stringResource(R.string.tutor_suggest_example), LessonTutorSuggestion.Id.EXAMPLE.value),
     )
 
+private const val CALL_SUGGESTIONS = 2
 private const val SHEET_SHARE = 0.7f
 private val SHEET_MIN_HEIGHT = 432.dp
 private val HEADER_AVATAR_SIZE = 28.dp

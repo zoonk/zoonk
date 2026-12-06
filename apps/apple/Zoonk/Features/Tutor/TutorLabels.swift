@@ -32,6 +32,71 @@ extension TutorSuggestion {
       return TutorSuggestion(id: id.rawValue, label: label, lessonSuggestionID: id.rawValue)
     }
   }
+
+  static var practiceFirst: TutorSuggestion {
+    TutorSuggestion(
+      id: "first",
+      label: String(
+        localized: "What should I practice first?", table: "Tutor"))
+  }
+
+  /// Main's one-tap questions about a practice or checkpoint call, the first two that apply: a goal
+  /// not got across, a better way to say a line, a word to practice saying, then what's next. A
+  /// call without feedback asks only how to go about it.
+  static func call(hasFeedback: Bool, missedGoal: Bool, betterWay: Bool, word: String?)
+    -> [TutorSuggestion]
+  {
+    guard hasFeedback else {
+      return [
+        TutorSuggestion(
+          id: "approach",
+          label: String(localized: "How could I approach this situation?", table: "Tutor"))
+      ]
+    }
+
+    let applying: [TutorSuggestion?] = [
+      missedGoal
+        ? TutorSuggestion(
+          id: "goals",
+          label: String(
+            localized: "Why didn't I get every goal across?", table: "Tutor",
+            comment:
+              "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for."
+          ))
+        : nil,
+      betterWay
+        ? TutorSuggestion(
+          id: "better",
+          label: String(
+            localized: "How else could I say it?", table: "Tutor",
+            comment:
+              "A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better."
+          ))
+        : nil,
+      word.map { word in
+        TutorSuggestion(
+          id: "word",
+          label: String(
+            localized: "How do I say “\(word)”?", table: "Tutor",
+            comment:
+              "A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning."
+          ))
+      },
+      TutorSuggestion(
+        id: "next", label: String(localized: "What should I practice next?", table: "Tutor")),
+    ]
+
+    return Array(applying.compactMap(\.self).prefix(2))
+  }
+
+  /// Main's one-tap questions about a speaking mock or an exam task: why the estimate came out as
+  /// it did, when there is one, then what to practice first.
+  static func speaking(graded: Bool) -> [TutorSuggestion] {
+    let estimate = TutorSuggestion(
+      id: "estimate", label: String(localized: "Why did I get this estimate?", table: "Tutor"))
+
+    return graded ? [estimate, .practiceFirst] : [.practiceFirst]
+  }
 }
 
 extension TutorScope {
@@ -63,6 +128,12 @@ extension TutorScope {
     case .item:
       Text(
         "Ask about this question", tableName: "Tutor")
+    case .call(_, .call, _, _):
+      Text("Ask questions about this call", tableName: "Tutor")
+    case .call(_, .speakingMock, _, _):
+      Text("Ask questions about this speaking mock", tableName: "Tutor")
+    case .call(_, .task, _, _):
+      Text("Ask questions about this task", tableName: "Tutor")
     }
   }
 
@@ -93,13 +164,20 @@ extension TutorScope {
     case .item:
       String(
         localized: "Ask \(name) about this question", table: "Tutor")
+    case .call(_, .call, _, _):
+      String(localized: "Ask \(name) about this call", table: "Tutor")
+    case .call(_, .speakingMock, _, _):
+      String(localized: "Ask \(name) about this speaking mock", table: "Tutor")
+    case .call(_, .task, _, _):
+      String(localized: "Ask \(name) about this task", table: "Tutor")
     }
   }
 
   /// A few questions to start with, never a list.
   var suggestions: [TutorSuggestion] {
     switch self {
-    case .lesson(_, _, let suggestions), .step(_, _, _, _, let suggestions, _):
+    case .lesson(_, _, let suggestions), .step(_, _, _, _, let suggestions, _),
+      .call(_, _, _, let suggestions):
       return suggestions
     case .chapter:
       return [
@@ -110,10 +188,7 @@ extension TutorScope {
       ]
     case .mock:
       return [
-        TutorSuggestion(
-          id: "first",
-          label: String(
-            localized: "What should I practice first?", table: "Tutor")),
+        .practiceFirst,
         TutorSuggestion(
           id: "missed",
           label: String(
@@ -162,11 +237,17 @@ extension TutorScope {
 }
 
 extension TutorTurn.About {
-  /// `module` when the conversation is about a module, as `TutorScope.subject` says.
-  func label(module: Bool) -> Text {
+  /// Named as the conversation's scope names it: a module, or what kind of call it was.
+  func label(in scope: TutorScope) -> Text {
     switch self {
     case .answer:
       Text("About your answer", tableName: "Tutor")
+    case .call:
+      switch scope.callTopic {
+      case .speakingMock: Text("About this speaking mock", tableName: "Tutor")
+      case .task: Text("About this task", tableName: "Tutor")
+      case .call, nil: Text("About this call", tableName: "Tutor")
+      }
     case .chapter:
       Text("About this chapter", tableName: "Tutor")
     case .item:
@@ -180,7 +261,7 @@ extension TutorTurn.About {
     case .step:
       Text(
         "About this part", tableName: "Tutor")
-    case .subject where module:
+    case .subject where scope.isModule:
       Text("About this module", tableName: "Tutor")
     case .subject:
       Text(

@@ -202,6 +202,7 @@
     "./language/conversations/end-language-conversation-connection": "./src/language/conversations/end-language-conversation-connection.ts",
     "./language/conversations/end-live-call": "./src/language/conversations/end-live-call.ts",
     "./language/conversations/get-language-conversation": "./src/language/conversations/get-language-conversation.ts",
+    "./language/conversations/live-call-contract": "./src/language/conversations/live-call-contract.ts",
     "./language/conversations/prepare-language-calls": "./src/language/conversations/prepare-language-calls.ts",
     "./language/conversations/redeem-live-call-sdp": "./src/language/conversations/redeem-live-call-sdp.ts",
     "./language/conversations/speaking-mock-format": "./src/language/conversations/speaking-mock-format.ts",

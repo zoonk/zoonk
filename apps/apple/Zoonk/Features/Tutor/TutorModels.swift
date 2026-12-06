@@ -10,6 +10,7 @@ struct TutorTurn: Identifiable, Equatable, Sendable {
 
   enum About: Equatable, Sendable {
     case answer
+    case call
     case chapter
     case item
     case lesson

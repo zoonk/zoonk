@@ -257,6 +257,16 @@ private func readThread(
     case .notFound: throw APIError.notFound
     case .badRequest, .internalServerError, .undocumented: throw APIError.unavailable
     }
+  case .call(let callId, _, _, _):
+    let output = try await client.getLanguageConversationQuestionThread(
+      path: .init(conversationId: callId), query: .init(contextKind: .call, cursor: cursor))
+
+    switch output {
+    case .ok(let response): return try response.body.json?.value1
+    case .unauthorized: throw APIError.unauthorized
+    case .notFound: throw APIError.notFound
+    case .badRequest, .internalServerError, .undocumented: throw APIError.unavailable
+    }
   }
 }
 
@@ -285,6 +295,10 @@ private func createQuestion(
   case .item(let itemId, _, _, _):
     return try createdQuestion(
       try await client.createItemQuestion(path: .init(itemId: itemId), body: .json(request)))
+  case .call(let callId, _, _, _):
+    return try createdQuestion(
+      try await client.createLanguageConversationQuestion(
+        path: .init(conversationId: callId), body: .json(request)))
   }
 }
 
@@ -441,6 +455,28 @@ extension Operations.CreateItemQuestion.Output: CreatedQuestionOutput {
   }
 }
 
+extension Operations.CreateLanguageConversationQuestion.Output: CreatedQuestionOutput {
+  var createdQuestion: Components.Schemas.CreatedLessonQuestion {
+    get throws {
+      switch self {
+      case .created(let response): try response.body.json
+      case .badRequest: throw createFailure(status: 400)
+      case .unauthorized: throw createFailure(status: 401)
+      case .code402(let response):
+        throw TutorFailure(refused: 402, error: try? response.body.json)
+      case .forbidden(let response):
+        throw TutorFailure(refused: 403, error: try? response.body.json)
+      case .tooManyRequests(let response):
+        throw TutorFailure(refused: 429, error: try? response.body.json)
+      case .notFound: throw createFailure(status: 404)
+      case .conflict: throw TutorFailure.conflict
+      case .unprocessableContent: throw createFailure(status: 422)
+      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      }
+    }
+  }
+}
+
 extension TutorScope {
   fileprivate var contextInput: Components.Schemas.LessonQuestionContextInput {
     switch self {
@@ -452,6 +488,8 @@ extension TutorScope {
       .LessonQuestionContextInputKind(.init(kind: .chapter))
     case .mock:
       .LessonQuestionContextInputKind(.init(kind: .mock))
+    case .call:
+      .LessonQuestionContextInputKind(.init(kind: .call))
     case .lesson(_, let stepIds, _):
       .LessonQuestionContextInputLesson(.init(kind: .lesson, stepIds: stepIds))
     case .step(_, let stepId, let stepNumber, let answer?, _, let mistakeId):
@@ -533,6 +571,7 @@ extension TutorTurn.About {
 
   private init(_ kind: String) {
     switch kind {
+    case "call": self = .call
     case "chapter": self = .chapter
     case "mock": self = .mock
     case "subject": self = .subject

@@ -60,6 +60,42 @@ sealed interface TutorScope {
         val answered: Boolean,
         val mistakeId: String? = null,
     ) : TutorScope
+
+    /**
+     * A finished call, asked about from its result: [callId] is its conversation's id, [goalId] the call's own goal (none
+     * once it's gone), never the learner's active goal, and [kind] the result it's asked from.
+     */
+    data class Call(
+        val callId: String,
+        val goalId: String?,
+        val kind: Kind,
+    ) : TutorScope {
+        /** Which result it's asked from, with what that result shows that the buddy's one-tap questions start from. */
+        @Immutable
+        sealed interface Kind {
+            /** A practice or checkpoint call; [feedback] is null when its review wrote nothing. */
+            data class Practice(
+                val feedback: Feedback?,
+            ) : Kind
+
+            /** [graded] once it has an estimate. */
+            data class SpeakingMock(
+                val graded: Boolean,
+            ) : Kind
+
+            /** An exam's speaking task, [graded] once it has an estimate. */
+            data class ExamTask(
+                val graded: Boolean,
+            ) : Kind
+        }
+
+        /** What a practice call's review shows: a goal it didn't get across, a better way to say something, a word to practice. */
+        data class Feedback(
+            val missedGoal: Boolean,
+            val fix: Boolean,
+            val word: String?,
+        )
+    }
 }
 
 val TutorScope.goalId: String?
@@ -67,6 +103,7 @@ val TutorScope.goalId: String?
         when (this) {
             is TutorScope.Plan -> goalId
             is TutorScope.Subject -> goalId
+            is TutorScope.Call -> goalId
             else -> null
         }
 
@@ -82,6 +119,7 @@ val TutorScope.about: TutorTurn.About
             is TutorScope.Step -> TutorTurn.About.Step
             is TutorScope.Answer -> TutorTurn.About.Answer
             is TutorScope.Item -> if (answered) TutorTurn.About.Answer else TutorTurn.About.Item
+            is TutorScope.Call -> TutorTurn.About.Call
         }
 
 /** What a question asked in this scope is about, as [TutorTurn.topic] reads it from the server. */
@@ -137,6 +175,11 @@ sealed interface TutorThreadKey {
         val itemId: String,
         val mistakeId: String? = null,
     ) : TutorThreadKey
+
+    /** A call's conversation: each call has its own, a retry included. */
+    data class Call(
+        val callId: String,
+    ) : TutorThreadKey
 }
 
 val TutorScope.thread: TutorThreadKey
@@ -150,4 +193,5 @@ val TutorScope.thread: TutorThreadKey
             is TutorScope.Step -> TutorThreadKey.Step(lessonId, stepId, mistakeId)
             is TutorScope.Answer -> TutorThreadKey.Step(lessonId, stepId, mistakeId)
             is TutorScope.Item -> TutorThreadKey.Item(itemId, mistakeId)
+            is TutorScope.Call -> TutorThreadKey.Call(callId)
         }

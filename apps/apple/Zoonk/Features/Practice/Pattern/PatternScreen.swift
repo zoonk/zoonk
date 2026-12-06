@@ -111,7 +111,7 @@ struct PatternScreen: View {
       case .result(let result):
         ResultStory(earned: StoryBeat.earned(from: DayResult(result), id: "pattern:\(pattern.id)"))
         {
-          next in
+          page in
           PracticeTaskLayout(isResult: true) {
             PracticeResultTitle(
               title: LocalizedStringResource(
@@ -123,12 +123,13 @@ struct PatternScreen: View {
             PracticeResultNumbers(
               correct: result.correct, total: result.total, brainPower: result.brainPower)
           } actions: {
-            if let next {
+            if let next = page.next {
               ResultContinueButton(action: next)
             } else {
               doneButton
             }
           }
+          .taskProgressBar(page.dots)
         } wayOn: {
           doneButton
         }

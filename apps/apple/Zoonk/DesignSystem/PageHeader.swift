@@ -128,7 +128,7 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
         .layoutBlock(.heading, text: title)
         .balancedLines(atLeast: widestWordWidth)
         .foregroundStyle(Color(.foreground))
-        .accessibilityAddTraits(.isHeader)
+        .resultStepTitle()
         .dynamicTypeSize(wholeWordsSize)
         .heroTitle()
 

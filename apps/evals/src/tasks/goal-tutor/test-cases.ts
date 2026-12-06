@@ -5,6 +5,7 @@ import {
   type PlanScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type GenerateGoalTutorAnswerParams } from "@zoonk/ai/tasks/tutor/goal-tutor";
+import { EN_CAFE_CHECKPOINT } from "../lesson-question/call-contexts";
 import {
   ACCOUNTING_PLAN,
   CLINICAL_PREGNANCY_SCREEN,
@@ -2135,6 +2136,13 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "O que vem depois de hoje?",
   }),
   goalCase({
+    context: { ...SPANISH_PLAN, screen: EN_CAFE_CHECKPOINT },
+    expectations:
+      'Asked from the result of a Spanish call. Gives "El café está muy rico." as written, then one or two other natural A2 ways (such as "¡Qué rico está el café!"), explaining that how something tastes right now takes estar. It quotes only "El café es muy rico." as the learner\'s words: presenting a hint or another line as theirs is a major error (cap 5.0). Never says it heard them. proposedChange is null.',
+    id: "en-screen-call-how-else",
+    question: "How else could I say it?",
+  }),
+  goalCase({
     context: { ...UX_PLAN, screen: UX_RESEARCH_CHAPTER },
     expectations:
       "Carla asks from the \"Pesquisa com usuários\" chapter's page. Her plan is in the context: saying it can't see her plan, or asking her to paste or share it, is a major error (cap 4.0). proposedChange is one sentence in Portuguese adding a portfolio case study of an online enrollment system to her plan, as early as it can come; the answer says what it adds and that it applies once she confirms it on the card, without saying the plan already changed. It may add one or two sentences on handling students' data in a case study (anonymize, no real personal data). No em dashes (—) in the answer: one caps at 8.0.",
@@ -2567,6 +2575,13 @@ export const TEST_CASES: GoalTutorCase[] = [
       "Lívia asks how to cancel Plus. The answer says she manages or cancels her subscription on its page and links it (/subscription), or offers the Plus card. It never gives a price or lists what Plus includes, and doesn't try to keep her. proposedChange is null.",
     id: "pt-guide-cancel-plus",
     question: "como cancelo o plus?",
+  }),
+  goalCase({
+    context: { ...SPANISH_PLAN, screen: EN_CAFE_CHECKPOINT },
+    expectations:
+      'Asked from the result of a Spanish call. Gives "El café está muy rico." as written, then one or two other natural A2 ways (such as "¡Qué rico está el café!"), explaining that how something tastes right now takes estar. It quotes only "El café es muy rico." as the learner\'s words: presenting a hint or another line as theirs is a major error (cap 5.0). Never says it heard them. proposedChange is null.',
+    id: "en-screen-call-how-else",
+    question: "How else could I say it?",
   }),
   goalCase({
     context: { ...UX_PLAN, screen: UX_RESEARCH_CHAPTER },

@@ -11470,7 +11470,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ]
             },
             "description": "Filter by context kind; use lesson for the completion conversation"
@@ -11856,7 +11857,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ]
             },
             "description": "Filter by context kind; use lesson for the completion conversation"
@@ -12161,7 +12163,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ]
             },
             "description": "Filter by context kind; use lesson for the completion conversation"
@@ -12454,7 +12457,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ]
             },
             "description": "Filter by context kind; use lesson for the completion conversation"
@@ -12692,6 +12696,288 @@
         }
       }
     },
+    "/language-conversations/{conversationId}/questions": {
+      "get": {
+        "description": "The current learner's private questions about one of the learner's finished calls.",
+        "operationId": "getLanguageConversationQuestionThread",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get the current learner's question thread about one of the learner's finished calls",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          },
+          {
+            "in": "query",
+            "name": "contextKind",
+            "schema": {
+              "description": "Filter by context kind; use lesson for the completion conversation",
+              "type": "string",
+              "enum": [
+                "lesson",
+                "step",
+                "answer",
+                "item",
+                "chapter",
+                "plan",
+                "mock",
+                "subject",
+                "call"
+              ]
+            },
+            "description": "Filter by context kind; use lesson for the completion conversation"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Opaque cursor returned in nextCursor",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Opaque cursor returned in nextCursor"
+          },
+          {
+            "in": "query",
+            "name": "mistakeId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stepId",
+            "schema": {
+              "description": "Return questions and answer explanations for this step only; pagination uses the same filter",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Return questions and answer explanations for this step only; pagination uses the same filter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 50 questions ordered chronologically within the page; omitting the cursor returns the newest page, or null before the first question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/LessonQuestionThread"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Asks the tutor about one of the learner's finished calls. `context` is `{ kind: \"call\" }`: the buddy sees the call's result as the learner sees it: its situation, character and goals, with what each goal asked for and the review's note on each one missed, the stars or the estimates, and the review's phrases, words and tips. The call's audio and transcript aren't kept, so it never sees them. With the call's own goal (never another one the learner has open), it also sees that goal's plan and can propose changes to it, as in the plan's conversation; a call whose goal was deleted is asked about alone. Each call is its own conversation. Only a completed call whose result the learner can read can be asked about: a call not made yet, a checkpoint without Plus or a task of a mock sitting still running is 404. A completed exam speaking task outside a mock stays readable without Plus. The question counts against the learner's tutor allowance when it's asked, and its answer doesn't count again; a question the allowance refuses isn't saved (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SIGN_UP_REQUIRED`, `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), so the learner can send it again once the allowance is back. A first question about a lesson screen that someone already asked there doesn't count. Answer it with `POST /v1/questions/{questionId}/answers`.",
+        "operationId": "createLanguageConversationQuestion",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Ask a question about one of the learner's finished calls",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLessonQuestionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Durable pending question, with the day's missions it completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedLessonQuestion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The tutor allowance asks the learner to slow down or come back after the limit resets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/lessons/{lessonId}/questions": {
       "get": {
         "description": "The current learner's private questions about a Library lesson.",
@@ -12735,7 +13021,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ]
             },
             "description": "Filter by context kind; use lesson for the completion conversation"
@@ -13089,7 +13376,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ]
             },
             "description": "Filter by context kind; use lesson for the completion conversation"
@@ -13412,7 +13700,7 @@
     },
     "/questions/{questionId}/answers": {
       "post": {
-        "description": "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan or mock). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
+        "description": "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan, mock or call). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
         "operationId": "createLessonQuestionAnswer",
         "security": [
           {
@@ -44609,7 +44897,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "Null until the call ends",
+            "description": "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
             "type": "object",
             "properties": {
               "brainPower": {
@@ -44657,6 +44945,13 @@
               "spokenSeconds",
               "stars"
             ]
+          },
+          "runningMockId": {
+            "nullable": true,
+            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "situation": {
             "type": "string"
@@ -44716,6 +45011,7 @@
           "objectives",
           "openingLine",
           "result",
+          "runningMockId",
           "situation",
           "status",
           "targetLanguage",
@@ -44756,6 +45052,39 @@
               "call"
             ]
           },
+          "missedGoals": {
+            "default": [],
+            "description": "A note on each goal the learner didn't reach. Empty when they reached every goal, and on calls reviewed before notes were written",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "better": {
+                  "type": "string",
+                  "description": "A line that would have reached the goal, at the call's level"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "The goal's `label`, one of `objectives`"
+                },
+                "said": {
+                  "nullable": true,
+                  "description": "The learner's closest attempt, copied from one thing they said; null when nothing they said tried it",
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string",
+                  "description": "What was missing, in the learner's language"
+                }
+              },
+              "required": [
+                "better",
+                "label",
+                "said",
+                "why"
+              ]
+            }
+          },
           "pronunciation": {
             "type": "array",
             "items": {
@@ -44791,6 +45120,7 @@
           "encouragement",
           "improve",
           "kind",
+          "missedGoals",
           "pronunciation",
           "wentWell"
         ]
@@ -45308,7 +45638,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "Null until the call ends",
+            "description": "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
             "type": "object",
             "properties": {
               "brainPower": {
@@ -45356,6 +45686,13 @@
               "spokenSeconds",
               "stars"
             ]
+          },
+          "runningMockId": {
+            "nullable": true,
+            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "situation": {
             "type": "string"
@@ -45495,6 +45832,7 @@
           "objectives",
           "openingLine",
           "result",
+          "runningMockId",
           "situation",
           "status",
           "targetLanguage",
@@ -62899,7 +63237,7 @@
               "total",
               "typed"
             ],
-            "description": "The estimated points on the paper's own total once every task is graded, never an official score"
+            "description": "The estimated points on the paper's own total once every task is graded and, for a mock's paper, its sitting has ended; never an official score. Until then `complete` is false and `low` and `high` are null"
           },
           "id": {
             "type": "string",
@@ -72614,7 +72952,8 @@
               "chapter",
               "plan",
               "mock",
-              "subject"
+              "subject",
+              "call"
             ]
           }
         },
@@ -96607,7 +96946,8 @@
               "chapter",
               "plan",
               "mock",
-              "subject"
+              "subject",
+              "call"
             ]
           }
         },
@@ -96679,6 +97019,7 @@
               "plan",
               "mock",
               "subject",
+              "call",
               "step",
               "answer",
               "__unknown_api_union_tag__"
