@@ -195,10 +195,12 @@ function useTurnKeys(state: LessonQuestionController["state"]) {
 function ThreadTurns({ identity }: { identity: TutorIdentity }) {
   const { call, renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
   const { answerPlanChange, state } = useLessonQuestionController();
+
   const threadLabel = useThreadLabel({
     callLabel: call?.threadLabel,
     contextKind: state.context.kind,
   });
+
   const keys = useTurnKeys(state);
 
   return (
