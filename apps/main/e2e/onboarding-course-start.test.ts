@@ -229,7 +229,7 @@ test.describe("Starting a course in another language", () => {
     await expect(page.getByText(/inglês.*português/u)).toBeVisible();
     await expect(page.getByRole("list").getByText(/What robots are made of/u)).toBeHidden();
 
-    await startCourseWithLevel(page, { button: "Criar meu plano", level: /^O básico/u });
+    await startCourseWithLevel(page, { button: "Montar meu plano", level: /^O básico/u });
 
     await expect(page).toHaveURL(/\/pt\/start\/[0-9a-f-]{36}$/u, {
       timeout: FIRST_START_TIMEOUT_MS,
