@@ -70,13 +70,15 @@
   "tutor_offer_choose_focus": "0f83d08d8392fe0709370ad6161bce3214be5ed4f91a8d7cd7ff7f05014c0f81",
   "tutor_offer_choose_focus_description": "64a65f7343dbbe0eae1fc6cfe9afed82309ada9deb0dfbde8a749040494b5a32",
   "tutor_offer_country_applied": "eef260424e34931a777cae0b595fd297737724581ee3a0031465c38ce1804346",
-  "tutor_offer_country_description": "2db3f31de7e113e26b73c2e098eaf4336276193944d60a4b2a394ca6300f2634",
+  "tutor_offer_country_description": "f65c65abb1ea9c85cf208725d4ad08f1740737a3f1cb72e1ad6298152be67698",
+  "tutor_offer_country_title": "fd3cbcc1f9712d68d7a0fdc11a574d88551dbe2e55dac4587c536de91ee4375e",
   "tutor_offer_essay_biweekly": "7b53d1ff825c8134a7e0de19371c60f07af76503712fd69bdbf83ab616e35be2",
   "tutor_offer_essay_final_weeks": "a995cc0a01b766f792b34951ba9f3e05b5d74c20de84f5e7e6a94b1becd650a2",
   "tutor_offer_essay_gate": "f071f2113f32eec08ddc5986500d7a29c260429c483bfd1c20d063d3f0709ffd",
   "tutor_offer_essay_weekly": "afe4c4b9c3557ff44d84613840c2fc86e30a2d8fbc76648a4aaef1c09100fbc8",
   "tutor_offer_goal": "c82a4788b6b89c5c791aa41114d56888b4c6190184bee9780a435d7f0ea97972",
   "tutor_offer_goal_gate": "481262bf8e5d2969a5985853021858ec2e295de2c33fa06f10fe8f262993dc92",
+  "tutor_offer_home_country_description": "6e700c0f4a3c3af9c027fca59606383f1872077005e8231ffd55c65c1042c2fc",
   "tutor_offer_home_country_saved": "43b9ac0cd8fb550f3e7abaeaa08a2185bd1c096bb5b5e822ba9434108eb85f5a",
   "tutor_offer_home_country_title": "aa2394b7ca333ea7ca129f1852904043166d072a6a0a680b463b8f913f9fa1a8",
   "tutor_offer_logbook": "5b36606af035780324d145030b8066834a30aa827bca337f05c3ee1ae304325b",
@@ -309,8 +311,10 @@
     <string name="tutor_page_sign_up">Crea una cuenta gratis para iniciar la conversación.</string>
     <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
     <string name="tutor_offer_home_country_title">Dónde vives: %1$s</string>
-    <!-- A buddy's card offering a new content country for the plan, under its title "Content country: …". -->
-    <string name="tutor_offer_country_description">Al aplicarlo, se vuelve a crear tu plan para este país. Las lecciones que terminaste siguen completadas.</string>
+    <string name="tutor_offer_home_country_description">Para tus nuevos objetivos y ejemplos. No cambia los planes que ya tienes.</string>
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
+    <string name="tutor_offer_country_title">País: %1$s</string>
+    <string name="tutor_offer_country_description">Prepararemos un nuevo plan para ese país. No tendrás que repetir las lecciones completadas.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Guardado. Tu nuevo plan se está preparando y puedes seguir estudiando.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->

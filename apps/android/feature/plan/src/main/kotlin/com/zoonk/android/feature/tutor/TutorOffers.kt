@@ -51,7 +51,6 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.conversation.PracticeCallSheet
 import com.zoonk.android.feature.conversation.rememberPracticeCallState
-import com.zoonk.android.feature.country.lessonLanguageLine
 import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.navigation.AppRoute
@@ -431,7 +430,7 @@ private fun CountryOffer(
     if (offer.kind == TutorToolOfferCountry.Kind.HOME_COUNTRY) {
         SettingOffer(
             title = stringResource(R.string.tutor_offer_home_country_title, offer.countryName),
-            description = stringResource(R.string.settings_home_country_description),
+            description = stringResource(R.string.tutor_offer_home_country_description),
             flag = offer.languageFlag,
             save = save,
             button = stringResource(R.string.settings_save),
@@ -441,13 +440,11 @@ private fun CountryOffer(
         )
     } else {
         SettingOffer(
-            title = stringResource(R.string.country_content_value, offer.countryName),
-            description =
-                listOfNotNull(stringResource(R.string.tutor_offer_country_description), lessonLanguageLine(offer.lessonVariety))
-                    .joinToString("\n"),
+            title = stringResource(R.string.tutor_offer_country_title, offer.countryName),
+            description = stringResource(R.string.tutor_offer_country_description),
             flag = offer.languageFlag,
             save = save,
-            button = stringResource(R.string.tutor_plan_change_apply),
+            button = stringResource(R.string.country_change_confirm),
             saved = stringResource(R.string.tutor_offer_country_applied),
             onApply = onApply,
             modifier = modifier,
