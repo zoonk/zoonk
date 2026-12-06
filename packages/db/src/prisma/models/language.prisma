@@ -181,6 +181,11 @@ model LanguageLevelTest {
   /// Set when its questions' check starts, so it runs once. Null on a bank stored before questions
   /// were checked, which the daily sweep checks.
   checkedAt      DateTime? @map("checked_at")
+  /// Set when a write adds listening passages and cleared once every one has a clip. The daily
+  /// sweep voices the banks that still owe audio.
+  audioOwedAt    DateTime? @map("audio_owed_at")
+  /// Runs that ended with a passage still silent; a bank that failed three owes no more tries.
+  audioFailures  Int       @default(0) @map("audio_failures")
   createdAt      DateTime  @default(now()) @map("created_at")
 
   @@unique([language, targetLanguage], name: "languagePair")

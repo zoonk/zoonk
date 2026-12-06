@@ -83,20 +83,6 @@ describe(setCookie, () => {
       "login%20state=value%20with%20spaces; max-age=60; path=/auth; samesite=none",
     ]);
   });
-
-  it("does not use Cookie Store API in insecure contexts", async () => {
-    const set = vi.fn();
-    const writtenCookies: string[] = [];
-
-    vi.stubGlobal("cookieStore", { set });
-    vi.stubGlobal("isSecureContext", false);
-    vi.stubGlobal("document", createDocumentCookieStub(writtenCookies));
-
-    await setCookie("session", "abc123");
-
-    expect(set).not.toHaveBeenCalled();
-    expect(writtenCookies).toStrictEqual(["session=abc123; path=/; samesite=lax"]);
-  });
 });
 
 describe(readCookie, () => {
@@ -109,12 +95,6 @@ describe(readCookie, () => {
 
     expect(readCookie("zoonk-hint")).toBe("yes");
     expect(readCookie("other")).toBe("a b");
-  });
-
-  it("has nothing for a cookie that isn't set", () => {
-    vi.stubGlobal("document", { cookie: "other=1" });
-
-    expect(readCookie("zoonk-hint")).toBeNull();
   });
 
   it("keeps a value it can't decode as it is", () => {

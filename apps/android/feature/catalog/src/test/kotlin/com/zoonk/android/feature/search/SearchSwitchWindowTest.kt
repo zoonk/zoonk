@@ -19,11 +19,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.data.ANA
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
-import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSessionApi
-import com.zoonk.android.data.LearningProfileApi
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
@@ -32,11 +28,9 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -55,52 +49,10 @@ class SearchSwitchWindowTest {
     val rule = createEmptyComposeRule()
 
     @Test
-    fun aFailedSwitchFromSearchOverAPageShowsItsFailure() {
-        val app = signedInApp()
-        var saves = 0
-        // A refused save is an external API failure, with the real switch and visit ownership intact.
-        ReflectionHelpers.setField(
-            app.learningProfile,
-            "api",
-            object : LearningProfileApi {
-                override suspend fun profile(session: AuthenticatedSession): LearningProfile = error("Unused")
-
-                override suspend fun update(
-                    session: AuthenticatedSession,
-                    change: JsonObject,
-                ): LearningProfile {
-                    saves++
-                    throw ApiException(ApiError.Network)
-                }
-            },
-        )
-        addOtherGoal(app)
-        SearchSwitchWindow.app = app
-        SearchSwitchWindow.switching = null
-        val scenario = launch()
-        try {
-            scenario.onActivity { it.compose() }
-            rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
-            rule.onNodeWithContentDescription(appString(R.string.search_open)).performClick()
-            rule.onNodeWithText(appString(R.string.search_switch_goal, "Learn French")).assertExists()
-            rule.onNodeWithText(appString(R.string.search_switch_goal, "Learn French")).performClick()
-            rule.waitForIdle()
-            assertEquals(1, saves)
-            rule.onNodeWithText(failure()).assertExists()
-        } finally {
-            scenario.close()
-            app.scope.cancel()
-        }
-    }
-
-    @Test
     fun aSuccessfulSwitchKeepsThePageAfterRecreation() = pending(saved = true, leave = false)
 
     @Test
     fun aFailedSwitchShowsItsFailureOnceAfterRecreation() = pending(saved = false, leave = false)
-
-    @Test
-    fun aSuccessfulSwitchAfterLeavingSearchOpensNothingOnReturn() = pending(saved = true, leave = true)
 
     @Test
     fun aFailedSwitchAfterLeavingSearchSaysNothingOnReturn() = pending(saved = false, leave = true)

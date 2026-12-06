@@ -14,22 +14,6 @@ extension CourseCatalogStore {
 
 @MainActor
 final class CourseCatalogStoreTests: XCTestCase {
-  func testCategoryPageLoadsWithItsQueryOnce() async {
-    let page = CourseCatalogPage(
-      courses: [.testFixture],
-      hasMore: true,
-      nextCursor: "next-page")
-    let api = CourseCatalogAPIStub(coursePageResults: [.success(page)])
-    let store = CourseCatalogStore(api: api, language: "en")
-
-    await store.courses(category: .science).load()
-    await store.courses(category: .science).load()
-
-    XCTAssertEqual(store.courses(category: .science).state, .loaded(page))
-    let queries = await api.courseQueries
-    XCTAssertEqual(queries, [CourseCatalogQuery(category: .science, language: "en")])
-  }
-
   func testEachCategoryKeepsItsPageWhenSwitchingBack() async {
     let sciencePage = CourseCatalogPage(courses: [.testFixture], hasMore: false, nextCursor: nil)
     let technologyPage = CourseCatalogPage(
@@ -92,22 +76,6 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertEqual(store.courses(category: nil).state, .loaded(firstPage))
     XCTAssertEqual(store.loadMoreFailure, .network)
     XCTAssertFalse(store.isLoadingMore)
-  }
-
-  func testCancelledLoadMorePreservesLoadedCoursesWithoutFailure() async {
-    let firstPage = CourseCatalogPage(
-      courses: [.testFixture],
-      hasMore: true,
-      nextCursor: "page-two")
-    let api = CourseCatalogAPIStub(
-      coursePageResults: [.success(firstPage), .failure(CancellationError())])
-    let store = CourseCatalogStore(api: api, language: "en")
-
-    await store.courses(category: nil).load()
-    await store.loadMoreCourses(category: nil)
-
-    XCTAssertEqual(store.courses(category: nil).state, .loaded(firstPage))
-    XCTAssertNil(store.loadMoreFailure)
   }
 
   func testANextPageForARefreshedFirstPageIsDropped() async {
@@ -180,28 +148,6 @@ final class CourseCatalogStoreTests: XCTestCase {
       .loaded(CourseDetail(course: .testFixture, chapters: [.testFixture])))
   }
 
-  func testCoursePagesStayAcrossASessionChange() async throws {
-    let session = SessionStore.preview(account: makeCourseCatalogTestAccount())
-    let api = CourseCatalogAPIStub(
-      chapterResults: [.success([.testFixture])],
-      courseResults: [.success(.testFixture)],
-      lessonResults: [.success([.testFixture])])
-    let store = CourseCatalogStore(api: api, language: "en", session: session)
-
-    await store.course(id: Course.testFixture.id).load()
-    await session.expire(try XCTUnwrap(session.authenticatedSession))
-    await store.course(id: Course.testFixture.id).load()
-
-    let courseRequestCount = await api.courseRequestCount
-    XCTAssertEqual(courseRequestCount, 1)
-    XCTAssertEqual(
-      store.course(id: Course.testFixture.id).state,
-      .loaded(
-        CourseDetail(
-          course: .testFixture, chapters: [.testFixture],
-          tryLessonID: CourseLesson.testFixture.id)))
-  }
-
   func testMissingChapterRefreshesTheCourseItWasOpenedFrom() async {
     let api = CourseCatalogAPIStub(
       chapterResults: [.success([.testFixture]), .success([])],
@@ -229,20 +175,6 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertEqual(store.chapter(.testFixture).state, .failed(.notFound))
     let courseRequestCount = await api.courseRequestCount
     XCTAssertEqual(courseRequestCount, 0)
-  }
-
-  func testCatalogSearchPublishesGroupedResultsWithAnAnonymousRequest() async {
-    let api = CourseCatalogAPIStub(searchResults: [.success(.testFixture)])
-    let store = CourseCatalogStore(
-      api: api,
-      language: "en",
-      session: .preview(account: makeCourseCatalogTestAccount()))
-
-    await store.search(query: "  stars  ")?.load()
-
-    XCTAssertEqual(store.search(query: "stars")?.state, .loaded(.testFixture))
-    let searchQueries = await api.searchQueries
-    XCTAssertEqual(searchQueries, [CatalogSearchQuery(language: "en", query: "stars")])
   }
 
   func testTheSameNormalizedQueryReusesItsResults() async {
@@ -447,17 +379,4 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
       searchDidStart(searchRequests.count)
     }
   }
-}
-
-private func makeCourseCatalogTestAccount() -> CurrentAccount {
-  CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "course-catalog-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }

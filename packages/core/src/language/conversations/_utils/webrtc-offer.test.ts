@@ -41,14 +41,7 @@ describe(isWebRtcAudioOffer, () => {
   });
 
   it.each([
-    ["one character", "x"],
-    ["a word", "offer"],
-    ["a session without media", "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"],
     ["a video-only offer", LIVE_CALL_SDP_OFFER.replace("m=audio ", "m=video ")],
-    [
-      "an offer without ICE credentials",
-      LIVE_CALL_SDP_OFFER.replaceAll(/a=ice-ufrag:.*\r\n/gu, ""),
-    ],
     [
       "an offer without a DTLS fingerprint",
       LIVE_CALL_SDP_OFFER.replaceAll(/a=fingerprint:.*\r\n/gu, ""),

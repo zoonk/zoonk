@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "analyze": "next experimental-analyze",
+    "analyze": "next analyze",
     "build": "next build",
     "dev": "node ../../scripts/dev/run-service.mts admin",
     "dev:app": "next dev",

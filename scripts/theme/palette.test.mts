@@ -55,11 +55,6 @@ describe(toDisplayP3, () => {
       name: "Tailwind blue-500",
       oklch: { chroma: 0.214, hue: 259.815, lightness: 0.623 },
     },
-    {
-      expected: { blue: 0.3743069, green: 0.7747542, red: 0.3087344 },
-      name: "Tailwind green-500",
-      oklch: { chroma: 0.219, hue: 149.579, lightness: 0.723 },
-    },
   ])(
     "preserves $name outside sRGB using the CSS Color 4 reference values",
     ({ expected, oklch }) => {

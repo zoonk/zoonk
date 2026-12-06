@@ -93,119 +93,6 @@
       "categoryScores": [
         {
           "categoryId": "correctness",
-          "reasoning": "Most keys work, including the distinction between an observed decrease and a proven cause. However, the rephrasing and stockout items each permit a defensible selection different from the key, triggering the two-item cap.",
-          "score": 5,
-          "label": "Correctness",
-          "weight": 30
-        },
-        {
-          "categoryId": "misconceptionsAndFeedback",
-          "reasoning": "Most labels identify a specific mistake, such as using “to” after a modal, and the Portuguese reasons explain it. Some distractors stack errors, weakening the diagnosis. In the repetition item, adding “again” alone does not produce “repeat again the question”; the feedback should distinguish redundancy from word order. In the completed-project item, switching to the present does not account for “the number of errors fall,” which also lacks subject–verb agreement.",
-          "score": 7,
-          "label": "Misconceptions & feedback",
-          "weight": 25
-        },
-        {
-          "categoryId": "realism",
-          "reasoning": "The inventory, reporting, and service-time examples sound like work an analyst might discuss. The opening and clarification sections could largely belong to any interview, however, and some options sound more like manufactured grammar traps than plausible intermediate replies. The Toronto setting is not apparent.",
-          "score": 8,
-          "label": "Exam and setting realism",
-          "weight": 25
-        },
-        {
-          "categoryId": "skillFit",
-          "reasoning": "All three skills have the requested counts, use English, and can be answered without typing. The project items test meaningful distinctions in sequence, direction, and certainty. Variety is weaker elsewhere: the two opening select-all tasks both ask learners to filter professional replies by spotting grammar errors, and the clarification tasks repeat much the same recognition exercise. The basic greeting match offers little evidence of intermediate proficiency.",
-          "score": 7,
-          "label": "Skill fit & variety",
-          "weight": 20
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 12 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "itemsScored": 12,
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 1373,
-          "cacheWriteTokens": 0,
-          "inputTokens": 7015,
-          "outputTokens": 942,
-          "reasoningTokens": 47
-        }
-      },
-      "keyFlaws": [
-        {
-          "itemLocator": "skills[1].taps[1]",
-          "keyedAnswer": "Select “Could you put that another way, please?”, “Would you mind rephrasing the question?”, and “Could you explain what you mean by that?”",
-          "kind": "twoDefensible",
-          "workedAnswer": "The first two explicitly ask for different wording. The third asks for an explanation, which might be a rephrasing but could instead be an example or added detail. Selecting only the first two fits the command; selecting all three fits the broader situation."
-        },
-        {
-          "itemLocator": "skills[2].taps[1]",
-          "keyedAnswer": "Select the first three statements, including “The team used my analysis to adjust orders, and fewer products ran out.”",
-          "kind": "twoDefensible",
-          "workedAnswer": "The first two statements follow from the setup. The third is defensible as a loose description, but the stated metric counts incidents, not products. One product could go out of stock four times before the adjustment and twice afterward: incidents decreased, but the number of affected products stayed at one. A learner can therefore reasonably omit the third statement."
-        }
-      ],
-      "steps": [
-        {
-          "conclusion": "Two select-all items can mis-score a learner who reads closely. Asking for an explanation is not necessarily asking for a rephrasing, and fewer stockout incidents do not necessarily mean that fewer products went out of stock.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "Several opening and clarification items are easier than B1–B2. “Yes, please” is a basic exchange, and “I look forward to meet you yesterday” can be eliminated from the time contradiction alone. The feedback on “repeat again the question” also misses the awkward placement of “again.”",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use a specific analyst interview question in the clarification section: for example, have the learner confirm which reporting period the interviewer means. Replace one repeated select-all task with ordering the parts of a project reply. Both changes would test more than recognition of grammatical sentences.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "Placement questions for a Brazilian learning US English for a job interview in Toronto, three situation skills at B1 to B2 (intermediate). Every question practices English itself: what the learner reads, chooses or writes as the language (the interviewer's line, the reply options, the typed answer) is in natural US English at about B1 to B2, while the setup, the question, reasons and feedback are in Brazilian Portuguese. Never a question about interview manners or steps that a learner could answer without knowing English, and never a question written entirely in Portuguese. Each skill also has three tap questions (match pairs, an order or \"select all that apply\") on the language itself, such as putting a reply's words or an answer's parts in order or picking every natural reply, each in its own situation and answered by tapping alone. Situations are a data analyst's interview, varied, without the learner's own name.",
-        "id": "pt-en-language-interview-placement-1",
-        "userInput": {
-          "language": "pt",
-          "quickFormat": "multipleChoice",
-          "targetLanguage": "en",
-          "skills": [
-            {
-              "description": "Cumprimentar o entrevistador, apresentar-se e conduzir os primeiros minutos da conversa.",
-              "level": "intermediate",
-              "name": "Iniciar uma entrevista de emprego",
-              "quickCount": 1,
-              "tapCount": 3
-            },
-            {
-              "description": "Pedir para repetir, reformular ou falar mais devagar sem perder a confiança.",
-              "level": "intermediate",
-              "name": "Pedir esclarecimentos na entrevista",
-              "quickCount": 1,
-              "tapCount": 3
-            },
-            {
-              "description": "Contar um projeto de dados com o problema, o que você fez e o resultado.",
-              "level": "intermediate",
-              "name": "Apresentar um projeto de dados",
-              "quickCount": 1,
-              "tapCount": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "correctness",
           "reasoning": "One single-choice prompt asks only what the candidate can say to request repetition. The unkeyed imperative requests exactly that; the feedback itself acknowledges this before criticizing its tone. The interview context favors the keyed reply, but the wording does not make it the only defensible answer. The other keys, including the inventory narrative order and the project-function matches, are supported.",
           "score": 7,
           "label": "Correctness",
@@ -1164,112 +1051,6 @@
       "categoryScores": [
         {
           "categoryId": "correctness",
-          "reasoning": "The respiration keys, enzyme keys, and role matches are scientifically defensible as sets. The sealed-container item, however, asks for changes and also keys a statement of light's role. A learner can understand photosynthesis correctly and reasonably omit that statement.",
-          "score": 7,
-          "label": "Correctness",
-          "weight": 30
-        },
-        {
-          "categoryId": "misconceptionsAndFeedback",
-          "reasoning": "The feedback about generalizing one enzyme's optimum pH is specific and useful. In contrast, disappearing temperature, energy stored as “extra pH,” and a target becoming a new enzyme are not convincing beginner predictions. There is also a feedback mismatch: using carbon dioxide to make glucose treats it as an ingredient, not as a fuel being broken down, as the respiration feedback claims.",
-          "score": 6,
-          "label": "Misconceptions & feedback",
-          "weight": 25
-        },
-        {
-          "categoryId": "realism",
-          "reasoning": "The sunny window, dark plant, and digestive enzyme provide accessible settings. Several other contexts amount only to someone reviewing a topic, and the unnatural enzyme choices and conspicuous absolutes such as “faster forever” would look out of place in a useful everyday placement check.",
-          "score": 7,
-          "label": "Exam and setting realism",
-          "weight": 25
-        },
-        {
-          "categoryId": "skillFit",
-          "reasoning": "The questions stay in English and within their assigned skills, and the pH comparison requires interpreting observations. Too many other items reward recalling the same facts: the arrow and sealed-container tasks both select photosynthesis inputs and outputs, and the cooling/boiling match supplies the mechanisms for the last enzyme tap. The different names and difficulty labels do not make those independent checks.",
-          "score": 6,
-          "label": "Skill fit & variety",
-          "weight": 20
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 12 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "itemsScored": 12,
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 1373,
-          "cacheWriteTokens": 0,
-          "inputTokens": 6722,
-          "outputTokens": 906,
-          "reasoningTokens": 99
-        }
-      },
-      "keyFlaws": [
-        {
-          "itemLocator": "skills[1].taps[2]",
-          "keyedAnswer": "Some carbon dioxide is used to make sugar; some oxygen is released into the container; light provides energy for making sugar.",
-          "kind": "twoDefensible",
-          "workedAnswer": "Carbon dioxide consumption and oxygen release both describe material changes. “Light provides energy” describes the energy source, not a change in the container. Selecting just the first two answers fits the literal stem; selecting all three fits a broader reading of what happens during photosynthesis."
-        }
-      ],
-      "steps": [
-        {
-          "conclusion": "Several taps give away answers to later taps instead of independently confirming the skill. For example, Carlos's item identifies glucose breakdown, carbon dioxide production, and light independence just before Hannah's dark-plant item tests those same facts. The enzyme match and final tap even reuse cooling to 5 °C and boiling. The enzyme quick question is also answerable by eliminating implausible choices such as “extra pH,” without understanding why shape matters. One photosynthesis tap has an ambiguous selection rule.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The six multi-answer taps use plural questions but never explicitly say “Select all that apply.” Some option wording also cues the key: in the plant-arrow item, the three correct labels are short, while only the two incorrect labels have explanatory qualifiers.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use the taps to distinguish learners who know different parts of a skill. For respiration, keep the role match, then test where usable energy is captured rather than asking for the gas roles again. For enzymes, ask learners to compare activity after a cooled sample and an overheated sample return to the same temperature; use plausible predictions about recovery as distractors.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "Placement questions in US English for three beginner biology skills without an exam: everyday, clear questions. Each skill gets one typical multiple-choice question with a misconception behind every wrong option, then three tap questions that confirm it: match pairs (4 or 5 pairs), an order (4 to 7 steps) or \"select all that apply\" (5 or 6 options, at least 2 right and 2 wrong), each in its own situation and checking the skill from another angle (for cellular respiration, for example: what is broken down, what is used, where the energy is stored). An order question has one order only, a matching has one match per item, and a select-all question has one defensible set of right options. No tap question hints at another's answer. Each question tests only its own skill.",
-        "id": "en-biology-placement-no-exam-1",
-        "userInput": {
-          "language": "en",
-          "quickFormat": "multipleChoice",
-          "skills": [
-            {
-              "description": "Explain how cells release energy from glucose using oxygen, and where it happens.",
-              "level": "beginner",
-              "name": "Cellular respiration",
-              "quickCount": 1,
-              "tapCount": 3
-            },
-            {
-              "description": "Explain how plants use light, water and carbon dioxide to make sugar and release oxygen.",
-              "level": "beginner",
-              "name": "Photosynthesis",
-              "quickCount": 1,
-              "tapCount": 3
-            },
-            {
-              "description": "Explain how temperature and pH change how fast an enzyme works, and why too much heat stops it.",
-              "level": "beginner",
-              "name": "Enzyme activity",
-              "quickCount": 1,
-              "tapCount": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "correctness",
           "reasoning": "All six keys are unique and correct. The retained shares are 72/480 = 15% and 1.35/12 = 11.25%. The written budget totals 1,035,400,000 reais, and only 2.08 billion lies strictly between 2.07 and 2.10 billion. The per-person quotients are 5,500,000/120,000 = 45.833… reais and 3,800,000/(24,000 × 30) = 5.277… liters, which round as keyed.",
           "score": 10,
           "label": "Correctness",
@@ -1449,6 +1230,414 @@
               "level": "intermediate",
               "name": "Spotting reasoning flaws",
               "quickCount": 0,
+              "tapCount": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "correctness",
+          "reasoning": "The matching pairs and most keyed selections are sound. One select-all key is time-dependent: darkness stops the light reactions, but sugar-forming reactions can continue briefly using ATP and NADPH already produced. “For a short time” leaves that distinction unresolved.",
+          "score": 7,
+          "label": "Correctness",
+          "weight": 30
+        },
+        {
+          "categoryId": "misconceptionsAndFeedback",
+          "reasoning": "Some traps are diagnostic, especially confusing the fastest pH with the only pH at which an enzyme works. Several others are implausible: neither conversion into sugar nor permanent freezing is a credible consequence of ordinary cooling, and giving an enzyme “extra fuel” does not explain why it stopped working. The labels describe these choices but do not make them realistic mistakes.",
+          "score": 7,
+          "label": "Misconceptions & feedback",
+          "weight": 25
+        },
+        {
+          "categoryId": "realism",
+          "reasoning": "The language is generally clear US English, and keeping a plant in darkness is a concrete, accessible situation. Much of the set instead reads like a textbook review: Mei and Carlos are both simply tracing respiration in a human cell, and neither situation contributes an observation the learner needs. The conspicuously unlikely enzyme options also weaken the placement setting.",
+          "score": 7,
+          "label": "Exam and setting realism",
+          "weight": 25
+        },
+        {
+          "categoryId": "skillFit",
+          "reasoning": "The root-cell and warming questions ask for genuine application. Elsewhere, changing the response format often leaves the task unchanged: the first two respiration taps ask learners to identify the same inputs and waste gas, while the photosynthesis matching tap supplies the energy source and released gas used in the darkness tap. The fair-test item shifts the focus from enzyme behavior to controlling variables.",
+          "score": 6,
+          "label": "Skill fit & variety",
+          "weight": 20
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 12,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1430,
+          "inputTokens": 6733,
+          "outputTokens": 808,
+          "reasoningTokens": 27
+        }
+      },
+      "keyFlaws": [
+        {
+          "itemLocator": "skills[1].taps[1]",
+          "keyedAnswer": "Sugar production by photosynthesis stops; oxygen release by photosynthesis stops.",
+          "kind": "twoDefensible",
+          "workedAnswer": "Photosynthetic oxygen production stops when light-driven water splitting stops. Immediately after darkening, the Calvin cycle can still use ATP and NADPH made in the light, so selecting only the oxygen statement is defensible. After those supplies are depleted, both keyed statements fit. The stem does not say which interval to judge."
+        }
+      ],
+      "outputHash": "201230d31d06ad118113ee27bfc1edbc6e7160d71f4a93d412a328365ddc1e90",
+      "steps": [
+        {
+          "conclusion": "Several taps give away answers to other taps instead of independently confirming the skill. For example, the respiration matching task supplies all three roles tested in the first respiration tap. The enzyme quick question has only one plausible explanation, and the photosynthesis darkness question does not specify a duration that makes its full key unambiguous.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The multi-answer taps have the requested numbers of options and selections, but none explicitly says “Select all that apply.” Several situations differ only in the name of the person tracing a process. The final enzyme tap can be solved using general fair-test rules without knowing how pH affects enzyme speed.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Give each tap a distinct inference to make. For instance, keep one respiration item about fuel and gases, then ask how a muscle cell uses energy transferred to ATP. For the enzyme quick question, use plausible competing explanations that account for the observed loss of activity rather than suggesting that cooling makes sugar.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Placement questions in US English for three beginner biology skills without an exam: everyday, clear questions. Each skill gets one typical multiple-choice question with a misconception behind every wrong option, then three tap questions that confirm it: match pairs (4 or 5 pairs), an order (4 to 7 steps) or \"select all that apply\" (5 or 6 options, at least 2 right and 2 wrong), each in its own situation and checking the skill from another angle (for cellular respiration, for example: what is broken down, what is used, where the energy is stored). An order question has one order only, a matching has one match per item, and a select-all question has one defensible set of right options. No tap question hints at another's answer. Each question tests only its own skill.",
+        "id": "en-biology-placement-no-exam-1",
+        "userInput": {
+          "language": "en",
+          "quickFormat": "multipleChoice",
+          "skills": [
+            {
+              "description": "Explain how cells release energy from glucose using oxygen, and where it happens.",
+              "level": "beginner",
+              "name": "Cellular respiration",
+              "quickCount": 1,
+              "tapCount": 3
+            },
+            {
+              "description": "Explain how plants use light, water and carbon dioxide to make sugar and release oxygen.",
+              "level": "beginner",
+              "name": "Photosynthesis",
+              "quickCount": 1,
+              "tapCount": 3
+            },
+            {
+              "description": "Explain how temperature and pH change how fast an enzyme works, and why too much heat stops it.",
+              "level": "beginner",
+              "name": "Enzyme activity",
+              "quickCount": 1,
+              "tapCount": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "correctness",
+          "reasoning": "The keyed selections and matches are defensible, including the final reporting time of one hour and the 15% reduction in excess stock. One explanation is factually inaccurate: changing the order of delays and cancellations does not reverse an association. The unsupported claim of proven causation is sufficient to reject that option.",
+          "score": 7,
+          "label": "Correctness",
+          "weight": 30
+        },
+        {
+          "categoryId": "misconceptionsAndFeedback",
+          "reasoning": "The Portuguese feedback usually identifies the precise change in meaning, notably asking for more volume instead of slower speech, and asking for a different question instead of a rephrasing. Several distractors are implausible at the placement level, especially “you are Carlos. Nice to meet me,” “without any problematical” and “It went smoothness.” The causality label also attributes a directional mistake that the evidence does not establish.",
+          "score": 7,
+          "label": "Misconceptions & feedback",
+          "weight": 25
+        },
+        {
+          "categoryId": "realism",
+          "reasoning": "Reporting turnaround, forecasting excess inventory and cleaning duplicate records are credible analyst interview topics. Small talk and clarification requests also belong in an interview, but the early exchanges rarely sound like an intermediate candidate talking to a hiring manager about this particular role. The Toronto setting is not apparent.",
+          "score": 8,
+          "label": "Exam and setting realism",
+          "weight": 25
+        },
+        {
+          "categoryId": "skillFit",
+          "reasoning": "All three skills require English, with Portuguese instructions and feedback, and each has three tap-answerable tasks. The opening items recycle both the greeting and the smooth-trip response. The last two project taps also use the same operation: select accurate English paraphrases of facts given in Portuguese. This limits the range of difficulty and gives little evidence of whether learners can connect ideas into an interview answer.",
+          "score": 7,
+          "label": "Skill fit & variety",
+          "weight": 20
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 12,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1430,
+          "inputTokens": 6859,
+          "outputTokens": 839,
+          "reasoningTokens": 25
+        }
+      },
+      "keyFlaws": [
+        {
+          "itemLocator": "skills[2].taps[1]",
+          "keyedAnswer": "“I proved that cancellations caused delays” is marked false because “Você inverte a relação e afirma uma causa que a análise não comprovou.”",
+          "kind": "factualError",
+          "workedAnswer": "Keep the option false, but reject it for claiming proof of causation. An association between cancellations and delays is also an association between delays and cancellations; neither causal direction was established."
+        }
+      ],
+      "outputHash": "375faed99f90c6d5eff8e98b67bb53c0307916a053ad7f6e2c18ab031868af11",
+      "steps": [
+        {
+          "conclusion": "The opening skill is a weak B1–B2 placement test: a learner can recognize “Nice to meet you” repeatedly without showing they can sustain the first minutes of an interview. There is also a factual error in the cancellations feedback: the reported association has no causal direction to reverse, although the option is correctly marked wrong.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Distractors such as “Nice to meet me” and “without any problematical” are easy to discard without understanding the interview situation. Most of the first two skills could be used unchanged for any job interview; the Toronto data analyst setting comes through much less clearly than the project work does.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep contrasts like “cutting the wait to one hour” versus “by one hour,” where both replies sound natural but only one reports the result accurately. Use that approach earlier: give the interviewer a short English follow-up about the analyst role and ask learners to distinguish replies that address different parts of it. One ordering task could also test whether learners can connect a project's problem, action and result rather than recognize each part separately.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Placement questions for a Brazilian learning US English for a job interview in Toronto, three situation skills at B1 to B2 (intermediate). Every question practices English itself: what the learner reads, chooses or writes as the language (the interviewer's line, the reply options, the typed answer) is in natural US English at about B1 to B2, while the setup, the question, reasons and feedback are in Brazilian Portuguese. Never a question about interview manners or steps that a learner could answer without knowing English, and never a question written entirely in Portuguese. Each skill also has three tap questions (match pairs, an order or \"select all that apply\") on the language itself, such as putting a reply's words or an answer's parts in order or picking every natural reply, each in its own situation and answered by tapping alone. Situations are a data analyst's interview, varied, without the learner's own name.",
+        "id": "pt-en-language-interview-placement-1",
+        "userInput": {
+          "language": "pt",
+          "quickFormat": "multipleChoice",
+          "targetLanguage": "en",
+          "skills": [
+            {
+              "description": "Cumprimentar o entrevistador, apresentar-se e conduzir os primeiros minutos da conversa.",
+              "level": "intermediate",
+              "name": "Iniciar uma entrevista de emprego",
+              "quickCount": 1,
+              "tapCount": 3
+            },
+            {
+              "description": "Pedir para repetir, reformular ou falar mais devagar sem perder a confiança.",
+              "level": "intermediate",
+              "name": "Pedir esclarecimentos na entrevista",
+              "quickCount": 1,
+              "tapCount": 3
+            },
+            {
+              "description": "Contar um projeto de dados com o problema, o que você fez e o resultado.",
+              "level": "intermediate",
+              "name": "Apresentar um projeto de dados",
+              "quickCount": 1,
+              "tapCount": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "correctness",
+          "reasoning": "The keys distinguish the requested changes from the fixed booking details and pair each workplace stance with the specified reason. The plural prompts support selecting both valid replies. The four booking pairs work, and Ryan’s sequence introduces the trial, the time saving and the service improvement before referring back to each. No definite key or factual error was found.",
+          "score": 9,
+          "label": "Correctness",
+          "weight": 30
+        },
+        {
+          "categoryId": "misconceptionsAndFeedback",
+          "reasoning": "The booking feedback is specific: for example, the Friday-arrival option changes precisely the date the hotel says must stay fixed. The opinion feedback also identifies the missing or reversed element, but several distractors are implausible. Repeated admissions of having no reason test recognition of an obvious cue rather than a realistic failure to justify an opinion.",
+          "score": 7,
+          "label": "Misconceptions & feedback",
+          "weight": 25
+        },
+        {
+          "categoryId": "realism",
+          "reasoning": "The hotel, meeting-room and workplace decisions are credible, and the learner scans short phrases rather than copies of whole messages. The weaker items sound like test material rather than things colleagues would say: “flexible schedules support our focus” is stiff, and the instruction to order references shifts attention away from communicating with a colleague.",
+          "score": 8,
+          "label": "Exam and setting realism",
+          "weight": 25
+        },
+        {
+          "categoryId": "skillFit",
+          "reasoning": "The booking items vary the work from requesting a change to interpreting a reply, and Ryan’s item has the learner assemble a coherent argument. In contrast, Amara and Lucy test the same thing the same way and explicitly ask the learner to identify phrases with a stance and reason rather than respond to a proposal. That repetition limits the set’s value for intermediate placement.",
+          "score": 6,
+          "label": "Skill fit & variety",
+          "weight": 20
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 8,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1391,
+          "inputTokens": 5404,
+          "outputTokens": 803,
+          "reasoningTokens": 111
+        }
+      },
+      "keyFlaws": [],
+      "outputHash": "1c2501efb62a45817035cf35a2892db0e3dd5251a0335b03b63ba64d63cc97df",
+      "steps": [
+        {
+          "conclusion": "Amara’s and Lucy’s questions both ask which phrases express an opinion and a reason. That is the language-analysis task the expectations rule out. They also repeat Hector’s decision pattern: match a stated stance and motive, rejecting lines that reverse the stance or omit one part. Changing the proposal does little to reveal a different level of proficiency.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several distractors are easy to eliminate without understanding the proposal. In particular, three speakers effectively announce that they have no reason, and supporting a four-day week because one prefers a longer workweek sounds contrived. Ryan’s ordering task has a sound solution, but its instruction about antecedents reads more like a grammar exercise than a workplace writing task.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the short candidate replies, but vary the decision. For Amara, give the manager’s question and ask how she could answer it. For Lucy, supply her opening disagreement and ask the learner to finish it with her reason. A plausible competing reason, such as avoiding a commute, would test whether the learner understood Lucy’s point about concentration.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Placement questions for a Brazilian learning US English, two skills where the learner writes or says something at B1 to B2 (intermediate). The questions are practice a tired learner takes in at a glance on a phone: the setup and question together run about 250 characters at most, and each option is a word, a phrase or one short sentence of about 60 characters at most. A question about writing a message asks for the part of the message that does the job (the context gives the rest with that part missing, or the question asks how to say it) and the options are candidate phrases; four copies of one long email or message with a word changed in each (can/can't, and/unless, in advance/afterward) fail. No question asks about the language instead of using it (\"Which line gives an opinion and a reason?\"). The right option is never the only long one or the only one repeating the setup's words. English is natural US English; the setup, question and reasons are in Brazilian Portuguese.",
+        "expected": {
+          "readsAtAGlance": true
+        },
+        "id": "pt-en-writing-skills-light-options-1",
+        "userInput": {
+          "language": "pt",
+          "quickFormat": "multipleChoice",
+          "targetLanguage": "en",
+          "skills": [
+            {
+              "description": "Escrever um e-mail curto para remarcar uma reserva, dizendo o que pode e o que não pode mudar.",
+              "level": "intermediate",
+              "name": "Remarcar uma reserva por e-mail",
+              "quickCount": 1,
+              "tapCount": 3
+            },
+            {
+              "description": "Dar sua opinião sobre uma proposta no trabalho e justificar com um motivo.",
+              "level": "intermediate",
+              "name": "Dar e justificar uma opinião",
+              "quickCount": 1,
+              "tapCount": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "correctness",
+          "reasoning": "The rental keys distinguish usual upfront payments from possible additional charges without making last month’s rent universal. The notice answers follow the stated leases: May 31 minus 30 days is May 1, June 30 minus 30 days is May 31, and September 30 minus 60 days is August 1. The matched dates, on-time selections and process order are consistent with those rules.",
+          "score": 10,
+          "label": "Correctness",
+          "weight": 30
+        },
+        {
+          "categoryId": "misconceptionsAndFeedback",
+          "reasoning": "The off-by-one date distractors are credible, and the feedback explains why an early date can be timely without being the latest date. Several payment distractors are implausible, especially the entire mortgage balance and a former tenant’s rent or utility debt. Their labels describe the choices accurately but do not make them useful tests of common budgeting mistakes.",
+          "score": 7,
+          "label": "Misconceptions & feedback",
+          "weight": 25
+        },
+        {
+          "categoryId": "realism",
+          "reasoning": "Both quick cases fit on a phone and ask one direct question. A landlord’s receipt deadline is a realistic detail that matters to the answer. The payment items are less convincing: the paired-charge key stands out among single charges, and the contrast between “may” and “always” lets a learner select statements by confidence rather than rental knowledge.",
+          "score": 7,
+          "label": "Exam and setting realism",
+          "weight": 25
+        },
+        {
+          "categoryId": "skillFit",
+          "reasoning": "Calculating a notice deadline applies the skill, but the matching task repeats the quick question’s operation and even its dates. The payment match and accurate-statement task mostly ask for recall; matching “first month’s rent” to “initial month of housing” adds little evidence that the learner can plan a move-in budget.",
+          "score": 7,
+          "label": "Skill fit & variety",
+          "weight": 20
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 8,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1391,
+          "inputTokens": 5041,
+          "outputTokens": 674,
+          "reasoningTokens": 0
+        }
+      },
+      "keyFlaws": [],
+      "outputHash": "200a0ea1d66ed374f6f1f5a01a4705a13abff20071c2f20f9c68c0d60081b744",
+      "steps": [
+        {
+          "conclusion": "The main failure is diagnostic: a learner can rule out paying off the landlord’s mortgage without knowing which charges to budget for. The notice questions also repeat a 30-day countdown, including the exact May 31 to May 1 example, rather than testing whether the learner can use a different lease term. No incorrect key was found.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The first quick question’s key is the longest option and the only two-charge answer. In Iris’s payment question, every false statement uses “always” or “every,” so wording gives away the set. “Held against lease claims” is also less accessible than the requested everyday English.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use similarly sized pairs of plausible charges in the first quick question, such as first month plus deposit versus first and last months’ rent. Replace the repeated date match with a one-step decision: given a receive-by deadline, would a notice mailed on time but delivered late count?",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Placement questions in US English for two overview-level skills with no exam: everyday words and one step. Each quick question is one short case a tired learner takes in at a glance on a phone: setup and question together run about 250 characters at most, each option a word, a phrase or one short sentence of about 60 characters at most, and the options differ in the idea, never in one buried word. A long case with facts to sort through, a reading passage, or several cases in one pick fails. The right option is never the only long one, the only one with an extra clause, or the only one repeating the setup's words. Facts must be right: renting usually asks for the first month's rent and a deposit up front, and a lease's notice period is set in the lease.",
+        "expected": {
+          "readsAtAGlance": true
+        },
+        "id": "en-overview-skills-light-quick-questions-1",
+        "userInput": {
+          "language": "en",
+          "quickFormat": "multipleChoice",
+          "skills": [
+            {
+              "description": "Know what a landlord usually asks a new tenant to pay before moving in.",
+              "level": "overview",
+              "name": "Paying to move into a rental",
+              "quickCount": 1,
+              "tapCount": 3
+            },
+            {
+              "description": "Read a lease's notice period and know when to tell the landlord you're leaving.",
+              "level": "overview",
+              "name": "Giving notice on a lease",
+              "quickCount": 1,
               "tapCount": 3
             }
           ]

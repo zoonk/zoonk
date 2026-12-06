@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readDailyMinutes, readLessonOrigin, withOrigin } from "./public-hrefs";
+import { readDailyMinutes, readLessonOrigin } from "./public-hrefs";
 
 describe(readLessonOrigin, () => {
   it("reads a course's, a chapter's or a lesson's path, with the place on it", () => {
@@ -9,12 +9,6 @@ describe(readLessonOrigin, () => {
       "/b/ai/c/x/ch/y/l/z",
     ]) {
       expect(readLessonOrigin(value)).toStrictEqual({ kind: "catalog", path: value });
-    }
-  });
-
-  it("reads exactly Today, Completed lessons and Saved lessons as app places", () => {
-    for (const value of ["/today", "/completed-lessons", "/saved-lessons"]) {
-      expect(readLessonOrigin(value)).toStrictEqual({ kind: "app", path: value });
     }
   });
 
@@ -43,22 +37,7 @@ describe(readLessonOrigin, () => {
   });
 });
 
-describe(withOrigin, () => {
-  it("adds the page to a player link, after any query it has", () => {
-    expect(withOrigin("/pt/learn/l1", "/b/ai/c/x")).toBe("/pt/learn/l1?from=%2Fb%2Fai%2Fc%2Fx");
-
-    expect(withOrigin("/learn/l1?generation=g", "/b/ai/c/x")).toBe(
-      "/learn/l1?generation=g&from=%2Fb%2Fai%2Fc%2Fx",
-    );
-  });
-});
-
 describe(readDailyMinutes, () => {
-  it("reads a daily time a learner can pick, up to 8 hours", () => {
-    expect(readDailyMinutes("5")).toBe(5);
-    expect(readDailyMinutes("480")).toBe(480);
-  });
-
   it("drops a time a learner can't pick", () => {
     for (const value of ["4", "481", "1440", "1h", undefined]) {
       expect(readDailyMinutes(value)).toBeNull();

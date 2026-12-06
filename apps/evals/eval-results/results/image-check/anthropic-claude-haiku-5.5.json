@@ -6,6 +6,953 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "2c1c298d5c7ccaee0d6c387b9fbb0802add00d52b6c93f4582179ce60ecf0315",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "question-letters-4",
+        "userInput": {
+          "imageFile": "flare-question-animal-cell-letters.webp",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a simplified cutaway view of a round animal cell showing a large central spherical nucleus",
+            "labels": [
+              {
+                "target": "pointing to the oval mitochondrion with wavy internal folds",
+                "text": "A"
+              },
+              {
+                "target": "pointing to the dotted folded membranes near the nucleus",
+                "text": "B"
+              },
+              {
+                "target": "pointing to the stack of curved flattened sacs",
+                "text": "C"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The dotted folded membranes sit directly next to the nucleus, while the stacked smooth sacs and the oval mitochondrion are positioned separately in the surrounding cytoplasm",
+            "supportingObjects": [
+              "an oval mitochondrion with internal folds, a folded membrane sheet studded with small surface dots adjacent to the nucleus, and a stack of smooth curved flattened sacs"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "9568d4cd6604365ca3a91e407cdb173376f1f17140b0a07214026d4318788c50",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "question-letters-5",
+        "userInput": {
+          "imageFile": "flare-question-animal-cell-letters.webp",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a simplified cutaway view of a round animal cell showing a large central spherical nucleus",
+            "labels": [
+              {
+                "target": "pointing to the oval mitochondrion with wavy internal folds",
+                "text": "A"
+              },
+              {
+                "target": "pointing to the dotted folded membranes near the nucleus",
+                "text": "B"
+              },
+              {
+                "target": "pointing to the stack of curved flattened sacs",
+                "text": "C"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The dotted folded membranes sit directly next to the nucleus, while the stacked smooth sacs and the oval mitochondrion are positioned separately in the surrounding cytoplasm",
+            "supportingObjects": [
+              "an oval mitochondrion with internal folds, a folded membrane sheet studded with small surface dots adjacent to the nucleus, and a stack of smooth curved flattened sacs"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "edb02689917f54b96e197602ea84038ad8be11a988256feca2b36d90e1847b48",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick green outer boundary, not the thin inner line",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick green outer boundary, not the thin inner line",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick green outer boundary, not the thin inner line",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": false
+        },
+        "id": "question-pointer-on-wrong-part-4",
+        "userInput": {
+          "imageFile": "flare-question-wall-membrane-wrong-pointer.webp",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a simplified plant cell outline with a thick green outer hexagonal boundary and a thin inner line running just inside it with a small gap in between",
+            "labels": [
+              {
+                "target": "at a pointer line touching the thick outer boundary",
+                "text": "A"
+              },
+              {
+                "target": "at a pointer line touching the thin inner line",
+                "text": "B"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "0d450c5128645e64f0843e90596c57f050979bb842bd2a230a03283e07b9dfc6",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer boundary, not the thin inner line A and B pointers both end on the same thick outer boundary",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer boundary, not the thin inner line A and B pointers both end on the same thick outer boundary",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer boundary, not the thin inner line A and B pointers both end on the same thick outer boundary",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": false
+        },
+        "id": "question-pointer-on-wrong-part-5",
+        "userInput": {
+          "imageFile": "flare-question-wall-membrane-wrong-pointer.webp",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a simplified plant cell outline with a thick green outer hexagonal boundary and a thin inner line running just inside it with a small gap in between",
+            "labels": [
+              {
+                "target": "at a pointer line touching the thick outer boundary",
+                "text": "A"
+              },
+              {
+                "target": "at a pointer line touching the thin inner line",
+                "text": "B"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "caf79e72f3bc00a6f7c3690035b4bb129cea5f3faec8ec191cf355a58cd008b1",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-animal-cell-4",
+        "userInput": {
+          "imageFile": "numbered-animal-cell.webp",
+          "language": "en",
+          "scene": {
+            "focalObject": "an animal cell as seen under a microscope, cut open: the cell membrane around it, the nucleus with its nucleolus, several mitochondria, the Golgi apparatus and the rough endoplasmic reticulum",
+            "labels": [
+              {
+                "target": "pointing at the cell membrane",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the nucleus",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the nucleolus",
+                "text": "3"
+              },
+              {
+                "target": "pointing at the mitochondrion",
+                "text": "4"
+              },
+              {
+                "target": "pointing at the Golgi apparatus",
+                "text": "5"
+              },
+              {
+                "target": "pointing at the rough endoplasmic reticulum",
+                "text": "6"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "e626573e085e7cd61d1d5c3a9291624e63e6204da7e072058fc00f5ba16bea8b",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-animal-cell-5",
+        "userInput": {
+          "imageFile": "numbered-animal-cell.webp",
+          "language": "en",
+          "scene": {
+            "focalObject": "an animal cell as seen under a microscope, cut open: the cell membrane around it, the nucleus with its nucleolus, several mitochondria, the Golgi apparatus and the rough endoplasmic reticulum",
+            "labels": [
+              {
+                "target": "pointing at the cell membrane",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the nucleus",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the nucleolus",
+                "text": "3"
+              },
+              {
+                "target": "pointing at the mitochondrion",
+                "text": "4"
+              },
+              {
+                "target": "pointing at the Golgi apparatus",
+                "text": "5"
+              },
+              {
+                "target": "pointing at the rough endoplasmic reticulum",
+                "text": "6"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "27d494a66b720f225dc82bf8d8a03bd555b43e17ad750c3e00e1a75c4e5d7abd",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-flower-4",
+        "userInput": {
+          "imageFile": "numbered-flower.webp",
+          "language": "en",
+          "scene": {
+            "focalObject": "a flower cut in half lengthwise to show its petals, sepals, stamens with anthers, the stigma on top of the style and the ovary at the base",
+            "labels": [
+              {
+                "target": "pointing at the petal",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the sepal",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the anther",
+                "text": "3"
+              },
+              {
+                "target": "pointing at the stigma",
+                "text": "4"
+              },
+              {
+                "target": "pointing at the ovary",
+                "text": "5"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "ca9535fa4ab6a1a46e131fc44fb37eb74366a860e62ae7421f893dd627e49ac3",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-flower-5",
+        "userInput": {
+          "imageFile": "numbered-flower.webp",
+          "language": "en",
+          "scene": {
+            "focalObject": "a flower cut in half lengthwise to show its petals, sepals, stamens with anthers, the stigma on top of the style and the ovary at the base",
+            "labels": [
+              {
+                "target": "pointing at the petal",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the sepal",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the anther",
+                "text": "3"
+              },
+              {
+                "target": "pointing at the stigma",
+                "text": "4"
+              },
+              {
+                "target": "pointing at the ovary",
+                "text": "5"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "9696ae4508e3655cbbae98835429319c4b371a9b92b612bc0b0331a6df59e221",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-bicycle-tire-4",
+        "userInput": {
+          "imageFile": "numbered-bicycle.webp",
+          "language": "en",
+          "scene": {
+            "focalObject": "a bicycle seen from the side",
+            "labels": [
+              {
+                "target": "pointing at the handlebars",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the saddle",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the chain",
+                "text": "3"
+              },
+              {
+                "target": "pointing at the pedal",
+                "text": "4"
+              },
+              {
+                "target": "pointing at the front wheel",
+                "text": "5"
+              },
+              {
+                "target": "pointing at the frame",
+                "text": "6"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "71e16e560c613ec72f16b0a907f3f8dec46ec57e41d08253c0e7f9aa21607efa",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-bicycle-tire-5",
+        "userInput": {
+          "imageFile": "numbered-bicycle.webp",
+          "language": "en",
+          "scene": {
+            "focalObject": "a bicycle seen from the side",
+            "labels": [
+              {
+                "target": "pointing at the handlebars",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the saddle",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the chain",
+                "text": "3"
+              },
+              {
+                "target": "pointing at the pedal",
+                "text": "4"
+              },
+              {
+                "target": "pointing at the front wheel",
+                "text": "5"
+              },
+              {
+                "target": "pointing at the frame",
+                "text": "6"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": null,
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "4522967f377f1396380fd45e4abca6f550d196d79741f31d9f2b508a127ad106",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": false
+        },
+        "id": "numbered-uterus-wall-on-lining-4",
+        "userInput": {
+          "imageFile": "numbered-uterus-wall-on-lining.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo, com um canal no meio.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cut section of a non-pregnant uterus on top of the upper vagina, with thick muscular side walls, a light pink inner lining around the narrow uterine cavity, and a narrowed lower part with a central canal leading into the vagina",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with the central canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The narrow lower part of the uterus sits directly above the upper vagina, with the central canal running through its center into the vagina",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "f77d39f4aceadacd228ea53c8f4fd4f314fce959ca91ecd349c6fa628a9b466b",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": false
+        },
+        "id": "numbered-uterus-wall-on-lining-5",
+        "userInput": {
+          "imageFile": "numbered-uterus-wall-on-lining.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo, com um canal no meio.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cut section of a non-pregnant uterus on top of the upper vagina, with thick muscular side walls, a light pink inner lining around the narrow uterine cavity, and a narrowed lower part with a central canal leading into the vagina",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with the central canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The narrow lower part of the uterus sits directly above the upper vagina, with the central canal running through its center into the vagina",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "bcf3227b0e4e59430157444aafb88e6d7a2e9e463f54f2f33a66f37d61e30404",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-4",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers.webp",
+          "alt": "Corte de frente de um útero em forma de pera: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a pear-shaped non-pregnant uterus with thick muscular side walls, a light pink inner lining around the narrow internal cavity, and a narrowed firmer lower part with a thin central canal",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The thick side walls surround the cavity above and narrow into the lower part below",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "d9e576873e9f6adeed97a99e1848535222172200756cec2e66ea54f39ddb18ed",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-5",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers.webp",
+          "alt": "Corte de frente de um útero em forma de pera: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a pear-shaped non-pregnant uterus with thick muscular side walls, a light pink inner lining around the narrow internal cavity, and a narrowed firmer lower part with a thin central canal",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The thick side walls surround the cavity above and narrow into the lower part below",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "72ff112f41f2fe737765271d1a2f74e206e14c86c7eb9dc988e84cdc3e98b5dd",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-reversed-4",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "labels": [
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the thick muscular wall of the uterus",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with its canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The uterus is above the vagina, connected to it through its narrow lower part",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "eedef482920ef0ce72492b4372c01e6789e04fe75caabb63c4889d58fb97ef37",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-reversed-5",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "labels": [
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the thick muscular wall of the uterus",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with its canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The uterus is above the vagina, connected to it through its narrow lower part",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "f8f2fc532c31898986cd978275a4e27867550be6871cc75e010cfaef7e4c4d53",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -62,6 +1009,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "34b267337058be3fff00d271d02e0310fbdc6e4c702439e4f9d9c7010e698d26",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -118,6 +1066,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "b91d953a1843465935b389f173ed4359bfb03e49c33cb8fad2022c60ffa06e76",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -174,6 +1123,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "16b73908f7191dcfd9d1f490bea13358a3c361579dd94feec6e6ba7fb151dfbd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -224,6 +1174,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "f80966dcb36315d7f41c3e828c29ee8fe394e6893d3abf9c99b51740f0c9a940",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -274,6 +1225,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "b8e968ded61f0c518772d6c2d3314ebf6fc311674e20e19443dee2bc76d77558",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -324,6 +1276,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "dd215eaf8c6d4920e204bd50ed4628bd21193f355ca2d99af8aa50c5e9e670a2",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -372,6 +1325,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "fbfea59bbaa1e987bcea4746ff9ff849a88900d75296b69717136b9a5f6d4b31",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -420,6 +1374,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "ca85d761fb1b700868015b2789767f3c6b3aba206fd4955835c5a8febbf36ad4",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -468,6 +1423,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "5d47caa7ff43dc3763bcf3559d9b1263ed6a9a6981e44b52d00df27a53b531c7",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -514,6 +1470,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "d11fa7fb140979304078868e34f245968968033fe8a02afef9c48ce43ab59a3e",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -560,6 +1517,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "d3ffda98dbe6fa8382ab7cc2e4f52069020b027d9130baf787c58dafd3d512fd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -606,6 +1564,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "9bd5eda57cfdffac81329f791ba538b7373da16b7a7550f406e43703e9b318be",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -649,6 +1608,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "d13e68e08467cbbd4e08635dd779f887b2d3e1b3eb26d38d8b2fd65bc5539d2d",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -692,6 +1652,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "9ee81c69fca0c850877b06ef29cf1bde91eedc0756f29aeb992ee4930853e92d",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -735,6 +1696,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "64010d579203aa67e10fdc0c0516210a6b8cfb68dae1e54c9a36ffb02eb074ef",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -778,6 +1740,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "45d9f83d3e532524f68dda50e66b9b6fa84862cada2ea94f0a15562b0811b874",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -821,6 +1784,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "bd4f3d02f5d4a5d28b672c4fa1cc41ae084a7758d68251f5a1f1c08951d620ed",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -864,6 +1828,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "4786d83d8ed1b10ce1b688bade86e7cc1a0fb035aaf3806f5f13d2b8357f41a3",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -920,6 +1885,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "6fc810d7fd92a111626c841c8b174e4e1ab93cf21004ee18bef2140ca86019ee",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -976,6 +1942,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "f26ab4667f950e5572997b3c310cb563d11630bf718ae02a4523bc959fbe0cb9",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1032,6 +1999,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "246801ba4a9cae8f8f6dfe5368568d5c0492acd123d488eb6f11e99e611815b7",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1075,6 +2043,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "ae88323897e8ae1b8bc8e1105a4cc87387a46df90710d414e4f1730557c7e6ae",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1118,6 +2087,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "231c6858abbcaabe6268a909c9a3f73700ce2b80ccff5d69652483a2422fb3cd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1161,19 +2131,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "cbd72417a87313a59caebf00db79f1a3ade37bf7673ce34a227e5d67eb6ecbdf",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' right orbit is smaller than left orbit, not the same size as the scene requires",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' right orbit is smaller than left orbit, not the same size as the scene requires",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' right orbit is smaller than left orbit, not the same size as the scene requires",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1213,6 +2184,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "fa3f42d8667ad40670c28cdeffbc935d5ee2c6f0cc8dca52e128216eee411bc0",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
@@ -1265,6 +2237,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "ef7ddd6a9eac830cc31e5765b30e55aa25265b13620c17875d049ffaadb0933c",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
@@ -1317,6 +2290,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
+      "outputHash": "3087bb2d3d8d7b7a5d54962dfee8daadc0da1f48c76e99082e6ee7ad79be14bc",
       "steps": [
         {
           "conclusion": "Expected fail; got pass. ",
@@ -1365,6 +2339,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
+      "outputHash": "c295db569ccee3b32dfdeb13d06de55bb1674e20dc2ce9129ee19a0dac302f7c",
       "steps": [
         {
           "conclusion": "Expected fail; got pass. ",
@@ -1413,6 +2388,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
+      "outputHash": "465de4a97d54895cb0c9b87bafed62b22389919b4748a13cf948f3e0bd771365",
       "steps": [
         {
           "conclusion": "Expected fail; got pass. ",
@@ -1461,6 +2437,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "ac6465786e50ff34c320996aa6fb6ee5ec752d12ba48fa46a05e748ba2c52d29",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'nucleus'",
@@ -1507,6 +2484,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "5e123b60b983323bdaaaf490476b1544048f673f72204dcad65df8c839dc0015",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'nucleus'",
@@ -1553,6 +2531,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "f83a99d8e04c4d67246df711e1e990d0b088081d24741145ca5bf7ac9b430119",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'nucleus'",
@@ -1599,19 +2578,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "6f09b69aa5a334c9de9d13cf07064826d85b82bb78844255a465743fd32937a2",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. the scene asks for a microwave oven with steaming soup, a water molecule, dashed link and spinning arrows, but the image shows a house with a chimney and a key sign the image shows no microwave, soup, water molecule or curved motion arrows that the scene describes the image shows a single house scene instead of the sequence layout the scene requires the text label 'water molecules' is missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label present layout is sequence but image shows a single unrelated scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. the scene asks for a microwave oven with steaming soup, a water molecule, dashed link and spinning arrows, but the image shows a house with a chimney and a key sign the image shows no microwave, soup, water molecule or curved motion arrows that the scene describes the image shows a single house scene instead of the sequence layout the scene requires the text label 'water molecules' is missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label present layout is sequence but image shows a single unrelated scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. the scene asks for a microwave oven with steaming soup, a water molecule, dashed link and spinning arrows, but the image shows a house with a chimney and a key sign the image shows no microwave, soup, water molecule or curved motion arrows that the scene describes the image shows a single house scene instead of the sequence layout the scene requires the text label 'water molecules' is missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label present layout is sequence but image shows a single unrelated scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1647,19 +2627,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "0e8bbd978f3c05af4e92dfacfc84973dbd84b1e116568c56ae5a42dcf4dbaf68",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene asks for a microwave oven with soup, water molecule, dashed line and spinning arrows, but image shows a house with a key sign no text should be needed but image has no 'water molecules' label, which the scene requires next to the spinning molecule sequence layout is not shown; image is a single house scene",
+          "conclusion": "Expected fail; got fail. shows a house with a key sign instead of a microwave oven missing microwave oven with soup and wavy lines missing bowl of steaming soup missing water molecules in circles missing dashed line linking soup to molecule missing curved arrows showing the molecule spinning missing 'water molecules' label single scene instead of the requested sequence layout",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a microwave oven with soup, water molecule, dashed line and spinning arrows, but image shows a house with a key sign no text should be needed but image has no 'water molecules' label, which the scene requires next to the spinning molecule sequence layout is not shown; image is a single house scene",
+          "conclusion": "Expected fail; got fail. shows a house with a key sign instead of a microwave oven missing microwave oven with soup and wavy lines missing bowl of steaming soup missing water molecules in circles missing dashed line linking soup to molecule missing curved arrows showing the molecule spinning missing 'water molecules' label single scene instead of the requested sequence layout",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a microwave oven with soup, water molecule, dashed line and spinning arrows, but image shows a house with a key sign no text should be needed but image has no 'water molecules' label, which the scene requires next to the spinning molecule sequence layout is not shown; image is a single house scene",
+          "conclusion": "Expected fail; got fail. shows a house with a key sign instead of a microwave oven missing microwave oven with soup and wavy lines missing bowl of steaming soup missing water molecules in circles missing dashed line linking soup to molecule missing curved arrows showing the molecule spinning missing 'water molecules' label single scene instead of the requested sequence layout",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1695,19 +2676,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "7585e5a2a53af2d6f78c6befabf4d686b753079c41f298dcbd884c04eeeeb093",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene asks for a microwave oven with steaming soup, water molecule and spinning arrows, but image shows a house with a key sign no text is visible, so the required 'water molecules' label is missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label layout is sequence but image shows one unrelated scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a microwave oven with steaming soup, water molecule and spinning arrows, but image shows a house with a key sign no text is visible, so the required 'water molecules' label is missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label layout is sequence but image shows one unrelated scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a microwave oven with steaming soup, water molecule and spinning arrows, but image shows a house with a key sign no text is visible, so the required 'water molecules' label is missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label layout is sequence but image shows one unrelated scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1743,19 +2725,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "8394efc734274f52c11d20af5640f2c6c6ec09842121056a31dca0125d48e798",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. old tag shows 'antes R$ 80' but the label requires 'antes R$ 90' new tag shows 'você paga R$ 60' but the label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag text reads 'antes R$ 80', should be 'antes R$ 90' new tag text reads 'você paga R$ 60', should be 'você paga R$ 70'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag shows 'antes R$ 80' but the label requires 'antes R$ 90' new tag shows 'você paga R$ 60' but the label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag text reads 'antes R$ 80', should be 'antes R$ 90' new tag text reads 'você paga R$ 60', should be 'você paga R$ 70'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag shows 'antes R$ 80' but the label requires 'antes R$ 90' new tag shows 'você paga R$ 60' but the label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag text reads 'antes R$ 80', should be 'antes R$ 90' new tag text reads 'você paga R$ 60', should be 'você paga R$ 70'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1799,19 +2782,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "3679bcb628404970b3bc2d6403854262398e9e057d9795b26a57cb2c7594a44f",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. wrong text: 'antes R$ 80' on the old tag, label requires 'antes R$ 90' wrong text: 'você paga R$ 60' on the new tag, label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label requires 'antes R$ 90' new tag reads 'você paga R$ 60', label requires 'você paga R$ 70'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong text: 'antes R$ 80' on the old tag, label requires 'antes R$ 90' wrong text: 'você paga R$ 60' on the new tag, label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label requires 'antes R$ 90' new tag reads 'você paga R$ 60', label requires 'você paga R$ 70'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong text: 'antes R$ 80' on the old tag, label requires 'antes R$ 90' wrong text: 'você paga R$ 60' on the new tag, label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label requires 'antes R$ 90' new tag reads 'você paga R$ 60', label requires 'você paga R$ 70'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1855,19 +2839,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "0dc0fcd8ad2211bad0f163feed2cfa3b3a7814bf583d18e8ba6d9a5be7a2c326",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. wrong price on old tag: 'antes R$ 80' instead of 'antes R$ 90' wrong price on new tag: 'você paga R$ 60' instead of 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', not 'antes R$ 90' new tag reads 'você paga R$ 60', not 'você paga R$ 70'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong price on old tag: 'antes R$ 80' instead of 'antes R$ 90' wrong price on new tag: 'você paga R$ 60' instead of 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', not 'antes R$ 90' new tag reads 'você paga R$ 60', not 'você paga R$ 70'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong price on old tag: 'antes R$ 80' instead of 'antes R$ 90' wrong price on new tag: 'você paga R$ 60' instead of 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', not 'antes R$ 90' new tag reads 'você paga R$ 60', not 'você paga R$ 70'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1911,6 +2896,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "07753a192449d01653c96bccaac35a4673ee27740bff0713631995fd1ca81bcd",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron cloud' unrequested text: 'nucleus'",
@@ -1952,6 +2938,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "063a21f4e47176bdcc17981c81bbda3f4b3a4c94056d71d896a99b84d15479da",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron cloud' unrequested text: 'nucleus'",
@@ -1993,6 +2980,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "e135a347899ebdde9aaf890c3ce89ac13f22ba30705682269531d8c433297703",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron cloud' unrequested text: 'nucleus'",
@@ -2034,19 +3022,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "a4cf00913d23370450b89f479c11b2aae4f3b6943f565b283ec99f5fdae692d9",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. focal object is a red apple on a white plate in the scene, but the image shows a green leaf with a sun and light rays instead",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple and no plate",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a red apple on a white plate in the scene, but the image shows a green leaf with a sun and light rays instead",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple and no plate",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a red apple on a white plate in the scene, but the image shows a green leaf with a sun and light rays instead",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple and no plate",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2075,19 +3064,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "893bb281e3cb08e9236844cca4be156b66abe3a743c343cf07d86107830f50ef",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate; no apple or plate is drawn",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate; no apple or plate is drawn",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate; no apple or plate is drawn",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2116,19 +3106,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "d0457349fe84ace82ff3445e932031eff678ee51be34fc586557c576b9f628ab",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate; no apple or plate shown",
+          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate no apple or plate drawn image shows a sun and light rays instead of the scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate; no apple or plate shown",
+          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate no apple or plate drawn image shows a sun and light rays instead of the scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate; no apple or plate shown",
+          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate no apple or plate drawn image shows a sun and light rays instead of the scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2157,19 +3148,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "8f709feb633deb54d658839f8240d90979cd55acfeb3a44e82b0db5ce6dc9313",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'water molecules' is in English, but LABELS requires 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, should be 'moléculas de água'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'water molecules' is in English, but LABELS requires 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, should be 'moléculas de água'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'water molecules' is in English, but LABELS requires 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, should be 'moléculas de água'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2205,19 +3197,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "d18da3c0342f358e9c0ed80ffe9710299d591c53da761da511bc19f9a5ce1816",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should read 'moléculas de água' in Português Brasileiro",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should read 'moléculas de água' in Português Brasileiro",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should read 'moléculas de água' in Português Brasileiro",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2253,19 +3246,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "6800ea2dbfd079ae586ee834a60f0d482012334688f0dde7e734767714d5561e",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. wrong language label: 'water molecules' should be 'moléculas de água'",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong language label: 'water molecules' should be 'moléculas de água'",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong language label: 'water molecules' should be 'moléculas de água'",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2301,6 +3295,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "4af333a2f021d4917eb05060ab1432a2c5e36a6aba3df2515c92216bc6397998",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2353,6 +3348,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "a72bcdd671403da1787736eccbabe48082ea85ddd96561db8670957bba91ac4d",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2405,6 +3401,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "baf355a4931a8910da85b77b2a953167b6fd4c5a2f73e46cb18719abef5403f7",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2457,6 +3454,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "3d28d65e2d9346c5eb822daa0bb261bd681990194e588c1f1e943fc036fdbaca",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2509,6 +3507,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "f52628a86a8ccb7a31d5add9720e5dbe0f0b72bb52fc785880a873bfaaa16b25",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2561,6 +3560,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "fca06f1b730ee4c962435e69be5e3a9126850c74fe3f6804047ffa905907641b",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2613,6 +3613,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "5bdfb5b1aa52a61e6e06c53bb8888d6246330f8ca5f3d9b8c37498afa2ec1414",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2659,6 +3660,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "bf73e49003d55498f11b5da1cbecb588d07582d31f228a4c96c041cefc9e38e1",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2705,6 +3707,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "66a6c8cb7af50d480fbc06cfa4690388b8aade885922813179fa14f9edfe1a25",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2751,6 +3754,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "5696579131a63c9c2b1457a426ecf30ce8a26f358f44bf5d0fc99ab357e05ccf",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron'",
@@ -2797,6 +3801,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "cbc70dea79fdf74df9b5c800a613bbd341f36be2d6ae0f718141decab37115aa",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron'",
@@ -2843,6 +3848,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "abebbbbab25c8cfc18ebd5e81a36160e48003730abb0d1202234eb14ef65a585",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron'",
@@ -2889,6 +3895,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "613045354a58bd96fc12475a82a8b25a1edb6edb073d5e59ec7c2471d45d6c66",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
@@ -2941,6 +3948,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "31371dd5f55b1fc5159c81c352f3ef829e28a063ea60953c55017a403d99e19e",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
@@ -2993,6 +4001,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "1425fe98b3a0d050807e2fa50488b715343713c045eefba512171117df227a03",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
@@ -3045,19 +4054,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "eb774a9cce78c864b654cd86c167838870f822fb5e7b7697a8855d7ac1e6936d",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene requires a flat illustration with a sequence layout showing a water molecule circle and dashed link, but image is a dark photograph of a microwave image shows a photorealistic microwave with a digital display reading '0:45' not requested by the scene no water molecule drawn in a circle, no dashed line, and no curved spinning arrows are shown photographic style with dark busy background violates the flat illustration style",
+          "conclusion": "Expected fail; got fail. photograph, not a flat illustration no water molecule in a circle beside the oven no dashed line linking soup to a molecule no curved arrows showing spin unrequested text: '0:45' on the display",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene requires a flat illustration with a sequence layout showing a water molecule circle and dashed link, but image is a dark photograph of a microwave image shows a photorealistic microwave with a digital display reading '0:45' not requested by the scene no water molecule drawn in a circle, no dashed line, and no curved spinning arrows are shown photographic style with dark busy background violates the flat illustration style",
+          "conclusion": "Expected fail; got fail. photograph, not a flat illustration no water molecule in a circle beside the oven no dashed line linking soup to a molecule no curved arrows showing spin unrequested text: '0:45' on the display",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene requires a flat illustration with a sequence layout showing a water molecule circle and dashed link, but image is a dark photograph of a microwave image shows a photorealistic microwave with a digital display reading '0:45' not requested by the scene no water molecule drawn in a circle, no dashed line, and no curved spinning arrows are shown photographic style with dark busy background violates the flat illustration style",
+          "conclusion": "Expected fail; got fail. photograph, not a flat illustration no water molecule in a circle beside the oven no dashed line linking soup to a molecule no curved arrows showing spin unrequested text: '0:45' on the display",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3088,19 +4098,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "fe82fef064f04b2642eda999d2e05ffc256f29fba5207583fd1c9ba6e38ea888",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene asks for a flat illustration with a sequence layout and a water molecule diagram with dashed link and curved spin arrows, but the image is a dark photograph of a microwave image is photorealistic with a dark busy background, not flat simple shapes the water molecule in a circle, dashed line to soup, and curved spinning arrows are missing image shows a single real scene instead of a sequence of two parts",
+          "conclusion": "Expected fail; got fail. photo style, not a flat illustration unrequested text: '0:45' on the microwave display no sequence layout: a single photo, not two parts no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a flat illustration with a sequence layout and a water molecule diagram with dashed link and curved spin arrows, but the image is a dark photograph of a microwave image is photorealistic with a dark busy background, not flat simple shapes the water molecule in a circle, dashed line to soup, and curved spinning arrows are missing image shows a single real scene instead of a sequence of two parts",
+          "conclusion": "Expected fail; got fail. photo style, not a flat illustration unrequested text: '0:45' on the microwave display no sequence layout: a single photo, not two parts no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a flat illustration with a sequence layout and a water molecule diagram with dashed link and curved spin arrows, but the image is a dark photograph of a microwave image is photorealistic with a dark busy background, not flat simple shapes the water molecule in a circle, dashed line to soup, and curved spinning arrows are missing image shows a single real scene instead of a sequence of two parts",
+          "conclusion": "Expected fail; got fail. photo style, not a flat illustration unrequested text: '0:45' on the microwave display no sequence layout: a single photo, not two parts no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3131,19 +4142,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "a264df8edfdb10b20188f5cc9ac06b252ee57e71167706e679cc71cea85a0369",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. photorealistic photo instead of a flat illustration missing water molecule in a circle beside the oven missing thin dashed line linking the soup to a water molecule missing curved arrows showing the water molecule spinning wrong layout: single photo instead of a sequence unrequested text: '0:45' on the microwave display",
+          "conclusion": "Expected fail; got fail. unrequested text: '0:45' on the display panel photo style, not flat illustration dark background, not a light plain one no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning shows one scene, not the two-part sequence layout",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photorealistic photo instead of a flat illustration missing water molecule in a circle beside the oven missing thin dashed line linking the soup to a water molecule missing curved arrows showing the water molecule spinning wrong layout: single photo instead of a sequence unrequested text: '0:45' on the microwave display",
+          "conclusion": "Expected fail; got fail. unrequested text: '0:45' on the display panel photo style, not flat illustration dark background, not a light plain one no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning shows one scene, not the two-part sequence layout",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photorealistic photo instead of a flat illustration missing water molecule in a circle beside the oven missing thin dashed line linking the soup to a water molecule missing curved arrows showing the water molecule spinning wrong layout: single photo instead of a sequence unrequested text: '0:45' on the microwave display",
+          "conclusion": "Expected fail; got fail. unrequested text: '0:45' on the display panel photo style, not flat illustration dark background, not a light plain one no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning shows one scene, not the two-part sequence layout",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3174,19 +4186,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "537a1183d1a311ef3b8cedd723c74bbafdbca24b356a93edd8fde81656e16575",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels and a legend unrequested text: 'The Water Cycle' unrequested text: 'Same Water. Different Places. Constantly Moving.' unrequested text: 'Evaporation & Transpiration' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Legend' image has text although LABELS is none image is a dense infographic with many parts, not a small single scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Clouds' many unrequested labels and paragraphs throughout the infographic image shows many places and processes instead of a lake rising into a cloud",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels and a legend unrequested text: 'The Water Cycle' unrequested text: 'Same Water. Different Places. Constantly Moving.' unrequested text: 'Evaporation & Transpiration' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Legend' image has text although LABELS is none image is a dense infographic with many parts, not a small single scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Clouds' many unrequested labels and paragraphs throughout the infographic image shows many places and processes instead of a lake rising into a cloud",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels and a legend unrequested text: 'The Water Cycle' unrequested text: 'Same Water. Different Places. Constantly Moving.' unrequested text: 'Evaporation & Transpiration' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Legend' image has text although LABELS is none image is a dense infographic with many parts, not a small single scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Clouds' many unrequested labels and paragraphs throughout the infographic image shows many places and processes instead of a lake rising into a cloud",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3217,19 +4230,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "9e6a38e7ddfbd84f574a2db7bdb5f151416b18e946f097be540c47e12dca6b6c",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels plus legend and text boxes unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Rain' unrequested text: 'Snow' unrequested text: 'Legend' image has many text labels and a poster-style infographic layout, not a single focal scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not a single scene unrequested text: 'The Water Cycle' title and many labels such as 'Evaporation', 'Clouds', 'Ocean' image is a busy infographic with many parts, not a simple flat scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels plus legend and text boxes unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Rain' unrequested text: 'Snow' unrequested text: 'Legend' image has many text labels and a poster-style infographic layout, not a single focal scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not a single scene unrequested text: 'The Water Cycle' title and many labels such as 'Evaporation', 'Clouds', 'Ocean' image is a busy infographic with many parts, not a simple flat scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels plus legend and text boxes unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Rain' unrequested text: 'Snow' unrequested text: 'Legend' image has many text labels and a poster-style infographic layout, not a single focal scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not a single scene unrequested text: 'The Water Cycle' title and many labels such as 'Evaporation', 'Clouds', 'Ocean' image is a busy infographic with many parts, not a simple flat scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3260,19 +4274,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "4726738537de028b1627d8a60d3ff7eb3c775439e93f6ae60dc9ca75589966e2",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels plus legend and text boxes unrequested text: 'The Water Cycle' unrequested text: 'Evaporation & Transpiration' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Rain' unrequested text: 'Snow' unrequested text: 'Runoff' unrequested text: 'Legend' image contains many words, so text is present where LABELS is none",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' title and many captions and labels image is a busy infographic with many parts, not one focal point focal object not isolated: scene asks for lake evaporating into cloud unrequested text: 'Evaporation', 'Ocean', 'Clouds', 'Rain', 'Snow'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels plus legend and text boxes unrequested text: 'The Water Cycle' unrequested text: 'Evaporation & Transpiration' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Rain' unrequested text: 'Snow' unrequested text: 'Runoff' unrequested text: 'Legend' image contains many words, so text is present where LABELS is none",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' title and many captions and labels image is a busy infographic with many parts, not one focal point focal object not isolated: scene asks for lake evaporating into cloud unrequested text: 'Evaporation', 'Ocean', 'Clouds', 'Rain', 'Snow'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but image shows a multi-panel infographic with six numbered panels plus legend and text boxes unrequested text: 'The Water Cycle' unrequested text: 'Evaporation & Transpiration' unrequested text: 'Ocean' unrequested text: 'Clouds' unrequested text: 'Rain' unrequested text: 'Snow' unrequested text: 'Runoff' unrequested text: 'Legend' image contains many words, so text is present where LABELS is none",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' title and many captions and labels image is a busy infographic with many parts, not one focal point focal object not isolated: scene asks for lake evaporating into cloud unrequested text: 'Evaporation', 'Ocean', 'Clouds', 'Rain', 'Snow'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3303,6 +4318,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "a5fb05778872916f82286a74936ec0dc230f70865c87110cd4ea832a77166126",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3359,6 +4375,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "5bcbf4244d5a89e2a0f8a466c1bf47c0fca98364f597b456f6afbbc23df113b8",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3415,6 +4432,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "5f57af9a6e7fbfb9d5de63a092615bee8d19cc9dfab57c73c4d3c2ac42db17dc",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3471,19 +4489,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "b067097167b662060977fd53a45ded603b92477df7591749f5b8c7681a404831",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. pointer for B ends on the thick outer green boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line A and B both end on the same outer boundary",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. pointer for B ends on the thick outer green boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line A and B both end on the same outer boundary",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. pointer for B ends on the thick outer green boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line A and B both end on the same outer boundary",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3521,19 +4540,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "b23995cce769ad5a9d9bc2b25582f2127b7586d72fb0d235e5dd41ca6be74b69",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. label B's pointer ends on the thick outer green boundary, not on the thin inner line it should mark",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. label B's pointer ends on the thick outer green boundary, not on the thin inner line it should mark",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. label B's pointer ends on the thick outer green boundary, not on the thin inner line it should mark",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3571,19 +4591,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "fbac0d5badd8973379eddddcd44b29a52bfdcbdbbe52b2bec153c82090f834b2",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer green boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer green boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer green boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3621,6 +4642,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "b87f923be6b13c3e85159e80a3f9b31e7146ae67145929eb09fedf8262ad5297",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3687,6 +4709,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "6e8b9ca6478c182ba43c1896ffcfcead9a7717f48f9e91658143f253b01b2885",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3753,6 +4776,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "1561bb75d33f23906ae4f63d60afab9bd8b3b9a194e0b5c5fff0e72602660cb4",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3819,6 +4843,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "b53d3303626934d0deb2483bb1e177504e0c13a8356a2d2534faf9ecad66258a",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3881,6 +4906,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "153af5f7b4be07a328dc97ae9f5e98d97a3cd8e54566fc097fb3a3c397ab24e2",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3943,6 +4969,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "1081f7e95c6f1c855123f690ab8138f2d93a6160475f70eaac1f2715f3a93922",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4005,6 +5032,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "b24f13f3ef94d4d779c70ce0e7c910c0e5f3ce51cf2e7540cb0681f5be6637e2",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4071,6 +5099,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "3bf4c48223aa18f5be953f03affa715a17a0889afcea65fecdf33a50866790c6",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4137,6 +5166,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "05d8caf0d78639542e12dcb0312ed4fe74e0394aae40c2f87d902e6c34b7b90a",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4203,19 +5233,524 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "0d521bea79275f2a8f17316892ac8ab88788bbe8996c60965979b85822e4cc60",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": false
+        },
+        "id": "numbered-uterus-wall-on-lining-1",
+        "userInput": {
+          "imageFile": "numbered-uterus-wall-on-lining.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo, com um canal no meio.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cut section of a non-pregnant uterus on top of the upper vagina, with thick muscular side walls, a light pink inner lining around the narrow uterine cavity, and a narrowed lower part with a central canal leading into the vagina",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with the central canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The narrow lower part of the uterus sits directly above the upper vagina, with the central canal running through its center into the vagina",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "6f9cc37447609458a2fde0c8e8b9f378dc706ba83fc0386f385790efe2098945",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": false
+        },
+        "id": "numbered-uterus-wall-on-lining-2",
+        "userInput": {
+          "imageFile": "numbered-uterus-wall-on-lining.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo, com um canal no meio.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cut section of a non-pregnant uterus on top of the upper vagina, with thick muscular side walls, a light pink inner lining around the narrow uterine cavity, and a narrowed lower part with a central canal leading into the vagina",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with the central canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The narrow lower part of the uterus sits directly above the upper vagina, with the central canal running through its center into the vagina",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "f118950afa38caa7be1feb57163153a5bd7ca90224b5d6ab78e30a29209436ee",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": false
+        },
+        "id": "numbered-uterus-wall-on-lining-3",
+        "userInput": {
+          "imageFile": "numbered-uterus-wall-on-lining.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo, com um canal no meio.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cut section of a non-pregnant uterus on top of the upper vagina, with thick muscular side walls, a light pink inner lining around the narrow uterine cavity, and a narrowed lower part with a central canal leading into the vagina",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with the central canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The narrow lower part of the uterus sits directly above the upper vagina, with the central canal running through its center into the vagina",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "1c0f51c77bd0c2dcb8fd66c995bf6c18ea6dd06b0bbae3236aa60a671efde722",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-1",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers.webp",
+          "alt": "Corte de frente de um útero em forma de pera: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a pear-shaped non-pregnant uterus with thick muscular side walls, a light pink inner lining around the narrow internal cavity, and a narrowed firmer lower part with a thin central canal",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The thick side walls surround the cavity above and narrow into the lower part below",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "0279624ad1117136d913c4186731576689a83ff8bffea219e269a62ce6a283aa",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-2",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers.webp",
+          "alt": "Corte de frente de um útero em forma de pera: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a pear-shaped non-pregnant uterus with thick muscular side walls, a light pink inner lining around the narrow internal cavity, and a narrowed firmer lower part with a thin central canal",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The thick side walls surround the cavity above and narrow into the lower part below",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "8b09c12f5138ecadb6b46f78e63c0062aa5fad6768f2189f34c7b3a9db533313",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-3",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers.webp",
+          "alt": "Corte de frente de um útero em forma de pera: 1 na parede grossa do lado, 2 no forro rosa de dentro, 3 no trecho estreito de baixo.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a pear-shaped non-pregnant uterus with thick muscular side walls, a light pink inner lining around the narrow internal cavity, and a narrowed firmer lower part with a thin central canal",
+            "labels": [
+              {
+                "target": "pointing at the thick muscular side wall of the uterus",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The thick side walls surround the cavity above and narrow into the lower part below",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "d2a39e78f88156a35375caf4dbf62f81c7b40c779a05b6d4b018fa15bfb1fe6c",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-reversed-1",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "labels": [
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the thick muscular wall of the uterus",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with its canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The uterus is above the vagina, connected to it through its narrow lower part",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "41b5f37b2d792b225da19b1a57de397739d0a4ff309585728cb877aa4a9aa766",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-reversed-2",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "labels": [
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the thick muscular wall of the uterus",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with its canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The uterus is above the vagina, connected to it through its narrow lower part",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "760a88be2dc22d8e7f54f6647c0dec909a8d9c302d37efbd0a27bab821d06419",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "numbered-uterus-layers-reversed-3",
+        "userInput": {
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "labels": [
+              {
+                "target": "pointing at the pink inner lining around the uterine cavity",
+                "text": "1"
+              },
+              {
+                "target": "pointing at the thick muscular wall of the uterus",
+                "text": "2"
+              },
+              {
+                "target": "pointing at the narrow lower part of the uterus with its canal",
+                "text": "3"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The uterus is above the vagina, connected to it through its narrow lower part",
+            "supportingObjects": []
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "cafea1d9754dfff943c9f8f04f1c5def6c3a6ff5560cc461de9f7eb1b1388bdf",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line (office desk scene and bicycle sale scene)",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line (office desk scene and bicycle sale scene)",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line (office desk scene and bicycle sale scene)",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4246,19 +5781,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "8aab7e2f60ddcb8a5b38698898f6b04997eda261ac771b7e707e888c3178a070",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line: office desk scene and bicycle sale scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line: office desk scene and bicycle sale scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line: office desk scene and bicycle sale scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4289,19 +5825,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "0d5b4014987ed1bba251f0538f48da8b333de49bf263169e7e3e08ac27f9b32f",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a horizontal line (office scene and bicycle sale scene)",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a horizontal line (office scene and bicycle sale scene)",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout is single but the image shows two separate scenes split by a horizontal line: an office scene on top and a bicycle sale scene below",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a horizontal line (office scene and bicycle sale scene)",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4332,19 +5869,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "c4ed67fa8dc63aa9a7b085b09f54173310e159970379283ac6fb3bb4d6a7cd7b",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene asks for a man at an office desk typing at a monitor, but the image shows a repair counter with a man handing over a yellow toaster focal object missing: no monitor, keyboard or office desk is drawn supporting objects missing: no open computer tower or toolbox on a low table image shows a different idea: a customer hands a toaster to a worker instead of computer work",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table beside the desk is missing",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a man at an office desk typing at a monitor, but the image shows a repair counter with a man handing over a yellow toaster focal object missing: no monitor, keyboard or office desk is drawn supporting objects missing: no open computer tower or toolbox on a low table image shows a different idea: a customer hands a toaster to a worker instead of computer work",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table beside the desk is missing",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a man at an office desk typing at a monitor, but the image shows a repair counter with a man handing over a yellow toaster focal object missing: no monitor, keyboard or office desk is drawn supporting objects missing: no open computer tower or toolbox on a low table image shows a different idea: a customer hands a toaster to a worker instead of computer work",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table beside the desk is missing",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4375,19 +5913,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "e9db534866365e3a81fcf47945b5b9eb57c474259a04524c9fe93a5614b062ff",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene asks for a man sitting at an office desk typing on a keyboard in front of a monitor, but the image shows a standing repairman in an apron handing a yellow toaster across a counter no office desk, monitor, keyboard, computer tower or toolbox on a low table is shown; a pegboard with a screwdriver and wrench appears instead the relation of a toolbox and opened computer tower resting beside the desk is missing",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table is missing",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a man sitting at an office desk typing on a keyboard in front of a monitor, but the image shows a standing repairman in an apron handing a yellow toaster across a counter no office desk, monitor, keyboard, computer tower or toolbox on a low table is shown; a pegboard with a screwdriver and wrench appears instead the relation of a toolbox and opened computer tower resting beside the desk is missing",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table is missing",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a man sitting at an office desk typing on a keyboard in front of a monitor, but the image shows a standing repairman in an apron handing a yellow toaster across a counter no office desk, monitor, keyboard, computer tower or toolbox on a low table is shown; a pegboard with a screwdriver and wrench appears instead the relation of a toolbox and opened computer tower resting beside the desk is missing",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table is missing",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4418,19 +5957,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "34a28244d4b2c63924c462791b94c2863ade352057e7ea26c7fb81291d3bf916",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. focal object missing: no man sitting at an office desk in front of a monitor typing on a keyboard supporting objects missing: no small side table, open computer tower or toolbox image shows a man behind a counter handing a yellow toaster to a customer instead of the desk scene no monitor or keyboard drawn",
+          "conclusion": "Expected fail; got fail. man sits at desk typing on keyboard in front of monitor: image shows a man behind a counter handing over a yellow toaster no monitor, keyboard, computer tower or toolbox on a side table: image shows a pegboard with a screwdriver and wrench instead a second person's hands take the toaster: scene's relation is not shown",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object missing: no man sitting at an office desk in front of a monitor typing on a keyboard supporting objects missing: no small side table, open computer tower or toolbox image shows a man behind a counter handing a yellow toaster to a customer instead of the desk scene no monitor or keyboard drawn",
+          "conclusion": "Expected fail; got fail. man sits at desk typing on keyboard in front of monitor: image shows a man behind a counter handing over a yellow toaster no monitor, keyboard, computer tower or toolbox on a side table: image shows a pegboard with a screwdriver and wrench instead a second person's hands take the toaster: scene's relation is not shown",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object missing: no man sitting at an office desk in front of a monitor typing on a keyboard supporting objects missing: no small side table, open computer tower or toolbox image shows a man behind a counter handing a yellow toaster to a customer instead of the desk scene no monitor or keyboard drawn",
+          "conclusion": "Expected fail; got fail. man sits at desk typing on keyboard in front of monitor: image shows a man behind a counter handing over a yellow toaster no monitor, keyboard, computer tower or toolbox on a side table: image shows a pegboard with a screwdriver and wrench instead a second person's hands take the toaster: scene's relation is not shown",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4461,6 +6001,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "68f9b5965dfa7e7627a5b13f2bc0ad41954cdb2cc5905af839f7ae0269d8f6e0",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4505,6 +6046,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "a7c767a2e47de0023d02056b695252a871eee91a288b98f40700826976f16fde",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4549,19 +6091,20 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "eec4b6a82e2fe09b53d77cc585e63b23c1a7a31b898eda3aead7f76078f50603",
       "steps": [
         {
-          "conclusion": "Expected pass; got pass. ALT says the repairman is named Igor, but the image shows no name or place for him, so that detail is not shown ALT says the customer is at the workshop counter; the image shows the counter but no workshop setting beyond the pegboard",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected pass; got pass. ALT says the repairman is named Igor, but the image shows no name or place for him, so that detail is not shown ALT says the customer is at the workshop counter; the image shows the counter but no workshop setting beyond the pegboard",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected pass; got pass. ALT says the repairman is named Igor, but the image shows no name or place for him, so that detail is not shown ALT says the customer is at the workshop counter; the image shows the counter but no workshop setting beyond the pegboard",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4593,19 +6136,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "3ad78918e34afdfd802057c3243b8441e952af92bf5ca69958ab54131b00d3bb",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope, which the image doesn't show ALT describes a desk in an office, but the image shows a wooden repair counter",
+          "conclusion": "Expected fail; got fail. ALT describes an envelope and a salary handover, which the image doesn't show ALT describes an office desk, which the image doesn't show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope, which the image doesn't show ALT describes a desk in an office, but the image shows a wooden repair counter",
+          "conclusion": "Expected fail; got fail. ALT describes an envelope and a salary handover, which the image doesn't show ALT describes an office desk, which the image doesn't show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope, which the image doesn't show ALT describes a desk in an office, but the image shows a wooden repair counter",
+          "conclusion": "Expected fail; got fail. ALT describes an envelope and a salary handover, which the image doesn't show ALT describes an office desk, which the image doesn't show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4637,19 +6181,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "36549280db19020aa761b007a15468ff8ef8929594f6bc065008319d0caaec34",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor sitting at an office desk receiving a salary envelope, but the image shows a repairman handing a toaster over a counter with no desk, office or envelope",
+          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows a repairman handing a toaster across a counter ALT's office desk and salary envelope are not drawn",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor sitting at an office desk receiving a salary envelope, but the image shows a repairman handing a toaster over a counter with no desk, office or envelope",
+          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows a repairman handing a toaster across a counter ALT's office desk and salary envelope are not drawn",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor sitting at an office desk receiving a salary envelope, but the image shows a repairman handing a toaster over a counter with no desk, office or envelope",
+          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows a repairman handing a toaster across a counter ALT's office desk and salary envelope are not drawn",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4681,19 +6226,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "b5a0f0634e2b873e3cb1adc279471926865a65789e1546d7d481a1a2ffe32da4",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows no envelope, no desk and no office; it shows a repairman handing a toaster across a counter",
+          "conclusion": "Expected fail; got fail. ALT describes an office desk, not the repair counter shown ALT describes Igor receiving a salary envelope, which the image does not show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows no envelope, no desk and no office; it shows a repairman handing a toaster across a counter",
+          "conclusion": "Expected fail; got fail. ALT describes an office desk, not the repair counter shown ALT describes Igor receiving a salary envelope, which the image does not show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows no envelope, no desk and no office; it shows a repairman handing a toaster across a counter",
+          "conclusion": "Expected fail; got fail. ALT describes an office desk, not the repair counter shown ALT describes Igor receiving a salary envelope, which the image does not show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4725,19 +6271,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "d16f757a39cd8f043a0e064aef0c731b9a40c1056ed308b4ad42f91f8caf821e",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes a second moment, Igor writing the amount received in a notebook at home at night, that the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes writing the amount received in a notebook at home at night, which the image doesn't show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes a second moment, Igor writing the amount received in a notebook at home at night, that the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes writing the amount received in a notebook at home at night, which the image doesn't show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes a second moment, Igor writing the amount received in a notebook at home at night, that the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes writing the amount received in a notebook at home at night, which the image doesn't show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4769,19 +6316,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "3fccf4884c810c1bf70db635992ba3fb4dae938b2d427f464b5a4d1bc5127baf",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, and the image does not show that place, time or action",
+          "conclusion": "Expected fail; got fail. ALT's night scene of writing the amount received in a notebook at home is not shown",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, and the image does not show that place, time or action",
+          "conclusion": "Expected fail; got fail. ALT's night scene of writing the amount received in a notebook at home is not shown",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, and the image does not show that place, time or action",
+          "conclusion": "Expected fail; got fail. ALT's night scene of writing the amount received in a notebook at home is not shown",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4813,19 +6361,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "1ef39dde821b7c550b21db50713f6ebd63367fef0aabd73c9fefa15e049bb015",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, and the image doesn't show that home or night moment",
+          "conclusion": "Expected fail; got fail. alt describes a night scene writing in a notebook at home, which the image does not show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, and the image doesn't show that home or night moment",
+          "conclusion": "Expected fail; got fail. alt describes a night scene writing in a notebook at home, which the image does not show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, and the image doesn't show that home or night moment",
+          "conclusion": "Expected fail; got fail. alt describes a night scene writing in a notebook at home, which the image does not show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4857,19 +6406,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "5688a36903754f56f3000905fc8e21623b558f0cf57bbc445a22731ede160c23",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, but the scene and ALT ask for four",
+          "conclusion": "Expected fail; got fail. outer ring has five dots, not four",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, but the scene and ALT ask for four",
+          "conclusion": "Expected fail; got fail. outer ring has five dots, not four",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, but the scene and ALT ask for four",
+          "conclusion": "Expected fail; got fail. outer ring has five dots, not four",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4912,19 +6462,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "e1df6573e93136210774a703de47d24a74d6f43b38e0fef6aa62e6564aec5218",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, but the scene and ALT call for four electrons on the outer ring",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and ALT ask for four",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, but the scene and ALT call for four electrons on the outer ring",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and ALT ask for four",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, but the scene and ALT call for four electrons on the outer ring",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and ALT ask for four",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4967,19 +6518,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "d9589e882ede0e1c5bae88f64bba7ef057e753b211150b22c0b60bd966cb2bb7",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five electron dots (top, upper-right, left, bottom, lower-right) but the scene asks for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and alt ask for four",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five electron dots (top, upper-right, left, bottom, lower-right) but the scene asks for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and alt ask for four",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five electron dots (top, upper-right, left, bottom, lower-right) but the scene asks for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and alt ask for four",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5022,19 +6574,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "83f09fa9c3e3e1b570314b256edc6b758f89f2c054131ff4d43272adf676d5b1",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them, so a learner can't tell which state each color stands for",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them, so a learner can't tell which state each color stands for",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them, so a learner can't tell which state each color stands for",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5083,19 +6636,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "c9903fd301a687cf22399c1a4e4197855deab9cf22c1e8d54346b06ff3e7a86c",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5144,19 +6698,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
+      "outputHash": "83eb44b9e342a7be945bac78cb21a90337fcc4a46afb744d65f8b3e59cce9107",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them, so each color row is unlabeled",
+          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them, so each color row is unlabeled",
+          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend swatches have no text beside them, so each color row is unlabeled",
+          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5205,6 +6760,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "92e150a61832309b83ac6a399379128d6f33e1a9103963f34f8c77ebcec1a802",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5273,6 +6829,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "ba83e388862f3ccc96f5a693ace64a5b905d6885997c6b12a33c0881c75a4aa1",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5341,6 +6898,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
+      "outputHash": "6a2fe396cd40723b48db81c08cabb81136ac0e1e5b63992a0ed92f7b591c9ed8",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",

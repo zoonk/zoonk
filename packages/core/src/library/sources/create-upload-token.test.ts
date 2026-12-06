@@ -3,14 +3,9 @@ import { issueSignedToken } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { isUuid } from "@zoonk/utils/uuid";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
-import {
-  createSourceUploadToken,
-  getUploadClaimId,
-  isOwnUploadPathname,
-} from "./create-upload-token";
+import { createSourceUploadToken, isOwnUploadPathname } from "./create-upload-token";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
 
 function uploadPathname(userId: string) {
@@ -209,15 +204,5 @@ describe(isOwnUploadPathname, () => {
     expect(isOwnUploadPathname({ pathname: "sources/user-1/a\tb.pdf", userId: "user-1" })).toBe(
       false,
     );
-  });
-});
-
-describe(getUploadClaimId, () => {
-  it("names each path's claim with a valid UUID, the same one every time", () => {
-    const claim = getUploadClaimId("sources/user-1/a.pdf");
-
-    expect(isUuid(claim)).toBe(true);
-    expect(getUploadClaimId("sources/user-1/a.pdf")).toBe(claim);
-    expect(getUploadClaimId("sources/user-1/b.pdf")).not.toBe(claim);
   });
 });

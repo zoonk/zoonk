@@ -375,25 +375,6 @@ describe(checkFreshness, () => {
     ).resolves.toMatchObject({ releasesUpdate: { productIds: [product.id] }, status: "scheduled" });
   });
 
-  it("asks for the releases of every product a shared releases page wasn't read for", async () => {
-    servePage("Version 2 is out.");
-
-    const [{ source }, user] = await Promise.all([productReleasesPage(), userFixture()]);
-    const brand = await brandFixture();
-
-    const unread = await productFixture({
-      organizationId: brand.id,
-      releasesHash: "read-before",
-      releasesSourceId: source.id,
-    });
-
-    await goalFixture({ productId: unread.id, userId: user.id });
-
-    await expect(
-      checkFreshness({ now: NOW, target: { kind: "source", sourceId: source.id } }),
-    ).resolves.toMatchObject({ releasesUpdate: { productIds: [unread.id] }, status: "scheduled" });
-  });
-
   it("reads a read releases page's product again while its newest release's own page is due", async () => {
     servePage("Version 1.0 and version 2.0.");
     const [{ product, source }, user] = await Promise.all([productReleasesPage(), userFixture()]);

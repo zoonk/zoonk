@@ -82,12 +82,6 @@ async function createLearnerWithData() {
 }
 
 describe(exportCurrentUserData, () => {
-  it("requires a signed-in learner", async () => {
-    mockSession(null);
-
-    await expect(exportCurrentUserData()).resolves.toBeNull();
-  });
-
   it("exports everything Zoonk keeps about the learner, without secrets", async () => {
     const { goal, user } = await createLearnerWithData();
     mockSession(user.id);

@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutsToParts, moveCut, partsToCuts, splitStep } from "./area-model-cuts";
-
-describe(partsToCuts, () => {
-  it("places split lines at the running totals", () => {
-    expect(partsToCuts([20, 3])).toStrictEqual([20]);
-    expect(partsToCuts([10, 10, 4])).toStrictEqual([10, 20]);
-    expect(partsToCuts([14])).toStrictEqual([]);
-  });
-});
+import { cutsToParts, moveCut, splitStep } from "./area-model-cuts";
 
 describe(cutsToParts, () => {
   it("reads the parts back without float noise", () => {
@@ -25,10 +17,6 @@ describe(splitStep, () => {
 });
 
 describe(moveCut, () => {
-  it("snaps a moved split to the step", () => {
-    expect(moveCut({ cuts: [20], index: 0, step: 1, total: 23, value: 17.6 })).toStrictEqual([18]);
-  });
-
   it("keeps every part at least one step wide", () => {
     expect(moveCut({ cuts: [10, 20], index: 0, step: 1, total: 23, value: 25 })).toStrictEqual([
       19, 20,

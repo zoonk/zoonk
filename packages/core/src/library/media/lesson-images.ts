@@ -16,9 +16,14 @@ import {
   getStepImageRequest,
 } from "./_utils/step-image-request";
 
-export type StepImageOutcome =
-  | { status: "generated" | "reused"; mediaAssetId: string }
-  | { status: "failed" | "none" };
+/** `heldForCheck`: the picture isn't shown yet, since its question is answered from it. */
+type PictureOutcome = {
+  status: "generated" | "reused";
+  mediaAssetId: string;
+  heldForCheck?: boolean;
+};
+
+export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
 
 const categorySelect = {
   orderBy: { createdAt: "asc" },
@@ -63,7 +68,7 @@ function getLessonPictureScope(lesson: StepForImage["lesson"]) {
   };
 }
 
-function toOutcome(picture: LibraryPicture): StepImageOutcome {
+function toOutcome(picture: LibraryPicture): PictureOutcome {
   return { mediaAssetId: picture.assetId, status: picture.drawn ? "generated" : "reused" };
 }
 
@@ -91,15 +96,15 @@ export async function listLessonImageSteps({ lessonId }: { lessonId: string }): 
 }
 
 /**
- * Links the picture to every screen of the step's own version that asks for it, so a job queued
- * before a regeneration finishes the version it was for and never fills the new one. A screen whose
- * picture was taken out stays without one.
+ * Updates every screen of the step's own version that asks for its picture and has none yet, so a
+ * job queued before a regeneration finishes the version it was for and never fills the new one. A
+ * screen whose picture was taken out stays without one.
  */
-async function linkStepImage({
-  mediaAssetId,
+async function updatePictureScreens({
+  data,
   step,
 }: {
-  mediaAssetId: string;
+  data: { mediaAssetId: string; pictureAvailableAt: Date } | { pictureRemovedAt: Date };
   step: StepForImage;
 }): Promise<void> {
   const peers = await prisma.step.findMany({
@@ -113,7 +118,7 @@ async function linkStepImage({
   });
 
   await prisma.step.updateMany({
-    data: { mediaAssetId, pictureAvailableAt: new Date() },
+    data,
     where: {
       id: { in: findStepsSharingPicture({ step, steps: peers }).map((peer) => peer.id) },
       mediaAssetId: null,
@@ -122,6 +127,10 @@ async function linkStepImage({
   });
 
   revalidateCacheTags([getLibraryLessonCacheTag(step.lessonId)]);
+}
+
+function linkStepImage({ mediaAssetId, step }: { mediaAssetId: string; step: StepForImage }) {
+  return updatePictureScreens({ data: { mediaAssetId, pictureAvailableAt: new Date() }, step });
 }
 
 /** Internal workflow bridge, not an app authorization boundary. */
@@ -157,6 +166,10 @@ export async function createStepImage({
     return { status: "failed" };
   }
 
+  if (request.parts) {
+    return { ...toOutcome(picture), heldForCheck: true };
+  }
+
   const { error } = await safeAsync(() => linkStepImage({ mediaAssetId: picture.assetId, step }));
 
   if (error) {
@@ -165,6 +178,31 @@ export async function createStepImage({
   }
 
   return toOutcome(picture);
+}
+
+/**
+ * Internal workflow bridge: shows a numbered picture held for its check, which kept it or replaced
+ * it with a redraw. One its check took out of use leaves the step's screens without a picture.
+ */
+export async function showCheckedStepImage({
+  mediaAssetId,
+  stepId,
+}: {
+  mediaAssetId: string;
+  stepId: string;
+}): Promise<void> {
+  const [step, asset] = await Promise.all([
+    findStepForImage(stepId),
+    prisma.mediaAsset.findUnique({ select: { id: true }, where: { id: mediaAssetId } }),
+  ]);
+
+  if (!step) {
+    return;
+  }
+
+  await (asset
+    ? linkStepImage({ mediaAssetId, step })
+    : updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step }));
 }
 
 export type OptionPictureTarget = { optionId: string; stepId: string };

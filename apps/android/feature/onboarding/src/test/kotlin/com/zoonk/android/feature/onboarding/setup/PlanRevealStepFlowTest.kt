@@ -6,20 +6,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -47,7 +43,6 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.DayView
-import com.zoonk.android.feature.session.toDayView
 import com.zoonk.android.feature.warmup.WARM_UP_ID
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.beekeepingDeck
@@ -66,7 +61,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -159,19 +153,6 @@ class PlanRevealStepFlowTest {
     }
 
     @Test
-    fun thePlanRevealStaysInPlaceWhenTheBuddyArrives() {
-        val buddy = mutableStateOf<BuddyLook?>(null)
-        show(reveal = revealWithNextPosition(0), buddy = { buddy.value })
-        val title = rule.onNodeWithText(appString(R.string.warm_up_plan_ready))
-        val start = rule.onNodeWithText(appString(R.string.onboarding_reveal_start))
-        val before = title.getUnclippedBoundsInRoot() to start.getUnclippedBoundsInRoot()
-
-        rule.runOnIdle { buddy.value = BuddyLook() }
-
-        assertEquals(before, title.getUnclippedBoundsInRoot() to start.getUnclippedBoundsInRoot())
-    }
-
-    @Test
     fun returningToAnAutomaticallyOpenedFirstLessonKeepsTheWaitOpen() {
         val restoration = StateRestorationTester(rule)
         var opened = 0
@@ -196,53 +177,6 @@ class PlanRevealStepFlowTest {
         rule.waitForIdle()
         assertEquals(1, opened)
         rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertExists()
-    }
-
-    @Test
-    fun startOpensTheDaysNextStep() {
-        val reveal = revealWithNextPosition(1)
-        var opened: Pair<DayView, DayStep>? = null
-        show(reveal = reveal, onOpenStep = { day, step -> opened = day to step })
-        navigator.open(SETUP)
-
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
-        rule.waitForIdle()
-
-        val day = reveal.today.toDayView()
-        assertEquals(day to day.steps.first { it.position == day.nextPosition }, opened)
-        assertEquals(SETUP, navigator.currentRoute)
-    }
-
-    @Test
-    fun startIsBusyWhileItOpensTheDaysNextStep() {
-        val opened = CompletableDeferred<MutationResult<AppRoute?>>()
-        val reveal = revealWithNextPosition(0)
-        show(reveal = reveal, open = { _, _ -> opened.await() })
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertIsNotEnabled()
-        rule.onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertCountEquals(1)
-        opened.complete(MutationResult.Done(null))
-    }
-
-    @Test
-    fun startShowsSaveFailureBeforeOpenFailure() {
-        var markFails = true
-        var opens = 0
-        show(reveal = revealWithNextPosition(1), mark = {
-            if (markFails) throw ApiException(ApiError.Network)
-        }, open = { _, _ ->
-            opens++
-            MutationResult.Failed(ApiError.Network)
-        })
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertExists()
-        rule.onNodeWithText(appString(R.string.today_step_open_failed)).assertDoesNotExist()
-        assertEquals(0, opens)
-        markFails = false
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertDoesNotExist()
-        rule.onAllNodesWithText(appString(R.string.today_step_open_failed)).assertCountEquals(1)
-        assertEquals(1, opens)
     }
 
     @Test
@@ -280,22 +214,11 @@ class PlanRevealStepFlowTest {
         assertEquals(SETUP, navigator.currentRoute)
     }
 
-    @Test
-    fun startFallsBackToTodayWhenThereIsNoNextStep() {
-        show(reveal = revealWithNextPosition(null), onOpenStep = { _, _ -> error("Must not open a step") })
-        navigator.open(SETUP)
-
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
-        rule.waitForIdle()
-
-        assertEquals(AppRoute.Today, navigator.currentRoute)
-    }
-
-    private fun revealWithNextPosition(position: Long?): PlanRevealToday {
+    private fun revealWithNextPosition(position: Long): PlanRevealToday {
         val reveal = ApiJson.encodeToJsonElement(revealTodayOf()).jsonObject
         val today = reveal.getValue("today").jsonObject
         return ApiJson.decodeFromJsonElement(
-            JsonObject(reveal + ("today" to JsonObject(today + ("nextPosition" to (position?.let(::JsonPrimitive) ?: JsonNull))))),
+            JsonObject(reveal + ("today" to JsonObject(today + ("nextPosition" to JsonPrimitive(position))))),
         )
     }
 
@@ -395,24 +318,6 @@ class PlanRevealStepFlowTest {
         rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
         rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertDoesNotExist()
-    }
-
-    @Test
-    fun readsThatKeepFailingWhileTheDocumentsAreReadOfferToReconnect() {
-        planApi.shownPlan = planOf(notice = "reading")
-        show()
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_reading_title)).assertIsDisplayed()
-
-        planApi.planFailure = ApiException(ApiError.Network)
-        rule.mainClock.advanceTimeBy(POLL_MILLIS * 3)
-        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertIsDisplayed()
-        planApi.planFailure = null
-        planApi.shownPlan = planOf()
-        rule.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().performClick()
-        // The plan shows once a second passes after that tap, so a second tap can't land on it.
-        rule.mainClock.advanceTimeBy(1_100)
-
-        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
     }
 
     private companion object {

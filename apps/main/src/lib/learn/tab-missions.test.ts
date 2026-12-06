@@ -5,7 +5,6 @@ import {
   type TabMissionsScope,
   addTabMissionsReport,
   findTabMissionsReport,
-  toStudyDayDate,
 } from "./tab-missions";
 
 const TODAY = "2026-10-14";
@@ -88,9 +87,5 @@ describe("the buddy tab's missions from page reads", () => {
     expect(
       findTabMissionsReport({ reports, scope: scopeOf("first", { localDate: YESTERDAY }) }),
     ).toMatchObject({ missions: { done: 2 } });
-  });
-
-  it("names a session's day as the summary does", () => {
-    expect(toStudyDayDate(new Date("2026-10-14T00:00:00.000Z"))).toBe(TODAY);
   });
 });

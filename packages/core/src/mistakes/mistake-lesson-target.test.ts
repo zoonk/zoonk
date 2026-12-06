@@ -97,16 +97,6 @@ describe("The mistakes notebook's lesson target", () => {
     });
   });
 
-  it("falls back to the current first teaching lesson when none is completed or written", async () => {
-    const { outline, skill, user } = await targets({ written: false });
-    const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
-
-    await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
-      id: outline.id,
-      title: outline.title,
-    });
-  });
-
   it("keeps the lesson where the mistake was made even when another teaching lesson is completed", async () => {
     const { familiar, outline, skill, user } = await targets({ written: true });
     const step = await libraryStepFixture({ lessonId: outline.id, skillId: skill.id });

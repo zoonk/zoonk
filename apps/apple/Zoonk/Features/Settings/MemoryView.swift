@@ -39,9 +39,13 @@ struct MemoryView: View {
         } footer: {
           SectionFooter {
             if let deleted = changes.deletedFact {
-              MemoryUpdatedNotice(fact: deleted, status: changes.undoStatus) {
+              MemoryUpdated(
+                changes: [MemoryUpdated.Change(fact: nil, previous: deleted.statement)],
+                status: changes.undoStatus
+              ) {
                 changes.undo(settings: settings)
               }
+              .padding(.top, 4)
             }
           }
         }
@@ -353,53 +357,6 @@ extension MemoryFactRow {
         tableName: "Settings",
         comment: "Where a remembered fact came from and its day, as in “From a chat · Oct 11”")
     } ?? Text(verbatim: PlanDate.momentDay(fact.createdAt))
-  }
-}
-
-private struct MemoryUpdatedNotice: View {
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  let fact: MemoryFact
-  let status: MemoryUndo?
-  let undo: () -> Void
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(
-        "\(Text("Memory updated:", tableName: "Settings", comment: "Starts the line saying a fact was deleted").typeWeight(.medium, legibility: legibilityWeight).foregroundStyle(Color(.foreground))) \(Text(fact.statement).strikethrough())",
-        tableName: "Settings", comment: "A deleted fact, struck through after “Memory updated:”")
-
-      switch status {
-      case .failed, .undoing, nil:
-        Button(action: undo) {
-          Text("Undo", tableName: "Settings", comment: "Brings a deleted fact back")
-            .underline()
-        }
-        .buttonStyle(.ghost)
-        .foregroundStyle(Color(.foreground))
-        .disabled(status == .undoing)
-
-        if status == .failed {
-          FailureLine(
-            message: LocalizedStringResource(
-              "Couldn't undo. Try again.", table: "Settings"))
-        }
-      case .undone:
-        Text(undone)
-      case .changedSince:
-        FailureLine(
-          message: LocalizedStringResource(
-            "Couldn't undo. It changed since.", table: "Settings"))
-      }
-    }
-    .typeStyle(.note)
-    .padding(.top, 4)
-    .accessibilityElement(children: .combine)
-    .announcesStatus(status == .undone ? undone : nil)
-  }
-
-  private var undone: String {
-    String(localized: "Change undone", table: "Settings", comment: "Says a deleted fact came back")
   }
 }
 

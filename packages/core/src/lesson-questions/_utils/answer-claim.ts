@@ -2,6 +2,7 @@ import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-que
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
 import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
+import { abandonedAnswerWhere, isAnswerAbandoned } from "./abandoned-answer";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
 import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
@@ -12,24 +13,19 @@ import { getTutorModel } from "./tutor-model";
 import { getTutorNeeds } from "./tutor-needs";
 
 const MAX_PRIOR_TURNS = 12;
-const STALE_GENERATION_MILLISECONDS = 2 * 60 * 1000;
-
-function getStaleGenerationBoundary(now: Date): Date {
-  return new Date(now.getTime() - STALE_GENERATION_MILLISECONDS);
-}
 
 function isQuestionClaimable({
   now,
   question,
 }: {
   now: Date;
-  question: { status: "completed" | "failed" | "pending" | "running"; updatedAt: Date };
+  question: Pick<LessonQuestion, "status" | "updatedAt">;
 }): boolean {
-  if (question.status === "pending" || question.status === "failed") {
-    return true;
-  }
-
-  return question.status === "running" && question.updatedAt < getStaleGenerationBoundary(now);
+  return (
+    question.status === "pending" ||
+    question.status === "failed" ||
+    isAnswerAbandoned({ now, question })
+  );
 }
 
 function toPriorTurns(
@@ -223,10 +219,7 @@ function getClaimWhere({
   userId: string;
 }) {
   return {
-    OR: [
-      { status: { in: ["pending" as const, "failed" as const] } },
-      { status: "running" as const, updatedAt: { lt: getStaleGenerationBoundary(now) } },
-    ],
+    OR: [{ status: { in: ["pending" as const, "failed" as const] } }, abandonedAnswerWhere(now)],
     generationRevision: question.generationRevision,
     id: question.id,
     thread: { userId },

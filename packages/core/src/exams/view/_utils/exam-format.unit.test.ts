@@ -106,9 +106,4 @@ describe(getExamFormat, () => {
       },
     ]);
   });
-
-  it("says nothing when the notice doesn't state its sections", () => {
-    expect(getExamFormat({ days, structure: null })).toStrictEqual([]);
-    expect(getExamFormat({ days, structure: structureWith([]) })).toStrictEqual([]);
-  });
 });

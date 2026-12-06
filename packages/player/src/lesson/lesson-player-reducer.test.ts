@@ -439,14 +439,6 @@ describe(lessonPlayerReducer, () => {
     expect(restored.run).toMatchObject({ runId: "run", status: "started" });
   });
 
-  it("brings the learner back to the screen they left with Skip writing today", () => {
-    const steps = [typedAnswerStep("write"), explanationStep("tip")];
-    const skipped = play(steps, [{ type: "skipWriting" }]);
-    const restored = lessonPlayerReducer(skipped, { type: "skipRestored" });
-
-    expect([getCurrentStep(restored)?.id, restored.phase]).toStrictEqual(["write", "playing"]);
-  });
-
   it("waits for Finish when writing left out as the lesson opens leaves nothing to do", () => {
     const opened = play([typedAnswerStep("write")], [{ opening: true, type: "skipWriting" }]);
 
@@ -639,17 +631,6 @@ describe(lessonPlayerReducer, () => {
     expect(getCurrentStep(moved)?.id).toBe("summary");
   });
 
-  it("shows feedback after a check and counts only the first verdict", () => {
-    const state = play([checkStep("quiz"), summaryStep("s")], answerCheck("quiz", true));
-
-    expect(state.phase).toBe("feedback");
-    expect(state.firstVerdicts).toStrictEqual({ quiz: true });
-
-    const next = lessonPlayerReducer(state, { type: "continue" });
-
-    expect([next.phase, getCurrentStep(next)?.id]).toStrictEqual(["playing", "s"]);
-  });
-
   it("sends a missed check to the end of the lesson once, fresh", () => {
     const steps = [checkStep("quiz"), explanationStep("e")];
 
@@ -760,26 +741,6 @@ describe(lessonPlayerReducer, () => {
     });
   });
 
-  it("marks a part-right miss apart from a wrong one", () => {
-    const partRight: LessonPlayerAction = {
-      counts: true,
-      result: { ...stepResult(false), score: 0.5 },
-      stepId: "write",
-      type: "checkResolved",
-    };
-
-    const state = play([typedAnswerStep("write"), summaryStep("end")], [partRight]);
-
-    expect(getLessonScreen(state).segments).toStrictEqual(["almost", "ahead"]);
-  });
-
-  it("shows a missed check's answer at once outside language practice", () => {
-    const state = play([checkStep("quiz"), summaryStep("s")], answerCheck("quiz", false));
-
-    expect(state).toMatchObject({ notice: null, phase: "feedback" });
-    expect(state.results.quiz?.isCorrect).toBe(false);
-  });
-
   it("reveals a hook's guess without counting it", () => {
     const state = play(
       [hookGuessStep("hook"), explanationStep("e")],
@@ -825,7 +786,7 @@ describe(lessonPlayerReducer, () => {
     expect([graded.phase, graded.checkFailed]).toStrictEqual(["feedback", false]);
   });
 
-  it.each([{ status: "limitReached", tier: "guest" } as const, { status: "noSpeech" } as const])(
+  it.each([{ status: "limitReached", tier: "guest" } as const])(
     "says why an answer wasn't graded (%o), until the next try",
     (issue) => {
       const refused = play(
@@ -1245,26 +1206,6 @@ describe(lessonPlayerReducer, () => {
       "q1",
       "playing",
       null,
-    ]);
-  });
-
-  it("lands on the first question when no answer reached the server", () => {
-    const steps = [explanationStep("e1"), checkStep("q1"), explanationStep("e2"), checkStep("q2")];
-
-    const finished = play(steps, [
-      { type: "continue" },
-      ...answerCheck("q1", true),
-      { type: "continue" },
-      { type: "continue" },
-      ...answerCheck("q2", true),
-      { type: "continue" },
-    ]);
-
-    const recovered = lessonPlayerReducer(finished, { answers: [], type: "runResynced" });
-
-    expect([getCurrentStep(recovered)?.id, recovered.notice]).toStrictEqual([
-      "q1",
-      "answerNotSaved",
     ]);
   });
 

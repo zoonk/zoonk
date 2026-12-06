@@ -36,8 +36,7 @@ export async function GET(request: NextRequest) {
 
   const t = await getExtracted({ locale });
   const next = getSafeAppRelativePath(request.nextUrl.searchParams.get("next"));
-  const loginPath = getPathname({ href: "/login", locale });
-  const href = next ? `${loginPath}?${new URLSearchParams({ next })}` : loginPath;
+  const href = getPathname({ href: { pathname: "/login", query: next ? { next } : "" }, locale });
 
   const title = escapeHtml(
     t({ description: "Signing the learner in failed.", message: "We couldn't sign you in." }),

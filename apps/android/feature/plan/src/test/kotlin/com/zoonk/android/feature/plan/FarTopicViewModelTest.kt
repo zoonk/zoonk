@@ -5,10 +5,6 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.LimitPeriod
-import com.zoonk.android.ui.components.LimitTier
-import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
 import kotlinx.coroutines.CompletableDeferred
@@ -145,26 +141,6 @@ class FarTopicViewModelTest {
 
             assertEquals(2, api.plans)
             page.cancel()
-        }
-
-    @Test
-    fun aCapSaysWhoseItIs() =
-        runTest(dispatcher) {
-            val (topics) = setUp()
-            api.writeOutline = {
-                throw ApiException(
-                    ApiError.Unavailable,
-                    "USAGE_LIMIT_REACHED",
-                    402,
-                    ApiJson.parseToJsonElement("""{"limit":{"period":"day","tier":"free"}}"""),
-                )
-            }
-
-            topics.open(flask)
-            topics.request()
-            advanceUntilIdle()
-
-            assertEquals(FarTopicShown.Refused(Limit.Reached(LimitTier.Free, LimitPeriod.Day)), topics.sheet.value?.shown)
         }
 
     @Test

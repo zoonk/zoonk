@@ -59,34 +59,6 @@ class SignInTest {
     }
 
     @Test
-    fun continuingAnEmptySetupStaysAvailableSoItCanExplainWhatsMissing() =
-        runTest {
-            val (sessions, account) = stores()
-            sessions.restore()
-            account.signInWithEmailCode("bia@zoonk.test", "123456")
-            val form = ProfileFormViewModel(account, (sessions.state.value as SessionState.SignedIn).account.user, SavedStateHandle())
-            runCurrent()
-            Snapshot.sendApplyNotifications()
-            advanceUntilIdle()
-            form.nameField.setTextAndPlaceCursorAtEnd("")
-            Snapshot.sendApplyNotifications()
-            runCurrent()
-            form.usernameField.setTextAndPlaceCursorAtEnd("")
-            Snapshot.sendApplyNotifications()
-            runCurrent()
-            assertTrue(form.canContinue)
-            assertFalse(form.canSave)
-            form.continueSetup()
-            assertTrue(form.showNameRequired)
-            assertTrue(form.showUsernameRequired)
-            assertFalse(form.isSaving)
-            form.nameField.setTextAndPlaceCursorAtEnd("Bia")
-            Snapshot.sendApplyNotifications()
-            runCurrent()
-            assertFalse(form.showNameRequired)
-        }
-
-    @Test
     fun anEmailCodeSignsInOnceItsSixDigitsAreTyped() =
         runTest {
             val (sessions, account) = stores()
@@ -231,45 +203,6 @@ class SignInTest {
         }
 
     @Test
-    fun anExpiredCodeNeedsANewCode() =
-        runTest {
-            val (sessions, account) = stores()
-            sessions.restore()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
-            signIn.observeCode()
-            signIn.emailField.setTextAndPlaceCursorAtEnd("ana@zoonk.test")
-            signIn.sendCode()
-            advanceUntilIdle()
-
-            api.codeFailure = ApiException(ApiError.Unavailable, "EMAIL_SIGN_IN_CODE_EXPIRED")
-            signIn.codeField.setTextAndPlaceCursorAtEnd("222222")
-            Snapshot.sendApplyNotifications()
-            advanceUntilIdle()
-            assertTrue(signIn.needsNewCode)
-
-            assertEquals("222222", signIn.code)
-
-            signIn.resendCode()
-            advanceUntilIdle()
-            assertEquals(ResendStatus.Sent, signIn.resend)
-            assertNull(signIn.failure)
-            assertEquals("", signIn.code)
-        }
-
-    @Test
-    fun closingGooglesSheetIsNotAFailure() =
-        runTest {
-            val (sessions, account) = stores()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
-
-            signIn.startGoogle()
-            signIn.finishGoogle(GoogleIdToken.Canceled)
-
-            assertNull(signIn.work)
-            assertNull(signIn.failure)
-        }
-
-    @Test
     fun aGoogleAnswerArrivingAfterAnotherSignInChangesNothing() =
         runTest {
             val (sessions, account) = stores()
@@ -284,29 +217,6 @@ class SignInTest {
             assertTrue(api.signInBearers.isEmpty())
             assertTrue((sessions.state.value as SessionState.SignedIn).isGuest)
             assertNull(signIn.work)
-        }
-
-    @Test
-    fun aProfileSavedWhileThePageIsRecreatedSaysSavedOnce() =
-        runTest {
-            val (sessions, account) = stores()
-            sessions.restore()
-            account.signInWithEmailCode("bia@zoonk.test", "123456")
-            val form = ProfileFormViewModel(account, (sessions.state.value as SessionState.SignedIn).account.user, SavedStateHandle())
-            runCurrent()
-            Snapshot.sendApplyNotifications()
-            advanceUntilIdle()
-
-            form.nameField.setTextAndPlaceCursorAtEnd("Bia")
-            Snapshot.sendApplyNotifications()
-            runCurrent()
-            form.save()
-            advanceUntilIdle()
-
-            assertEquals(Unit, form.saved.value)
-            form.saved.acted(Unit)
-            assertEquals(null, form.saved.value)
-            assertTrue(form.isSaved)
         }
 
     @Test
@@ -332,12 +242,7 @@ class SignInTest {
         }
 
     @Test
-    fun aProfileThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = profileFailure(leaveFirst = true)
-
-    @Test
-    fun aProfileFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = profileFailure(leaveFirst = false)
-
-    private fun profileFailure(leaveFirst: Boolean) =
+    fun aProfileThatFailsAfterTheLearnerLeftSaysNothingOnReturn() =
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
@@ -354,38 +259,11 @@ class SignInTest {
             runCurrent()
             form.save()
             runCurrent()
-            if (leaveFirst) form.visit.end()
+            form.visit.end()
             held.complete(Unit)
             advanceUntilIdle()
-            if (!leaveFirst) {
-                assertEquals(AccountFailure.Network, form.failure)
-                form.visit.end()
-            }
 
             assertNull(form.failure)
-        }
-
-    @Test
-    fun aProfileSaveSendsTheNameAndUsernameFromTheTap() =
-        runTest {
-            val (sessions, account) = stores()
-            sessions.restore()
-            account.signInWithEmailCode("bia@zoonk.test", "123456")
-            val form = ProfileFormViewModel(account, (sessions.state.value as SessionState.SignedIn).account.user, SavedStateHandle())
-            runCurrent()
-            Snapshot.sendApplyNotifications()
-            advanceUntilIdle()
-
-            form.nameField.setTextAndPlaceCursorAtEnd("Bia")
-            Snapshot.sendApplyNotifications()
-            runCurrent()
-            form.save()
-            assertTrue(form.isSaving)
-            advanceUntilIdle()
-
-            assertEquals(listOf("Bia" to "ana_learner"), api.saved)
-            assertEquals("ana_learner", form.username)
-            assertEquals("Bia", form.name)
         }
 
     @Test

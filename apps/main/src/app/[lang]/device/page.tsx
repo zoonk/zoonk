@@ -1,7 +1,7 @@
 import { MainDocumentLink } from "@/components/main-document-link";
 import { ColumnScreen } from "@/components/public/column-screen";
 import { getAppLocale } from "@/i18n/locale";
-import { getPathname } from "@/i18n/navigation";
+import { getLoginPath } from "@/lib/auth/login-href";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -96,9 +96,9 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
   const userCode = typeof userCodeParam === "string" ? userCodeParam : undefined;
 
   if (!session || session.user.isAnonymous) {
-    const back = getPathname({
-      href: userCode ? { pathname: "/device", query: { user_code: userCode } } : "/device",
+    const login = getLoginPath({
       locale,
+      next: userCode ? { pathname: "/device", query: { user_code: userCode } } : "/device",
     });
 
     return (
@@ -114,11 +114,7 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
         </p>
         <BottomBar>
           <BottomBarActions>
-            <MainDocumentLink
-              href={`${getPathname({ href: "/login", locale })}?next=${encodeURIComponent(back)}`}
-            >
-              {t("Log in")}
-            </MainDocumentLink>
+            <MainDocumentLink href={login}>{t("Log in")}</MainDocumentLink>
           </BottomBarActions>
         </BottomBar>
       </>

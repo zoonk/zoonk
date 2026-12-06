@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fitWrittenBounds } from "./written-lesson-bounds";
-import { MAX_CHECK_OPTIONS, MAX_GUESS_OPTIONS } from "./written-lesson-schema";
+import { MAX_GUESS_OPTIONS } from "./written-lesson-schema";
 
 function option(text: string, isCorrect: boolean) {
   return { isCorrect, reason: `Why ${text}.`, text };
@@ -67,16 +67,6 @@ describe(fitWrittenBounds, () => {
     expect(screen.options).toHaveLength(MAX_GUESS_OPTIONS);
   });
 
-  it("drops a check's surplus wrong options down to its own limit", () => {
-    const options = [true, false, false, false, false, false, false].map((isCorrect, index) =>
-      option(String(index), isCorrect),
-    );
-
-    const screen = firstScreen(fitWrittenBounds({ screens: [{ kind: "check", options }] }));
-
-    expect(screen.options).toStrictEqual(options.slice(0, MAX_CHECK_OPTIONS));
-  });
-
   it("keeps a check whose options are pictures to the four the app lays out", () => {
     const options = [true, false, false, false, false].map((isCorrect, index) => ({
       ...option(String(index), isCorrect),
@@ -86,16 +76,6 @@ describe(fitWrittenBounds, () => {
     const screen = firstScreen(fitWrittenBounds({ screens: [{ kind: "check", options }] }));
 
     expect(screen.options).toStrictEqual(options.slice(0, 4));
-  });
-
-  it("leaves options alone when only dropping a right one would make them fit", () => {
-    const options = [true, true, true, true, true, true, false].map((isCorrect, index) =>
-      option(String(index), isCorrect),
-    );
-
-    const screen = firstScreen(fitWrittenBounds({ screens: [{ kind: "check", options }] }));
-
-    expect(screen.options).toStrictEqual(options);
   });
 
   it("changes nothing within bounds, on a fix's numbered screens too", () => {

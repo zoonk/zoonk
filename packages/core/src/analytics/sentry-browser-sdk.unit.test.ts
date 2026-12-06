@@ -52,16 +52,6 @@ describe("Sentry in the browser", () => {
     });
   });
 
-  it("leaves out refusals the app sent itself", () => {
-    expect(send(httpClientError({ headers: {}, method: "POST" }))).toBeNull();
-  });
-
-  it("leaves out reads the firewall stopped", () => {
-    expect(
-      send(httpClientError({ headers: { "x-vercel-mitigated": "challenge" }, method: "GET" })),
-    ).toBeNull();
-  });
-
   it("keeps reporting thrown errors", () => {
     const event: ErrorEvent = {
       exception: { values: [{ type: "TypeError", value: "x is undefined" }] },

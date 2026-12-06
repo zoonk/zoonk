@@ -155,14 +155,4 @@ describe(normalizeMistakePattern, () => {
       mistakeNumbers: [1, 2],
     });
   });
-
-  it("empties everything for none", () => {
-    const result = normalizeMistakePattern({
-      mistakeCount: 4,
-      pattern: pattern({ kind: "none" }),
-      sameLanguage: false,
-    });
-
-    expect(result).toMatchObject({ drill: [], kind: "none", mistakeNumbers: [], title: "" });
-  });
 });

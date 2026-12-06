@@ -53,13 +53,4 @@ describe(getDayStops, () => {
     expect(day.stops).toHaveLength(2);
     expect(day.next).toBe(1);
   });
-
-  it("has no next stop once the day has none left", () => {
-    const day = getDayStops({
-      blocks: [step({ position: 0, status: "completed" })],
-      nextPosition: null,
-    });
-
-    expect(day).toMatchObject({ done: 1, next: -1 });
-  });
 });

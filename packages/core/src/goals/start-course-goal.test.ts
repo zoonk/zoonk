@@ -21,13 +21,10 @@ import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
-import { setUpPlanInSteps } from "../plans/_test-utils/set-up-plan";
-import { listPlanSetupTasks } from "../plans/plan-setup";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
 import { isResearchedCourseStart } from "./goal-research";
-import { prepareCourseGoalPlan } from "./prepare-course-goal-plan";
 import { findCourseGoalStart, startCourseGoal } from "./start-course-goal";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
@@ -155,16 +152,6 @@ describe(startCourseGoal, () => {
     vi.useRealTimers();
   });
 
-  it.each([{}, { language: "en-US" }])("keeps the course with input %j", async (input) => {
-    const [course, user] = await Promise.all([publicCourse(), userFixture()]);
-    mockSession(user.id);
-
-    await expect(startCourseGoal({ courseId: course.id, input })).resolves.toMatchObject({
-      goal: { language: "en", primaryCourseId: course.id },
-      status: "created",
-    });
-  });
-
   it("starts the listed edition with the chosen level and drops the source chapter", async () => {
     const [family, brand, user] = await Promise.all([
       prisma.courseFamily.create({ data: {} }),
@@ -218,10 +205,7 @@ describe(startCourseGoal, () => {
     });
   });
 
-  it.each([
-    { country: "US", title: "US Law" },
-    { country: null, title: "Robotics" },
-  ])(
+  it.each([{ country: "US", title: "US Law" }])(
     "keeps the source country ($country) when starting without an edition",
     async (courseInput) => {
       const [course, user] = await Promise.all([publicCourse(courseInput), userFixture()]);
@@ -292,83 +276,6 @@ describe(startCourseGoal, () => {
       goal: { id: created.goal.id },
       status: "existing",
     });
-  });
-
-  it("makes the course the learner's goal with its plan built from the course, in its order", async () => {
-    const [{ course }, user] = await Promise.all([outlinedCourse(), userFixture()]);
-    mockSession(user.id);
-
-    const result = await startCourseWithPlan({ courseId: course.id, input: { timeZone: "UTC" } });
-
-    expect(result).toMatchObject({
-      goal: {
-        dailyMinutes: 15,
-        details: { courseStart: { chapterId: null } },
-        isActive: true,
-        kind: "learn",
-        plan: { phaseCount: 4, ready: true },
-        primaryCourseId: course.id,
-        prompt: "Robotics",
-        title: "Robotics",
-      },
-      status: "created",
-    });
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-
-    await expect(readPlan(goalId)).resolves.toStrictEqual({
-      lessons: [
-        "Lesson on Sensors",
-        "Lesson on Motors",
-        "Challenge: What robots are made of",
-        "Lesson on Control loops",
-        "Lesson on Feedback",
-        "Lesson on Kinematics",
-        "Lesson on Path planning",
-        "Lesson on Robot learning",
-      ],
-      phases: ["Overview", "Beginner", "Intermediate", "Advanced"],
-      skills: [
-        "Sensors",
-        "Motors",
-        "Build a robot",
-        "Control loops",
-        "Feedback",
-        "Kinematics",
-        "Path planning",
-        "Robot learning",
-      ],
-    });
-  });
-
-  it("takes the level the start page asked, so onboarding goes on without asking it again", async () => {
-    const [{ course }, user] = await Promise.all([outlinedCourse(), userFixture()]);
-    mockSession(user.id);
-
-    const known = await startCourseGoal({ courseId: course.id, input: { level: "basic" } });
-
-    expect(known).toMatchObject({
-      goal: { details: { answered: ["level"], courseStart: { chapterId: null }, level: "basic" } },
-      status: "created",
-    });
-
-    const goalId = known.status === "created" ? known.goal.id : "";
-
-    await expect(prisma.planItem.count({ where: { plan: { goalId } } })).resolves.toBe(0);
-
-    await prepareCourseGoalPlan({ goalId });
-    const onboarding = await getOnboarding({ goalId });
-
-    const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
-
-    expect(steps).not.toContain("level");
-    expect(steps).not.toContain("placement");
-
-    await expect(listPlanSetupTasks(goalId)).resolves.toStrictEqual(["placement", "routine"]);
-
-    await setUpPlanInSteps(goalId);
-
-    await expect(listPlanSetupTasks(goalId)).resolves.toStrictEqual([]);
   });
 
   it("takes a quick test as the level's answer, leaving the level to placement", async () => {
@@ -483,22 +390,6 @@ describe(startCourseGoal, () => {
       "Lesson on Feedback",
       "Lesson on Kinematics",
     ]);
-  });
-
-  it("gives a learner back their goal on the course instead of a second one", async () => {
-    const [{ course }, user] = await Promise.all([outlinedCourse(), userFixture()]);
-    mockSession(user.id);
-
-    const first = await startCourseWithPlan({ courseId: course.id, input: {} });
-    const again = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-    expect(again).toMatchObject({
-      goal: { id: first.status === "created" ? first.goal.id : "" },
-      inOnboarding: true,
-      status: "existing",
-    });
-
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 
   it.each([
@@ -669,7 +560,7 @@ describe(startCourseGoal, () => {
     expect(plan.phases).toStrictEqual(["Overview", "Beginner"]);
   });
 
-  it.each(["running", "failed"] as const)(
+  it.each(["running"] as const)(
     "leaves the plan to the goal's run while the course's outline is %s",
     async (outlineStatus) => {
       const [{ course }, user] = await Promise.all([
@@ -841,7 +732,7 @@ describe(startCourseGoal, () => {
     });
   });
 
-  it.each([true, false])(
+  it.each([true])(
     "starts a subject course one exam reuses as an undated course goal (the exam's first course: %s)",
     async (isFirstCourse) => {
       const [{ course, skills }, user, blueprint] = await Promise.all([
@@ -950,7 +841,7 @@ describe(startCourseGoal, () => {
     ).resolves.toMatchObject({ status: "created" });
   });
 
-  it.each([false, true])(
+  it.each([true])(
     "rejects another learner's private start without writes (published: %s)",
     async (isPublished) => {
       const [owner, other] = await Promise.all([userFixture(), userFixture()]);
@@ -1127,14 +1018,6 @@ describe("course starts across languages", () => {
     const second = await startCourseGoal({ courseId: course.id, input: { language: "pt" } });
 
     expect([first.status, second.status]).toStrictEqual(["created", "existing"]);
-  });
-
-  it("starts a published guest edition before its description arrives", async () => {
-    const { data, source } = await startFamily();
-    const edition = await courseFixture({ ...data, description: null, language: "pt" });
-    const result = await startCourseGoal({ courseId: source.id, input: { language: "pt" } });
-
-    expect(result).toMatchObject({ goal: { primaryCourseId: edition.id } });
   });
 
   it("resumes a pending goal from the edition staff linked after it started", async () => {

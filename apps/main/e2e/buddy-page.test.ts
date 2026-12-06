@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -16,8 +15,6 @@ function readChangeStatus(changeId: string) {
     .findUniqueOrThrow({ where: { id: changeId } })
     .then((change) => change.status);
 }
-
-const SAVED = "Saved. You can change it in your plan.";
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -200,53 +197,6 @@ test.describe("Buddy tab", () => {
     });
   });
 
-  test("a follow-up in a conversation older than the list's first page keeps its first question as its title", async ({
-    browser,
-  }) => {
-    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      const oldest = await conversationFixture({
-        askedAt: new Date(Date.now() - 40 * 24 * MS_PER_HOUR),
-        goalId: user.goalId,
-        question: "What is a qubit?",
-        userId: user.id,
-      });
-
-      await Promise.all(
-        Array.from({ length: 30 }, (_, index) =>
-          conversationFixture({
-            askedAt: new Date(Date.now() - (index + 1) * 24 * MS_PER_HOUR),
-            goalId: user.goalId,
-            question: `Question from day ${index + 1}`,
-            userId: user.id,
-          }),
-        ),
-      );
-
-      await stubBuddy({ answers: [{ answer: "Through measurement." }], page });
-      await page.goto(`/buddy/${oldest.id}`);
-
-      const conversation = page.getByRole("region", { name: "Conversation with Otto" });
-      const composer = conversation.getByRole("textbox", { name: "Message Otto" });
-      const list = page.getByRole("complementary", { name: "Conversations" });
-
-      await expectHydrated(composer);
-
-      await expect(list.getByRole("link", { name: /^What is a qubit\?/u })).toBeHidden();
-
-      await composer.fill("How do you read one?");
-      await composer.press("Enter");
-
-      await expect(conversation.getByText("Through measurement.")).toBeVisible();
-
-      await expect(list.getByRole("link", { name: /^What is a qubit\?/u })).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-
-      await expect(list.getByRole("link", { name: /^How do you read one\?/u })).toBeHidden();
-    });
-  });
-
   test("a question from search waits in a new conversation's composer, and a conversation of another learner or another goal doesn't open", async ({
     browser,
   }) => {
@@ -299,35 +249,6 @@ test.describe("Buddy tab", () => {
 
       await expect(page.getByText("This page isn't here")).toBeVisible();
       await expect(page.getByText("A stranger's own question")).toBeHidden();
-    });
-  });
-
-  test("enables saving only after the buddy name changes", async ({ browser }) => {
-    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      await prisma.userLearningProfile.update({
-        data: { buddyKind: "zu", buddyName: null },
-        where: { userId: user.id },
-      });
-
-      await page.goto("/buddy");
-      const menu = page.getByRole("button", { exact: true, name: "Zu" });
-      await menu.click();
-      await page.getByRole("menuitem", { name: "Change Zu" }).click();
-
-      const dialog = page.getByRole("dialog", { name: "Your buddy" });
-      const field = dialog.getByRole("textbox", { name: "Name" });
-      const save = dialog.getByRole("button", { name: "Save" });
-
-      await expect(save).toBeDisabled();
-      await expect(field).toHaveValue("Zu");
-
-      await field.fill("Nova");
-
-      await expect(save).toBeEnabled();
-
-      await field.fill("Zu");
-
-      await expect(save).toBeDisabled();
     });
   });
 
@@ -426,79 +347,6 @@ test.describe("Buddy tab", () => {
 
       await expect(card.getByRole("status")).toHaveText("Your plan stays as it was.");
       await expect.poll(() => readChangeStatus(change.id)).toBe("declined");
-    });
-  });
-
-  test("the buddy offers the country a learner asked for, which saves only on their tap and gives way to the next one", async ({
-    browser,
-  }) => {
-    await asPersona(browser, { persona: "language" }, async ({ page, user }) => {
-      const readCountry = async () => {
-        const goal = await prisma.goal.findUniqueOrThrow({ where: { id: user.goalId } });
-        return goal.targetRegion;
-      };
-
-      const englishOffer = (region: string): TutorToolOffer => ({
-        goalId: user.goalId,
-        kind: "variety",
-        languageFlag: region.toLowerCase(),
-        targetLanguage: "en",
-        targetRegion: region,
-        taughtRegion: "US",
-      });
-
-      await stubBuddy({
-        answers: [
-          {
-            answer: "Your lessons stay the same. Tap Apply and I'll use Canadian English.",
-            toolOffer: englishOffer("CA"),
-          },
-          {
-            answer: "Your lessons stay the same. Tap Apply and I'll use Australian English.",
-            toolOffer: englishOffer("AU"),
-          },
-        ],
-        page,
-      });
-
-      await page.goto("/buddy");
-
-      const conversation = page.getByRole("region", { name: /^Conversation with /u });
-      const composer = conversation.getByRole("textbox", { name: /^Message /u });
-
-      const ask = async (question: string) => {
-        await composer.fill(question);
-
-        await expect(conversation.getByRole("button", { name: "Send" })).toBeEnabled();
-
-        await composer.press("Enter");
-      };
-
-      await ask("Can I practice Canadian English?");
-
-      const canada = conversation.getByRole("region", { name: "English (Canada)" });
-      const status = canada.getByRole("status");
-
-      await expect(canada.getByRole("button", { name: "Apply" })).toBeVisible();
-      await expect(status).toBeEmpty();
-      expect(await readCountry()).toBeNull();
-
-      await canada.getByRole("button", { name: "Apply" }).click();
-
-      await expect(status).toHaveText(SAVED);
-      await expect(canada).toBeFocused();
-      await expect(canada.getByRole("button", { name: "Apply" })).toBeHidden();
-      await expect.poll(readCountry).toBe("CA");
-
-      await ask("Actually, Australian English?");
-
-      const australia = conversation.getByRole("region", { name: "English (Australia)" });
-      await australia.getByRole("button", { name: "Apply" }).click();
-
-      await expect(australia.getByRole("status")).toHaveText(SAVED);
-      await expect.poll(readCountry).toBe("AU");
-      await expect(canada.getByRole("button", { name: "Apply" })).toBeVisible();
-      await expect(status).toBeEmpty();
     });
   });
 

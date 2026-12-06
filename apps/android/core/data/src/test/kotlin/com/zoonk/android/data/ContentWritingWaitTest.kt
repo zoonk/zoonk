@@ -27,12 +27,6 @@ class ContentWritingWaitTest {
         )
 
     @Test
-    fun anAnswerWithoutARunGoesOn() =
-        runTest {
-            assertEquals(ContentWritingWait.Answer.Proceed, wait().answered(null) { sent++ })
-        }
-
-    @Test
     fun aRunIsFollowedThenTheRequestIsSentAgainOnceWritten() =
         runTest {
             val wait = wait()

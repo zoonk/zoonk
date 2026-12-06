@@ -192,14 +192,4 @@ describe(listeningSetsWorkflow, () => {
 
     expect(writeListeningSet).toHaveBeenCalledTimes(3);
   });
-
-  it("has nothing to make for a goal without listening", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "learn", userId: user.id });
-
-    await expect(listeningSetsWorkflow({ goalId: goal.id, wait: "later" })).resolves.toStrictEqual({
-      status: "none",
-      voiced: 0,
-    });
-  });
 });

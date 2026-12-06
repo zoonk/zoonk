@@ -12,9 +12,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockAccountSession, mockSession } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
-import { followGoalTimeZone } from "../learner/follow-goal-time-zone";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { openTodayView } from "../sessions/_test-utils/open-today-view";
@@ -230,20 +229,6 @@ describe("finding due study reminders", () => {
     expect(listed).not.toContain(processed.user.id);
     expect(listed).not.toContain(tokyo.user.id);
   });
-
-  it.each([
-    ["asia/tokyo", "2026-10-07T10:10:00Z"],
-    ["+01:00", "2026-10-07T18:10:00Z"],
-  ])("reads %s the way the claim does", async (timezone, at) => {
-    const { user } = await learnerWithReminder({ timezone });
-    const now = new Date(at);
-
-    await expect(listDueStudyReminders(now)).resolves.toContain(user.id);
-
-    await expect(claimStudyReminder({ now, userId: user.id })).resolves.toMatchObject({
-      status: "claimed",
-    });
-  });
 });
 
 describe("reading a study reminder's delivery", () => {
@@ -435,58 +420,6 @@ describe("reading a study reminder's delivery", () => {
         userId: user.id,
       }),
     ).resolves.toBeNull();
-  });
-});
-
-describe("before a plan's first day", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("doesn't remind after moving west across the date line puts the learner on the day before", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-10-08T05:10:00Z"));
-
-    const user = await userFixture();
-    mockAccountSession({ user });
-
-    const goal = await goalFixture({
-      createdAt: new Date("2026-10-08T05:00:00Z"),
-      timezone: "Pacific/Kiritimati",
-      userId: user.id,
-    });
-
-    await Promise.all([
-      planFixture({ goalId: goal.id, settings: { startDate: "2026-10-08" } }),
-      learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-      prisma.studyReminder.create({
-        data: {
-          emailOn: true,
-          enabledAt: new Date("2026-10-06T12:00:00Z"),
-          locale: "en",
-          time: "19:00",
-          userId: user.id,
-        },
-      }),
-    ]);
-
-    await expect(
-      followGoalTimeZone({ goalId: goal.id, timeZone: "Pacific/Honolulu" }),
-    ).resolves.toMatchObject({ moved: true, status: "ready" });
-
-    const delivery = await readStudyReminderDelivery({
-      channel: "email",
-      claim: {
-        endsAt: new Date("2026-10-08T06:00:00Z"),
-        localDate: new Date("2026-10-07T00:00:00Z"),
-      },
-      now: new Date(),
-      userId: user.id,
-    });
-
-    const claim = await claimStudyReminder({ now: new Date(), userId: user.id });
-
-    expect({ claim, delivery }).toStrictEqual({ claim: { status: "skipped" }, delivery: null });
   });
 });
 

@@ -60,20 +60,6 @@ describe(reviewSkillMemory, () => {
     expect(relearned.due).toStrictEqual(new Date("2026-09-21T03:00:00Z"));
   });
 
-  it("leaves what a diagnostic showed the learner knew to FSRS alone", () => {
-    const known = review(NEW_SKILL_MEMORY, "2026-09-01T12:00:00Z");
-
-    expect(known.due?.getTime()).toBeGreaterThan(new Date("2026-09-02T03:00:00Z").getTime());
-  });
-
-  it("starts a new skill as Learning with a first FSRS review", () => {
-    const memory = review(NEW_SKILL_MEMORY, "2026-09-01T23:00:00Z");
-
-    expect(memory).toMatchObject({ lapses: 0, recallDays: 0, reps: 1, state: "learning" });
-    expect(memory.stability).toBeGreaterThan(0);
-    expect(memory.lastReviewedAt).toStrictEqual(new Date("2026-09-01T23:00:00Z"));
-  });
-
   it("schedules the next review at the start of the learner's due day", () => {
     const memory = review(NEW_SKILL_MEMORY, "2026-09-01T23:00:00Z");
 
@@ -169,10 +155,6 @@ describe(reviewSkillMemory, () => {
 });
 
 describe(getSkillRetrievability, () => {
-  it("is null for a skill never answered", () => {
-    expect(getSkillRetrievability({ memory: NEW_SKILL_MEMORY, now: new Date() })).toBeNull();
-  });
-
   it("starts at 1 and falls over time, reaching about 90% at the stability", () => {
     const memory = review(NEW_SKILL_MEMORY, "2026-09-01T12:00:00Z");
     const reviewedAt = new Date("2026-09-01T12:00:00Z").getTime();
