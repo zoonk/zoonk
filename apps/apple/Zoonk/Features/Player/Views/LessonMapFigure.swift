@@ -173,7 +173,8 @@ struct LessonMapModel {
   /// A region's value with the map's unit, or its class's label on a map without values.
   func reading(_ region: LessonMapVisual.Region) -> String {
     if let value = region.value {
-      return ActivityNumberFormat.format(value, unit: map.unit, digits: writtenFractionDigits(value))
+      return ActivityNumberFormat.format(
+        value, unit: map.unit, digits: writtenFractionDigits(value))
     }
 
     return classOf[region.id].map { map.classes[$0].label } ?? ""

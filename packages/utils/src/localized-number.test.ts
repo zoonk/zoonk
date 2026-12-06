@@ -230,7 +230,7 @@ describe(writtenFractionDigits, () => {
     expect(writtenFractionDigits(12.6)).toBe(1);
     expect(writtenFractionDigits(7)).toBe(0);
     expect(writtenFractionDigits(-0.5)).toBe(1);
-    expect(writtenFractionDigits(0.123_456)).toBe(3);
+    expect(writtenFractionDigits(0.1234)).toBe(3);
 
     expect(
       formatLocalizedNumber({

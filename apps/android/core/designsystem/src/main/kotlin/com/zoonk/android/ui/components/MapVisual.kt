@@ -445,7 +445,15 @@ private fun regionValue(
 
 /** The decimals a value was written with, up to three, so a value just past a range's limit never rounds onto it. */
 internal fun writtenFractionDigits(value: Double): Int =
-    if (value.isFinite()) java.math.BigDecimal(value.toString()).stripTrailingZeros().scale().coerceIn(0, 3) else 0
+    if (value.isFinite()) {
+        java.math
+            .BigDecimal(value.toString())
+            .stripTrailingZeros()
+            .scale()
+            .coerceIn(0, 3)
+    } else {
+        0
+    }
 
 /** One class's regions by name, each with its value, row by row in two columns while they fit. */
 @Composable
@@ -467,7 +475,10 @@ private fun MapClassRegions(
                     ) {
                         Text(entry.region.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         entry.region.value?.let {
-                            Text(formatAmount(it, locale, visual.unit, maximumFractionDigits = writtenFractionDigits(it)), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
+                            Text(
+                                formatAmount(it, locale, visual.unit, maximumFractionDigits = writtenFractionDigits(it)),
+                                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                            )
                         }
                     }
                 }
