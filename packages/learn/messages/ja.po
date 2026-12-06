@@ -648,6 +648,7 @@ msgid "This lesson isn't available"
 msgstr "このレッスンは利用できません"
 
 #: src/_components/lesson-not-written-notice.tsx
+#: src/journey/unit-call-row.tsx
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "-rTwFN"
 msgid "Your plan goes on without it."
@@ -2288,9 +2289,11 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "伝えること"
 
+#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
 #. The name of a study step: the week's live voice call in the language being learned.
 #: src/challenge/challenge-call-intro.tsx
+#: src/language-aim/language-focus.tsx
 #: src/language/conversation/conversation-labels.ts
 #: src/language/conversation/conversation-live.tsx
 #: src/session/use-block-copy.ts
@@ -5056,6 +5059,7 @@ msgid ", up next"
 msgstr "、次のフェーズ"
 
 #: src/journey/path-phase-row.tsx
+#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 #: src/session/session-queue.tsx
@@ -5431,11 +5435,49 @@ msgctxt "vzHrGX"
 msgid "Here's what to study next."
 msgstr "次に学ぶ内容はこちらです。"
 
+#: src/journey/unit-call-row.tsx
+#: src/today/today-block-row.tsx
+msgctxt "bUQLj8"
+msgid ", skipped"
+msgstr "、スキップ済み"
+
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
 msgid "How far do you want to go?"
 msgstr "どのレベルを目指しますか？"
+
+#. A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.
+#: src/language-aim/language-focus.tsx
+msgctxt "r0q_a1"
+msgid "Balanced"
+msgstr ""
+
+#. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
+#: src/language-aim/language-focus.tsx
+msgctxt "mUFo4P"
+msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
+msgstr ""
+
+#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#: src/language-aim/language-focus.tsx
+msgctxt "P-v23D"
+msgid "More speaking: a short call after each unit and practice you say out loud"
+msgstr ""
+
+#. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
+#: src/language-aim/language-focus.tsx
+msgctxt "8hQwmQ"
+msgid "What to practice most"
+msgstr ""
+
+#: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/understood-aim-picker.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "{field}を編集"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -5727,7 +5769,9 @@ msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "会話を開始できませんでした。少し待ってから、もう一度試してください。"
 
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "7YNWfY"
 msgid "Call {name}"
 msgstr "{name}さんと会話練習をする"
@@ -5937,7 +5981,9 @@ msgctxt "WPHuGO"
 msgid "Unit challenge"
 msgstr "ユニットチャレンジ"
 
+#. A short live voice call after a unit whose character and situation aren't written yet.
 #: src/language/conversation/conversation-labels.ts
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
 msgstr "会話練習"
@@ -9999,13 +10045,6 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "よく理解している科目"
 
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "{field}を編集"
-
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
@@ -11019,6 +11058,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "試験日を{date}ごろに変更しますか？"
 
+#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
+#: src/plan/use-change-sentence.ts
+msgctxt "8CYih_"
+msgid "You skipped most of your calls lately."
+msgstr ""
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11193,6 +11238,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "{level}まで学びますか？"
 
+#. Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.
+#: src/plan/use-operation-question.ts
+msgctxt "qzofsr"
+msgid "Practice conversation most?"
+msgstr ""
+
+#. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
+#: src/plan/use-operation-question.ts
+msgctxt "PSLDPu"
+msgid "Practice every skill evenly?"
+msgstr ""
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11360,6 +11417,16 @@ msgstr "これからは解説を増やします。"
 msgctxt "0Ar6uy"
 msgid "You now study up to {level}."
 msgstr "学習範囲が{level}までになりました。"
+
+#: src/plan/use-operation-statement.ts
+msgctxt "69u3lp"
+msgid "Your plan now practices conversation most."
+msgstr ""
+
+#: src/plan/use-operation-statement.ts
+msgctxt "K39euK"
+msgid "Your plan now practices every skill evenly."
+msgstr ""
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12791,6 +12858,12 @@ msgctxt "mTTGVX"
 msgid "Skip this review for today"
 msgstr "今日はこの復習をスキップ"
 
+#. A menu item that skips the short live call after a unit. It doesn't come back another day.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "AsEGDY"
+msgid "Skip this call"
+msgstr ""
+
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx
 msgctxt "QHZcVg"
@@ -13606,20 +13679,9 @@ msgid "Keep learning"
 msgstr "学習を続ける"
 
 #: src/today/today-block-row.tsx
-msgctxt "bUQLj8"
-msgid ", skipped"
-msgstr "、スキップ済み"
-
-#: src/today/today-block-row.tsx
 msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr "、無料レッスンが戻るまでロック中"
-
-#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
-#: src/today/today-block-row.tsx
-msgctxt "pE58D7"
-msgid "Extra"
-msgstr "追加分"
 
 #: src/today/today-change-notice.tsx
 msgctxt "ZoDO4s"
@@ -13974,6 +14036,12 @@ msgstr "、下書き保存済み"
 msgctxt "0cmsKD"
 msgid "Your draft is saved"
 msgstr "下書きを保存しました"
+
+#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
+#: src/today/today-title-marks.tsx
+msgctxt "pE58D7"
+msgid "Extra"
+msgstr "追加分"
 
 #: src/today/today-up-next.tsx
 msgctxt "oAkgEE"
