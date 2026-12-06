@@ -1712,21 +1712,6 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "일별 활동"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "Mnl25I"
-msgid "Past month"
-msgstr "지난 한 달"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "zml1_y"
-msgid "Past 3 months"
-msgstr "지난 3개월"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "o0dtS_"
-msgid "Past year"
-msgstr "지난 1년"
-
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
 msgid "{count, plural, one {# day studied} other {# days studied}}"
@@ -1951,6 +1936,11 @@ msgstr "정답 {correct}개 / 전체 {total}개 (최근 {days}일)"
 msgctxt "Q0jtuV"
 msgid "Your belt, Energy, study days, right answers and when you do best."
 msgstr "내 띠, 에너지, 학습 일수, 정답 수와 점수가 가장 높은 때를 확인해 보세요."
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "CjJYVQ"
+msgid "Days studied"
+msgstr "학습한 날"
 
 #. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx

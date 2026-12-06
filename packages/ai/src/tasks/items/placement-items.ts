@@ -147,7 +147,11 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
 
   const prompt = selectPromptVariants({
     template: taskPrompt,
-    variants: { ...writes, trueFalse: writes.quick && params.quickFormat === "trueFalse" },
+    variants: {
+      ...writes,
+      languageGoal: Boolean(params.targetLanguage),
+      trueFalse: writes.quick && params.quickFormat === "trueFalse",
+    },
   });
 
   return fillPromptLanguages({
@@ -157,6 +161,7 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
     template: withItemRules(prompt, {
       field: false,
       formats,
+      language: params.language,
       languageGoal: Boolean(params.targetLanguage),
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
     }),

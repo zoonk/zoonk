@@ -162,6 +162,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
     template: withItemRules(setPrompt, {
       field: false,
       formats: [format],
+      language: params.language,
       languageGoal: Boolean(params.targetLanguage),
       pictures: false,
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
