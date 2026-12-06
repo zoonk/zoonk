@@ -568,12 +568,17 @@ private struct CallImproveStep: View {
         ForEach(words, id: \.word) { item in
           HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-              Text(item.word)
-                .typeWeight(.medium)
-                .typesettingLanguage(.init(identifier: language))
-              Text(item.respelling)
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
+              ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                  word(item.word, language: language)
+                  respelling(item.respelling)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                  word(item.word, language: language)
+                  respelling(item.respelling)
+                }
+              }
               Text(item.tip)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
@@ -592,6 +597,18 @@ private struct CallImproveStep: View {
 }
 
 extension CallImproveStep {
+  fileprivate func word(_ word: String, language: String) -> some View {
+    Text(word)
+      .typeWeight(.medium)
+      .typesettingLanguage(.init(identifier: language))
+  }
+
+  fileprivate func respelling(_ respelling: String) -> some View {
+    Text(respelling)
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+  }
+
   /// A line of the better way under its small label, as main's `DiffLines` labels them.
   fileprivate func labeled(_ label: Text, @ViewBuilder content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: 2) {
