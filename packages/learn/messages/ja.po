@@ -359,8 +359,7 @@ msgstr "ダウンロード"
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
-#: src/plan/plan-audience.tsx
-#: src/plan/plan-country.tsx
+#: src/plan/plan-change-dialog.tsx
 #: src/plan/plan-tool-sheet.tsx
 #: src/plan/study-everything.tsx
 msgctxt "47FYwb"
@@ -10492,6 +10491,12 @@ msgctxt "_Kx9qa"
 msgid "I work in this field"
 msgstr ""
 
+#. Confirms a new background for the goal
+#: src/plan/plan-audience.tsx
+msgctxt "ZjJ58j"
+msgid "Change background"
+msgstr ""
+
 #. Title of the question before a goal's lessons are written for another reader
 #: src/plan/plan-audience.tsx
 msgctxt "xGYlIf"
@@ -10508,12 +10513,6 @@ msgstr ""
 #: src/plan/plan-audience.tsx
 msgctxt "yKMfpb"
 msgid "We'll write your next lessons for someone new to this field. Finished lessons stay done."
-msgstr ""
-
-#. Confirms a new background for the goal
-#: src/plan/plan-audience.tsx
-msgctxt "ZjJ58j"
-msgid "Change background"
 msgstr ""
 
 #. Title of a choice between working in the field of the goal's subject or being new to it

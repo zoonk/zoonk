@@ -1,12 +1,5 @@
-"use client";
-
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
@@ -15,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { ChoiceList } from "../onboarding/choice-list";
+import { PlanChangeDialog } from "./plan-change-dialog";
 import { type PlanAudience, usePlanScreen } from "./plan-context";
 
 type Audience = PlanAudience["built"];
@@ -50,59 +44,43 @@ function ChangeAudienceDialog({
   const t = useExtracted();
 
   return (
-    <AlertDialog
-      onOpenChange={(next) => {
-        if (!next && !saving) {
-          onCancel();
-        }
-      }}
+    <PlanChangeDialog
+      confirmLabel={t({
+        description: "Confirms a new background for the goal",
+        message: "Change background",
+      })}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
       open={asking?.open ?? false}
+      saving={saving}
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {t({
-              description:
-                "Title of the question before a goal's lessons are written for another reader",
-              message: "Change your background?",
-            })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {asking?.audience === "practitioner"
-              ? t({
-                  description:
-                    "Under the question before switching to lessons for someone in the field",
-                  message:
-                    "We'll write your next lessons for someone who works in this field. Finished lessons stay done.",
-                })
-              : t({
-                  description: "Under the question before switching to lessons for a newcomer",
-                  message:
-                    "We'll write your next lessons for someone new to this field. Finished lessons stay done.",
-                })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={saving}>{t("Cancel")}</AlertDialogCancel>
-          <form action={onConfirm} className="contents">
-            <AlertDialogAction busy={saving} type="submit">
-              {t({
-                description: "Confirms a new background for the goal",
-                message: "Change background",
+      <AlertDialogHeader>
+        <AlertDialogTitle>
+          {t({
+            description:
+              "Title of the question before a goal's lessons are written for another reader",
+            message: "Change your background?",
+          })}
+        </AlertDialogTitle>
+        <AlertDialogDescription>
+          {asking?.audience === "practitioner"
+            ? t({
+                description:
+                  "Under the question before switching to lessons for someone in the field",
+                message:
+                  "We'll write your next lessons for someone who works in this field. Finished lessons stay done.",
+              })
+            : t({
+                description: "Under the question before switching to lessons for a newcomer",
+                message:
+                  "We'll write your next lessons for someone new to this field. Finished lessons stay done.",
               })}
-            </AlertDialogAction>
-          </form>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+    </PlanChangeDialog>
   );
 }
 
-/**
- * Whom the lessons are written for, as the learner says it about themselves. A new answer rebuilds
- * the plan, so it asks first; the old answer stays picked until the new one saves.
- */
 export function PlanAudienceChoice() {
   const t = useExtracted();
   const labelId = useId();

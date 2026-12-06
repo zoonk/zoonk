@@ -82,13 +82,10 @@ export type PlanContentCountry = {
   suggested: readonly SuggestedCountry[];
 };
 
-/** Whom a learn goal's lessons are written for, as core decides it. */
 export type PlanAudience = {
   built: "general" | "practitioner";
   choice: "general" | "practitioner" | null;
-  /** Resolves to whether it saved; a new audience rebuilds the plan in the background. */
   onChange: (audience: "general" | "practitioner") => Promise<boolean>;
-  /** Starts the failed rebuild again; resolves to whether it started. */
   onRetry: () => Promise<boolean>;
   rebuild: "failed" | "none" | "preparing";
   switching: "general" | "practitioner" | null;

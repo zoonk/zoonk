@@ -216,7 +216,6 @@ function useEventConsequence() {
   };
 }
 
-/** Whom the lessons ahead are written for: no count or date moves until they're written. */
 function useAudienceConsequence() {
   const t = useExtracted();
 

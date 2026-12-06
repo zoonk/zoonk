@@ -31,7 +31,6 @@ function useEstimatedDateQuestion() {
   };
 }
 
-/** What made the app offer lessons for another reader, in the learner's terms. */
 function useAudienceWhy() {
   const t = useExtracted();
 
@@ -67,7 +66,6 @@ export function useAppliedLine() {
     todaySession: PlanChangeView["todaySession"],
     effect?: PlanChangeView["effect"],
   ): string => {
-    // New lessons for another reader are written after the answer; the current ones stay meanwhile.
     if (effect?.audience) {
       return t({
         description:
