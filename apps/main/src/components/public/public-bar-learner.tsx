@@ -1,14 +1,18 @@
 "use client";
 
-import { UserAvatarMenu } from "@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu";
 import {
   LearnGoalMenu,
   PendingGoalMenu,
 } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
+
+const avatarMenu = createOnDemand(
+  () => import("@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu"),
+);
 
 export function PublicBarStart({ visitor }: { visitor: ReactNode }) {
   const learner = useLearnerSummary();
@@ -35,7 +39,11 @@ export function PublicBarStart({ visitor }: { visitor: ReactNode }) {
 export function PublicBarAccount({ visitor }: { visitor: ReactNode }) {
   const learner = useLearnerSummary();
 
-  if (learner.status === "ready") {
+  const UserAvatarMenu = avatarMenu.useModule({
+    enabled: learner.status === "ready",
+  })?.UserAvatarMenu;
+
+  if (UserAvatarMenu) {
     return <UserAvatarMenu includePublicLinks includeSearch />;
   }
 
