@@ -40,12 +40,15 @@ function recentCountry(goal: RecentCountries[number]): string | null {
     : null;
 }
 
+/** An exam's own countries come first: its name says more about whose it is than the app's language. */
 export function getCountrySuggestions({
+  examCountries = [],
   goalId,
   homeCountry,
   language,
   recent,
 }: {
+  examCountries?: readonly string[];
   goalId?: string;
   homeCountry: string | null;
   language: string;
@@ -65,6 +68,7 @@ export function getCountrySuggestions({
 
   const codes = [
     ...new Set([
+      ...examCountries,
       ...earlier,
       ...(homeCountry ? [homeCountry] : []),
       ...(own ? [own] : []),

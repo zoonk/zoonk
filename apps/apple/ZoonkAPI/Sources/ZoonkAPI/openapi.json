@@ -63356,6 +63356,13 @@
               }
             ]
           },
+          "examCountries": {
+            "description": "Exam goals the app asks whose exam it is: ISO 3166-1 alpha-2 codes of the countries the exam's name could belong to, offered first in that question. The goal takes it from the stored card, never from a request",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "examDates": {
             "type": "array",
             "items": {
