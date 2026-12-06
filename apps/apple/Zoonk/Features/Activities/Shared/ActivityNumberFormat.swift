@@ -33,6 +33,7 @@ enum ActivityNumberFormat {
     unit: String? = nil,
     signed: Bool = false,
     digits: Int? = nil,
+    minimumFractionDigits: Int? = nil,
     grouping: Bool = true,
     compact: Bool = false,
     rounding: FloatingPointRoundingRule = .toNearestOrEven,
@@ -41,7 +42,7 @@ enum ActivityNumberFormat {
     if let money = money(unit) {
       let amount = formatMoney(
         value, currency: money.currency, signed: signed, digits: digits, compact: compact,
-        rounding: rounding, locale: locale)
+        minimumFractionDigits: minimumFractionDigits, rounding: rounding, locale: locale)
       return money.rest.isEmpty ? amount : "\(amount) \(money.rest)"
     }
 
@@ -98,10 +99,10 @@ enum ActivityNumberFormat {
   /// Main's `formatMoney`, unless the caller asks for digits.
   private static func formatMoney(
     _ value: Double, currency: String, signed: Bool, digits: Int?, compact: Bool,
-    rounding: FloatingPointRoundingRule, locale: Locale
+    minimumFractionDigits: Int?, rounding: FloatingPointRoundingRule, locale: Locale
   ) -> String {
     let maximum = digits ?? moneyDigits(value)
-    let minimum = isWhole(value, places: maximum) ? 0 : min(maximum, 2)
+    let minimum = minimumFractionDigits ?? (isWhole(value, places: maximum) ? 0 : min(maximum, 2))
 
     var style = FloatingPointFormatStyle<Double>.Currency(code: currency, locale: locale)
       .precision(.fractionLength(minimum...max(maximum, minimum)))

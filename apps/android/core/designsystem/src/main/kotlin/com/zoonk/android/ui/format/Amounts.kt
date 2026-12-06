@@ -31,10 +31,11 @@ fun formatAmount(
     maximumFractionDigits: Int? = null,
     signed: Boolean = false,
     grouping: Boolean = true,
+    minimumFractionDigits: Int? = null,
 ): String {
     val money = moneyUnit(unit)
     if (money != null) {
-        val amount = formatMoney(value, money.currency, locale, compact, maximumFractionDigits, signed)
+        val amount = formatMoney(value, money.currency, locale, compact, maximumFractionDigits, signed, minimumFractionDigits)
         return if (money.rest.isEmpty()) amount else "$amount ${money.rest}"
     }
 
@@ -53,7 +54,15 @@ internal fun formatVisualValue(
     locale: Locale,
     unit: String? = null,
     grouping: Boolean = true,
-): String = formatAmount(value, locale, unit, maximumFractionDigits = 2, grouping = grouping)
+): String =
+    formatAmount(
+        value,
+        locale,
+        unit,
+        maximumFractionDigits = max(2, fractionDigitsFor(value)),
+        grouping = grouping,
+        minimumFractionDigits = 0,
+    )
 
 /** ICU rounds a double's shortest decimal half up, as [JvmDecimal.valueOf] reads it, so this is the number [formatAmount] writes. */
 fun roundForDisplay(
@@ -72,9 +81,10 @@ fun formatMoney(
     compact: Boolean = false,
     maximumFractionDigits: Int? = null,
     signed: Boolean = false,
+    minimumFractionDigits: Int? = null,
 ): String {
     val digits = maximumFractionDigits ?: moneyFractionDigits(value)
-    val minimum = if (isWhole(value, digits)) 0 else min(digits, MONEY_FRACTION_DIGITS)
+    val minimum = minimumFractionDigits ?: if (isWhole(value, digits)) 0 else min(digits, MONEY_FRACTION_DIGITS)
     val format = currencyFormat(currency, locale, minimum, max(digits, minimum))
     val text =
         if (compact) {

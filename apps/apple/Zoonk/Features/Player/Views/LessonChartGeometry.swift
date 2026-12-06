@@ -113,8 +113,8 @@ enum LessonVisualValue {
     _ value: Double, unit: String? = nil, grouping: Bool = true, locale: Locale = .appLanguage
   ) -> String {
     ActivityNumberFormat.format(
-      value, unit: unit, digits: 2, grouping: grouping, rounding: .toNearestOrAwayFromZero,
-      locale: locale)
+      value, unit: unit, digits: max(2, fractionDigitsFor(value)), minimumFractionDigits: 0,
+      grouping: grouping, rounding: .toNearestOrAwayFromZero, locale: locale)
   }
 }
 
