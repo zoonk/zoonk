@@ -16,13 +16,14 @@ final class CatalogPageShots: XCTestCase {
 
     let folder = URL(fileURLWithPath: path)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let chapter = ChapterReference((course: Self.course, chapter: CourseChapter.testFixture))
+    let chapter = ChapterReference((course: Self.course, chapter: ShotsCatalog.chapter))
+    let lessons = ShotsCatalog.lessons
     let lesson = LessonReference(
-      chapter: chapter, chapterNumber: 1, id: CourseLesson.testFixture.id, lessonCount: 1,
-      minutes: 6, number: 1, title: CourseLesson.testFixture.displayTitle())
+      chapter: chapter, chapterNumber: 1, id: lessons[0].id, lessonCount: lessons.count,
+      minutes: 6, number: 1, title: lessons[0].displayTitle())
     let question = LessonReference(
-      chapter: chapter, chapterNumber: 1, id: ShotsCatalog.questionLessonID, lessonCount: 1,
-      minutes: 6, number: 1, title: "The Moon")
+      chapter: chapter, chapterNumber: 1, id: lessons[1].id, lessonCount: lessons.count,
+      minutes: 5, number: 2, title: lessons[1].displayTitle())
 
     for (name, scheme, size) in [
       ("light", ColorScheme.light, DynamicTypeSize.large),
@@ -107,18 +108,15 @@ final class CatalogPageShots: XCTestCase {
     return view.subviews.lazy.compactMap { list(in: $0) }.first
   }
 
-  /// The catalog fixture's course with a first day longer than the page shows, so it folds.
+  /// The catalog fixture's course, whose 15-minute first day holds four of its chapter's lessons,
+  /// more than the page shows, so it folds.
   private static let course: Course = {
     let fixture = Course.testFixture
-    let chapter = CourseChapter.testFixture.id
-    let lessons = [("The Sun", 12.5), ("The Moon", 9.0), ("Mercury", 7.5), ("Venus", 6.0)]
-      .enumerated().map { index, lesson in
-        CoursePlanEstimate.FirstDayLesson(
-          chapterID: chapter, dayMinutes: lesson.1,
-          id: index == 0
-            ? CourseLesson.testFixture.id : "00000000-0000-7000-8000-00000000010\(index)",
-          title: lesson.0)
-      }
+    let chapter = ShotsCatalog.chapter.id
+    let lessons = zip(ShotsCatalog.lessons, [5.5, 4, 3, 2.5]).map { lesson, minutes in
+      CoursePlanEstimate.FirstDayLesson(
+        chapterID: chapter, dayMinutes: minutes, id: lesson.id, title: lesson.displayTitle())
+    }
 
     return Course(
       categories: fixture.categories, description: fixture.description, editions: [],
@@ -150,17 +148,38 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
 
   func getCourse(id: String) async throws -> Course { course }
 
-  func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter { .testFixture }
+  func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter { Self.chapter }
 
-  func listCourseChapters(courseID: String) async throws -> [CourseChapter] { [.testFixture] }
+  func listCourseChapters(courseID: String) async throws -> [CourseChapter] { [Self.chapter] }
 
   func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson] {
-    [.testFixture]
+    Self.lessons
   }
 
-  static let questionLessonID = "00000000-0000-7000-8000-000000000110"
+  /// The fixture's chapter with five lessons, the first the fixture's own.
+  static let lessons = ["The Sun", "The Moon", "Mercury", "Venus", "Mars"].enumerated().map {
+    index, title in
+    CourseLesson(
+      chapterID: CourseChapter.testFixture.id, courseID: Course.testFixture.id,
+      description: nil, estimatedMinutes: 6 - index / 2, generationStatus: .completed,
+      id: index == 0 ? CourseLesson.testFixture.id : "00000000-0000-7000-8000-00000000010\(index)",
+      language: "en", position: index, slug: title.lowercased(), title: title)
+  }
 
-  /// The fixture's lesson opens on a text, and the Moon's lesson on a question to guess.
+  static let chapter = CourseChapter(
+    courseID: Course.testFixture.id, description: CourseChapter.testFixture.description,
+    generationStatus: .completed, id: CourseChapter.testFixture.id, language: "en",
+    lessonCount: lessons.count,
+    lessons: lessons.map {
+      CourseOutlineLesson(
+        estimatedMinutes: $0.estimatedMinutes, id: $0.id, title: $0.displayTitle())
+    },
+    level: .beginner, objectives: CourseChapter.testFixture.objectives, position: 0,
+    slug: CourseChapter.testFixture.slug, title: CourseChapter.testFixture.title)
+
+  static var questionLessonID: String { lessons[1].id }
+
+  /// The Sun's lesson opens on a text, and the Moon's on a question to guess.
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {
     let json =
       key.lessonID == Self.questionLessonID
