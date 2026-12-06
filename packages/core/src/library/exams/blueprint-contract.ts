@@ -31,6 +31,9 @@ const EXAM_DATE_KINDS = [
 
 const TOPIC_SHARE_BASES = ["marks", "questions"] as const;
 
+/** A subject with one heading is that heading: shares and parts need two to split between. */
+export const MIN_HEADINGS = 2;
+
 const topicGroupSchema = z.object({
   basis: z
     .enum(TOPIC_SHARE_BASES)

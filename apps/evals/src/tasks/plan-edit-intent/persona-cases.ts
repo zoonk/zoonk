@@ -6,12 +6,14 @@ import { type ExpectedChange, type PlanEditExpected } from "./scorer";
 const DAYS_PER_WEEK = 7;
 
 function personaCase({
+  alternatives,
   changes,
   id,
   leftOut,
   learnerKey,
   request,
 }: {
+  alternatives?: ExpectedChange[][];
   changes: ExpectedChange[];
   id: string;
   leftOut?: boolean;
@@ -21,7 +23,7 @@ function personaCase({
   const { goal, language } = getSeedLearner(learnerKey);
 
   return {
-    expected: { changes, leftOut },
+    expected: { alternatives, changes, leftOut },
     id: `${language}-persona-${learnerKey}-${id}`,
     userInput: {
       areas: goal.areas,
@@ -44,7 +46,10 @@ export const PERSONA_TEST_CASES: TestCase<PlanEditExpected, PlanEditInput>[] = [
     request: "I'm on night shifts all next week, can you go easy on me?",
   }),
   personaCase({
-    changes: [{ areas: ["The math physics uses"], kind: "focusAreas" }],
+    alternatives: [[{ areas: ["The math physics uses"], kind: "focusAreas" }]],
+    changes: [
+      { areas: ["The math physics uses", "Calculus and linear algebra"], kind: "focusAreas" },
+    ],
     id: "focus-math",
     learnerKey: "maya",
     request: "I want to get the math solid before anything else",

@@ -1,6 +1,6 @@
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
-import { matchAreas } from "./plan-edit-areas";
+import { listNamedSubjects, matchAreas } from "./plan-edit-areas";
 import {
   type DateOperation,
   type TimeOperation,
@@ -72,7 +72,8 @@ type RawChange = {
   weekdays: number[] | null;
 };
 
-export type PlanEditSkill = { area: string; name: string; skillId: string };
+/** `subject`: the notice heading its topics fall under in its area, when the notice has headings. */
+export type PlanEditSkill = { area: string; name: string; skillId: string; subject?: string };
 
 type Context = {
   dailyMinutesLimits: { min: number; max: number };
@@ -82,6 +83,8 @@ type Context = {
   areas: readonly string[];
   goalKind: string;
   request?: string;
+  /** What the model says it changed, which a narrowed focus has to agree with. */
+  summary?: string;
   language?: string;
   skills?: readonly PlanEditSkill[];
   targetDate?: string | null;
@@ -148,6 +151,37 @@ function toFocusParts({
   return joinPartsByArea({ language: context.language, parts: named });
 }
 
+/** The model can take "mais história" for all of Ciências Humanas: the subjects named narrow it. */
+function toNamedSubjectParts({
+  areas,
+  context,
+  parts,
+}: {
+  areas: readonly string[];
+  context: Context;
+  parts: readonly FocusPart[];
+}): FocusPart[] {
+  return areas.flatMap((area) => {
+    const own = (context.skills ?? []).filter((skill) => skill.area === area && skill.subject);
+
+    const named = listNamedSubjects({
+      area,
+      areas: context.areas,
+      request: context.request ?? "",
+      subjects: [...new Set(own.flatMap((skill) => (skill.subject ? [skill.subject] : [])))],
+      summary: context.summary ?? "",
+    });
+
+    return parts.some((part) => part.area === area)
+      ? []
+      : named.map((subject) => ({
+          area,
+          name: subject,
+          skillIds: own.filter((skill) => skill.subject === subject).map((skill) => skill.skillId),
+        }));
+  });
+}
+
 /** A focus always says its parts, none for whole areas, so it replaces an earlier focus's parts. */
 function toFocusOperation({
   change,
@@ -159,7 +193,12 @@ function toFocusOperation({
   const areas = toAreas({ context, values: change.areas });
   const parts = toFocusParts({ areas, context, parts: change.parts ?? [] });
 
-  return areas.length > 0 ? { areas, kind: "focusAreas", parts } : null;
+  const named = joinPartsByArea({
+    language: context.language,
+    parts: toNamedSubjectParts({ areas, context, parts }),
+  });
+
+  return areas.length > 0 ? { areas, kind: "focusAreas", parts: [...parts, ...named] } : null;
 }
 
 function toAreaStartOperation({
@@ -301,7 +340,9 @@ export function normalizePlanEdit({
 }): PlanEdit {
   const operations = raw.understood
     ? keepReducedOutOfFocus(
-        raw.changes.flatMap((change) => toOperation({ change, context: input }) ?? []),
+        raw.changes.flatMap(
+          (change) => toOperation({ change, context: { ...input, summary: raw.summary } }) ?? [],
+        ),
       )
     : [];
 

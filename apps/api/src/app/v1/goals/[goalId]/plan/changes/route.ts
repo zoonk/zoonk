@@ -27,7 +27,13 @@ async function createChange(
   }
 
   if (result.status === "unchanged") {
-    return NextResponse.json({ change: null, reason: result.reason, status: result.status });
+    return NextResponse.json({
+      change: null,
+      date: result.date ?? null,
+      minutes: result.minutes ?? null,
+      reason: result.reason,
+      status: result.status,
+    });
   }
 
   if (result.status !== "applied") {

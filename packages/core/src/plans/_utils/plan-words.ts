@@ -13,7 +13,7 @@ import {
 import { describePlanOperation } from "./describe-plan-operation";
 import { withTopicPart } from "./focus-topic-part";
 import { type PlanContext } from "./plan-context";
-import { toPlanEditInput } from "./plan-edit-input";
+import { loadSkillHeadings, toPlanEditInput } from "./plan-edit-input";
 import { loadPlanMemory } from "./plan-memory";
 import { getPlanSummaryBasis, readFreshPlanSummary } from "./plan-summary";
 import { toTopicSkills } from "./plan-topics";
@@ -224,10 +224,10 @@ export async function interpretPlanWords({
   open?: OpenDeepening;
   text: string;
 }) {
-  const memory = await loadPlanMemory({
-    goal: context.goal,
-    need: `A change to the study plan: ${text}`,
-  });
+  const [memory, headings] = await Promise.all([
+    loadPlanMemory({ goal: context.goal, need: `A change to the study plan: ${text}` }),
+    loadSkillHeadings(context),
+  ]);
 
   const summary = readFreshPlanSummary({
     basis: getPlanSummaryBasis(context),
@@ -241,7 +241,7 @@ export async function interpretPlanWords({
   const edit = await interpretPlanEdit({
     dailyMinutesLimits: { max: MAX_PICKABLE_DAILY_MINUTES, min: MIN_DAILY_MINUTES },
     examStrategyOffered: examStrategy !== undefined,
-    ...toPlanEditInput(context, lesson, open),
+    ...toPlanEditInput({ context, headings, lesson, open }),
     memory,
     request: text,
   });

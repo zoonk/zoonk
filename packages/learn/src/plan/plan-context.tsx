@@ -17,10 +17,18 @@ import { type BasesAdviceStore, useBasesAdviceStore } from "./bases-advice-store
 import { LayoutSharedProvider } from "./layout-shared";
 import { getPlanAdviceRevision, getPlanToday } from "./plan-advice-revision";
 
-/** `change` is null while the plan isn't built yet. */
+/**
+ * `change` is null while the plan isn't built yet. `minutes`, or else `date`: the daily time or the
+ * end date that fits more of the subjects a focus names, when that's why nothing changed.
+ */
 export type PlanChangeOutcome =
   | { change: PlanChangeView | null; status: "applied" }
-  | { reason: "alreadyIn" | "cantMove"; status: "unchanged" };
+  | {
+      date: string | null;
+      minutes: number | null;
+      reason: "alreadyIn" | "cantMove";
+      status: "unchanged";
+    };
 
 /** `refused`: the plan as it now is doesn't allow it, and the page reads the plan again. */
 export type PlanChangeReply = PlanChangeOutcome | { status: "refused" };

@@ -13,7 +13,7 @@ import { deepensMostAsked, readTopicMembership } from "./feasibility-topics";
 import { findFittingDate } from "./fitting-date";
 import { getFittingFloor } from "./fitting-floor";
 import { type MostCoverage, findMostCoverage } from "./most-coverage";
-import { fromIsoDate } from "./plan-calendar";
+import { fromIsoDate, toIsoDate } from "./plan-calendar";
 import { getSelectedCoverage } from "./plan-coverage";
 import { type ExamSubjectShare } from "./selected-coverage";
 
@@ -21,6 +21,10 @@ export type TimeCoverage = { coreFits: boolean; coveredShare: number };
 
 export type PlanFeasibility = {
   alternative: { dailyMinutes: number; endDate: Date | null } | null;
+  /** The same plan at another daily time, each time built once. */
+  builtAt: (dailyMinutes: number) => BuiltPlan;
+  /** The same plan with another end date, each date built once; null for an exam, whose date is the exam's. */
+  builtBy: ((targetDate: Date) => BuiltPlan) | null;
   coreFits: boolean;
   coverageAt: (dailyMinutes: number) => TimeCoverage;
   coveredShare: number;
@@ -127,6 +131,25 @@ export function getPlanFeasibility({
     ),
   );
 
+  const datedPlans = new Map<string, BuiltPlan>();
+
+  const builtBy = (targetDate: Date): BuiltPlan => {
+    const key = toIsoDate(targetDate);
+
+    const plan =
+      datedPlans.get(key) ??
+      buildPlan(
+        withDailyMinutes(
+          { ...unprioritized, goal: { ...unprioritized.goal, targetDate } },
+          input.goal.dailyMinutes,
+          studyScheduleAt,
+        ),
+      );
+
+    datedPlans.set(key, plan);
+    return plan;
+  };
+
   const selectedAt = (dailyMinutes: number) =>
     getSelectedCoverage({ built: plannedAt()(dailyMinutes), examSubjects, input });
 
@@ -178,6 +201,8 @@ export function getPlanFeasibility({
     get alternative() {
       return alternative();
     },
+    builtAt: (dailyMinutes) => plannedAt()(dailyMinutes),
+    builtBy: input.goal.kind === "exam" ? null : builtBy,
     coreFits,
     coverageAt,
     coveredShare,

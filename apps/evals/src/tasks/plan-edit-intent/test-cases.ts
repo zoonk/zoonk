@@ -282,6 +282,7 @@ export const TEST_CASES: PlanEditTestCase[] = [
         date: TODAY,
         kind: "addTopics",
         topics: ["Portfólio de UX"],
+        // Strict on purpose: the prompt keeps the learner's own problem out of shared lessons too.
         topicsAvoid: ["pais", "calendário de provas", "onde dou aula"],
       },
     ],

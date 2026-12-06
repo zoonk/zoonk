@@ -36,6 +36,7 @@ export type TutorPlanChangeResult =
     })
   | (LeftOut & { error: PlanOperationError; status: "invalid" })
   | (LeftOut & {
+      date?: string;
       minutes?: number;
       plannedTopic?: PlannedTopic;
       reason: UnchangedFocusReason;
