@@ -7,7 +7,7 @@ import {
 } from "@zoonk/core/library/data-tables/lesson-data-input";
 import { loadLessonDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
-import { findDataTablesForWriter } from "../research/data-table-workflow";
+import { findDataTablesForWriter } from "../research/find-data-tables-for-writer";
 
 type LessonDataRequest = {
   analytics?: ContentAnalytics;

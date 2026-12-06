@@ -6,11 +6,9 @@ import { readDataTableLookup } from "@zoonk/core/library/data-tables/data-table-
 import { prisma } from "@zoonk/db";
 import { Response as DocumentResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
-import { startOnce, waitForRun } from "../_shared/run-token";
 import { taskResult } from "../_test-utils/recorded-outputs";
-import { dataTableWorkflow, findDataTablesForWriter } from "./data-table-workflow";
+import { dataTableWorkflow } from "./data-table-workflow";
 
-vi.mock("../_shared/run-token", { spy: true });
 vi.mock("@zoonk/ai/tasks/data-tables/find-data-table", { spy: true });
 vi.mock("@zoonk/ai/tasks/data-tables/read-data-table", { spy: true });
 vi.mock("@zoonk/ai/tasks/research/check-cited-facts", { spy: true });
@@ -135,22 +133,5 @@ describe(dataTableWorkflow, () => {
 
     await expect(readDataTableLookup(request)).resolves.toStrictEqual({ fresh: true, table: null });
     expect(checkCitedFacts).not.toHaveBeenCalled();
-  });
-});
-
-describe(findDataTablesForWriter, () => {
-  it("starts one missing lookup without waiting when a learner is waiting", async () => {
-    const { request } = lookup();
-    vi.mocked(startOnce).mockResolvedValue("data-table-lookup-run");
-
-    const tables = await findDataTablesForWriter({
-      cachedOnly: true,
-      privateInput: false,
-      requests: [request, request],
-    });
-
-    expect(tables).toStrictEqual([]);
-    expect(startOnce).toHaveBeenCalledOnce();
-    expect(waitForRun).not.toHaveBeenCalled();
   });
 });

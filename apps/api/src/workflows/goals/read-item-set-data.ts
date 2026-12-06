@@ -4,7 +4,7 @@ import { generateNamedData } from "@zoonk/ai/tasks/data-tables/name-data";
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type ItemSetTarget } from "@zoonk/core/lookahead/item-set-targets";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
-import { findDataTablesForWriter } from "../research/data-table-workflow";
+import { findDataTablesForWriter } from "../research/find-data-tables-for-writer";
 
 type ItemSetDataRequest = {
   analytics?: ContentAnalytics;

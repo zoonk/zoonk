@@ -1,12 +1,7 @@
-import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-data-table";
-import {
-  canLookUpDataTable,
-  getDataTableLookupToken,
-} from "@zoonk/core/library/data-tables/data-table-request";
+import { canLookUpDataTable } from "@zoonk/core/library/data-tables/data-table-request";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { startOnce, waitForRun } from "../_shared/run-token";
 import {
   type DataTableResearch,
   checkDataTableStep,
@@ -16,7 +11,7 @@ import {
   recordDataTableLookupStep,
 } from "./steps/data-table-steps";
 
-type RequestInput = {
+export type DataTableRequestInput = {
   analytics?: ContentAnalytics;
   privateInput: boolean;
   request: DataTableSearchRequest;
@@ -49,7 +44,7 @@ async function confirmFirstCandidate(input: DataTableResearch) {
   return null;
 }
 
-export async function dataTableWorkflow(input: RequestInput): Promise<void> {
+export async function dataTableWorkflow(input: DataTableRequestInput): Promise<void> {
   "use workflow";
 
   if (!canLookUpDataTable(input.request)) {
@@ -79,47 +74,4 @@ export async function dataTableWorkflow(input: RequestInput): Promise<void> {
   if (result.status === "rejected") {
     throw result.reason;
   }
-}
-
-async function findDataTableForWriter({
-  cachedOnly,
-  ...input
-}: RequestInput & { cachedOnly: boolean }): Promise<ConfirmedDataTable | null> {
-  if (!canLookUpDataTable(input.request)) {
-    return null;
-  }
-
-  const cached = await readDataTableLookupStep(input.request);
-
-  if (cached.fresh) {
-    return cached.table;
-  }
-
-  const runId = await startOnce(dataTableWorkflow, [input], getDataTableLookupToken(input.request));
-
-  if (cachedOnly || cached.table) {
-    return cached.table;
-  }
-
-  await waitForRun(runId);
-  const lookedUp = await readDataTableLookupStep(input.request);
-  return lookedUp.table;
-}
-
-export async function findDataTablesForWriter({
-  requests,
-  ...input
-}: Omit<RequestInput, "request"> & {
-  cachedOnly: boolean;
-  requests: readonly DataTableSearchRequest[];
-}): Promise<ConfirmedDataTable[]> {
-  const unique = new Map(requests.map((request) => [getDataTableLookupToken(request), request]));
-
-  const results = await Promise.allSettled(
-    [...unique.values()].map((request) => findDataTableForWriter({ ...input, request })),
-  );
-
-  return results.flatMap((result) =>
-    result.status === "fulfilled" && result.value ? [result.value] : [],
-  );
 }
