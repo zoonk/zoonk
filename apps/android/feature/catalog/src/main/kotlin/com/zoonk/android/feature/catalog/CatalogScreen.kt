@@ -478,7 +478,7 @@ private fun CourseMeta(
             Text(
                 FACT_SEPARATOR.trim(),
                 color = muted,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.zoonkType.data,
                 modifier = Modifier.clearAndSetSemantics {},
             )
         }
