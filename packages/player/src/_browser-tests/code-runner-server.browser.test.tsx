@@ -569,6 +569,61 @@ describe("a code runner in a language our servers run", () => {
     expect(runButton().query()).toBeNull();
   });
 
+  it("keeps the day's limit and Output in place once a run it refused is checked right", async () => {
+    const outcomes: CodeRunOutcome[] = [
+      printed("Hello, Java\n"),
+      { period: "day", status: "limitReached", tier: "free" },
+    ];
+
+    openJava(async () => outcomes.shift() ?? printed(""));
+
+    await lineThree().fill('        System.out.println("Hello, Java");');
+    await runButton().click();
+
+    await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+
+    await runButton().click();
+
+    await expect.element(page.getByText("No more code runs today")).toBeVisible();
+
+    const output = page.getByText("Output", { exact: true });
+    const before = output.element().getBoundingClientRect().top;
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+
+    await expect.element(page.getByText("No more code runs today")).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
+    expect(output.element().getBoundingClientRect().top).toBe(before);
+  });
+
+  it("brings back the bar for the working code in the limit's room once a refused run is checked wrong", async () => {
+    const outcomes: CodeRunOutcome[] = [
+      printed("Hello\n"),
+      { period: "day", status: "limitReached", tier: "free" },
+    ];
+
+    openJava(async () => outcomes.shift() ?? printed(""));
+
+    await runButton().click();
+
+    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+
+    await runButton().click();
+
+    await expect.element(page.getByText("No more code runs today")).toBeVisible();
+
+    const output = page.getByText("Output", { exact: true });
+    const before = output.element().getBoundingClientRect().top;
+
+    await checkActivity();
+    await expectVerdict("Not quite");
+
+    await expect.element(page.getByRole("button", { name: "Show working code" })).toBeVisible();
+    expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
+    expect(output.element().getBoundingClientRect().top).toBe(before);
+  });
+
   it("offers no plan for the day's run ceiling, which every plan shares, and turns Run off", async () => {
     const runCode = vi.fn<RunCode>(async () => ({
       ceiling: true,

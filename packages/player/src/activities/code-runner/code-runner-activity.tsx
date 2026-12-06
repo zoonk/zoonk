@@ -39,7 +39,7 @@ function baseProgram({
   return phase === "explore" || reopenedRight ? fields.solution : fields.starterCode;
 }
 
-/** A refused run: its notice under Run, or in Run's place when it offers a way on. */
+/** A refused run's notice, which stays once the answer is checked. */
 function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: boolean }) {
   return (
     <>
@@ -49,6 +49,39 @@ function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: 
 
       {shortBreak && <WaitOverStatus over={limit === null} />}
     </>
+  );
+}
+
+/**
+ * Run's place: the bar with the notice of a refused run under it, or, for a refusal that offers a
+ * way on, the notice in the bar's place. Those two share room that holds both, so the bar coming
+ * back after a missed check, for the working code, moves nothing under them.
+ */
+function RunPlace({
+  bar,
+  limit,
+  notice,
+  showsBar,
+}: {
+  bar: React.ReactNode;
+  limit: HelpLimit | null;
+  notice: React.ReactNode;
+  showsBar: boolean;
+}) {
+  if (!limit || !hasWayOn(limit)) {
+    return (
+      <>
+        {bar}
+        {notice}
+      </>
+    );
+  }
+
+  return (
+    <div className="grid *:col-start-1 *:row-start-1">
+      <div className={cn("flex flex-col gap-3", !showsBar && "invisible")}>{bar}</div>
+      <div className={cn("flex flex-col gap-3", showsBar && "invisible")}>{notice}</div>
+    </div>
   );
 }
 
@@ -164,35 +197,38 @@ export function CodeRunnerActivity({
         showsSolution={showsSolution}
       />
 
-      {(canShowSolution || !(limit && hasWayOn(limit))) && (
-        <SandboxRunBar
-          canRun={limit === null}
-          isLocked={isChecked}
-          hasRun={run !== null}
-          isRunning={isRunning}
-          isExploring={isExploring}
-          onReset={hasUndo({ edited, run }) ? reset : undefined}
-          onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
-          onRun={handleRun}
-          problem={codeRun.problem}
-          runtimeStatus={codeRun.runtimeStatus}
-          swap={
-            isExploring
-              ? undefined
-              : {
-                  content: (
-                    <SolutionToggle
-                      onToggle={() => setShowsSolution(!showsSolution)}
-                      showsSolution={showsSolution}
-                    />
-                  ),
-                  isShown: canShowSolution,
-                }
-          }
-        />
-      )}
-
-      {!isChecked && <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
+      <RunPlace
+        bar={
+          <SandboxRunBar
+            canRun={limit === null}
+            isLocked={isChecked}
+            hasRun={run !== null}
+            isRunning={isRunning}
+            isExploring={isExploring}
+            onReset={hasUndo({ edited, run }) ? reset : undefined}
+            onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
+            onRun={handleRun}
+            problem={codeRun.problem}
+            runtimeStatus={codeRun.runtimeStatus}
+            swap={
+              isExploring
+                ? undefined
+                : {
+                    content: (
+                      <SolutionToggle
+                        onToggle={() => setShowsSolution(!showsSolution)}
+                        showsSolution={showsSolution}
+                      />
+                    ),
+                    isShown: canShowSolution,
+                  }
+            }
+          />
+        }
+        limit={limit}
+        notice={<RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
+        showsBar={canShowSolution}
+      />
 
       <CodeRunnerOutput
         comparesOutput={comparesOutput}
