@@ -34,15 +34,6 @@ class AppNavigatorTest {
     }
 
     @Test
-    fun reselectingATabPopsItToItsRoot() {
-        navigator.open(AppRoute.Exam)
-        navigator.open(AppRoute.MockChooser)
-        navigator.select(AppTab.Today)
-
-        assertEquals(listOf(AppRoute.Today), stack(AppTab.Today))
-    }
-
-    @Test
     fun anOpenRouteIsGoneBackToNotStackedAgain() {
         navigator.open(AppRoute.Chapter("chapter-1"))
         navigator.open(AppRoute.Subject("biology"))

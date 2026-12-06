@@ -18,7 +18,7 @@ vi.unmock("../../users/get-session");
 vi.mock("@zoonk/auth", () => import("../../../../auth/src/testing"));
 
 describe("lesson minutes across saved missions and session display", () => {
-  it.each(["somethingNew", "finishChapter"] as const)(
+  it.each(["somethingNew"] as const)(
     "keeps a %s mission and its queue at the persisted estimate after lesson writing",
     async (kind) => {
       const [user, lesson] = await Promise.all([

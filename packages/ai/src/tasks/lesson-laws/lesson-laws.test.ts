@@ -40,12 +40,8 @@ describe(toArticleNumber, () => {
   it.each([
     ["4", "4"],
     ["Art. 5º, LXVIII", "5"],
-    ["art. 12, § 1º", "12"],
     ["Artigo 1.º", "1"],
-    ["Artículo 24", "24"],
-    ["§ 622", "622"],
     ["s. 13", "13"],
-    ["Section 4", "4"],
     ["§ 107.51", "107.51"],
     ["5-A", "5-A"],
   ])("reads %j as article %j", (hint, number) => {

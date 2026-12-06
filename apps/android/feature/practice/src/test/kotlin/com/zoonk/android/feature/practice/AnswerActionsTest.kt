@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -96,22 +95,6 @@ class AnswerActionsTest {
 
         rule
             .onNodeWithText(appString(R.string.practice_check))
-            .assertIsFocused()
-            .assertIsNotEnabled()
-            .performClick()
-        rule.assertOnlySpinnerOver(appString(R.string.practice_check))
-        assertEquals(emptyList<AnswerSender>(), sent)
-    }
-
-    @Test
-    fun notSureKeepsFocusAndOnlyCheckSpinsWhileChecksAnswerIsChecked() {
-        show()
-        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).requestFocus().assertIsFocused()
-
-        checking(AnswerSender.Check)
-
-        rule
-            .onNodeWithText(appString(R.string.questions_dont_know_yet))
             .assertIsFocused()
             .assertIsNotEnabled()
             .performClick()

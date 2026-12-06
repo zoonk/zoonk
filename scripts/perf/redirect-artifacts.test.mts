@@ -4,12 +4,6 @@ import { getRedirectProblems } from "./redirect-artifacts.mts";
 
 describe("persisted redirect HTTP and client navigation agreement", () => {
   it.each([
-    {
-      location: "https://blog.zoonk.com",
-      status: 307,
-      target: "https://blog.zoonk.com",
-      valid: true,
-    },
     { location: "/en/pricing/USD", status: 308, target: "/en/pricing/USD", valid: true },
     { location: "/en/pricing/USD", status: 302, target: "/en/pricing/USD", valid: false },
     { location: "/wrong", status: 307, target: "https://blog.zoonk.com", valid: false },

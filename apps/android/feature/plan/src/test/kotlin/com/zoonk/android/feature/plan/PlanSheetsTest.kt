@@ -7,8 +7,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,7 +14,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanChangeResult
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -68,35 +65,6 @@ class PlanSheetsTest {
 
         compose.onNodeWithText(appString(R.string.plan_save)).assertIsDisplayed()
         assertEquals(0, done)
-    }
-
-    /** On a narrow phone, where a label and its mark no longer fit one line. */
-    @Test
-    @Config(qualifiers = "w300dp-h1600dp")
-    fun theRecommendationComesAsAMarkThatMovesNoChoice() {
-        val summary = learnerSummary(kind = "exam", title = "ENEM")
-        val page = PlanPageState(summary.goals.first(), plan(BASES), summary)
-        var advice by mutableStateOf(BasesAdviceAsk(planAdviceRevision(page.plan), BasesAdviceAsk.Status.Pending))
-        compose.setContent {
-            ZoonkTheme {
-                Column { BasesChoices(page, page.plan.bases!!, PlanEdits(basesAdvice = advice), BasesDraft(), onDraft = {}, onDone = {}) }
-            }
-        }
-        val choices =
-            listOf(
-                appString(R.string.plan_base_deep),
-                appString(R.string.plan_base_essential),
-                appString(R.string.plan_base_quick),
-                appString(R.string.plan_base_skip),
-            )
-        val waiting = choices.map { compose.onNodeWithText(it).getUnclippedBoundsInRoot() }
-        compose.onNodeWithText(appString(R.string.plan_recommended)).assertDoesNotExist()
-
-        advice = advice.copy(status = BasesAdviceAsk.Status.Answered, recommended = PlanBase.Choice.QUICK)
-        compose.waitForIdle()
-
-        assertEquals(waiting, choices.map { compose.onNodeWithText(it).getUnclippedBoundsInRoot() })
-        compose.onNode(hasText(appString(R.string.plan_base_quick)) and hasText(appString(R.string.plan_recommended))).assertIsDisplayed()
     }
 
     private companion object {

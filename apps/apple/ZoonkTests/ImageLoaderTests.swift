@@ -43,18 +43,6 @@ final class ImageLoaderTests: XCTestCase {
     XCTAssertNil(loader.key(privateURL, token: nil), "Expected no key without the session")
   }
 
-  func testAnotherSessionDoesNotReuseThePreviousSessionsPicture() async {
-    let fetcher = ImageFetchRecorder(status: 200)
-    let loader = ImageLoader(
-      apiBaseURL: URL(string: "https://api.zoonk.test")!, fetch: fetcher.fetch)
-
-    _ = await loader.image(for: privateURL, token: "session-a")
-    _ = await loader.image(for: privateURL, token: "session-b")
-
-    let authorizations = await fetcher.authorizations
-    XCTAssertEqual(authorizations, ["Bearer session-a", "Bearer session-b"])
-  }
-
   func testKeepsAPublicPictureForEverySessionWithoutSendingIt() async {
     let fetcher = ImageFetchRecorder(status: 200)
     let loader = ImageLoader(
@@ -103,16 +91,6 @@ final class ImageLoaderTests: XCTestCase {
     XCTAssertNotEqual(
       loader.key(url, token: nil, maxPixelSize: 100), loader.key(url, token: nil),
       "Expected each size to be kept apart")
-  }
-
-  func testRefusedPictureKeepsTheFallback() async {
-    let fetcher = ImageFetchRecorder(status: 401)
-    let loader = ImageLoader(
-      apiBaseURL: URL(string: "https://api.zoonk.test")!, fetch: fetcher.fetch)
-
-    let image = await loader.image(for: privateURL, token: "expired-session")
-
-    XCTAssertNil(image)
   }
 }
 

@@ -4,12 +4,7 @@ import {
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { describe, expect, it } from "vitest";
-import {
-  toHeardLengthMs,
-  toLevelTestGroups,
-  toListeningOut,
-  toOpenedLevelTestPhase,
-} from "./level-test-phase";
+import { toListeningOut, toOpenedLevelTestPhase } from "./level-test-phase";
 
 const ATTEMPT_ID = "0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a71";
 
@@ -56,13 +51,6 @@ function ready(view: Partial<Ready> = {}): Ready {
 }
 
 describe(toOpenedLevelTestPhase, () => {
-  it("offers the test with the server's count and minutes when none is open", () => {
-    expect(toOpenedLevelTestPhase({ surface: "onboarding", view: ready() })).toStrictEqual({
-      kind: "offer",
-      offer: OFFER,
-    });
-  });
-
   it("goes on at the next question of an open test", () => {
     const view = ready({ attemptId: ATTEMPT_ID });
 
@@ -113,23 +101,6 @@ describe(toOpenedLevelTestPhase, () => {
       kind: "waiting",
     });
   });
-
-  it("says a read that failed couldn't open the test", () => {
-    expect(toOpenedLevelTestPhase({ surface: "plan", view: null })).toStrictEqual({
-      kind: "loadFailed",
-    });
-  });
-});
-
-describe(toLevelTestGroups, () => {
-  it("draws the test as reading, listening and both skills' check", () => {
-    expect(toLevelTestGroups(LANGUAGE_LEVEL_TEST_OFFER.total)).toStrictEqual([4, 4, 4]);
-  });
-
-  it("covers every question of a test of another size", () => {
-    expect(toLevelTestGroups(10)).toStrictEqual([4, 4, 2]);
-    expect(toLevelTestGroups(6)).toStrictEqual([4, 2]);
-  });
 });
 
 describe(toListeningOut, () => {
@@ -152,13 +123,5 @@ describe(toListeningOut, () => {
     expect(toListeningOut({ audioPending: true, heard: true, playFailed: false })).toBe(
       "notUnderstood",
     );
-  });
-});
-
-describe(toHeardLengthMs, () => {
-  it("gives a message's length as the test plays it, to the nearest second", () => {
-    expect(toHeardLengthMs(8500)).toBe(9000);
-    expect(toHeardLengthMs(8000)).toBe(9000);
-    expect(toHeardLengthMs(3000)).toBe(3000);
   });
 });

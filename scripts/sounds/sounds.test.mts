@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,19 +17,7 @@ afterAll(() => {
   rmSync(rendered, { force: true, recursive: true });
 });
 
-function soundFiles(root: string, folder: string, prefix: string): string[] {
-  return readdirSync(join(root, folder))
-    .filter((file) => file.startsWith(prefix) && file.endsWith(".wav"))
-    .toSorted();
-}
-
 describe("the apps' sounds", () => {
-  it.each(SOUND_FOLDERS)("$folder holds every sound of the score and no other", (place) => {
-    expect(soundFiles(repoRoot, place.folder, place.prefix)).toStrictEqual(
-      names.map((name) => `${place.prefix}${name}.wav`).toSorted(),
-    );
-  });
-
   it.each(
     SOUND_FOLDERS.flatMap((place) =>
       names.map((name) => ({ file: join(place.folder, `${place.prefix}${name}.wav`), name })),

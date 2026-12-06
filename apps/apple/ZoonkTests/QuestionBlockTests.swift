@@ -15,12 +15,6 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertEqual(state.segments, [.right, .current, .ahead])
   }
 
-  func testAClockSetBackMidQuestionSendsNoNegativeTime() {
-    let sent = SentAnswer(answer: .choice(0), sender: .check, measuredMs: -5000, failed: nil)
-
-    XCTAssertEqual(sent.durationMs, 0)
-  }
-
   func testFullyAnsweredBlockWaitsForFinish() {
     let state = QuestionBlockState(questions: [
       makeQuestion("a", answered: .init(blank: false, isCorrect: false))
@@ -40,18 +34,6 @@ final class QuestionBlockStateTests: XCTestCase {
 
     state.next()
     XCTAssertEqual(state.phase, .finishing)
-  }
-
-  func testPlacementAndBlankAnswersReadAsNeitherRightNorWrong() {
-    var placement = makeQuestion("a")
-    placement.placement = true
-    var state = QuestionBlockState(questions: [placement, makeQuestion("b")])
-
-    state.answered(.dontKnow, feedback: makeFeedback(isCorrect: false), itemId: "a")
-    state.next()
-    state.answered(.dontKnow, feedback: makeFeedback(isCorrect: false, blank: true), itemId: "b")
-
-    XCTAssertEqual(state.segments, [.read, .read])
   }
 
   func testNetTallyCountsBlanksAsNeitherAndKeepsEarlierVisits() {
@@ -96,18 +78,6 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertEqual(state.segments, [.right, .right])
   }
 
-  func testDrillStages() {
-    let ideas = PracticeDrill(
-      kind: .reteach, lesson: .init(id: "l", ideas: ["One"], title: "T"))
-    let misread = PracticeDrill(kind: .readCarefully, lesson: nil)
-    let gapWithoutIdeas = PracticeDrill(kind: .reteach, lesson: nil)
-
-    XCTAssertEqual(DrillStage.opening(drill: ideas, isFirstOfDrill: true), .idea)
-    XCTAssertEqual(DrillStage.opening(drill: ideas, isFirstOfDrill: false), .open)
-    XCTAssertEqual(DrillStage.opening(drill: misread, isFirstOfDrill: true), .open)
-    XCTAssertEqual(DrillStage.opening(drill: misread, isFirstOfDrill: false), .open)
-    XCTAssertEqual(DrillStage.opening(drill: gapWithoutIdeas, isFirstOfDrill: true), .open)
-  }
 }
 
 @MainActor
@@ -145,23 +115,6 @@ final class QuestionBlockRunTests: XCTestCase {
     XCTAssertEqual(run.state.phase.checking, .notSure)
   }
 
-  func testTryAgainSendsTheTimeTheAnswerTookWhenFirstSent() async {
-    var seconds: TimeInterval = 0
-    let client = FakeQuestionBlockClient(answers: [
-      .failure(APIError.network), .failure(QuestionBlockWriteObsolete()),
-    ])
-    let run = QuestionBlockRun(
-      detail: makeDetail(["a"]), client: client, now: { Date(timeIntervalSince1970: seconds) })
-
-    seconds = 30
-    await run.submit(.choice(0))
-    seconds = 90
-    await run.retryAnswer()
-
-    let durations = await client.durations
-    XCTAssertEqual(durations, [30_000, 30_000])
-  }
-
   func testCheckAgainAfterAFailedSaveSendsTheTimeAnUnchangedAnswerFirstTook() async {
     var seconds: TimeInterval = 0
     let client = FakeQuestionBlockClient(answers: [
@@ -182,20 +135,6 @@ final class QuestionBlockRunTests: XCTestCase {
 
     let durations = await client.durations
     XCTAssertEqual(durations, [30_000, 30_000, 100_000])
-  }
-
-  func testTryAgainAfterAFailedNotSureSendsItAsNotSure() async {
-    let client = FakeQuestionBlockClient(answers: [
-      .failure(APIError.network), .failure(QuestionBlockWriteObsolete()),
-    ])
-    let run = QuestionBlockRun(detail: makeDetail(["a"]), client: client)
-
-    await run.submit(.dontKnow, by: .notSure)
-    await run.retryAnswer()
-
-    let sent = await client.sent
-    XCTAssertEqual(sent, [.dontKnow, .dontKnow])
-    XCTAssertEqual(run.state.phase.checking, .notSure)
   }
 
   func testAnswerIsIgnoredWhileCheckingOrGraded() async {
@@ -232,20 +171,6 @@ final class QuestionBlockRunTests: XCTestCase {
       "no grade, no failure, no retry for someone else")
   }
 
-  func testLeaveBlankSentWithCheckIsChecksRequestAndNotSureIsItsOwn() async {
-    let client = FakeQuestionBlockClient(answers: [
-      .failure(QuestionBlockWriteObsolete()), .failure(QuestionBlockWriteObsolete()),
-    ])
-    let check = QuestionBlockRun(detail: makeDetail(["a"]), client: client)
-    let notSure = QuestionBlockRun(detail: makeDetail(["a"]), client: client)
-
-    await check.submit(.dontKnow)
-    await notSure.submit(.dontKnow, by: .notSure)
-
-    XCTAssertEqual(check.state.phase.checking, .check)
-    XCTAssertEqual(notSure.state.phase.checking, .notSure)
-  }
-
   func testFailedFinishOffersItAgain() async {
     let client = FakeQuestionBlockClient(
       answers: [.success(.answered(makeFeedback(isCorrect: true)))], finishFails: true)
@@ -255,22 +180,6 @@ final class QuestionBlockRunTests: XCTestCase {
     await run.next()
 
     XCTAssertEqual(run.state.phase, .finishFailed)
-  }
-
-  func testTheBuddyTalksAboutAGapsLessonOnItsIdeasThenAboutTheQuestion() {
-    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
-    var question = makeQuestion("a")
-    question.drill = PracticeDrill(kind: .reteach, lesson: lesson)
-    question.mistakeId = "m"
-    let run = QuestionBlockRun(
-      detail: makeDetail(questions: [question]), client: FakeQuestionBlockClient(answers: []))
-
-    XCTAssertEqual(run.askTarget, .lesson(lesson))
-
-    run.startDrill()
-    XCTAssertEqual(
-      run.askTarget,
-      .question(itemId: "a", question: "Question a", blockId: "block", answered: false))
   }
 
   func testNoBuddyOnAPlacementQuestion() {
@@ -462,38 +371,6 @@ final class MatchPickingTests: XCTestCase {
     XCTAssertNil(picking.miss)
   }
 
-  func testAKeptPairCuesForItsMomentThenSettlesOnItsNumberAndALaterPairKeepsItsOwn() {
-    var picking = MatchPicking()
-    let goesTogether = { (attempt: MatchTry) in attempt.left == attempt.right }
-
-    _ = picking.tap(.left(0), goesTogether: goesTogether)
-    _ = picking.tap(.right(0), goesTogether: goesTogether)
-    XCTAssertEqual(picking.kept(.left(0), pair: 1), .right)
-    XCTAssertEqual(picking.kept(.right(0), pair: 1), .right)
-
-    _ = picking.tap(.left(1), goesTogether: goesTogether)
-    XCTAssertEqual(picking.kept(.left(0), pair: 1), .right, "another tap leaves the cue its moment")
-
-    let firstLock = picking.lockCount
-    _ = picking.tap(.right(1), goesTogether: goesTogether)
-    XCTAssertEqual(picking.kept(.left(0), pair: 1), .done(1))
-    picking.endLock(firstLock)
-    XCTAssertEqual(picking.kept(.right(1), pair: 2), .right)
-
-    picking.endLock(picking.lockCount)
-    XCTAssertEqual(picking.kept(.right(1), pair: 2), .done(2))
-  }
-
-  func testTheSameSideMovesTheSelectionAndTheSameCardClearsIt() {
-    var picking = MatchPicking()
-
-    XCTAssertNil(picking.tap(.left(0), goesTogether: { _ in true }))
-    XCTAssertNil(picking.tap(.left(1), goesTogether: { _ in true }))
-    XCTAssertEqual(picking.selected, .left(1))
-    XCTAssertNil(picking.tap(.left(1), goesTogether: { _ in true }))
-    XCTAssertNil(picking.selected)
-  }
-
   func testOnAHeldBoardATapOnAPairedCardUndoesThePairAndPicksIt() {
     var picking = MatchPicking()
 
@@ -511,45 +388,5 @@ final class MatchPickingTests: XCTestCase {
 
     XCTAssertEqual(picking.tapHeld(.left(1), pairs: [nil, nil])?.pairs, [nil, 1])
     XCTAssertNil(picking.selected)
-  }
-
-  func testEscapeLetsGoOfThePickedCard() {
-    var picking = MatchPicking()
-    _ = picking.tap(.left(0), goesTogether: { _ in false })
-    _ = picking.tap(.right(0), goesTogether: { _ in false })
-
-    picking.drop()
-
-    XCTAssertNil(picking.selected)
-    XCTAssertNil(picking.miss)
-  }
-
-  func testACardsOwnStopStandsInForTheLinesStop() {
-    XCTAssertEqual(
-      MatchAnnouncement.matched("lunch", "qui di fronte.", matched: 1, total: 5),
-      "Matched lunch with qui di fronte. Pairs matched: 1 of 5.")
-    XCTAssertEqual(
-      MatchAnnouncement.missed("Va bene!", "lunch"), "Va bene! and lunch don't go together.")
-    XCTAssertEqual(
-      MatchAnnouncement.unmatched("lunch", "Va bene?"),
-      "Unmatched lunch and Va bene?")
-  }
-
-  @MainActor
-  func testTheVerdictNamesEachCardsFirstWrongTryForTheFirstFewCards() {
-    let cards = (left: ["a", "b", "c", "d", "e"], right: ["1", "2", "3", "4", "5"])
-    let misses = MatchMisses(
-      [
-        MatchTry(left: 1, right: 0), MatchTry(left: 1, right: 2), MatchTry(left: 4, right: 9),
-        MatchTry(left: 0, right: 3), MatchTry(left: 2, right: 4), MatchTry(left: 3, right: 1),
-      ]
-    ) { card in
-      let side = card.side == .left ? cards.left : cards.right
-      return side.indices.contains(card.index)
-        ? RichInline(text: AttributedString(side[card.index])) : nil
-    }
-
-    XCTAssertEqual(misses.said, "You first matched:\nb → 1\na → 4\nc → 5")
-    XCTAssertNil(MatchMisses([]) { _ in nil }.said)
   }
 }

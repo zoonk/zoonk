@@ -1718,21 +1718,6 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "Attività per giorno"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "Mnl25I"
-msgid "Past month"
-msgstr "Ultimo mese"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "zml1_y"
-msgid "Past 3 months"
-msgstr "Ultimi 3 mesi"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
-msgctxt "o0dtS_"
-msgid "Past year"
-msgstr "Ultimo anno"
-
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
 msgid "{count, plural, one {# day studied} other {# days studied}}"
@@ -1842,7 +1827,11 @@ msgid "See when you perform best over the past 90 days."
 msgstr "Scopri quando hai ottenuto i risultati migliori negli ultimi 90 giorni."
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "Non ci sono ancora abbastanza risposte"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "VcCKQU"
 msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
 msgstr "{count, plural, =0 {Nessuna risposta} one {# risposta} other {# risposte}}"
@@ -1853,13 +1842,8 @@ msgctxt "l0d7rx"
 msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number} to count"
 msgstr "{count, plural, one {# risposta} other {# risposte}}, ne servono {minimum, number} per rilevare una tendenza"
 
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "Non ci sono ancora abbastanza risposte"
-
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
@@ -1907,16 +1891,15 @@ msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "Rispondi ad altre domande per scoprire quando rendi meglio."
 
-#. The weekday the learner answers best on, big, then a small label, such as “Friday best day”.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "Ov02tS"
-msgid "<big>{day}</big><small> best day</small>"
-msgstr "<big>{day}</big><small> giorno migliore</small>"
-
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"
 msgid "By time of day"
 msgstr "Per ora del giorno"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "dFW9lU"
+msgid "Best time"
+msgstr "Orario migliore"
 
 #: src/app/[lang]/(app)/(stats)/score/page.tsx
 msgctxt "-JqpHp"
@@ -1957,6 +1940,11 @@ msgstr "Risposte corrette: {correct} su {total} negli ultimi {days} giorni"
 msgctxt "Q0jtuV"
 msgid "Your belt, Energy, study days, right answers and when you do best."
 msgstr "La tua cintura, l’Energia, i giorni di studio, le risposte corrette e i momenti in cui rendi meglio."
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "CjJYVQ"
+msgid "Days studied"
+msgstr "Giorni di studio"
 
 #. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx

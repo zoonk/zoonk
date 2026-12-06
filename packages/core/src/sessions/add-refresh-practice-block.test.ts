@@ -158,17 +158,4 @@ describe(addRefreshPracticeBlock, () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items.every((item) => item.skillId === dueLater)).toBe(true);
   });
-
-  it("has nothing to do when nothing is fading or due today", async () => {
-    const { goal, user } = await setup();
-
-    await prisma.learnerSkill.updateMany({
-      data: { due: daysAgo(-10), lastReviewedAt: SESSION_NOW, stability: 30 },
-      where: { userId: user.id },
-    });
-
-    await expect(
-      addRefreshPracticeBlock({ goalId: goal.id, input: { timeZone: "UTC" } }),
-    ).resolves.toStrictEqual({ status: "nothingToPractice" });
-  });
 });

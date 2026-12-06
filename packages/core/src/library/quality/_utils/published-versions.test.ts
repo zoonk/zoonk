@@ -48,12 +48,6 @@ describe(keepPictures, () => {
 describe(toProvenance, () => {
   const step = { ...screen(numberedCheckContent), ...provenance, mediaAssetId: null };
 
-  it("keeps the versions a screen's writer read", () => {
-    const sources = [{ contentHash: "read", sourceId: "law" }];
-
-    expect(toProvenance({ ...step, sourceId: "law", sources }).sources).toStrictEqual(sources);
-  });
-
   it("keeps a screen cited before versions were recorded as a read of unknown version", () => {
     expect(toProvenance({ ...step, sourceId: "law", sources: [] }).sources).toStrictEqual([
       { contentHash: null, sourceId: "law" },

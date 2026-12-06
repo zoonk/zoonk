@@ -1281,7 +1281,9 @@ enum PlanDate {
     return label ? name.labelCased(locale) : name
   }
 
-  /// A span of whole hours in the locale's clock: "6–12 AM" or "06–12".
+  /// A span of whole hours in the locale's clock: "06–12", or on a 12-hour clock each end as the
+  /// language writes an hour ("6 AM–12 PM", "오전 6시–오후 12시"), kept whole so a narrow column
+  /// wraps the span after its dash.
   static func hourRange(from start: Int, to end: Int, locale: Locale = .appLanguage)
     -> String
   {
@@ -1292,22 +1294,15 @@ enum PlanDate {
       return "\(start.formatted(hours))–\(end.formatted(hours))"
     }
 
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.locale = locale
+    let formatter = DateFormatter()
+    formatter.locale = locale
+    formatter.timeZone = .gmt
+    formatter.dateFormat = clockFormat
 
-    func clock(_ hour: Int) -> (hour: String, period: String) {
-      let twelveHour = hour % 12 == 0 ? 12 : hour % 12
-      return (
-        twelveHour.formatted(.number.locale(locale)),
-        hour % 24 < 12 ? calendar.amSymbol : calendar.pmSymbol
-      )
-    }
-
-    let (from, to) = (clock(start), clock(end))
-
-    return from.period == to.period
-      ? "\(from.hour)–\(to.hour) \(to.period)"
-      : "\(from.hour) \(from.period)–\(to.hour) \(to.period)"
+    return [start, end].map { hour in
+      formatter.string(from: Date(timeIntervalSince1970: Double(hour) * 3600))
+        .replacing(/\s/, with: "\u{00A0}")
+    }.joined(separator: "–")
   }
 
   /// "M": a weekday's letter, as a week row draws it.

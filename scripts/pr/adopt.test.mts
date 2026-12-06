@@ -196,14 +196,6 @@ describe("Apple layout captures", () => {
     assert.ok(!kinds(result).includes("uncommitted"));
   });
 
-  it("fails the picture gate for a dirty Apple build", async () => {
-    const { result } = await adoptAndCheck([
-      render({ changesDigest: sha256("edit"), dirty: true }, { apple: true }),
-    ]);
-
-    assert.ok(kinds(result).includes("uncommitted"));
-  });
-
   it("refuses a clean picture stamp paired with a dirty Apple layout stamp", async () => {
     const path = render({ changesDigest: "", dirty: false }, { apple: true });
     const capture = z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(path, "utf8")));

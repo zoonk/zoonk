@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- Main's lucide Sunrise and Apple's sunrise: the sun rising, which no Material Symbol draws. -->
+  <path
+      android:strokeColor="@android:color/black"
+      android:strokeWidth="2"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M12,3v6M16,17a4,4 0,0 0,-8 0M19.07,9.93l-1.41,1.41M2,17h2M20,17h2M22,21H2M4.93,9.93l1.41,1.41M9,6l3,-3 3,3"/>
+</vector>

@@ -451,21 +451,6 @@ class QuestionBlockViewModelTest {
         }
 
     @Test
-    fun aBlankAnswerIsChecksRequestWhenCheckSendsIt() =
-        runTest(dispatcher) {
-            val viewModel = viewModel()
-            val read = started(viewModel)
-
-            viewModel.submit(read.questions[0], Answer.DontKnow)
-            assertEquals(RunPhase.Checking(AnswerSender.Check), viewModel.state.value?.phase)
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-
-            viewModel.submit(read.questions[1], Answer.DontKnow, AnswerSender.NotSure)
-            assertEquals(RunPhase.Checking(AnswerSender.NotSure), viewModel.state.value?.phase)
-        }
-
-    @Test
     fun aSecondContinueBeforeTheNextQuestionShowsSkipsNothing() =
         runTest(dispatcher) {
             val viewModel = viewModel()

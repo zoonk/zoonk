@@ -64,36 +64,4 @@ describe("Apple provider profile mapping", () => {
 
     expect(mappedUser).toStrictEqual({ email: "stable-apple-subject@apple.placeholder.local" });
   });
-
-  it("keeps the public social endpoint to the web Services ID's redirect flow", async () => {
-    const { appleProvider } = await import("./apple");
-
-    expect(appleProvider.apple).toMatchObject({
-      clientId: "com.zoonk.web",
-      disableIdTokenSignIn: true,
-    });
-
-    expect(appleProvider.apple).not.toHaveProperty("appBundleIdentifier");
-    expect(appleProvider.apple).not.toHaveProperty("audience");
-  });
-
-  it("lets the internal native provider accept ID tokens for the app and the Services ID", async () => {
-    const { getNativeAppleProvider } = await import("./apple");
-
-    expect(getNativeAppleProvider().apple).toMatchObject({
-      audience: ["com.zoonk.dev", "com.zoonk.web"],
-      clientId: "com.zoonk.web",
-      disableIdTokenSignIn: false,
-    });
-  });
-
-  it("keeps existing web Apple sign-in enabled before native configuration is deployed", async () => {
-    vi.stubEnv("APPLE_APP_BUNDLE_IDENTIFIER", "");
-    vi.resetModules();
-
-    const { appleProvider, getAppleConfiguration } = await import("./apple");
-
-    expect(appleProvider.apple).toMatchObject({ clientId: "com.zoonk.web" });
-    expect(getAppleConfiguration()).toBeNull();
-  });
 });

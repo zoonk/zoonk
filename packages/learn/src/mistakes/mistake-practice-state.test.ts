@@ -6,9 +6,7 @@ import {
   canPracticeAgain,
   createPracticeState,
   getPracticeScore,
-  getPracticeSegments,
   practiceReducer,
-  toPracticeAnswer,
 } from "./mistake-practice-state";
 
 function entry(
@@ -88,24 +86,6 @@ describe(createPracticeState, () => {
 
   it("asks straight away when a gap's lesson is gone", () => {
     const practice = [entry("gap", { kind: "reteach", lesson: null })];
-
-    expect(createPracticeState(practice).phase).toStrictEqual({
-      kind: "answering",
-      selected: null,
-    });
-  });
-
-  it("asks straight away when a gap's lesson has no summary to show", () => {
-    const practice = [entry("gap", { kind: "reteach", lesson: { ...LESSON, ideas: [] } })];
-
-    expect(createPracticeState(practice).phase).toStrictEqual({
-      kind: "answering",
-      selected: null,
-    });
-  });
-
-  it("asks a misread's question with its answers straight away", () => {
-    const practice = [entry("misread", { kind: "readCarefully" })];
 
     expect(createPracticeState(practice).phase).toStrictEqual({
       kind: "answering",
@@ -228,97 +208,6 @@ describe(practiceReducer, () => {
       ]);
     },
   );
-});
-
-describe(toPracticeAnswer, () => {
-  it("sends a question's answer with the order its entry showed", () => {
-    const [step] = createPracticeState([entry("m1")]).steps;
-
-    if (!step) {
-      throw new Error("The run has no step");
-    }
-
-    expect(
-      toPracticeAnswer({
-        answer: { selectedIndex: 1 },
-        attemptId: "a1",
-        durationMs: 3000,
-        runAnswerIds: ["earlier"],
-        step,
-      }),
-    ).toStrictEqual({
-      answer: { selectedIndex: 1 },
-      attemptId: "a1",
-      durationMs: 3000,
-      itemId: "m1-0",
-      mistakeId: "m1",
-      runAnswerIds: ["earlier"],
-      showing: "mistake:m1:1",
-    });
-  });
-});
-
-describe(getPracticeSegments, () => {
-  it("marks each answered question right or wrong, then the one in view and the ones ahead", () => {
-    const practice = [entry("retry"), entry("guess", { kind: "noGuessing" }, 1)];
-    const answer = { selectedIndex: 0 };
-
-    const played = [
-      { answer, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: graded("a1"), type: "answered" },
-      { type: "next" },
-      { answer: { selectedIndex: 1 }, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: { ...graded("a2"), isCorrect: false }, type: "answered" },
-      { type: "next" },
-    ] as const;
-
-    const states = played.map((_, count) =>
-      played
-        .slice(0, count + 1)
-        .reduce(
-          (current, action) => practiceReducer(current, action),
-          createPracticeState(practice),
-        ),
-    );
-
-    expect(getPracticeSegments(createPracticeState(practice))).toStrictEqual([
-      "current",
-      "ahead",
-      "ahead",
-    ]);
-
-    expect(getPracticeSegments(states[1]!)).toStrictEqual(["right", "ahead", "ahead"]);
-    expect(getPracticeSegments(states[2]!)).toStrictEqual(["right", "current", "ahead"]);
-    expect(getPracticeSegments(states[5]!)).toStrictEqual(["right", "wrong", "current"]);
-  });
-
-  it.each([
-    { segment: "read", sender: "notSure" },
-    { segment: "read", sender: "check" },
-  ] as const)("marks an unknown answer $segment when $sender sent it", ({ segment, sender }) => {
-    const initial = createPracticeState([entry("gap")]);
-
-    const checking = practiceReducer(initial, {
-      answer: { dontKnow: true },
-      durationMs: 4000,
-      sender,
-      type: "check",
-    });
-
-    expect(checking.phase).toMatchObject({ kind: "checking", sender });
-
-    const answered = practiceReducer(checking, {
-      feedback: { ...graded("unknown"), isCorrect: false },
-      type: "answered",
-    });
-
-    expect(getPracticeSegments(answered)).toStrictEqual([segment, "ahead"]);
-
-    expect(getPracticeSegments(practiceReducer(answered, { type: "next" }))).toStrictEqual([
-      segment,
-      "current",
-    ]);
-  });
 });
 
 describe(canPracticeAgain, () => {

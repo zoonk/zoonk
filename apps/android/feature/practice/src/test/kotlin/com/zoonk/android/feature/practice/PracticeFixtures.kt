@@ -75,21 +75,6 @@ internal fun signedInApp(
 private const val RESTORE_TRIES = 100
 private const val RESTORE_WAIT_MILLIS = 20L
 
-internal val RETEACH =
-    JsonObject(
-        mapOf(
-            "kind" to JsonPrimitive("reteach"),
-            "lesson" to
-                JsonObject(
-                    mapOf(
-                        "id" to JsonPrimitive(IDEAS_LESSON),
-                        "ideas" to strings("A planet orbits a star and has cleared its path.", "Moons orbit planets, not stars."),
-                        "title" to JsonPrimitive("What makes a planet"),
-                    ),
-                ),
-        ),
-    )
-
 internal const val IDEAS_LESSON = "cb4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal val PASSAGE =

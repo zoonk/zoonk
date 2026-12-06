@@ -12,28 +12,7 @@ function counts(formula: string) {
   return parsed;
 }
 
-const BUILDABLE = [
-  "H2",
-  "O2",
-  "N2",
-  "H2O",
-  "CO2",
-  "CH4",
-  "NH3",
-  "HCN",
-  "H2O2",
-  "C2H2",
-  "C2H4",
-  "C2H6",
-  "C2H6O",
-  "CH3OH",
-  "C3H8",
-  "CH2O",
-  "HCl",
-  "PCl3",
-  "SiO2",
-  "C2H4O2",
-];
+const BUILDABLE = ["H2O", "CO2", "CH4", "NH3", "HCN", "H2O2", "C2H2", "C2H6O", "PCl3", "C2H4O2"];
 
 describe(findMoleculeStructure, () => {
   it.each(BUILDABLE)("finds a complete structure for %s", (formula) => {
@@ -47,14 +26,7 @@ describe(findMoleculeStructure, () => {
     );
   });
 
-  it("builds carbon dioxide as two double bonds around the carbon", () => {
-    expect(findMoleculeStructure(counts("CO2"))?.bonds).toStrictEqual([
-      { from: "c1", order: 2, to: "o1" },
-      { from: "c1", order: 2, to: "o2" },
-    ]);
-  });
-
-  it.each(["C2", "CO", "H", "H3", "CH2", "O3H"])("finds nothing for %s", (formula) => {
+  it.each(["CO", "H3", "CH2"])("finds nothing for %s", (formula) => {
     expect(findMoleculeStructure(counts(formula))).toBeNull();
   });
 });

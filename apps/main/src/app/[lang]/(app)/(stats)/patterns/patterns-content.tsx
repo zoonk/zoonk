@@ -4,6 +4,7 @@ import {
   type ScorePatternsData,
   getCurrentUserScorePatterns,
 } from "@zoonk/core/progress/get-score-patterns";
+import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -11,13 +12,13 @@ import { CrownIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
-import { PatternChartSkeleton } from "./pattern-chart";
+import { PatternChartSkeleton, PatternLegend } from "./pattern-chart";
 import { WeekPatterns } from "./pattern-charts";
 import { getBestDayName } from "./pattern-summary";
 import { TimeRings } from "./time-rings";
 
 function renderDay(chunks: React.ReactNode) {
-  return <span className="first-letter:uppercase">{chunks}</span>;
+  return <span className="inline-block first-letter:uppercase">{chunks}</span>;
 }
 
 function renderUnit(chunks: React.ReactNode) {
@@ -50,20 +51,25 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
   }
 
   return (
-    <p className="flex items-center gap-3" data-slot="patterns-finding">
-      <CrownIcon aria-hidden="true" className="text-success size-8 shrink-0" />
-      <span className="text-readout text-5xl">
-        {t.rich({
-          description:
-            "The weekday the learner answers best on, big, then a small label, such as “Friday best day”.",
-          message: "<big>{day}</big><small> best day</small>",
-          values: { big: renderDay, day: dayName, small: renderUnit },
-        })}
-      </span>
-    </p>
+    <div
+      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1"
+      data-slot="patterns-finding"
+    >
+      <CrownIcon aria-hidden="true" className="text-success size-8" />
+      <p className="text-readout text-5xl first-letter:uppercase">{dayName}</p>
+      <p className="text-muted-foreground col-start-2 text-sm font-medium">{t("Best day")}</p>
+    </div>
   );
 }
 
+function hasTooFewAnswers(pattern: ScorePerformance) {
+  return pattern.totalAnswers < MIN_PATTERN_ANSWERS;
+}
+
+/**
+ * One line says what a dash means: under both charts when a weekday has one, and under the times
+ * when only they do, so it never sits beside a chart without a dash.
+ */
 export async function PatternsContent() {
   const [resource, session] = await Promise.all([
     loadOptionalData(getCurrentUserScorePatterns),
@@ -76,13 +82,24 @@ export async function PatternsContent() {
     return <ProgressEmptyState isAuthenticated={Boolean(session)} next={getMenu("patterns").url} />;
   }
 
+  const weekHasDash = patterns.weekdays.some(hasTooFewAnswers);
+  const timesHaveDash = patterns.times.some(hasTooFewAnswers);
+
   return (
     <ProgressContent>
       <PatternsFinding patterns={patterns} />
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-        <WeekPatterns patterns={patterns.weekdays} verdict={patterns.dayVerdict} />
-        <TimeRings patterns={patterns.times} verdict={patterns.timeVerdict} />
+      <div className="flex flex-col gap-3">
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+          <WeekPatterns patterns={patterns.weekdays} verdict={patterns.dayVerdict} />
+          <TimeRings
+            legend={timesHaveDash && !weekHasDash}
+            patterns={patterns.times}
+            verdict={patterns.timeVerdict}
+          />
+        </div>
+
+        {weekHasDash && <PatternLegend />}
       </div>
     </ProgressContent>
   );
@@ -94,7 +111,7 @@ export function PatternsContentSkeleton() {
       <Skeleton className="h-12 w-64 max-w-full" />
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
         <PatternChartSkeleton columns={7} titleClassName="w-36" />
-        <Skeleton className="h-36 w-full rounded-lg" />
+        <Skeleton className="h-45 w-full rounded-lg" />
       </div>
     </ProgressContent>
   );

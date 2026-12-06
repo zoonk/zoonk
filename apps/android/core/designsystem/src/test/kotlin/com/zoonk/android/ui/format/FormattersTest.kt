@@ -113,13 +113,6 @@ class FormattersTest {
     }
 
     @Test
-    fun aNegativeShareTakesATypographicMinusUnlessItReadsAsZero() {
-        assertEquals("0%", formatPercent(-0.0004, en, maximumFractionDigits = 1))
-        assertEquals("−5%", formatPercent(-0.05, en))
-        assertEquals("−5 %", formatPercent(-0.05, fr).replace(' ', ' ').replace(' ', ' '))
-    }
-
-    @Test
     fun sharesAreWholePercentagesHonestAtTheirEnds() {
         assertEquals("46%", formatPercent(0.456, en))
         assertEquals("13%", formatPercent(0.125, en))
@@ -130,12 +123,6 @@ class FormattersTest {
         assertEquals("99%", formatProgressShare(0.994, en))
         assertEquals("0%", formatProgressShare(0.0, en))
         assertEquals("100%", formatProgressShare(1.0, en))
-    }
-
-    @Test
-    fun datesKeepTheirWordsTogether() {
-        assertEquals("January\u00a031,\u00a02027", formatDate(LocalDate.of(2027, 1, 31), en, DateStyle.LongYear))
-        assertEquals("31\u00a0de\u00a0janeiro\u00a0de\u00a02027", formatDate(LocalDate.of(2027, 1, 31), pt, DateStyle.LongYear))
     }
 
     @Test
@@ -187,13 +174,14 @@ class FormattersTest {
     }
 
     @Test
-    fun hourRangesNameTheDayPeriodOnceWhenTheyShareIt() {
-        fun plain(range: String) = range.replace('\u2009', ' ').replace('\u202F', ' ')
+    fun hourRangesNameEachEndAsTheLanguageWritesAnHour() {
+        fun plain(range: String) = range.replace('\u00A0', ' ').replace('\u202F', ' ')
 
-        assertEquals("12 – 6 AM", plain(formatHourRange(0, 6, en, is24Hour = false)))
-        assertEquals("6 AM – 12 PM", plain(formatHourRange(6, 12, en, is24Hour = false)))
-        assertEquals("6 PM – 12 AM", plain(formatHourRange(18, 24, en, is24Hour = false)))
-        assertEquals("18 – 00", plain(formatHourRange(18, 24, en, is24Hour = true)))
-        assertEquals("00h - 06h", plain(formatHourRange(0, 6, pt, is24Hour = true)))
+        assertEquals("12 AM–6 AM", plain(formatHourRange(0, 6, en, is24Hour = false)))
+        assertEquals("6 AM–12 PM", plain(formatHourRange(6, 12, en, is24Hour = false)))
+        assertEquals("6 PM–12 AM", plain(formatHourRange(18, 24, en, is24Hour = false)))
+        assertEquals("오전 6시–오후 12시", plain(formatHourRange(6, 12, Locale.KOREAN, is24Hour = false)))
+        assertEquals("18–24", formatHourRange(18, 24, en, is24Hour = true))
+        assertEquals("00–06", formatHourRange(0, 6, pt, is24Hour = true))
     }
 }

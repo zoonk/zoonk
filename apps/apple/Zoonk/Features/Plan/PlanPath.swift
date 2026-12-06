@@ -835,7 +835,6 @@ private struct CourseWeightsText: View {
   }
 }
 
-/// Main's `PlanChoiceLine`: one sentence naming what the plan follows, with Change inline.
 /// Main's `PlanChoiceLine`: which option of an exam's choice the plan follows, with Change as a
 /// link at its end.
 struct PlanChoiceLine: View {
@@ -843,27 +842,16 @@ struct PlanChoiceLine: View {
   let change: () -> Void
 
   var body: some View {
-    let action = String(
-      localized: "Change", table: "Plan",
-      comment: "Opens the plan's settings to change the option of an exam's choice it follows")
-    var link = AttributedString(action)
-    link.link = URL(string: "zoonk-plan:change")
-    link.foregroundColor = Color(.foreground)
-    link.underlineStyle = .single
-
-    return Text(AttributedString("\(line)\u{00A0}· ") + link)
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-      .tint(Color(.foreground))
-      .environment(
-        \.openURL,
-        OpenURLAction { _ in
-          change()
-          return .handled
-        }
-      )
-      .accessibilityAction(named: Text(action)) { change() }
-      .listRowSeparator(.hidden)
+    SentenceWithAction(
+      AttributedString(line),
+      action: String(
+        localized: "Change", table: "Plan",
+        comment: "Opens the plan's settings to change the option of an exam's choice it follows"),
+      separator: "\u{00A0}· ", perform: change
+    )
+    .typeStyle(.body)
+    .foregroundStyle(.mutedForeground)
+    .listRowSeparator(.hidden)
   }
 }
 

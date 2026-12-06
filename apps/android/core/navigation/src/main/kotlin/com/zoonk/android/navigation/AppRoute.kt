@@ -174,13 +174,15 @@ sealed interface AppRoute : NavKey {
 
     /**
      * `goal` fills the box (reading it waits for the learner's tap); `planId` starts from a shared
-     * plan; `draftId` shows a goal already sent, which opening only reads.
+     * plan; `draftId` shows a goal already sent, which opening only reads; `attach` opens the box's
+     * material, for a paperclip pressed on a goal box outside it.
      */
     @Serializable
     data class StartGoal(
         val goal: String? = null,
         val planId: String? = null,
         val draftId: String? = null,
+        val attach: Boolean = false,
     ) : AppRoute
 
     @Serializable
@@ -476,12 +478,14 @@ val AppRoute.presentation: Presentation
 val AppRoute.requirement: Requirement
     get() =
         when (this) {
-            is AppRoute.Plan, is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
+            is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy,
             AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons, is AppRoute.Speaking, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.Goal
 
+            // Main's Plan without a goal offers its own goal box.
+            is AppRoute.Plan,
             is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Memory, AppRoute.PrivacySettings, AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
@@ -505,7 +509,7 @@ val AppRoute.section: AppSection?
 val AppRoute.homeTab: AppTab
     get() =
         when (this) {
-            is AppRoute.Plan, is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
+            is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
             -> AppTab.Plan
 

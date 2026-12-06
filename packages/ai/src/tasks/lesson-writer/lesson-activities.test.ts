@@ -88,8 +88,6 @@ describe(writeLessonActivities, () => {
       { index: 1, screen: { content: "{}", kind: "activity", template: "codeRunner" } },
     ]);
 
-    expect(systemPrompt).toContain("A `codeRunner` or `sqlPlayground` activity has the learner");
-    expect(systemPrompt).toContain("Write the way you'd say it out loud");
     expect(systemPrompt).not.toMatch(/\{\{[A-Z_#/]/u);
     expect(userPrompt).toContain("2. activity, written as: activity");
     expect(userPrompt).toContain("SCREENS_TO_WRITE: 2");

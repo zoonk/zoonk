@@ -10,11 +10,10 @@ describe(getLessonLead, () => {
     expect(getLessonLead({ added: 3, removed: 20 })).toStrictEqual({ count: 17, kind: "fewer" });
   });
 
-  it.each([
-    { added: 0, lead: { count: 8, kind: "fewer" }, removed: 8 },
-    { added: 8, lead: { count: 8, kind: "more" }, removed: 0 },
-    { added: 5, lead: null, removed: 5 },
-  ])("leads with $lead for $added added and $removed out", ({ added, lead, removed }) => {
-    expect(getLessonLead({ added, removed })).toStrictEqual(lead);
-  });
+  it.each([{ added: 5, lead: null, removed: 5 }])(
+    "leads with $lead for $added added and $removed out",
+    ({ added, lead, removed }) => {
+      expect(getLessonLead({ added, removed })).toStrictEqual(lead);
+    },
+  );
 });

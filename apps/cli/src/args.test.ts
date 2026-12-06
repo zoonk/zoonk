@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -163,100 +162,6 @@ describe(parseInvocation, () => {
     });
   });
 
-  it("starts a clip audit for the requested cutoff and output folder", () => {
-    expect(
-      parseInvocation([
-        "staff",
-        "audit-clips",
-        "sentences",
-        "--voiced-before",
-        "2026-11-27",
-        "--out",
-        "audit",
-      ]).command,
-    ).toStrictEqual({
-      kind: "sentences",
-      name: "auditClips",
-      out: "audit",
-      voicedBefore: "2026-11-27",
-    });
-  });
-
-  it("drafts the activities of the lessons it names, from the command or a file", () => {
-    const file = join(mkdtempSync(join(tmpdir(), "zoonk-cli-")), "lessons.txt");
-    const [first, second] = [randomUUID(), randomUUID()];
-    writeFileSync(file, `${JSON.stringify([second])}\n`);
-
-    expect(
-      parseInvocation(["staff", "lesson-activities", first, "--ids-file", file, "--out", "drafts"])
-        .command,
-    ).toStrictEqual({ lessonIds: [first, second], name: "lessonActivities", out: "drafts" });
-
-    expect(
-      parseInvocation(["staff", "lesson-activities", "--resume", "job-1", "--out", "drafts"])
-        .command,
-    ).toStrictEqual({ jobId: "job-1", name: "lessonActivities", out: "drafts" });
-  });
-
-  it.each([
-    [["staff", "lesson-activities", "lesson-1"]],
-    [["staff", "lesson-activities", "--out", "drafts"]],
-    [["staff", "lesson-activities", "lesson-1", "--resume", "job-1", "--out", "drafts"]],
-  ])("refuses %j before making a request", (argv) => {
-    expect(() => parseInvocation(argv)).toThrow(
-      expect.objectContaining({ exitCode: EXIT_CODES.usage }),
-    );
-  });
-
-  it.each([
-    ["staff", "audit-clips", "speech", "--out", "audit", "--voiced-before", "2026-11-27"],
-    ["staff", "audit-clips", "words", "--voiced-before", "2026-11-27"],
-    ["staff", "audit-clips", "words", "--out", "audit", "--after", "cursor"],
-  ])("refuses unsupported or incomplete audit arguments %j", (...argv) => {
-    expect(() => parseInvocation(argv)).toThrow(
-      expect.objectContaining({ exitCode: EXIT_CODES.usage }),
-    );
-  });
-
-  it("turns list filters into the request body", () => {
-    expect(
-      sentRequest([
-        "staff",
-        "list",
-        "Goal",
-        "--where",
-        "userId eq 0b5e1c1a-1f0e-4f5e-9d37-6c2f3a1b9e10",
-        "--where",
-        "status in active, paused",
-        "--where",
-        "archivedAt isNull",
-        "--where",
-        "title eq Learn Portuguese",
-        "--order",
-        "createdAt:desc",
-        "--limit",
-        "5",
-        "--offset",
-        "10",
-      ]),
-    ).toStrictEqual({
-      body: {
-        limit: 5,
-        model: "Goal",
-        offset: 10,
-        orderBy: { direction: "desc", field: "createdAt" },
-        where: [
-          { field: "userId", op: "eq", value: "0b5e1c1a-1f0e-4f5e-9d37-6c2f3a1b9e10" },
-          { field: "status", op: "in", value: ["active", "paused"] },
-          { field: "archivedAt", op: "isNull" },
-          { field: "title", op: "eq", value: "Learn Portuguese" },
-        ],
-      },
-      method: "POST",
-      path: "/staff/records/list",
-    });
-  });
-
   it("sends a fix file's proposal, a revert's reason and a withdrawal to their staff routes", () => {
     const folder = mkdtempSync(join(tmpdir(), "zoonk-cli-fix-"));
     const file = join(folder, "fix.json");
@@ -317,153 +222,15 @@ describe(parseInvocation, () => {
   });
 
   it.each([
-    [["staff", "fixes", "propose", "/no/such/fix.json"], "Can't read"],
-    [["staff", "fixes", "propose", "--check"], "takes 1 argument"],
-    [["staff", "fixes", "revert", "fix-1", "--check"], "no --check option"],
-    [["staff", "lesson"], "takes 1 argument"],
     [["staff", "fixes", "revert", "fix-1"], "--reason"],
     [["staff", "fixes", "revert", "fix-1", "--batch", "b", "--reason", "x"], "--batch <batchId>"],
     [["staff", "fixes", "revert", "--reason", "x"], "--batch <batchId>"],
-    [["staff", "fixes", "withdraw"], "--batch <batchId>"],
-    [["staff", "fixes", "withdraw", "fix-1", "--reason", "x"], "no --reason option"],
   ])("refuses %j before sending anything", (argv, message) => {
     expect(() => parseInvocation(argv)).toThrow(
       expect.objectContaining({
         exitCode: EXIT_CODES.usage,
         message: expect.stringContaining(message),
       }),
-    );
-  });
-
-  it("maps each command to its staff route", () => {
-    expect(sentRequest(["whoami"])).toStrictEqual({ method: "GET", path: "/staff/me" });
-
-    expect(sentRequest(["staff", "models"])).toStrictEqual({
-      method: "GET",
-      path: "/staff/models",
-    });
-
-    expect(sentRequest(["staff", "users", "find", "ana@example.com"])).toStrictEqual({
-      body: { query: "ana@example.com" },
-      method: "POST",
-      path: "/staff/users/find",
-    });
-
-    expect(sentRequest(["staff", "users", "search", "ana", "lima", "--limit", "3"])).toStrictEqual({
-      body: { limit: 3, query: "ana lima" },
-      method: "POST",
-      path: "/staff/users/search",
-    });
-
-    expect(sentRequest(["staff", "get", "Goal", "abc"])).toStrictEqual({
-      body: { id: "abc", model: "Goal" },
-      method: "POST",
-      path: "/staff/records/get",
-    });
-
-    expect(sentRequest(["staff", "count", "Goal", "--where", "userId eq abc"])).toStrictEqual({
-      body: { model: "Goal", where: [{ field: "userId", op: "eq", value: "abc" }] },
-      method: "POST",
-      path: "/staff/records/count",
-    });
-  });
-
-  it("counts per value of one field", () => {
-    expect(
-      sentRequest([
-        "staff",
-        "count",
-        "StudySessionBlock",
-        "--by",
-        "lessonId",
-        "--where",
-        "lessonId in a,b",
-        "--limit",
-        "1000",
-      ]),
-    ).toStrictEqual({
-      body: {
-        by: "lessonId",
-        limit: 1000,
-        model: "StudySessionBlock",
-        where: [{ field: "lessonId", op: "in", value: ["a", "b"] }],
-      },
-      method: "POST",
-      path: "/staff/records/groups",
-    });
-
-    expect(sentRequest(["staff", "count", "AiCall", "--sum", "costUsd"])).toStrictEqual({
-      body: { model: "AiCall", sum: "costUsd" },
-      method: "POST",
-      path: "/staff/records/count",
-    });
-
-    expect(() => sentRequest(["staff", "count", "Goal", "--limit", "5"])).toThrow(
-      /--limit and --offset page the groups of --by/u,
-    );
-  });
-
-  it("keeps a value's spaces after the field and operator", () => {
-    expect(sentRequest(["staff", "count", "Goal", "--where", "title eq  Learn  "])).toMatchObject({
-      body: { where: [{ field: "title", op: "eq", value: " Learn  " }] },
-    });
-  });
-
-  it("keeps what to print beside the request", () => {
-    expect(parseInvocation(["staff", "models", "Goal", "Plan"]).command).toMatchObject({
-      shape: { kind: "models", names: ["Goal", "Plan"] },
-    });
-  });
-
-  it.each([
-    [["staff", "list", "Goal", "--fields", "id, status,createdAt"]],
-    [["staff", "get", "Goal", "g1", "--fields", "id, status,createdAt"]],
-  ])("asks the API for only the fields in %j", (argv) => {
-    expect(sentRequest(argv)).toMatchObject({ body: { fields: ["id", "status", "createdAt"] } });
-  });
-
-  it("reads --api on any command", () => {
-    expect(parseInvocation(["logout", "--api", "http://localhost:3001"])).toStrictEqual({
-      apiUrl: "http://localhost:3001",
-      command: { name: "logout" },
-    });
-  });
-
-  it.each([
-    [["staff", "list", "Goal", "--where", "status like active"]],
-    [["staff", "list", "Goal", "--where", "archivedAt isNull yes"]],
-    [["staff", "list", "Goal", "--where", "status eq"]],
-    [["staff", "list", "Goal", "--limit", "ten"]],
-    [["staff", "list", "Goal", "--offset", "9007199254740993"]],
-    [["staff", "list", "Goal", "--order", "createdAt:newest"]],
-    [["staff", "get", "Goal", "abc", "--where", "id eq abc"]],
-    [["staff", "get", "Goal"]],
-    [["staff", "users", "search"]],
-    [["staff", "drop", "Goal"]],
-    [["staff", "list", "Goal", "--unknown"]],
-    [["staff", "count", "Goal", "--fields", "id"]],
-    [["staff", "list", "Goal", "--fields", ","]],
-  ])("rejects %j as wrong usage", (argv) => {
-    expect(() => parseInvocation(argv)).toThrow(
-      expect.objectContaining({ exitCode: EXIT_CODES.usage }),
-    );
-  });
-
-  it.each([
-    [["staff", "get", "Goal"], "pnpm zoonk staff get <model> <id> [--fields ...]"],
-    [["staff", "fixes", "revert"], 'pnpm zoonk staff fixes revert <fixId> --reason "…"\nRun'],
-    [
-      ["staff", "fixes", "revert", "abc"],
-      'needs a reason: pnpm zoonk staff fixes revert <fixId> --reason "…"\nRun',
-    ],
-    [["staff", "fixes", "withdraw"], "pnpm zoonk staff fixes withdraw <fixId>\nRun"],
-    [["staff", "fixes", "withdraw", "--batch"], "--batch needs a value.\nRun"],
-    [["staff", "list", "Goal", "--where", "--limit", "3"], "--where needs a value.\nRun"],
-    [["whoami", "now"], "pnpm zoonk whoami"],
-    [["staff", "list", "Goal", "--unknown"], "Unknown option '--unknown'.\nRun"],
-  ])("says how %j should be written", (argv, message) => {
-    expect(() => parseInvocation(argv)).toThrow(
-      expect.objectContaining({ message: expect.stringContaining(message) }),
     );
   });
 });

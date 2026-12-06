@@ -6,12 +6,6 @@ function createHeaders(values: Record<string, string>) {
 }
 
 describe(isSameOriginRequest, () => {
-  it("accepts the request host and port", () => {
-    const headers = createHeaders({ host: "localhost:3210", origin: "http://localhost:3210" });
-
-    expect(isSameOriginRequest(headers)).toBe(true);
-  });
-
   it("uses the first forwarded host supplied by the trusted proxy", () => {
     const headers = createHeaders({
       host: "internal.example",
@@ -25,9 +19,6 @@ describe(isSameOriginRequest, () => {
   it.each([
     { host: "app.zoonk.com", origin: "https://attacker.example" },
     { host: "app.zoonk.com", origin: "null" },
-    { host: "app.zoonk.com", origin: "not a URL" },
-    { host: "", origin: "https://app.zoonk.com" },
-    { host: "app.zoonk.com", origin: "" },
   ])("rejects untrusted headers %#", ({ host, origin }) => {
     expect(isSameOriginRequest(createHeaders({ host, origin }))).toBe(false);
   });

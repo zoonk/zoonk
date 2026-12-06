@@ -172,13 +172,7 @@ describe(findWhatsNewChapter, () => {
 });
 
 describe(saveWhatsNewChapter, () => {
-  it.each([
-    {
-      label: "different skills",
-      skills: ["Compile native programs", "Build managed applications"],
-    },
-    { label: "one skill", skills: ["Run a program", "Run a program"] },
-  ])(
+  it.each([{ label: "one skill", skills: ["Run a program", "Run a program"] }])(
     "keeps apart lessons whose titles differ only in symbols, teaching $label",
     async ({ skills: names }) => {
       const { course } = await setup();

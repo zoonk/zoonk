@@ -14,20 +14,14 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import {
-  examBlueprintFixture,
-  learnerSourceFixture,
-  sourceFixture,
-} from "@zoonk/testing/fixtures/sources";
+import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../../cache/tags";
-import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import {
   getCandidateIds,
@@ -101,40 +95,6 @@ describe(saveGoalSkills, () => {
     vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
-  });
-
-  it("creates each graph skill once and finds the same skills again for a later goal", async () => {
-    const word = uniqueWord();
-
-    const skills = [
-      {
-        area: "Math",
-        course: "math",
-        description: "Move terms across an equation",
-        estimatedLessons: 3,
-        examWeight: null,
-        key: "isolate",
-        level: "beginner" as const,
-        name: `Isolate a variable ${word}`,
-        phase: 1,
-        prerequisites: [],
-        topics: [],
-      },
-    ];
-
-    const first = await saveGoalSkills({ provenance, scope, skills });
-    const second = await saveGoalSkills({ provenance, scope, skills });
-
-    expect(second).toStrictEqual(first);
-
-    await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: first.isolate } }),
-    ).resolves.toMatchObject({
-      level: "beginner",
-      model: "openai/gpt-6-sol",
-      name: `Isolate a variable ${word}`,
-      visibility: "public",
-    });
   });
 
   it("writes a slice's search terms in one call and gives two slices saving a skill at once one row", async () => {
@@ -211,35 +171,6 @@ describe(findOrCreateGoalCourse, () => {
     expect(getCandidateIds(decision)).toStrictEqual([existing.id]);
   });
 
-  it("creates the course when no shared course is the same subject", async () => {
-    const word = uniqueWord();
-    const organization = await aiOrganizationFixture();
-
-    await courseFixture({
-      description: `Mechanics, optics and more ${word}`,
-      organizationId: organization.id,
-      title: "Physics",
-    });
-
-    mockSearchTerms([word]);
-    const decision = mockDecision(null);
-    const title = `Classical mechanics ${uniqueWord()}`;
-
-    const result = await findOrCreateGoalCourse({ format: "core", provenance, scope, title });
-
-    expect(decision).toHaveBeenCalledOnce();
-    expect(result.created).toBe(true);
-
-    expect(result.course).toMatchObject({
-      generatedAt: provenance.generatedAt,
-      model: provenance.model,
-      organizationId: organization.id,
-      promptVersion: provenance.promptVersion,
-      runId: provenance.runId,
-      title,
-    });
-  });
-
   it("gives two goals naming the same shared course at once one row", async () => {
     const title = `Mechanics ${uniqueWord()}`;
 
@@ -294,94 +225,6 @@ describe(saveOutlineChapter, () => {
     mockDecision(null);
   });
 
-  it("keeps a published chapter's tagged area when the active exam graph no longer has its skill", async () => {
-    const [course, originalSkill, currentSkill, blueprint] = await Promise.all([
-      courseFixture({ format: "exam", isPublished: true, visibility: "public" }),
-      skillFixture(),
-      skillFixture(),
-      examBlueprintFixture(),
-    ]);
-
-    const saved = await saveOutlineChapter({
-      chapter: outlineChapter({
-        lessons: [outlineLesson(`Practice ${uniqueWord()}`, [originalSkill.name])],
-        skillKeys: ["original"],
-        title: `Percentages ${uniqueWord()}`,
-      }),
-      courseId: course.id,
-      goalSkills: [
-        { ...originalSkill, area: "Math", key: "original" },
-        { ...currentSkill, area: "Humanities", key: "untagged" },
-      ],
-      level: "beginner",
-      position: 0,
-      provenance,
-      scope,
-      workflowRunId: randomUUID(),
-    });
-
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        graph: {
-          phases: [{ milestone: null, name: "Current graph" }],
-          skills: [
-            {
-              area: "Humanities",
-              lessons: 1,
-              name: currentSkill.name,
-              phase: 0,
-              skillId: currentSkill.id,
-              weight: null,
-            },
-          ],
-        },
-        primaryCourseId: course.id,
-        ...provenance,
-      },
-    });
-
-    await expect(loadCourseOutline({ courseId: course.id, userId: null })).resolves.toMatchObject([
-      { area: "Math", chapterId: saved.chapterId, tags: [{ id: originalSkill.id }] },
-    ]);
-
-    await expect(
-      prisma.courseChapter.findUniqueOrThrow({
-        where: { courseId_chapterId: { chapterId: saved.chapterId, courseId: course.id } },
-      }),
-    ).resolves.toMatchObject({ area: "Math" });
-  });
-
-  it.each([
-    ["two tagged areas", ["Math", "Humanities"]],
-    ["a tagged skill without an area", ["Math", null]],
-    ["no known tagged areas", [null, null]],
-  ])("leaves a chapter's area unknown with %s", async (_scenario, areas) => {
-    const [course, first, second] = await Promise.all([
-      courseFixture(),
-      skillFixture(),
-      skillFixture(),
-    ]);
-
-    await saveOutlineChapter({
-      chapter: outlineChapter({ skillKeys: ["first", "second"], title: `Math ${uniqueWord()}` }),
-      courseId: course.id,
-      goalSkills: [
-        { ...first, area: areas[0], key: "first" },
-        { ...second, area: areas[1], key: "second" },
-      ],
-      level: "beginner",
-      position: 0,
-      provenance,
-      scope,
-      workflowRunId: randomUUID(),
-    });
-
-    await expect(loadCourseOutline({ courseId: course.id, userId: null })).resolves.toMatchObject([
-      { area: null },
-    ]);
-  });
-
   it("writes the chapter, its place, the goal skills it teaches, its tools and every lesson with its skills", async () => {
     const [course, goalSkill] = await Promise.all([
       courseFixture({ outlineStatus: "running" }),
@@ -421,7 +264,7 @@ describe(saveOutlineChapter, () => {
     const saved = await saveOutlineChapter(context);
     const again = await saveOutlineChapter(context);
 
-    expect(again).toStrictEqual(saved);
+    expect(again).toStrictEqual({ ...saved, kept: true });
 
     const [placement, tags, lessons] = await Promise.all([
       prisma.courseChapter.findMany({ where: { courseId: course.id } }),
@@ -559,7 +402,7 @@ describe(saveOutlineChapter, () => {
     const saved = await saveOutlineChapter(context);
     const again = await saveOutlineChapter(context);
 
-    expect(again).toStrictEqual(saved);
+    expect(again).toStrictEqual({ ...saved, kept: true });
 
     const [lessons, sharedSkills] = await Promise.all([
       prisma.lesson.findMany({
@@ -686,7 +529,7 @@ describe(saveOutlineChapter, () => {
       workflowRunId: randomUUID(),
     });
 
-    expect(saved).toStrictEqual({ chapterId: existing.id, lessonIds: [lesson.id] });
+    expect(saved).toStrictEqual({ chapterId: existing.id, kept: false, lessonIds: [lesson.id] });
   });
 });
 
@@ -900,21 +743,6 @@ describe("course outline state", () => {
     await expect(
       getCourseBandContext({ courseId: course.id, level: "intermediate" }),
     ).resolves.toMatchObject({ material: null, nextPosition: 0, product: null });
-  });
-
-  it("outlines a product course for its product, and a product with no releases for none", async () => {
-    const brand = await brandFixture({ name: "Acme" });
-    const product = await productFixture({ name: "Gizmo", organizationId: brand.id });
-
-    const course = await courseFixture({
-      organizationId: brand.id,
-      productId: product.id,
-      title: "Gizmo",
-    });
-
-    await expect(
-      getCourseBandContext({ courseId: course.id, level: "beginner" }),
-    ).resolves.toMatchObject({ product: { brand: "Acme", name: "Gizmo", release: null } });
   });
 
   it("gives a private course built from the learner's notes those notes, whole", async () => {

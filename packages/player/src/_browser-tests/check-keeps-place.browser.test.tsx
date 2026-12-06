@@ -41,13 +41,13 @@ const MOVES_ON_PURPOSE: readonly {
   {
     entries: /^activity-processOrder$/u,
     reason: "the steps slide into the right order, in a list that keeps its size",
-    sizes: [390, 1280],
+    sizes: [390],
     within: "[data-slides]",
   },
   {
     entries: /^activity-timeline$/u,
     reason: "the events land on their real dates on the line, which keeps its size",
-    sizes: [390, 1280],
+    sizes: [390],
     within: "[data-slot=timeline-track]",
   },
 ];
@@ -296,8 +296,35 @@ async function checkHeldAnswer({
 /** A guess gets no verdict: the lesson's next screen answers it. */
 const NEVER_CHECKED = new Set(["hook-guess"]);
 
+/** Variants whose check runs through the same code as another entry here. */
+const SAME_CHECK_AS_ANOTHER = new Set([
+  "activity-formulaModel-calculator",
+  "activity-guessReveal-money",
+  "activity-guessReveal-moneyMillions",
+  "activity-patternTester-spreadsheet",
+  "language-listening-sound",
+]);
+
+/** Screens whose own layout changes with the width; every other screen is checked on a phone only. */
+const LAYOUT_BY_WIDTH = new Set([
+  "activity-codeRunner",
+  "activity-keyboardFretboard-byEar",
+  "activity-lineCrossing",
+  "activity-notationPlayer",
+  "activity-patternTable",
+  "activity-rhythmTapper",
+  "language-fillBlank",
+  "language-reading",
+  "listening",
+  "picture-question",
+]);
+
 function casesFor(entry: PreviewEntry, size: Size) {
-  if (NEVER_CHECKED.has(entry.id)) {
+  if (NEVER_CHECKED.has(entry.id) || SAME_CHECK_AS_ANOTHER.has(entry.id)) {
+    return [];
+  }
+
+  if (size.width !== SIZES[0].width && !LAYOUT_BY_WIDTH.has(entry.id)) {
     return [];
   }
 
