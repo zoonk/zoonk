@@ -122,7 +122,6 @@
   "conversation_sound_note": "df76823556c3f91f48a472f40b94c25c1dbb84ac82ec65876a85689bf5c6dada",
   "conversation_star_earned": "2357b46fdbe2fbc5683a054805111795214dd4c4a189284244d897a3c1a05346",
   "conversation_star_finished": "43855952d6a98046d647dc27e356d525ceb35188320dfaaf70c8901b75b113d3",
-  "conversation_star_goals": "74eaff1a355128a9ef6b2d41c867bf103b498976d399c61e2b7ec1ef0b1e2e8b",
   "conversation_star_no_help": "47a97b93a1a2dcc06a46bc42ee07eb06629e9ddeae5c48b71d89b2665a288578",
   "conversation_star_not_earned": "8f146996f0a5908e05c541d53e7cbffd8b59309dd3487d36c073d27b97b20f38",
   "conversation_stars": "df88215f9b14fafcaad9856b9b26cb3bb6c09d3eeeafc8b47b951b563da8251b",
@@ -277,8 +276,6 @@
     <string name="conversation_brain_power">두뇌력</string>
     <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">완료</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
-    <string name="conversation_star_goals">목표 %1$s / %2$s개 달성</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">도움 없이</string>
     <!-- Said by TalkBack after a star's label: the learner has that star. -->
@@ -386,4 +383,5 @@
     <string name="conversation_writing_task_line_3">면접관이 할 말을 준비하고 있어요…</string>
     <string name="conversation_writing_task_line_4">도움이 될 표현을 더하고 있어요…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
 </resources>

@@ -108,7 +108,6 @@
   "today_step_next": "293b6ebe0430dfa0112febbdf447f92790ccf2b99009192ff93ee731618c7bb3",
   "today_step_open_failed": "9bf7d756c9f741a1508df9ee97d29c683affb5b3b32c110fe72bb29da58a510f",
   "today_step_skipped": "5cdfcb175ebebddc925c6ecdac781d505907d9250367dd17db19deb53b5f70ff",
-  "today_steps_done": "720ef2f602efb76f38a0f7b669df1f8009ce2ed031cb099ff4f75a98bf5c1f02",
   "today_study_everything": "eb8dd0b66a2712eaa9e31cfa11cc1004b47a025222848978f55dd8a31e746277",
   "today_study_more_minutes": "5d9f1487dd854e4a8bbc022bf9e5ef4e01e56c4212401f491bef3fc321f73833",
   "today_suggested_goal_accept": "2f4544f1657c73a96e07ef09cfd197e329e05757a666a3365b8c895e42fc1395",
@@ -170,8 +169,6 @@
     </plurals>
     <string name="today_time_left">Noch %1$s</string>
     <string name="today_time_studied">%1$s gelernt</string>
-    <!-- How many of today's session steps are done; %1$s and %2$s are formatted numbers: "2 of 5 done". -->
-    <string name="today_steps_done">%1$s von %2$s erledigt</string>
     <!-- %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
         <item quantity="one">%d erledigt</item>
@@ -386,4 +383,5 @@
         <item quantity="one">%1$d Tag diese Woche gelernt</item>
         <item quantity="other">%1$d Tage diese Woche gelernt</item>
     </plurals>
+    <!-- How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
 </resources>

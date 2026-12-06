@@ -108,7 +108,6 @@
   "today_step_next": "41d79c5b2df6d48efa87ee184ce03ea6a337e986f5d7fa1988131e6b0b851196",
   "today_step_open_failed": "6e24ae7c8e26eb89bd664748d490fe4e723c0ce6a42c8796971c63a942cddab3",
   "today_step_skipped": "fe1fe1be3c3d236b54c2f295c88cedc69a17d4021d401d8389ded58627be49ef",
-  "today_steps_done": "8c285ca8d4603bdda1874d1363b363d130753c8636480ac5f6ee272afb6cd6d0",
   "today_study_everything": "2b1c5cd18b72cc66ec55dd8f9a93a7144410df895df8a15b0de60b07432e81f6",
   "today_study_more_minutes": "ba3ac62477a33314c08125cc5c72274fc8493ab26818b122e5dee00b51b73ca5",
   "today_suggested_goal_accept": "168bde59f5f2ff0a638a71bb85196f1b13d5170077fb24141c4dce3fc2bead96",
@@ -170,8 +169,6 @@
     </plurals>
     <string name="today_time_left">%1$s kaldı</string>
     <string name="today_time_studied">%1$s çalıştın</string>
-    <!-- How many of today's session steps are done; %1$s and %2$s are formatted numbers: "2 of 5 done". -->
-    <string name="today_steps_done">%1$s / %2$s tamamlandı</string>
     <!-- %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
         <item quantity="one">%d tamamlandı</item>
@@ -386,4 +383,5 @@
         <item quantity="one">Bu hafta %1$d gün çalışıldı</item>
         <item quantity="other">Bu hafta %1$d gün çalışıldı</item>
     </plurals>
+    <!-- How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
 </resources>

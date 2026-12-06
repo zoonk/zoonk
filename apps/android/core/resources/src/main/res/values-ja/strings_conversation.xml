@@ -122,7 +122,6 @@
   "conversation_sound_note": "4f4fbec828f602af648e93ed305fbd8e23b1dd673426a43ba79e46e9bf4d79a8",
   "conversation_star_earned": "3f5e1f4846f25dd796776941cbcff73368ec0944d685001b27b9795b724143af",
   "conversation_star_finished": "19bf5ba72b4efee0aee9079eece60db24be4245f8e0dcd4812d20d5578ed3cb7",
-  "conversation_star_goals": "23d7a669f105ef7c4b69ef1d59e7e820bd2c1b938570d14b28b058a0f38c30ba",
   "conversation_star_no_help": "a26edfcc941fe019fc5356d1b036e3e41258949af85956bfe9e90ab108683820",
   "conversation_star_not_earned": "4e7f34dada1f233ac9708a1344495ad0e8157075853f479b9245e7d909094240",
   "conversation_stars": "cbf1aadb0545874d60eae9acb34079e19ad9ee72c1530413160b1f05ed9b7828",
@@ -277,8 +276,6 @@
     <string name="conversation_brain_power">脳力</string>
     <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">完了</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
-    <string name="conversation_star_goals">目標達成 %1$s / %2$s</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">ヘルプなし</string>
     <!-- Said by TalkBack after a star's label: the learner has that star. -->
@@ -386,4 +383,5 @@
     <string name="conversation_writing_task_line_3">試験官が話す内容を準備しています…</string>
     <string name="conversation_writing_task_line_4">役立つフレーズを追加しています…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
 </resources>

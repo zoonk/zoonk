@@ -122,7 +122,6 @@
   "conversation_sound_note": "bad2c858174d082de9682764379aa900b6301776b17922e74b75e526c52cde49",
   "conversation_star_earned": "5e4f2ec8d249919b1c19c705888d8bf04178207bb28ec479d97ae538caf052bd",
   "conversation_star_finished": "c033d5a68e953dddd711203bf2ae984d662d5d37cfa58a244194e86937bf88c6",
-  "conversation_star_goals": "8925cfb22df872e68d0091e2f050a2a4aed20f01ae5cd71f75fbfffcc749533c",
   "conversation_star_no_help": "cf43e22ec54a2daa49db7953965f95ef3bde261932ca5630b88fae4899d027db",
   "conversation_star_not_earned": "ee97b0eb74cc70791293a7b52f5493455abd215e34b5b64e9f7c89a8f142271f",
   "conversation_stars": "b14a53934175d7308c76707c9f7d505009f1488cea3d85c3702a1fe79b813547",
@@ -278,8 +277,6 @@
     <string name="conversation_brain_power">Brain Power</string>
     <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">Abgeschlossen</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
-    <string name="conversation_star_goals">%1$s von %2$s Zielen</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">Keine Hilfe</string>
     <!-- Said by TalkBack after a star's label: the learner has that star. -->
@@ -387,4 +384,5 @@
     <string name="conversation_writing_task_line_3">Wir bereiten vor, was die prüfende Person sagt…</string>
     <string name="conversation_writing_task_line_4">Wir ergänzen hilfreiche Redewendungen…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
 </resources>

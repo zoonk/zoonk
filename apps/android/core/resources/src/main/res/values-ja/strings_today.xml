@@ -108,7 +108,6 @@
   "today_step_next": "565ec18b1fea89f3c8e3846f16c35926b4d93874d974a9a584b4a2a312b41228",
   "today_step_open_failed": "5049e930375960e8f1fbf788b5c4565e4ff97ce8c9bb55fa9055c8690dbf7375",
   "today_step_skipped": "fbfd1aa78263311f89a86ae3706664a1bda6790c5f2d0e726a5458cc3d31255c",
-  "today_steps_done": "d83bae89f396e8592381099086d7a6529fd505858c6557227e78cfb9b768e3d5",
   "today_study_everything": "603ebc9b00036ad2032e9fe6b779956a5c9bb3bdc3dd960d6407bc9e0ace0d04",
   "today_study_more_minutes": "3c75629236a0e4aed49d6159da98d729003d441fe9dad177a1a03aa489ac24e2",
   "today_suggested_goal_accept": "f300e5ea5af9c1c870b4b539e75c5036fefc2c271ffc29dfbd655d100dbb03c8",
@@ -168,8 +167,6 @@
     </plurals>
     <string name="today_time_left">残り%1$s</string>
     <string name="today_time_studied">%1$s学習済み</string>
-    <!-- How many of today's session steps are done; %1$s and %2$s are formatted numbers: "2 of 5 done". -->
-    <string name="today_steps_done">%1$s/%2$s完了</string>
     <!-- %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
         <item quantity="other">%d完了</item>
@@ -374,4 +371,5 @@
     <plurals name="standing_days_studied">
         <item quantity="other">今週%1$d日学習</item>
     </plurals>
+    <!-- How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
 </resources>

@@ -17,8 +17,11 @@
 
     <string name="today_time_left">%1$s left</string>
     <string name="today_time_studied">%1$s studied</string>
-    <!-- How many of today's session steps are done; %1$s and %2$s are formatted numbers: "2 of 5 done". -->
-    <string name="today_steps_done">%1$s of %2$s done</string>
+    <!-- How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
+    <plurals name="today_session_steps_done">
+        <item quantity="one">%1$,d of %2$s done</item>
+        <item quantity="other">%1$,d of %2$s done</item>
+    </plurals>
 
 
     <!-- %d is how many of today's session steps are done. -->

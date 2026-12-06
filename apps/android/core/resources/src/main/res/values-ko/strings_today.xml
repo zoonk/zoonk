@@ -108,7 +108,6 @@
   "today_step_next": "317052c506c42893e1b6bd18e50c9b8bdbdd8277d7a0130bcc6a9f0be8a9af89",
   "today_step_open_failed": "aaaab4b249fef3513e8ac1aaab9468ab2dba6786adf6d2dbec8c8c46218fe01d",
   "today_step_skipped": "267b6025019b0fba857c29c3dedcb32770c0676fa8c4a6a449c92349f0af0f1e",
-  "today_steps_done": "6368f89331cc01d615bcec7f6fb1278669a555d8f608bc046c8430d676a41cde",
   "today_study_everything": "fb74563cdb73010c55e31574d7ff537b39fd4e53bc8262a34a22d91b4ab84c36",
   "today_study_more_minutes": "e0d06cb6ba862ec320d987dc8f4af70b8eb3a6884a8c075b7b72f65378e3f8db",
   "today_suggested_goal_accept": "134411228bdd7589c3d0fbc97aecf8a392a4fad3a524497423ea0c91be8ec7dc",
@@ -168,8 +167,6 @@
     </plurals>
     <string name="today_time_left">%1$s 남음</string>
     <string name="today_time_studied">%1$s 학습</string>
-    <!-- How many of today's session steps are done; %1$s and %2$s are formatted numbers: "2 of 5 done". -->
-    <string name="today_steps_done">%2$s개 중 %1$s개 완료</string>
     <!-- %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
         <item quantity="other">%d개 완료</item>
@@ -374,4 +371,5 @@
     <plurals name="standing_days_studied">
         <item quantity="other">이번 주 학습한 날 %1$d일</item>
     </plurals>
+    <!-- How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
 </resources>

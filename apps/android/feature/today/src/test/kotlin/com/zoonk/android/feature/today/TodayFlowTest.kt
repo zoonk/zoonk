@@ -219,7 +219,7 @@ class TodayFlowTest {
     fun aWaitingDayHasNoProgressBarBeforeAnyLessonIsListed() {
         show("blocks" to JsonArray(emptyList()), "state" to "waiting", "lessonsComing" to true, "minutes" to timeLeft(240.0))
 
-        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "0"))).assertCountEquals(0)
+        rule.onAllNodes(normalizedDescription(appPlural(R.plurals.today_session_steps_done, 0, 0, "0"))).assertCountEquals(0)
     }
 
     @Test
@@ -227,7 +227,7 @@ class TodayFlowTest {
     fun oneLessonAndHeldTimeShowProgress() {
         show("blocks" to sevenMinuteLessons(1), "lessonsComing" to true, "minutes" to timeLeft(30.0))
 
-        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "1"))).assertCountEquals(1)
+        rule.onAllNodes(normalizedDescription(appPlural(R.plurals.today_session_steps_done, 0, 0, "1"))).assertCountEquals(1)
     }
 
     @Test
@@ -235,7 +235,7 @@ class TodayFlowTest {
     fun oneLessonWithoutHeldTimeHasNoProgressBar() {
         show("blocks" to sevenMinuteLessons(1), "minutes" to timeLeft(7.0))
 
-        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "1"))).assertCountEquals(0)
+        rule.onAllNodes(normalizedDescription(appPlural(R.plurals.today_session_steps_done, 0, 0, "1"))).assertCountEquals(0)
     }
 
     private fun normalizedDescription(text: String) =

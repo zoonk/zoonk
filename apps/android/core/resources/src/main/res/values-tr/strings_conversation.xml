@@ -122,7 +122,6 @@
   "conversation_sound_note": "fedbb4b81e85d3cde45156884b6c28863e76ffc1f4d6e96db3d6b99975ecc9c1",
   "conversation_star_earned": "a90943ac6d983eb5167c41427873c272a4bc1106a3fc53e9bb0e6acaf52d329a",
   "conversation_star_finished": "f08fc3853726454e5f209b7057992d677b1350c2867b3bb65fddaaaa5603aed4",
-  "conversation_star_goals": "88b97a30ac474d5c17f20d5895cf1947039dcc618fe5046abad453b909fff06a",
   "conversation_star_no_help": "be564faf4e713f317d898294d842b15bb27bb7488e0bab6737af9cbba903aa41",
   "conversation_star_not_earned": "94cd7b3c56b9bbd97585bd6904fed55faa61679ac3cf9c4c28d783974499629b",
   "conversation_stars": "a554fbed8c65f644ca9f8b168d587d247b8eb64851530828f3154045a4a229a4",
@@ -278,8 +277,6 @@
     <string name="conversation_brain_power">Beyin Gücü</string>
     <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">Tamamlandı</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
-    <string name="conversation_star_goals">%1$s / %2$s hedef</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">Yardım almadan</string>
     <!-- Said by TalkBack after a star's label: the learner has that star. -->
@@ -387,4 +384,5 @@
     <string name="conversation_writing_task_line_3">Değerlendiricinin söyleyeceklerini hazırlıyoruz…</string>
     <string name="conversation_writing_task_line_4">Yardımcı olacak ifadeler ekliyoruz…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
 </resources>

@@ -439,11 +439,11 @@ private fun doneFoldLabel(done: List<DayStep>): String {
 
 @Composable
 internal fun stepsDone(bar: SessionBar): String {
-    val locale = currentLocale()
-    return stringResource(
-        R.string.today_steps_done,
-        formatNumber(bar.completed.toDouble(), locale),
-        formatNumber(bar.total.toDouble(), locale),
+    return pluralStringResource(
+        R.plurals.today_session_steps_done,
+        bar.completed,
+        bar.completed,
+        formatNumber(bar.total.toDouble(), currentLocale()),
     )
 }
 
