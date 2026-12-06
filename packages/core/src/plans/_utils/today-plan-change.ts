@@ -4,6 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { type PlanChangeView } from "../plan-view-contract";
+import { addDays } from "../planner/plan-calendar";
 import { parsePlanGraph, parsePlanSettings } from "../planner/plan-state";
 import { asksAboutAutomaticChange } from "./automatic-plan-change";
 import { foldChangeAreas } from "./fold-part-areas";
@@ -21,6 +22,17 @@ const MAX_PROPOSALS = 3;
 
 export type TodayPlanChangeView = PlanChangeView;
 
+async function readAudienceDays({ planId, since }: { planId: string; since: Date }) {
+  const offers = await readPlanChanges({
+    planId,
+    where: sql`change.payload ? 'audienceDay' AND change.created_at >= ${addDays(since, -1)}`,
+  });
+
+  return new Set(
+    offers.flatMap((offer) => parsePlanChangePayload(offer.payload).audienceDay ?? []),
+  );
+}
+
 async function findTodayChanges({
   dateReached,
   now,
@@ -30,20 +42,26 @@ async function findTodayChanges({
   now: Date;
   planId: string;
 }) {
-  const [proposals, recent] = await Promise.all([
+  const since = new Date(now.getTime() - RECENT_CHANGE_MS);
+
+  const [proposals, recent, audienceDays] = await Promise.all([
     readPlanChanges({ limit: MAX_PROPOSALS, planId, where: waitingPlanProposal }),
     readPlanChanges({
       planId,
       where: sql`
         change.status IN ('applied', 'undone')
-        AND (change.created_at >= ${new Date(now.getTime() - RECENT_CHANGE_MS)} OR change.kind = 'noticeChanged')
+        AND (change.created_at >= ${since} OR change.kind = 'noticeChanged')
       `,
     }),
+    readAudienceDays({ planId, since }),
   ]);
 
-  const changes = latestLivingPlanChanges(recent).filter(
-    (change) => parsePlanChangePayload(change.payload).seenAt === null,
-  );
+  // An audience offer took its day's one change card, so that day's living-plan change waits on
+  // the Plan instead.
+  const changes = latestLivingPlanChanges(recent).filter((change) => {
+    const payload = parsePlanChangePayload(change.payload);
+    return payload.seenAt === null && !audienceDays.has(payload.livingPlanDay ?? "");
+  });
 
   const testOut = changes.find(
     (change) =>

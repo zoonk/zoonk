@@ -109,7 +109,7 @@ async function hasSameEvidence({
   );
 }
 
-/** A behavior offer is the day's one change card: a day with a living-plan change has had its card. */
+/** An offer is the day's one change card: a day with a living-plan change or an offer has had it. */
 async function hasDayCard({
   day,
   planId,
@@ -133,11 +133,10 @@ async function hasDayCard({
 }
 
 /**
- * Internal: the caller holds the learner's and the plan's locks (`markLearnerChanged` with the
- * plan's id) and has read `goal` in the same transaction. Writes nothing when the lessons are
+ * Internal: the caller holds the learner's lock and has read `goal` in the same transaction. Writes nothing when the lessons are
  * already (or being) written for `audience`, when the learner chose their audience and the offer
  * comes from a verdict, when the same evidence was offered before (whatever the answer was), or
- * when a behavior offer's `day` already had its change card.
+ * when `day` already had its change card.
  */
 export async function writeAudienceProposal({
   audience,
@@ -148,7 +147,7 @@ export async function writeAudienceProposal({
   tx,
 }: {
   audience: LessonAudience;
-  /** The learner's study day a behavior offer is for; a verdict's offer has none. */
+  /** The learner's study day the offer is for, whose one change card it takes. */
   day?: string;
   evidence: AudienceEvidence;
   goal: AudienceGoal;
@@ -177,7 +176,7 @@ export async function writeAudienceProposal({
     data: {
       kind: "edited",
       payload: toPlanChangePayload({
-        audienceDay: day,
+        ...(day && { audienceDay: day }),
         audienceEvidence: evidence,
         effect: toAudienceEffect(toAudienceMove({ audience, goal })),
         operations,
