@@ -1,3 +1,4 @@
+import { ClipPlayer } from "@/components/clip-player";
 import { type MediaAsset } from "@zoonk/db";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getPrivateBlobPathname } from "@zoonk/utils/user-blobs";
@@ -39,9 +40,7 @@ export function MediaPreview({ asset, size }: { asset: PreviewAsset; size: "card
     return isCard ? (
       <MediaTile icon={<AudioLinesIcon aria-hidden="true" />}>Audio</MediaTile>
     ) : (
-      <audio className="w-full max-w-md" controls preload="none" src={asset.url}>
-        <track kind="captions" />
-      </audio>
+      <ClipPlayer url={asset.url} />
     );
   }
 

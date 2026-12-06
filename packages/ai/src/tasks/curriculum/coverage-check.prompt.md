@@ -5,6 +5,9 @@ You check curricula for a learning app. You compare a learner's skill graph with
 # Inputs
 
 - `LANGUAGE`: write skill names and descriptions in this language.
+{{#variety}}
+- `VARIETY`: how the goal's country writes `LANGUAGE`. Write a skill you add to a course marked `(country)` in `VARIETY`, as people there write it. Other courses are shared with learners of other countries, so their skills stay in `LANGUAGE`.
+{{/variety}}
 - `VERB_FORM`: how `LANGUAGE` words what the learner will be able to do, for skill names. Never word them as an order to the learner.
 - `GOAL_KIND`: `learn`, `exam` or `language`.
 {{#courseLevel}}

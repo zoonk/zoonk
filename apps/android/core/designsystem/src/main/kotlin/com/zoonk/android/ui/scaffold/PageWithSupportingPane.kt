@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.layoutPageMargin
 
 /**
  * A page with what helps with it beside it where there's room (main's page aside and task aside):
@@ -62,7 +63,11 @@ fun PageWithSupportingPane(
             directive = navigator.scaffoldDirective,
             value = navigator.scaffoldValue,
             mainPane = { AnimatedPane { mainPane(supportingPaneBeside) } },
-            supportingPane = { AnimatedPane(if (halfWidth) Modifier.preferredWidth(HALF) else Modifier) { supportingPane?.invoke() } },
+            supportingPane = {
+                AnimatedPane(
+                    (if (halfWidth) Modifier.preferredWidth(HALF) else Modifier).layoutPageMargin(PANE_MARGIN),
+                ) { supportingPane?.invoke() }
+            },
         )
     }
 }
@@ -283,3 +288,6 @@ fun Modifier.onPageSpan(onSpan: (PageSpan) -> Unit): Modifier =
 internal val MINIMUM_PANE = 240.dp
 
 private const val HALF = 0.5f
+
+/** The narrowest margin a pane's words keep from its edges (a task's, a list's inset), which the capture holds an aside's words to. */
+private val PANE_MARGIN = 16.dp

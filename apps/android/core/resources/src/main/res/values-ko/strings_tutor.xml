@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "tutor_about_answer": "f0f3c54d6280b6b766a8e847028cd63f1923f5034dbee9fed286a626531c8b2a",
-  "tutor_about_chapter": "4d769ac78bb1c154ca3dd7250ca8364c0c7b0554dbff3d08e8d14f8ccf0552d8",
+  "tutor_about_chapter": "99a1a7d1633b7c4685650eab8c90fc8b5b509d51bd1a0567e8add9f9b7cbb0d8",
   "tutor_about_lesson": "d5bf7a9d8d5fdb3b703e6dc1c7ce1ce35c4f131d596fd647bc7f993dde3b1d3f",
   "tutor_about_mock": "84ef83984cfa58d5a6c519d10d112a2e68e380c55c36b4a6f4b827d5d85cecb8",
   "tutor_about_module": "4324d88246cc5b02cbd4f5238bea552c461d423c8e56fdd4934d52571bba2d58",
@@ -13,7 +13,7 @@
   "tutor_answer_failed": "e668233d93855725065c107a7639c70f5ba6a645bfd49ed4ad2d9830845fa04a",
   "tutor_ask": "03c7eb043ecb7fa940943a12956f44e715dfddff43b0f99ea52fe5de679613fe",
   "tutor_ask_answer": "207cfc9be0c05764002dcec3228746689cd6d09e2917a240c4cfc158a583f156",
-  "tutor_ask_chapter": "4dc55bb774c73b47d36d8cf975590b2a026802a398bb1e591dd11c9fd9fb9075",
+  "tutor_ask_chapter": "3460a168b3238faed64fd60bedf972131b1ce363e68bc62ecebd585d7f7c739a",
   "tutor_ask_for_help": "6b1a5484ba1fc43c74137bf0bd4f700c65442507fd2619e1bf6075e7acfbcb0f",
   "tutor_ask_mock": "e2a04a76adc0ec9649cae621ff24f5328e9eb5b791ca5589d73aaeb8078c0231",
   "tutor_ask_module": "56638b1be0325059e8940fdbcc70e9f6469653d7c14b1ff5c92904ce78037abc",
@@ -62,7 +62,7 @@
   "tutor_not_answered": "6e35f4bb1c289af02990dd5d7da6ddc5173cdba21647adbabba20c0245f9180d",
   "tutor_offer_call": "c9f777d8b5208e25950bdb9857f7b5e530929a85f3486327f250668980ccf666",
   "tutor_offer_call_paused": "63be10c9b4b468d256732e8a288bf74057d207e329c01c5a0457946098227da4",
-  "tutor_offer_call_with": "f05ff46f7b2300013c9009fd40b3ab792197a3d6a7abf23a5df970678f8422d0",
+  "tutor_offer_call_with": "8633d5aae684e99ef92e28d82681f119859c8b16c2c3cf838d8be07cbabb5517",
   "tutor_offer_catalog_course": "32dfa30f49a9fd6df3e1d6b27c8aea953a86c5224c1b0280239a1f4a4adf3f92",
   "tutor_offer_chapter_test": "e5d60ed12f400e7670603bcc7c90114b73f43107ee03fb96d242a0076b118aa8",
   "tutor_offer_chapter_test_lessons": "30a628fadc0684f673698aea75e5943b5995ae235196663a75ff2631973ada98",
@@ -72,17 +72,17 @@
   "tutor_offer_country_applied": "4ab94357daafb0a8ff35dd5db42470fe77029be81f964ee1500915b873b75b1e",
   "tutor_offer_country_new_plan": "8c2bcfee352428709a94d7a20e16ae72f015d50c978191638ae252fe6e046611",
   "tutor_offer_country_title": "74e3eed7aca787735b05a613cf94e4346e32adf286c39a89de1b99f76630919a",
-  "tutor_offer_essay_biweekly": "fe6451741876b12a0d92fbe72398181e00a217665080546614e684dea9b51338",
-  "tutor_offer_essay_final_weeks": "da1c2614b5145634ac7ee814aba2c7dd41a056ca662ccc91a739ee6e247476d8",
+  "tutor_offer_essay_biweekly": "409caa1767c6e04d6fba1c09c04af48bce92b44d24dd9b287c328c076ef271b3",
+  "tutor_offer_essay_final_weeks": "936ae71e48e7fc38a174f113cc5b10fdab49bc3f4f8e04a8b7757f0b06cfee5b",
   "tutor_offer_essay_gate": "55c872202469f53b3de57d7e46962dd9ce1ef1d75cb326e9182b80000b6f4320",
-  "tutor_offer_essay_weekly": "d36af3f84a68f7d687fb1e9b97a73ea903981a14a070f8c31311ea9083f5e6f1",
+  "tutor_offer_essay_weekly": "6e646c4dcfdf80e9b035c25037655ed5e3b2cafcf5c72ddc238c6428496916dd",
   "tutor_offer_goal": "bc4682eac036a3c3b1b71a87eb6e153023aba0210004251061bfaa4a9751e89d",
   "tutor_offer_goal_gate": "afe477e8ee08887af61f05e22ad9460d6beb3e2feb6310580aaea1e57d07ad29",
   "tutor_offer_home_country_description": "c806cf60bcf34e5351f4d66782dfbfc8c0a0be144fb1b22fee933c07e61df2f1",
   "tutor_offer_home_country_saved": "1e4741e3664c741ac73bed8060eaa325449a6eb845bd572fa22c8b1cacddcd6d",
   "tutor_offer_home_country_title": "6780258adfbba139ee1efb1c8e2a1e3d73f1199a61f349a0ac3cdfe794a138f7",
   "tutor_offer_logbook": "1b6e3c0845a0387d0298a167ce69a072aee4504985fd5ace83c4c7f3b1ba92f1",
-  "tutor_offer_logbook_description": "536831fd6c7b9539585300282bd7e7c9d56bce412666538a67b2fab15a7f4132",
+  "tutor_offer_logbook_description": "422415249d8a6a4b1d53ef5925bd6c1b9c7abadbb8345c11df88cfe1bed5baeb",
   "tutor_offer_manage": "08663edebad949480acce71052bbceb65c354aea61acd804c4f9313012893a35",
   "tutor_offer_memory": "17f182ad954d3850ae86a771c857603ffc7bcd5008161cef4defc04e02343020",
   "tutor_offer_memory_description": "39492617bc91effce5c08eb715c0d06143017e28c1577dd9918e6e223e3efb1e",
@@ -94,7 +94,7 @@
   "tutor_offer_mock_gate": "ccfe8bf8040a257187458ec73bab58e93cb7bdc1ef068bbfc79840ec2344fce2",
   "tutor_offer_open": "33009d04ef63a1c594ef87c2554a4f9b09d806197d4791e52f85b9cbb237afbc",
   "tutor_offer_plus": "7bb59383e4e14e004662f1c656fb3ff87c4bbd1b2a312095e1207ff80db406fc",
-  "tutor_offer_plus_description": "0b32ec749c75de90c14e439e66cdc18ab29ac4016f83bf7189fe423c121c418b",
+  "tutor_offer_plus_description": "72b82c5995553afc2462acb497f9b666d205a02bcd290fc57ad21ca5253fb95e",
   "tutor_offer_plus_subscribed": "e18307bc84e592bb0368d3a093607122cde6dc6740b3a32b12dfd1a831f23548",
   "tutor_offer_practice": "05e22cbebfd0f511bf740eedbd68f5e79f1a729edfec19a6a72b10ba47456b89",
   "tutor_offer_pronunciation": "653bc1dd09b79a42de1611dd2bc41229a942807def4cf063a98d25f32555047c",
@@ -126,7 +126,7 @@
   "tutor_suggest_mock_missed": "9b618635c616e6d037e76e1ca1ac8c93c9f321198626c98b2e5f3ec9bf0edad3",
   "tutor_suggest_mock_practice": "49773bcbd3abd157f4216fbd23a2c4830bbd7b59912d6bebff007418935bbf82",
   "tutor_suggest_plan_next": "e9b70fecd0d235b2a86de083e24d21c4c32b1faaaf485ae48497b1aafda1b159",
-  "tutor_suggest_plan_today": "0524ba21156497ff4aaba5fe2bad12a086a8db0f15bce72885b261bb71b45db5",
+  "tutor_suggest_plan_today": "fe1c79491bcbce3cf9c61f2afd19ef98834e4fddde6e77036e4ef8db3b0a1146",
   "tutor_suggest_simpler": "de4aca6072c1f5686ea2ef399bc6d9d25482a9cfbf2c3cbd83b08dcfc11b7a0d",
   "tutor_suggest_subject_cover": "0290c4d4d776ce1e8da502378069447d531bb3971125a08fee152220eda4f815",
   "tutor_suggest_subject_left": "2bc80b9c65759fb4e99dce2c729b4082ba6ab0be1b3d153cd9b8a643096dbe4e",
@@ -140,12 +140,11 @@
 }
 -->
 <resources>
-    <!-- Before the buddy is known. -->
     <string name="tutor_your_buddy">내 짝꿍</string>
     <string name="tutor_ask">%1$s에게 물어보기</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">도움 요청하기</string>
-    <string name="tutor_ask_chapter">%1$s에게 이 단원에 대해 질문하기</string>
+    <string name="tutor_ask_chapter">%1$s에게 이 챕터에 대해 질문하기</string>
     <string name="tutor_ask_mock">%1$s에게 이 모의고사에 대해 질문하기</string>
     <string name="tutor_ask_plan">%1$s에게 내 계획에 대해 질문하기</string>
     <string name="tutor_ask_subject">%1$s에게 이 과목에 대해 질문하기</string>
@@ -167,7 +166,7 @@
     <string name="tutor_quote">“%1$s”에 대해</string>
     <string name="tutor_quote_answer">“%1$s”에 답한 내용에 대해</string>
     <string name="tutor_about_answer">내 답에 대해</string>
-    <string name="tutor_about_chapter">챕터 정보</string>
+    <string name="tutor_about_chapter">이 챕터에 대해</string>
     <string name="tutor_about_lesson">레슨 소개</string>
     <string name="tutor_about_mock">이 모의고사에 대해</string>
     <string name="tutor_about_plan">내 계획에 대해</string>
@@ -175,16 +174,15 @@
     <string name="tutor_about_subject">이 과목에 대해</string>
     <string name="tutor_about_module">이 모듈 정보</string>
     <string name="tutor_about_question">이 문제에 대해</string>
-    <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="tutor_empty_ai">AI 공부 짝꿍 %1$s도 실수할 수 있어요.</string>
     <string name="tutor_guest_title">무료 계정 만들고 질문하기</string>
-    <!-- Loading the written chat with the learner's buddy. Not a speaking call. -->
     <string name="tutor_loading">대화를 불러오고 있어요…</string>
     <string name="tutor_get_answer">답변 받기</string>
     <string name="tutor_not_answered">이 질문에는 답변하지 못했어요.</string>
     <string name="tutor_answer_failed">답변을 마무리하지 못했어요.</string>
     <string name="tutor_check_again">다시 확인하기</string>
     <string name="tutor_no_answer">답변이 없어요.</string>
+    <!-- The study buddy is writing its answer; it speaks as "I". -->
     <string name="tutor_thinking">생각하고 있어요…</string>
     <string name="tutor_load_earlier">이전 질문 불러오기</string>
     <string name="tutor_load_earlier_failed">이전 질문을 불러오지 못했어요. 다시 시도해 보세요.</string>
@@ -202,7 +200,7 @@
     <string name="tutor_suggest_chapter">이 챕터를 마치면 무엇을 할 수 있나요?</string>
     <string name="tutor_suggest_mock_practice">무엇부터 연습하면 좋을까요?</string>
     <string name="tutor_suggest_mock_missed">이 문제들은 왜 틀렸나요?</string>
-    <string name="tutor_suggest_plan_today">오늘은 왜 이 내용을 공부하나요?</string>
+    <string name="tutor_suggest_plan_today">오늘 이걸 공부하는 이유가 뭐예요?</string>
     <string name="tutor_suggest_plan_next">다음에는 뭘 하나요?</string>
     <string name="tutor_suggest_subject_left">이 과목에서 공부할 내용이 뭐가 남았나요?</string>
     <string name="tutor_suggest_subject_cover">내 계획에 이 내용이 다 들어 있나요?</string>
@@ -218,7 +216,6 @@
     <string name="tutor_link_open">링크 열기</string>
     <!-- Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since -->
     <string name="tutor_step_closed">이 단계는 더 이상 이용할 수 없어요.</string>
-    <!-- Under a buddy answer whose link to a step of the day didn't open -->
     <string name="tutor_step_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <string name="tutor_offer_open">열기</string>
     <string name="tutor_offer_choose">선택</string>
@@ -227,7 +224,6 @@
     <string name="tutor_offer_start_goal">새 목표 시작하기</string>
     <!-- The goal the learner may start, in quotes. -->
     <string name="tutor_offer_goal">“%1$s”</string>
-    <!-- On that card when the free plan doesn't let the learner start another goal now: the lock can come from the goals they follow at the same time or from the new goals they started recently, so it names neither. Plus is the name of Zoonk's paid plan, not the word "more". -->
     <string name="tutor_offer_goal_gate">다른 목표를 시작하려면 구독이 필요해요</string>
     <string name="tutor_offer_catalog_course">목록에서 바로 시작할 수 있는 코스</string>
     <string name="tutor_offer_chapter_test">테스트: %1$s</string>
@@ -237,20 +233,19 @@
     <string name="tutor_offer_take_test">테스트 보기</string>
     <string name="tutor_offer_choose_focus">집중할 과목 선택하기</string>
     <string name="tutor_offer_choose_focus_description">어떤 과목에 학습 시간을 더 쓰면 좋을지 알아보세요.</string>
-    <!-- %1$s is the character's name, %2$s their role, like "a barista". -->
-    <string name="tutor_offer_call_with">%1$s(%2$s)하고 짧게 소리 내어 대화해요.</string>
+    <string name="tutor_offer_call_with">%1$s(%2$s)와(과) 소리 내어 짧게 대화해요.</string>
     <string name="tutor_offer_call">학습 수준에 맞춰 소리 내어 짧게 대화해요.</string>
     <string name="tutor_offer_mock">모의고사 보기</string>
     <string name="tutor_offer_mock_description">언제든 하루치 시험 전체나 절반을 풀 수 있어요</string>
     <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
     <string name="tutor_offer_mock_by_subject">원할 때 언제든: 하루치 시험 전체, 반나절 분량 또는 한 과목</string>
     <string name="tutor_offer_mock_gate">모의고사를 보려면 구독이 필요해요</string>
-    <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
-    <string name="tutor_offer_essay_weekly">계획에 매주 글쓰기 연습이 포함돼 있고, 쓴 글은 매번 채점받아요.</string>
-    <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
-    <string name="tutor_offer_essay_biweekly">계획에 따라 2주에 한 번 연습하고, 쓴 글은 매번 채점받아요.</string>
-    <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
-    <string name="tutor_offer_essay_final_weeks">시험 전 마지막 몇 주 동안 연습하고, 쓴 글은 매번 채점받아요.</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <string name="tutor_offer_essay_weekly">계획에 따라 매주 연습하고, 쓴 글마다 채점받아요.</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <string name="tutor_offer_essay_biweekly">계획에 따라 2주에 한 번 연습하고, 쓴 글마다 채점받아요.</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <string name="tutor_offer_essay_final_weeks">시험을 앞둔 마지막 몇 주 동안 연습하고, 쓴 글마다 채점받아요.</string>
     <string name="tutor_offer_essay_gate">에세이 연습에는 구독이 필요해요</string>
     <string name="tutor_offer_mistakes">오답 노트</string>
     <plurals name="tutor_offer_mistakes_open">
@@ -260,20 +255,17 @@
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>
     </plurals>
     <string name="tutor_offer_logbook">학습 일지</string>
-    <!-- Describes the Logbook: what the learner did this week compared with the week before, and what comes next. -->
-    <string name="tutor_offer_logbook_description">지난주와 이번 주의 학습 내용을 비교하고, 앞으로 할 일도 볼 수 있어요.</string>
+    <string name="tutor_offer_logbook_description">이번 주와 지난주의 학습을 비교하고, 앞으로 할 일도 확인해요.</string>
     <string name="tutor_offer_memory">메모리</string>
     <string name="tutor_offer_memory_description">짝꿍이 기억하는 내 정보를 확인하고 수정하거나 삭제하세요.</string>
     <string name="tutor_offer_stats">통계</string>
     <string name="tutor_offer_stats_description">에너지, 띠, 정답 수와 공부가 가장 잘되는 시간대.</string>
-    <!-- A card offering a language as one country speaks it; %1$s is that variety, such as "Spanish (Argentina)". -->
+    <!-- {variety} is a language with a country, written as it reads inside a sentence, such as “Spanish (Mexico)”. -->
     <string name="tutor_offer_variety_description">짝꿍과 대화 연습에는 %1$s을(를) 사용해요.</string>
-    <!-- Replaces the card's Apply button once the variety is saved; the learner can change it again from their plan. -->
     <string name="tutor_offer_variety_applied">저장했어요. 계획에서 바꿀 수 있어요.</string>
     <string name="tutor_offer_plus">구독</string>
-    <string name="tutor_offer_plus_description">제공되는 기능과 가격.</string>
+    <string name="tutor_offer_plus_description">포함된 혜택과 가격.</string>
     <string name="tutor_offer_plus_subscribed">요금제와 결제 정보를 확인해요.</string>
-    <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">관리</string>
     <string name="tutor_deepen_redo">다시 하기</string>
     <string name="tutor_deepen_redo_here">이 레슨 다시 하기</string>
@@ -295,11 +287,10 @@
     <string name="tutor_plan_change_declined">계획은 그대로예요.</string>
     <string name="tutor_plan_change_replaced">새 제안으로 바뀌었어요.</string>
     <string name="tutor_plan_change_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
-    <!-- Above the questions asked that day, in the buddy's conversation. -->
     <string name="tutor_today">오늘</string>
     <string name="tutor_yesterday">어제</string>
     <string name="tutor_page_sign_up">무료 계정을 만들어 대화를 시작해 보세요.</string>
-    <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_home_country_title">사는 나라: %1$s</string>
     <string name="tutor_offer_home_country_description">새 목표와 예시에 반영돼요. 기존 계획은 바뀌지 않아요.</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
@@ -307,6 +298,5 @@
     <string name="tutor_offer_country_new_plan">선택한 국가에 맞춰 계획을 새로 만들 거예요. 완료한 레슨은 그대로 유지돼요.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">저장했어요. 새 계획을 준비하고 있어요. 계속 공부할 수 있어요.</string>
-    <!-- Replaces the where-you-live card's Save button once it's saved. -->
     <string name="tutor_offer_home_country_saved">저장했어요. 환경설정에서 바꿀 수 있어요.</string>
 </resources>

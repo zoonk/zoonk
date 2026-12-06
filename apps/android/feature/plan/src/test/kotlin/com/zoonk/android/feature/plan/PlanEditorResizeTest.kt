@@ -81,11 +81,10 @@ class PlanEditorResizeTest {
                         "Brazil",
                         editable = true,
                         kind = GoalContentCountry.Kind.CONTENT,
-                        lessonVariety = null,
                         rebuild = GoalContentCountry.Rebuild.NONE,
                         source = GoalContentCountry.Source.SAID,
                     ),
-                suggested = listOf(LearningProfileSuggestedInner("PT", "Portugal", null, null)),
+                suggested = listOf(LearningProfileSuggestedInner("PT", "Portugal", null)),
             )
         val page = PlanPageState(goal, plan(), summary.copy(goals = listOf(goal)))
         restoration.setContent {

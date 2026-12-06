@@ -716,6 +716,93 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.currentResult?.answerText, "Bonjour")
   }
 
+  func testFinishingWaitsForADisputeStillOutAndLeavesTheTakeOut() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(checkLesson(["spoken"], spoken: ["spoken"]), transport: transport)
+    await store.load()
+    store.act()
+    let held = HeldDispute()
+    let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)
+    store.resolveSpoken(
+      SpokenAnswerVerdict(
+        isCorrect: false, score: 0, transcript: "Bonsoir", feedback: nil,
+        heard: SpokenHeard(words: [], wordsToPractice: []), attemptId: "take", dispute: dispute),
+      stepId: "spoken")
+    XCTAssertEqual(store.state?.firstVerdicts, ["spoken": false])
+
+    dispute.dispute()
+    store.continueLesson()
+    XCTAssertNil(dispute.audio, "Continue took the bar and its audio away")
+    for _ in 0..<1_000 { await Task.yield() }
+    let beforeDispute = await transport.operations
+    XCTAssertFalse(beforeDispute.contains("createLibraryLessonCompletion"))
+
+    held.answer(.done(.disputed(wantsRecording: true)))
+    await waitUntil { store.state?.completion?.status != .saving }
+
+    XCTAssertEqual(store.state?.firstVerdicts, [:])
+    let operations = await transport.operations
+    XCTAssertEqual(operations.last, "createLibraryLessonCompletion")
+  }
+
+  func testTheNextAnswerShowsItsVerdictBeforeItWaitsToSaveBehindADispute() async throws {
+    let transport = HeldAnswersTransport(runAnswers: "[]")
+    let store = try checksPlayer(
+      steps: ["spoken", "check"], spoken: ["spoken"], defaults: try temporaryDefaults(),
+      transport: transport)
+    await store.load()
+    store.act()
+    let held = HeldDispute()
+    let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)
+    store.resolveSpoken(
+      SpokenAnswerVerdict(
+        isCorrect: false, score: 0, transcript: "Bonsoir", feedback: nil,
+        heard: SpokenHeard(words: [], wordsToPractice: []), attemptId: "take", dispute: dispute),
+      stepId: "spoken")
+
+    dispute.dispute()
+    try await held.waitForRequest()
+    store.continueLesson()
+    XCTAssertEqual(store.state?.currentStep?.id, "check")
+    store.select(.check(optionId: "right"))
+    await store.check()
+    XCTAssertEqual(store.state?.phase, .feedback)
+
+    for _ in 0..<1_000 { await Task.yield() }
+    let beforeDispute = await transport.requests
+    XCTAssertEqual(beforeDispute, ["start"])
+
+    held.answer(.done(.disputed(wantsRecording: false)))
+    await dispute.settled()
+    await waitUntil { store.held.isEmpty }
+    XCTAssertEqual(store.state?.firstVerdicts, ["check": true])
+    let afterDispute = await transport.requests
+    XCTAssertEqual(afterDispute.count, 2)
+    XCTAssertTrue(afterDispute.last?.hasPrefix("check ") == true)
+  }
+
+  func testARunRestoresATakeDisputedEarlierAsNotCounted() async throws {
+    let disputed = #"""
+      {"stepId":"spoken","isCorrect":false,"answeredAt":"2026-11-07T08:01:00.000Z","answer":null,
+       "result":{"answerText":"Bonsoir","checked":false,"correctAnswer":"Bonjour","corrections":[],
+       "disputed":true,"expected":null,"feedback":null,"isCorrect":false,"keyPoints":null,
+       "savedMistake":false,"score":null,"spelling":null}}
+      """#
+    let answers = String(runAnswers(["one"]).dropLast()) + "," + disputed + "]"
+    let transport = OpeningStartTransport(holds: false, runAnswers: answers)
+    let store = try openingPlayer(
+      checkLesson(["one", "spoken", "two"], spoken: ["spoken"]), transport: transport)
+
+    await store.load()
+
+    XCTAssertEqual(store.state?.currentStep?.id, "two")
+    XCTAssertEqual(store.state?.firstVerdicts, ["one": true])
+    let result = try XCTUnwrap(store.state?.results["spoken"])
+    XCTAssertTrue(result.isDisputed)
+    XCTAssertNil(result.correctAnswer, "no answer line under “Not counted”")
+    XCTAssertEqual(result.answerText, "Bonsoir")
+  }
+
   func testCanvasWorkMadeBeforeTheRunSurvivesItStarting() async throws {
     let transport = OpeningStartTransport(holds: true)
     let store = try openingPlayer(checkLesson(["one", "two"]), transport: transport)

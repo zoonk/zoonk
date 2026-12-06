@@ -4,44 +4,42 @@
   "speaking_eyebrow": "5e52c71f212d8ef33f1fccc068fb926338e845b5a5a9c1ef20878eea0d65ae14",
   "speaking_facts": "d69fa7a857312fa3ea4c4425148bf3f9fad50bb47a8c0415e0ef9964ca4c799b",
   "speaking_gate": "e01f024d5b902ebd5788afe49c58c82453fee20cc31e9d1f22c8d8f0c51a5c2c",
-  "speaking_last_at": "5f518f77112403dd773d888a2e23c7caae699e02dd2107d8c71434703b82162f",
+  "speaking_last_at": "9197a00191155e46d218ba3cd364a56c8942eb5e91476d262d0743684f0d0249",
   "speaking_last_below": "943589897ddc2d5ad815592c57e4d082b24e648ac35f6d4b3494ae5bc533425c",
-  "speaking_last_near": "eeddfa43e664969b6b7909c21d6d4fd5f97c1ff3b30778c369dd38bb18d49989",
+  "speaking_last_near": "0a9c36bd7b9ea4daeadd0dbc1c6e0e5ee8caffafe21e5375ab1a17a2a5ed299c",
   "speaking_last_none": "9e9e59fd63d5849ae23be42002fbb744d81f70d81038ddcfb6ec1516fb12cc83",
   "speaking_last_result": "67909215b57c7906339bc24eb41bd2a7dca94dc2012737e6bb7ff0e9d9ee90c9",
   "speaking_mock_failed": "f1d6f6417e9beffddd41ee121f8cfe6850941e736e1e6b8444e8ee8fcdfa5279",
-  "speaking_mock_ielts": "4f1ae4f27dde44d4afd38d168ba4e38064fd2e042db24f7c8f713ee4ba041278",
+  "speaking_mock_ielts": "38a6a7c5e55cb35cabe557d9e573611631cc600db9e42b7b4ddec73f4fb8364d",
   "speaking_mock_opens": "b85b2fe2ebac928cf3e6dabda9aa1e90ba81bba8cc87725ea804271667386a8b",
   "speaking_mock_start": "3621859d30ef9c17b98f443d4054779711132efd1723e3a249596a964392d0b2",
-  "speaking_mock_toefl": "b1fb548943ac10fbcffc0cd9b2d70c2900f2e423a2bdc238fe00b505bbae0ddf",
+  "speaking_mock_toefl": "c167e10ca64c9a141604785140fb4e7d2774779159f348cabca0673c8d900354",
   "speaking_official_format": "06452421850abec84cae151fd41eb12281f535024e84a9a9781c0a5245c42f0c",
   "speaking_opens_when_ready": "84e87ece43cf7dc37ca3344e90ad9cac918b5a12560a928e0c08da118745a763",
   "speaking_prep": "a589c6dca9bbe5bd6f7f4015676dbd3303f4aac58f7c9fdff5cf450d707dbdbd",
-  "speaking_prep_shared": "d5f2cc825e13723e590057e6b21f716e1bc184572407156a31ba46289fefc407",
-  "speaking_rated_on": "e5990405e863bdbd6ea8c8add0095e652b9400d19affb9f21b22fb85987ae805",
+  "speaking_prep_shared": "efec755db428e14ac76d7ece04547f3987f5300fda32fab7626e6c7794c31e5a",
+  "speaking_rated_on": "7bb361f618ef9d5393a67ec3f1526260884f3d5802dbcaaaf3a77b159d8c2c05",
   "speaking_section": "eb12986ccd65cb44246a273955648772826a0ac3aa81d30e20f5457bd8a0c8de",
   "speaking_start_failed": "5eef369349f2387edfdf01b24fe9a649418c206ed49646dd5485269ca26b0f7b",
   "speaking_start_task": "f7d441402156649d660f0d5b9a76da33062024a52a6ed8a317c15186dc948cfd",
   "speaking_tasks": "7c543b9cb245b62182cdb1fa88a20a4e2ce875c29bfbb26266c1241f953135d9",
-  "speaking_title": "ad1762fa79a1f6c192d6c013be36ef71aa54e329f6132f5f1c9e0fd7a36e9dcb",
+  "speaking_title": "ec7f95f8c436d82facccc65b3f8defc5fae9174e2670d5bfebf16579aa2322f7",
   "speaking_writing_mock": "c1f4d52736bf52b26ed820fb3bb2f12e0b9ab32b9c0542e1df1bbda691b10b65",
   "speaking_writing_mock_line_1": "7cbfc3d0aef03524391649f8db81e259ca152597a8b2dfb993609c7c3a47e0f1",
   "speaking_writing_mock_line_2": "0f329d98a810bb510fc004555b040cc8f7aa7a66eb20badcfc49718dbe374cf6",
-  "speaking_writing_mock_line_3": "e3cb54a4cfb473916924a7b7d62f28111146c6d5c34f61d36539f60375c8d0fb",
+  "speaking_writing_mock_line_3": "1772fe0469741a7917ceae9bc883e6e7fc47a5b77d62a3c47178a7b71b76bde9",
   "speaking_writing_mock_line_4": "da229c259c119cb2902257de9d812fba3dcec4a25863b0a01a2914bd06d61736",
   "speaking_writing_mock_phase": "c3b8af912f881a2da5ad1544096cb2d12f2660750323ad7853f71f669fb33cce"
 }
 -->
 <resources>
-    <!-- Practicing an official language exam's speaking paper (DELE, DELF, Goethe, Cambridge) on calls with an AI in the examiner's place. -->
-    <string name="speaking_title">スピーキング練習</string>
+    <string name="speaking_title">スピーキングの練習</string>
     <string name="speaking_eyebrow">試験形式のスピーキング</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
     <plurals name="speaking_facts">
         <item quantity="other">%1$dタスク · 本番では%2$s</item>
     </plurals>
     <string name="speaking_tasks">タスク</string>
-    <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">スピーキング</string>
     <string name="speaking_gate">スピーキングの練習にはサブスクリプションが必要です</string>
     <string name="speaking_opens_when_ready">カードの準備ができ次第、タスクが開きます。</string>
@@ -50,19 +48,16 @@
     <string name="speaking_start_task">始める</string>
     <string name="speaking_last_result">前回の結果</string>
     <string name="speaking_last_none">前回：推定スコアなし</string>
-    <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
-    <string name="speaking_last_at">前回：%3$sの水準だったのは%1$s／%2$s項目</string>
-    <string name="speaking_last_near">前回：%3$sに近い水準だったのは%1$s／%2$s項目</string>
+    <string name="speaking_last_at">前回：%3$sに達した評価項目は%1$s項目（全%2$s項目）</string>
+    <string name="speaking_last_near">前回：%3$sに近い評価項目は%1$s項目（全%2$s項目）</string>
     <string name="speaking_last_below">前回：%1$s未満</string>
-    <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
-    <string name="speaking_prep_shared">準備時間：%1$s（タスク%2$s共通）</string>
+    <!-- Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers. -->
+    <string name="speaking_prep_shared">準備時間：%1$s（タスク%2$s）</string>
+    <!-- Time the learner gets to prepare before answering a speaking exam task. -->
     <string name="speaking_prep">準備時間：%1$s</string>
-    <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
-    <string name="speaking_rated_on">%1$sを評価します。</string>
-    <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_ielts">試験官と短いスピーキングテストを行います。終了後、各評価項目の推定バンドスコアがわかります。</string>
-    <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_toefl">文を復唱してから、試験官と短い面接を行います。終了後、各評価項目の推定バンドスコア（1〜6）がわかります。</string>
+    <string name="speaking_rated_on">%1$sを基準に評価します。</string>
+    <string name="speaking_mock_ielts">試験官との短いスピーキングテストです。終了後、評価項目ごとの推定バンドスコアを確認できます。</string>
+    <string name="speaking_mock_toefl">文を復唱した後、試験官と短い面接を行います。終了後、評価項目ごとに1〜6の推定バンドスコアを確認できます。</string>
     <string name="speaking_mock_start">始める</string>
     <string name="speaking_mock_opens">準備ができ次第、模試の画面が開きます。</string>
     <string name="speaking_mock_failed">模試を始められませんでした。少し待ってから、もう一度試してください。</string>
@@ -70,6 +65,6 @@
     <string name="speaking_writing_mock_phase">試験官の台本を作成しています</string>
     <string name="speaking_writing_mock_line_1">試験官を選んでいます…</string>
     <string name="speaking_writing_mock_line_2">試験官が出す問題を作成しています…</string>
-    <string name="speaking_writing_mock_line_3">全体が5分ほどに収まるように調整しています…</string>
+    <string name="speaking_writing_mock_line_3">全体が5分ほどに収まるよう調整しています…</string>
     <string name="speaking_writing_mock_line_4">役立つフレーズを追加しています…</string>
 </resources>

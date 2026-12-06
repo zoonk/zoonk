@@ -67,7 +67,7 @@ struct PatternTesterCanvas: View {
         CodeSnippetBar(
           snippets: snippetList,
           label: Text(
-            "Symbols", tableName: "ActivitiesCharts", comment: "The row of symbol buttons"),
+            "Symbols", tableName: "ActivitiesCharts"),
           isEnabled: !isChecked
         ) { snippet in
           snippet.insert(into: &pattern, selection: &selection)
@@ -120,8 +120,8 @@ struct PatternTesterCanvas: View {
       }
       .accessibilityLabel(
         isRegex
-          ? Text("Your pattern", tableName: "ActivitiesCharts", comment: "Label of a regex field")
-          : Text("Your formula", tableName: "ActivitiesCharts", comment: "Label of a formula field")
+          ? Text("Your pattern", tableName: "ActivitiesCharts")
+          : Text("Your formula", tableName: "ActivitiesCharts")
       )
       .accessibilityHint(textAlternative)
       .textInputAutocapitalization(.never)
@@ -162,28 +162,28 @@ struct PatternTesterCanvas: View {
         SnippetKey(
           label: "+", before: "+",
           name: String(
-            localized: "Plus sign", table: "ActivitiesCharts", comment: "The + symbol button")),
+            localized: "Plus sign", table: "ActivitiesCharts")),
         SnippetKey(
           label: "−", before: "-",
           name: String(
-            localized: "Minus", table: "ActivitiesCharts", comment: "The − symbol button")),
+            localized: "Minus", table: "ActivitiesCharts")),
         SnippetKey(
           label: "×", before: "*",
           name: String(
-            localized: "Times", table: "ActivitiesCharts", comment: "The × symbol button")),
+            localized: "Times", table: "ActivitiesCharts")),
         SnippetKey(
           label: "÷", before: "/",
           name: String(
-            localized: "Divided by", table: "ActivitiesCharts", comment: "The ÷ symbol button")),
+            localized: "Divided by", table: "ActivitiesCharts")),
         SnippetKey(
           label: "^", before: "^",
           name: String(
-            localized: "To the power of", table: "ActivitiesCharts", comment: "The ^ symbol button")
+            localized: "To the power of", table: "ActivitiesCharts")
         ),
         SnippetKey(
           label: "( )", before: "(", after: ")",
           name: String(
-            localized: "Parentheses", table: "ActivitiesCharts", comment: "The ( ) symbol button")),
+            localized: "Parentheses", table: "ActivitiesCharts")),
       ]
     }
 
@@ -191,57 +191,57 @@ struct PatternTesterCanvas: View {
       SnippetKey(
         label: "^", before: "^",
         name: String(
-          localized: "Start of the text", table: "ActivitiesCharts", comment: "The regex ^ button")),
+          localized: "Start of the text", table: "ActivitiesCharts")),
       SnippetKey(
         label: "$", before: "$",
         name: String(
-          localized: "End of the text", table: "ActivitiesCharts", comment: "The regex $ button")),
+          localized: "End of the text", table: "ActivitiesCharts")),
       SnippetKey(
         label: "\\d", before: "\\d",
         name: String(
-          localized: "Any digit", table: "ActivitiesCharts", comment: "The regex \\d button")),
+          localized: "Any digit", table: "ActivitiesCharts")),
       SnippetKey(
         label: "\\w", before: "\\w",
         name: String(
-          localized: "Any letter, digit or underscore", table: "ActivitiesCharts",
-          comment: "The regex \\w button")),
+          localized: "Any letter, digit or underscore", table: "ActivitiesCharts")),
       SnippetKey(
         label: "\\s", before: "\\s",
         name: String(
-          localized: "Any space", table: "ActivitiesCharts", comment: "The regex \\s button")),
+          localized: "Any space", table: "ActivitiesCharts")),
       SnippetKey(
         label: ".", before: ".",
         name: String(
-          localized: "Any character", table: "ActivitiesCharts", comment: "The regex . button")),
+          localized: "Any character", table: "ActivitiesCharts")),
       SnippetKey(
         label: "[ ]", before: "[", after: "]",
         name: String(
-          localized: "One of these characters", table: "ActivitiesCharts",
-          comment: "The regex [ ] button")),
+          localized: "One of these characters", table: "ActivitiesCharts")),
       SnippetKey(
         label: "{ }", before: "{", after: "}",
         name: String(
-          localized: "Repeat a number of times", table: "ActivitiesCharts",
-          comment: "The regex { } button")),
+          localized: "Repeat a number of times", table: "ActivitiesCharts")),
       SnippetKey(
         label: "( )", before: "(", after: ")",
-        name: String(localized: "Group", table: "ActivitiesCharts", comment: "The regex ( ) button")
+        name: String(
+          localized: "Group", table: "ActivitiesCharts",
+          comment:
+            "A noun on a palette of pattern parts: a group of characters.")
       ),
       SnippetKey(
         label: "?", before: "?",
         name: String(
-          localized: "Optional", table: "ActivitiesCharts", comment: "The regex ? button")),
+          localized: "Optional", table: "ActivitiesCharts")),
       SnippetKey(
         label: "+", before: "+",
         name: String(
-          localized: "One or more", table: "ActivitiesCharts", comment: "The regex + button")),
+          localized: "One or more", table: "ActivitiesCharts")),
       SnippetKey(
         label: "*", before: "*",
         name: String(
-          localized: "Zero or more", table: "ActivitiesCharts", comment: "The regex * button")),
+          localized: "Zero or more", table: "ActivitiesCharts")),
       SnippetKey(
         label: "|", before: "|",
-        name: String(localized: "Or", table: "ActivitiesCharts", comment: "The regex | button")),
+        name: String(localized: "Or", table: "ActivitiesCharts")),
     ]
   }
 
@@ -254,13 +254,12 @@ struct PatternTesterCanvas: View {
       VStack(alignment: .leading, spacing: 20) {
         sampleList(
           Text(
-            "Should match", tableName: "ActivitiesCharts", comment: "Examples a regex should match"),
+            "Should match", tableName: "ActivitiesCharts"),
           samples: regex.shouldMatch, results: regexResults?.shouldMatch, shouldMatch: true,
           problem: regexProblem)
         sampleList(
           Text(
-            "Should not match", tableName: "ActivitiesCharts",
-            comment: "Examples a regex should not match"),
+            "Should not match", tableName: "ActivitiesCharts"),
           samples: regex.shouldNotMatch, results: regexResults?.shouldNotMatch, shouldMatch: false)
       }
     case .formula(let formula):
@@ -411,18 +410,14 @@ struct PatternTesterCanvas: View {
     passes
       ? (shouldMatch
         ? Text(
-          "matches", tableName: "ActivitiesCharts",
-          comment: "A sample the regex matches, as it should")
+          "matches", tableName: "ActivitiesCharts")
         : Text(
-          "doesn't match", tableName: "ActivitiesCharts",
-          comment: "A sample the regex doesn't match, as it should"))
+          "doesn't match", tableName: "ActivitiesCharts"))
       : (shouldMatch
         ? Text(
-          "no match", tableName: "ActivitiesCharts",
-          comment: "A sample the regex should match but doesn't")
+          "no match", tableName: "ActivitiesCharts")
         : Text(
-          "matched", tableName: "ActivitiesCharts",
-          comment: "A sample the regex shouldn't match but does"))
+          "matched", tableName: "ActivitiesCharts"))
   }
 
   /// Main's `FormulaExamples`: a table in a box, a failing example's row tinted.
@@ -436,13 +431,11 @@ struct PatternTesterCanvas: View {
         }
         formulaCell(
           Text(
-            "Should give", tableName: "ActivitiesCharts",
-            comment: "Column of a formula example's expected output"), alignment: .trailing,
+            "Should give", tableName: "ActivitiesCharts"), alignment: .trailing,
           vertical: 8)
         formulaCell(
           Text(
-            "Your result", tableName: "ActivitiesCharts",
-            comment: "Column of the learner's formula result"), alignment: .trailing, vertical: 8)
+            "Your result", tableName: "ActivitiesCharts"), alignment: .trailing, vertical: 8)
       }
       .typeStyle(.meta.weight(.medium))
       .foregroundStyle(.mutedForeground)
@@ -470,11 +463,9 @@ struct PatternTesterCanvas: View {
                 .accessibilityLabel(
                   result.passes
                     ? Text(
-                      "matches", tableName: "ActivitiesCharts",
-                      comment: "A sample the regex matches, as it should")
+                      "matches", tableName: "ActivitiesCharts")
                     : Text(
-                      "doesn't match", tableName: "ActivitiesCharts",
-                      comment: "A sample the regex doesn't match, as it should"))
+                      "doesn't match", tableName: "ActivitiesCharts"))
             }
           }
           .padding(.horizontal, 12)
@@ -491,8 +482,7 @@ struct PatternTesterCanvas: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
       Text(
-        "Examples for your formula", tableName: "ActivitiesCharts",
-        comment: "The table of formula examples"))
+        "Examples for your formula", tableName: "ActivitiesCharts"))
   }
 
   private func formulaCell(_ text: Text, alignment: Alignment, vertical: CGFloat = 10)
@@ -518,9 +508,9 @@ struct PatternTesterCanvas: View {
       } label: {
         Label {
           hintsShown == 0
-            ? Text("Show a hint", tableName: "ActivitiesCharts", comment: "Reveals the first hint")
+            ? Text("Show a hint", tableName: "ActivitiesCharts")
             : Text(
-              "Show another hint", tableName: "ActivitiesCharts", comment: "Reveals one more hint")
+              "Show another hint", tableName: "ActivitiesCharts")
         } icon: {
           Image(systemName: "lightbulb")
         }
@@ -691,11 +681,9 @@ struct PatternTesterExplain: View {
       VStack(alignment: .leading, spacing: 4) {
         (isRegex
           ? Text(
-            "A pattern that works", tableName: "ActivitiesCharts",
-            comment: "Above a working regex after the check")
+            "A pattern that works", tableName: "ActivitiesCharts")
           : Text(
-            "A formula that works", tableName: "ActivitiesCharts",
-            comment: "Above a working formula after the check"))
+            "A formula that works", tableName: "ActivitiesCharts"))
           .typeStyle(.body.weight(.medium))
           .foregroundStyle(.mutedForeground)
 

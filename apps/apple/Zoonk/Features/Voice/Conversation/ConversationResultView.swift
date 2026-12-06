@@ -70,7 +70,7 @@ struct ConversationResultView: View {
                 .monospacedDigit()
                 .foregroundStyle(.brainText)
             } title: {
-              Text("Brain Power", tableName: "Voice", comment: "Points earned label")
+              Text("Brain Power", tableName: "Voice")
             } icon: {
               Image(systemName: "brain.head.profile")
                 .foregroundStyle(.brain)
@@ -96,7 +96,7 @@ struct ConversationResultView: View {
         again.run { await startAgain(input) }
       } label: {
         if conversation.kind == .speakingMock {
-          Text("Try another mock", tableName: "Voice", comment: "Starts a new speaking mock")
+          Text("Try another mock", tableName: "Voice")
         } else {
           Text(
             "Try again", tableName: "Voice",
@@ -123,11 +123,9 @@ struct ConversationResultView: View {
   private var writingAgain: LocalizedStringResource {
     conversation.kind == .speakingMock
       ? LocalizedStringResource(
-        "Your mock opens as soon as it's ready.", table: "Voice",
-        comment: "A speaking mock opens by itself once it's written")
+        "Your mock opens as soon as it's ready.", table: "Voice")
       : LocalizedStringResource(
-        "Your task opens as soon as its card is ready.", table: "Voice",
-        comment: "An exam task opens by itself once its card is written")
+        "Your task opens as soon as its card is ready.", table: "Voice")
   }
 
   /// The paper's next task when this one stands alone: a mock's tasks go back to the mock.
@@ -168,7 +166,7 @@ struct ConversationResultView: View {
       }
     } label: {
       if nextTask != nil {
-        Text("Next task", tableName: "Voice", comment: "Opens the speaking paper's next task")
+        Text("Next task", tableName: "Voice")
       } else {
         Text("Continue", tableName: "Voice", comment: "Leaves a call's result")
       }
@@ -186,11 +184,9 @@ struct ConversationResultView: View {
     case .failed:
       return isMock
         ? String(
-          localized: "The mock didn't start. Try again in a moment.", table: "Voice",
-          comment: "Starting the speaking mock failed")
+          localized: "The mock didn't start. Try again in a moment.", table: "Voice")
         : String(
-          localized: "The task didn't start. Try again in a moment.", table: "Voice",
-          comment: "Starting an exam task failed")
+          localized: "The task didn't start. Try again in a moment.", table: "Voice")
     }
   }
 
@@ -288,9 +284,11 @@ private struct CallVerdict: View {
             Text(
               result.passed
                 ? LocalizedStringResource(
-                  "Challenge passed", table: "Voice", comment: "A checkpoint call passed")
+                  "Challenge passed", table: "Voice",
+                  comment:
+                    "The learner passed this challenge, not just finished it.")
                 : LocalizedStringResource(
-                  "Not this time", table: "Voice", comment: "A checkpoint call not passed")
+                  "Not this time", table: "Voice")
             )
             .typeStyle(.section)
             .accessibilityAddTraits(.isHeader)
@@ -309,8 +307,7 @@ private struct CallVerdict: View {
         if isBossCall, !result.passed, !conversation.locked {
           Label {
             Text(
-              "Rematch next time you study", tableName: "Voice",
-              comment: "A checkpoint call that didn't pass")
+              "Rematch next time you study", tableName: "Voice")
           } icon: {
             Image(systemName: "arrow.counterclockwise")
               .foregroundStyle(.mutedForeground)
@@ -334,14 +331,12 @@ private struct CallVerdict: View {
       (
         result.stars > 0,
         String(
-          localized: "Finished", table: "Voice",
-          comment: "Under the star a call earns for finishing.")
+          localized: "Finished", table: "Voice")
       ),
       (
         allMet,
         String(
-          localized: "\(met) of \(total) goals", table: "Voice", locale: .appLanguage,
-          comment: "Under the star a call earns for getting every goal across: goals met of all.")
+          localized: "\(met) of \(total) goals", table: "Voice", locale: .appLanguage)
       ),
       (
         result.stars - 1 - (allMet ? 1 : 0) > 0,
@@ -375,7 +370,7 @@ private struct CallFeedbackSections: View {
         }
       } header: {
         SectionTitle(
-          Text("What went well", tableName: "Voice", comment: "A call result's first part"))
+          Text("What went well", tableName: "Voice"))
       }
     }
 
@@ -386,7 +381,7 @@ private struct CallFeedbackSections: View {
             LabeledContent {
               Text(improve.said).typesettingLanguage(.init(identifier: language))
             } label: {
-              Text("You said", tableName: "Voice", comment: "What the learner said in the call")
+              Text("You said", tableName: "Voice")
             }
 
             HStack {
@@ -395,7 +390,7 @@ private struct CallFeedbackSections: View {
                   .typeWeight(.medium)
                   .typesettingLanguage(.init(identifier: language))
               } label: {
-                Text("Better", tableName: "Voice", comment: "A better way to say it")
+                Text("Better", tableName: "Voice")
               }
 
               Spacer()
@@ -423,7 +418,7 @@ private struct CallFeedbackSections: View {
               Text(item.respelling)
                 .typeStyle(.data)
                 .foregroundStyle(.mutedForeground)
-              Text(item.tip)
+              LessonRichText(item.tip)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
             }
@@ -434,7 +429,7 @@ private struct CallFeedbackSections: View {
           }
         }
       } header: {
-        SectionTitle(Text("To improve", tableName: "Voice", comment: "A call result's second part"))
+        SectionTitle(Text("To improve", tableName: "Voice"))
       }
     }
   }
@@ -466,7 +461,7 @@ struct SpeakButton: View {
       }
     } label: {
       Label {
-        Text("Listen", tableName: "Voice", comment: "Plays a phrase aloud")
+        Text("Listen", tableName: "Voice")
       } icon: {
         switch state {
         case .loading:

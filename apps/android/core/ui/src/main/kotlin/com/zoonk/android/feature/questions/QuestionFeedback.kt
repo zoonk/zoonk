@@ -13,6 +13,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -134,7 +135,7 @@ fun QuestionExplain(
     val right = checked.rightAnswer()
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        if (right.listed) AnswerLine(R.string.questions_right_answer, right.answer, checked.question, checked.words, reading)
+        if (right.listed) ListedAnswer(right.answer, checked.question, checked.words, reading)
         MatchFirstTries(checked.question, checked.answer)
         checked.feedback.explanation?.let { ItemText(it, style = reading) }
         WorkedSteps(checked.workedSteps)
@@ -174,11 +175,28 @@ fun verdict(
         else -> Verdict(stringResource(R.string.questions_not_quite), FeedbackTone.Wrong)
     }
 
+@Composable
+private fun ListedAnswer(
+    answer: Answer?,
+    question: Question,
+    words: TrueFalseWords,
+    style: TextStyle,
+) {
+    val text = answerText(answer, question, words) ?: return
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.verdict_right_answer),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleSmall,
+        )
+        if (answer is Answer.Text) Text(text, style = style) else ItemLine(text, style = style)
+    }
+}
+
 /**
- * [label] around an answer: picked options, pairs and numbers as item text with their math, and a
- * typed answer exactly as typed, since it's plain text (`__init__` keeps its underscores). With
- * [mutedLabel], the label's words are muted and a number is set in mono, as main's checkpoint
- * review draws its "Answer:" line.
+ * [label] around an answer, its words muted, as main's checkpoint review draws its "Right answer:" line: picked options,
+ * pairs and numbers as item text with their math (a number in mono), and a typed answer exactly as typed, since it's
+ * plain text (`__init__` keeps its underscores).
  */
 @Composable
 fun AnswerLine(
@@ -187,14 +205,8 @@ fun AnswerLine(
     question: Question,
     words: TrueFalseWords,
     style: TextStyle,
-    mutedLabel: Boolean = false,
 ) {
     val text = answerText(answer, question, words) ?: return
-    if (!mutedLabel) {
-        val line = stringResource(label, text)
-        if (answer is Answer.Text) Text(line, style = style) else ItemLine(line, style = style)
-        return
-    }
     val (before, after) = stringResource(label, ANSWER_MARK).split(ANSWER_MARK).let { it.first() to it.getOrElse(1) { "" } }
     val shown = if (answer is Answer.Text) SpokenText(AnnotatedString(text)) else itemLine(text)
     val muted = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)

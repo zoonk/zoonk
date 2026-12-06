@@ -90,14 +90,16 @@ export function openPractice(
   overrides: Partial<Actions> = {},
   question?: ComponentProps<typeof MistakePracticeRun>["practice"][number]["questions"][number],
   drill: PracticeDrill = RETRY_DRILL,
-  { dayBlock = false, doneHref }: { dayBlock?: boolean; doneHref?: string } = {},
+  {
+    dayBlock = false,
+    doneHref,
+    practice = practiceEntries(step, question, drill),
+  }: { dayBlock?: boolean; doneHref?: string; practice?: Practice } = {},
 ) {
   const again = vi.fn<Actions["again"]>().mockResolvedValue(null);
   const answer = vi.fn<Actions["answer"]>().mockResolvedValue(practiceFeedback());
   const finish = vi.fn<Actions["finish"]>().mockResolvedValue(null);
   const actions = { again, answer, finish, ...overrides };
-
-  const practice = practiceEntries(step, question, drill);
 
   render(
     <LearnProvider

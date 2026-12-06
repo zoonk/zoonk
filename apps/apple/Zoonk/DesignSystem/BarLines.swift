@@ -3,16 +3,17 @@ import SwiftUI
 /// A bar's buttons, as main's `bar-actions` and Android's `TaskActions`: a button joins the line
 /// before it while their one-line labels fit, so a label never wraps or ends in "…" beside another
 /// button. On a phone the main action (`barMainAction()`, or the last button), followed only by
-/// glyphs such as the buddy's ask, takes what the others on its line leave, and joins their line
-/// only while that leaves it at least as wide as each labeled button beside it with the glyphs
-/// after it still beside it, so it's never the smaller answer; otherwise it starts a line under
-/// them. On a line without it the labeled buttons share what's left equally, so one alone fills its
-/// line; a glyph keeps its size. As main's `QuestionActions`, a bar with a way back
-/// (`StepBackButton`) has no room for a labeled button before the main action, such as "I don't
-/// know yet": each takes a line of its own above, and the way back starts the row under them. On a
-/// wide bar (`WideBar`) each button keeps its own width and the lines end at the bar's end, with a
-/// way back at its start, as main's wrap from `lg`. At accessibility text sizes each labeled button
-/// takes a line of its own, except beside a way back, which keeps its row.
+/// glyphs such as the buddy's ask, takes what the others on its line leave. Beside "I don't know
+/// yet" (`isBarAnswer`) it joins that line only while that leaves it at least as wide, with the
+/// glyphs after it still beside it, so it's never the smaller answer, as main's `QuestionActions`
+/// does; otherwise it starts a line under them. On a line without it the labeled buttons share
+/// what's left equally, so one alone fills its line; a glyph keeps its size. As main's
+/// `QuestionActions`, a bar with a way back (`StepBackButton`) has no room for a labeled button
+/// before the main action, such as "I don't know yet": each takes a line of its own above, and the
+/// way back starts the row under them. On a wide bar (`WideBar`) each button keeps its own width
+/// and the lines end at the bar's end, with a way back at its start, as main's wrap from `lg`. At
+/// accessibility text sizes each labeled button takes a line of its own, except beside a way back,
+/// which keeps its row.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
@@ -36,6 +37,7 @@ struct BarLinesLayout: Layout {
     var isGlyph = false
     var isWayBack = false
     var staysInRow = false
+    var isAnswer = false
   }
 
   var spacing: CGFloat
@@ -105,7 +107,8 @@ struct BarLinesLayout: Layout {
       return Slot(
         oneLine: ideal.width, isMain: isMain, isGlyph: isGlyph,
         isWayBack: subviews[index].containerValues.isBarWayBack,
-        staysInRow: subviews[index].containerValues.staysInBarRow)
+        staysInRow: subviews[index].containerValues.staysInBarRow,
+        isAnswer: subviews[index].containerValues.isBarAnswer)
     }
 
     return Self.lines(
@@ -141,9 +144,7 @@ struct BarLinesLayout: Layout {
       let slot = slots[index]
       guard slot.isMain else { return slot.oneLine }
       if isWide { return slot.oneLine + after(index) }
-      let beside =
-        line.filter { !slots[$0].isGlyph && !slots[$0].staysInRow }.map { slots[$0].oneLine }
-        .max() ?? 0
+      let beside = line.filter { slots[$0].isAnswer }.map { slots[$0].oneLine }.max() ?? 0
       return max(slot.oneLine, beside) + after(index)
     }
 
@@ -222,4 +223,7 @@ extension ContainerValues {
   /// A labeled button that stays in the way back's row instead of taking the line above, as Up
   /// next's "Stop for today" does on the web.
   @Entry var staysInBarRow = false
+
+  /// "I don't know yet", the answer the main action is never narrower than on a phone.
+  @Entry var isBarAnswer = false
 }

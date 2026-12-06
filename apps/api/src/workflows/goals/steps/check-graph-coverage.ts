@@ -13,8 +13,13 @@ export function readGraphCoverage({
 }) {
   return checkCoverage({
     analytics: params.analytics,
+    country: params.country,
     courseLevel: params.courseLevel,
-    courses: graph.courses.map(({ key, title }) => ({ key, title })),
+    courses: graph.courses.map(({ countrySpecific, key, title }) => ({
+      countrySpecific,
+      key,
+      title,
+    })),
     examOutline: params.goalKind === "exam" ? params.examBlueprint : undefined,
     goal: params.goal,
     goalKind: params.goalKind,

@@ -5,7 +5,8 @@ import {
   isCountryCode,
 } from "@zoonk/utils/countries";
 import { type SupportedLocale, getContentLocale, getFormattingLocale } from "@zoonk/utils/locale";
-import { COUNTRY_PACKS, type CountryPack, REGISTERS } from "./country-packs";
+import { COUNTRY_PACKS, type CountryPack, getRegister } from "./country-packs";
+import { getPromptVarietyName } from "./prompt-language";
 
 export type ContentPlace = {
   language: string;
@@ -133,6 +134,22 @@ function formatDerivedLines({ country, locale }: { country: string; locale: Supp
 }
 
 /**
+ * The country content is written for when its language is written there in a variety of its own
+ * ("English (Canada)"), so the text reads like it was written there. Null for the language's own
+ * country and for a country that doesn't speak it, where the language keeps its own variety.
+ */
+function getWritingVariety({
+  country,
+  locale,
+}: {
+  country: string | null;
+  locale: SupportedLocale;
+}) {
+  const name = country ? getPromptVarietyName({ language: locale, region: country }) : null;
+  return country && name ? { code: country, name, place: getCountryName(country) } : null;
+}
+
+/**
  * The country content is set in, as a default the prompts let a title or exam that names another
  * place override (the SAT is American in any language). The register is how a text addresses its
  * reader, so a scene where people talk to each other leaves it out: a stranger at work there may
@@ -155,9 +172,17 @@ export function formatLocalContext({
     ? formatPackLines({ country: settingCountry, locale, pack })
     : formatDerivedLines({ country: settingCountry, locale });
 
-  const registerLines = register ? [`- Register: ${REGISTERS[locale]}`] : [];
+  const variety = getWritingVariety({ country: place.country, locale });
 
-  return ["LOCAL_CONTEXT:", ...lines, ...registerLines, BRANDS_LINE].join("\n");
+  const writingLines = variety
+    ? [
+        `- Writing: ${variety.name}, as people in ${variety.place} write it: its spelling, words and grammar, never another country's`,
+      ]
+    : [];
+
+  const registerLines = register ? [`- Register: ${getRegister({ locale, variety })}`] : [];
+
+  return ["LOCAL_CONTEXT:", ...lines, ...writingLines, ...registerLines, BRANDS_LINE].join("\n");
 }
 
 const MONEY_EXAMPLE = 2400;

@@ -20,7 +20,8 @@ const UNSENT_CODES = new Set([
   "EPERM",
 ]);
 
-export type HttpResult = { body: unknown; ok: boolean; status: number };
+/** `bytes` holds the answer as it came when the request asked for it, such as a recording. */
+export type HttpResult = { body: unknown; bytes?: Uint8Array; ok: boolean; status: number };
 
 export function unexpectedResponse(result: HttpResult): CliError {
   return new CliError(`The server answered with an unexpected response (HTTP ${result.status}).`);
@@ -73,16 +74,23 @@ function requestError(url: URL, error: unknown, beforeAnswer: boolean): RequestE
  * Every request carries a credential, and following a redirect could send it somewhere unencrypted.
  * A failure while reading the answer always counts as sent, whatever its code.
  */
-export async function sendRequest(url: URL, init: RequestInit): Promise<HttpResult> {
+export async function sendRequest(
+  url: URL,
+  init: RequestInit,
+  read: "bytes" | "json" = "json",
+): Promise<HttpResult> {
   const response = await fetch(url, { ...init, redirect: "manual" }).catch((error: unknown) => {
     throw requestError(url, error, true);
   });
 
-  const text = await response.text().catch((error: unknown) => {
+  const bytes = await response.bytes().catch((error: unknown) => {
     throw requestError(url, error, false);
   });
 
-  return { body: parseJson(text), ok: response.ok, status: response.status };
+  const body = parseJson(new TextDecoder().decode(bytes));
+  const result = { body, ok: response.ok, status: response.status };
+
+  return read === "bytes" && response.ok ? { ...result, bytes } : result;
 }
 
 export function postForm(url: URL, fields: Record<string, string>): Promise<HttpResult> {
