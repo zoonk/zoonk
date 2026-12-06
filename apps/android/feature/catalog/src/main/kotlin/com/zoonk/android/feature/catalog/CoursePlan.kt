@@ -181,7 +181,7 @@ internal fun FactsRow(
     modifier: Modifier = Modifier,
 ) {
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom) {
-        Text(title, modifier = Modifier.padding(end = 12.dp), style = MaterialTheme.typography.titleSmall)
+        Text(title, modifier = Modifier.padding(end = 12.dp), style = MaterialTheme.zoonkType.sectionTitle)
         if (facts != null) {
             Text(
                 facts,

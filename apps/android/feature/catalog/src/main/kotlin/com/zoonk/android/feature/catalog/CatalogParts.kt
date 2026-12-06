@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
@@ -494,9 +495,11 @@ internal fun DayList(
     val locale = currentLocale()
 
     Column(modifier.fillMaxWidth()) {
-        steps.forEach { step ->
+        steps.forEachIndexed { index, step ->
             val done = step.state == DayStepState.Done
+            val current = { at: Int -> steps[at].state == DayStepState.Current }
 
+            if (index > 0) ListDivider(Modifier.bleed(LIST_ITEM_INSET), besideHighlight = current(index) || current(index - 1))
             ListRow(
                 headline = { Text(step.title, color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) },
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
