@@ -30,6 +30,19 @@ describe(buildSkillGraphSystemPrompt, () => {
     expect(prompt).not.toContain("{{");
   });
 
+  it("tells an exam graph about LIBRARY_COURSES only when other exams' courses are listed", () => {
+    const listed = buildSkillGraphSystemPrompt({
+      goalKind: "exam",
+      language: "pt",
+      libraryCourses: [{ skills: [], title: "Direito Constitucional" }],
+    });
+
+    const unlisted = buildSkillGraphSystemPrompt({ goalKind: "exam", language: "pt" });
+
+    expect(listed).toContain("`LIBRARY_COURSES`");
+    expect(unlisted).not.toContain("LIBRARY_COURSES");
+  });
+
   it("names the learner's language and the one a language goal learns", () => {
     const prompt = buildSkillGraphSystemPrompt({
       goalKind: "language",

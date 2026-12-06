@@ -5,7 +5,10 @@ import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
-/** Placing an already-attached chapter moves it; retries do not add a second placement. */
+/**
+ * Placing a chapter already in the band keeps its place, since learners' plans follow the band's
+ * order; one in another band moves. Retries do not add a second placement.
+ */
 export async function attachChapterToCourse({
   area,
   chapterId,
@@ -18,7 +21,7 @@ export async function attachChapterToCourse({
   courseId: string;
   level: CourseLevel;
   position: number;
-}): Promise<CourseChapter> {
+}): Promise<CourseChapter & { kept: boolean }> {
   const [chapter, course] = await Promise.all([
     prisma.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
     prisma.course.findUniqueOrThrow({ where: { id: courseId } }),
@@ -32,7 +35,22 @@ export async function attachChapterToCourse({
   const placement = await writePlanInputs(async (tx) => {
     await lockPlanSourceWrite(tx, { chapterIds: [chapterId], courseIds: [courseId] });
 
-    return attachChapterToCourseInTransaction(tx, { area, chapterId, courseId, level, position });
+    const placed = await tx.courseChapter.findUnique({
+      select: { level: true, position: true },
+      where: { courseId_chapterId: { chapterId, courseId } },
+    });
+
+    const kept = placed?.level === level;
+
+    const attached = await attachChapterToCourseInTransaction(tx, {
+      area,
+      chapterId,
+      courseId,
+      level,
+      position: kept ? placed.position : position,
+    });
+
+    return { ...attached, kept };
   });
 
   await revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);

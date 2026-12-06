@@ -8,7 +8,10 @@ import {
   type CurriculumScope,
   getScopeModel,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
-import { findExamLibrary } from "@zoonk/core/library/curriculum/exam-library-skills";
+import {
+  findExamLibrary,
+  listExamCourses,
+} from "@zoonk/core/library/curriculum/exam-library-skills";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
 import {
@@ -59,6 +62,9 @@ export async function prepareSkillGraphStep({
       ? inputs.goal.examBlueprintId
       : null;
 
+  // An exam whose notice isn't linked yet still names the shared courses other exams use.
+  const sharesExamCourses = inputs.goal.kind === "exam" && scope.ownerId === null;
+
   return {
     examBlueprintId,
     model: getScopeModel(scope),
@@ -66,6 +72,9 @@ export async function prepareSkillGraphStep({
       ...toScopedGraphPrompt({ inputs, scope }),
       analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
       firstSkill: firstSkill && toFirstSkill(firstSkill),
+      libraryCourses: sharesExamCourses
+        ? await listExamCourses({ language: scope.language })
+        : undefined,
       librarySkills: Boolean(examBlueprintId),
       serviceTier: chooseServiceTier({ wait: "learner" }),
     } satisfies GraphCallParams,

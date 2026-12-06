@@ -121,4 +121,20 @@ export const TEST_CASES: TestCase<never, GoalOpeningParams>[] = [
       purpose: "deep",
     },
   },
+  {
+    expectations: `
+      - MUST be in US English
+      - A programming language from zero: the first skill has the learner run a short piece of Python and read what it outputs, with values and types taught inside those lessons or later, never a chapter on number or data types before they've run anything
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-python-from-zero",
+    userInput: {
+      breadth: "field",
+      goal: "Learn Python",
+      language: "en",
+      ownLevel: "none",
+      purpose: "deep",
+    },
+  },
 ];
