@@ -96,7 +96,7 @@ final class PronunciationRound {
   }
 
   func record(_ recording: VoiceRecording) async {
-    guard case .sentence(let index, _) = step, let sentence = current else {
+    guard !isPending, !isClosed, case .sentence(let index, _) = step, let sentence = current else {
       return
     }
 
@@ -108,6 +108,9 @@ final class PronunciationRound {
 
     isPending = true
     defer { isPending = false }
+
+    await disputes.settlePendingDisputes()
+    guard !Task.isCancelled else { return }
 
     switch await actions.answer(sentence.id, roundId, recording) {
     case .graded(let grade):
@@ -131,7 +134,7 @@ final class PronunciationRound {
   }
 
   func tryAgain() {
-    guard case .sentence(let index, _) = step else {
+    guard !isPending, !isClosed, case .sentence(let index, _) = step else {
       return
     }
 
@@ -142,7 +145,7 @@ final class PronunciationRound {
   }
 
   func next() async {
-    guard case .sentence(let index, _) = step else {
+    guard !isPending, !isClosed, case .sentence(let index, _) = step else {
       return
     }
 
@@ -161,18 +164,17 @@ final class PronunciationRound {
   }
 
   func finish() async {
-    // The round's end counts its wrong takes, so a dispute still out lands first.
-    for dispute in disputes {
-      await dispute.settled()
-    }
+    guard !isPending, !isClosed else { return }
+    isPending = true
+    defer { isPending = false }
+
+    await disputes.settlePendingDisputes()
+    guard !Task.isCancelled else { return }
 
     guard answered > 0 else {
       isClosed = true
       return
     }
-
-    isPending = true
-    defer { isPending = false }
 
     switch await actions.finish(roundId) {
     case .done(let result):

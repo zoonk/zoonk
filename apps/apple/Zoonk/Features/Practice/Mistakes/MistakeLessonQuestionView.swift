@@ -8,6 +8,7 @@ struct MistakeLessonQuestionView: View {
   let goalId: String?
   let scope: MistakePracticeScope
   let answerIds: [String]
+  let waitForAnswer: @MainActor () async -> Bool
   let checking: () -> Void
   let failed: () -> Void
   let answered: (MistakePracticeGrade) -> Void
@@ -45,6 +46,7 @@ struct MistakeLessonQuestionView: View {
   init(
     replay: MistakeLessonReplay, entry: MistakePracticeEntry, segments: [TaskSegment], index: Int,
     goalId: String?, scope: MistakePracticeScope, answerIds: [String],
+    waitForAnswer: @escaping @MainActor () async -> Bool,
     checking: @escaping () -> Void,
     failed: @escaping () -> Void, answered: @escaping (MistakePracticeGrade) -> Void,
     disputable: @escaping (SpokenTakeDispute) -> Void, next: @escaping () -> Void
@@ -56,6 +58,7 @@ struct MistakeLessonQuestionView: View {
     self.goalId = goalId
     self.scope = scope
     self.answerIds = answerIds
+    self.waitForAnswer = waitForAnswer
     self.checking = checking
     self.failed = failed
     self.answered = answered
@@ -325,6 +328,7 @@ struct MistakeLessonQuestionView: View {
     LessonQuestionStepView(
       step: replay.step, state: state, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
+      waitForRun: waitForAnswer,
       mistake: SpokenMistakeTarget(
         mistakeId: entry.mistakeId, attemptId: attemptId,
         goalId: scope.goal(goalId), blockId: scope.blockId, mockId: scope.mockId,
@@ -385,6 +389,7 @@ struct MistakeLessonQuestionView: View {
     if sentDuration == nil { sentDuration = Int(Date.now.timeIntervalSince(shownAt) * 1000) }
     state.startReplayChecking()
     checking()
+    guard await waitForAnswer() else { return }
     switch await practice.write(
       .answered,
       { identity in

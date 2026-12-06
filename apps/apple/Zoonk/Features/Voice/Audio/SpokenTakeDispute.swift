@@ -74,8 +74,6 @@ final class SpokenTakeDispute {
     claim = Task { await claimDispute() }
   }
 
-  /// Finishing a lesson or a practice waits for this, so it never counts a miss the learner is
-  /// disputing.
   func settled() async {
     await claim?.value
   }
@@ -137,6 +135,16 @@ final class SpokenTakeDispute {
       status = .open
     case .obsolete:
       status = .open
+    }
+  }
+}
+
+extension Collection where Element == SpokenTakeDispute {
+  /// An answer or a finish can make the server count a held take.
+  @MainActor
+  func settlePendingDisputes() async {
+    for dispute in self where dispute.status == .disputing {
+      await dispute.settled()
     }
   }
 }

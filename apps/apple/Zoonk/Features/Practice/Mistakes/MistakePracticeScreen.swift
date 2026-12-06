@@ -24,7 +24,6 @@ struct MistakePracticeScreen: View {
   @State private var isFinishing = false
   /// "Practice again" reading the next batch; its outcome is the read's failure.
   @State private var again = VisitRequest<APIError>()
-  /// The run's wrong spoken takes "I said it right" can take back; finishing waits for them.
   @State private var disputes: [SpokenTakeDispute] = []
   @FocusState private var focus: PracticeFocus?
   @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
@@ -138,6 +137,7 @@ struct MistakePracticeScreen: View {
           MistakeLessonQuestionView(
             replay: lesson, entry: step.entry, segments: state.segments, index: state.index,
             goalId: goalId, scope: scope, answerIds: state.answerIds,
+            waitForAnswer: waitForAnswer,
             checking: { state.checkingLesson() }, failed: { state.lessonFailed() },
             answered: { state.answeredLesson($0) },
             disputable: { dispute in
@@ -543,6 +543,7 @@ struct MistakePracticeScreen: View {
     let attemptId = attempt?.id ?? UUID().uuidString.lowercased()
     let runAnswerIds = state.answerIds
     let goalId = goalId
+    guard await waitForAnswer() else { return }
 
     switch await practice.write(
       .answered,
@@ -619,14 +620,15 @@ struct MistakePracticeScreen: View {
     }
   }
 
+  private func waitForAnswer() async -> Bool {
+    await practice.waitForMistakeAnswer(after: disputes)
+  }
+
   /// A block's run always tells the server it ended, so the block completes even with nothing
   /// answered in it, and it isn't over until that gets through. Any other run's count is best
   /// effort: each answer was counted as it came.
   private func finish() async {
-    // Finishing counts the run's wrong takes, so a dispute still out lands first.
-    for dispute in disputes {
-      await dispute.settled()
-    }
+    await disputes.settlePendingDisputes()
 
     guard !state.answerIds.isEmpty || scope.blockId != nil else {
       state.ended(nil)

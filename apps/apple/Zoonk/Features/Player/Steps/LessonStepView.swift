@@ -37,7 +37,7 @@ struct LessonStepView: View {
         step: step, state: state, context: context, part: part,
         cantTalk: Binding(get: { store.cantTalkToday }, set: { store.cantTalkToday = $0 }),
         cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }),
-        team: store.challengeTeam, waitForRun: { await store.ensureRun() },
+        team: store.challengeTeam, waitForRun: { await store.ensureRunForAnswer() },
         studySessionId: { store.studySessionId })
       if part == .turn, step.kind == .check || step.kind == .typedAnswer {
         ExplainFirstButton(state: state, store: store)

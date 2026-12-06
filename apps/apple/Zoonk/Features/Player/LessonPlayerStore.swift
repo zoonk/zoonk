@@ -495,6 +495,13 @@ final class LessonPlayerStore {
     return state?.runId != nil && !Task.isCancelled
   }
 
+  func ensureRunForAnswer() async -> Bool {
+    let identity = identity
+    guard await ensureRun() else { return false }
+    await spokenDisputes.values.settlePendingDisputes()
+    return isCurrent(identity)
+  }
+
   private func start(_ lesson: PlayableLesson, identity: AuthenticatedSession?) async {
     guard let token = identity?.bearerToken else {
       screen = .sessionRequired(
@@ -987,7 +994,10 @@ final class LessonPlayerStore {
       return
     }
 
-    guard await ensureRun(), let runId = self.state?.runId else {
+    let identity = identity
+    let canAnswer = await ensureRunForAnswer()
+    guard isCurrent(identity) else { return }
+    guard canAnswer, let runId = self.state?.runId else {
       self.state?.failChecking()
       return
     }
@@ -1085,6 +1095,10 @@ final class LessonPlayerStore {
   /// Kept when the send fails, a 401 included; let go once the server has it or refuses it for good
   /// (the run ended, the answer doesn't fit the screen).
   private func record(_ answer: HeldAnswer) async -> Bool {
+    let identity = identity
+    await spokenDisputes.values.settlePendingDisputes()
+    guard isCurrent(identity) else { return false }
+
     let api = api
     let recorded = await write { token in
       try await api.checkStep(
@@ -1195,10 +1209,7 @@ final class LessonPlayerStore {
 
     sendUnsaved()
     await heldAnswersSent()
-    // Finishing counts the run's wrong takes, so a dispute still out lands first.
-    for dispute in spokenDisputes.values {
-      await dispute.settled()
-    }
+    await spokenDisputes.values.settlePendingDisputes()
     // The run's study time counts up to its clock's latest transition, so that lands first.
     await flushClock()
     guard isCurrent(identity) else { return }

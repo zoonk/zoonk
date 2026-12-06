@@ -154,8 +154,7 @@ struct SpokenAnswerContext {
   let stepId: String
   let content: SpokenAnswerContent
   let isLocked: Bool
-  /// Spoken grading needs the lesson's run: a recording made while it starts waits for it, and
-  /// isn't graded when it doesn't start.
+  /// Spoken grading waits for the lesson's run to start and for earlier disputes to settle.
   let waitForRun: @MainActor () async -> Bool
   /// The run's session, once it started.
   let studySessionId: @MainActor () -> String?

@@ -165,7 +165,7 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(round.outcomes, [0: .right, 1: .notCounted])
   }
 
-  func testALateDisputeLeavesANewerTakeOfItsSentence() async {
+  func testARetakeWaitsForTheDisputeBeforeItIsGraded() async throws {
     let held = HeldDispute()
     let server = Server(grades: [
       .graded(.fixture(isCorrect: false, disputeId: "take")), .graded(.fixture(isCorrect: true)),
@@ -177,19 +177,49 @@ final class PronunciationRoundTests: XCTestCase {
     let dispute = round.dispute
     dispute?.dispute()
     round.tryAgain()
-    await round.record(recording)
-    XCTAssertEqual(round.outcomes, [0: .right])
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .ready(nil)))
 
+    try await held.waitForRequest()
+    let retake = Task { await round.record(recording) }
     for _ in 0..<1_000 { await Task.yield() }
+    XCTAssertEqual(server.answered, ["a"], "the retake cannot count the disputed take")
+
     held.answer(.done(.disputed(wantsRecording: false)))
-    await dispute?.settled()
+    await retake.value
+    XCTAssertEqual(server.answered, ["a", "a"])
     XCTAssertEqual(round.outcomes, [0: .right])
 
     await round.next()
     XCTAssertEqual(server.finished, [round.roundId], "the newer take still counts")
   }
 
-  func testALateDisputeStillTakesBackItsSentenceOnceTheRoundMovedOn() async {
+  func testFinishingBlocksARetakeWhileTheDisputeIsOut() async throws {
+    let held = HeldDispute()
+    let wrong = PronunciationRound.Grade.fixture(isCorrect: false, disputeId: "take")
+    let server = Server(grades: [.graded(wrong), .noSpeech])
+    let round = PronunciationRound(
+      sentences: [.fixture("a")], actions: server.actions(disputes: held.requests))
+
+    await round.record(recording)
+    round.dispute?.dispute()
+    try await held.waitForRequest()
+
+    let ending = Task { await round.next() }
+    for _ in 0..<1_000 { await Task.yield() }
+    XCTAssertTrue(round.isPending)
+    round.tryAgain()
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .graded(wrong)))
+    await round.record(recording)
+    XCTAssertEqual(server.answered, ["a"])
+
+    held.answer(.done(.disputed(wantsRecording: false)))
+    await ending.value
+    XCTAssertTrue(round.isClosed)
+    XCTAssertFalse(round.isPending)
+    XCTAssertTrue(server.finished.isEmpty)
+  }
+
+  func testALateDisputeStillTakesBackItsSentenceOnceTheRoundMovedOn() async throws {
     let held = HeldDispute()
     let server = Server(grades: [
       .graded(.fixture(isCorrect: false, disputeId: "take")), .graded(.fixture(isCorrect: true)),
@@ -201,11 +231,12 @@ final class PronunciationRoundTests: XCTestCase {
     let dispute = round.dispute
     dispute?.dispute()
     await round.next()
-    await round.record(recording)
+    XCTAssertEqual(round.step, .sentence(index: 1, state: .ready(nil)))
 
-    for _ in 0..<1_000 { await Task.yield() }
+    try await held.waitForRequest()
     held.answer(.done(.disputed(wantsRecording: false)))
     await dispute?.settled()
+    await round.record(recording)
     XCTAssertEqual(round.outcomes, [0: .notCounted, 1: .right])
   }
 
@@ -292,6 +323,12 @@ final class HeldDispute {
     SpokenTakeDispute.Requests(
       dispute: { _ in await withCheckedContinuation { self.held = $0 } },
       send: { _, _ in .done(true) })
+  }
+
+  func waitForRequest(file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await waitForTestCondition("The dispute request did not arrive", file: file, line: line) {
+      self.held != nil
+    }
   }
 
   func answer(_ result: MutationResult<SpokenTakeDispute.Answer>) {

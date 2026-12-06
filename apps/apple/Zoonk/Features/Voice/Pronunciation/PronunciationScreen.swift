@@ -317,6 +317,7 @@ private struct PronunciationRoundView: View {
           .buttonStyle(.outline)
           .controlSize(.large)
           .buttonSizing(.flexible)
+          .disabled(round.isPending)
         }
 
         BusyButton(isBusy: round.isPending) {
@@ -348,12 +349,14 @@ private struct PronunciationRoundView: View {
           }
           .buttonStyle(.mainAction)
           .practiceMainAction()
+          .disabled(round.isPending)
         } else {
           SentenceReplayButton(listen: listen)
             .disabled(isTakeOn)
 
           RecordButton(recorder: recorder, isChecking: round.isPending) {
             Task {
+              guard !round.isPending else { return }
               voice.player.stopAny()
               await recorder.start { recording in
                 Task { await round.record(recording) }
