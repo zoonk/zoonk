@@ -151,6 +151,7 @@ private fun ChangeNotice(
             } else {
                 {
                     SuggestionHeader(words.title)
+                    words.why?.let { SuggestionDescription(it.replace(HYPHEN_IN_WORD, "‑")) }
                     PlanEffectDiff(change.effect, byDate = byDate, dateKind = today.goal.dateKind, repriced = repriced)
                     officialDate?.let { SuggestionDescription(it) }
 

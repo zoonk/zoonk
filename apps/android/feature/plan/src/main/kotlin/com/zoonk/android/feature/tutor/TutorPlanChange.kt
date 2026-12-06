@@ -59,7 +59,7 @@ internal fun TutorPlanChange(
                     color = if (proposed || applied) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall,
                 )
-                words.why?.takeIf { proposed && deepen == null }?.let {
+                words.why?.takeIf { deepen == null }?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
             }
