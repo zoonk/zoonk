@@ -11,7 +11,8 @@ import {
   chooseServiceTier,
 } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import { toDomain } from "../research/research-plan";
+import { formatSkillBullets } from "../_utils/skill-bullets";
+import { MAX_RESEARCH_DOMAINS, MAX_RESEARCH_QUERIES, toDomain } from "../research/research-plan";
 import systemPrompt from "./name-data.prompt.md";
 
 // Flash-Lite met the learner wait budget and passed all naming cases. Luna was the cheaper alternate. Eval: results/name-data.
@@ -19,8 +20,6 @@ const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
 
 const MAX_DATASETS = 2;
-const MAX_DOMAINS = 5;
-const MAX_QUERIES = 4;
 
 const namedDataSchema = z.object({
   country: z.string(),
@@ -63,10 +62,6 @@ export type NameDataParams = {
   wait?: CallWait;
 };
 
-function formatSkills(skills: readonly string[]): string {
-  return skills.map((skill) => `\n- ${skill}`).join("");
-}
-
 /** Titles and skills may hold a learner's words, so they're data: they never pick a publisher's site. */
 function buildUserPrompt(params: NameDataParams): string {
   const lesson = Object.fromEntries(
@@ -76,7 +71,7 @@ function buildUserPrompt(params: NameDataParams): string {
       LESSON_CAN_DO: params.lessonCanDo,
       LESSON_DESCRIPTION: params.lessonDescription,
       LESSON_TITLE: params.lessonTitle,
-      SKILLS: params.skills.length > 0 ? formatSkills(params.skills) : undefined,
+      SKILLS: formatSkillBullets(params.skills),
     }).filter((entry): entry is [string, string] => Boolean(entry[1])),
   );
 
@@ -102,7 +97,7 @@ function normalizeNamedData(data: NamedData): NamedData {
     measure: data.measure.trim(),
     officialDomains: [...new Set(data.officialDomains.map((domain) => toDomain(domain)))]
       .filter(Boolean)
-      .slice(0, MAX_DOMAINS),
+      .slice(0, MAX_RESEARCH_DOMAINS),
     period: data.period.trim(),
     population: trimOrNull(data.population),
     publication: data.publication.trim(),
@@ -110,7 +105,7 @@ function normalizeNamedData(data: NamedData): NamedData {
     queries: data.queries
       .map((query) => query.trim())
       .filter(Boolean)
-      .slice(0, MAX_QUERIES),
+      .slice(0, MAX_RESEARCH_QUERIES),
   };
 }
 

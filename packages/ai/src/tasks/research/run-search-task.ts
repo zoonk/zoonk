@@ -12,6 +12,8 @@ import {
   isOnSearchedSite,
 } from "./research-search-tools";
 
+const DEFAULT_MAX_STEPS = 8;
+
 /**
  * A page on a site no search returned was invented, so a task keeps only what `isSearched` passes.
  */
@@ -20,7 +22,7 @@ export async function runSearchTask<T>({
   analytics,
   fallbackModels,
   libraryInput,
-  maxSteps,
+  maxSteps = DEFAULT_MAX_STEPS,
   model,
   reasoning,
   serviceTier,
@@ -36,7 +38,7 @@ export async function runSearchTask<T>({
   fallbackModels: readonly string[];
   /** The prompt holds public documents alone (see `runTaskGeneration`). */
   libraryInput?: boolean;
-  maxSteps: number;
+  maxSteps?: number;
   model: string;
   reasoning?: Reasoning;
   serviceTier?: ServiceTier;

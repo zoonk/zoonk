@@ -11,7 +11,6 @@ const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 
-const MAX_STEPS = 8;
 const MAX_TABLES = 3;
 
 const tableSchema = z.object({
@@ -73,7 +72,6 @@ export async function findDataTable({
     analytics,
     fallbackModels,
     libraryInput: !privateInput,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
