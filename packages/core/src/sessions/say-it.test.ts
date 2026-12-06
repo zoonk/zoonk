@@ -14,10 +14,12 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it, vi } from "vitest";
+import { runDeferredWork } from "../_test-utils/deferred-work";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { gradingTranscriptions } from "../_test-utils/transcriptions";
+import { trackServerEvent } from "../analytics/server";
 import { followUpSchema } from "../follow-ups/follow-up-contract";
 import { schedulePronunciationReviews } from "../language/pronunciation/schedule-pronunciation-reviews";
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
@@ -448,6 +450,109 @@ describe("answering a say-it", () => {
 
     expect(gradingTranscriptions()).toHaveLength(1);
     await expect(countAssist(user.id)).resolves.toBe(1);
+  });
+
+  it("records a charged take whose verdict loses to an answer on another client", async () => {
+    const flush = runDeferredWork();
+    const { block, itemIds, screen, session, user } = await practiceWithSayIt();
+    const started = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
+
+    vi.mocked(transcribeSpeech).mockImplementation(async () => {
+      started.resolve(null);
+      await release.promise;
+      return heard("How much is the rent?");
+    });
+
+    const input = {
+      audio: AUDIO,
+      fields: {
+        attemptId: crypto.randomUUID(),
+        blockId: block.id,
+        durationMs: 2400,
+        studySessionId: session.id,
+        timeZone: "UTC",
+      },
+      stepId: screen.stepId,
+    };
+
+    const grading = gradeSpokenAnswer(input);
+    await started.promise;
+
+    try {
+      await expect(
+        answerStudyQuestion({
+          blockId: block.id,
+          input: {
+            answer: { selectedIndex: 0 },
+            durationMs: 1000,
+            itemId: itemIds[2]!,
+            timeZone: "UTC",
+          },
+          sessionId: session.id,
+        }),
+      ).resolves.toMatchObject({ status: "ready" });
+    } finally {
+      release.resolve(null);
+    }
+
+    await expect(grading).resolves.toMatchObject({ status: "notFound" });
+
+    await flush();
+
+    expect(trackServerEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Say It Answered",
+        properties: expect.objectContaining({
+          assessment_status: "superseded",
+          charged: true,
+          is_correct: null,
+          session_id: session.id,
+        }),
+      }),
+    );
+
+    await expect(countAssist(user.id)).resolves.toBe(1);
+  });
+
+  it("records a charged silent take with its session even though it saves no answer", async () => {
+    const flush = runDeferredWork();
+    const { block, screen, session, user } = await practiceWithSayIt();
+    vi.mocked(transcribeSpeech).mockResolvedValue(heard(""));
+
+    const input = {
+      audio: AUDIO,
+      fields: {
+        attemptId: crypto.randomUUID(),
+        blockId: block.id,
+        durationMs: 2400,
+        studySessionId: session.id,
+        timeZone: "UTC",
+      },
+      stepId: screen.stepId,
+    };
+
+    await expect(gradeSpokenAnswer(input)).resolves.toMatchObject({ status: "noSpeech" });
+
+    await flush();
+
+    expect(trackServerEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Say It Answered",
+        properties: expect.objectContaining({
+          assessment_status: "noSpeech",
+          charged: true,
+          is_correct: null,
+          session_id: session.id,
+        }),
+      }),
+    );
+
+    await expect(countAssist(user.id)).resolves.toBe(1);
+
+    await expect(
+      prisma.attempt.count({ where: { stepId: screen.stepId, studySessionId: session.id } }),
+    ).resolves.toBe(0);
   });
 
   it("owes a miss's pronunciation work with the answer and keeps it across replay", async () => {

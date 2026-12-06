@@ -129,10 +129,12 @@ type LearningEvents = {
   "Writing Prompt Wait Viewed": { generation_id: string; surface: "practice" | "mock" };
   "Pronunciation Tip Shown": { skill_id: string | null; target_language: string };
   "Say It Answered": {
+    assessment_status: "saved" | "noSpeech" | "missedStart" | "slowDown" | "superseded" | "failed";
+    session_id: string;
     block_kind: "practice" | "review";
     charged: boolean;
     fallback_reason: "cantTalk" | "helpRefused" | "noMicrophone" | null;
-    is_correct: boolean;
+    is_correct: boolean | null;
     mode: "listening" | "spoken";
     source: "due" | "missed";
   };

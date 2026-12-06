@@ -84,12 +84,14 @@ export async function findSayIt({
 
 export function trackSayIt({
   found,
+  outcome = "saved",
   ...answer
 }: {
   charged: boolean;
   fallback: SayItListeningReason | null;
   found: FoundSayIt;
-  isCorrect: boolean;
+  isCorrect: boolean | null;
+  outcome?: "saved" | "noSpeech" | "missedStart" | "slowDown" | "superseded" | "failed";
   mode: "listening" | "spoken";
 }) {
   after(() =>
@@ -98,11 +100,13 @@ export function trackSayIt({
         {
           name: "Say It Answered",
           properties: {
+            assessment_status: outcome,
             block_kind: found.block.kind,
             charged: answer.charged,
             fallback_reason: answer.fallback,
             is_correct: answer.isCorrect,
             mode: answer.mode,
+            session_id: found.session.id,
             source: found.sayIt.source,
           },
         },

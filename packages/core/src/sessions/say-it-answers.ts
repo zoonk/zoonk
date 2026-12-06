@@ -1,5 +1,6 @@
 import "server-only";
 import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import {
@@ -46,11 +47,13 @@ async function replaySpokenSayIt(found: FoundSayIt): Promise<GradeSpokenAnswerRe
 
 async function recordSpokenSayIt({
   attemptId,
+  charged,
   fields,
   found,
   grade,
 }: {
   attemptId: string;
+  charged: boolean;
   fields: SpokenAnswerFields;
   found: FoundSayIt;
   grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">;
@@ -106,6 +109,17 @@ async function recordSpokenSayIt({
   });
 
   if (recorded.status !== "ready") {
+    if (charged) {
+      trackSayIt({
+        charged,
+        fallback: null,
+        found,
+        isCorrect: null,
+        mode: "spoken",
+        outcome: "superseded",
+      });
+    }
+
     const answered = await findSayIt({
       blockId: found.block.id,
       sessionId: found.session.id,
@@ -118,13 +132,7 @@ async function recordSpokenSayIt({
   }
 
   if (recorded.created) {
-    trackSayIt({
-      charged: true,
-      fallback: null,
-      found,
-      isCorrect: grade.isCorrect,
-      mode: "spoken",
-    });
+    trackSayIt({ charged, fallback: null, found, isCorrect: grade.isCorrect, mode: "spoken" });
   }
 
   return { grade: { ...grade, attemptId: recorded.recorded.attempt.id }, status: "graded" };
@@ -195,28 +203,66 @@ export async function gradeSayIt({
   }
 
   try {
-    const graded = await gradeCachedRecording({
-      attemptId,
-      audio,
-      cacheExplanation: false,
-      micStartupMs: fields.micStartupMs,
-      step: {
-        id: lesson.step.id,
-        learnerLanguage: lesson.language,
-        romanization: lesson.step.content.romanization,
-        storedContent: lesson.step.content,
-        targetLanguage: lesson.step.content.language,
-        targetText: lesson.step.content.targetText,
-      },
-      userId,
+    const { data: result, error } = await safeAsync(async () => {
+      const graded = await gradeCachedRecording({
+        attemptId,
+        audio,
+        cacheExplanation: false,
+        micStartupMs: fields.micStartupMs,
+        step: {
+          id: lesson.step.id,
+          learnerLanguage: lesson.language,
+          romanization: lesson.step.content.romanization,
+          storedContent: lesson.step.content,
+          targetLanguage: lesson.step.content.language,
+          targetText: lesson.step.content.targetText,
+        },
+        userId,
+      });
+
+      return graded.status === "graded"
+        ? recordSpokenSayIt({
+            attemptId,
+            charged: claim.charged,
+            fields,
+            found,
+            grade: graded.grade,
+          })
+        : graded;
     });
 
-    if (graded.status !== "graded") {
-      return graded;
+    if (error) {
+      if (claim.charged) {
+        trackSayIt({
+          charged: true,
+          fallback: null,
+          found,
+          isCorrect: null,
+          mode: "spoken",
+          outcome: "failed",
+        });
+      }
+
+      throw error;
     }
 
-    const { grade } = graded;
-    return await recordSpokenSayIt({ attemptId, fields, found, grade });
+    if (
+      claim.charged &&
+      (result.status === "noSpeech" ||
+        result.status === "missedStart" ||
+        result.status === "slowDown")
+    ) {
+      trackSayIt({
+        charged: true,
+        fallback: null,
+        found,
+        isCorrect: null,
+        mode: "spoken",
+        outcome: result.status,
+      });
+    }
+
+    return result;
   } finally {
     await releaseSayItGrade({ ...claim, userId });
   }
