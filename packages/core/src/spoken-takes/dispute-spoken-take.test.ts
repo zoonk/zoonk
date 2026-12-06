@@ -309,6 +309,59 @@ describe(disputeSpokenTake, () => {
     ).resolves.toMatchObject({ correctAnswers: 0, incorrectAnswers: 1 });
   });
 
+  it("counts only the takes held past the hour when the daily sweep settles a day block the learner came back to", async () => {
+    const user = await userFixture();
+    const [first, second] = [await spokenMistake(user.id), await spokenMistake(user.id)];
+    mockSession(user.id);
+
+    const session = await studySessionFixture({
+      startedAt: new Date(),
+      status: "active",
+      userId: user.id,
+    });
+
+    const block = await studySessionBlockFixture({
+      kind: "review",
+      payload: { mistakeIds: [first.mistake.id, second.mistake.id] },
+      sessionId: session.id,
+      status: "active",
+    });
+
+    const left = await sayInReplay({
+      blockId: block.id,
+      heard: MISSED,
+      mistakeId: first.mistake.id,
+      stepId: first.step.id,
+    });
+
+    await prisma.spokenTake.update({
+      data: { createdAt: new Date(Date.now() - 2 * MS_PER_HOUR) },
+      where: { id: left.attemptId },
+    });
+
+    // Back in the same block, a new wrong take the learner hasn't moved past yet.
+    const fresh = await sayInReplay({
+      blockId: block.id,
+      heard: MISSED,
+      mistakeId: second.mistake.id,
+      stepId: second.step.id,
+    });
+
+    let swept = await countAbandonedSpokenTakes();
+
+    while (swept.remaining) {
+      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
+      swept = await countAbandonedSpokenTakes();
+    }
+
+    await expect(prisma.attempt.count({ where: { id: left.attemptId } })).resolves.toBe(1);
+    await expect(prisma.attempt.count({ where: { id: fresh.attemptId } })).resolves.toBe(0);
+
+    await expect(disputeSpokenTake({ takeId: fresh.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+  });
+
   it("defers a disputed pronunciation review until the next local day without counting it", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-05T01:00:00.000Z"), toFake: ["Date"] });
 

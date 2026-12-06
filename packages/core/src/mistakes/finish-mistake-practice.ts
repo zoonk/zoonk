@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
@@ -17,13 +17,13 @@ import { finishStudyBlockFor } from "../sessions/finish-study-block";
 import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
-import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
 import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
 import { loadPracticeAnswers, loadRecordedBlockPractice } from "./_utils/practice-runs";
+import { resolveHeldAnswers } from "./_utils/resolve-held-answers";
 import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeFinishInput } from "./contract";
@@ -110,35 +110,6 @@ async function answersMatchScope({
   }
 
   return true;
-}
-
-/**
- * The run's held takes count first, since the learner moved past them; a take the learner
- * disputed is no answer at all.
- */
-async function resolveHeldAnswers({
-  input,
-  userId,
-}: {
-  input: MistakePracticeFinishInput;
-  userId: string;
-}): Promise<{ answerIds: string[]; disputedIds: string[] }> {
-  const named = input.answerIds.length > 0 ? [{ id: { in: input.answerIds } }] : [];
-  const inBlock = input.blockId ? [{ practiceBlockId: input.blockId }] : [];
-
-  await countHeldTakes({ userId, where: { OR: [...named, ...inBlock], surface: "replay" } });
-
-  const disputed =
-    input.answerIds.length > 0
-      ? await prisma.spokenTake.findMany({
-          select: { id: true },
-          where: { disputedAt: { not: null }, id: { in: input.answerIds }, userId },
-        })
-      : [];
-
-  const disputedIds = disputed.map((take) => take.id);
-
-  return { answerIds: input.answerIds.filter((id) => !disputedIds.includes(id)), disputedIds };
 }
 
 /** A run whose every answer was disputed still finishes, with nothing counted. */
@@ -262,16 +233,19 @@ async function finishPracticeBlock({
 
 /**
  * Internal: `userId` must come from a session, or a held take's own row when the daily sweep settles
- * a notebook run the learner left after that take.
+ * a notebook run the learner left after that take; the sweep passes `held`, the takes it may count,
+ * so a newer take of the same block the learner came back to stays held.
  */
 export async function settleMistakePractice({
+  held: heldWhere,
   input,
   userId,
 }: {
+  held?: SpokenTakeWhereInput;
   input: MistakePracticeFinishInput;
   userId: string;
 }): Promise<Exclude<FinishMistakePracticeResult, { status: "unauthorized" }>> {
-  const held = await resolveHeldAnswers({ input, userId });
+  const held = await resolveHeldAnswers({ held: heldWhere, input, userId });
 
   const scope = await loadCompletionScope(
     { ...input, answerIds: held.answerIds },

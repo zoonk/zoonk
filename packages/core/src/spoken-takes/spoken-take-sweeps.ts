@@ -43,6 +43,7 @@ async function countLearnerTakes({
         }
 
         const result = await settleMistakePractice({
+          held: stale,
           input: { ...run, answerIds: [...run.answerIds, take.id], timeZone: answer.data.timeZone },
           userId,
         });
