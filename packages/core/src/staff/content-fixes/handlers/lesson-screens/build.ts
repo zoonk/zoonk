@@ -207,6 +207,7 @@ export function buildScreens({
 
     setContent({
       entry,
+      language: lesson.targetLanguage,
       list,
       map,
       numeric: item?.format === "numeric",

@@ -136,6 +136,8 @@ struct LessonPlayerState: Equatable, Sendable {
   /// Back on an answered screen with Previous: it shows its result again.
   private(set) var reviewing = false
   private(set) var completion: Completion?
+  /// Grows each time the screens' words change alphabet, so the open screen is drawn anew.
+  private(set) var wordsVersion = 0
   private(set) var stepStartedAt: Date
 
   init(
@@ -918,6 +920,37 @@ struct LessonPlayerState: Equatable, Sendable {
 
     // Picture recovery can run as the lesson opens; only a learner's Finish saves a lesson then.
     leaveOutAhead({ unavailable.contains($0) }, completionStatus: .ready, now: now)
+  }
+
+  /// The lesson read again in the language's other alphabet: every screen shows its new words, and
+  /// each checked one its answer written the new way from the screen's own texts, as the device
+  /// holds it, saved or not. The learner stays where they are; the open screen's unchecked answer
+  /// goes, since what it offered to pick was written in the other one.
+  mutating func showWords(of fresh: [LessonStep]) {
+    let rewrites = ScreenTextRewrites.byStep(from: steps, to: fresh)
+    let of = { (id: String) in rewrites[id] ?? .none }
+
+    for step in fresh where steps[step.id] != nil {
+      steps[step.id] = step
+    }
+
+    if phase == .playing, let id = currentStep?.id, results[id] == nil {
+      answers[id] = nil
+    }
+
+    answers = Dictionary(uniqueKeysWithValues: answers.map { ($0, of($0).rewrite($1)) })
+    results = Dictionary(uniqueKeysWithValues: results.map { ($0, of($0).rewrite($1)) })
+    missedTries = Dictionary(uniqueKeysWithValues: missedTries.map { ($0, of($0).rewrite($1)) })
+    firstAttempts = Dictionary(
+      uniqueKeysWithValues: firstAttempts.map { id, attempt in
+        (
+          id,
+          Attempt(
+            answer: attempt.answer.map(of(id).rewrite), result: of(id).rewrite(attempt.result),
+            round: attempt.round)
+        )
+      })
+    wordsVersion += 1
   }
 
   mutating func applyPictures(from fresh: [LessonStep]) {

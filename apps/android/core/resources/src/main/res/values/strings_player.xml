@@ -246,4 +246,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_citation_from_material">From your material: %1$s</string>
     <string name="player_citation_not_in_material">Not in your material</string>
     <string name="player_not_found_description">The link may be old or mistyped.</string>
+    <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
+    <string name="player_latin_letters">Latin letters</string>
 </resources>

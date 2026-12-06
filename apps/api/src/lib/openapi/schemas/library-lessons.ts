@@ -1,3 +1,4 @@
+import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import { type TeachingStepKind } from "@zoonk/core/lesson-player/playable-lesson";
 import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contract";
@@ -213,24 +214,27 @@ const lessonOutlineShape = {
   title: z.string(),
 };
 
+/** A lesson's screens, as the lesson player and an explanation play them. */
+export const playableLessonSchema = z.object({
+  ...lessonOutlineShape,
+  canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
+  chapter: lessonChapterSchema,
+  level: z.enum(CourseLevel),
+  skills: z.array(lessonSkillSchema),
+  steps: z.array(playableStepSchema),
+  summary: lessonMapSchema
+    .nullable()
+    .meta({
+      description:
+        "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen, for a challenge, and before its map is written",
+    }),
+  targetLanguage: z.string().nullable(),
+});
+
 export const playableLibraryLessonResponseSchema = z
   .discriminatedUnion("status", [
     z.object({
-      lesson: z.object({
-        ...lessonOutlineShape,
-        canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
-        chapter: lessonChapterSchema,
-        level: z.enum(CourseLevel),
-        skills: z.array(lessonSkillSchema),
-        steps: z.array(playableStepSchema),
-        summary: lessonMapSchema
-          .nullable()
-          .meta({
-            description:
-              "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen, for a challenge, and before its map is written",
-          }),
-        targetLanguage: z.string().nullable(),
-      }),
+      lesson: playableLessonSchema.extend(readerScriptFields),
       resume: libraryLessonRunSchema.shape.answers
         .optional()
         .describe("Saved answers from unfinished sittings, oldest first."),

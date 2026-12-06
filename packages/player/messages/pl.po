@@ -3417,6 +3417,12 @@ msgctxt "DPBZhR"
 msgid "Sounds"
 msgstr "Dźwięki"
 
+#. In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "3-xPzy"
+msgid "Latin letters"
+msgstr "Alfabet łaciński"
+
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"

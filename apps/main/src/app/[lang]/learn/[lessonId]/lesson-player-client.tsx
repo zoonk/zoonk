@@ -9,6 +9,7 @@ import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
+import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorCards } from "@/lib/learn/use-tutor-cards";
 import { sendLessonClock } from "@/lib/lessons/lesson-clock-request";
@@ -37,9 +38,9 @@ import {
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import {
   type LessonPlayerAdapters,
+  type LessonPlayerLessonInput,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
-  type PlayableLibraryLesson,
 } from "@zoonk/player/lesson/lesson-player-types";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -58,6 +59,7 @@ function createAdapters({
   studySessionId,
   opening,
   onOpened,
+  targetLanguage,
 }: {
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
@@ -66,6 +68,7 @@ function createAdapters({
   learnerId: string | null;
   lessonId: string;
   studySessionId: string | null;
+  targetLanguage: string | null;
 }): LessonPlayerAdapters {
   const visit = { sessionId: studySessionId };
 
@@ -81,6 +84,10 @@ function createAdapters({
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
+    ...(learnerId &&
+      targetLanguage && {
+        setReadingScript: (script) => setReadingScriptAction(targetLanguage, script),
+      }),
     spokenTakes: SPOKEN_TAKE_REQUESTS,
     startLesson: (input) =>
       startLibraryLesson({
@@ -111,7 +118,7 @@ type LessonPlayerClientProps = {
   firstAnswer: string | null;
   goalId?: string | null;
   learnerId: string | null;
-  lesson: PlayableLibraryLesson;
+  lesson: LessonPlayerLessonInput;
   outline?: boolean;
   resume?: LessonRunAnswers;
   saved?: boolean;
@@ -187,8 +194,9 @@ function LessonPlayerVisit({
         },
         opening,
         studySessionId,
+        targetLanguage: lesson.targetLanguage,
       }),
-    [learnerId, lesson.id, lessonGoalId, opening, router, studySessionId],
+    [learnerId, lesson.id, lesson.targetLanguage, lessonGoalId, opening, router, studySessionId],
   );
 
   const { buddy, canAsk, goalId } = tutorViewer;

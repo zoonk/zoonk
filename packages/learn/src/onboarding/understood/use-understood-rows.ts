@@ -13,6 +13,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
+import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
@@ -32,6 +33,7 @@ export type EditableField =
   | { kind: "aim"; key: "targetScore" }
   | { kind: "contentCountry"; key: "contentCountry" }
   | { kind: "country"; key: "targetRegion" }
+  | { kind: "script"; key: "readingScript" }
   | { kind: "date"; key: "targetDate" }
   | {
       kind: "text";
@@ -49,6 +51,8 @@ export type UnderstoodRow = {
   contentCountry?: { code: string; language: string; suggested: readonly SuggestedCountry[] };
   /** For a `country` row, the language and the countries it can change to. */
   country?: { choices: readonly RegionChoice[]; language: string };
+  /** For a `script` row, the language and the scripts it can be read in. */
+  script?: { choices: readonly ScriptChoice[]; language: string };
   editable?: EditableField;
   editDefault?: string;
   editLabel?: string;
@@ -61,6 +65,7 @@ export type UnderstoodRow = {
 };
 
 type GoalFacts = Pick<GoalDraft, "kind" | "language" | "displayName"> & {
+  readingScript?: ReadingScript | null;
   details?: Record<string, unknown> | null;
   targetLanguage?: string | null;
   targetRegion?: string | null;
@@ -71,25 +76,60 @@ function readText(details: GoalFacts["details"], key: string): string | null {
   return typeof value === "string" && value.trim() ? value : null;
 }
 
+/** Only for a script the learner named: nobody else is asked how they read the language. */
+function useScriptRow() {
+  const t = useExtracted();
+
+  return ({
+    choices,
+    draft,
+    language,
+  }: {
+    choices: readonly ScriptChoice[];
+    draft: GoalFacts;
+    language: string;
+  }): UnderstoodRow | false => {
+    const choice = choices.find((item) => item.code === draft.readingScript);
+
+    return (
+      Boolean(choice) && {
+        editable: { key: "readingScript", kind: "script" },
+        id: "readingScript",
+        label: t({
+          description:
+            "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin",
+          message: "Alphabet",
+        }),
+        script: { choices, language },
+        value: choice?.name ?? "",
+      }
+    );
+  };
+}
+
 /**
  * A country the learner asked for shows with the language, even when the title names it: the row
  * says where lessons differ and is where the country changes. `countryAsked` keeps that row after
- * the learner clears the country, so they can put it back.
+ * the learner clears the country, so they can put it back. `scriptChoices` adds the script the
+ * learner named, when they named one.
  */
 export function useLanguageRows() {
   const t = useExtracted();
   const locale = useAppLocale();
   const varietyName = useVarietyName();
   const varietyNote = useVarietyNote();
+  const scriptRow = useScriptRow();
 
   return ({
     countryAsked = false,
     draft,
     regionChoices,
+    scriptChoices = [],
   }: {
     countryAsked?: boolean;
     draft: GoalFacts;
     regionChoices: readonly RegionChoice[];
+    scriptChoices?: readonly ScriptChoice[];
   }): UnderstoodRow[] => {
     if (draft.kind !== "language" || !draft.targetLanguage) {
       return [];
@@ -118,6 +158,7 @@ export function useLanguageRows() {
           }) ?? undefined,
         value: region ? varietyName({ language: targetLanguage, region }) : language,
       },
+      scriptRow({ choices: scriptChoices, draft, language: targetLanguage }),
       {
         id: "nativeLanguage",
         label: t("You speak"),
@@ -259,8 +300,9 @@ export function useUnderstoodRows(timeZone: string) {
     examDates,
     languageAim,
     regionChoices,
+    scriptChoices,
     suggested,
-  }: Pick<UnderstoodGoalView, "contentCountry" | "suggested"> & {
+  }: Pick<UnderstoodGoalView, "contentCountry" | "scriptChoices" | "suggested"> & {
     countryAsked?: boolean;
     cutoff: TargetCutoff | null;
     draft: GoalDraft;
@@ -278,7 +320,7 @@ export function useUnderstoodRows(timeZone: string) {
         value: draft.displayName ?? "",
       },
       dateRow({ draft, examDates }),
-      ...languageRows({ countryAsked, draft, regionChoices }),
+      ...languageRows({ countryAsked, draft, regionChoices, scriptChoices }),
       contentCountryRow({ contentCountry, language: draft.language, suggested }),
       ...detailRows(draft, cutoff, languageAim),
       Boolean(levelNote) && {

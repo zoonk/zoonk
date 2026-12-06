@@ -18,15 +18,16 @@ export async function writeLearners({
 
   const persona = (name: SeedPersonaName) => write(buildPersona({ edition, name, now }));
 
-  const [buddy, exam, explain, anonymous, hugeGoal, language, stocks] = await Promise.all([
+  const [buddy, exam, explain, anonymous, hugeGoal, language, serbian, stocks] = await Promise.all([
     persona("buddy"),
     persona("exam"),
     persona("explain"),
     write(guest),
     persona("hugeGoal"),
     persona("language"),
+    persona("serbian"),
     persona("stocks"),
   ]);
 
-  return { buddy, exam, explain, guest: anonymous, hugeGoal, language, stocks };
+  return { buddy, exam, explain, guest: anonymous, hugeGoal, language, serbian, stocks };
 }

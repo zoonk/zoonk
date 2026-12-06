@@ -28,6 +28,7 @@
   "language_pattern_typos": "2076bdf45be86b4b5ae90207ae6605b49b09945bbb5b7a4001fb47e6bef211e5",
   "language_pattern_typos_description": "4d357dfd3d9c259da7fadf1b4a7270c674cea4db426164e9ff9e026e016cdc73",
   "language_practice_estimates": "23dec09e933f85041242c89056131b0e79d618d465bc42f418755eea8a7f14fa",
+  "language_reading_script": "f611c663776072a574c6372fb6ef6c0d15272d0f490e835cd4a005336a50c8c1",
   "language_say_again": "6cef94c3494294cafeb52d65889f22aa141a9d092ce98253b2db2d991021d6ea",
   "language_say_them": "aa2ce12dd16f51f492e7d825a1ee9f698ccec4b526b831abc82130d8e324cff0",
   "language_skill_listening": "37045838d9c470105ff41699249cbf77384c23d4b5e6d0d2d1dce99268796d8c",
@@ -124,4 +125,6 @@
     <string name="language_alphabet_skip_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">声に出して言う</string>
+    <!-- Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">文字体系</string>
 </resources>

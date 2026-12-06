@@ -12,6 +12,8 @@ struct PlayableLesson: Hashable, Sendable {
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
   var resume: [LessonRunAnswer] = []
   var saved: Bool? = nil
+  /// Nil for a lesson whose language is written one way.
+  var scripts: ReadingScripts? = nil
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -152,7 +154,10 @@ struct LessonPlayerAPI: Sendable {
             steps: lesson.steps,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
-            resume: (ready.resume ?? []).map(lessonRunAnswer), saved: ready.saved))
+            resume: (ready.resume ?? []).map(lessonRunAnswer), saved: ready.saved,
+            scripts: ReadingScripts(
+              language: lesson.targetLanguage, current: lesson.readingScript?.value1,
+              choices: lesson.scriptChoices)))
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(

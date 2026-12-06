@@ -109,6 +109,19 @@ function readCard(result: Awaited<ReturnType<typeof reviseOnboardingDraft>>): Go
   return understanding;
 }
 
+function languageGoal(targetLanguage: string) {
+  return {
+    draft: {
+      kind: "language" as const,
+      language: "en",
+      prompt: `I want to learn ${targetLanguage}`,
+      targetLanguage,
+      title: "Learn it",
+    },
+    examDates: [],
+  };
+}
+
 describe(reviseOnboardingDraft, () => {
   it("reads an older card and edits only its display name", async () => {
     const { draft } = await setup();
@@ -282,6 +295,33 @@ describe(reviseOnboardingDraft, () => {
     expect(readCard(await edit("AR")).goals[0]?.draft.targetRegion).toBe("AR");
     await expect(edit("PT")).resolves.toStrictEqual({ status: "invalid" });
     expect(readCard(await edit(null)).goals[0]?.draft).not.toHaveProperty("targetRegion");
+  });
+
+  it("changes the script a Serbian goal's learner named, only to one Serbian is read in", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const draft = await onboardingDraftFixture({
+      understanding: {
+        goals: [languageGoal("sr-Latn"), languageGoal("es")],
+        schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
+        status: "goals" as const,
+      },
+      userId: user.id,
+    });
+
+    const edit = (goal: number) =>
+      reviseOnboardingDraft({
+        draftId: draft.id,
+        edit: { field: "readingScript", goal, value: "Cyrl" },
+      });
+
+    expect(readCard(await edit(0)).goals[0]?.draft).toMatchObject({
+      readingScript: "Cyrl",
+      targetLanguage: "sr",
+    });
+
+    await expect(edit(1)).resolves.toStrictEqual({ status: "invalid" });
   });
 
   it("refuses fixes that don't apply to the goal", async () => {

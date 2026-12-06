@@ -29,6 +29,7 @@ import {
 } from "./plan-editor-sections";
 import { PlanExamChoices } from "./plan-exam-choices";
 import { PlanLanguage } from "./plan-language";
+import { PlanReadingScript } from "./plan-reading-script";
 import { PlanSchedule } from "./plan-schedule";
 import { PlanTools } from "./plan-tools";
 import { PlanWrittenPractice } from "./written-cadence";
@@ -55,6 +56,7 @@ function EditorSections() {
       <div className={SECTION_CLASS} id={getEditorSectionId("language")}>
         <RequestScope name="language">
           <PlanLanguage />
+          <PlanReadingScript />
         </RequestScope>
       </div>
       <div className={SECTION_CLASS} id={getEditorSectionId("country")}>

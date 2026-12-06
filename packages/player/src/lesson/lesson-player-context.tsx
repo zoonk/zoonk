@@ -1,6 +1,7 @@
 "use client";
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
+import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type ReactNode, createContext, use } from "react";
@@ -93,7 +94,8 @@ type LessonPlayerConfig = {
   lesson: Pick<
     PlayableLibraryLesson,
     "estimatedMinutes" | "id" | "language" | "summary" | "targetLanguage" | "title"
-  >;
+  > &
+    ReaderScriptView;
   linkComponent: PlayerLinkComponent;
   outline: boolean;
   saved?: boolean;

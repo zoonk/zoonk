@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("./language-lesson.prompt.md", () => ({
   default:
-    "Respell words:\n{{READER_RESPELLING}}\n- Stress the accent.\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.",
+    "Respell words:\n{{READER_RESPELLING}}\n- Stress the accent.\n{{#romanize}}Romanize.{{/romanize}}{{#twoScripts}}The app romanizes.{{/twoScripts}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.",
 }));
 
 vi.mock("./language-lesson-respelling-pt.prompt.md", () => ({
@@ -45,6 +45,17 @@ describe(generateLanguageLesson, () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({}));
+  });
+
+  it("writes Serbian only in Cyrillic and leaves its romanization to the app", async () => {
+    const serbian = await generateLanguageLesson({ ...LESSON, targetLanguage: "sr" });
+    const english = await generateLanguageLesson(LESSON);
+
+    expect(serbian.systemPrompt).toContain("Write all Sérvio in Cyrillic");
+    expect(serbian.systemPrompt).toContain("The app romanizes.");
+    expect(serbian.systemPrompt).not.toContain("Romanize.");
+    expect(english.systemPrompt).not.toContain("Cyrillic");
+    expect(english.systemPrompt).toContain("Romanize.");
   });
 
   it("sends fast speed to the gateway on the same writer model", async () => {

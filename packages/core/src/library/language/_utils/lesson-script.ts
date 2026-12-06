@@ -1,0 +1,90 @@
+import {
+  type LanguageLessonActivities,
+  type LanguageLessonContent,
+} from "@zoonk/ai/tasks/language/language-lesson";
+import { segmentWords } from "@zoonk/utils/string";
+import { type Template } from "./place-language-activities";
+import { scriptProblem } from "./romanization";
+
+/** What one part of a lesson writes in the language learned, and the choices one screen shows. */
+type ScriptGroup = { texts: string[]; tiles?: string[] };
+
+function listPatternTableGroups(table: LanguageLessonContent["patternTable"]): ScriptGroup[] {
+  if (!table) {
+    return [];
+  }
+
+  const forms = table.rows.flatMap((row) => [row.label, row.model, row.answer]);
+
+  return [
+    { texts: [table.modelWord, table.newWord, ...forms, ...table.choices], tiles: table.choices },
+  ];
+}
+
+function listDialogueGroups(dialogue: LanguageLessonContent["dialogue"]): ScriptGroup[] {
+  if (!dialogue) {
+    return [];
+  }
+
+  const replies = dialogue.replies.map((reply) => reply.text);
+  return [{ texts: [...dialogue.lines.map((line) => line.text), ...replies], tiles: replies }];
+}
+
+function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
+  return [
+    ...content.words.map((word) => {
+      const choices = [word.word, ...word.distractors];
+      return { texts: choices, tiles: choices };
+    }),
+    ...content.sentences.map((sentence) => ({
+      texts: [sentence.sentence, ...sentence.distractors],
+      tiles: [...segmentWords(sentence.sentence), ...sentence.distractors],
+    })),
+    ...content.practice.map((item) => {
+      const choices = [item.answer, ...item.distractors];
+      return { texts: [item.template.replace("[BLANK]", " "), ...choices], tiles: choices };
+    }),
+    { texts: content.tip.examples.map((example) => example.sentence) },
+    { texts: content.writing.answers },
+    ...listPatternTableGroups(content.patternTable),
+    ...listDialogueGroups(content.dialogue),
+  ];
+}
+
+/** Each place a lesson breaks its language's one stored script, for its writer to fix. */
+export function listLessonScriptProblems({
+  content,
+  targetLanguage,
+}: {
+  content: LanguageLessonContent;
+  targetLanguage: string;
+}): string[] {
+  return listScriptGroups(content).flatMap(
+    (group) => scriptProblem({ language: targetLanguage, ...group }) ?? [],
+  );
+}
+
+/** The activities written for a published lesson that break its language's one stored script. */
+export function listActivityScriptProblems({
+  activities,
+  targetLanguage,
+}: {
+  activities: LanguageLessonActivities;
+  targetLanguage: string;
+}): { problem: string; template: Template }[] {
+  const groups = [
+    ...listPatternTableGroups(activities.patternTable).map((group) => ({
+      group,
+      template: "patternTable" as const,
+    })),
+    ...listDialogueGroups(activities.dialogue).map((group) => ({
+      group,
+      template: "dialogue" as const,
+    })),
+  ];
+
+  return groups.flatMap(({ group, template }) => {
+    const problem = scriptProblem({ language: targetLanguage, ...group });
+    return problem ? [{ problem, template }] : [];
+  });
+}

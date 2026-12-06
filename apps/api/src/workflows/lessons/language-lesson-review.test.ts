@@ -74,14 +74,15 @@ async function writeLanguageLesson(
   {
     setAside = false,
     specStatus = "completed",
-  }: { setAside?: boolean; specStatus?: "completed" | "pending" } = {},
+    targetLanguage = "en",
+  }: { setAside?: boolean; specStatus?: "completed" | "pending"; targetLanguage?: string } = {},
 ) {
   await aiOrganizationFixture();
 
   const chapter = await libraryChapterFixture({
     language: "pt",
     objectives: ["Alugar um apartamento"],
-    targetLanguage: "en",
+    targetLanguage,
   });
 
   const lesson = await libraryLessonFixture({
@@ -90,7 +91,7 @@ async function writeLanguageLesson(
     homeChapterId: chapter.id,
     language: "pt",
     specStatus,
-    targetLanguage: "en",
+    targetLanguage,
     ...(setAside && {
       contentStatus: "failed" as const,
       heldBackDrafts: [
@@ -383,6 +384,26 @@ describe("a language lesson's review", () => {
         }),
       ]),
     );
+  });
+
+  it("holds a Serbian lesson back when its fix still writes Latin letters", async () => {
+    vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
+    fixWith((lesson) => lesson);
+
+    const { lessonId, result } = await writeLanguageLesson([], { targetLanguage: "sr" });
+
+    expect(result.status).toBe("heldBack");
+
+    expect(fixLanguageLesson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        problems: expect.arrayContaining([expect.objectContaining({ source: "check" })]),
+      }),
+    );
+
+    const held = await readLesson(lessonId);
+
+    expect(held.contentStatus).not.toBe("completed");
+    expect(held.words).toStrictEqual([]);
   });
 
   it("holds the lesson back when its fix replaces a sentence the recap still quotes", async () => {

@@ -5,7 +5,7 @@ import {
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
-import { isRomanizationOf } from "./romanization";
+import { isRomanizationOf, toStoredRomanization } from "./romanization";
 
 const BLANK = "[BLANK]";
 
@@ -19,14 +19,17 @@ function cleanOptional(text: string | null): string | null {
 }
 
 function cleanRomanization({
+  language,
   romanization,
   text,
 }: {
+  language: string;
   romanization: string | null;
   text: string;
 }): string | null {
   const cleaned = cleanOptional(romanization);
-  return cleaned && isRomanizationOf({ romanization: cleaned, text }) ? cleaned : null;
+  const written = cleaned && isRomanizationOf({ romanization: cleaned, text }) ? cleaned : null;
+  return toStoredRomanization({ language, romanization: written, text });
 }
 
 function uniqueBy<TItem>(items: readonly TItem[], getKey: (item: TItem) => string): TItem[] {
@@ -73,10 +76,12 @@ function cleanWords({
   content,
   knownWords,
   sameLanguage,
+  targetLanguage,
 }: {
   content: LanguageLessonContent;
   knownWords: readonly string[];
   sameLanguage: boolean;
+  targetLanguage: string;
 }): LanguageLessonContent["words"] {
   const known = new Set(knownWords.map((word) => normalizeDistractorKey(word)));
 
@@ -102,7 +107,11 @@ function cleanWords({
     }).filter((distractor) => !lessonKeys.has(normalizeDistractorKey(distractor))),
     note: cleanOptional(word.note),
     pronunciation: cleanText(word.pronunciation),
-    romanization: cleanRomanization({ romanization: word.romanization, text: word.word }),
+    romanization: cleanRomanization({
+      language: targetLanguage,
+      romanization: word.romanization,
+      text: word.word,
+    }),
     tip: cleanOptional(word.tip),
   }));
 }
@@ -120,9 +129,11 @@ function readAsItIs(
 function cleanSentences({
   content,
   sameLanguage,
+  targetLanguage,
 }: {
   content: LanguageLessonContent;
   sameLanguage: boolean;
+  targetLanguage: string;
 }): LanguageLessonContent["sentences"] {
   const sentences = content.sentences
     .map((sentence) => (sameLanguage ? readAsItIs(sentence) : sentence))
@@ -139,6 +150,7 @@ function cleanSentences({
       ...sentence,
       distractors: withoutWordsOf({ distractors: sentence.distractors, text: sentence.sentence }),
       romanization: cleanRomanization({
+        language: targetLanguage,
         romanization: sentence.romanization,
         text: sentence.sentence,
       }),
@@ -244,15 +256,17 @@ export function cleanLanguageLesson({
   content,
   knownWords,
   sameLanguage,
+  targetLanguage,
 }: {
   content: LanguageLessonContent;
   knownWords: readonly string[];
   sameLanguage: boolean;
+  targetLanguage: string;
 }): LanguageLessonContent {
   return {
     ...cleanLanguageActivities(content),
     practice: cleanPractice(content),
-    sentences: cleanSentences({ content, sameLanguage }),
+    sentences: cleanSentences({ content, sameLanguage, targetLanguage }),
     summary: content.summary.map(cleanText).filter(Boolean),
     tip: {
       examples: content.tip.examples.map((example) => ({
@@ -262,7 +276,7 @@ export function cleanLanguageLesson({
       text: cleanText(content.tip.text),
       title: cleanText(content.tip.title),
     },
-    words: cleanWords({ content, knownWords, sameLanguage }),
+    words: cleanWords({ content, knownWords, sameLanguage, targetLanguage }),
     writing: cleanWriting(content),
   };
 }

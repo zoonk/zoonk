@@ -15,6 +15,7 @@ function validateEdit({
   content,
   original,
   kind,
+  language,
   path,
   picture,
   problems,
@@ -22,11 +23,12 @@ function validateEdit({
   content: Screen["content"];
   original?: Screen["content"];
   kind: Screen["kind"];
+  language: string | null;
   path: string;
   picture?: boolean;
   problems: string[];
 }) {
-  const invalid = screenContentProblem({ content, kind });
+  const invalid = screenContentProblem({ content, kind, language });
 
   if (invalid) {
     problems.push(`${path}: ${invalid}. Correct the screen's fields.`);
@@ -53,6 +55,7 @@ function validateEdit({
 
 type Context = {
   entry: Entry;
+  language: string | null;
   screen: Screen;
   original?: Screen;
   numeric: boolean;
@@ -71,7 +74,7 @@ function setSummary({
   original,
   path,
   problems,
-}: Omit<Context, "numeric" | "vocabulary">) {
+}: Omit<Context, "language" | "numeric" | "vocabulary">) {
   if (screen.kind === "summary" && list.ideas) {
     screen.content = { ideas: map.ideas.map(({ text }) => ({ text })) };
   }
@@ -100,7 +103,7 @@ function setSpokenContent({
   vocabulary,
   path,
   problems,
-}: Omit<Context, "map" | "numeric">) {
+}: Omit<Context, "language" | "map" | "numeric">) {
   if (
     screen.kind !== "spokenAnswer" ||
     !screen.sentenceId ||
@@ -145,6 +148,7 @@ function setSpokenContent({
 
 export function setContent({
   entry,
+  language,
   screen,
   original,
   numeric,
@@ -169,6 +173,7 @@ export function setContent({
     validateEdit({
       content: screen.content,
       kind: screen.kind,
+      language,
       original: original?.content,
       path: `${path}.content`,
       picture: Boolean(entry.picture),
@@ -212,6 +217,7 @@ export function editVariants({
       validateEdit({
         content: edit.content,
         kind: base.kind,
+        language: lesson.targetLanguage,
         original: variant.content,
         path: `${path}.variants[${String(index)}].content`,
         problems,

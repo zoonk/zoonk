@@ -1,8 +1,14 @@
 import "server-only";
 import { type Goal, type TransactionClient, type UserLearningProfile, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
+import {
+  type ReadingScripts,
+  getReaderScriptView,
+  loadReadingScripts,
+} from "../../language/reading-script/_utils/reader-script";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { getWeekdayMinutes, toIsoDate } from "../../plans/planner/plan-calendar";
 import { DAYS_PER_WEEK, parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
@@ -117,14 +123,24 @@ function toGoalView({
   goal,
   plan,
   progress,
+  scripts,
 }: {
   activeGoalId: string | null;
   countries: GoalCountryFields;
   goal: Goal;
   plan: PlanRow | undefined;
   progress: Awaited<ReturnType<typeof loadPlanProgress>>;
+  scripts: ReadingScripts;
 }): GoalView {
+  const language = goal.kind === "language" ? goal.targetLanguage : null;
+
+  const reader = getReaderScriptView({ language, scripts, userLanguage: goal.language });
+
+  const read = (text: string) =>
+    inReadingScript({ language: language ?? "", script: reader.readingScript, text });
+
   return {
+    ...reader,
     ...countries,
     createdAt: goal.createdAt.toISOString(),
     dailyMinutes: goal.dailyMinutes,
@@ -147,20 +163,30 @@ function toGoalView({
     targetLanguage: goal.targetLanguage,
     targetRegion: goal.targetRegion,
     timezone: goal.timezone,
-    title: goal.title,
+    title: read(goal.title),
   };
 }
 
-/** GET callers pass `readActiveSubscription` and `readRecentCountries`; writes read both fresh. */
+async function loadGoalReadingScripts(
+  goals: readonly Goal[],
+  readScripts: typeof loadReadingScripts,
+): Promise<ReadingScripts> {
+  const userId = goals[0]?.userId;
+  return userId ? readScripts(userId) : {};
+}
+
+/** GET callers pass `readActiveSubscription`, `readRecentCountries` and `readReadingScripts`; writes read them fresh. */
 export async function loadGoalViews({
   activeGoalId,
   goals,
   readRecentCountries,
+  readScripts = loadReadingScripts,
   readSubscription,
 }: {
   activeGoalId: string | null;
   goals: readonly Goal[];
   readRecentCountries?: typeof loadRecentCountries;
+  readScripts?: typeof loadReadingScripts;
   readSubscription?: typeof findActiveSubscription;
 }): Promise<GoalView[]> {
   const plans = await prisma.plan.findMany({
@@ -168,9 +194,10 @@ export async function loadGoalViews({
     where: { goalId: { in: goals.map((goal) => goal.id) } },
   });
 
-  const [progress, countries] = await Promise.all([
+  const [progress, countries, scripts] = await Promise.all([
     loadPlanProgress(plans, readSubscription),
     loadGoalCountryViews({ goals, readRecentCountries }),
+    loadGoalReadingScripts(goals, readScripts),
   ]);
 
   return countries.map(({ countries: countryView, goal }) =>
@@ -180,6 +207,7 @@ export async function loadGoalViews({
       goal,
       plan: plans.find((plan) => plan.goalId === goal.id),
       progress,
+      scripts,
     }),
   );
 }

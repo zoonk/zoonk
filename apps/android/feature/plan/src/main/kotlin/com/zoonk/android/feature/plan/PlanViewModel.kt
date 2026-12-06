@@ -15,6 +15,7 @@ import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.data.WritingWaits
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanBase
@@ -25,6 +26,7 @@ import com.zoonk.api.models.PlanEffect
 import com.zoonk.api.models.PlanExtraOffer
 import com.zoonk.api.models.PlanFitOffer
 import com.zoonk.api.models.PlanTimeToCover
+import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -50,6 +52,7 @@ enum class ResumeFailure { GoalLimit, Failed }
 enum class PlanPart {
     Aim,
     Region,
+    Script,
     Country,
     CountryRebuild,
     Date,
@@ -86,6 +89,7 @@ class PlanViewModel(
     private val goalId: UUID,
     writingWaits: WritingWaits,
     private val navigation: PlanNavigationModel,
+    private val scripts: ReadingScriptStore? = null,
 ) : ViewModel() {
     private val saving = MutableStateFlow(false)
     private val savingParts = MutableStateFlow(emptySet<PlanPart>())
@@ -232,6 +236,15 @@ class PlanViewModel(
     /** A language goal's country: the plan stays as it is, so its picker closes once the server has it. */
     fun setRegion(region: String?) =
         saveGoal(PlanPart.Region, outcomes.varietyPicker, outcomes.regionSaved) { store.setRegion(goalId, region) }
+
+    /** The letters the goal's language is read in, chosen in place in the editor. */
+    fun setReadingScript(
+        language: String,
+        script: ReadingScript,
+    ) {
+        val store = scripts ?: return
+        saveGoal(PlanPart.Script, outcomes.editor, saved = null) { store.set(language, script) }
+    }
 
     /** A learn goal's content country: the plan stays until its rebuild saves the new one; its question closes once the server has it. */
     fun setContentCountry(country: String) =

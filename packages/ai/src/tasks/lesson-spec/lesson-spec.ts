@@ -13,7 +13,7 @@ import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { readsNoviceRules } from "../_utils/novice-rules";
 import { type PromptProduct, formatProduct } from "../_utils/product";
-import { getPromptLanguageName } from "../_utils/prompt-language";
+import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
@@ -143,6 +143,14 @@ function formatList(items: readonly string[]): string {
 }
 
 function buildSystemPrompt(params: LessonSpecParams): string {
+  return fillPromptLanguages({
+    learnerLanguage: params.language,
+    targetLanguage: params.targetLanguage ?? undefined,
+    template: selectSystemPrompt(params),
+  });
+}
+
+function selectSystemPrompt(params: LessonSpecParams): string {
   const novice = readsNoviceRules(params);
 
   const prompt = selectPromptVariants({

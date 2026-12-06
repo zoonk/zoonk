@@ -2,6 +2,7 @@ import "server-only";
 import { type Mistake } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { io } from "next/cache";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { showStepOptions } from "../lesson-player/_utils/shown-step-options";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { type ItemSetView } from "../library/items/item-set-view";
@@ -10,6 +11,7 @@ import { type SessionQuestion } from "../sessions/_utils/session-items";
 import { getUnservedMistakeIds, readBlockPayload } from "../sessions/block-payload";
 import { getSession } from "../users/get-session";
 import { narrowToSkill } from "./_utils/mistake-scope";
+import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { findPracticeMock } from "./_utils/mock-practice";
 import { findPracticeBlock, loadPendingBlockMistakes } from "./_utils/practice-block";
 import { loadPracticeEntries } from "./_utils/practice-entries";
@@ -73,7 +75,7 @@ export async function getMistakePractice(
     scope.goal ? loadExamStructure(scope.goal) : null,
   ]);
 
-  const practice = selected.map(({ replay, ...mistake }) => {
+  const entries = selected.map(({ replay, ...mistake }) => {
     const kind = getDrillKind(mistake.cause);
     const showing = getMistakeShowing(mistake);
 
@@ -98,6 +100,16 @@ export async function getMistakePractice(
       tutorAvailable: replay.tutorAvailable,
     };
   });
+
+  const practice = await Promise.all(
+    entries.map((entry) =>
+      inLearnerScript(entry, {
+        language: getMistakeLanguage({ goal: scope.goal, snapshot: entry.snapshot }),
+        learnerText: mistakeLearnerText,
+        userId,
+      }),
+    ),
+  );
 
   return { practice, status: "ready", trueFalseLabels: getTrueFalseLabels(structure) };
 }

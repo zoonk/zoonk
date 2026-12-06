@@ -5553,6 +5553,14 @@ msgctxt "Sp07LQ"
 msgid "Your practice calls and our answers to your questions match the country you choose. Lessons and their audio use {taughtVariety}."
 msgstr "Deine Übungsgespräche und unsere Antworten auf deine Fragen richten sich nach dem Land, das du auswählst. Die Lektionen und ihre Audioinhalte verwenden {taughtVariety}."
 
+#. Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
+#: src/language-variety/script-choices.tsx
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-reading-script.tsx
+msgctxt "w0J_gv"
+msgid "Alphabet"
+msgstr "Schrift"
+
 #. {variety} and {taughtVariety} are a language with a country, written as they read inside a sentence, such as “Spanish (Argentina)” and “Spanish (Mexico)”.
 #: src/language-variety/use-variety-words.ts
 msgctxt "ydYyFm"

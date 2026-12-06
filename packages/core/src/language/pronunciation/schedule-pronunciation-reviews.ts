@@ -3,6 +3,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { trimPunctuation } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { isInStoredScript, toStoredRomanization } from "../../library/language/_utils/romanization";
 import { normalizeWordKey } from "../../player/contracts/build-word-bank-options";
 import { schedulePronunciationMiss } from "./pronunciation-rules";
 import { toSentencePieces } from "./sentence-pieces";
@@ -50,14 +51,25 @@ async function findOrCreateWords({
   const existing = await findWords({ targetLanguage, texts });
 
   const missing = texts.filter(
-    (text) => !pickWord({ language: targetLanguage, rows: existing, text }),
+    (text) =>
+      isInStoredScript({ language: targetLanguage, text }) &&
+      !pickWord({ language: targetLanguage, rows: existing, text }),
   );
 
   const organization = await prisma.organization.findUnique({ where: { slug: AI_ORG_SLUG } });
 
   if (missing.length > 0 && organization) {
     await prisma.word.createMany({
-      data: missing.map((word) => ({ organizationId: organization.id, targetLanguage, word })),
+      data: missing.map((word) => ({
+        organizationId: organization.id,
+        romanization: toStoredRomanization({
+          language: targetLanguage,
+          romanization: null,
+          text: word,
+        }),
+        targetLanguage,
+        word,
+      })),
       skipDuplicates: true,
     });
   }

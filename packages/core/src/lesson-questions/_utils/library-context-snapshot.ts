@@ -9,6 +9,7 @@ import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_u
 import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
 import { getLessonSitting, showStepOptions } from "../../lesson-player/_utils/shown-step-options";
+import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
@@ -111,19 +112,25 @@ async function getAnswerContext({
   language,
   mistakeId,
   step,
+  targetLanguage,
   userId,
 }: {
   answer: LessonStepAnswer;
   mistakeId?: string;
   language: string;
   step: PlayableLibraryStep;
+  targetLanguage: string | null;
   userId: string;
 }): Promise<SnapshotAnswer | null> {
   if (answer.kind === "typedAnswer" || answer.kind === "spokenAnswer") {
     return getRecordedAnswer({ answer, mistakeId, step, userId });
   }
 
-  const graded = gradeStepAnswer({ answer, language, step });
+  const graded = gradeStepAnswer({
+    answer: toStoredAnswer({ answer, language: targetLanguage, step }),
+    language,
+    step,
+  });
 
   return graded?.answerText
     ? {
@@ -237,6 +244,7 @@ async function buildMistakeContext({
           language: replay.lesson.language,
           mistakeId: mistake.id,
           step,
+          targetLanguage: replay.lesson.targetLanguage,
           userId,
         })
       : null;
@@ -309,6 +317,7 @@ export async function buildLibraryQuestionContextSnapshot({
           answer: context.answer,
           language: row.language,
           step: activeStep,
+          targetLanguage: row.targetLanguage,
           userId,
         })
       : null;

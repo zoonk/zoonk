@@ -5,6 +5,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
+import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { type PronunciationReviewsView } from "./pronunciation-contract";
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "./pronunciation-rules";
 import { toSentencePieces } from "./sentence-pieces";
@@ -136,7 +137,7 @@ export async function getPronunciationReviews(
         }),
   ]);
 
-  return {
+  const result: PronunciationReviewsResult = {
     reviews: {
       goalId: goal.id,
       language: goal.targetLanguage,
@@ -159,4 +160,6 @@ export async function getPronunciationReviews(
     },
     status: "ready",
   };
+
+  return inLearnerScript(result, { language: goal.targetLanguage, userId });
 }

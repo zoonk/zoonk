@@ -10,6 +10,7 @@ enum UnderstoodField: String, Equatable, Sendable {
   case targetPosition
   case targetScore
   case targetRegion
+  case readingScript
   case contentCountry
   case studyTime
 
@@ -43,6 +44,8 @@ struct UnderstoodRow: Identifiable, Equatable {
   var choiceDates: [String] = []
   /// A language goal's aim is edited by picking one of these levels, never as free text.
   var aimChoices: [String] = []
+  /// A language read in more than one script is edited by picking one of its greetings.
+  var scripts: ReadingScripts?
 }
 
 struct UnderstoodSource: Equatable {
@@ -72,6 +75,8 @@ struct UnderstoodFacts: Decodable {
   let targetDate: String?
   let targetLanguage: String?
   let targetRegion: String?
+  /// The alphabet the learner said they read the language in, such as Latin for Serbian.
+  let readingScript: String?
   let details: Details?
 
   struct Details: Decodable {
@@ -133,6 +138,16 @@ enum UnderstoodRows {
     }
 
     rows += languageRows(facts: facts, countryAsked: countryAsked, locale: locale)
+
+    if let index = rows.firstIndex(where: { $0.id == "readingScript" }),
+      let scripts = ReadingScripts(
+        language: facts.targetLanguage,
+        current: rows[index].editValue.flatMap(ReadingScript.init(rawValue:)),
+        choices: goal.scriptChoices)
+    {
+      rows[index].field = .readingScript
+      rows[index].scripts = scripts
+    }
 
     if let target = facts.targetLanguage,
       let index = rows.firstIndex(where: { $0.id == "targetLanguage" })
@@ -350,6 +365,7 @@ enum UnderstoodRows {
       return []
     }
 
+    let script = facts.readingScript
     let language = locale.varietyName(language: target, region: facts.targetRegion)
     let hasCountry = facts.targetRegion != nil || countryAsked
     let native = text(facts.details?.nativeLanguage) ?? facts.language
@@ -363,6 +379,17 @@ enum UnderstoodRows {
           label: LocalizedStringResource(
             "Language", table: "Onboarding", comment: "Row with the language a goal learns"),
           value: language, field: hasCountry ? .targetRegion : nil))
+    }
+
+    if let script, let name = locale.localizedString(forScriptCode: script) {
+      rows.append(
+        UnderstoodRow(
+          id: "readingScript",
+          label: LocalizedStringResource(
+            "Alphabet", table: "Onboarding",
+            comment:
+              "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"),
+          value: name.labelCased(locale), editValue: script))
     }
 
     rows.append(

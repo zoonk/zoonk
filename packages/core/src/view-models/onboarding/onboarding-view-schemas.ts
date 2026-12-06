@@ -5,6 +5,7 @@ import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
+import { readerScriptFields } from "../../language/reading-script/reading-script-contract";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
 import {
   type GoalUnderstandingView,
@@ -87,6 +88,12 @@ const understoodGoalSchema = z
       .meta({
         description:
           "The countries a language goal can pick for `draft.targetRegion`, named in the learner's language; edit it with field targetRegion. Empty for other goals and languages without countries",
+      }),
+    scriptChoices: readerScriptFields.scriptChoices
+      .default([])
+      .meta({
+        description:
+          "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
       }),
     suggested: suggestedCountriesSchema.default([]),
   })

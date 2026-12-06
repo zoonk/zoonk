@@ -6,7 +6,9 @@ import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { type MissionMomentView } from "../../sessions/completion-contract";
 import { type ProgressCelebration } from "../../sessions/progress-celebration";
 import { getSession } from "../../users/get-session";
+import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { trackCallCanDos } from "../units/can-do-events";
+import { conversationLearnerText } from "./_utils/conversation-script";
 import { finishConversationDay } from "./_utils/finish-conversation-day";
 import {
   type LanguageConversationCompletionInput,
@@ -113,8 +115,15 @@ export async function completeLanguageConversation({
     return { status: "notFound" };
   }
 
+  const reader = {
+    fresh: true,
+    language: owned.row.targetLanguage,
+    learnerText: conversationLearnerText,
+    userId,
+  };
+
   if (owned.row.status === "completed") {
-    return finishConversationDay({ conversationId, input, userId });
+    return inLearnerScript(await finishConversationDay({ conversationId, input, userId }), reader);
   }
 
   const { spokenSeconds, turns } = readCallRun({ input, row: owned.row });
@@ -156,5 +165,8 @@ export async function completeLanguageConversation({
     after(() => trackCallCanDos({ chapterId, conversationId, goalId, userId }));
   }
 
-  return finishConversationDay({ conversationId, input, progress: outcome.progress, userId });
+  return inLearnerScript(
+    await finishConversationDay({ conversationId, input, progress: outcome.progress, userId }),
+    reader,
+  );
 }

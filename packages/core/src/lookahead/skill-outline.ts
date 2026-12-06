@@ -5,6 +5,10 @@ import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsage } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getBandRank } from "../learner/placement/placement-graph";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
@@ -109,7 +113,16 @@ export async function getSkillOutline({
   const chapters = await listSkillChapters({ course, skillId });
 
   if (chapters.length > 0) {
-    return { outline: { chapters, status: "ready" }, status: "ready" };
+    return {
+      outline: {
+        chapters: await inLearnerScript(chapters, {
+          language: getGoalContentLanguage(owned.goal),
+          userId: owned.userId,
+        }),
+        status: "ready",
+      },
+      status: "ready",
+    };
   }
 
   const status = (await hasFreshSkillOutlineAsk({ goalId, skillId })) ? "writing" : "available";

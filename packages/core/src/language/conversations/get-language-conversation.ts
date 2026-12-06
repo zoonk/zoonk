@@ -4,7 +4,9 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type CheckpointKind } from "../../sessions/brain-power";
 import { getSession } from "../../users/get-session";
+import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { withConversationAccess } from "./_utils/conversation-access";
+import { conversationLearnerText } from "./_utils/conversation-script";
 import { type ConversationRow, toConversationView } from "./_utils/conversation-view";
 import { type LanguageConversationView } from "./conversation-contract";
 
@@ -70,5 +72,12 @@ export async function getLanguageConversation(
     return { status: "notFound" };
   }
 
-  return { conversation, status: "ready" };
+  return {
+    conversation: await inLearnerScript(conversation, {
+      language: conversation.targetLanguage,
+      learnerText: conversationLearnerText,
+      userId: session.user.id,
+    }),
+    status: "ready",
+  };
 }

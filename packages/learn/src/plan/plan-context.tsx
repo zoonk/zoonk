@@ -8,6 +8,7 @@ import { type ToolChoice, type ToolSystem } from "@zoonk/core/plans/plan-tools-c
 import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { type PlanTimeToCover } from "@zoonk/core/plans/time-advice-contract";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
+import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-script";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
 import { type FocusTarget, useKeepFocus } from "../_utils/use-keep-focus";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -63,6 +64,15 @@ type PlanCountry = {
   region: string | null;
 };
 
+/** The script a language goal's learner reads it in, for a language written two ways. */
+type PlanReadingScript = {
+  choices: readonly ScriptChoice[];
+  language: string;
+  /** Resolves to whether it saved. The plan doesn't change. */
+  onSave: (script: ReadingScript) => Promise<boolean>;
+  script: ReadingScript;
+};
+
 /** The country a goal's content is about, as core decides it. */
 export type PlanContentCountry = {
   code: string;
@@ -87,6 +97,7 @@ export type PlanGoal = {
   examplesCountry?: CountryName | null;
   displayName: string;
   kind: "exam" | "explain" | "language" | "learn";
+  readingScript?: PlanReadingScript | null;
 };
 
 type PlanScreenValue = {

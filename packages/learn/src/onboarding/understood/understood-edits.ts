@@ -1,3 +1,4 @@
+import { readingScriptSchema } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
@@ -27,6 +28,10 @@ export function readEditValue({ draft, row }: { draft: GoalDraft; row: Understoo
     return draft.contentCountry ?? "";
   }
 
+  if (field.key === "readingScript") {
+    return draft.readingScript ?? "";
+  }
+
   const value = draft.details?.[field.key];
   return typeof value === "string" ? value : "";
 }
@@ -50,6 +55,10 @@ export function toDraftEdit({
 
   if (field.key === "contentCountry") {
     return { field: "contentCountry", goal, value };
+  }
+
+  if (field.key === "readingScript") {
+    return { field: "readingScript", goal, value: readingScriptSchema.parse(value) };
   }
 
   return { field: field.key, goal, value };

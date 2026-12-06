@@ -20493,6 +20493,375 @@
           "today": "2026-09-26"
         }
       }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6000c0791e5a1ed2b39a70ebb0560cb282005c59443d52c2833b2815ef110d6b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-serbian-1",
+        "userInput": {
+          "goal": "I want to learn Serbian before my trip to Belgrade",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e3e172eed6b140b312669fb74a471313ad153cf05000c19022b218e27850fcac",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-serbian-2",
+        "userInput": {
+          "goal": "I want to learn Serbian before my trip to Belgrade",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "52366a3508a17d4722df73d400f5cce1b22c5338addbdd253c46ed987a06be4d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-serbian-3",
+        "userInput": {
+          "goal": "I want to learn Serbian before my trip to Belgrade",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "77854c6652f997e3c2c153dd9e7be2e8de7bf00e9ad7d290dc068911994d3b46",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr-Latn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-serbian-latin-1",
+        "userInput": {
+          "goal": "quero aprender sérvio, mas só no alfabeto latino, não consigo ler cirílico",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "9834c91365ba3f8b8fa42a72775c30b6bc2b85ec05bf27edf9672e31079f5e5c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr-Latn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-serbian-latin-2",
+        "userInput": {
+          "goal": "quero aprender sérvio, mas só no alfabeto latino, não consigo ler cirílico",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "cb2fff0fb783c15036920940a3345a5144171dba9d86c58a4940cf9f04ea736a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr-Latn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-serbian-latin-3",
+        "userInput": {
+          "goal": "quero aprender sérvio, mas só no alfabeto latino, não consigo ler cirílico",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "610b69ebb4999c78f74f0864ada7eadb0b0126aa6cf0ea77e6e6fb41de632abf",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-serbian-cyrillic-1",
+        "userInput": {
+          "goal": "learn Serbian and how to read Cyrillic",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "04ef1143b8329666ebddeafb1cb0cc052ea572d53729517f12deb3999bddc2cd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-serbian-cyrillic-2",
+        "userInput": {
+          "goal": "learn Serbian and how to read Cyrillic",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "f11a71e160ddd6c92adf75466eb736d259400d1e4746b1e79c771046795ba0b4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "sr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-serbian-cyrillic-3",
+        "userInput": {
+          "goal": "learn Serbian and how to read Cyrillic",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
     }
   ],
   "taskId": "understand-goal"

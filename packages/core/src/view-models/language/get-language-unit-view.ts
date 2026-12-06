@@ -10,6 +10,7 @@ import { getScenarioRegion } from "../../language/conversations/_utils/conversat
 import { loadPracticeCall } from "../../language/conversations/_utils/practice-call";
 import { formatLevels } from "../../language/levels/skill-level-rules";
 import { findFreshMistakePattern } from "../../language/patterns/find-fresh-pattern";
+import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
 import { readActiveGoal } from "../../learner/facts/learning-profile";
@@ -22,6 +23,7 @@ import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getSkillLevelRows, toIdKey } from "../../library/_utils/shared-rows";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
+import { mistakeLearnerText } from "../../mistakes/_utils/mistake-script";
 import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { getSession } from "../../users/get-session";
@@ -227,7 +229,7 @@ export async function getLanguageUnitView({
     return ideas.length > 0 ? [{ ideas, lessonId: lesson.id, title: lesson.title }] : [];
   });
 
-  return {
+  const result: LanguageUnitViewResult = {
     status: "ready",
     unit: {
       canTestOut:
@@ -266,4 +268,10 @@ export async function getLanguageUnitView({
       words,
     },
   };
+
+  return inLearnerScript(result, {
+    language: targetLanguage,
+    learnerText: mistakeLearnerText,
+    userId,
+  });
 }
