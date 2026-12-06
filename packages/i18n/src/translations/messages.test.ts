@@ -239,6 +239,26 @@ describe(rewrite, () => {
     expect(rewrite({ from: native, to: words, translation: "{arg1} melhor dia" })).toBeUndefined();
   });
 
+  it("puts a tag back in every plural branch that wraps the count", () => {
+    const web = shape(
+      "{correct, plural, one {<number>#</number> right} other {<number>#</number> right}}",
+    );
+
+    const android = shape("{net_right, plural, one {{arg1} right} other {{arg1} right}}", {
+      arg1: "d",
+    });
+
+    expect(
+      rewrite({
+        from: android,
+        to: web,
+        translation: "{net_right, plural, one {{arg1} correcta} other {{arg1} correctas}}",
+      }),
+    ).toBe(
+      "{correct, plural, one {<number>#</number> correcta} other {<number>#</number> correctas}}",
+    );
+  });
+
   it("gives a native plural the =1 wording for one when it shows an argument", () => {
     const web = shape("{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}");
 

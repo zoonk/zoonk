@@ -47,13 +47,10 @@ function claimOrExplain() {
     );
   }
 
-  rmSync(LOCK, { force: true });
-
-  if (!claim()) {
-    throw new Error(
-      "Another translation run took the catalog lock first. Run this again once it ends.",
-    );
-  }
+  // Removing a stale lock can't be made one step with claiming it, so two runs could each remove the other's.
+  throw new Error(
+    `A translation run (process ${pid}) ended without releasing the catalog lock. Delete ${LOCK} and run this again.`,
+  );
 }
 
 /**

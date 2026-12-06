@@ -46,13 +46,13 @@ function wrapEdits({
     }
   });
 
-  const location = found[0]?.location;
+  const located = found.flatMap((element) => (element.location ? [element.location] : []));
 
-  return location
-    ? [
+  return located.length > 0
+    ? located.flatMap((location) => [
         { end: location.start.offset, start: location.start.offset, text: `<${tag.name}>` },
         { end: location.end.offset, start: location.end.offset, text: `</${tag.name}>` },
-      ]
+      ])
     : undefined;
 }
 
@@ -84,7 +84,9 @@ export function withTagsOf({ message, to }: { message: string; to: Shape }) {
     return message;
   }
 
-  const wraps = to.tags.map((tag) => wrapEdits({ elements, tag }));
+  /** A plural repeats a tag in each branch, and each copy of what it wraps gets it once. */
+  const unique = [...new Map(to.tags.map((tag) => [`${tag.name}\u{0}${tag.wraps}`, tag])).values()];
+  const wraps = unique.map((tag) => wrapEdits({ elements, tag }));
 
   return wraps.every((edits) => edits !== undefined)
     ? applyEdits({ edits: wraps.flat(), text: message })
