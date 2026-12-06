@@ -74,6 +74,16 @@ describe(generateStatuteDrills, () => {
     vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ drills: [drill] }));
   });
 
+  it("writes reasons in the variety of the exam's country, and Brazil's in Brazil", async () => {
+    await generateStatuteDrills({ ...params, country: "PT", style: "generic" });
+    await generateStatuteDrills({ ...params, country: "BR", style: "generic" });
+
+    const prompts = vi.mocked(generateText).mock.calls.map(([options]) => options.prompt);
+
+    expect(prompts[0]).toContain("LANGUAGE: Português (Portugal)");
+    expect(prompts[1]).toContain("LANGUAGE: Português Brasileiro");
+  });
+
   it.each(["cebraspe", "fgv", "generic"] as const)(
     "asks %s drills about the law's words, with no chart or picture fields",
     async (style) => {
