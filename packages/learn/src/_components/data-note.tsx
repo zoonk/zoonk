@@ -4,24 +4,16 @@ import { useExtracted } from "next-intl";
 export function DataNote({ source, url }: { source: string | null; url?: string | null }) {
   const t = useExtracted();
 
-  if (!source) {
+  if (!source || !url) {
     return (
-      <p className="text-muted-foreground text-xs" data-slot="data-note">
+      <p className="text-muted-foreground mt-1 text-xs" data-slot="data-note">
         {t("Example numbers, not real data")}
       </p>
     );
   }
 
   const label = t("Source: {source}", { source });
-  const start = url ? label.indexOf(source) : -1;
-
-  if (!url || start < 0) {
-    return (
-      <p className="text-muted-foreground text-xs" data-slot="data-note">
-        {label}
-      </p>
-    );
-  }
+  const start = label.indexOf(source);
 
   return (
     <p className="text-muted-foreground text-xs" data-slot="data-note">

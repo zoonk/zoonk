@@ -2,6 +2,7 @@ import { type Mistake } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { gradeMathAnswer, toMathQuestionView } from "../learner/_utils/math-items";
 import { type ItemSetView } from "../library/items/item-set-view";
+import { withLearnerVisual } from "../library/quality/learner-visual";
 import {
   type GradedSessionAnswer,
   type SessionQuestion,
@@ -72,7 +73,7 @@ export function toMistakeQuestion({
   showing: string;
 }): SessionQuestion & { set: ItemSetView | null } {
   const { item, math } = replay;
-  const set = item.set ?? null;
+  const set = item.set ? withLearnerVisual(item.set) : null;
 
   if (item.format !== "numeric") {
     return { ...toSessionQuestion({ blockId: showing, item, revealMatchKey: true }), set };

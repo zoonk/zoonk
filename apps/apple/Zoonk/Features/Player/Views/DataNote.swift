@@ -7,10 +7,11 @@ struct DataNote: View {
 
   var body: some View {
     Group {
-      if let source {
-        Text("Source: \(name(source))", tableName: "Player")
+      if let source, let url {
+        Text("Source: \(name(source, url: url))", tableName: "Player")
       } else {
         Text("Example numbers, not real data", tableName: "Player")
+          .padding(.top, 8)
       }
     }
     .typeStyle(.meta)
@@ -18,14 +19,10 @@ struct DataNote: View {
     .tint(.mutedForeground)
   }
 
-  private func name(_ source: String) -> AttributedString {
+  private func name(_ source: String, url: URL) -> AttributedString {
     var name = AttributedString(source)
-
-    if let url {
-      name.link = url
-      name.underlineStyle = .single
-    }
-
+    name.link = url
+    name.underlineStyle = .single
     return name
   }
 }
