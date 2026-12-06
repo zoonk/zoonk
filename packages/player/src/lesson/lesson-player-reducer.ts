@@ -1,4 +1,5 @@
 import { goBack } from "./_utils/lesson-back";
+import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
 import { isAtEnd, leaveMap, setCompletionStatus } from "./_utils/lesson-end";
 import {
   advance,
@@ -143,6 +144,7 @@ const SERVER_ACTION_TYPES = [
   "completionFailed",
   "completionRetried",
   "completionSaved",
+  "disputeChanged",
   "runRefused",
   "runResynced",
   "runStarted",
@@ -182,6 +184,8 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
       return setCompletionStatus(state, "failed");
     case "completionRetried":
       return setCompletionStatus(state, "saving");
+    case "disputeChanged":
+      return changeDispute(state, action);
     default:
       return action satisfies never;
   }
@@ -228,7 +232,7 @@ function reduceLearnerAction(
     case "selectAnswer":
       return selectAnswer(state, action);
     case "continue":
-      return continueFrom(state);
+      return dropLeftTake(state, continueFrom(state));
     case "engaged":
       return state.engaged ? state : { ...state, engaged: true };
     case "skipWriting":
@@ -240,7 +244,7 @@ function reduceLearnerAction(
     case "skipSteps":
       return skipSteps(state, action.stepIds);
     case "navigate":
-      return navigate(state, action);
+      return dropLeftTake(state, navigate(state, action));
     case "explainFirst":
       return explainFirst(state);
     case "knowThis":

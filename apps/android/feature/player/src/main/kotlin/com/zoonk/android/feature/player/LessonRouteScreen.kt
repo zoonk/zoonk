@@ -223,6 +223,7 @@ internal fun PlayingLesson(
                 runStarting = { id -> runCatching { UUID.fromString(id) }.getOrNull()?.let(app.savedLessons::runStarting) ?: { it } },
                 profile = app.learningProfile,
                 readingScripts = app.readingScripts,
+                takes = app.spokenTakes,
             )
         }
     VisitOf(viewModel.visit)

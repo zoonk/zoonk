@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mistakes_cause_gap": "4552af3ebbb302d7f38de1516c89db9cdf453ca0fd6b1c3a0486404f2f60ae34",
+  "mistakes_cause_gap": "369124bb695dd0ec947c353c3155a027a2aa375e5eec1ed15c6d89b562378573",
   "mistakes_cause_guess": "e48d647523b24465ab946585495cc9fbd34c5a2a22aa3744c7531e989d3dc07e",
   "mistakes_cause_misread": "d3492712c45779621758658c078e77c907f783cfce4c59e4bc5912fb399d2670",
   "mistakes_cause_time": "a7adc04646cc586b41e2bca1830cc3351243a1ac4180b5a8a112383394472b29",
@@ -18,8 +18,8 @@
   "mistakes_practice_again": "d1982169e1d74c47f38241f0740d7e456ba27ef488f73be71e78699e76b1a094",
   "mistakes_practice_already_fixed": "dcfdcb68489b6af9e0273184e00c614dc2d9c6608d572e00e52970f481be770d",
   "mistakes_practice_count": "9864742f63648313f22a67249745f5d625e81c11f00f887795539e22ef19ad34",
-  "mistakes_practice_done": "8961b9ae0086d7250a95689c09ebf28c52bcbaf9d0f2d7e4e5eae870a1b81008",
-  "mistakes_practice_end": "568071e91bd37f4fbe0afc95392a3b371a204f0173b080dd017f36c276a6bfd7",
+  "mistakes_practice_done": "4116908f3e4262f7d7c11f5b4839c21ad6fcafd14e44d5871fe3d12cd20d7feb",
+  "mistakes_practice_end": "5f2153ebb907a739e66e42afaa6079582fc5257b7ce2871379bdbda0ceb0a761",
   "mistakes_practice_later_day": "3f4067eb16d1428b1ef2c28383a292bb4d7d5d56e9056e36528699e0a463228b",
   "mistakes_practice_not_marked": "0d04a61bcc85301cca2bf6e7830c245863556ed060bb3f5b205c465298a81418",
   "mistakes_practice_not_saved": "e3191249f3b065bc7338d28ddafce9cbd3f842c5277fb9f2399108a63d1a59c9",
@@ -37,8 +37,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Yanlışlarına çalış</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
-    <string name="mistakes_practice_end">Çık. Cevapladığın sorular geçerli sayılır.</string>
+    <string name="mistakes_practice_end">Çık. Verdiğin cevaplar hesaba katılır.</string>
     <string name="mistakes_nothing_title">Çalışılacak bir şey yok</string>
     <string name="mistakes_notebook_title">Yanlış defteri</string>
     <string name="mistakes_practice">Yanlışlarına çalış</string>
@@ -51,30 +50,31 @@
     <string name="mistakes_to_fix_count">Düzeltilecek hata: %1$s</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">Düzeltilen hata: %1$s</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Düzeltilecekler</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Düzeltilenler</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Diğer sorular</string>
     <string name="mistakes_empty_open">Şu an düzeltecek bir yanlışın yok. Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür.</string>
     <string name="mistakes_empty_fixed">Alıştırmalarda düzelttiğin yanlışlar burada görünür.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Daha fazla göster</string>
     <string name="mistakes_more_failed">Yüklenemedi. Tekrar dene.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
-    <string name="mistakes_cause_gap">Bilmiyordun</string>
+    <string name="mistakes_cause_gap">Bilmiyordum</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Soruyu yanlış okudun</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Tuzağa düştün</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Süren yetmedi</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">Tahmin ettin</string>
     <string name="mistakes_practice_topic">Bu konuda alıştırma yap</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">Emin olmak için bu soru başka bir gün tekrar karşına çıkacak.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Tekrar çalış</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
-    <string name="mistakes_practice_done">Tamam</string>
+    <string name="mistakes_practice_done">Tamamlandı</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Bu hata için Zoonk’un en güncel sürümü gerekiyor</string>
     <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->

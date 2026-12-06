@@ -9,6 +9,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { findReminderOffer } from "../reminders/_utils/reminder-offer";
+import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { readFocusedBlockSeconds } from "./_utils/block-timing";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
@@ -22,7 +23,7 @@ import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
 import { type ProgressChange } from "./_utils/session-progress";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
-import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-session-access";
+import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
 import { findTestOutOffer } from "./_utils/test-out-offer";
 import { isMapReview, readBlockPayload } from "./block-payload";
 import { type CheckpointResultView, type StudyBlockCompletion } from "./completion-contract";
@@ -273,19 +274,25 @@ export async function finishLessonBlock({
   return readCompletion(completion, owned);
 }
 
-/** Requires an owned session; learn blocks can finish only after lesson-player completion. */
-export async function finishStudyBlock({
-  blockId,
-  input,
-  sessionId,
-  showsMapReview,
-}: {
+type FinishStudyBlockInput = {
   blockId: string;
   input: StudySessionTimeZoneInput;
   sessionId: string;
   showsMapReview?: boolean;
-}): Promise<FinishStudyBlockResult> {
-  const owned = await findOwnedStudyBlock({ blockId, sessionId });
+};
+
+/**
+ * Internal: `userId` must come from a session, or a held take's own row when the daily sweep settles
+ * a notebook run the learner left.
+ */
+export async function finishStudyBlockFor({
+  blockId,
+  input,
+  sessionId,
+  showsMapReview,
+  userId,
+}: FinishStudyBlockInput & { userId: string }): Promise<FinishStudyBlockResult> {
+  const owned = await findStudyBlockFor({ blockId, sessionId, userId });
 
   if (owned.status !== "ready") {
     return owned;
@@ -331,4 +338,15 @@ export async function finishStudyBlock({
   }
 
   return finishQuestionBlock({ ...context, source });
+}
+
+/** Requires an owned session; learn blocks can finish only after lesson-player completion. */
+export async function finishStudyBlock(
+  input: FinishStudyBlockInput,
+): Promise<FinishStudyBlockResult> {
+  const session = await getSession();
+
+  return session
+    ? finishStudyBlockFor({ ...input, userId: session.user.id })
+    : { status: "unauthorized" };
 }

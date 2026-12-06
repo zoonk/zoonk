@@ -1,15 +1,23 @@
 import { del, list } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
+import { chunk } from "@zoonk/utils/chunk";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { getPrivateImageFolder, getUserBlobFolders } from "@zoonk/utils/user-blobs";
 
-/** The Blob API lists and deletes up to 1,000 files per call. */
 const PAGE_SIZE = 1000;
+const DELETE_BLOBS_TIMEOUT_MS = 120_000;
+
+type PrivateStore = ReturnType<typeof getPrivateBlobStore>;
 
 /** A public upload, such as an exam notice, is shared with every learner, so it stays when its uploader goes. */
-async function withoutSharedUploads(urls: string[]): Promise<string[]> {
-  const shared = await prisma.source.findMany({
+async function withoutSharedUploads(tx: TransactionClient, urls: string[]): Promise<string[]> {
+  if (urls.length === 0) {
+    return [];
+  }
+
+  const shared = await tx.source.findMany({
     select: { blobUrl: true },
     where: { blobUrl: { in: urls }, visibility: "public" },
   });
@@ -19,31 +27,28 @@ async function withoutSharedUploads(urls: string[]): Promise<string[]> {
   return urls.filter((url) => !sharedUrls.has(url));
 }
 
-async function deleteFolderPage({
+async function listFolderPages({
   cursor,
   prefix,
+  store,
 }: {
   cursor?: string;
   prefix: string;
-}): Promise<void> {
-  const store = getPrivateBlobStore();
+  store: PrivateStore;
+}): Promise<string[][]> {
   const page = await list({ cursor, limit: PAGE_SIZE, prefix, ...store });
-  const urls = await withoutSharedUploads(page.blobs.map((blob) => blob.url));
+  const urls = page.blobs.map((blob) => blob.url);
 
-  if (urls.length > 0) {
-    await del(urls, store);
-  }
-
-  if (page.hasMore && page.cursor) {
-    await deleteFolderPage({ cursor: page.cursor, prefix });
-  }
+  return page.hasMore && page.cursor
+    ? [urls, ...(await listFolderPages({ cursor: page.cursor, prefix, store }))]
+    : [urls];
 }
 
 /** Pictures of a course moved from a guest stay in the guest's folder. */
-async function deleteMovedPictures(userId: string): Promise<void> {
+async function findMovedPictures(tx: TransactionClient, userId: string): Promise<string[]> {
   const [pictures, maps] = await Promise.all([
-    prisma.mediaAsset.findMany({ select: { url: true }, where: { ownerId: userId } }),
-    prisma.chapterMindMap.findMany({
+    tx.mediaAsset.findMany({ select: { url: true }, where: { ownerId: userId } }),
+    tx.chapterMindMap.findMany({
       select: { imageUrl: true, thumbnailUrl: true },
       where: { chapter: { ownerId: userId, visibility: "private" } },
     }),
@@ -51,14 +56,110 @@ async function deleteMovedPictures(userId: string): Promise<void> {
 
   const ownFolder = `/${getPrivateImageFolder(userId)}`;
 
-  const moved = [
+  return [
     ...pictures.map((picture) => picture.url),
     ...maps.flatMap((map) => [map.imageUrl, map.thumbnailUrl]),
   ].filter((url): url is string => url !== null && !url.includes(ownFolder));
+}
 
-  if (moved.length > 0) {
-    await del(moved, getPrivateBlobStore());
+/**
+ * A recording can still be on its way after the folders were emptied. A take claims its path
+ * under the learner's lock before its upload. Deleting the takes under that lock finds every
+ * claimed file. An upload that lands afterwards finds no take and deletes its own file.
+ */
+async function deleteTakesAndRecordings(
+  tx: TransactionClient,
+  { store, userIds }: { store: PrivateStore | null; userIds: string[] },
+): Promise<void> {
+  const takes = await tx.spokenTake.findMany({
+    select: { recordingPath: true, recordingUrl: true },
+    where: {
+      OR: [{ recordingPath: { not: null } }, { recordingUrl: { not: null } }],
+      userId: { in: userIds },
+    },
+  });
+
+  const files = takes
+    .map((take) => take.recordingUrl ?? take.recordingPath)
+    .filter((file): file is string => file !== null);
+
+  const configuredStore = files.length > 0 ? (store ?? getPrivateBlobStore()) : null;
+
+  await tx.spokenTake.deleteMany({ where: { userId: { in: userIds } } });
+
+  if (configuredStore) {
+    await Promise.all(chunk(files, PAGE_SIZE).map((page) => del(page, configuredStore)));
   }
+}
+
+async function deleteListedFiles({
+  pages,
+  store,
+  tx,
+  userId,
+}: {
+  pages: string[][];
+  store: PrivateStore;
+  tx: TransactionClient;
+  userId: string;
+}): Promise<void> {
+  for (const page of pages) {
+    // oxlint-disable-next-line no-await-in-loop -- Keep one page's deletes in flight per learner.
+    const urls = await withoutSharedUploads(tx, page);
+
+    if (urls.length > 0) {
+      // oxlint-disable-next-line no-await-in-loop -- Finish each page before deleting the next.
+      await del(urls, store);
+    }
+  }
+
+  const movedPictures = await findMovedPictures(tx, userId);
+
+  if (movedPictures.length > 0) {
+    await del(movedPictures, store);
+  }
+}
+
+/** Listing can run before the lock. Only the transaction that still owns the learners deletes files. */
+export async function prepareUserBlobDeletion(folderOwners: string[]) {
+  if (getEnvironment() === "e2e") {
+    return null;
+  }
+
+  if (!isPrivateBlobStoreConfigured()) {
+    return async (tx: TransactionClient, userIds: string[]) => {
+      if (userIds.length > 0) {
+        await deleteTakesAndRecordings(tx, { store: null, userIds });
+      }
+    };
+  }
+
+  const store = getPrivateBlobStore();
+
+  const folders = new Map(
+    await Promise.all(
+      folderOwners.map(async (userId) => {
+        const pages = await Promise.all(
+          getUserBlobFolders(userId).map((prefix) => listFolderPages({ prefix, store })),
+        );
+
+        return [userId, pages.flat()] as const;
+      }),
+    ),
+  );
+
+  return async (tx: TransactionClient, userIds: string[]): Promise<void> => {
+    await Promise.all(
+      userIds.flatMap((userId) => {
+        const pages = folders.get(userId);
+        return pages ? [deleteListedFiles({ pages, store, tx, userId })] : [];
+      }),
+    );
+
+    if (userIds.length > 0) {
+      await deleteTakesAndRecordings(tx, { store, userIds });
+    }
+  };
 }
 
 /**
@@ -66,12 +167,15 @@ async function deleteMovedPictures(userId: string): Promise<void> {
  * again. Idempotent, so a retried account deletion finishes it.
  */
 export async function deleteUserBlobs(userId: string): Promise<void> {
-  if (!isPrivateBlobStoreConfigured() || getEnvironment() === "e2e") {
-    return;
-  }
+  const deleteBlobs = await prepareUserBlobDeletion([userId]);
 
-  await Promise.all([
-    ...getUserBlobFolders(userId).map((prefix) => deleteFolderPage({ prefix })),
-    deleteMovedPictures(userId),
-  ]);
+  if (deleteBlobs) {
+    await prisma.$transaction(
+      async (tx) => {
+        await lockLearner(tx, { userId });
+        await deleteBlobs(tx, [userId]);
+      },
+      { timeout: DELETE_BLOBS_TIMEOUT_MS },
+    );
+  }
 }

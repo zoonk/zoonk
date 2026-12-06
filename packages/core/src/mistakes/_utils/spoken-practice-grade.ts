@@ -9,6 +9,7 @@ import { finishPracticeAnswer, readPracticeFeedback } from "./practice-feedback"
 
 export const recordingGradeSchema = spokenAnswerGradeSchema.omit({
   attemptId: true,
+  disputeId: true,
   practice: true,
 });
 
@@ -41,6 +42,16 @@ export async function replaySpokenPractice({
     return null;
   }
 
-  const practice = await finishPracticeAnswer({ attempt, feedback, input, mistakeId });
-  return { grade: { ...grade.data, attemptId: attempt.id, practice }, status: "graded" };
+  const practice = await finishPracticeAnswer({
+    attempt,
+    feedback,
+    input,
+    mistakeId,
+    replayed: true,
+  });
+
+  return {
+    grade: { ...grade.data, attemptId: attempt.id, disputeId: null, practice },
+    status: "graded",
+  };
 }

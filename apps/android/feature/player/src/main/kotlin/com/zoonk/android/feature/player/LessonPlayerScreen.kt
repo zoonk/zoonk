@@ -95,6 +95,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.player.engine.CompletionStatus
@@ -549,7 +550,9 @@ fun LessonPlayer(
                         null
                     }
                 },
-            note = state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) },
+            note =
+                state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
+                    ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
                 shown?.let { verdict ->
                     {
@@ -560,6 +563,9 @@ fun LessonPlayer(
                             language = lesson.language,
                             onExplain = if (explains) openExplain else null,
                             explainFocus = explainRow,
+                            dispute = viewModel.disputeFor(verdict.step.id),
+                            onDispute = viewModel::disputeTake,
+                            onSendRecording = viewModel::sendTakeRecording,
                         )
                     }
                 },
@@ -710,7 +716,7 @@ private fun Segments(
 ) {
     if ((state.run as? LessonRun.Refused)?.refusal == LessonRefusal.NotFound) return
     val label = stringResource(R.string.player_progress)
-    val done = segments.count { it != TaskSegment.Ahead && it != TaskSegment.Current }
+    val done = segments.count { it != TaskSegment.Ahead && it != TaskSegment.Current && it != TaskSegment.Returns }
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
     BoxWithConstraints(Modifier.fillMaxWidth().onPageSpan { span = it }) {
@@ -987,16 +993,6 @@ private fun NoticeLine(
         )
         trailing()
     }
-}
-
-@Composable
-private fun HeardWords(
-    state: LessonPlayerState,
-    step: LessonStep,
-) {
-    val heard = state.results[step.id]?.heard?.takeIf { state.phase == LessonPhase.Feedback } ?: return
-    val spoken = step.content as? StepContent.SpokenAnswer ?: return
-    SpokenWords(heard, spoken.content.language)
 }
 
 /**

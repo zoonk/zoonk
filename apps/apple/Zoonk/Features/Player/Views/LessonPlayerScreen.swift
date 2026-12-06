@@ -157,7 +157,7 @@ private struct LessonPlayerContent: View {
             TaskSegments(
               segments: $0,
               label: Text(
-                "Lesson progress", tableName: "Player", comment: "Progress bar of the lesson"),
+                "Lesson progress", tableName: "Player"),
               value: Text(
                 store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
           }
@@ -181,7 +181,7 @@ private struct LessonPlayerContent: View {
         .studySkipOptions(
           store.state?.phase == .completed ? nil : skipSource,
           showsOptions: store.screen == .playing && store.state != nil && !isRefused,
-          label: Text("Screen options", tableName: "Player", comment: "The lesson's menu")
+          label: Text("Screen options", tableName: "Player")
         ) {
           if let state = store.state {
             screenMenuItems(state)
@@ -269,8 +269,7 @@ private struct LessonPlayerContent: View {
     .announcesStatus(
       showsUnsavedAnswers
         ? String(
-          localized: "Not saved yet", table: "Player",
-          comment: "Names the lesson's header icon shown while some answers haven't reached Zoonk")
+          localized: "Not saved yet", table: "Player")
         : nil
     )
     .onAppear { store.setVisible(scenePhase == .active) }
@@ -399,8 +398,7 @@ private struct LessonPlayerContent: View {
     // On the button, so the dialog comes from it.
     .confirmationDialog(
       Text(
-        "Leave for now?", tableName: "Player",
-        comment: "Title of the dialog when closing a lesson in progress"),
+        "Leave for now?", tableName: "Player"),
       isPresented: $isLeaving,
       titleVisibility: .visible
     ) {
@@ -408,19 +406,17 @@ private struct LessonPlayerContent: View {
         dismiss()
       } label: {
         Text(
-          "Leave", tableName: "Player",
-          comment: "Closes the lesson, dropping an answer not checked yet")
+          "Leave", tableName: "Player")
       }
 
       Button(role: .cancel) {
       } label: {
         Text(
-          "Keep writing", tableName: "Player", comment: "Stays in the lesson to finish an answer")
+          "Keep writing", tableName: "Player")
       }
     } message: {
       Text(
-        "Your answer hasn't been checked, so it won't be kept.", tableName: "Player",
-        comment: "Closing a lesson with a written answer not checked yet")
+        "Your answer hasn't been checked, so it won't be kept.", tableName: "Player")
     }
   }
 
@@ -461,8 +457,7 @@ private struct LessonPlayerContent: View {
     Section {
       Label {
         Text(
-          "Made with AI. It may contain mistakes.", tableName: "Player",
-          comment: "In the lesson's menu")
+          "Made with AI. It may contain mistakes.", tableName: "Player")
       } icon: {
         Image(systemName: "sparkles")
       }
@@ -509,8 +504,7 @@ private struct LessonPlayerContent: View {
       } label: {
         Label {
           Text(
-            "Skip writing questions today", tableName: "Player",
-            comment: "In the lesson's menu: leaves written answers out for the rest of today")
+            "Skip writing questions today", tableName: "Player")
         } icon: {
           Image(systemName: "pencil.slash")
         }
@@ -523,8 +517,7 @@ private struct LessonPlayerContent: View {
       } label: {
         Label {
           Text(
-            "I already know this", tableName: "Player",
-            comment: "Asks the lesson's checks to skip it")
+            "I already know this", tableName: "Player")
         } icon: {
           Image(systemName: "bolt")
         }
@@ -632,8 +625,7 @@ private struct UnsavedAnswersButton: View {
     } label: {
       Label {
         Text(
-          "Not saved yet", tableName: "Player",
-          comment: "Names the lesson's header icon shown while some answers haven't reached Zoonk")
+          "Not saved yet", tableName: "Player")
       } icon: {
         Image(systemName: "icloud.slash")
       }
@@ -642,8 +634,7 @@ private struct UnsavedAnswersButton: View {
     .popover(isPresented: $explains) {
       Text(
         "Some answers aren't saved yet. We'll keep trying while this lesson is open.",
-        tableName: "Player",
-        comment: "Opens from the lesson's header icon for answers not saved yet"
+        tableName: "Player"
       )
       .typeStyle(.note)
       .padding()

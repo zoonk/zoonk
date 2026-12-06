@@ -1,17 +1,11 @@
 import "server-only";
 import { type Mistake, prisma } from "@zoonk/db";
 import { claimUsage } from "../entitlements/claim-usage";
-import {
-  loadLanguageStepEvidence,
-  writeLanguageStepEvidence,
-} from "../language/levels/record-language-evidence";
-import { schedulePronunciationReviews } from "../language/pronunciation/schedule-pronunciation-reviews";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../lesson-player/_utils/check-results";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
 import {
-  SPOKEN_EVIDENCE_SCORE,
   gradeSpokenRecording,
   readSpokenGrade,
 } from "../library/language/_utils/grade-spoken-recording";
@@ -25,10 +19,16 @@ import {
   type SpokenAnswerGrade,
 } from "../library/language/spoken-answer-contract";
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
+import {
+  type GradedRecording,
+  gradedRecordingSchema,
+  holdSpokenTake,
+  namesGradedRecording,
+} from "../spoken-takes/_utils/held-takes";
 import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
-import { recordPracticeAnswer } from "./_utils/record-practice-answer";
+import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/record-spoken-practice";
 import {
   type RecordingInput,
   recordingGradeSchema,
@@ -38,7 +38,7 @@ import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { applyDrillRules } from "./drill-answer";
 import { getDrillKind } from "./mistake-drills";
 import { type MistakeLessonReplay, loadMistakeReplay } from "./mistake-replay";
-import { readMistakeSnapshot } from "./mistake-snapshot";
+import { type MistakePracticeFeedback } from "./practice-feedback";
 
 export async function gradeSpokenMistake({
   audio,
@@ -162,17 +162,18 @@ async function gradeOpenRecording({
 
   if (usage.status !== "allowed") {
     if (fields.blockId && (usage.status === "limitReached" || usage.status === "signUpRequired")) {
-      await countRunSoFar({ input });
+      await countRunSoFar({ input, userId });
     }
 
     return usage;
   }
 
   const graded = await runAnswerGrade({
+    acceptsSaved: (saved) => namesGradedRecording(saved, "graded"),
     attemptId,
     cacheWithoutModelClaim: true,
-    grade: () =>
-      gradeSpokenRecording({
+    grade: async () => {
+      const result = await gradeSpokenRecording({
         audio,
         cacheExplanation: false,
         micStartupMs: fields.micStartupMs,
@@ -185,7 +186,14 @@ async function gradeOpenRecording({
           targetText: step.content.targetText,
         },
         userId,
-      }),
+      });
+
+      if (result.status === "graded" && !result.grade.isCorrect && input.run?.answerIds.length) {
+        await countRunSoFar({ heldScope: "named", input, userId });
+      }
+
+      return result;
+    },
     questionId: step.id,
     userId,
   });
@@ -204,7 +212,18 @@ async function gradeOpenRecording({
   }
 
   const grade = recordingGradeSchema.parse(graded.result.grade);
-  return recordSpokenPractice({ attemptId, fields, grade, input, lesson, mistake, step, userId });
+
+  return recordSpokenPractice({
+    attemptId,
+    fields,
+    grade,
+    input,
+    lesson,
+    mistake,
+    recording: gradedRecordingSchema.parse(graded.result.recording),
+    step,
+    userId,
+  });
 }
 
 async function recordSpokenPractice({
@@ -214,10 +233,12 @@ async function recordSpokenPractice({
   input,
   lesson,
   mistake,
+  recording,
   step,
   userId,
 }: SpokenPractice & {
-  grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">;
+  grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
+  recording: GradedRecording;
 }): Promise<GradeSpokenAnswerResult> {
   const kind = getDrillKind(mistake.cause);
 
@@ -229,13 +250,6 @@ async function recordSpokenPractice({
 
   const { timeZone } = input;
   await saveDayBeforeActivity({ goalId: input.run?.goalId, timeZone, userId });
-
-  const evidence = await loadLanguageStepEvidence({
-    isCorrect: grade.score >= SPOKEN_EVIDENCE_SCORE,
-    lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
-    step: { kind: "spokenAnswer", wordId: null },
-    userId,
-  });
 
   const lessonResult = toCheckResult({
     savedMistake: !drilled.isCorrect,
@@ -261,63 +275,52 @@ async function recordSpokenPractice({
     workedSteps: [],
   };
 
-  const outcome = await recordPracticeAnswer({
-    answer: {
-      answer: {
-        kind: "spoken",
-        practiceBlockId: input.run?.blockId ?? null,
-        practiceFeedback: feedback,
-        practiceMistakeId: mistake.id,
-        transcript: grade.transcript,
-      },
-      attemptId,
-      graded: {
-        durationMs: fields.practiceDurationMs ?? fields.durationMs,
-        isCorrect: drilled.isCorrect,
-        score: grade.score,
-      },
-      language: lesson.language,
-      mistake: {
-        questionText: readMistakeSnapshot(mistake.snapshot).question,
-        snapshot: {
-          ...readMistakeSnapshot(mistake.snapshot),
-          answer: grade.transcript,
-          correctAnswer: step.content.targetText,
-          explanation: grade.explanation,
-          replay: { kind: "lesson", lesson },
-        },
-      },
-      practiceQuestion: { id: step.id, kind: "lesson" },
-      skillId: mistake.skillId,
-      stepId: mistake.stepId,
-      targetLanguage: lesson.targetLanguage,
-      timeZone,
-      userId,
-    },
-    mistakeId: mistake.id,
-    run: input.run,
-    withAnswer: evidence
-      ? async (transaction, attempt) => {
-          if (attempt.evidence === "replay") {
-            await writeLanguageStepEvidence(transaction, evidence);
-          }
-        }
-      : undefined,
+  const answer = {
+    answeredAt: new Date().toISOString(),
+    durationMs: fields.practiceDurationMs ?? fields.durationMs,
+    explanation: grade.explanation,
+    feedback,
+    isCorrect: drilled.isCorrect,
+    lesson,
+    practiceBlockId: input.run?.blockId ?? null,
+    run: input.run ?? null,
+    score: grade.score,
+    timeZone,
+    transcript: grade.transcript,
+    wordsToPractice: grade.wordsToPractice.map((word) => word.text),
+  };
+
+  const graded = (practice: MistakePracticeFeedback, disputeId: string | null) => ({
+    grade: { ...grade, attemptId, disputeId, practice },
+    status: "graded" as const,
   });
+
+  if (!drilled.isCorrect) {
+    const held = await holdSpokenTake({
+      context: answer,
+      id: attemptId,
+      language: step.content.language,
+      practiceBlockId: answer.practiceBlockId,
+      questionId: mistake.id,
+      recording,
+      saidAt: new Date(answer.answeredAt),
+      surface: "replay",
+      targetText: step.content.targetText,
+      transcript: grade.transcript,
+      userId,
+      userLanguage: lesson.language,
+      words: grade.words,
+    });
+
+    if (held === "held") {
+      return graded(heldPracticeFeedback({ attemptId, feedback, mistake }), attemptId);
+    }
+  }
+
+  const outcome = await recordSpokenPracticeAnswer({ answer, attemptId, mistake, userId });
 
   if (outcome.status === "refused") {
     return { status: "notFound" };
-  }
-
-  if (outcome.status === "recorded" && outcome.recorded.attempt.evidence === "replay") {
-    await schedulePronunciationReviews({
-      missedIn: step.content.targetText,
-      targetLanguage: step.content.language,
-      timeZone,
-      userId,
-      userLanguage: lesson.language,
-      words: grade.wordsToPractice.map((word) => word.text),
-    });
   }
 
   const practice = await finishPracticeAnswer({
@@ -325,7 +328,8 @@ async function recordSpokenPractice({
     feedback,
     input,
     mistakeId: mistake.id,
+    replayed: outcome.status === "saved",
   });
 
-  return { grade: { ...grade, attemptId, practice }, status: "graded" };
+  return graded(practice, null);
 }

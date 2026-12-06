@@ -213,7 +213,7 @@ private fun plotReading(
             }
         val references =
             visual.references.takeIf { it.isNotEmpty() }?.let { lines ->
-                resources.getString(R.string.visual_plot_references, lines.joinToString("; ") { named(it.label, yValue(it.y)) })
+                named(resources.getString(R.string.visual_plot_reference_lines), lines.joinToString("; ") { named(it.label, yValue(it.y)) })
             }
 
         PlotReading(

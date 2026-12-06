@@ -18,10 +18,15 @@ struct PlayableLesson: Hashable, Sendable {
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
 {
-  LessonRunAnswer(
+  var result = LessonStepResult(answer.result, answerText: answer.result.answerText)
+
+  if answer.result.disputed == true {
+    result.countNeitherWay()
+  }
+
+  return LessonRunAnswer(
     stepId: answer.stepId, answeredAt: answer.answeredAt,
-    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1,
-    result: LessonStepResult(answer.result, answerText: answer.result.answerText))
+    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1, result: result)
 }
 
 struct LessonOutline: Hashable, Sendable {

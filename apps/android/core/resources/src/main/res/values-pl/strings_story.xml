@@ -9,7 +9,7 @@
   "story_kind_mind_maps": "58141a14af92f5a2e3f8d2ab037b24e2225150a68072943de6c07697f173a221",
   "story_kind_mistakes": "73cb8843639aa9ad6d89f63fdd9bc97b62e54679287d23a4ea543245bf121cc9",
   "story_kind_mock": "ea8505cbcf5547babbd05c4e8adfa9416cba98f7a9250f4b5108fb8bb2e1ae75",
-  "story_kind_practice": "8b26615d684dd1beb2aeda91640e222a04b78c55ac178c69e6d82ed5b37f0e9f",
+  "story_kind_practice": "641dde2f715e4d2ddc37988b4f37a649c195e672f777fa38e8d4d35ee398ed4a",
   "story_kind_review": "94ff96356ecdcd08dd843dbd7c8c252f62bc604c2ec0cb399ab720c83923b7be",
   "story_kind_writing": "a1a7b8ecc2c724dce361f9eb3c19ebc2e1e00559d6bbdb6cf994b0951b9a2dee",
   "story_level_brain_power": "98e1e65ab3e228e8f462ad1df2102fd206aa5434277afbac8b46e76a290a1bc8",
@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">Powtórka ukończona</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">Ćwiczenie ukończone</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">Pisanie ukończone</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -43,7 +40,7 @@
     <string name="story_score">wynik</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">czas</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s pkt Mocy Umysłu</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
@@ -52,7 +49,6 @@
         <item quantity="many">%d poprawionych błędów</item>
         <item quantity="other">%d poprawionego błędu</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Dzisiejsze misje ukończone</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Misja ukończona</string>
@@ -70,7 +66,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lekcja</string>
     <string name="story_kind_review">Powtórz materiał</string>
-    <string name="story_kind_practice">Ćwicz</string>
+    <string name="story_kind_practice">Ćwiczenia</string>
     <string name="story_kind_mistakes">Błędy</string>
     <string name="story_kind_mock">Egzamin próbny</string>
     <string name="story_kind_challenge">Wyzwanie</string>

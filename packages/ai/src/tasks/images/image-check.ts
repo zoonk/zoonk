@@ -1,10 +1,10 @@
 import "server-only";
+import { getLanguageName } from "@zoonk/utils/languages";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
-import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./image-check.prompt.md";
 import { type ImageScene, describeImageScene } from "./image-scene-schema";
 
@@ -49,7 +49,7 @@ function formatLabels({ language, scene }: Pick<ImageCheckInput, "language" | "s
   }
 
   const labels = scene.labels.map((label) => `"${label.text}"`).join(", ");
-  return `${labels} (in ${getPromptLanguageName({ language })})`;
+  return `${labels} (in ${getLanguageName({ targetLanguage: language, userLanguage: "en" })})`;
 }
 
 /**

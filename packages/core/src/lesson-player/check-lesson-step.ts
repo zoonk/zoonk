@@ -5,11 +5,7 @@ import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
-import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
-import {
-  getReaderScript,
-  loadReadingScripts,
-} from "../language/reading-script/_utils/reader-script";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import {
   findSavedAttempt,
   getAnswerAttemptId,
@@ -18,6 +14,7 @@ import {
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { claimModelGrade } from "../learner/_utils/model-grading";
 import { recordLessonWindowAnswer } from "../sessions/_utils/record-lesson-window";
+import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer } from "./_utils/answer-recording";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
@@ -68,9 +65,6 @@ async function gradeRunAnswer({
 }
 
 type PlayableStepRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
-
-/** A typed answer's corrections quote the learner's words as they wrote them. */
-const learnerText = ["wrong"];
 
 async function recordCheck({
   attemptId,
@@ -232,16 +226,19 @@ export async function checkLessonStep({
     return { status: "notFound" };
   }
 
-  const [outcome, scripts] = await Promise.all([
-    checkRunStep({ input, receivedAt, row, run, stepId, userId }),
-    loadReadingScripts(userId),
-  ]);
+  const outcome = await checkRunStep({ input, receivedAt, row, run, stepId, userId });
 
-  const language = row.lesson.targetLanguage;
-  const script = getReaderScript({ language, scripts });
-
+  // A typed answer's corrections quote the learner's words as they wrote them.
   return outcome.status === "checked"
-    ? { ...outcome, result: inReaderScript(outcome.result, { language, learnerText, script }) }
+    ? {
+        ...outcome,
+        result: await inLearnerScript(outcome.result, {
+          fresh: true,
+          language: row.lesson.targetLanguage,
+          learnerText: ["wrong"],
+          userId,
+        }),
+      }
     : outcome;
 }
 
@@ -262,10 +259,18 @@ async function checkRunStep({
 }): Promise<LessonStepCheckOutcome> {
   const { attemptId, saved } = await loadSavedCheck({ key: input.attemptId, stepId, userId });
 
-  // Saved answers remain replayable after their run ends.
+  // Saved answers remain replayable after their run ends. A refused answer moved past nothing, so
+  // it leaves the lesson's held takes to the run still open.
   if (run.endedAt && !saved) {
     return { status: "runEnded" };
   }
+
+  await countLessonTakesMovedPast({
+    lessonId: row.lessonId,
+    receivedAt,
+    replayed: saved !== null,
+    userId,
+  });
 
   const loaded = await loadStepToCheck({ row, saved });
 

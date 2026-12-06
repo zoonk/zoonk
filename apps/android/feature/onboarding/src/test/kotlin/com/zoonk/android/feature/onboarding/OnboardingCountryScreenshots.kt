@@ -39,7 +39,6 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.LearningProfileSuggestedInner
-import com.zoonk.api.models.LearningProfileSuggestedInnerLessonVariety
 import com.zoonk.api.models.OnboardingContentCountry
 import com.zoonk.api.models.OnboardingContentCountryDefaultCountry
 import kotlinx.coroutines.CoroutineScope
@@ -82,15 +81,14 @@ class OnboardingCountryScreenshots {
         capture("phone-font200", interactive = false)
     }
 
-    private val variety = LearningProfileSuggestedInnerLessonVariety("pt", "BR")
     private val question =
         OnboardingContentCountry(
             OnboardingContentCountryDefaultCountry("BR", "Brasil"),
             listOf(
-                LearningProfileSuggestedInner("PT", "Portugal", variety, LearningProfileSuggestedInner.Tag.HOME),
-                LearningProfileSuggestedInner("BR", "Brasil", null, null),
-                LearningProfileSuggestedInner("AO", "Angola", null, null),
-                LearningProfileSuggestedInner("MZ", "Moçambique", null, null),
+                LearningProfileSuggestedInner("PT", "Portugal", LearningProfileSuggestedInner.Tag.HOME),
+                LearningProfileSuggestedInner("BR", "Brasil", null),
+                LearningProfileSuggestedInner("AO", "Angola", null),
+                LearningProfileSuggestedInner("MZ", "Moçambique", null),
             ),
         )
 
@@ -107,7 +105,6 @@ class OnboardingCountryScreenshots {
                             "Portugal",
                             editable = true,
                             kind = GoalContentCountry.Kind.CONTENT,
-                            lessonVariety = variety,
                             rebuild = GoalContentCountry.Rebuild.NONE,
                             source = GoalContentCountry.Source.HOME,
                         ),

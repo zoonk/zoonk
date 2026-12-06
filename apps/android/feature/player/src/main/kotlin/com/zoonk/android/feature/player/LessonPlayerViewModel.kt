@@ -22,6 +22,9 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.savedJson
 import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.PendingTakeDisputes
+import com.zoonk.android.feature.audio.SpokenTakes
+import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
@@ -151,6 +154,11 @@ private data class PendingCheck(
     }
 }
 
+private data class HeldTake(
+    val stepId: String,
+    val dispute: TakeDispute,
+)
+
 private data class HeldDeviceVerdict(
     val stepId: String,
     val answer: LessonStepAnswer,
@@ -250,6 +258,8 @@ class LessonPlayerViewModel(
     private val profile: LearningProfileStore? = null,
     /** Where the lesson's "…" menu switches the script a language is read in; none in a host without it. */
     private val readingScripts: ReadingScriptStore? = null,
+    /** Where "I said it right" goes; none in a host whose screens take no recording. */
+    private val takes: SpokenTakes? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -343,6 +353,13 @@ class LessonPlayerViewModel(
 
     private val encodedAnswers = HashMap<String, Pair<LessonAnswer, String?>>()
 
+    /** The spoken take in view while its wrong verdict shows, with its recording: Continue or Previous lets both go. */
+    private var heldTake by mutableStateOf<HeldTake?>(null)
+    private var disputes = PendingTakeDisputes()
+
+    /** "I said it right" for [stepId]'s take, while its verdict is the one in view and the take hasn't counted yet. */
+    fun disputeFor(stepId: String): TakeDispute? = heldTake?.takeIf { it.stepId == stepId }?.dispute
+
     /** By screen: a server-graded answer sent with no verdict back yet, so Check sends it again under the same attempt. */
     private val unverdicted = HashMap<String, Pair<LessonAnswer, UUID>>()
 
@@ -380,6 +397,8 @@ class LessonPlayerViewModel(
         hasUnsent = false
         exampleLinesWrite = null
         writingExampleLines = false
+        heldTake = null
+        disputes = PendingTakeDisputes()
         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
         mutableExplanations.value = emptyMap()
         val reading = day.read(session, work)
@@ -615,6 +634,7 @@ class LessonPlayerViewModel(
         val before = mutableState.value
         mutableState.update { state -> state?.let { reduce(it, action, now()) } }
         val after = mutableState.value ?: return
+        heldTake?.let { held -> if (after.currentStep?.id != held.stepId || after.phase != LessonPhase.Feedback) heldTake = null }
         if (after.completion?.status == CompletionStatus.Saving && before?.completion?.status != CompletionStatus.Saving) saveCompletion()
         keepWork(after)
     }
@@ -767,6 +787,7 @@ class LessonPlayerViewModel(
         val spoken = step?.content as? StepContent.SpokenAnswer
 
         if (spoken == null || sessions.current != owner) return GradeOutcome.Obsolete
+        val opened = work
         firstAnswer()
         activate()
         dispatch(LessonAction.CheckStarted(stepId))
@@ -774,7 +795,8 @@ class LessonPlayerViewModel(
             dispatch(LessonAction.CheckFailed(stepId))
             return GradeOutcome.Failed
         }
-        if (mutableState.value?.currentStep?.id != stepId) return GradeOutcome.Obsolete
+        disputes.await()
+        if (work !== opened || sessions.current != owner || mutableState.value?.currentStep?.id != stepId) return GradeOutcome.Obsolete
         val outcome =
             withTimeoutOrNull(SPOKEN_TIMEOUT) {
                 cache
@@ -785,6 +807,10 @@ class LessonPlayerViewModel(
 
         return when (outcome) {
             is GradeOutcome.Graded -> {
+                heldTake =
+                    outcome.value.disputeId
+                        ?.takeIf { takes != null }
+                        ?.let { HeldTake(stepId, TakeDispute(it, recording)) }
                 dispatch(
                     LessonAction.CheckResolved(
                         stepId,
@@ -896,6 +922,28 @@ class LessonPlayerViewModel(
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
                 if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText)
             }
+    }
+
+    /**
+     * "I said it right" on the take in view: once the server takes it back, the lesson counts it neither way. The request goes
+     * on after Continue, and the lesson's end waits for it.
+     */
+    fun disputeTake() {
+        val held = heldTake ?: return
+        val takes = takes ?: return
+        val opened = work
+        opened.launch(start = CoroutineStart.UNDISPATCHED) {
+            disputes.dispute(held.dispute, takes) {
+                if (work === opened && sessions.current == owner) dispatch(LessonAction.TakeDisputed(held.stepId))
+            }
+        }
+    }
+
+    /** "Send recording" under "Not counted": the take's own bytes, which Continue never waits for. */
+    fun sendTakeRecording() {
+        val held = heldTake ?: return
+        val takes = takes ?: return
+        work.launch { held.dispute.sendRecording(takes) }
     }
 
     /** Null while the lesson's example lines are being written, so a screen reads its line once they're in. */
@@ -1142,6 +1190,7 @@ class LessonPlayerViewModel(
     ) {
         dispatch(LessonAction.CheckStarted(step.id))
         work.launch {
+            disputes.await()
             val timeout = if (step.kind == StepKind.SpokenAnswer) SPOKEN_TIMEOUT else TYPED_TIMEOUT
             when (val outcome = withTimeoutOrNull(timeout) { if (saveScreen(step.id)) send(pending) else CheckOutcome.Failed }) {
                 is CheckOutcome.Checked -> {
@@ -1245,6 +1294,7 @@ class LessonPlayerViewModel(
     }
 
     private suspend fun send(pending: PendingCheck): CheckOutcome {
+        disputes.await()
         val result =
             cache.mutate(replacing = { markStarted(recorded = (it as? CheckOutcome.Checked)?.result?.checked == true) }) { session ->
                 if (session != owner) return@mutate CheckOutcome.Failed
@@ -1305,6 +1355,7 @@ class LessonPlayerViewModel(
             return
         }
         checksAwaitingRun.toList().forEach { it.join() }
+        disputes.await()
         val allSaved = sendUnsent()
         // The run's study time counts up to its clock's latest transition, so that lands first.
         flushClock()

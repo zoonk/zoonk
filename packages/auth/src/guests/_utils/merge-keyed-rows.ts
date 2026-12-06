@@ -145,7 +145,22 @@ async function moveGoalUnderstandings({ guestUserId, transaction, userId }: Gues
   `;
 }
 
+/**
+ * The account keeps its own review of a word both practiced, so a held take of the guest's review
+ * counts toward the account's instead of a review that's gone.
+ */
 async function movePronunciationReviews({ guestUserId, transaction, userId }: GuestLinkContext) {
+  await transaction.$executeRaw`
+    UPDATE spoken_takes AS take
+    SET question_id = account_review.id
+    FROM pronunciation_reviews AS guest_review
+    JOIN pronunciation_reviews AS account_review
+      ON account_review.word_id = guest_review.word_id AND account_review.user_id = ${userId}::uuid
+    WHERE guest_review.user_id = ${guestUserId}::uuid
+      AND take.surface = 'review'
+      AND take.question_id = guest_review.id
+  `;
+
   await transaction.$executeRaw`
     WITH guest_rows AS (
       DELETE FROM pronunciation_reviews

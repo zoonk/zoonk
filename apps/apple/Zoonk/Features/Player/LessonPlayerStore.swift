@@ -87,6 +87,8 @@ final class LessonPlayerStore {
   private var scriptSwitch: Task<Void, Never>?
   private(set) var challengeTeam: [String] = []
   private(set) var explanations: [String: Explanation] = [:]
+  /// Each spoken screen's wrong take that "I said it right" can take back, kept while the run is.
+  private(set) var spokenDisputes: [String: SpokenTakeDispute] = [:]
   private(set) var exampleLines: [String: String] = [:]
   private(set) var fit: LessonFit?
   var isGuest = false
@@ -500,6 +502,13 @@ final class LessonPlayerStore {
     activate()
     await starting?.value
     return state?.runId != nil && !Task.isCancelled
+  }
+
+  func ensureRunForAnswer() async -> Bool {
+    let identity = identity
+    guard await ensureRun() else { return false }
+    await spokenDisputes.values.settlePendingDisputes()
+    return isCurrent(identity)
   }
 
   private func start(_ lesson: PlayableLesson, identity: AuthenticatedSession?) async {
@@ -921,6 +930,7 @@ final class LessonPlayerStore {
     explaining = nil
     writeExampleLinesOnce()
     sendUnsaved()
+    leaveSpokenTake()
     state?.continueLesson()
     finishIfCompleted()
   }
@@ -928,7 +938,15 @@ final class LessonPlayerStore {
   func goBack() {
     act()
     explaining = nil
+    leaveSpokenTake()
     state?.goBack()
+  }
+
+  /// The verdict's bar goes with its screen, and the take's audio with it.
+  private func leaveSpokenTake() {
+    if let stepId = state?.currentStep?.id {
+      spokenDisputes[stepId]?.release()
+    }
   }
 
   func explainFirst() {
@@ -1047,7 +1065,10 @@ final class LessonPlayerStore {
       return
     }
 
-    guard await ensureRun(), let runId = self.state?.runId else {
+    let identity = identity
+    let canAnswer = await ensureRunForAnswer()
+    guard isCurrent(identity) else { return }
+    guard canAnswer, let runId = self.state?.runId else {
       self.state?.failChecking()
       return
     }
@@ -1081,6 +1102,7 @@ final class LessonPlayerStore {
     result.score = verdict.score
     result.heard = verdict.heard
     result.checked = verdict.checked
+    result.attemptId = verdict.attemptId
 
     if case .spokenAnswer(let content, _) = state?.steps[stepId]?.content, !verdict.isCorrect,
       verdict.checked
@@ -1089,6 +1111,15 @@ final class LessonPlayerStore {
     }
 
     state?.resolve(stepId, result: result, counts: verdict.checked)
+
+    if let dispute = verdict.dispute, let attemptId = verdict.attemptId,
+      state?.results[stepId]?.attemptId == attemptId
+    {
+      dispute.onDisputed = { [weak self] in self?.state?.dispute(stepId, attemptId: attemptId) }
+      spokenDisputes[stepId]?.release()
+      spokenDisputes[stepId] = dispute
+    }
+
     sendUnsaved()
   }
 
@@ -1135,6 +1166,10 @@ final class LessonPlayerStore {
   /// Kept when the send fails, a 401 included; let go once the server has it or refuses it for good
   /// (the run ended, the answer doesn't fit the screen).
   private func record(_ answer: HeldAnswer) async -> Bool {
+    let identity = identity
+    await spokenDisputes.values.settlePendingDisputes()
+    guard isCurrent(identity) else { return false }
+
     let api = api
     let recorded = await write { token in
       try await api.checkStep(
@@ -1245,6 +1280,7 @@ final class LessonPlayerStore {
 
     sendUnsaved()
     await heldAnswersSent()
+    await spokenDisputes.values.settlePendingDisputes()
     // The run's study time counts up to its clock's latest transition, so that lands first.
     await flushClock()
     guard isCurrent(identity) else { return }

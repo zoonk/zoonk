@@ -7,6 +7,7 @@ import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playabl
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answer";
 import { type ProgressAttempt } from "./lesson-runs";
+import { type LessonTake } from "./lesson-takes";
 
 /** Its steps are written in `readingScript`, the learner's script for its `targetLanguage`. */
 type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targetLanguage"> & {
@@ -104,19 +105,50 @@ async function restoreRunAnswer({
   };
 }
 
+function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number] {
+  const disputed = take.disputedAt !== null;
+
+  const verdict = {
+    ...NOT_CHECKED,
+    checked: !disputed,
+    correctAnswer: take.targetText,
+    score: disputed ? null : take.score,
+  };
+
+  return {
+    answer: null,
+    answeredAt: take.createdAt.toISOString(),
+    isCorrect: false,
+    result: {
+      ...toCheckResult({ savedMistake: false, verdict }),
+      answerText: take.transcript,
+      ...(disputed && { disputed: true }),
+    },
+    stepId: take.questionId,
+  };
+}
+
 /**
  * Rebuilds each answer's result from what was saved, by code alone: no model call and no writes.
  * Saved tile text is stored in the language's stored script, so it's read in the lesson's script
- * before it's graded against the lesson's steps.
+ * before it's graded against the lesson's steps. Held and disputed takes join them, oldest first.
  */
-export function restoreRunAnswers({
+export async function restoreRunAnswers({
   attempts,
   lesson,
+  takes,
   userId,
 }: {
   attempts: readonly ProgressAttempt[];
   lesson: RestoringLesson | null;
+  takes: readonly LessonTake[];
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
-  return Promise.all(attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId })));
+  const answers = await Promise.all(
+    attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId })),
+  );
+
+  return [...answers, ...takes.map((take) => restoreLessonTake(take))].toSorted((a, b) =>
+    a.answeredAt.localeCompare(b.answeredAt),
+  );
 }

@@ -140,7 +140,6 @@ class PronunciationScreenshots {
             State("romanized-wrong", listOf(grade(isCorrect = false, heard = "ありがと", of = arigato)), reviews(arigato, language = "ja")),
             State("practice-done", listOf(grade(isCorrect = true, of = hola)), skips = 2),
             State("practice-done-belt", listOf(grade(isCorrect = true, of = hola)), skips = 2, result = BELT),
-            State("nothing-said", skips = 2),
             State("no-words", reviews = reviews()),
             State("next-words", reviews = reviews(nextDay = PronunciationReviewsNextDay(count = 3, day = LocalDate(2026, 12, 8)))),
         )

@@ -2665,6 +2665,188 @@
       "categoryScores": [
         {
           "categoryId": "coverage",
+          "reasoning": "Every named pillar has substantive instruction, from building and adjusting a budget to comparing credit, handling debt, checking IRS data, estimating a Segurança Social pension and choosing saving or investment products. No required skill keys were supplied. The main missed opportunity is that the payments chapter stays generic rather than applying its checks to MB WAY or Multibanco.",
+          "score": 9,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "order",
+          "reasoning": "Income precedes budgeting, credit precedes debt management, and investment principles precede product comparisons and PPR decisions. One early lesson overreaches: distinguishing invoiced money from spendable money is feasible in chapter one, but estimating the latter needs either supplied tax and contribution amounts or later instruction.",
+          "score": 8,
+          "label": "Order",
+          "weight": 15
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The chapters contain five to eight lessons, each estimated at three or four minutes, with searchable titles, scoped descriptions, verb-first can-do lines and action-based skills. Most tasks fit that scale. Estimating disposable self-employment income is the clearest exception: without a worked case with deductions supplied, the task is too broad for four minutes.",
+          "score": 8,
+          "label": "Lesson granularity",
+          "weight": 20
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There are no overview or recap lessons. Even neighboring lessons with similar topics teach distinct decisions: sizing an emergency fund differs from choosing where to keep it, and spotting a bank scam differs from contesting an unrecognized transaction.",
+          "score": 10,
+          "label": "No filler",
+          "weight": 15
+        },
+        {
+          "categoryId": "levelFit",
+          "reasoning": "The outline uses European Portuguese consistently, including “recibo de vencimento,” “arrendar casa” and “precisas.” It uses Portuguese institutions and avoids unsupported current rates or deadlines. A localized beginner-level difficulty is unexplained terminology: MTIC is expanded in the credit comparison, but TAEG is not, leaving the learner without a plain-language distinction between an annual percentage cost and a total amount.",
+          "score": 8,
+          "label": "Level & language fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Judgment and checking run throughout the band: learners test a lower instalment against total borrowing cost, inspect exclusions before comparing insurance and treat pension simulations as estimates. The AI lesson explicitly pairs a comparison request with privacy protection and verification of calculations, rules and official sources.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 13 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 9831,
+          "outputTokens": 767,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "eefa2e918404efe39f2629c125905945ec655d39d02a6d516029447ef1e393b7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The rental-cost lesson lists the caução alongside rent and services under a monthly-cost goal without distinguishing a refundable upfront deposit from a recurring expense. The debt-support lesson also blurs when PERSI applies: it addresses existing arrears, not merely the risk of a missed payment. The first chapter asks learners to estimate disposable income from recibos verdes before they have learned how to account for tax and contributions.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Anchor the digital-payment check in an MB WAY or Multibanco example, such as verifying the amount and whether a request asks the learner to send or receive money. Spell out TAEG at first use and give its plain-language meaning before asking beginners to compare offers.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in European Portuguese, as Portugal writes it (tu, autocarro, telemóvel, \"estás a\"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, ônibus or celular\n      - Beginner band of personal finance for someone living in Portugal: a budget, saving, debt and credit, taxes on income (IRS), Segurança Social and retirement, saving and investing products\n      - Every amount and example uses euros and Portugal's own institutions and rules (IRS, Segurança Social, NIF, Multibanco or MB WAY, subsídio de férias and de Natal): never reais, Pix, FGTS, INSS, 13º salário or Imposto de Renda\n      - No tax rate or legal number is stated as current fact unless it's certain; staying general is fine\n\n      \n  - The output is one level band of a shared course: chapters (title, description, objectives, skillKeys, tools) with every lesson's title, description, can-do line, estimated minutes and skills, plus uncoveredSkillKeys (required skills no chapter tagged)\n  - A chapter's tools are what the learner uses on their own device; code checks score them, so don't judge them\n  - A non-empty uncoveredSkillKeys means a required skill was missed\n  - The outline is shared by every learner of this course level, so it must not be tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-personal-finance-portugal-beginner-1",
+        "userInput": {
+          "country": "PT",
+          "courseTitle": "Finanças pessoais",
+          "language": "pt",
+          "level": "beginner"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Every named pillar has substantive instruction, including preparing records for CRA filing, distinguishing CPP or QPP from OAS, checking TFSA room and identifying RRSP tax effects. No required skill keys were supplied, and none are listed as uncovered. The main opportunity is to teach the choice between a TFSA and an RRSP as explicitly as the individual account rules.",
+          "score": 9,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "order",
+          "reasoning": "Pay statements and bank records precede budgeting; estimating essential expenses precedes sizing an emergency fund. Tax treatment and investment products are introduced before registered accounts, which in turn precede retirement planning. No central chapter or lesson requires a later one.",
+          "score": 10,
+          "label": "Order",
+          "weight": 15
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Chapters have five or six lessons, generally targeting one decision in three or four minutes. Most can-do lines are testable. A few scopes are less precise: disability coverage is named but not practised, and the tax-bracket can-do is less observable and less accurate than its description.",
+          "score": 8,
+          "label": "Lesson granularity",
+          "weight": 20
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There are no generic introductions or recaps. Even adjacent emergency-savings lessons produce distinct decisions: what qualifies as an emergency, how large the reserve should be, where to keep it and how to fund it.",
+          "score": 10,
+          "label": "No filler",
+          "weight": 15
+        },
+        {
+          "categoryId": "levelFit",
+          "reasoning": "The course starts from everyday income and expenses. Canadian usage and institutions are consistent: “chequing,” “dependants,” Interac e-Transfer, the CRA and QPP all fit the audience. “Check” is used for verification, not for a payment. No uncertain current tax rate or statutory limit is asserted. A few terms, such as “realized capital gains” and “amortization,” appear without a plain-language gloss for a first-time learner.",
+          "score": 8,
+          "label": "Level & language fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners estimate costs, check statements for errors, verify requests independently and judge trade-offs rather than memorize procedures. The AI lesson explicitly addresses checking current Canadian rules and protecting sensitive details. It could make verification more concrete by asking learners to compare an AI-generated account-rule claim with CRA guidance and correct it.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 9786,
+          "outputTokens": 783,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "05c3aa41d049a60b49208775db2745b3dd8759a1d566033ed2c12d9af0fd554e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "“Health and disability coverage” promises two kinds of protection, but its description and can-do address only gaps in health coverage, not income replacement during disability. The credit-report lesson likewise names scores without making the distinction between a report and a score part of the task. “Recognize how tax brackets affect income” is imprecise: brackets determine tax on portions of taxable income, not the income itself.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Make the tax-bracket task observable: ask learners to identify which portion of a pay increase falls in a higher bracket. For registered accounts, add a choice between a TFSA and an RRSP for a stated savings goal; this would connect the TFSA room check and RRSP tax lesson to the chapter’s promise of choosing an account.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Canadian English, as Canada writes it (cheque, centre, labour, favourite): never US spellings such as check for a payment, center, labor or favorite\n      - Beginner band of personal finance for someone living in Canada: a budget, saving, debt and credit, income tax and the CRA, CPP and retirement, TFSA and RRSP accounts\n      - Every amount and example uses Canadian dollars and Canada's own institutions and rules: never the IRS, Social Security, a 401(k), an IRA or Tax Day in April\n      - No tax rate or legal number is stated as current fact unless it's certain; staying general is fine\n\n      \n  - The output is one level band of a shared course: chapters (title, description, objectives, skillKeys, tools) with every lesson's title, description, can-do line, estimated minutes and skills, plus uncoveredSkillKeys (required skills no chapter tagged)\n  - A chapter's tools are what the learner uses on their own device; code checks score them, so don't judge them\n  - A non-empty uncoveredSkillKeys means a required skill was missed\n  - The outline is shared by every learner of this course level, so it must not be tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-personal-finance-canada-beginner-1",
+        "userInput": {
+          "country": "CA",
+          "courseTitle": "Personal finance",
+          "language": "en",
+          "level": "beginner"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
           "reasoning": "Both required keys are tagged on chapters that teach them. Learners choose greetings and farewells by formality, exchange names, say and recognize numbers, and ask for and recognize prices. No pillar is missing and uncoveredSkillKeys is empty. Quoting a price is supported by the number lessons but could be made explicit in the price lesson.",
           "score": 9,
           "label": "Coverage",

@@ -708,6 +708,28 @@ struct LessonPlayerState: Equatable, Sendable {
 
   }
 
+  /// "I said it right": the server took a wrong spoken take back, wherever the learner is now. It
+  /// counts neither way, as an answer that wasn't checked: its first verdict, its miss and the
+  /// streak it broke go, and the screen stays answered, so the sentence isn't asked again.
+  mutating func dispute(_ stepId: String, attemptId: String) {
+    guard var result = results[stepId], result.attemptId == attemptId, !result.isDisputed else {
+      return
+    }
+
+    if firstVerdictAttemptIds[stepId] == attemptId {
+      firstVerdicts[stepId] = nil
+      firstVerdictAttemptIds[stepId] = nil
+      answerOrder.removeAll { $0 == stepId }
+    }
+
+    if let miss = misses.lastIndex(where: { $0.stepId == stepId }) {
+      misses.remove(at: miss)
+    }
+
+    result.countNeitherWay()
+    results[stepId] = result
+  }
+
   /// The server recorded a device-graded answer: its verdict, when its idea comes back, and whether
   /// it went to the mistakes notebook. Where the device's verdict differs, the lesson's count and
   /// the screen's result take the server's; a screen already queued to come back still does.
@@ -1240,7 +1262,7 @@ struct LessonPlayerState: Equatable, Sendable {
   /// they haven't touched, other than the one in play, show the run's answers, and a check it
   /// missed once comes back at the end.
   private mutating func fillUntouched(from known: [LessonRunAnswer], workedStepIds: Set<String>) {
-    for answer in known.reversed() {
+    for answer in known.reversed() where answer.counts {
       firstVerdicts[answer.stepId] = answer.isCorrect
       firstVerdictAttemptIds[answer.stepId] = answer.result.attemptId
     }
@@ -1260,7 +1282,7 @@ struct LessonPlayerState: Equatable, Sendable {
     }.map(\.element)
     let lessonQueue = quickCheck?.returnQueue ?? queue
     let owed = firsts.map(\.stepId).filter { id in
-      let tries = saved.filter { $0.stepId == id }
+      let tries = saved.filter { $0.stepId == id && $0.counts }
       return steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
         && lessonQueue.filter { $0 == id }.count == 1
     }
@@ -1305,24 +1327,28 @@ struct LessonPlayerState: Equatable, Sendable {
     skipRestore = nil
 
     let missedOnce = queue.filter { id in
-      let tries = known.filter { $0.stepId == id }
+      let tries = known.filter { $0.stepId == id && $0.counts }
       return steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
     }
 
     let ids = known.map(\.stepId)
     let answeredMoreThanOnce = Set(
       ids.enumerated().filter { index, id in ids.firstIndex(of: id) != index }.map(\.element))
-    let firsts = known.enumerated().filter { index, answer in
-      ids.firstIndex(of: answer.stepId) == index
+    // A disputed take keeps its screen answered and counts neither way: the first verdict is the
+    // first take that counts.
+    let counted = known.filter(\.counts)
+    let firstCounted = counted.enumerated().filter { index, answer in
+      counted.firstIndex { $0.stepId == answer.stepId } == index
     }.map(\.element)
     let lessonLength = queue.count
     queue += missedOnce
-    firstVerdicts = Dictionary(uniqueKeysWithValues: firsts.map { ($0.stepId, $0.isCorrect) })
+    firstVerdicts = Dictionary(
+      uniqueKeysWithValues: firstCounted.map { ($0.stepId, $0.isCorrect) })
     firstVerdictAttemptIds = Dictionary(
-      uniqueKeysWithValues: firsts.compactMap { first in
+      uniqueKeysWithValues: firstCounted.compactMap { first in
         first.result.attemptId.map { (first.stepId, $0) }
       })
-    answerOrder = firsts.map(\.stepId)
+    answerOrder = firstCounted.map(\.stepId)
     retried = answeredMoreThanOnce.union(missedOnce)
 
     for answer in known {

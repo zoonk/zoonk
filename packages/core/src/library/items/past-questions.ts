@@ -17,6 +17,8 @@ const MAX_PAPER_SKILLS = 40;
 const IMPORT_LOCK_NAMESPACE = 51_880;
 
 export type PastPaperTarget = {
+  /** The exam's country, whose variety the feedback around the quoted questions is written in. */
+  country: string | null;
   exam: string;
   examBlueprintId: string;
   format: PastQuestionFormat;
@@ -102,6 +104,7 @@ export async function listPastQuestionPapers({
   return papers
     .filter((paper) => canQuotePastQuestions(paper) && skills.length > 0)
     .map((paper) => ({
+      country: blueprint.country,
       exam: formatExamName(blueprint),
       examBlueprintId: blueprint.id,
       format: format.kind,

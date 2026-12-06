@@ -44,6 +44,7 @@ async function writeLawDrillsStep(
     analytics: toDrillAnalytics(input),
     articles: target.articles,
     count: DRILLS_PER_LAW,
+    country: target.country,
     fillInTheBlank: target.fillInTheBlank,
     language: target.language,
     law: target.law,

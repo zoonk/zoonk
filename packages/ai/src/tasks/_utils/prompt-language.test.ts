@@ -27,6 +27,11 @@ describe(getPromptLanguageName, () => {
     expect(getPromptLanguageName({ language: "es", region: "MX" })).toBe("Español de México");
     expect(getPromptLanguageName({ language: "en", region: "US" })).toBe("US English");
   });
+
+  it("keeps the language's name for a country that doesn't speak it", () => {
+    expect(getPromptLanguageName({ language: "en", region: "FR" })).toBe("US English");
+    expect(getPromptLanguageName({ language: "pt", region: "DE" })).toBe("Português Brasileiro");
+  });
 });
 
 describe(fillPromptLanguages, () => {
@@ -39,6 +44,16 @@ describe(fillPromptLanguages, () => {
           "Talk in {{TARGET_LANGUAGE}}. Title in {{LEARNER_LANGUAGE}}, label in {{TARGET_LANGUAGE}}.",
       }),
     ).toBe("Talk in Español de México. Title in US English, label in Español de México.");
+  });
+
+  it("names the variety of the country the learner's content is written for", () => {
+    expect(
+      fillPromptLanguages({
+        learnerLanguage: "en",
+        learnerRegion: "CA",
+        template: "Write in {{LEARNER_LANGUAGE}}.",
+      }),
+    ).toBe("Write in English (Canada).");
   });
 
   it("names only the learner's language when nothing is practiced", () => {

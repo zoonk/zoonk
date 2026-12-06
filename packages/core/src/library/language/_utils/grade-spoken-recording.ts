@@ -1,5 +1,6 @@
 import "server-only";
 import { inLearnerScript } from "../../../language/reading-script/_utils/learner-script";
+import { type GradedRecording, toGradedRecording } from "../../../spoken-takes/_utils/held-takes";
 import { type GradeSpokenAnswerResult, type SpokenAnswerGrade } from "../spoken-answer-contract";
 import { hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
 import { type SpokenAudio, hearSpokenSentence } from "./hear-spoken-sentence";
@@ -28,7 +29,11 @@ export async function gradeSpokenRecording({
   };
   userId: string;
 }): Promise<
-  | { grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">; status: "graded" }
+  | {
+      grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
+      recording: GradedRecording;
+      status: "graded";
+    }
   | Extract<GradeSpokenAnswerResult, { status: "missedStart" | "noSpeech" }>
 > {
   const { match, transcript } = await hearSpokenSentence({
@@ -83,6 +88,7 @@ export async function gradeSpokenRecording({
       words: match.words,
       wordsToPractice,
     },
+    recording: toGradedRecording(audio),
     status: "graded",
   };
 }

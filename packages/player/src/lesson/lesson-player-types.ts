@@ -19,6 +19,7 @@ import {
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
+import { type SpokenDispute, type SpokenTakeRequests } from "@zoonk/learn/speech/spoken-dispute";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 
 export type {
@@ -41,6 +42,10 @@ export type SpokenAnswerHeard = Pick<SpokenAnswerGrade, "transcript" | "words" |
 export type LessonStepResult = LessonStepCheckResult & {
   answerText: string | null;
   attemptId?: string;
+  /** A wrong spoken take the learner can still say they said right, or did. */
+  dispute?: SpokenDispute | null;
+  /** The learner said a spoken take was right, so it counts neither way, as a run restores it. */
+  disputed?: boolean;
   heard: SpokenAnswerHeard | null;
   /** A verdict given on the device whose save the server hasn't answered yet. */
   savePending?: boolean;
@@ -176,6 +181,8 @@ export type LessonPlayerAdapters = {
     stepId: string;
   }) => Promise<SpokenAnswerOutcome>;
   runCode?: RunCode;
+  /** "I said it right" on a wrong spoken verdict, and sending that take; without them it isn't offered. */
+  spokenTakes?: SpokenTakeRequests;
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
   /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
