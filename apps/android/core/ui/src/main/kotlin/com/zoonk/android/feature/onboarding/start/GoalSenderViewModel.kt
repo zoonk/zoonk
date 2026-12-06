@@ -1,5 +1,8 @@
 package com.zoonk.android.feature.onboarding.start
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -7,11 +10,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.EventTracker
+import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import kotlinx.coroutines.launch
 
 /**
@@ -46,19 +55,11 @@ class GoalSenderViewModel(
         isSending = true
         val attempt = AnalyticsEvent.GoalTyped(hasAttachment = false)
         attemptId = attempt.attemptId
-        analytics.track(attempt)
         failure.clear()
         val started = visit.number
         viewModelScope.launch {
-            when (val outcome = store.sendGoal(goal, language)) {
+            when (val outcome = store.sendAttempt(attempt, analytics, goal, language)) {
                 is WriteOutcome.Done -> {
-                    analytics.track(
-                        AnalyticsEvent.OnboardingProgressed(
-                            "attempt_linked",
-                            onboardingId = outcome.value.id.toString(),
-                            attemptId = attempt.attemptId,
-                        ),
-                    )
                     sent.send(started, outcome.value.id.toString())
                 }
 
@@ -71,4 +72,24 @@ class GoalSenderViewModel(
             isSending = false
         }
     }
+}
+
+/**
+ * What a goal box outside the start screen does once [sender] has read its [words]: they're the draft's now, so the
+ * box empties and goal setup opens on that draft, already reading them. It holds the box's visit, so it sits where the
+ * page stays composed for as long as the read can answer, never in content the send itself can swap out (a visitor's
+ * send signs a guest in, which takes Today's welcome away).
+ */
+@Composable
+fun SentGoalOpens(
+    sender: GoalSenderViewModel,
+    words: TextFieldState,
+    navigator: AppNavigator,
+) {
+    VisitOf(sender.visit)
+    ActOn(sender.sent) { draftId ->
+        words.clearText()
+        navigator.open(AppRoute.StartGoal(draftId = draftId))
+    }
+    if (sender.isSending) TrackVisibleWait("understanding", "curriculum", attemptId = sender.attemptId)
 }

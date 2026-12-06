@@ -26,6 +26,7 @@ import com.zoonk.android.feature.plan.planChangeOfficialDateLine
 import com.zoonk.android.feature.plan.planChangeWords
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangeOperationsInner.PlanChangeOperationsItemDeepenTopicValue
@@ -45,21 +46,18 @@ internal fun TutorPlanChange(
 ) {
     val waiting = change.status == PlanChange.Status.PROPOSED
     val proposed = waiting && live
-    val applied = change.status == PlanChange.Status.APPLIED
     val words = planChangeWords(change)
     val deepen = change.deepen
 
     OutlinedCard(modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // A change that left the plan as it was steps back in the conversation.
                 Text(
                     deepen?.topic ?: words.title,
                     Modifier.semantics { heading() },
-                    color = if (proposed || applied) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 )
-                words.why?.takeIf { proposed && deepen == null }?.let {
+                words.why?.takeIf { deepen == null }?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -88,7 +86,7 @@ internal fun TutorPlanChange(
                 Text(
                     it,
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = if (applied) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -129,7 +127,7 @@ private fun statusLine(
 internal fun liveProposal(turns: List<TutorTurn>): PlanChange? =
     turns.lastOrNull { it.planChange != null }?.planChange?.takeIf { it.status == PlanChange.Status.PROPOSED }
 
-/** A change that would replace the exam's official date asks whether to keep it instead, in longer words stacked. */
+/** A change that would replace the exam's official date asks whether to keep it instead. */
 @Composable
 private fun Decisions(
     change: PlanChange,
@@ -140,45 +138,41 @@ private fun Decisions(
 
     when {
         change.status == PlanChange.Status.PROPOSED -> {
-            val apply: @Composable (Modifier) -> Unit = { width ->
+            // "Change my plan" takes the room "Not now" leaves.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (change.canApply) {
-                    Button(onClick = { onDecide(Decision.APPLIED) }, enabled = !deciding, modifier = width) {
-                        ButtonLabel(
-                            stringResource(
-                                if (overridesOfficialDate) R.string.today_plan_use_my_date else R.string.plan_apply,
-                            ),
-                        )
+                    Button(
+                        onClick = { onDecide(Decision.APPLIED) },
+                        modifier = Modifier.weight(1f),
+                        enabled = !deciding,
+                        focusableWhenDisabled = true,
+                        size = ButtonSize.Small,
+                    ) {
+                        ButtonLabel(stringResource(if (overridesOfficialDate) R.string.today_plan_use_my_date else R.string.plan_apply))
                     }
                 }
-            }
-            val decline: @Composable (Modifier) -> Unit = { width ->
-                OutlinedButton(onClick = { onDecide(Decision.DECLINED) }, enabled = !deciding, modifier = width) {
+                OutlinedButton(
+                    onClick = { onDecide(Decision.DECLINED) },
+                    enabled = !deciding,
+                    focusableWhenDisabled = true,
+                    size = ButtonSize.Small,
+                ) {
                     ButtonLabel(
-                        if (overridesOfficialDate) {
-                            stringResource(R.string.plan_change_keep_official_date)
-                        } else {
-                            stringResource(R.string.tutor_plan_change_not_now)
-                        },
+                        stringResource(
+                            if (overridesOfficialDate) R.string.plan_change_keep_official_date else R.string.tutor_plan_change_not_now,
+                        ),
                     )
-                }
-            }
-
-            if (overridesOfficialDate) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    apply(Modifier.fillMaxWidth())
-                    decline(Modifier.fillMaxWidth())
-                }
-            } else {
-                // "Change my plan" takes the room "Not now" leaves.
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    apply(Modifier.weight(1f))
-                    decline(Modifier)
                 }
             }
         }
 
         change.status == PlanChange.Status.APPLIED && change.canUndo -> {
-            OutlinedButton(busy = deciding, onClick = { onDecide(Decision.UNDONE) }, leadingIcon = { ButtonIcon(R.drawable.ic_undo) }) {
+            OutlinedButton(
+                busy = deciding,
+                onClick = { onDecide(Decision.UNDONE) },
+                leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
+                size = ButtonSize.Small,
+            ) {
                 Text(stringResource(R.string.tutor_plan_change_undo))
             }
         }

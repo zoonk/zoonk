@@ -22,7 +22,6 @@
   "settings_download_failed": "f249ba7b566b29e301be50d4c097b0c452bc626ac3f3c63623a69503d23fedfa",
   "settings_download_your_data": "dff276ba6ee7096e8dd0eafec41303f838fa2cda54f6a7ee8ecc88c90aed2d66",
   "settings_home_country": "625f4beb2ffca149a760dc9785692d4157a127d9b83b55294a79c91c8bb9114b",
-  "settings_home_country_description": "61ae101390daa9628f47fa3c8307ea4d80d9b7303d9c9402e40335d772f636bd",
   "settings_home_country_none": "a6143b5fc5b513f09316b1ab80f4e53346c8b832a33420abfed4c9bb3da02ce0",
   "settings_licenses": "3f23ae170af001ac0ebc41a308407a3ea3dd762aad0d113c6869d383ca309771",
   "settings_licenses_read": "84f5cfd8cb25b136324ec19523b6bed8462da62dacc1acdff0f839753f20a63c",
@@ -101,8 +100,6 @@
     <string name="settings_home_country">Onde você mora</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">Você mora aqui</string>
-    <!-- The tutor's offer to save where the learner lives: what it changes. -->
-    <string name="settings_home_country_description">Para seus exemplos e novos objetivos.</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Não informado</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->

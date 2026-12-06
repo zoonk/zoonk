@@ -20,6 +20,7 @@
     "./provenance/combine-task-provenance": "./src/provenance/combine-task-provenance.ts",
     "./provenance/task-provenance": "./src/provenance/task-provenance.ts",
     "./provider-options": "./src/provider-options.ts",
+    "./tasks/_utils/answer-stream": "./src/tasks/_utils/answer-stream.ts",
     "./tasks/_utils/fit-options": "./src/tasks/_utils/fit-options.ts",
     "./tasks/_utils/novice-rules": "./src/tasks/_utils/novice-rules.ts",
     "./tasks/_utils/screen-length": "./src/tasks/_utils/screen-length.ts",
