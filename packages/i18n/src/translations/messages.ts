@@ -1,10 +1,18 @@
 import {
   type MessageFormatElement,
   type PluralElement,
-  type SelectElement,
   TYPE,
-  parse,
 } from "@formatjs/icu-messageformat-parser";
+import { canonicalText, distributed } from "./canonical.ts";
+import {
+  branchesOf,
+  isBranching,
+  isNamed,
+  isPlainNumber,
+  parseMessage,
+  selectorsOf,
+  walk,
+} from "./elements.ts";
 
 /** Printf conversions per argument name (`d`, `s`), from Apple's and Android's source strings. */
 export type Kinds = Partial<Record<string, string>>;
@@ -20,85 +28,18 @@ export type Shape = {
   counts: (string | undefined)[];
   /** Exact plural branches the English itself has, such as `=0`, left out when they read like their category. */
   exact: Set<string>;
+  /** Every exact plural branch the English source writes, redundant ones included, which a web translation must keep. */
+  sourceExact: Set<string>;
   /** Arguments the English formats as `{name, number}`, which reads like a native `%d` and the same as `{name}`. */
   numbers: Set<string>;
   words: number;
 };
-
-/** Web catalogs hold ICU, but Apple and Android hold a string without arguments as plain text, where ICU quotes would show. */
-const ICU_QUOTE = /'[{}'#]/u;
 
 const NAME = "\u{E000}";
 const SELECTOR = "\u{E001}";
 const END = "\u{E002}";
 const SPACES = /[\u00A0\u202F]/gu;
 const INTEGER_KINDS = new Set(["d", "i", "u"]);
-
-export function parseMessage(message: string) {
-  if (ICU_QUOTE.test(message)) {
-    return null;
-  }
-
-  try {
-    return parse(message, { captureLocation: true, ignoreTag: true });
-  } catch {
-    return null;
-  }
-}
-
-export function isBranching(
-  element: MessageFormatElement,
-): element is PluralElement | SelectElement {
-  return element.type === TYPE.plural || element.type === TYPE.select;
-}
-
-/** `{name, number}` without a style formats like an argument does on Apple and Android. */
-export function isPlainNumber(element: MessageFormatElement) {
-  return element.type === TYPE.number && !element.style;
-}
-
-export function isNamed(element: MessageFormatElement) {
-  return (
-    element.type === TYPE.argument ||
-    element.type === TYPE.number ||
-    element.type === TYPE.date ||
-    element.type === TYPE.time
-  );
-}
-
-function branchesOf(element: PluralElement | SelectElement) {
-  return Object.values(element.options).map((option) => option.value);
-}
-
-export function walk(
-  elements: MessageFormatElement[],
-  visit: (element: MessageFormatElement, plural: PluralElement | undefined) => void,
-  plural?: PluralElement,
-) {
-  for (const element of elements) {
-    visit(element, plural);
-
-    if (isBranching(element)) {
-      const inner = element.type === TYPE.plural ? element : plural;
-
-      for (const branch of branchesOf(element)) {
-        walk(branch, visit, inner);
-      }
-    }
-  }
-}
-
-export function selectorsOf(elements: MessageFormatElement[]) {
-  const selectors: (PluralElement | SelectElement)[] = [];
-
-  walk(elements, (element) => {
-    if (isBranching(element)) {
-      selectors.push(element);
-    }
-  });
-
-  return selectors;
-}
 
 /**
  * Apple and Android put a plural's count in its branches as an ordinary integer argument (`{arg1}`) where the web
@@ -117,23 +58,6 @@ function countOf({ plural, kinds }: { plural: PluralElement; kinds: Kinds }) {
 }
 
 type Tokens = { names: string[]; selectors: string[]; counts: (string | undefined)[] };
-
-/** One text per message structure: options in key order, source positions left out. */
-function canonicalText(elements: MessageFormatElement[]) {
-  return JSON.stringify(elements, (key, value: unknown) => {
-    if (key === "location") {
-      return;
-    }
-
-    if (key === "options" && value && typeof value === "object") {
-      return Object.fromEntries(
-        Object.entries(value).toSorted(([first], [second]) => first.localeCompare(second)),
-      );
-    }
-
-    return value;
-  });
-}
 
 function token(prefix: string, index: number) {
   return `${prefix}${index}${END}`;
@@ -274,7 +198,7 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
   const countNames = new Set(counts.filter((count) => count !== undefined));
   const names = namesOf({ counts: countNames, elements });
   const tokens = { counts, names, selectors: selectors.map((selector) => selector.value) };
-  const key = canonicalText(tokenize({ elements, tokens }));
+  const key = canonicalText(distributed(tokenize({ elements, tokens })));
 
   return {
     counts,
@@ -283,6 +207,7 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
     names,
     numbers: plainNumbers(elements),
     selectors: tokens.selectors,
+    sourceExact: exactBranches(parsed),
     words: key.split(/\s+/u).length,
   } satisfies Shape;
 }
@@ -323,13 +248,19 @@ function effectiveBranches({
     }
 
     const fallback = element.options.other?.value ?? [];
-    const kept = [...categoriesOf({ locale, type: element.pluralType }), ...exact];
+    const rules = new Intl.PluralRules(locale, { type: element.pluralType });
+    const branchFor = (key: string) => recurse(element.options[key]?.value ?? fallback);
 
-    const options = Object.fromEntries(
-      kept
-        .filter((key) => !key.startsWith("=") || element.options[key])
-        .map((key) => [key, { value: recurse(element.options[key]?.value ?? fallback) }]),
+    /** An exact branch that reads like the category its number falls in adds nothing. */
+    const isRedundant = (key: string) =>
+      canonicalText(branchFor(key)) ===
+      canonicalText(branchFor(rules.select(Number(key.slice(1)))));
+
+    const kept = [...categoriesOf({ locale, type: element.pluralType }), ...exact].filter(
+      (key) => !key.startsWith("=") || (element.options[key] && !isRedundant(key)),
     );
+
+    const options = Object.fromEntries(kept.map((key) => [key, { value: branchFor(key) }]));
 
     return { ...element, options };
   });
@@ -364,6 +295,6 @@ export function comparable({
   const tokens = { counts: shape.counts, names: shape.names, selectors: shape.selectors };
 
   return canonicalText(
-    effectiveBranches({ elements: tokenize({ elements, tokens }), exact, locale }),
+    effectiveBranches({ elements: distributed(tokenize({ elements, tokens })), exact, locale }),
   );
 }

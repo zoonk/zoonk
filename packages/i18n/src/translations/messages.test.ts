@@ -210,6 +210,20 @@ describe(rewrite, () => {
     ).toBe("{count, plural, one {Ouvre dans # jour} other {Ouvre dans # jours}}");
   });
 
+  it("gives a web catalog back the exact branches its English writes, as the locale reads that number", () => {
+    const english = shape("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}");
+    const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}", { arg1: "d" });
+
+    expect(
+      rewrite({
+        from: native,
+        locale: "fr",
+        to: english,
+        translation: "{n, plural, one {{arg1} leçon} other {{arg1} leçons}}",
+      }),
+    ).toBe("{count, plural, =0 {# leçon} one {# leçon} other {# leçons}}");
+  });
+
   it("gives up when the translation's arguments aren't its English's", () => {
     const from = shape("Your score is {count}");
     const to = shape("Your score is {arg1}");

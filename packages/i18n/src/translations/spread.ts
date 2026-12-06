@@ -28,11 +28,13 @@ export function spreadFrom({
       return [];
     }
 
-    const wording = wordingOf({ locale, occurrence: from });
-
     return group.occurrences.flatMap((occurrence): Spread[] => {
+      const keepAddedExact = isWeb(from) && isWeb(occurrence);
+
       const isSame =
-        hasTranslation(occurrence, locale) && wordingOf({ locale, occurrence }) === wording;
+        hasTranslation(occurrence, locale) &&
+        wordingOf({ keepAddedExact, locale, occurrence }) ===
+          wordingOf({ keepAddedExact, locale, occurrence: from });
 
       if (occurrence === from || isSame) {
         return [];
@@ -40,6 +42,7 @@ export function spreadFrom({
 
       const translation = rewrite({
         from: from.shape,
+        locale,
         storesExact: isWeb(occurrence),
         to: occurrence.shape,
         translation: from.message.translations[locale] ?? "",

@@ -1,6 +1,7 @@
 import { type PluralElement, TYPE } from "@formatjs/icu-messageformat-parser";
+import { parseMessage, walk } from "./elements.ts";
 import { type Occurrence, isWeb } from "./groups.ts";
-import { type Shape, comparable, parseMessage, shapeOf, walk } from "./messages.ts";
+import { type Shape, comparable, shapeOf } from "./messages.ts";
 import { rewrite } from "./rewrite.ts";
 
 /**
@@ -90,14 +91,25 @@ function preference(key: string) {
 
 /**
  * A native string matches one branch of one web plural. When its English is several branches of that plural (`=0`
- * and `other` both "{} points"), the plural category's branch stands for it; when it's a branch of two web messages,
- * it stands for neither, since they can read differently.
+ * and `other` both "{} points"), the plural category's branch stands for it; when it's two categories (`one` and `other` alike), only the code that
+ * picks it knows which, and when it's a branch of two web messages,
+ * it stands for neither, since they can read differently. One the web also shows as a string of its own ("Today")
+ * is that string's copy instead.
  */
 export function branchCopiesOf<Item extends Occurrence>(occurrences: Item[]): BranchCopy<Item>[] {
   const branches = Map.groupBy(webBranches(occurrences), (branch) => branch.shape.key);
 
+  const webEnglish = new Set(
+    occurrences.filter((occurrence) => isWeb(occurrence)).map(({ shape }) => shape.key),
+  );
+
   return occurrences
-    .filter((occurrence) => !isWeb(occurrence) && occurrence.shape.selectors.length === 0)
+    .filter(
+      (occurrence) =>
+        !isWeb(occurrence) &&
+        occurrence.shape.selectors.length === 0 &&
+        !webEnglish.has(occurrence.shape.key),
+    )
     .flatMap((native) => {
       const matches = branches.get(native.shape.key) ?? [];
       const messages = new Set(matches.map((match) => match.web.shape.key));
@@ -106,7 +118,11 @@ export function branchCopiesOf<Item extends Occurrence>(occurrences: Item[]): Br
         (first, second) => preference(first.key) - preference(second.key),
       );
 
-      return messages.size === 1 && best ? [{ ...best, native }] : [];
+      const categories = new Set(
+        matches.map((match) => match.key).filter((key) => !key.startsWith("=")),
+      );
+
+      return messages.size === 1 && categories.size <= 1 && best ? [{ ...best, native }] : [];
     });
 }
 

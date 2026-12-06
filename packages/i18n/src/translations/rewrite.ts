@@ -4,14 +4,14 @@ import {
   TYPE,
 } from "@formatjs/icu-messageformat-parser";
 import {
-  type Shape,
   isBranching,
   isNamed,
   isPlainNumber,
   parseMessage,
   selectorsOf,
   walk,
-} from "./messages.ts";
+} from "./elements.ts";
+import { type Shape } from "./messages.ts";
 
 type Edit = { start: number; end: number; text: string };
 
@@ -90,6 +90,48 @@ function withoutExact({ message, keep }: { message: string; keep: Set<string> })
   return applyEdits({ edits, text: message });
 }
 
+/** Adds each exact branch in `keys` a plural lacks, reading as the branch the locale shows for that number. */
+function withExact({
+  message,
+  keys,
+  locale,
+}: {
+  message: string;
+  keys: Set<string>;
+  locale: string;
+}) {
+  const elements = parseMessage(message);
+
+  if (!elements || keys.size === 0) {
+    return message;
+  }
+
+  const edits: Edit[] = [];
+
+  walk(elements, (element) => {
+    const [first] = element.type === TYPE.plural ? Object.entries(element.options) : [];
+
+    if (element.type !== TYPE.plural || !first?.[1].location) {
+      return;
+    }
+
+    const rules = new Intl.PluralRules(locale, { type: element.pluralType });
+    const at = message.lastIndexOf(first[0], first[1].location.start.offset);
+
+    for (const key of [...keys].filter((candidate) => !element.options[candidate])) {
+      const shown = element.options[rules.select(Number(key.slice(1)))] ?? element.options.other;
+      const location = shown?.location;
+
+      if (location) {
+        const inner = message.slice(location.start.offset + 1, location.end.offset - 1);
+        edits.push({ end: at, start: at, text: `${key} {${inner}} ` });
+      }
+    }
+  });
+
+  return applyEdits({ edits, text: message });
+}
+
 function applyEdits({ edits, text }: { edits: Edit[]; text: string }) {
   return edits
     .toSorted((first, second) => second.start - first.start)
@@ -110,12 +152,15 @@ export function rewrite({
   from,
   to,
   storesExact = true,
+  locale,
 }: {
   translation: string;
   from: Shape;
   to: Shape;
   /** False for Apple and Android, whose catalogs can't store a plural branch for one number. */
   storesExact?: boolean;
+  /** Where the translation goes; a web catalog's exact branches then read as that locale shows their number. */
+  locale?: string;
 }) {
   const elements = parseMessage(translation);
 
@@ -171,5 +216,10 @@ export function rewrite({
   }
 
   const renamed = applyEdits({ edits, text: translation });
-  return storesExact ? renamed : withoutExact({ keep: new Set(), message: renamed });
+
+  if (!storesExact) {
+    return withoutExact({ keep: new Set(), message: renamed });
+  }
+
+  return locale ? withExact({ keys: to.sourceExact, locale, message: renamed }) : renamed;
 }
