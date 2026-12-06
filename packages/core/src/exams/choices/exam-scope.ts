@@ -3,6 +3,7 @@ import { isSameNameWord, toNameWords } from "@zoonk/utils/name-words";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
+import { sumKnown } from "../_utils/sum-known";
 import { findSubjectSections } from "../mocks/exam-parts";
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
@@ -94,12 +95,6 @@ function addParts({ named, subjects }: { named: Set<string>; subjects: readonly 
   ]);
 }
 
-function sumStated(values: readonly (number | null)[]): number | null {
-  return values.every((value) => value !== null)
-    ? values.reduce<number>((total, value) => total + (value ?? 0), 0)
-    : null;
-}
-
 function countQuestions({
   structure,
   subjects,
@@ -107,10 +102,11 @@ function countQuestions({
   structure: ExamStructure;
   subjects: readonly Subject[];
 }): number | null {
-  return sumStated(
+  return sumKnown(
     listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects }).map((subject) =>
       getSubjectQuestions({ structure, subject }),
     ),
+    0,
   );
 }
 
@@ -218,8 +214,14 @@ function scopeMock({
     ...mock,
     scoring,
     sections,
-    timeLimitMinutes: sumStated(sections.map((section) => section.minutes)),
-    totalQuestions: sumStated(sections.map((section) => section.questions)),
+    timeLimitMinutes: sumKnown(
+      sections.map((section) => section.minutes),
+      0,
+    ),
+    totalQuestions: sumKnown(
+      sections.map((section) => section.questions),
+      0,
+    ),
   };
 }
 

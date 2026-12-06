@@ -1,11 +1,9 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import {
-  getPlannedSubjectQuestions,
-  isCountedByNotice,
-} from "../../library/exams/subject-questions";
+import { isCountedByNotice } from "../../library/exams/subject-questions";
 import { withClassTestMock } from "./class-test-mock";
 import { getDaySections, sectionQuotas } from "./mock-day-sections";
 import { getMockDays } from "./mock-plan";
+import { listObjectiveSubjectQuestions } from "./objective-subject-parts";
 import { countSubjectPaperQuestions, isPartOfAnother } from "./subject-paper-size";
 import { listWrittenRequests } from "./written-parts";
 import { isObjectiveSection, isQuestionSubject } from "./written-subject";
@@ -30,9 +28,11 @@ function sumSubjectQuestions(structure: ExamStructure) {
     isQuestionSubject({ structure, subject }),
   );
 
-  const counts = objective.map((subject) => getPlannedSubjectQuestions({ structure, subject }));
+  const counts = objective.flatMap((subject) =>
+    listObjectiveSubjectQuestions({ structure, subject }).map(({ questions }) => questions),
+  );
 
-  if (objective.length === 0 || counts.some((count) => count === null)) {
+  if (counts.length === 0 || counts.some((count) => count === null)) {
     return null;
   }
 
@@ -166,7 +166,13 @@ function withoutQuestionCounts(structure: ExamStructure): ExamStructure {
       totalQuestions: null,
     },
     pastQuestions: null,
-    subjects: structure.subjects.map((subject) => ({ ...subject, questions: null })),
+    subjects: structure.subjects.map((subject) => ({
+      ...subject,
+      ...(subject.partNumbers && {
+        partNumbers: subject.partNumbers.map((entry) => ({ ...entry, questions: null })),
+      }),
+      questions: null,
+    })),
   };
 }
 

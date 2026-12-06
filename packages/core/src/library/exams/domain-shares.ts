@@ -5,7 +5,7 @@ import {
 import { normalizeString } from "@zoonk/utils/string";
 import { type BlueprintContent, type BlueprintTopicGroup } from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
-import { findQuotedEntries } from "./passage-check";
+import { findQuotedEntries, statesNumber } from "./passage-check";
 
 type Subject = BlueprintContent["structure"]["subjects"][number];
 type Range = { max: number; min: number };
@@ -38,18 +38,13 @@ export function listShareSubjects(content: BlueprintContent): DomainShareSubject
     }));
 }
 
-function hasNumber({ passage, value }: { passage: string; value: number }): boolean {
-  const written = String(value).replace(".", "[.,]");
-  return new RegExp(`(?<![\\d.,])${written}(?![\\d]|[.,]\\d)`, "u").test(passage);
-}
-
 function toStatedRange({ passage, range }: { passage: string; range: Range | null }) {
   const isStated =
     range !== null &&
     range.min >= 0 &&
     range.min <= range.max &&
-    hasNumber({ passage, value: range.min }) &&
-    hasNumber({ passage, value: range.max });
+    statesNumber({ passage, value: range.min }) &&
+    statesNumber({ passage, value: range.max });
 
   return isStated ? range : null;
 }

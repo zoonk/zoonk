@@ -7,17 +7,25 @@ import {
   getPartPointsPerQuestion,
   getPointsPerQuestion,
 } from "../../library/exams/part-points";
+import { getStatedSubjectQuestions } from "../../library/exams/subject-questions";
+import { sumKnown } from "../_utils/sum-known";
 import { listCountedSubjects } from "../choices/choice-groups";
 import { getWrongPenalty } from "../scoring/mock-scoring";
 import { getChoiceFormatKey, getFormatSelection } from "./mock-format-mix";
 import { findAreaSubject } from "./mock-options";
 import { type MockCandidate, type MockPlan, getPlannedItemIds } from "./mock-plan";
 import { type ItemMarking, type MockMarking } from "./mock-points-contract";
-import { getQuestionGroup, isWrittenOnly, isWrittenPart } from "./written-subject";
+import {
+  getQuestionGroup,
+  isWrittenPart,
+  listObjectiveSubjectParts,
+  namesObjectiveSitting,
+} from "./written-subject";
 
 type Subject = ExamStructure["subjects"][number];
 type Scoring = NonNullable<ExamStructure["mock"]>["scoring"];
 type PlannedItem = Pick<MockCandidate, "area" | "itemFormat" | "itemId" | "format">;
+type SeatedItem = PlannedItem & { part?: string };
 type MarkedParts = MockMarking["parts"];
 
 const PART_SPECIFICITY = 4;
@@ -31,10 +39,11 @@ const ROW_FORMATS: Partial<Record<ItemFormat, MarkingRow["format"]>> = {
   typed: "shortAnswer",
 };
 
-type AskedSubject = { questionGroup: string | null; subject: Subject };
+type AskedSubject = { home: string | null; part: string | null; subject: Subject };
 
 function toAsked({ structure, subject }: { structure: ExamStructure; subject: Subject }) {
-  return { questionGroup: getQuestionGroup({ structure, subject }), subject };
+  const home = getQuestionGroup({ structure, subject });
+  return { home, part: home, subject };
 }
 
 function rankPart({ asked, row }: { asked: AskedSubject | undefined; row: MarkingRow }) {
@@ -42,11 +51,11 @@ function rankPart({ asked, row }: { asked: AskedSubject | undefined; row: Markin
     return 0;
   }
 
-  if (row.part === asked?.subject.name) {
+  if (asked?.part === asked?.home && row.part === asked?.subject.name) {
     return 2;
   }
 
-  return row.part === asked?.questionGroup ? 1 : null;
+  return row.part === asked?.part ? 1 : null;
 }
 
 /** The most specific row wins: the subject's own name, then its group, then the whole exam. */
@@ -126,10 +135,15 @@ function findPart({ asked, parts }: { asked: AskedSubject | undefined; parts: Ma
     return null;
   }
 
-  const names = new Set(parts.map((part) => part.name));
-  const keys = [asked.questionGroup, asked.subject.name].filter((key) => typeof key === "string");
+  if (asked.part !== asked.home) {
+    return asked.part;
+  }
 
-  return keys.find((key) => names.has(key)) ?? keys[0] ?? null;
+  const keys = [asked.part, asked.subject.name];
+
+  return (
+    keys.find((key) => parts.some((part) => part.name === key)) ?? asked.part ?? asked.subject.name
+  );
 }
 
 function markItems({
@@ -137,7 +151,7 @@ function markItems({
   parts,
   structure,
 }: {
-  items: readonly PlannedItem[];
+  items: readonly SeatedItem[];
   parts: MarkedParts;
   structure: ExamStructure;
 }): Record<string, ItemMarking> {
@@ -153,7 +167,8 @@ function markItems({
   );
 
   const matched = items.map((item) => {
-    const asked = item.area ? subjects.get(item.area) : undefined;
+    const subject = item.area ? subjects.get(item.area) : undefined;
+    const asked = item.part && subject ? { ...subject, part: item.part } : subject;
 
     const found = findRows({
       asked,
@@ -162,7 +177,7 @@ function markItems({
       selection: getFormatSelection(item.format ?? null),
     });
 
-    return { found, item, part: findPart({ asked, parts }) };
+    return { found, item, part: asked ? findPart({ asked, parts }) : (item.part ?? null) };
   });
 
   const groups = Map.groupBy(matched, (entry) =>
@@ -184,12 +199,6 @@ function markItems({
       ]),
     ),
   );
-}
-
-function sumKnown(values: readonly (number | null)[]): number | null {
-  return values.length > 0 && values.every((value) => value !== null)
-    ? values.reduce((sum, value) => sum + value, 0)
-    : null;
 }
 
 function getExamMaxPoints({
@@ -241,7 +250,7 @@ function toMockMarking({
   items,
   structure,
 }: {
-  items: readonly PlannedItem[];
+  items: readonly SeatedItem[];
   structure: ExamStructure | null;
 }): MockMarking | null {
   const scoring = structure?.mock?.scoring;
@@ -261,47 +270,49 @@ function toMockMarking({
     questions: part.questions,
   }));
 
-  const missing =
-    parts.length > 0
-      ? structure.subjects
-          .flatMap((subject) => {
-            const name = findPart({ asked: toAsked({ structure, subject }), parts });
+  const known = new Set(parts.map(({ name }) => name));
 
-            if (
-              !name ||
-              isWrittenOnly({ structure, subject }) ||
-              parts.some((part) => part.name === name)
-            ) {
+  const placements =
+    parts.length > 0
+      ? structure.subjects.flatMap((subject) => {
+          const asked = toAsked({ structure, subject });
+
+          return listObjectiveSubjectParts({ structure, subject }).flatMap((part) => {
+            const name = findPart({ asked: { ...asked, part }, parts });
+
+            if (!name || known.has(name)) {
               return [];
             }
 
-            const subjects = structure.subjects.filter(
-              (item) =>
-                findPart({ asked: toAsked({ structure, subject: item }), parts }) === name &&
-                !isWrittenOnly({ structure, subject: item }),
-            );
+            const questions = getStatedSubjectQuestions({ part, structure, subject });
+            const named = namesObjectiveSitting({ part, structure });
 
-            const places = listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects });
-
-            const questions = places.every((item) => item.questions !== null)
-              ? places.reduce((sum, item) => sum + (item.questions ?? 0), 0)
-              : null;
-
-            const part = {
-              maxPoints: null,
-              minimum: null,
-              name,
-              objective: true,
-              qualifying: false,
-              questions,
-            };
-
-            return [{ ...part, maxPoints: getPartMaxPoints({ marking: rows, part }) }];
-          })
-          .filter(
-            (part, index, all) => all.findIndex((other) => other.name === part.name) === index,
-          )
+            return questions !== null || named || part === asked.home
+              ? [{ name, questions, subject }]
+              : [];
+          });
+        })
       : [];
+
+  const missing = [...Map.groupBy(placements, ({ name }) => name)].map(([name, members]) => {
+    const places = listCountedSubjects({
+      choiceGroups: structure.choiceGroups,
+      subjects: members.map(({ questions, subject }) => ({ ...subject, questions })),
+    });
+
+    const questions = sumKnown(places.map((subject) => subject.questions));
+
+    const part = {
+      maxPoints: null,
+      minimum: null,
+      name,
+      objective: true,
+      qualifying: false,
+      questions: questions === null ? null : Math.round(questions) || null,
+    };
+
+    return { ...part, maxPoints: getPartMaxPoints({ marking: rows, part }) };
+  });
 
   const allParts = [...parts, ...missing];
 
@@ -326,7 +337,13 @@ export function markPlannedItems({
   structure: ExamStructure | null;
 }): { marking: MockMarking } | null {
   const byId = new Map(candidates.map((candidate) => [candidate.itemId, candidate]));
-  const items = getPlannedItemIds(plan).flatMap((itemId) => byId.get(itemId) ?? []);
+
+  const items = getPlannedItemIds(plan).flatMap((itemId) => {
+    const candidate = byId.get(itemId);
+    const part = plan.itemParts?.[itemId];
+    return candidate ? [{ ...candidate, ...(part && { part }) }] : [];
+  });
+
   const marking = toMockMarking({ items, structure });
 
   return marking ? { marking } : null;

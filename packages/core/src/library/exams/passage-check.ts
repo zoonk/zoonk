@@ -3,7 +3,7 @@ const MIN_PASSAGE_LENGTH = 8;
 /** PDF text breaks lines and words, so a passage may lose a few words and still be the same one. */
 const MIN_WORD_SHARE = 0.9;
 
-const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
+export const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 const NUMBER_PATTERN = /\d+(?:[.,]\d+)*/gu;
 
 /** Normalized text that keeps the page's line breaks, a table row or a list item per line. */
@@ -101,7 +101,7 @@ function isLongEnough(normalizedPassage: string): boolean {
   return normalizedPassage.length >= MIN_PASSAGE_LENGTH;
 }
 
-type Span = { end: number; start: number };
+export type Span = { end: number; start: number };
 type NameAt = Span & { name: string };
 
 function findNameAt({ name, text }: { name: string; text: string }): NameAt[] {
@@ -133,12 +133,15 @@ function isInsideLonger(found: NameAt, all: readonly NameAt[]): boolean {
   );
 }
 
+/** `nameEnd` is where the name itself ends and `end` where its entry does, at the next name. */
+export type PageName = NameAt & { nameEnd: number };
+
 /**
  * Each name the page holds with what follows it up to the next name: a table row or a list item, the
  * way specifications print a heading and then its number. A name inside a longer one ("Algebra" in
  * "Advanced Algebra") doesn't start an entry.
  */
-function splitAtNames({ names, page }: { names: readonly string[]; page: string }): NameAt[] {
+function splitAtNames({ names, page }: { names: readonly string[]; page: string }): PageName[] {
   const found = names.flatMap((name) => findNameAt({ name, text: page }));
 
   const cuts = found
@@ -148,6 +151,7 @@ function splitAtNames({ names, page }: { names: readonly string[]; page: string 
   return cuts.map((cut, index) => ({
     end: cuts[index + 1]?.start ?? page.length,
     name: cut.name,
+    nameEnd: cut.end,
     start: cut.start,
   }));
 }
@@ -235,18 +239,108 @@ export function findQuotedEntries({
   passage: string;
   text: string;
 }): { entry: string; name: string }[] {
-  const page = joinHyphenatedWords(text);
-  const spans = findPassageSpans({ page, passage });
-  const entries = spans.length > 0 ? splitAtNames({ names, page }) : [];
-
-  return spans.flatMap((span) =>
-    entries
-      .filter((entry) => span.start <= entry.start && entry.start < span.end)
-      .map((entry) => ({
-        entry: page.slice(entry.start, Math.min(entry.end, span.end)),
-        name: entry.name,
-      })),
+  return findQuotedStretches({ names, passage, text }).stretches.flatMap((stretch) =>
+    stretch.entries.map(({ entry, name }) => ({ entry, name })),
   );
+}
+
+/** Positions are in the stretch's `page`; `lead` starts at `leadStart`. */
+export type QuotedEntry = PageName & { entry: string; lead: string; leadStart: number };
+
+/**
+ * The text before an entry on its own line, inside the stretch, when no other entry starts there:
+ * where "12 questões de Linguagens" writes a name's number before it.
+ */
+function findLeadStart({ entry, page, span }: { entry: Span; page: string; span: Span }): number {
+  const lineStart = page.lastIndexOf("\n", entry.start - 1) + 1;
+  return Math.max(span.start, lineStart);
+}
+
+const NUMBER_BEFORE = /(?:\d+[.,])+$/u;
+const NUMBER_AFTER = /^(?:[.,]\d+)+/u;
+
+/** Longer than any count a page writes, so a long line isn't searched for each quote. */
+const MAX_NUMBER_LENGTH = 24;
+
+/** A quote that stops inside a number ("1" of "1.000") holds the whole number the page writes. */
+function widenToNumbers({ page, span }: { page: string; span: Span }): Span {
+  const startsWithDigit = /\d/u.test(page[span.start] ?? "");
+  const endsWithDigit = /\d/u.test(page[span.end - 1] ?? "");
+  const from = Math.max(0, span.start - MAX_NUMBER_LENGTH);
+  const before = startsWithDigit ? NUMBER_BEFORE.exec(page.slice(from, span.start)) : null;
+
+  const after = endsWithDigit
+    ? NUMBER_AFTER.exec(page.slice(span.end, span.end + MAX_NUMBER_LENGTH))
+    : null;
+
+  return {
+    end: span.end + (after?.[0].length ?? 0),
+    start: span.start - (before?.[0].length ?? 0),
+  };
+}
+
+export type QuotedStretch = { before: PageName[]; entries: QuotedEntry[] };
+
+/**
+ * Each stretch of the page that holds the passage, with its entries as `findQuotedEntries` reads
+ * them, each with its `lead`, and the names the page holds before it, nearest last, so a table row
+ * is read under the heading or title it sits under. `page` is the normalized text the positions
+ * point into, and `names` every name it holds, in order.
+ */
+export function findQuotedStretches({
+  names,
+  passage,
+  text,
+}: {
+  names: readonly string[];
+  passage: string;
+  text: string;
+}): { names: PageName[]; page: string; stretches: QuotedStretch[] } {
+  const page = joinHyphenatedWords(text);
+  const spans = findPassageSpans({ page, passage }).map((span) => widenToNumbers({ page, span }));
+  const all = spans.length > 0 ? splitAtNames({ names, page }) : [];
+
+  const stretches = spans.map((span) => {
+    const inside = all.filter((entry) => span.start <= entry.start && entry.start < span.end);
+
+    return {
+      before: all.filter((entry) => entry.start < span.start),
+      entries: inside.map((entry, index) => {
+        const leadStart = findLeadStart({ entry, page, span });
+        const previous = inside[index - 1];
+        const isFirstOnLine = !previous || previous.start < leadStart;
+        const end = Math.min(entry.end, span.end);
+
+        return {
+          ...entry,
+          end,
+          entry: page.slice(entry.start, end),
+          lead: isFirstOnLine ? page.slice(leadStart, entry.start) : "",
+          leadStart: isFirstOnLine ? leadStart : entry.start,
+        };
+      }),
+    };
+  });
+
+  return { names: all, page, stretches };
+}
+
+function toNumberPattern(value: number): RegExp {
+  const written = String(value).replace(".", "[.,]");
+  return new RegExp(`(?<![\\d.,])${written}(?:[.,]00?)?(?![\\d]|[.,]\\d)`, "gu");
+}
+
+/** Where the text writes the number on its own, as `statesNumber` reads it. */
+export function findStatedNumbers({ text, value }: { text: string; value: number }): Span[] {
+  return [...text.matchAll(toNumberPattern(value))].map((match) => ({
+    end: match.index + match[0].length,
+    start: match.index,
+  }));
+}
+
+/** The page writes the number on its own, maybe with a decimal comma or cents ("28,00" for 28, never "1.000" for 1). */
+export function statesNumber({ passage, value }: { passage: string; value: number }): boolean {
+  return findStatedNumbers({ text: passage, value }).length > 0;
 }
 
 /**
