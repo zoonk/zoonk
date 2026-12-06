@@ -63918,6 +63918,14 @@
               "$ref": "#/components/schemas/RegionChoice"
             }
           },
+          "scriptChoices": {
+            "default": [],
+            "description": "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            }
+          },
           "suggested": {
             "default": [],
             "maxItems": 8,
@@ -63972,6 +63980,7 @@
           "examDates",
           "languageAim",
           "regionChoices",
+          "scriptChoices",
           "suggested"
         ],
         "additionalProperties": false
@@ -79454,6 +79463,22 @@
               "targetLanguage": {
                 "nullable": true,
                 "type": "string"
+              },
+              "readingScript": {
+                "nullable": true,
+                "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReadingScript"
+                  }
+                ]
+              },
+              "scriptChoices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ScriptChoice"
+                },
+                "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
               }
             },
             "required": [
@@ -79468,7 +79493,9 @@
               "skills",
               "steps",
               "summary",
-              "targetLanguage"
+              "targetLanguage",
+              "readingScript",
+              "scriptChoices"
             ],
             "additionalProperties": false
           },

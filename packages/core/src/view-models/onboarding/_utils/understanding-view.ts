@@ -1,5 +1,7 @@
 import "server-only";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
+import { splitTargetLanguage } from "@zoonk/utils/language-regions";
+import { getScriptChoices } from "@zoonk/utils/reading-script";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { findMeantExamDay, getKeptMonthStart } from "../../../exams/kept-month";
@@ -156,6 +158,9 @@ async function toGoalView({
   });
 
   const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId });
+  // A script the learner named (`sr-Latn`) goes in its own field, as a card edit keeps it.
+  const named = goal.targetLanguage ? splitTargetLanguage(goal.targetLanguage) : null;
+  const targetLanguage = named?.readingScript ? named.targetLanguage : goal.targetLanguage;
 
   return {
     ...(goal.breadth && { breadth: goal.breadth }),
@@ -178,8 +183,9 @@ async function toGoalView({
       kind: goal.kind,
       language,
       prompt: context.goal,
+      ...(named?.readingScript && { readingScript: named.readingScript }),
       targetDate: goal.targetDate ?? exam?.targetDate ?? undefined,
-      targetLanguage: goal.targetLanguage,
+      targetLanguage,
       targetRegion: goal.targetRegion,
       title: goal.title,
     },
@@ -187,13 +193,17 @@ async function toGoalView({
     languageAim: getUnderstoodAim({
       details,
       kind: goal.kind,
-      targetLanguage: goal.targetLanguage,
+      targetLanguage,
     }),
     regionChoices: getGoalRegionChoices({
       kind: goal.kind,
       language,
-      targetLanguage: goal.targetLanguage ?? null,
+      targetLanguage: targetLanguage ?? null,
     }),
+    scriptChoices:
+      goal.kind === "language" && targetLanguage
+        ? getScriptChoices({ language: targetLanguage, userLanguage: language })
+        : [],
   };
 }
 

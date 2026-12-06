@@ -63364,6 +63364,14 @@
               "$ref": "#/components/schemas/RegionChoice"
             }
           },
+          "scriptChoices": {
+            "default": [],
+            "description": "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            }
+          },
           "suggested": {
             "default": [],
             "maxItems": 8,
@@ -63417,6 +63425,7 @@
           "examDates",
           "languageAim",
           "regionChoices",
+          "scriptChoices",
           "suggested"
         ]
       },

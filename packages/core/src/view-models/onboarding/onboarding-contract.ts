@@ -1,5 +1,6 @@
 import { type ProfileQuestion } from "@zoonk/db/enums";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
+import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -125,6 +126,8 @@ export type UnderstoodGoalView = {
   languageAim: LanguageAimView | null;
   /** The countries a language goal can pick, named in the learner's language; empty for other goals. */
   regionChoices: RegionChoice[];
+  /** The scripts a language goal can be read in, named in the learner's language; empty for others. */
+  scriptChoices: ScriptChoice[];
 };
 
 export type UnderstoodSchedule = {
