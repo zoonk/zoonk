@@ -78,6 +78,7 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
+    requestInsights: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
