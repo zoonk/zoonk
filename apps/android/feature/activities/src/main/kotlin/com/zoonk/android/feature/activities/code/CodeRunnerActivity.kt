@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -237,41 +238,52 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             onCheck = ::check,
         )
         Box {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (canRevealSolution || limit?.hasWayOn != true) {
-                    SandboxRunBar(
-                        hasRun = run != null,
-                        isExploring = props.isExploring,
-                        isRunning = isRunning,
-                        onRun = ::runProgram,
-                        onReset = if (program == original && run == null) null else ::reset,
-                        canRun = !props.isLocked && limit == null,
-                        canReset = !props.isLocked,
-                        onRetry =
-                            when {
-                                issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
-                                runtimeFailed -> runtime::retry
-                                else -> null
-                            },
-                        canRetry = !props.isLocked,
-                        swap =
-                            if (props.isExploring) {
-                                null
-                            } else {
-                                { SolutionToggle(showsWorkingCode, enabled = canRevealSolution) { showsSolution = !showsSolution } }
-                            },
-                        isSwapped = canRevealSolution,
-                    )
+            val runBar: @Composable (Boolean) -> Unit = { locked ->
+                SandboxRunBar(
+                    hasRun = run != null,
+                    isExploring = props.isExploring,
+                    isLocked = locked,
+                    isRunning = isRunning,
+                    onRun = ::runProgram,
+                    onReset = if (program == original && run == null) null else ::reset,
+                    canRun = limit == null,
+                    onRetry =
+                        when {
+                            issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
+                            runtimeFailed -> runtime::retry
+                            else -> null
+                        },
+                    swap =
+                        if (props.isExploring) {
+                            null
+                        } else {
+                            { SolutionToggle(showsWorkingCode, enabled = canRevealSolution) { showsSolution = !showsSolution } }
+                        },
+                    isSwapped = canRevealSolution,
+                )
+            }
+            val notice: @Composable (Limit) -> Unit = {
+                LimitNotice(
+                    it,
+                    LimitSubject.Runs,
+                    onCreateAccount = { props.navigator?.open(AppRoute.Login) },
+                    onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    actionSize = ButtonSize.Large,
+                )
+            }
+            if (limit?.hasWayOn == true) {
+                // A refusal that offers a way on takes Run's place, in room that holds the bar too: the notice stays once
+                // checked, and a miss brings the bar back for the working code, so the check moves nothing under them.
+                val showsBar = canRevealSolution
+                Box {
+                    Box(if (showsBar) Modifier else Modifier.holdsRoomOnly()) { runBar(props.isLocked || !showsBar) }
+                    Box(if (showsBar) Modifier.holdsRoomOnly() else Modifier) { notice(limit) }
                 }
-                if (limit != null && !props.isChecked) {
-                    LimitNotice(
-                        limit,
-                        LimitSubject.Runs,
-                        onCreateAccount = { props.navigator?.open(AppRoute.Login) },
-                        onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        actionSize = ButtonSize.Large,
-                    )
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    runBar(props.isLocked)
+                    limit?.let { notice(it) }
                 }
             }
             // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
@@ -639,3 +651,10 @@ private const val ERROR_SLOT = "\u0000"
  */
 private val REM = 16.sp
 private const val SIDE_BY_SIDE_REMS = 28
+
+/** Holds a control's room without placing it, so nothing in it is drawn, pressed, focused or heard. */
+private fun Modifier.holdsRoomOnly(): Modifier =
+    reservesRoom().layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) {}
+    }

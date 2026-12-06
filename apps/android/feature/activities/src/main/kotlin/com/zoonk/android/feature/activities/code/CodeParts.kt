@@ -347,8 +347,8 @@ internal fun SnippetBar(
 
 /**
  * Main's `SandboxRunBar`: Run stays secondary, so the screen's Check or Continue stands out, and comes first, so Start over
- * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. A checked board keeps both, locked
- * ([canRun], [canReset]), so the bar keeps its rows. What a run does and why one didn't happen read under the bar, where its
+ * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. A checked board keeps the bar it
+ * had, Try again included, [isLocked], so the bar keeps its rows; [canRun] is whether Run may start apart from that. What a run does and why one didn't happen read under the bar, where its
  * result appears; a run that didn't happen through no fault of the program's puts Try again ([onRetry]) in Run's place.
  * [swap] takes Start over's place once [isSwapped], as the working code's toggle does after a miss.
  */
@@ -356,13 +356,12 @@ internal fun SnippetBar(
 internal fun SandboxRunBar(
     hasRun: Boolean,
     isExploring: Boolean,
+    isLocked: Boolean,
     isRunning: Boolean,
     onRun: () -> Unit,
     onReset: (() -> Unit)? = null,
     canRun: Boolean = true,
-    canReset: Boolean = true,
     onRetry: (() -> Unit)? = null,
-    canRetry: Boolean = true,
     swap: (@Composable () -> Unit)? = null,
     isSwapped: Boolean = false,
 ) {
@@ -371,7 +370,7 @@ internal fun SandboxRunBar(
         if (onRetry != null) {
             OutlinedButton(
                 onClick = onRetry,
-                enabled = canRetry,
+                enabled = !isLocked,
                 leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
                 size = ButtonSize.Large,
             ) {
@@ -380,7 +379,7 @@ internal fun SandboxRunBar(
         } else {
             OutlinedButton(
                 onClick = onRun,
-                enabled = canRun,
+                enabled = canRun && !isLocked,
                 busy = isRunning,
                 leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
                 size = ButtonSize.Large,
@@ -396,7 +395,7 @@ internal fun SandboxRunBar(
                     Box(if (isSwapped) Modifier.reservesRoom() else Modifier.zIndex(1f)) {
                         OutlinedButton(
                             onClick = onReset,
-                            enabled = canReset && !isRunning && !isSwapped,
+                            enabled = !isLocked && !isRunning && !isSwapped,
                             leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
                             size = ButtonSize.Large,
                         ) {
