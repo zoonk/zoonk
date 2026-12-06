@@ -139,6 +139,23 @@ function getLabelProblems(visual: MapVisual): string[] {
     : ["Two of the map's classes have the same label: each class's label is its own legend entry."];
 }
 
+const AMOUNT_LABEL = /\d\s*%|\d\s*[–-]\s*\d|[<>≤≥]\s*\d/u;
+
+function getScaleProblems(visual: MapVisual): string[] {
+  const labels = visual.classes.map((item) => item.label);
+
+  const readsAsRanges =
+    visual.scale === "categories" &&
+    labels.every((label) => /\d/u.test(label)) &&
+    labels.filter((label) => AMOUNT_LABEL.test(label)).length >= 2;
+
+  return readsAsRanges
+    ? [
+        `The map's categories are amounts in order (${labels.map((label) => `"${label}"`).join(", ")}): make it a \`ranges\` map, listed from the lowest up, so its colors go from light to dark.`,
+      ]
+    : [];
+}
+
 function getLimitShapeProblems(visual: MapVisual): string[] {
   const limits = visual.classes.map((item) => item.upTo);
 
@@ -251,6 +268,7 @@ export function getMapProblems({
     ...getRepeatProblems(visual),
     ...getClassCountProblems(visual),
     ...getLabelProblems(visual),
+    ...getScaleProblems(visual),
     ...getLimitShapeProblems(visual),
     ...getValueProblems(visual),
     ...getPlacementProblems(visual),

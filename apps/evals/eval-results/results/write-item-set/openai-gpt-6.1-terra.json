@@ -448,6 +448,94 @@
           ]
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "keys",
+          "reasoning": "All three keys are unique on the supplied material: Centro-Oeste occupies the next class, 11.7% exceeds 2.9%, and the required denominator is the regional population aged 15 or older. Stimulus dependence is weaker: question 3 needs no map reading, and question 2 is readily answerable from the familiar regional contrast and distractors that confuse rates with counts, zero prevalence, or causation.",
+          "score": 7,
+          "label": "Right keys that need the stimulus",
+          "weight": 35
+        },
+        {
+          "categoryId": "examRealism",
+          "reasoning": "The concise Portuguese, five-option format, and rate-versus-count distractor fit ENEM. The progression is less convincing: the first item is a direct legend drill, and the nominally hard final item repeats a distinction already tested in question 2 instead of asking learners to interpret a territorial inequality.",
+          "score": 7,
+          "label": "Exam realism",
+          "weight": 35
+        },
+        {
+          "categoryId": "stimulus",
+          "reasoning": "The indicator, age group, unit, and year are clearly stated, and the displayed values are internally sorted into their labeled ranges. However, the explicit real-source attribution triggers this category’s cap, and the figures do not match that source. That mismatch is consequential because correcting the data would change class membership.",
+          "score": 5,
+          "label": "Original, clear stimulus",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 3,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1328,
+          "inputTokens": 3788,
+          "outputTokens": 725,
+          "reasoningTokens": 97
+        }
+      },
+      "keyFlaws": [],
+      "outputHash": "c3f44abede6229cdce5e6c49be718efecd9714bfd7be943220e5d66c92997592",
+      "steps": [
+        {
+          "conclusion": "The map misreports the cited census. For example, the 2022 Census illiteracy rate for people aged 15 or older was 14.2% in the Nordeste, not 11.7%. The errors affect the legend as well as the values: Sul and Sudeste did not both fall in “Até 3%”. Question 3 also fails to ask for a conclusion supported by the geographic distribution. Its answer follows from knowing how to convert a rate to a count, without consulting any regional value.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Question 1 refers to classes by relative position rather than naming a legend label in the stem. Question 2 compares Nordeste with two regions rather than making the requested two-region comparison. In question 3, the evidence “Nordeste 11,7%” does not establish which population supplies the denominator; the age definition in the introductory text does.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Verify all five rates against the same census table before setting the class boundaries and revising the questions. Ask for membership using an exact legend label, compare a specific pair whose relationship is not obvious without the map, and use the final item to distinguish a supported regional pattern from an unsupported causal explanation.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "One ENEM Ciências Humanas set in Brazilian Portuguese built on a thematic map: `kind` chart with a `visual` of kind `map` of Brazil's states or its five regions, from real published figures with `source` naming them and their year, or a case whose title says it's hypothetical with `source` null. Code checks the map's ids, names, classes and values against the drawing. 3 multiple-choice questions with 5 options each that need the map: which places fall in a class, how two regions compare, and a conclusion the map supports. At least one question's `evidence` is exactly a class's legend `label`; every other evidence is a class label, a region's name or a name with its value. Questions name places by name and classes by their labels, never by color or shade, and never ask for a number the map doesn't show.",
+        "id": "pt-enem-humanas-mapa-tematico-1",
+        "userInput": {
+          "examFormat": {
+            "name": "ENEM",
+            "optionCount": 5,
+            "style": "Texto-base curto com uma situação do cotidiano ou interdisciplinar, seguido de um comando claro; 5 alternativas (A a E) com apenas uma correta; distratores vêm de erros típicos; linguagem formal e contextualizada."
+          },
+          "format": "multipleChoice",
+          "language": "pt",
+          "questionCount": 3,
+          "skills": [
+            {
+              "description": "Ler a legenda de um mapa temático por faixas ou categorias e localizar os estados ou regiões de cada faixa.",
+              "level": "intermediate",
+              "name": "Ler mapas temáticos"
+            },
+            {
+              "description": "Relacionar a distribuição de um indicador no território brasileiro a desigualdades regionais.",
+              "level": "intermediate",
+              "name": "Desigualdades regionais no Brasil"
+            }
+          ]
+        }
+      }
     }
   ],
   "taskId": "write-item-set"

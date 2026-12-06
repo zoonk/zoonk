@@ -434,6 +434,31 @@ describe(getMapProblems, () => {
     ]);
   });
 
+  it("sends back amounts in order written as categories, and keeps categories that only carry a number", () => {
+    const amounts = regionsMap({
+      classes: [
+        { label: "Abaixo de 5%", regions: [["BR-S", null]], upTo: null },
+        { label: "5%–10%", regions: [["BR-SE", null]], upTo: null },
+        { label: "Acima de 10%", regions: [["BR-NE", null]], upTo: null },
+      ],
+      scale: "categories",
+      unit: null,
+    });
+
+    expect(check(amounts)).toStrictEqual([expect.stringContaining("make it a `ranges` map")]);
+
+    const zones = regionsMap({
+      classes: [
+        { label: "Zona 1", regions: [["BR-S", null]], upTo: null },
+        { label: "Zona 2", regions: [["BR-SE", null]], upTo: null },
+      ],
+      scale: "categories",
+      unit: null,
+    });
+
+    expect(check(zones)).toStrictEqual([]);
+  });
+
   it("asks a ranges map of states or regions for every one of them, with DC optional", () => {
     const partial = regionsMap({
       classes: [
