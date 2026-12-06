@@ -134,4 +134,15 @@ describe(dataTableWorkflow, () => {
     await expect(readDataTableLookup(request)).resolves.toStrictEqual({ fresh: true, table: null });
     expect(checkCitedFacts).not.toHaveBeenCalled();
   });
+
+  it("caches nothing when the research itself fails, so the next lesson looks again", async () => {
+    const { request } = lookup();
+    vi.mocked(findDataTable).mockRejectedValue(new Error("Search is down"));
+
+    await expect(dataTableWorkflow({ privateInput: false, request })).rejects.toThrow(
+      "Search is down",
+    );
+
+    await expect(readDataTableLookup(request)).resolves.toMatchObject({ fresh: false });
+  });
 });

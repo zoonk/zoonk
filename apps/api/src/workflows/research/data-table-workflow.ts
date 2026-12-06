@@ -59,19 +59,10 @@ export async function dataTableWorkflow(input: DataTableRequestInput): Promise<v
 
   const { workflowRunId } = getWorkflowMetadata();
 
-  const [result] = await Promise.allSettled([
-    confirmFirstCandidate({
-      ...input,
-      analytics: { ...input.analytics, contentScope: "shared", traceId: workflowRunId },
-    }),
-  ]);
-
-  await recordDataTableLookupStep({
-    confirmed: result.status === "fulfilled" ? result.value : null,
-    request: input.request,
+  const confirmed = await confirmFirstCandidate({
+    ...input,
+    analytics: { ...input.analytics, contentScope: "shared", traceId: workflowRunId },
   });
 
-  if (result.status === "rejected") {
-    throw result.reason;
-  }
+  await recordDataTableLookupStep({ confirmed, request: input.request });
 }
