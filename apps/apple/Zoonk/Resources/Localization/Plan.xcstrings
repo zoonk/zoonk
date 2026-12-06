@@ -26907,130 +26907,60 @@
         }
       }
     },
-    "Nothing changed. To fit more of %@, move your end date to %@." : {
+    "Nothing changed. To fit more of %@, move your end date." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts geändert. Damit mehr von %1$@ hineinpasst, verschiebe dein Enddatum auf %2$@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Nothing changed. To fit more of %1$@, move your end date to %2$@."
+            "value" : "Nichts hat sich geändert. Damit mehr von %@ in deinen Plan passt, verschieb dein Enddatum."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cambió nada. Para incluir más de %1$@, cambia la fecha de finalización a %2$@."
+            "value" : "No cambió nada. Para incluir más de %@, pospón tu fecha de finalización."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’a changé. Pour intégrer davantage de %1$@, repousse ta date de fin au %2$@."
+            "value" : "Rien n’a changé. Pour faire plus de place à %@, repousse ta date de fin."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è cambiato nulla. Per fare spazio a più %1$@, sposta la data di fine a %2$@."
+            "value" : "Non è cambiato nulla. Per includere più %@, sposta la data di fine."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何も変わりません。%1$@をもっと計画に入れるには、終了日を%2$@に変更する必要があります。"
+            "value" : "変更はありません。%@をもっと学習計画に入れるには、終了日を延ばす必要があります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "변경된 내용이 없어요. %1$@을(를) 더 계획에 넣으려면 종료일을 %2$@로 옮겨 보세요."
+            "value" : "변경된 내용이 없어요. %@을(를) 더 넣으려면 종료일을 늦춰 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic się nie zmieniło. Żeby zmieścić więcej z %1$@, przesuń datę zakończenia: %2$@."
+            "value" : "Nic się nie zmieniło. Aby zmieścić więcej materiału z zakresu %@, przesuń datę końcową."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada mudou. Para incluir mais aulas de %1$@, mude a data final para %2$@."
+            "value" : "Nada mudou. Para incluir mais conteúdo de %@, adie a data final."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiçbir şey değişmedi. Daha fazla %1$@ çalışabilmek için bitiş tarihini %2$@ yap."
-          }
-        }
-      }
-    },
-    "Nothing changed. To fit more of %@, study %@ a day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es hat sich nichts geändert. Damit mehr von %1$@ hineinpasst, lerne %2$@ pro Tag."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Nothing changed. To fit more of %1$@, study %2$@ a day."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hubo cambios. Para incluir más de %1$@, estudia %2$@ al día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien n’a changé. Pour inclure davantage de %1$@ dans ton plan, étudie %2$@ par jour."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è cambiato nulla. Per includere più %1$@, studia %2$@ al giorno."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "変更はありません。%1$@をもっと学習計画に入れるには、1日の学習時間を%2$@に増やしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "변경된 내용이 없어요. %1$@를 더 포함하려면 하루 학습 시간을 %2$@으로 늘려 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nic się nie zmieniło. Żeby uwzględnić więcej z %1$@, ucz się %2$@ dziennie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada mudou. Para incluir mais aulas de %1$@, estude %2$@ por dia."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiçbir şey değişmedi. %1$@ için daha fazla yer açmak için günde %2$@ çalış."
+            "value" : "Hiçbir şey değişmedi. Daha fazla %@ sığdırmak için bitiş tarihini ileri al."
           }
         }
       }

@@ -273,17 +273,16 @@ private struct PlanFocusSection: View {
       [.focusAreas(areas)] + (remedy.map { [$0.edit] } ?? []),
       unchanged: areas.isEmpty
         ? nil
-        : { [today = plan.today] in
-          Self.unchangedSentence($0, remedy: $1, areas: areas, today: today)
-        })
+        : { Self.unchangedSentence($0, remedy: $1, areas: areas) })
 
     if saved {
       picked = nil
     }
   }
 
+  /// The button names the time or the date, so the sentence says only which one it takes.
   private static func unchangedSentence(
-    _ reason: UnchangedReason, remedy: FocusRemedy?, areas: [String], today: String
+    _ reason: UnchangedReason, remedy: FocusRemedy?, areas: [String]
   ) -> String {
     let names = areas.formatted(.list(type: .and))
 
@@ -291,17 +290,10 @@ private struct PlanFocusSection: View {
     case (.alreadyIn, _):
       String(
         localized: "Nothing changed. All \(names) lessons are already in your plan.", table: "Plan")
-    case (.cantMove, .minutes(let minutes)):
+    case (.cantMove, .date):
       String(
-        localized:
-          "Nothing changed. To fit more of \(names), study \(planDurationText(minutes: Double(minutes))) a day.",
-        table: "Plan")
-    case (.cantMove, .date(let date)):
-      String(
-        localized:
-          "Nothing changed. To fit more of \(names), move your end date to \(PlanDate.format(date, .sentence, today: today)).",
-        table: "Plan")
-    case (.cantMove, .none):
+        localized: "Nothing changed. To fit more of \(names), move your end date.", table: "Plan")
+    case (.cantMove, .minutes), (.cantMove, .none):
       String(
         localized: "Nothing changed. To fit more of \(names), study longer each day.", table: "Plan"
       )
