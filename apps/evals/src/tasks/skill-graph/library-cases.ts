@@ -29,6 +29,8 @@ export type SkillGraphExpected = {
   noCourses?: string[];
   noSkillTerms?: string[];
   noReuse?: string[];
+  /** The first skill that works a whole case of the ask (`outcome`) starts within this many lessons. */
+  outcomeWithinLessons?: number;
   practitionerCourse?: boolean;
   reuse?: string[];
   writtenOptionSection?: string;
