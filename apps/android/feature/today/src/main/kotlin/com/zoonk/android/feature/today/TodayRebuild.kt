@@ -22,9 +22,9 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NoticeListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Today
@@ -83,7 +83,7 @@ internal fun TodayRebuildRow(
             },
             leading = {
                 if (failed) {
-                    MarkIcon(R.drawable.ic_warning, tint = MaterialTheme.zoonk.warning)
+                    PlaceMark(R.drawable.ic_warning, tint = MaterialTheme.zoonk.warning)
                 } else {
                     CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp)
                 }

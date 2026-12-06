@@ -28,8 +28,8 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalAudience
 
@@ -159,6 +159,6 @@ internal fun PlanAudienceRow(
         headline = { Text(audienceName(practitioner = true)) },
         modifier = modifier,
         onClick = onOpen,
-        leading = { MarkIcon(R.drawable.ic_work) },
+        leading = { PlaceMark(R.drawable.ic_work) },
     )
 }
