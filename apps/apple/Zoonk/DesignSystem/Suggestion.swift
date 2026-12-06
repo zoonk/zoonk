@@ -33,8 +33,11 @@ struct SuggestionMark: View {
 
 /// Main's `SuggestionHeader`: a suggestion's title alone, starting on the edge its lines and buttons
 /// start on, the kind's mark staying with its line; at a sheet title's size in its sheet.
+/// In its sheet the title's row holds the sheet's close button, as main's sheet header does, so no
+/// empty bar stands over it.
 struct SuggestionHeader: View {
   @Environment(\.isInSuggestionSheet) private var isInSheet
+  @Environment(\.dismiss) private var dismiss
 
   let title: Text
 
@@ -43,10 +46,36 @@ struct SuggestionHeader: View {
   }
 
   var body: some View {
+    if isInSheet {
+      HStack(alignment: .firstTextBaseline, spacing: 12) {
+        styled
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+        Button(role: .close) { dismiss() }
+          .buttonStyle(.glass)
+          .buttonBorderShape(.circle)
+          .controlSize(.large)
+      }
+      .preference(key: SuggestionHeaderCloses.self, value: true)
+    } else {
+      styled
+    }
+  }
+
+  private var styled: some View {
     title
       .typeStyle(isInSheet ? .sheetTitle : .note.weight(.semibold))
       .foregroundStyle(Color(.foreground))
       .accessibilityAddTraits(.isHeader)
+  }
+}
+
+/// A suggestion's header drew the sheet's close button on its own row.
+private struct SuggestionHeaderCloses: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 
@@ -417,6 +446,7 @@ struct SuggestionSheet<Content: View>: View {
 
   @State private var size = SuggestionSheetSize()
   @State private var homeIndicator: CGFloat = 0
+  @State private var headerCloses = false
 
   var body: some View {
     NavigationStack {
@@ -424,6 +454,8 @@ struct SuggestionSheet<Content: View>: View {
         .environment(\.isInSuggestionSheet, true)
         .environment(size)
         .sheetClose { dismiss() }
+        .toolbarVisibility(headerCloses ? .hidden : .automatic, for: .navigationBar)
+        .onPreferenceChange(SuggestionHeaderCloses.self) { headerCloses = $0 }
     }
     .onGeometryChange(for: CGFloat.self) {
       $0.safeAreaInsets.bottom
@@ -461,7 +493,9 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
       }
       .controlSize(.large)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding()
+      .padding(.vertical)
+      // On the edges the bar's buttons take, as a list's rows do.
+      .listMarginsPadding()
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
     .onScrollGeometryChange(for: CGFloat.self) { geometry in

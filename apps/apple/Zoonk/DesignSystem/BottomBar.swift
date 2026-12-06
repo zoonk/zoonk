@@ -522,6 +522,25 @@ extension View {
   }
 }
 
+extension View {
+  /// Its sides on the margins a list lays its rows in, where a bar's buttons start and end: words
+  /// outside a list, such as a sheet's, line up with the bar under them.
+  func listMarginsPadding() -> some View {
+    modifier(ListMarginsPadding())
+  }
+}
+
+private struct ListMarginsPadding: ViewModifier {
+  @State private var margins: NSDirectionalEdgeInsets?
+
+  func body(content: Content) -> some View {
+    content
+      .padding(.leading, margins?.leading ?? 16)
+      .padding(.trailing, margins?.trailing ?? 16)
+      .background(ListMarginsReader { margins = $0 })
+  }
+}
+
 /// The system's least margins for a screen's content, the ones a list lays its rows in, read from
 /// the controller that holds the bar as they change with the width.
 private struct ListMarginsReader: UIViewRepresentable {
