@@ -75,8 +75,43 @@ describe(analyzeMock, () => {
     });
 
     expect(result.topics).toStrictEqual([
-      { area: "Natural Sciences", correct: 2, name: "Ecology", skillId: "ecology", total: 2 },
-      { area: "Math", correct: 0, name: "Fractions", skillId: "fractions", total: 2 },
+      {
+        area: "Natural Sciences",
+        correct: 2,
+        name: "Ecology",
+        points: { asked: 2, earned: 2 },
+        skillId: "ecology",
+        total: 2,
+      },
+      {
+        area: "Math",
+        correct: 0,
+        name: "Fractions",
+        points: { asked: 2, earned: -1 },
+        skillId: "fractions",
+        total: 2,
+      },
+    ]);
+  });
+
+  it("adds up each topic's points where the notice gives a question more than 1", () => {
+    const two = { part: null, points: 2, wrongPenalty: 0 };
+    const one = { part: null, points: 1, wrongPenalty: 0 };
+
+    const result = analyzeMock({
+      answers: [
+        answer({ marking: two }),
+        answer({ marking: two }),
+        answer({ marking: one, outcome: "wrong" }),
+      ],
+      conditions: conditions("raw"),
+      minutesUsed: 5,
+      preparation: null,
+      previous: null,
+    });
+
+    expect(result.topics).toMatchObject([
+      { correct: 2, points: { asked: 5, earned: 4 }, total: 3 },
     ]);
   });
 

@@ -45,7 +45,11 @@ internal const val POINTS_NOTES = """"scoreNotes":{"counts":"points","noticeScor
 
 /** A scaled exam's primary points (ЕГЭ physics: 12 tasks at 1 point, 8 at 2), before the real exam converts them. */
 internal const val RAW_POINTS =
-    """"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[]}"""
+    """"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[]},
+    "areas":[{"correct":6,"name":"Mechanics","colorKey":"math","points":{"asked":14,"earned":9},"score":null,"secondsPerQuestion":95,"targetSecondsPerQuestion":null,"total":10},
+    {"correct":5,"name":"Electrodynamics","colorKey":"science","points":{"asked":14,"earned":7},"score":null,"secondsPerQuestion":80,"targetSecondsPerQuestion":null,"total":10}],
+    "topics":[{"area":"Mechanics","correct":6,"name":"Kinematics","points":{"asked":14,"earned":9},"skillId":"s1","total":10},
+    {"area":"Electrodynamics","correct":5,"name":"Circuits","points":{"asked":14,"earned":7},"skillId":"s2","total":10}],"correct":11,"total":20"""
 
 internal const val RAW_POINTS_NOTES =
     """"scoreNotes":{"counts":"rawPoints","noticeScoring":null,"relative":false,
