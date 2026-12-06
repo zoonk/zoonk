@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+// oxlint-disable-next-line zoonk/no-current-prompt-version -- The go-deeper cache must skip older replies that ask for clarification.
+import { getLessonQuestionPromptVersion } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { prisma } from "@zoonk/db";
 import { type ContentAudience, type GoalAudienceChoice } from "@zoonk/db/enums";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -9,6 +11,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { findMemoryForTask } from "../memory/get-memory-for-task";
+import { buildLibraryQuestionContextSnapshot } from "./_utils/library-context-snapshot";
+import { getLessonQuestionAccess } from "./_utils/question-access";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
 
@@ -33,17 +37,38 @@ async function screenIn(audience: ContentAudience | null) {
     throw new Error("Expected the lesson's two screens");
   }
 
-  await prisma.tutorSharedAnswer.createMany({
-    data: [step, nextStep].map((screen) => ({
-      answer: SHARED_ANSWER,
-      model: "openai/gpt-6-luna",
-      promptVersion: "lesson-question-test",
-      question: "I want to go deeper",
-      runId: `run-${randomUUID()}`,
-      stepId: screen.id,
-      suggestion: "deeper" as const,
-    })),
-  });
+  const reader = await userFixture();
+  const access = await getLessonQuestionAccess({ lessonId: lesson.id, userId: reader.id });
+
+  if (access.status !== "ready") {
+    throw new Error("Expected a readable lesson");
+  }
+
+  const data = await Promise.all(
+    [step, nextStep].map(async (screen) => {
+      const snapshot = await buildLibraryQuestionContextSnapshot({
+        context: { kind: "step", stepId: screen.id, stepNumber: screen.position + 1 },
+        lesson: access.lesson,
+        userId: reader.id,
+      });
+
+      if (snapshot.status !== "ready") {
+        throw new Error("Expected a ready snapshot");
+      }
+
+      return {
+        answer: SHARED_ANSWER,
+        model: "openai/gpt-6-luna",
+        promptVersion: getLessonQuestionPromptVersion(snapshot.contextSnapshot),
+        question: "I want to go deeper",
+        runId: `run-${randomUUID()}`,
+        stepId: screen.id,
+        suggestion: "deeper" as const,
+      };
+    }),
+  );
+
+  await prisma.tutorSharedAnswer.createMany({ data });
 
   return { course, lesson, nextStep, step };
 }
@@ -193,7 +218,7 @@ describe("who the tutor writes for on a screen", () => {
   it.each([
     { case: "the judge's verdict", judgedPractitioner: true, proposal: false },
     { case: "an open switch", judgedPractitioner: null, proposal: true },
-    { case: "a choice not yet built", choice: "practitioner", judgedPractitioner: false },
+    { case: "a newer choice after declining", choice: "practitioner", judgedPractitioner: false },
   ] as const)(
     "answers an in-field general screen privately at practitioner depth after $case",
     async (setup) => {
@@ -207,6 +232,10 @@ describe("who the tutor writes for on a screen", () => {
 
       if ("proposal" in setup && setup.proposal) {
         await proposeAudience({ audience: "practitioner", planId: plan.id, status: "proposed" });
+      }
+
+      if ("choice" in setup) {
+        await proposeAudience({ audience: "practitioner", planId: plan.id, status: "declined" });
       }
 
       const asked = await tapDeeper({ screen, userId: user.id });

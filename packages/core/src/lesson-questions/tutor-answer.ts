@@ -3,13 +3,7 @@ import {
   type LessonQuestionAnswerCompletion,
   streamLessonQuestionAnswer,
 } from "@zoonk/ai/tasks/lessons/lesson-question";
-import {
-  type ItemScopeContext,
-  type LessonQuestionContextSnapshot,
-  type PlanScopeContext,
-  type SubjectScopeContext,
-  type TutorScreenContext,
-} from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { joinStepTexts, streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import {
   type GoalTutorAppToolRequest,
@@ -27,6 +21,7 @@ import { keepAllowedMarkdownLinks } from "@zoonk/utils/markdown-links";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { type MemoryChange } from "../memory/memory-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
+import { getLessonScreen } from "./_utils/lesson-screen";
 import { toAppToolResult } from "./_utils/tutor-app-tool-result";
 import { isGoalTutorAnswer } from "./_utils/tutor-model";
 import { toPlanChangeModelResult } from "./_utils/tutor-plan-change-result";
@@ -171,26 +166,6 @@ const WEB_ADDRESS = /^https?:\/\//iu;
 function keepWebLinks(markdown: string): string {
   return keepAllowedMarkdownLinks({ isAllowed: (href) => WEB_ADDRESS.test(href), markdown })
     .markdown;
-}
-
-function isStandaloneScreen(
-  screen: TutorScreenContext | undefined,
-): screen is Exclude<TutorScreenContext, ItemScopeContext | SubjectScopeContext> {
-  return screen !== undefined && screen.scope.kind !== "item" && screen.scope.kind !== "subject";
-}
-
-function isGoalSnapshot(snapshot: LessonQuestionContextSnapshot): snapshot is PlanScopeContext {
-  return snapshot.scope.kind === "plan";
-}
-
-function getLessonScreen(snapshot: LessonQuestionContextSnapshot) {
-  const screen = isGoalSnapshot(snapshot) ? snapshot.screen : snapshot;
-
-  if (!isStandaloneScreen(screen)) {
-    throw new Error("A shared answer needs the lesson screen it's about");
-  }
-
-  return screen;
 }
 
 export function startTutorAnswer(claim: ClaimedAnswer): TutorAnswerRun {
