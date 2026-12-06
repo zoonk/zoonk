@@ -1,6 +1,6 @@
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
-import { matchAreas, namesArea, namesSubject } from "./plan-edit-areas";
+import { listNamedSubjects, matchAreas } from "./plan-edit-areas";
 import {
   type DateOperation,
   type TimeOperation,
@@ -149,10 +149,7 @@ function toFocusParts({
   return joinPartsByArea({ language: context.language, parts: named });
 }
 
-/**
- * The model can take "mais história" for all of Ciências Humanas. A whole area whose subjects the
- * request names, while it never names the area itself, is those subjects.
- */
+/** The model can take "mais história" for all of Ciências Humanas: the subjects named narrow it. */
 function toNamedSubjectParts({
   areas,
   context,
@@ -162,20 +159,17 @@ function toNamedSubjectParts({
   context: Context;
   parts: readonly FocusPart[];
 }): FocusPart[] {
-  const request = context.request ?? "";
-
   return areas.flatMap((area) => {
     const own = (context.skills ?? []).filter((skill) => skill.area === area && skill.subject);
-    const subjects = new Set(own.flatMap((skill) => (skill.subject ? [skill.subject] : [])));
-    const named = [...subjects].filter((subject) => namesSubject({ request, subject }));
 
-    const whole =
-      parts.some((part) => part.area === area) ||
-      named.length === 0 ||
-      named.length === subjects.size ||
-      namesArea({ area, areas: context.areas, request });
+    const named = listNamedSubjects({
+      area,
+      areas: context.areas,
+      request: context.request ?? "",
+      subjects: [...new Set(own.flatMap((skill) => (skill.subject ? [skill.subject] : [])))],
+    });
 
-    return whole
+    return parts.some((part) => part.area === area)
       ? []
       : named.map((subject) => ({
           area,

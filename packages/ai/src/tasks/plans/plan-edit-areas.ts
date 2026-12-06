@@ -39,11 +39,17 @@ function toWords(text: string): string[] {
   return normalizeIdentityText(text).split("-");
 }
 
+/** Where the request says the words, as a whole-word match, or null when it doesn't. */
+function findWords({ request, words }: { request: string; words: string }): number | null {
+  const at = `-${normalizeIdentityText(request)}-`.indexOf(`-${normalizeIdentityText(words)}-`);
+  return at === -1 ? null : at;
+}
+
 /**
- * Whether the request names an area by a word no other area's name has, such as "humanas" for
- * Ciências Humanas next to Ciências da Natureza.
+ * Where the request first names an area by a word no other area's name has, such as "humanas" for
+ * Ciências Humanas next to Ciências da Natureza, or null when it doesn't.
  */
-export function namesArea({
+function findAreaMention({
   area,
   areas,
   request,
@@ -51,19 +57,43 @@ export function namesArea({
   area: string;
   areas: readonly string[];
   request: string;
-}): boolean {
-  const said = new Set(toWords(request));
-
+}): number | null {
   const shared = new Set(
     areas.filter((other) => other !== area).flatMap((other) => toWords(other)),
   );
 
-  return toWords(area).some(
-    (word) => word.length >= MIN_WORD_LENGTH && !shared.has(word) && said.has(word),
-  );
+  const found = toWords(area)
+    .filter((word) => word.length >= MIN_WORD_LENGTH && !shared.has(word))
+    .flatMap((word) => findWords({ request, words: word }) ?? []);
+
+  return found.length > 0 ? Math.min(...found) : null;
 }
 
-/** Whether the request says the subject's whole name, such as "direito penal". */
-export function namesSubject({ request, subject }: { request: string; subject: string }): boolean {
-  return `-${normalizeIdentityText(request)}-`.includes(`-${normalizeIdentityText(subject)}-`);
+/**
+ * The subjects of an area the request asks for by their whole names ("direito penal"), or none when
+ * it means the whole area: it names every subject, or names the area before any of them ("mais
+ * humanas, história também"). Named after them, the area only says where they sit ("mais história,
+ * é o que mais cai em humanas").
+ */
+export function listNamedSubjects({
+  area,
+  areas,
+  request,
+  subjects,
+}: {
+  area: string;
+  areas: readonly string[];
+  request: string;
+  subjects: readonly string[];
+}): string[] {
+  const mentions = subjects.flatMap((subject) => {
+    const at = findWords({ request, words: subject });
+    return at === null ? [] : [{ at, subject }];
+  });
+
+  const areaAt = findAreaMention({ area, areas, request });
+  const firstAt = Math.min(...mentions.map((mention) => mention.at));
+  const whole = mentions.length === subjects.length || (areaAt !== null && areaAt < firstAt);
+
+  return whole ? [] : mentions.map((mention) => mention.subject);
 }

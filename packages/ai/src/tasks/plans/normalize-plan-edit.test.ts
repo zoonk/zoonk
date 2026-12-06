@@ -309,6 +309,10 @@ describe(normalizePlanEdit, () => {
       expected: [{ area: "Ciências Humanas", name: "História", skillIds: ["republic"] }],
       request: "quero estudar mais história",
     },
+    {
+      expected: [{ area: "Ciências Humanas", name: "História", skillIds: ["republic"] }],
+      request: "quero estudar mais história, é o que mais cai pra mim em humanas",
+    },
     { expected: [], request: "quero mais ciências humanas, história também" },
   ])(
     "narrows a whole area to the subject the learner names ($request)",
