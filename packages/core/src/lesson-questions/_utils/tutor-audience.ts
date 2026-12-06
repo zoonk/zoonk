@@ -5,7 +5,7 @@ import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 
 type AudienceQuestion = Pick<LessonQuestion, "goalId" | "threadId">;
 
-type ScreenCourse = { id: string | null; practitioner: boolean };
+type Screen = { practitioner: boolean } & ({ courseId: string | null } | { skillId: string });
 
 type AudienceGoal = Pick<
   Goal,
@@ -23,17 +23,17 @@ export type TutorAudience = {
 
 const audienceCourseSelect = { audience: true, id: true } as const;
 
-async function findScreenCourse({
+async function findScreen({
   threadId,
   transaction,
 }: {
   threadId: string;
   transaction: TransactionClient;
-}): Promise<ScreenCourse | null> {
+}): Promise<Screen | null> {
   const thread = await transaction.lessonQuestionThread.findUnique({
     select: {
       chapter: { select: { homeCourse: { select: audienceCourseSelect } } },
-      item: { select: { skill: { select: { audience: true } } } },
+      item: { select: { skill: { select: { audience: true } }, skillId: true } },
       libraryLesson: {
         select: {
           homeChapter: { select: { homeCourse: { select: audienceCourseSelect } } },
@@ -48,17 +48,17 @@ async function findScreenCourse({
     const course = thread.libraryLesson.homeChapter?.homeCourse;
     const audience = getLessonAudience({ course, skill: thread.libraryLesson.skills[0]?.skill });
 
-    return { id: course?.id ?? null, practitioner: audience === "practitioner" };
+    return { courseId: course?.id ?? null, practitioner: audience === "practitioner" };
   }
 
   const chapterCourse = thread?.chapter?.homeCourse;
 
   if (chapterCourse) {
-    return { id: chapterCourse.id, practitioner: chapterCourse.audience === "practitioner" };
+    return { courseId: chapterCourse.id, practitioner: chapterCourse.audience === "practitioner" };
   }
 
   return thread?.item
-    ? { id: null, practitioner: thread.item.skill.audience === "practitioner" }
+    ? { practitioner: thread.item.skill.audience === "practitioner", skillId: thread.item.skillId }
     : null;
 }
 
@@ -146,15 +146,41 @@ function leansPractitioner({
   return goal.audienceJudgedPractitioner === true;
 }
 
-function decide({
+async function isInField({
+  courseId,
+  screen,
+  transaction,
+}: {
+  courseId: string;
+  screen: Screen;
+  transaction: TransactionClient;
+}): Promise<boolean> {
+  if ("courseId" in screen) {
+    return screen.courseId === courseId;
+  }
+
+  const membership = await transaction.chapterSkill.findFirst({
+    select: { skillId: true },
+    where: {
+      chapter: { OR: [{ homeCourseId: courseId }, { courses: { some: { courseId } } }] },
+      skillId: screen.skillId,
+    },
+  });
+
+  return membership !== null;
+}
+
+async function decide({
   audienceSwitch,
   goal,
   screen,
+  transaction,
 }: {
   audienceSwitch: AudienceSwitch | null;
   goal: AudienceGoal | null;
-  screen: ScreenCourse | null;
-}): Omit<TutorAudience, "switchId"> {
+  screen: Screen | null;
+  transaction: TransactionClient;
+}): Promise<Omit<TutorAudience, "switchId">> {
   if (!screen) {
     return {
       practitioner: goal ? leansPractitioner({ audienceSwitch, goal }) : false,
@@ -166,13 +192,13 @@ function decide({
     return { practitioner: true, private: false };
   }
 
-  const inGeneralPlan =
-    goal &&
+  const privatePractitioner =
+    goal?.primaryCourseId &&
     goal.audience !== "practitioner" &&
-    screen.id !== null &&
-    screen.id === goal.primaryCourseId;
+    leansPractitioner({ audienceSwitch, goal }) &&
+    (await isInField({ courseId: goal.primaryCourseId, screen, transaction }));
 
-  return inGeneralPlan && leansPractitioner({ audienceSwitch, goal })
+  return privatePractitioner
     ? { practitioner: true, private: true }
     : { practitioner: false, private: false };
 }
@@ -192,7 +218,7 @@ export async function decideTutorAudience({
   const { goalId } = question;
 
   const [screen, goal, audienceSwitch] = await Promise.all([
-    findScreenCourse({ threadId: question.threadId, transaction }),
+    findScreen({ threadId: question.threadId, transaction }),
     goalId
       ? transaction.goal.findUnique({
           select: {
@@ -207,8 +233,10 @@ export async function decideTutorAudience({
     goalId ? findAudienceSwitch({ goalId, transaction }) : null,
   ]);
 
-  return {
-    ...decide({ audienceSwitch, goal, screen }),
-    switchId: await toShownSwitch({ audienceSwitch, threadId: question.threadId, transaction }),
-  };
+  const [audience, switchId] = await Promise.all([
+    decide({ audienceSwitch, goal, screen, transaction }),
+    toShownSwitch({ audienceSwitch, threadId: question.threadId, transaction }),
+  ]);
+
+  return { ...audience, switchId };
 }
