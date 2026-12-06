@@ -852,7 +852,7 @@ export const CLINICAL_PREGNANCY_QUESTION_SCREEN = {
 const NON_VISUALIZED_LOSS_STEP = {
   answerable: false,
   content: {
-    text: "Uma perda gestacional não visualizada (bioquímica) é um beta-hCG positivo que regride antes de qualquer localização da gestação na ultrassonografia. A ESHRE conta essas perdas na definição de perda gestacional recorrente; a ASRM conta só perdas clínicas, confirmadas por ultrassom ou histologia.",
+    text: "Uma perda gestacional não visualizada (bioquímica) é uma gestação confirmada só por beta-hCG no sangue ou na urina que se perde antes de ser localizada na ultrassonografia. A ESHRE conta essas perdas na definição de perda gestacional recorrente, e a ASRM também passou a contá-las em 2026; antes, exigia confirmação por ultrassom ou histologia.",
     title: "Perdas não visualizadas contam?",
   },
   kind: "explanation",
