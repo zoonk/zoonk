@@ -214,7 +214,7 @@ const REGISTRY: Record<string, Registration[]> = {
     {
       verdict: "marks",
       why: "the exam's shared graph, unless it's unchanged or another run's",
-      writes: ["examSkillGraph.createMany", "examSkillGraph.updateMany"],
+      writes: ["examSkillGraph.create", "examSkillGraph.updateMany"],
     },
   ],
   "library/curriculum/save-lesson-specs.ts": [
@@ -1668,7 +1668,7 @@ async function graphRepairCase(): Promise<WriterCase> {
 
   return {
     expectWritten: async () => {
-      const stored = await prisma.examSkillGraph.findUniqueOrThrow({
+      const stored = await prisma.examSkillGraph.findFirstOrThrow({
         where: { examBlueprintId: blueprint.id },
       });
 
@@ -1676,7 +1676,8 @@ async function graphRepairCase(): Promise<WriterCase> {
     },
     plan,
     root: blueprintRoot(blueprint.id),
-    write: () => addCoveredExamSkills(blueprint.id),
+    write: () =>
+      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
   };
 }
 
@@ -1709,7 +1710,7 @@ async function graphResetCase(): Promise<WriterCase> {
   return {
     expectWritten: () =>
       expect(
-        prisma.examSkillGraph.findUnique({ where: { examBlueprintId: blueprint.id } }),
+        prisma.examSkillGraph.findFirst({ where: { examBlueprintId: blueprint.id } }),
       ).resolves.toBeNull(),
     plan,
     root: blueprintRoot(blueprint.id),
@@ -1735,7 +1736,7 @@ async function sharedGraphCase(): Promise<WriterCase> {
   return {
     expectWritten: () =>
       expect(
-        prisma.examSkillGraph.findUnique({ where: { examBlueprintId: blueprint.id } }),
+        prisma.examSkillGraph.findFirst({ where: { examBlueprintId: blueprint.id } }),
       ).resolves.toMatchObject({ runId: provenance.runId }),
     plan,
     root: blueprintRoot(blueprint.id),

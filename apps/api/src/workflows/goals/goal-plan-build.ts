@@ -1,5 +1,6 @@
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { ensureExamWords } from "../research/exam-words";
 import { startPairLevelTest } from "./goal-ahead";
 import { waitForGraphInputs } from "./goal-content-inputs";
 import { type GoalContentInput } from "./goal-content-workflow";
@@ -7,7 +8,11 @@ import { type BuiltCurriculum, buildCurriculum } from "./goal-curriculum";
 import { hasOpening, openGoal } from "./goal-opening";
 import { type GoalRunContext } from "./goal-run-context";
 import { prepareWarmUp } from "./goal-warm-up";
-import { decideGoalScopeStep, keepMaterialPrivate } from "./steps/goal-curriculum-steps";
+import {
+  decideGoalScopeStep,
+  keepMaterialPrivate,
+  loadGraphInputsStep,
+} from "./steps/goal-curriculum-steps";
 import { readSavedGoalOpeningStep } from "./steps/goal-opening-steps";
 
 type BuiltPlan = {
@@ -18,6 +23,33 @@ type BuiltPlan = {
   researchId: string | null;
   scope: CurriculumScope;
 };
+
+/**
+ * The graph names its areas after the exam's subjects, so an exam in another language than the
+ * learner's is worded first, also for a goal that skipped research.
+ */
+async function withExamWords({
+  context,
+  inputs,
+}: {
+  context: GoalRunContext;
+  inputs: GoalCurriculumInputs;
+}): Promise<GoalCurriculumInputs | null> {
+  const { examBlueprintId, id, language } = inputs.goal;
+
+  if (!examBlueprintId) {
+    return inputs;
+  }
+
+  const needed = await ensureExamWords({
+    analytics: { ...context.analytics, contentScope: "shared" },
+    examBlueprintId,
+    language,
+    wait: "learner",
+  });
+
+  return needed ? loadGraphInputsStep(id) : inputs;
+}
 
 async function buildScopedPlan({
   context,
@@ -32,7 +64,7 @@ async function buildScopedPlan({
 }): Promise<BuiltPlan | null> {
   const rebuild = Boolean(input.rebuild);
 
-  const [inputs] = await Promise.all([
+  const [waited] = await Promise.all([
     decided.then((scope) =>
       waitForGraphInputs({
         initial,
@@ -42,6 +74,8 @@ async function buildScopedPlan({
     ),
     rebuild ? null : startPairLevelTest({ context, goal: initial.goal }),
   ]);
+
+  const inputs = waited && (await withExamWords({ context, inputs: waited }));
 
   if (!inputs || inputs.hasPlanGraph !== rebuild) {
     return null;

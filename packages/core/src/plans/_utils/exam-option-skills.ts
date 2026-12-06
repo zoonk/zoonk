@@ -7,6 +7,7 @@ import {
   findSubjectAreas,
   listUnchosenSubjects,
 } from "../../exams/choices/exam-choices";
+import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import { getSkillArea } from "../planner/graph-areas";
@@ -117,13 +118,22 @@ function applySharedSizes(graph: PlanGraph, shared: PlanGraph): PlanGraph {
   };
 }
 
-export async function loadExamOptionSource(goal: Pick<Goal, "examBlueprintId" | "kind">) {
-  return goal.kind === "exam" && goal.examBlueprintId
-    ? prisma.examBlueprint.findUnique({
-        select: { skillGraph: { select: { graph: true } }, structure: true },
-        where: { id: goal.examBlueprintId },
-      })
-    : null;
+type OptionGoal = Pick<Goal, "examBlueprintId" | "kind" | "language">;
+
+export async function loadExamOptionSource({ examBlueprintId, kind, language }: OptionGoal) {
+  if (kind !== "exam" || !examBlueprintId) {
+    return null;
+  }
+
+  const [blueprint, skillGraph] = await Promise.all([
+    prisma.examBlueprint.findUnique({
+      select: { structure: true },
+      where: { id: examBlueprintId },
+    }),
+    findExamSkillGraph({ examBlueprintId, language }),
+  ]);
+
+  return blueprint && { skillGraph, structure: blueprint.structure };
 }
 
 /** Sets aside the skills of the subjects the learner doesn't take, and brings in the options they do. */
@@ -133,7 +143,7 @@ export async function chooseExamOptionSkills({
   picks,
   readSource = () => loadExamOptionSource(goal),
 }: {
-  goal: Pick<Goal, "examBlueprintId" | "kind">;
+  goal: OptionGoal;
   graph: PlanGraph;
   picks: ExamPicks;
   readSource?: () => ReturnType<typeof loadExamOptionSource>;

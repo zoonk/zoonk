@@ -116,7 +116,7 @@ function mockMissingOptions({ readingId, word }: { readingId: string; word: stri
 }
 
 async function loadGraph(examBlueprintId: string) {
-  const stored = await prisma.examSkillGraph.findUniqueOrThrow({ where: { examBlueprintId } });
+  const stored = await prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId } });
   return parsePlanGraph(stored.graph);
 }
 
@@ -132,7 +132,9 @@ describe(saveReconciledExamGraph, () => {
     const word = uniqueWord();
     mockMissingOptions({ readingId: reading.id, word });
 
-    await expect(addCoveredExamSkills(blueprint.id)).resolves.toStrictEqual([
+    await expect(
+      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
+    ).resolves.toStrictEqual([
       `Ler textos em ${ENGLISH} ${word}`,
       `Ler textos em ${SPANISH} ${word}`,
     ]);
@@ -166,7 +168,10 @@ describe(saveReconciledExamGraph, () => {
       }),
     ).resolves.toHaveLength(2);
 
-    await expect(addCoveredExamSkills(blueprint.id)).resolves.toStrictEqual([]);
+    await expect(
+      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
+    ).resolves.toStrictEqual([]);
+
     expect(checkCoverage).toHaveBeenCalledOnce();
   });
 
@@ -188,7 +193,7 @@ describe(saveReconciledExamGraph, () => {
 
     mockDecision(spanish.id);
 
-    await addCoveredExamSkills(blueprint.id);
+    await addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language });
 
     const repaired = await loadGraph(blueprint.id);
 
@@ -206,7 +211,7 @@ describe(saveReconciledExamGraph, () => {
       visibility: "public",
     });
 
-    await addCoveredExamSkills(blueprint.id);
+    await addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language });
     const repaired = await loadGraph(blueprint.id);
     const added = repaired.skills.find((skill) => skill.area === SPANISH);
     const skill = await prisma.skill.findUniqueOrThrow({ where: { id: added?.skillId } });
@@ -220,7 +225,7 @@ describe(saveReconciledExamGraph, () => {
     const courseId = graph.skills[0]?.courseIds[0];
     await prisma.course.update({ data: { country: null }, where: { id: courseId } });
     mockMissingOptions({ readingId: reading.id, word: uniqueWord() });
-    await addCoveredExamSkills(blueprint.id);
+    await addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language });
     const repaired = await loadGraph(blueprint.id);
     const added = repaired.skills.find((skill) => skill.area === SPANISH);
 
@@ -241,6 +246,7 @@ describe(saveReconciledExamGraph, () => {
     const goal = await goalFixture({
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       userId: user.id,
     });
 
@@ -310,7 +316,9 @@ describe(saveReconciledExamGraph, () => {
       userPrompt: "",
     });
 
-    await expect(addCoveredExamSkills(blueprint.id)).resolves.toHaveLength(1);
+    await expect(
+      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
+    ).resolves.toHaveLength(1);
 
     const shared = await loadGraph(blueprint.id);
 
@@ -345,7 +353,7 @@ describe(saveReconciledExamGraph, () => {
 
     const percentages = { ...math, name: other.name, skillId: other.id, topics: ["Porcentagem"] };
 
-    await prisma.examSkillGraph.update({
+    await prisma.examSkillGraph.updateMany({
       data: { graph: { ...graph, skills: [reading, math, percentages] } },
       where: { examBlueprintId: blueprint.id },
     });
@@ -353,6 +361,7 @@ describe(saveReconciledExamGraph, () => {
     const goal = await goalFixture({
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       userId: user.id,
     });
 
@@ -396,6 +405,7 @@ describe(saveReconciledExamGraph, () => {
     const goal = await goalFixture({
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       userId: user.id,
     });
 
@@ -417,7 +427,11 @@ describe(saveReconciledExamGraph, () => {
 
   it("keeps the winning shared graph when two reconciles read the same draft", async () => {
     const { blueprint, graph } = await writtenGraph();
-    const snapshot = await loadExamGraphReconcile(blueprint.id);
+
+    const snapshot = await loadExamGraphReconcile({
+      examBlueprintId: blueprint.id,
+      language: blueprint.language,
+    });
 
     if (!snapshot) {
       throw new Error("Expected a draft to reconcile.");
@@ -428,6 +442,7 @@ describe(saveReconciledExamGraph, () => {
         saveReconciledExamGraph({
           examBlueprintId: blueprint.id,
           graph: { ...graph, skills: graph.skills.map((skill) => ({ ...skill, lessons })) },
+          language: blueprint.language,
           storedGraph: snapshot.storedGraph,
           structure: snapshot.structure,
         }),
@@ -446,7 +461,10 @@ describe(saveReconciledExamGraph, () => {
   it("asks no model when the graph already teaches every topic", async () => {
     const blueprint = await choiceBlueprintFixture();
 
-    await expect(addCoveredExamSkills(blueprint.id)).resolves.toStrictEqual([]);
+    await expect(
+      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
+    ).resolves.toStrictEqual([]);
+
     expect(checkCoverage).not.toHaveBeenCalled();
   });
 });
@@ -464,7 +482,7 @@ describe(prepareNoticeGraphRepair, () => {
 
     await Promise.all([
       skillPrerequisiteFixture({ prerequisiteId: outside.id, skillId: strategy.skillId }),
-      prisma.examSkillGraph.update({
+      prisma.examSkillGraph.updateMany({
         data: {
           graph: {
             ...graph,
@@ -478,11 +496,16 @@ describe(prepareNoticeGraphRepair, () => {
       }),
     ]);
 
-    const notice = await prepareNoticeGraphRepair(blueprint.id);
+    const notice = await prepareNoticeGraphRepair({
+      examBlueprintId: blueprint.id,
+      language: blueprint.language,
+    });
 
-    await expect(prepareNoticeGraphRepair(blueprint.id)).resolves.toStrictEqual(notice);
+    await expect(
+      prepareNoticeGraphRepair({ examBlueprintId: blueprint.id, language: blueprint.language }),
+    ).resolves.toStrictEqual(notice);
 
-    const saved = await prisma.examSkillGraph.findUniqueOrThrow({
+    const saved = await prisma.examSkillGraph.findFirstOrThrow({
       where: { examBlueprintId: blueprint.id },
     });
 

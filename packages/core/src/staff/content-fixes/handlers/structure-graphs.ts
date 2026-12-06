@@ -2,6 +2,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
 import { toExamOutline } from "../../../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../../../library/curriculum/prune-plan-notice-graph";
+import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { type PlanGraph, planGraphSchema } from "../../../plans/planner/plan-state";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { examGraphEffect, languageGraphEffect } from "../graph-effects";
@@ -205,11 +206,12 @@ export const examGraph = collectionHandler({
     const primaryCourseId =
       next.primaryCourseId === undefined ? row.primaryCourseId : next.primaryCourseId;
 
-    const { examBlueprint: blueprint } = row;
+    const language = row.language ?? row.examBlueprint.language;
+    const blueprint = await toLearnerBlueprint({ blueprint: row.examBlueprint, language }, db);
     const isShared = blueprint.ownerId === null && blueprint.visibility === "public";
 
     const problem = isShared
-      ? await graphProblem(db, next.graph, primaryCourseId, blueprint.language, toJson(row.graph))
+      ? await graphProblem(db, next.graph, primaryCourseId, language, toJson(row.graph))
       : "The exam blueprint must be public with no owner.";
 
     const pruned = problem

@@ -2,7 +2,6 @@ import "server-only";
 import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getBaseLanguage } from "@zoonk/utils/languages";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-speaking-setup";
@@ -12,7 +11,7 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { getDayBeforePlan, loadShortPlanDay } from "../../plans/_utils/load-short-plan-day";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
@@ -130,12 +129,7 @@ function getExamPassMarks({
     return null;
   }
 
-  const passMarks = getPassMarks({ blueprint, goal, structure });
-
-  const isForeign = passMarks && passMarks.language !== getBaseLanguage(goal.language);
-  const scaled = structure.mock?.scoring.scale?.passScore;
-
-  return isForeign && typeof scaled === "number" ? null : passMarks;
+  return getPassMarks({ blueprint, goal, structure });
 }
 
 function readTargetScore(details: unknown): string | null {
@@ -204,7 +198,9 @@ export async function getExamView({
   }
 
   const [blueprint, now, plan] = await Promise.all([
-    goal.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+    goal.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
     getRequestInstant(),
     readSavedPlan(userId, goalId),
   ]);

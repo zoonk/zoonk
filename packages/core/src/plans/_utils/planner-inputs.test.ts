@@ -218,7 +218,7 @@ describe(chooseExamOptionSkills, () => {
     const planned = await Promise.all(
       [4, 24].map((lessons) =>
         chooseExamOptionSkills({
-          goal: { examBlueprintId: blueprint.id, kind: "exam" },
+          goal: { examBlueprintId: blueprint.id, kind: "exam", language: blueprint.language },
           graph: { phases, skills: [{ ...item, lessons }, { ...option, lessons }, small, own] },
           picks: { examChoices: [{ group: FOREIGN, subjects: [ENGLISH] }], examSubjects: [] },
         }),

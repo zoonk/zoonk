@@ -2846,7 +2846,7 @@ describe(goalContentWorkflow, () => {
 
     const [plan, shared, course] = await Promise.all([
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-      prisma.examSkillGraph.findUniqueOrThrow({ where: { examBlueprintId: blueprint.id } }),
+      prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
       prisma.course.findFirstOrThrow({ where: { title } }),
     ]);
 

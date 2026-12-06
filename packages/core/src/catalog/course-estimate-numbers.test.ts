@@ -106,7 +106,7 @@ describe("public course plan numbers", () => {
 
       await Promise.all([
         prisma.skillPrerequisite.create({ data: { prerequisiteId: base.id, skillId: target.id } }),
-        prisma.examSkillGraph.update({
+        prisma.examSkillGraph.updateMany({
           data: {
             graph: {
               ...fixture.graph,

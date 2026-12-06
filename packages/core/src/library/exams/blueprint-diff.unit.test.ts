@@ -146,26 +146,6 @@ describe(mergeBlueprintContent, () => {
     expect(again.content.structure.testedLanguage).toStrictEqual(testedLanguage);
   });
 
-  it("takes a new reading's translations of the same pass mark, which aren't news for learners", () => {
-    const passMark = { citation: OLD_CITATION, kind: "passMark" as const, text: "Apto con 60." };
-    const unread = content({ structure: { ...content().structure, rules: [passMark] } });
-    const translations = { en: "Pass with 60.", pt: "Apto com 60." };
-
-    const read = content({
-      structure: {
-        ...unread.structure,
-        rules: [{ ...passMark, citation: NEW_CITATION, translations }],
-      },
-    });
-
-    const first = mergeBlueprintContent({ current: unread, next: read });
-    const again = mergeBlueprintContent({ current: first.content, next: unread });
-
-    expect([first.changes, again.changes]).toStrictEqual([[], []]);
-    expect(first.content.structure.rules).toStrictEqual([{ ...passMark, translations }]);
-    expect(again.content.structure.rules).toStrictEqual([{ ...passMark, translations }]);
-  });
-
   it("asks again for the subjects' counts a lookup didn't give once a reading changes the subjects", () => {
     const found = {
       checkedAt: "2026-10-01T00:00:00.000Z",

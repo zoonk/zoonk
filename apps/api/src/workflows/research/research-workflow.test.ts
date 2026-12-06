@@ -24,12 +24,18 @@ import {
 } from "@zoonk/ai/tasks/research/research-plan";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
 import { generateSourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
-import { translatePassMarks } from "@zoonk/ai/tasks/research/translate-pass-marks";
+import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import {
   examEditionSchema,
   examStructureSchema,
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
+import {
+  listExamWords,
+  missingExamWords,
+  toExamWords,
+} from "@zoonk/core/library/exams/words/exam-words";
+import { toExamText } from "@zoonk/core/library/exams/words/learner-exam";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -39,7 +45,6 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
@@ -534,39 +539,25 @@ describe(researchWorkflow, () => {
     ]);
   });
 
-  it("translates the notice's pass marks into the app's languages beside its checks", async () => {
+  it("writes a new exam's text in the learner's language before linking the goal to it", async () => {
     const { goal } = await examGoal();
-    const { extraction, plan } = await replayTcdfResearch();
-    const [scoring, minimum] = extraction.rules;
+    const { plan } = await replayTcdfResearch();
+    const linkedAtCall: (string | null)[] = [];
 
-    if (!scoring || !minimum) {
-      throw new Error("The recorded reading has its scoring and minimum rules.");
-    }
+    vi.mocked(translateExamWords).mockImplementation(async ({ lines }) => {
+      const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      linkedAtCall.push(current.examBlueprintId);
 
-    const passMark = { ...minimum, kind: "passMark" as const };
-    const rules = [{ ...scoring, kind: "other" as const }, passMark];
-
-    vi.mocked(extractExamBlueprint).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { ...extraction, rules },
-    });
-
-    const english = "Candidates scoring below 7.00 in P1 are eliminated.";
-
-    vi.mocked(translatePassMarks).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { language: "pt", translations: { en: [english] } },
+      return {
+        ...TASK_RESULT,
+        data: { words: Object.fromEntries(lines.map(({ text }) => [text, `EN: ${text}`])) },
+      };
     });
 
     await researchWorkflow({ goalId: goal.id });
 
-    expect(vi.mocked(translatePassMarks).mock.calls[0]?.[0]).toMatchObject({
-      languages: SUPPORTED_LOCALES,
-      serviceTier: "priority",
-      texts: [passMark.text],
-    });
-
     const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
+      include: { words: true },
       where: {
         languageIdentity: {
           identityKey: buildExamIdentityKey({
@@ -580,14 +571,23 @@ describe(researchWorkflow, () => {
       },
     });
 
-    const stored = examStructureSchema.parse(blueprint.structure).rules;
+    const [kept] = blueprint.words;
+    const words = toExamWords(kept?.words);
+    const [first] = vi.mocked(translateExamWords).mock.calls;
 
-    expect(stored).toMatchObject([
-      { kind: "other", text: scoring.text },
-      { kind: "passMark", text: passMark.text, translations: { en: english } },
-    ]);
+    expect(blueprint.words).toHaveLength(1);
+    expect(kept?.language).toBe("en");
+    expect(first?.[0]).toMatchObject({ language: "en", serviceTier: "priority" });
+    expect(linkedAtCall[0]).toBeNull();
+    expect(words[plan.name]).toBe(`EN: ${plan.name}`);
 
-    expect(stored[0]).not.toHaveProperty("translations");
+    expect(missingExamWords({ list: listExamWords(toExamText(blueprint)), words })).toStrictEqual(
+      [],
+    );
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      examBlueprintId: blueprint.id,
+    });
   });
 
   it("looks up how many questions each subject got in the latest edition when the notice names none", async () => {

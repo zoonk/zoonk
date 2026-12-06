@@ -1,6 +1,7 @@
 import "server-only";
 import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
+import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { getSkillArea } from "../../plans/planner/graph-areas";
 import {
   type PlanGraph,
@@ -91,15 +92,14 @@ export async function loadListeningSkillIds(
 
 export async function loadListeningSkills({
   examBlueprintId,
+  language,
   sectionName,
 }: {
   examBlueprintId: string;
+  language: string;
   sectionName: string;
 }): Promise<ListeningSkill[]> {
-  const stored = await prisma.examSkillGraph.findUnique({
-    select: { graph: true },
-    where: { examBlueprintId },
-  });
+  const stored = await findExamSkillGraph({ examBlueprintId, language });
 
   const graph = parsePlanGraph(stored?.graph);
 

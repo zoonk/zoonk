@@ -44,7 +44,11 @@ export async function writePartSet({
 > {
   const [stored, skills] = await Promise.all([
     prisma.itemSet.count({ where: getFilter({ exam, mockOnly, part }) }),
-    loadListeningSkills({ examBlueprintId: exam.blueprintId, sectionName: part.sectionName }),
+    loadListeningSkills({
+      examBlueprintId: exam.blueprintId,
+      language: exam.language,
+      sectionName: part.sectionName,
+    }),
   ]);
 
   if (!mockOnly && stored >= MAX_SETS_PER_PART) {

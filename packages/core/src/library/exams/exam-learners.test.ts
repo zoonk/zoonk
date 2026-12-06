@@ -20,6 +20,8 @@ import {
   linkGoalToExamBlueprint,
   toResearchPlanInput,
 } from "./exam-learners";
+import { MissingExamWordsError, listExamWords } from "./words/exam-words";
+import { toExamText } from "./words/learner-exam";
 
 const DETAILS = {
   examName: "OAB 1ª fase",
@@ -196,12 +198,14 @@ describe(linkGoalToExamBlueprint, () => {
           targetPosition: "Auditor Federal – Desenvolvimento de Sistemas",
         },
         kind: "exam",
+        language: "pt",
         prompt: "Passar na CGU como auditor",
         userId: user.id,
       }),
       goalFixture({
         details: { answered: [] },
         kind: "exam",
+        language: "pt",
         prompt: "Passar na CGU, mas não quero Desenvolvimento de Sistemas",
         userId: user.id,
       }),
@@ -226,6 +230,42 @@ describe(linkGoalToExamBlueprint, () => {
     expect(picks(refused.id)).toStrictEqual([]);
   });
 
+  it("saves a named option under the name the learner reads, and refuses an exam with no words in their language", async () => {
+    const user = await userFixture();
+    const blueprint = await specialtyBlueprintFixture();
+
+    const goal = await goalFixture({
+      details: { answered: [], targetPosition: "Systems Development" },
+      kind: "exam",
+      language: "en",
+      userId: user.id,
+    });
+
+    await planFixture({ goalId: goal.id, phases: [] });
+
+    const link = () => linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id });
+
+    await expect(link()).rejects.toThrow(MissingExamWordsError);
+
+    const list = listExamWords(toExamText(blueprint));
+
+    const words = Object.fromEntries(
+      list.map(({ text }) => [text, text === SOFTWARE ? "Systems Development" : `EN ${text}`]),
+    );
+
+    await prisma.examBlueprintWords.create({
+      data: { examBlueprintId: blueprint.id, language: "en", words },
+    });
+
+    await expect(link()).resolves.toBe(true);
+
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
+    expect(parsePlanSettings(plan.settings).examChoices).toStrictEqual([
+      { group: `EN ${SPECIALTY}`, subjects: ["Systems Development"] },
+    ]);
+  });
+
   it("never changes a pick the learner already made when research links the notice again", async () => {
     const user = await userFixture();
     const blueprint = await specialtyBlueprintFixture();
@@ -235,6 +275,7 @@ describe(linkGoalToExamBlueprint, () => {
       details: { targetPosition: "Desenvolvimento de Sistemas" },
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: "pt",
       userId: user.id,
     });
 

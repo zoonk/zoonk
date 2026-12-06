@@ -22,6 +22,7 @@ import {
   topicFrequencySchema,
 } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent, movesExamDays } from "./blueprint-diff";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
@@ -51,25 +52,11 @@ export type SavedExamBlueprint = {
   noticeId: string | null;
 };
 
-const EMPTY_CONTENT: Pick<BlueprintContent, "edition" | "structure"> = {
-  edition: {
-    check: null,
-    citations: [],
-    dates: [],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
-    year: null,
-  },
-  structure: { formats: [], mock: null, rules: [], subjects: [] },
-};
-
 export function readBlueprintContent(blueprint: ExamBlueprint): BlueprintContent {
   return {
-    edition: examEditionSchema.safeParse(blueprint.edition).data ?? EMPTY_CONTENT.edition,
+    edition: examEditionSchema.safeParse(blueprint.edition).data ?? EMPTY_BLUEPRINT_CONTENT.edition,
     structure: withoutImplausibleWrittenCounts(
-      examStructureSchema.safeParse(blueprint.structure).data ?? EMPTY_CONTENT.structure,
+      examStructureSchema.safeParse(blueprint.structure).data ?? EMPTY_BLUEPRINT_CONTENT.structure,
     ),
     topicFrequency: topicFrequencySchema.safeParse(blueprint.topicFrequency).data ?? [],
   };

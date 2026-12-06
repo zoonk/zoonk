@@ -55,7 +55,7 @@ async function loadEstimateSourceGraph({
     return toCoursePlanGraph({ chapters, course, examGraph: exam?.graph, startChapterId: null });
   }
 
-  if (!exam?.graph.skills.length || exam.blueprint.language !== course.language) {
+  if (!exam?.graph.skills.length || exam.language !== course.language) {
     return null;
   }
 
@@ -116,6 +116,7 @@ export async function loadCourseEstimateData(courseId: string, today: string) {
   const goal = {
     examBlueprintId: exam?.blueprint.id ?? null,
     kind,
+    language: course.language,
     primaryCourseId: courseId,
   } as const;
 

@@ -6,6 +6,7 @@ import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
 import { type ResearchAnalytics, toResearchAnalytics } from "./_utils/research-analytics";
+import { ensureExamWords, keepExamWordsWhole } from "./exam-words";
 import {
   type SavedBlueprint,
   describeExam,
@@ -90,6 +91,11 @@ async function finishExam({
   isShared: boolean;
   saved?: SavedBlueprint | null;
 }): Promise<ResearchResult> {
+  const words = { analytics, examBlueprintId, language: goal.language };
+
+  // Linking saves the options the learner named, so the exam has their language's names first.
+  await ensureExamWords({ ...words, wait: "learner" });
+
   // Refused when the notice is another country's than the one the learner gave for their exam.
   if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId: goal.id }))) {
     return { reason: "noOfficialSource", status: "needsUpload" };
@@ -106,6 +112,12 @@ async function finishExam({
         lookUpTargetCutoffStep({ analytics, goalId: goal.id }),
       ]),
       scheduleFreshnessChecksStep([{ examBlueprintId, kind: "exam" }]),
+    ]);
+
+    // The lookups add subjects and topics of their own, which need their words too.
+    await Promise.all([
+      ensureExamWords({ ...words, wait: "later" }),
+      keepExamWordsWhole({ analytics, examBlueprintId, wait: "later" }),
     ]);
 
     // The reconcile saves only onto the notice it read, so it reads the one the lookups wrote.

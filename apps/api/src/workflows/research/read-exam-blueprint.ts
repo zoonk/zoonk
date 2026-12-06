@@ -9,6 +9,7 @@ import {
   repairNoticePlanStep,
 } from "../goals/steps/notice-steps";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
+import { keepExamWordsWhole } from "./exam-words";
 import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
@@ -39,6 +40,7 @@ export async function reconcileReadExamBlueprint({
     }
   } finally {
     await updateExamNoticePlans({
+      analytics,
       examBlueprintId: saved.examBlueprintId,
       exceptGoalId,
       movesExamDays: saved.movesExamDays,
@@ -52,19 +54,24 @@ export function describeExam(identity: ExamIdentity): string {
 }
 
 export async function updateExamNoticePlans({
+  analytics = { contentScope: "shared" },
   droppedSkillIds,
   examBlueprintId,
   exceptGoalId,
   movesExamDays,
   noticeId,
 }: {
+  analytics?: ResearchAnalytics;
   droppedSkillIds?: string[];
   examBlueprintId: string;
   exceptGoalId: string | null;
   movesExamDays: boolean;
   noticeId: string | null;
 }): Promise<void> {
-  // Prunes the shared graph once; each plan's repair then reads it as it stands.
+  // A plan keeps the names it reads here, so the notice's new text is worded first.
+  await keepExamWordsWhole({ analytics, examBlueprintId, wait: "later" });
+
+  // Prunes the shared graphs once; each plan's repair then reads its language's as it stands.
   if (!(await prepareNoticeGraphRepairStep(examBlueprintId))) {
     return;
   }
@@ -179,6 +186,13 @@ export async function readExamBlueprint({
     reading: withShares,
     reread: force,
     sourceId: noticeId,
+  });
+
+  // Before anything reads the new text into a graph, a plan or a learner's screen.
+  await keepExamWordsWhole({
+    analytics,
+    examBlueprintId: saved.examBlueprintId,
+    wait: background ? "later" : "learner",
   });
 
   await refreshFollowerSummariesStep(saved.examBlueprintId);

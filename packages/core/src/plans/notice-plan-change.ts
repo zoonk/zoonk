@@ -183,8 +183,12 @@ export async function repairNoticePlan({
       ? waiting.graph
       : undefined;
 
+  const goal = await prisma.goal.findUnique({ select: { language: true }, where: { id: goalId } });
+
   // Read per plan, so a step retried after another fix changed the shared graph starts from it.
-  const notice = await prepareNoticeGraphRepair(blueprintId);
+  const notice =
+    goal &&
+    (await prepareNoticeGraphRepair({ examBlueprintId: blueprintId, language: goal.language }));
 
   if (!notice) {
     return;
@@ -253,7 +257,7 @@ export async function listNoticeRepairBlueprints(after: string | null): Promise<
     where: {
       ...(after && { id: { gt: after } }),
       OR: [
-        { skillGraph: { isNot: null } },
+        { skillGraphs: { some: {} } },
         { goals: { some: { kind: "exam", plan: { isNot: null }, status: "active" } } },
       ],
     },

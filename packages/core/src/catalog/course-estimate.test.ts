@@ -325,7 +325,7 @@ describe(estimateCoursePlan, () => {
     ]);
 
     await Promise.all([
-      prisma.examSkillGraph.update({
+      prisma.examSkillGraph.updateMany({
         data: { primaryCourseId: areaCourse.id },
         where: { examBlueprintId: blueprint.id },
       }),
@@ -352,7 +352,7 @@ describe(estimateCoursePlan, () => {
     const { blueprint, chapters, course } = await examCourse();
     const [base, target] = chapters;
 
-    const stored = await prisma.examSkillGraph.findUniqueOrThrow({
+    const stored = await prisma.examSkillGraph.findFirstOrThrow({
       where: { examBlueprintId: blueprint.id },
     });
 

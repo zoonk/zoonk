@@ -167,6 +167,7 @@ describe(loadListeningSkills, () => {
 
     const skills = await loadListeningSkills({
       examBlueprintId: blueprint.id,
+      language: blueprint.language,
       sectionName: "Listening",
     });
 

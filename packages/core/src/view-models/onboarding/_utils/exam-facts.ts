@@ -198,7 +198,7 @@ async function findStoredDates(edition: {
   return { dates: next, pastYear: next.length > 0 };
 }
 
-async function readStoredExam({
+export async function readStoredExam({
   blueprint,
   lookup: { exam, today },
 }: {

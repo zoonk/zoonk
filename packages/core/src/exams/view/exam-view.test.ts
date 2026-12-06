@@ -257,58 +257,31 @@ describe("exam screen", () => {
     await expect(stages()).resolves.toStrictEqual(["finalStretch", "finalStretch"]);
   });
 
-  it("says the pass mark in the notice's words with their language, unless the scale says it", async () => {
+  it("says the pass mark in the learner's language, and leaves out one nobody wrote in it yet", async () => {
     const passMark = {
       citation,
       kind: "passMark" as const,
       text: "Apto con un mínimo de 30 puntos en el Grupo 1 y 30 puntos en el Grupo 2.",
     };
 
-    const { goal } = await examSetup({ examDay: "2026-11-08", language: "es", rules: [passMark] });
-
-    const result = await getExamView({ goalId: goal.id });
-
-    expect(result).toMatchObject({
-      exam: { passMarks: { language: "es", texts: [passMark.text] } },
-      status: "ready",
-    });
-
-    const scaled = await examSetup({
-      examDay: "2026-11-08",
-      language: "es",
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: {
-          description: "",
-          method: "scaled",
-          scale: { fromPercent: null, max: 100, min: 0, name: null, passScore: 60, step: null },
-        },
-        sections: [],
-        timeLimitMinutes: null,
-        totalQuestions: null,
-      },
-      rules: [passMark],
-    });
-
-    await expect(getExamView({ goalId: scaled.goal.id })).resolves.toMatchObject({
-      exam: { passMarks: null, scoring: { noticeScale: { passScore: 60 } } },
-    });
-  });
-
-  it("says the pass mark in the learner's language when the notice's reading translated it", async () => {
-    const passMark = {
-      citation,
-      kind: "passMark" as const,
-      text: "Apto con un mínimo de 30 puntos en el Grupo 1 y 30 puntos en el Grupo 2.",
-      translations: { en: "Pass with at least 30 points in Group 1 and 30 points in Group 2." },
-    };
-
+    const english = "Pass with at least 30 points in Group 1 and 30 points in Group 2.";
     const { goal } = await examSetup({ examDay: "2026-11-08", language: "es", rules: [passMark] });
 
     await expect(getExamView({ goalId: goal.id })).resolves.toMatchObject({
-      exam: { passMarks: { language: "en", texts: [passMark.translations.en] } },
+      exam: { passMarks: null },
+      status: "ready",
+    });
+
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: goal.examBlueprintId ?? "",
+        language: "en",
+        words: { [passMark.text]: english },
+      },
+    });
+
+    await expect(getExamView({ goalId: goal.id })).resolves.toMatchObject({
+      exam: { passMarks: { language: "en", texts: [english] } },
       status: "ready",
     });
   });

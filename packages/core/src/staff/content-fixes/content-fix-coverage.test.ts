@@ -140,7 +140,9 @@ const NOT_FIXED: Record<string, string> = {
 };
 
 /** Shared rows learners see that no fix reaches yet. */
-const NO_FIX_PATH_YET: Record<string, string> = {};
+const NO_FIX_PATH_YET: Record<string, string> = {
+  ExamBlueprintWords: "A fix of a word must also rename what plans stored under the old one.",
+};
 
 const ITEM_SET = "ItemSet replace";
 const STEP_SET = "Step set";

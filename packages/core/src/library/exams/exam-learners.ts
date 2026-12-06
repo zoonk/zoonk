@@ -26,6 +26,7 @@ import { followSourceRedirects } from "../sources/own-sources";
 import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
 import { readTestedLanguage } from "./blueprint-language";
 import { isOtherCountryExam } from "./exam-country";
+import { toLearnerBlueprint } from "./words/learner-exam";
 
 export function countActiveExamGoals(examBlueprintId: string): Promise<number> {
   return prisma.goal.count({ where: { examBlueprintId, status: "active" } });
@@ -143,19 +144,26 @@ export async function linkGoalToExamBlueprint({
   examBlueprintId: string;
   goalId: string;
 }): Promise<boolean> {
-  const blueprint = await prisma.examBlueprint.findUnique({
-    select: { country: true, ownerId: true, structure: true },
-    where: { id: examBlueprintId },
-  });
-
-  const targetLanguage = blueprint ? readTestedLanguage(blueprint.structure) : null;
-  const structure = examStructureSchema.safeParse(blueprint?.structure).data;
-
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const [blueprint, goal] = await Promise.all([
+    prisma.examBlueprint.findUnique({
+      select: { country: true, id: true, language: true, ownerId: true, structure: true },
+      where: { id: examBlueprintId },
+    }),
+    prisma.goal.findUnique({ where: { id: goalId } }),
+  ]);
 
   if (!goal) {
     return false;
   }
+
+  const targetLanguage = blueprint ? readTestedLanguage(blueprint.structure) : null;
+
+  // The picks it saves are the exam's names as the learner reads them, never a missing word.
+  const read =
+    blueprint &&
+    (await toLearnerBlueprint({ blueprint, language: goal.language, wording: "store" }));
+
+  const structure = examStructureSchema.safeParse(read?.structure).data;
 
   return writeLearnerChange(
     { goalIds: [goalId], planInputs: true, userId: goal.userId },

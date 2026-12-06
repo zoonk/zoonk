@@ -103,7 +103,7 @@ async function examCourse(
 }
 
 async function examCourseGraph(examBlueprintId: string) {
-  const stored = await prisma.examSkillGraph.findUnique({ where: { examBlueprintId } });
+  const stored = await prisma.examSkillGraph.findFirst({ where: { examBlueprintId } });
   return stored ? parsePlanGraph(stored.graph) : null;
 }
 

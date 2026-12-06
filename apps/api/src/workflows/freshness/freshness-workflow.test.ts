@@ -761,6 +761,7 @@ describe(freshnessWorkflow, () => {
     const goal = await goalFixture({
       examBlueprintId: blueprint.id,
       kind: "exam",
+      language: blueprint.language,
       userId: user.id,
     });
 
@@ -805,7 +806,7 @@ describe(freshnessWorkflow, () => {
     expect(generateSkillGraphSection).toHaveBeenCalledOnce();
 
     const [shared, plan] = await Promise.all([
-      prisma.examSkillGraph.findUniqueOrThrow({ where: { examBlueprintId: blueprint.id } }),
+      prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ]);
 
@@ -929,7 +930,7 @@ describe(freshnessWorkflow, () => {
 
     expect(courseSearches).toHaveLength(6);
 
-    const stored = await prisma.examSkillGraph.findUniqueOrThrow({
+    const stored = await prisma.examSkillGraph.findFirstOrThrow({
       where: { examBlueprintId: blueprint.id },
     });
 
