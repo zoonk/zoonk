@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { loadSessionWeeklyConversation } from "../../../checkpoints/_utils/weekly-conversation";
 import { isBalancedLanguageDue } from "../../../plans/_utils/balanced-language-due";
+import { readPlanUnitCalls } from "../../../plans/_utils/plan-unit-call-view";
 import { proposeBalancedLanguageFocus } from "../../../plans/propose-balanced-language-focus";
 import { buildCheckpointBlock } from "../../../sessions/_utils/planned-checkpoint-block";
 import { readBlockPayload } from "../../../sessions/block-payload";
@@ -102,6 +103,7 @@ describe(loadPlannedUnitCalls, () => {
       call: true,
       kind: "weekly",
       planItemId: call.id,
+      minutes: 1,
       unitCall: {
         chapterId: arriving.id,
         characterName: RENTING_SCENARIO.character.name,
@@ -110,6 +112,9 @@ describe(loadPlannedUnitCalls, () => {
     });
 
     const planned = buildCheckpointBlock(unitCall!);
+    expect(planned.estimatedMinutes).toBe(1);
+    const views = await readPlanUnitCalls({ goal: context.goal, items: [call], session: null });
+    expect([...views.values()].map((view) => view.minutes)).toStrictEqual([1]);
     const block = await studySessionBlockFixture({ ...planned, sessionId: session.id });
 
     await expect(

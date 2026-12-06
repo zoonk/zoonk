@@ -2939,6 +2939,7 @@ describe("conversation-focused language plans", () => {
     );
 
     expect(calls.every((call) => call.facts && !call.weeklyActivity)).toBe(true);
+    expect(calls.map((call) => call.minutes)).toStrictEqual([2, 2, 2, 2, 2]);
   });
 
   it("keeps the free rows without charging the calendar study time", () => {

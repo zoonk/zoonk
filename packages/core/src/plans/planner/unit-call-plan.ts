@@ -1,6 +1,5 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { USAGE_WINDOW_MS } from "../../entitlements/limits";
-import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import {
   getWeeklyActivity,
   readSelectedItemFacts,
@@ -154,7 +153,7 @@ export function planUnitCalls<Plan extends BuiltPlan>({
           key: getUnitCallKey(chapterId),
           kind: "checkpoint",
           lessonId: null,
-          minutes: plus ? CHECKPOINT_CALL_BLOCK_MINUTES : 0,
+          minutes: plus ? chapterMinutes : 0,
           phase,
           scheduledFor,
           skillId: null,

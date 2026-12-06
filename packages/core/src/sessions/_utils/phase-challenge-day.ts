@@ -36,7 +36,7 @@ export function fundSessionChallenges(input: SessionBuildInput, budget: number) 
     .reduce((total, checkpoint) => total + checkpoint.minutes, 0);
 
   const funded = calendar.filter(
-    (checkpoint) => !checkpoint.unitCall || checkpoint.minutes <= budget - ordinaryMinutes,
+    (checkpoint) => !checkpoint.unitCall || checkpoint.unitCall.minutes <= budget - ordinaryMinutes,
   );
 
   return { available, calendar: funded, checkpoints: [...leading, ...funded], leading, planItems };

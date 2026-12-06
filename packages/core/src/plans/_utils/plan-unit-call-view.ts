@@ -4,7 +4,6 @@ import { getSpeakingLevel } from "../../language/conversations/_utils/conversati
 import { getScenarioRegion } from "../../language/conversations/_utils/conversation-scenario";
 import { isConversationGoal } from "../../language/conversations/_utils/planned-unit-calls";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
-import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type PlanUnitCallView } from "../plan-view-contract";
@@ -29,7 +28,7 @@ export async function readPlanUnitCalls({
 
   const calls = items.flatMap((item) => {
     const fact = item.kind === "checkpoint" && readUnitCallFact(item.facts);
-    return item.chapterId && fact ? [{ chapterId: item.chapterId, item }] : [];
+    return item.chapterId && fact ? [{ chapterId: item.chapterId, fact, item }] : [];
   });
 
   if (calls.length === 0) {
@@ -58,7 +57,7 @@ export async function readPlanUnitCalls({
     session?.blocks.map((block) => [readBlockPayload(block).planItemId, block]),
   );
 
-  for (const { chapterId, item } of calls) {
+  for (const { chapterId, fact, item } of calls) {
     const saved = byPlanItem.get(item.id);
     const frozen = saved && readBlockPayload(saved).checkpoint?.unitCall;
     const scenario = scenariosByChapter.get(chapterId);
@@ -71,7 +70,7 @@ export async function readPlanUnitCalls({
     views.set(`${item.phase}:${chapterId}`, {
       ...(block && { block }),
       characterName: frozen?.characterName ?? scenario?.character.name,
-      minutes: CHECKPOINT_CALL_BLOCK_MINUTES,
+      minutes: fact.minutes,
       planItemId: item.id,
       scenarioTitle: frozen?.scenarioTitle ?? scenario?.title,
       state: item.status === "testedOut" ? "done" : item.status,

@@ -22,7 +22,6 @@ import {
   loadLanguageUnits,
 } from "../../units/language-units";
 import { type ConversationScenario } from "../conversation-contract";
-import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../conversation-rules";
 import { getSpeakingLevel } from "./conversation-goal";
 import { findUnitScenario, getScenarioRegion } from "./conversation-scenario";
 
@@ -256,7 +255,7 @@ function buildUnitCall({
     callRegion: region,
     itemIds: [],
     kind: "weekly",
-    minutes: CHECKPOINT_CALL_BLOCK_MINUTES,
+    minutes: due.minutes,
     mock: false,
     passMark: 0,
     phase: null,

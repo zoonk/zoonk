@@ -79,6 +79,34 @@ function getFullReview(input: SessionBuildInput) {
 }
 
 describe(buildSessionBlocks, () => {
+  it.each([1, 2])("funds a %i-minute unit call on a five-minute day", (minutes) => {
+    const unitCall = {
+      ...boss,
+      call: true as const,
+      kind: "weekly" as const,
+      minutes,
+      passMark: 0,
+      unitCall: { chapterId: "chapter", minutes },
+    };
+
+    const built = buildSessionBlocks({
+      ...baseInput,
+      capsules: [],
+      checkpoints: [unitCall],
+      dailyMinutes: 5,
+      lessons: [],
+      practice: [],
+    });
+
+    expect(built.blocks).toMatchObject([
+      {
+        estimatedMinutes: minutes,
+        kind: "checkpoint",
+        payload: { checkpoint: { unitCall: { minutes } } },
+      },
+    ]);
+  });
+
   const putOffDay = {
     ...baseInput,
     capsules: [],
