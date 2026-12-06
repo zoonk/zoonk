@@ -129,6 +129,18 @@ describe(attachChapterToCourse, () => {
     });
   });
 
+  it("keeps a chapter's place when it's placed again in its own band", async () => {
+    const [course, chapter] = await Promise.all([courseFixture(), libraryChapterFixture()]);
+    const placement = { chapterId: chapter.id, courseId: course.id, level: "beginner" as const };
+
+    await attachChapterToCourse({ ...placement, position: 0 });
+
+    await expect(attachChapterToCourse({ ...placement, position: 5 })).resolves.toMatchObject({
+      kept: true,
+      position: 0,
+    });
+  });
+
   it("keeps private chapters out of other learners' and shared courses", async () => {
     const [owner, otherOwner] = await Promise.all([userFixture(), userFixture()]);
 

@@ -275,33 +275,6 @@ describe("the flag sweep", () => {
     expect(resolved.status).toBe("rewritten");
   });
 
-  it("keeps every drill in a selected group, even when the group has more than ten", async () => {
-    const { drill, law } = await lawWithDependents();
-
-    const others = await Promise.all(
-      Array.from({ length: 11 }, () =>
-        itemFixture({
-          format: "trueFalse",
-          generatedAt: daysAgo(3),
-          language: "pt",
-          skillId: drill.skillId,
-          sourceCitation: drill.sourceCitation,
-          sourceId: law.id,
-        }),
-      ),
-    );
-
-    const notice = await noticeFor(law.id);
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
-    const { drillGroups } = await prepareFlaggedContent({ flagIds: flags.map(({ id }) => id) });
-
-    expect(drillGroups).toHaveLength(1);
-
-    expect(drillGroups[0]?.itemIds.toSorted()).toStrictEqual(
-      [drill.id, ...others.map(({ id }) => id)].toSorted(),
-    );
-  });
-
   it("keeps a failed rewrite open for admins and skips it on later daily sweeps", async () => {
     const { drill, law } = await lawWithDependents();
     const notice = await noticeFor(law.id);

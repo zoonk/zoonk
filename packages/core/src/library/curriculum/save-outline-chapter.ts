@@ -47,7 +47,8 @@ type ChapterContext = {
   workflowRunId: string;
 };
 
-export type SavedOutlineChapter = { chapterId: string; lessonIds: string[] };
+/** `kept`: the chapter was already in the band, so it keeps its place there. */
+export type SavedOutlineChapter = { chapterId: string; kept: boolean; lessonIds: string[] };
 
 type OutlineContext = ChapterContext & { course: IdentityCourse };
 
@@ -319,7 +320,7 @@ export async function saveOutlineChapter({
   const context = { ...chapterContext, course };
   const chapterId = await resolveChapter({ chapter, context });
 
-  await Promise.all([
+  const [{ kept }] = await Promise.all([
     attachChapterToCourse({
       area: getChapterArea({ chapter, goalSkills: context.goalSkills }),
       chapterId,
@@ -346,5 +347,5 @@ export async function saveOutlineChapter({
     where: { chapterId },
   });
 
-  return { chapterId, lessonIds: lessons.map((lesson) => lesson.lessonId) };
+  return { chapterId, kept, lessonIds: lessons.map((lesson) => lesson.lessonId) };
 }

@@ -1,3 +1,4 @@
+import { type SavedGoalOpening } from "@zoonk/core/goals/goal-opening";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import {
@@ -11,7 +12,7 @@ import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { readLessonStatusStep } from "../lessons/steps/read-lesson-status-step";
-import { type Written, findOrWriteOpeningLesson, writeOpening } from "./goal-opening-content";
+import { type Written, findOrWriteOpeningStart, writeOpening } from "./goal-opening-content";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   type OpeningLesson,
@@ -58,17 +59,17 @@ async function saveOpeningLesson({
   inputs: GoalCurriculumInputs;
   opening: Written;
   scope: CurriculumScope;
-}): Promise<OpeningLesson | null> {
+}): Promise<SavedGoalOpening | null> {
   const { id: goalId, userId } = inputs.goal;
-  const lessonId = await findOrWriteOpeningLesson({ context, opening, scope, userId });
+  const openingStart = await findOrWriteOpeningStart({ context, opening, scope, userId });
 
-  return lessonId
+  return openingStart
     ? saveGoalOpeningStep({
         audience: scope.audience,
         country: scope.country ?? null,
         goalId,
-        lessonId,
-        opening: opening.opening,
+        lessonId: openingStart.lessonId,
+        opening: openingStart.opening,
       })
     : null;
 }
@@ -191,27 +192,32 @@ export function openGoal({
     .then((found) => (found ? null : writeOpening({ context, inputs, scope })))
     .catch(failed);
 
-  const lesson = Promise.all([known, written])
+  const saved = Promise.all([known, written])
     .then(([found, opening]) =>
-      opening ? saveOpeningLesson({ context, inputs, opening, scope }) : (found?.lesson ?? null),
+      opening ? saveOpeningLesson({ context, inputs, opening, scope }) : found,
     )
     .catch(failed);
 
-  const writing = lesson.then((saved) =>
-    saved
-      ? writeOpeningLesson({ context, goalId: goal.id, lesson: saved, userId: goal.userId })
+  const writing = saved.then((opening) =>
+    opening
+      ? writeOpeningLesson({
+          context,
+          goalId: goal.id,
+          lesson: opening.lesson,
+          userId: goal.userId,
+        })
       : null,
   );
 
-  const settled = Promise.all([lesson, writing]).then(([saved, ready]) =>
-    saved && ready ? reportReady({ ...ready, goalId: goal.id, lessonId: saved.id }) : null,
+  const settled = Promise.all([saved, writing]).then(([opening, ready]) =>
+    opening && ready
+      ? reportReady({ ...ready, goalId: goal.id, lessonId: opening.lesson.id })
+      : null,
   );
 
   return {
     settled: settled.catch(() => null),
-    skill: Promise.all([known, written, lesson]).then(([found, opening, saved]) =>
-      saved ? (opening?.opening ?? found?.skill ?? null) : null,
-    ),
+    skill: saved.then((opening) => opening?.skill ?? null),
     started: writing.catch(() => null),
   };
 }
@@ -228,25 +234,28 @@ export function stageAudienceOpening({
   scope: CurriculumScope;
 }): { playable: Promise<AudienceOpening>; skill: Promise<GoalOpeningSkill> } {
   const { userId } = inputs.goal;
-  const written = writeOpening({ context, inputs, scope });
 
-  const playable = written.then(async (opening) => {
-    const lessonId = await findOrWriteOpeningLesson({ context, opening, scope, userId });
+  const started = writeOpening({ context, inputs, scope }).then(async (opening) => {
+    const openingStart = await findOrWriteOpeningStart({ context, opening, scope, userId });
 
-    if (!lessonId) {
+    if (!openingStart) {
       throw new Error("The audience rebuild couldn't prepare a replacement opening lesson.");
     }
 
+    return openingStart;
+  });
+
+  const playable = started.then(async ({ lessonId, opening }) => {
     const lesson = await startOpeningLesson({ context, lessonId, userId });
 
     if (!(await lesson.ready())) {
       throw new Error("The audience rebuild's opening lesson isn't playable.");
     }
 
-    return { audience, lessonId, skill: opening.opening };
+    return { audience, lessonId, skill: opening };
   });
 
   void playable.catch(() => null);
 
-  return { playable, skill: written.then(({ opening }) => opening) };
+  return { playable, skill: started.then(({ opening }) => opening) };
 }

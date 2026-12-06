@@ -12,6 +12,8 @@ export function getSessionBlockReturn({
   return {
     continueHref: fromSession ? "/session" : "/today",
     /** Kept when the screen hands over to another, such as a checkpoint to its mock. */
+    query: fromSession ? { [STUDY_SESSION_PARAM]: sessionId } : {},
+    /** The same, for a link's string href. */
     search: fromSession ? `?${STUDY_SESSION_PARAM}=${sessionId}` : "",
   };
 }

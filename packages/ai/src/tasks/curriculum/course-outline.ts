@@ -290,6 +290,7 @@ export async function streamCourseOutline<T>({
 
   const run = streamTaskGeneration({
     analytics,
+    model,
     stream: () =>
       streamText({
         instructions: systemPrompt,

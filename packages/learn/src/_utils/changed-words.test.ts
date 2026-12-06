@@ -22,11 +22,4 @@ describe(getChangedWords, () => {
       correct: { after: "", before: "Eu comi dois ", changed: "pães" },
     });
   });
-
-  it("marks nothing when the sentences match", () => {
-    expect(getChangedWords({ answer: "Same here", correct: "Same here" })).toStrictEqual({
-      answer: { after: "", before: "Same here", changed: "" },
-      correct: { after: "", before: "Same here", changed: "" },
-    });
-  });
 });

@@ -11,7 +11,7 @@ import { getVerbForm } from "../_utils/verb-form";
 import { buildsBoundedPath, getGraphCourseLevel } from "./_utils/bounded-path";
 import { COURSE_LEVELS } from "./_utils/course-levels";
 import { normalizeDraft } from "./_utils/graph-drafts";
-import { type ExamLibrary } from "./_utils/library-skills";
+import { type ExamLibrary, type LibraryCourse, formatCoursesPart } from "./_utils/library-skills";
 import { writesExamExtras } from "./_utils/skill-graph-extras";
 import { type GraphFrameSection } from "./_utils/skill-graph-sections";
 import { type OnSkillNamed, finishStreamedPart } from "./_utils/streamed-skill-names";
@@ -98,7 +98,7 @@ function sectionSkillsSchema(params: SkillGraphParams) {
 
 type GraphFrame = z.infer<typeof frameSchema>;
 
-export { type ExamLibrary, type LibrarySkill } from "./_utils/library-skills";
+export { type ExamLibrary, type LibraryCourse, type LibrarySkill } from "./_utils/library-skills";
 
 export type SkillGraphParams = {
   practitioner?: boolean;
@@ -133,6 +133,8 @@ export type SkillGraphParams = {
     name: string;
   } | null;
   librarySkills?: boolean;
+  /** For a shared exam graph: the courses other exams use, so its frame titles disciplines alike. */
+  libraryCourses?: readonly LibraryCourse[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -148,7 +150,7 @@ export type SkillGraphParams = {
    * once the frame names them, so the sections reuse those skills instead of cutting them anew.
    */
   findLibrarySkills?: (frame: {
-    courses: readonly { key: string; title: string }[];
+    courses: readonly { countrySpecific: boolean; key: string; title: string }[];
     provenance: TaskProvenance;
   }) => Promise<ExamLibrary>;
 };
@@ -198,12 +200,12 @@ function formatSkillsPart({
 }
 
 /** Goes after everything every call of the graph shares, so the shared beginning is cached. */
-function formatPart(part: GraphPart): string {
+function formatPart({ params, part }: { params: SkillGraphParams; part: GraphPart }): string {
   if (part.kind === "skills") {
     return `SECTION: skills\n${formatSkillsPart(part)}`;
   }
 
-  return `SECTION: ${part.kind}`;
+  return formatCoursesPart({ kind: part.kind, libraryCourses: params.libraryCourses });
 }
 
 function formatTargetLanguage(params: SkillGraphParams): string {
@@ -255,7 +257,7 @@ function buildUserPrompt({ params, part }: { params: SkillGraphParams; part: Gra
   const parts = [
     formatGoalInputs(params),
     learnerInput,
-    params.goalKind === "exam" && formatPart(part),
+    params.goalKind === "exam" && formatPart({ params, part }),
   ].filter(Boolean);
 
   return `\n${parts.join("\n\n")}\n  `;
@@ -358,11 +360,10 @@ export function generateSkillGraphSection({
   part: SkillsPart;
 }) {
   const skill = sectionSkillsSchema(params);
-  const sections = { ...part, kind: "skills" as const };
 
   return writePart({
     params,
-    part: sections,
+    part: { ...part, kind: "skills" },
     partSchema: z.object({
       skills: z.array(
         part.library === null ? skill : skill.extend({ reuse: z.string().nullable() }),

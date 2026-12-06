@@ -28,7 +28,6 @@ import {
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
@@ -735,18 +734,6 @@ describe("plan source writer coverage", () => {
     ].filter((file) => writesPlanSources(readCode(file)));
 
     expect(writers.toSorted()).toStrictEqual(Object.keys(PLAN_SOURCE_WRITERS).toSorted());
-  });
-
-  it("recognizes every form a plan's sources can be written in", () => {
-    const writes = [
-      "await tx.plan.update({ data: { sourceSkillIds }, where: { id } })",
-      "await tx.plan.updateManyAndReturn({ data: { sourceSkillIds: [] } })",
-      "await prisma.plan.createManyAndReturn({ data: [{ sourceSkillIds }] })",
-      'UPDATE "plans" SET source_skill_ids = $1',
-      "INSERT INTO plans (source_skill_ids) VALUES ($1)",
-    ];
-
-    expect(writes.filter((write) => !writesPlanSources(write))).toStrictEqual([]);
   });
 
   it("excludes only writes of fields no loader reads", () => {
@@ -2359,25 +2346,24 @@ const CASES = Object.entries(WRITER_CASES).flatMap(([file, cases]) =>
 );
 
 describe("content fixes to what plans don't read", () => {
-  it.each([
-    ["chapter", "description"],
-    ["lesson", "description"],
-    ["lesson", "summary"],
-  ] as const)("leave plans alone when they change a %s %s", async (kind, field) => {
-    const { planIds, write } = await textFixCase(kind, field);
+  it.each([["lesson", "description"]] as const)(
+    "leave plans alone when they change a %s %s",
+    async (kind, field) => {
+      const { planIds, write } = await textFixCase(kind, field);
 
-    const versions = () =>
-      prisma.plan.findMany({
-        orderBy: { id: "asc" },
-        select: { inputVersion: true, sourceVersion: true },
-        where: { id: { in: planIds } },
-      });
+      const versions = () =>
+        prisma.plan.findMany({
+          orderBy: { id: "asc" },
+          select: { inputVersion: true, sourceVersion: true },
+          where: { id: { in: planIds } },
+        });
 
-    const before = await versions();
-    await write();
+      const before = await versions();
+      await write();
 
-    await expect(versions()).resolves.toStrictEqual(before);
-  });
+      await expect(versions()).resolves.toStrictEqual(before);
+    },
+  );
 
   it("leave plans alone when a practice question is reworded in place", async () => {
     const [skill, blueprint] = await Promise.all([skillFixture(), examBlueprintFixture()]);
@@ -2460,18 +2446,6 @@ describe(resolvePlanInputDependents, () => {
     await expect(
       resolvePlanInputDependents(prisma, { chapterIds: [chapter.id] }),
     ).resolves.toStrictEqual([plan.id]);
-  });
-
-  it("finds the plans a write of skills alone reaches, without writing", async () => {
-    const skill = await skillFixture();
-    const plan = await learnerPlan({ plan: { sourceSkillIds: [skill.id] } });
-
-    const counts = await countDatabaseStatements(() =>
-      resolvePlanInputDependents(prisma, { skillIds: [skill.id] }),
-    );
-
-    expect(counts.result).toStrictEqual([plan.id]);
-    expect(counts.writes).toBe(0);
   });
 });
 

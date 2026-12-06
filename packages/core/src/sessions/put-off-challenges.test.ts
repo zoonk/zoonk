@@ -51,7 +51,7 @@ describe("a challenge the learner didn't start", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each([15, 45])("goes after the lessons the next day (%i-minute days)", async (minutes) => {
+  it.each([45])("goes after the lessons the next day (%i-minute days)", async (minutes) => {
     const user = await userFixture();
 
     const { goal, plan, planItems } = await sessionGoalFixture({

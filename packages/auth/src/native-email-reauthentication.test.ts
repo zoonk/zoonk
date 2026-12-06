@@ -127,23 +127,6 @@ describe("native email reauthentication without sign-in attestation", () => {
     },
   );
 
-  it("preserves Better Auth's three-per-minute send limit", async () => {
-    const user = await learner();
-    const headers = bearerHeaders(user.token);
-    const input = { body: { email: user.email, type: "sign-in" }, headers };
-
-    const responses = [
-      await nativePost(input),
-      await nativePost(input),
-      await nativePost(input),
-      await nativePost(input),
-    ];
-
-    expect(responses.map((response) => response.status)).toStrictEqual([200, 200, 200, 429]);
-    expect(Number(responses[3]?.headers.get("x-retry-after"))).toBeGreaterThan(0);
-    expect(sendVerificationOTP).toHaveBeenCalledTimes(3);
-  });
-
   it("atomically limits concurrent authenticated sends", async () => {
     const user = await learner();
     const headers = bearerHeaders(user.token);

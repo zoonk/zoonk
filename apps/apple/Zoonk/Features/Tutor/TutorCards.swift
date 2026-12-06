@@ -101,18 +101,6 @@ struct TutorPlanChangeCard: View {
     case .proposed:
       // "Change my plan" takes the room "Not now" leaves.
       HStack(spacing: 8) {
-        Button {
-          decide(.declined)
-        } label: {
-          overridesNotice
-            ? Text(
-              "Keep official date", tableName: "Tutor",
-              comment: "Declines a change and keeps the exam's official date")
-            : Text(
-              "Not now", tableName: "Tutor", comment: "Declines a plan change the buddy proposed")
-        }
-        .buttonStyle(.outline)
-
         if change.canApply {
           Button {
             decide(.applied)
@@ -128,6 +116,18 @@ struct TutorPlanChangeCard: View {
           .buttonStyle(.mainAction)
           .buttonSizing(.flexible)
         }
+
+        Button {
+          decide(.declined)
+        } label: {
+          overridesNotice
+            ? Text(
+              "Keep official date", tableName: "Tutor",
+              comment: "Declines a change and keeps the exam's official date")
+            : Text(
+              "Not now", tableName: "Tutor", comment: "Declines a plan change the buddy proposed")
+        }
+        .buttonStyle(.outline)
       }
       .disabled(isSaving)
     case .applied where change.canUndo:
@@ -195,67 +195,17 @@ struct TutorMemoryUpdate: View {
   let conversation: TutorConversation
 
   var body: some View {
-    let undo = conversation.memoryUndos[turnID]
-
-    VStack(alignment: .leading, spacing: 6) {
-      switch undo {
-      case .undone:
-        Text(undone)
-      case .changedSince:
-        FailureLine(
-          message: LocalizedStringResource(
-            "Couldn't undo. It changed since.", table: "Tutor",
-            comment: "Undoing a memory change failed"))
-      case .failed, .undoing, nil:
-        Label {
-          Text(Self.line(changes))
-        } icon: {
-          Image(systemName: "brain")
-        }
-
-        Button {
-          Task { await conversation.undoMemory(of: turnID) }
-        } label: {
-          Text("Undo", tableName: "Tutor", comment: "Undoes what the buddy remembered")
-        }
-        .buttonStyle(.ghost)
-        .disabled(undo == .undoing)
-
-        if undo == .failed {
-          FailureLine(
-            message: LocalizedStringResource(
-              "Couldn't undo. Try again.", table: "Tutor",
-              comment: "Undoing a memory change didn't go through, and Undo stays to try again"))
-        }
-      }
+    MemoryUpdated(changes: Self.shown(changes), status: conversation.memoryUndos[turnID]) {
+      Task { await conversation.undoMemory(of: turnID) }
     }
-    .typeStyle(.note)
-    .foregroundStyle(.mutedForeground)
-    .announcesStatus(undo == .undone ? undone : nil)
   }
 
-  private var undone: String {
-    String(localized: "Change undone", table: "Tutor", comment: "A memory change was undone")
+  static func said(_ changes: [TutorMemoryChange]) -> String? {
+    MemoryUpdated.said(shown(changes))
   }
 
-  static func line(_ changes: [TutorMemoryChange]) -> String {
-    String(
-      localized: "Memory updated: \(statement(changes))", table: "Tutor",
-      comment: "What the buddy now remembers; the argument is the fact")
-  }
-
-  private static func statement(_ changes: [TutorMemoryChange]) -> String {
-    let first = changes.first.flatMap { $0.fact?.statement ?? $0.previous?.statement } ?? ""
-    let more = changes.count - 1
-
-    guard more > 0 else {
-      return first
-    }
-
-    return first + " "
-      + String(
-        localized: "and \(more) more changes", table: "Tutor",
-        locale: .appLanguage, comment: "More memory changes after the first one")
+  private static func shown(_ changes: [TutorMemoryChange]) -> [MemoryUpdated.Change] {
+    changes.map { MemoryUpdated.Change(fact: $0.fact?.statement, previous: $0.previous?.statement) }
   }
 }
 

@@ -57,6 +57,7 @@ struct ZoonkApp: App {
 
 private struct AppWindow: View {
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(OnboardingStore.self) private var onboarding
   @Environment(PushNotifications.self) private var notifications
   @Environment(SessionStore.self) private var session
   @Environment(VoiceServices.self) private var voice
@@ -81,7 +82,7 @@ private struct AppWindow: View {
       .environment(router)
       .environment(\.lessonPlayerRoutes, .routed(by: router))
       .environment(\.practiceHooks, .routed(by: router, voice: voice))
-      .environment(\.tutorPlaces, .routed(by: router))
+      .environment(\.tutorPlaces, .routed(by: router, onboarding: onboarding))
       .onOpenURL { url in
         if !router.open(url: url) {
           session.handleGoogleSignInURL(url)

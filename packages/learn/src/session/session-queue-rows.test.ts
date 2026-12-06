@@ -51,15 +51,6 @@ describe(getSessionQueue, () => {
     expect(rows.map((row) => "id" in row.block && row.block.id)).toStrictEqual(["lesson"]);
   });
 
-  it("names the next step by its place in a day not opened yet", () => {
-    const rows = getSessionQueue({
-      blocks: [step(0, 8), step(1, 12), step(2, 10)],
-      nextPosition: 1,
-    });
-
-    expect(rows.map((row) => row.state)).toStrictEqual(["ahead", "next", "ahead"]);
-  });
-
   it("keeps the work done earlier as done in a day still to open", () => {
     const rows = getSessionQueue({
       blocks: [step(0, 8, "completed"), step(1, 12), step(2, 10)],

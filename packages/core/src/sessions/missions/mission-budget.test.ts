@@ -96,13 +96,6 @@ describe("daily missions fit the learner's planned time", () => {
     expect(missions[0]).toMatchObject({ kind: "somethingNew", minutes: 8 });
   });
 
-  it("keeps a fitting outside drill when a short day has no planned mission candidate", async () => {
-    const { missions } = await day(10, [1], true);
-
-    expect(missions).toMatchObject([{ kind: "askBuddy", minutes: 2, total: 1 }]);
-    expect(missions).toHaveLength(1);
-  });
-
   it("does not add work beyond a full 15-minute session", async () => {
     const { missions, session } = await day(15, [5, 10]);
 

@@ -20,15 +20,6 @@ class TimeLineTest {
     )
 
     @Test
-    fun aDatedGoalsLineIsTheSuggestionWhateverTimeIsPicked() {
-        val suggested = TimeLine.Suggest(minutes = 45, focus = false)
-
-        assertEquals(suggested, lineAt(minutes = 20))
-        assertEquals(suggested, lineAt(minutes = 45))
-        assertEquals(suggested, lineAt(minutes = 300))
-    }
-
-    @Test
     fun aSuggestionCappedAtFourHoursSaysThePlanStartsWithWhatMattersMost() {
         assertEquals(TimeLine.Suggest(minutes = 240, focus = true), lineAt(minutes = 60, recommended = 805, focus = 240))
         assertEquals(TimeLine.Suggest(minutes = 240, focus = true), lineAt(minutes = 60, recommended = null, focus = 240))

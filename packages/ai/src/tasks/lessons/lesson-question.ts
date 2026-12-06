@@ -9,7 +9,7 @@ import {
   addressFormTemplate,
   getAddressFormPrompt,
 } from "../_utils/address-form";
-import { answerStreamOptions } from "../_utils/answer-stream";
+import { createAnswerStream } from "../_utils/answer-stream";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
@@ -300,9 +300,13 @@ export function streamLessonQuestionAnswer({
 }: StreamLessonQuestionAnswerParams): {
   generation: ReturnType<typeof streamText>;
   provenance: Promise<TaskProvenance>;
+  wroteWords: () => boolean;
 } {
+  const answerStream = createAnswerStream({ task: LESSON_QUESTION_TASK });
+
   const { generation, provenance } = streamTaskGeneration({
     analytics: { contentScope: "personal", ...analytics },
+    model: LESSON_QUESTION_MODEL,
     stream: () =>
       streamText({
         ...createLessonQuestionGenerationOptions({
@@ -316,11 +320,11 @@ export function streamLessonQuestionAnswer({
           question,
           useFallback: true,
         }),
-        ...answerStreamOptions(LESSON_QUESTION_TASK),
+        ...answerStream.options,
       }),
     systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot),
     task: LESSON_QUESTION_TASK,
   });
 
-  return { generation, provenance };
+  return { generation, provenance, wroteWords: answerStream.wroteWords };
 }

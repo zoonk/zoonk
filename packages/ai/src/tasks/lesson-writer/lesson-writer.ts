@@ -12,6 +12,7 @@ import {
 } from "../../provider-options";
 import { readsNoviceRules } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import typedQuestionRules from "../items/item-rules/typed-question.prompt.md";
 import activityRules from "./activity.prompt.md";
 import {
@@ -23,7 +24,6 @@ import {
 import formattingRules from "./formatting.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
 import rulesTemplate from "./lesson-writer.prompt.md";
-import { getScreenCharacterTarget } from "./screen-length";
 import voiceRules from "./voice.prompt.md";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import { type WrittenLesson, writtenLessonSchema } from "./written-lesson-schema";
@@ -116,10 +116,9 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
     },
   });
 
-  return rules.replaceAll(
-    "{{SCREEN_CHARACTERS}}",
-    String(getScreenCharacterTarget(params.language)),
-  );
+  return rules
+    .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
+    .replaceAll("{{OPTION_CHARACTERS}}", String(getOptionCharacterTarget(params.language)));
 }
 
 function formatWriterPrompt(params: WriteLessonDraftParams): string {

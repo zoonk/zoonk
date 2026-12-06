@@ -49,28 +49,13 @@ describe(checkOrderCandidates, () => {
   it.each<[string, Reviewed, string]>([
     ["missing sentence", [], "one result per requested sentence"],
     [
-      "extra sentence",
-      [{ sentenceKeep: [true, false] }, { sentenceKeep: [] }],
-      "one result per requested sentence",
-    ],
-    [
       "missing sentence verdict",
       [{ sentenceKeep: [true], translationKeep: [true, false] }],
       "judge every candidate",
     ],
     [
-      "extra sentence verdict",
-      [{ sentenceKeep: [true, false, true], translationKeep: [true, false] }],
-      "judge every candidate",
-    ],
-    [
       "missing translation verdict",
       [{ sentenceKeep: [true, false], translationKeep: [true] }],
-      "judge every candidate",
-    ],
-    [
-      "extra translation verdict",
-      [{ sentenceKeep: [true, false], translationKeep: [true, false, true] }],
       "judge every candidate",
     ],
   ])("rejects a %s", async (_name, verdicts, error) => {

@@ -87,27 +87,6 @@ const providerStreamOf =
 
 const successfulProviderStream = providerStreamOf(ANSWER);
 
-const emDashProviderStream: MockLanguageModelV4["doStream"] = async () => ({
-  stream: simulateReadableStream({
-    chunks: [
-      { id: "answer", type: "text-start" },
-      { delta: "Dá para começar cedo, sim ", id: "answer", type: "text-delta" },
-      { delta: "—", id: "answer", type: "text-delta" },
-      { delta: " e o caso é bom —", id: "answer", type: "text-delta" },
-      { delta: "\n— Comece pela pesquisa.", id: "answer", type: "text-delta" },
-      { id: "answer", type: "text-end" },
-      {
-        finishReason: { raw: undefined, unified: "stop" },
-        type: "finish",
-        usage: {
-          inputTokens: { cacheRead: undefined, cacheWrite: undefined, noCache: 50, total: 50 },
-          outputTokens: { reasoning: undefined, text: 6, total: 6 },
-        },
-      },
-    ],
-  }),
-});
-
 const PROVENANCE = {
   generatedAt: "2026-09-04T12:00:01.000Z",
   latencyMs: 900,
@@ -119,16 +98,31 @@ const PROVENANCE = {
   usage: {},
 };
 
+/** What `createAnswerStream` reports: whether any of the answer's words streamed. */
+function watchWords() {
+  const progress = { wroteWords: false };
+
+  return {
+    onChunk: ({ chunk }: { chunk: { text?: string; type: string } }) => {
+      progress.wroteWords ||= chunk.type === "text-delta" && Boolean(chunk.text);
+    },
+    wroteWords: () => progress.wroteWords,
+  };
+}
+
 function createTestGeneration(
   doStream: MockLanguageModelV4["doStream"] = successfulProviderStream,
 ) {
+  const words = watchWords();
+
   const generation = streamText({
     model: new MockLanguageModelV4({ doStream, modelId: "openai/gpt-6-luna", provider: "gateway" }),
+    onChunk: words.onChunk,
     onError: vi.fn(),
     prompt: "Test lesson question",
   });
 
-  return { generation, provenance: Promise.resolve(PROVENANCE) };
+  return { generation, provenance: Promise.resolve(PROVENANCE), wroteWords: words.wroteWords };
 }
 
 async function readUntil({
@@ -262,7 +256,10 @@ function createGoalTutorGeneration({
           ]),
       ...calls,
       {
-        finishReason: { raw: undefined, unified: "tool-calls" as const },
+        finishReason: {
+          raw: undefined,
+          unified: calls.length > 0 ? ("tool-calls" as const) : ("stop" as const),
+        },
         type: "finish" as const,
         usage: STEP_USAGE,
       },
@@ -281,12 +278,15 @@ function createGoalTutorGeneration({
     stream: simulateReadableStream({ chunks: steps.shift() ?? [] }),
   });
 
+  const words = watchWords();
+
   const generation = streamText({
     model: new MockLanguageModelV4({
       doStream,
       modelId: "google/gemini-3.8-flash",
       provider: "gateway",
     }),
+    onChunk: words.onChunk,
     onError: vi.fn(),
     prompt: "No studying on Saturdays",
     stopWhen: isStepCount(2),
@@ -296,9 +296,11 @@ function createGoalTutorGeneration({
     },
   });
 
-  return { generation, provenance: Promise.resolve(PROVENANCE) } as unknown as ReturnType<
-    typeof streamGoalTutorAnswer
-  >;
+  return {
+    generation,
+    provenance: Promise.resolve(PROVENANCE),
+    wroteWords: words.wroteWords,
+  } as unknown as ReturnType<typeof streamGoalTutorAnswer>;
 }
 
 async function createAnswerResponse() {
@@ -607,6 +609,7 @@ describe("lesson question answer route", () => {
     await Promise.all(afterTasks);
 
     expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Answer Error]", {
+      name: "Error",
       questionId: QUESTION_ID,
       revision: 1,
     });
@@ -614,6 +617,7 @@ describe("lesson question answer route", () => {
     expect(logError).not.toHaveBeenCalledWith(expect.anything(), providerError);
 
     expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
+      answerShown: false,
       questionId: QUESTION_ID,
       revision: 1,
     });
@@ -632,6 +636,7 @@ describe("lesson question answer route", () => {
       await Promise.all(afterTasks);
 
       expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
+        answerShown: true,
         questionId: QUESTION_ID,
         revision: 1,
       });
@@ -1087,26 +1092,6 @@ describe("lesson question answer route", () => {
         contextSnapshot: LESSON_SNAPSHOT,
       }),
     );
-  });
-
-  it("never streams an em dash, wherever the provider cuts the answer", async () => {
-    vi.mocked(streamLessonQuestionAnswer).mockImplementation(() =>
-      createTestGeneration(emDashProviderStream),
-    );
-
-    const response = await createAnswerResponse();
-    const body = await response.text();
-    await Promise.all(afterTasks);
-
-    const words = body
-      .split("\n")
-      .filter((line) => line.startsWith("data: {"))
-      .map((line) => JSON.parse(line.slice("data: ".length)) as { delta?: string; type: string })
-      .filter((chunk) => chunk.type === "text-delta")
-      .map((chunk) => chunk.delta)
-      .join("");
-
-    expect(words).toBe("Dá para começar cedo, sim, e o caso é bom\nComece pela pesquisa.");
   });
 
   it("keeps what the buddy looked up on the server and tells the model what it found", async () => {

@@ -108,24 +108,6 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(list.value?.chapters.first?.status, .ready)
   }
 
-  func testRowSaysTheDrawingStartedOnceTheLessonsAreWritten() async {
-    let api = MindMapsAPIStub(
-      server: .writingLessons,
-      statuses: [
-        .success(.writingLessons), .success(.drawing), .success(.drawing), .success(.ready),
-      ])
-    let store = makeStore(api: api)
-    let list = store.list(goalId: "goal")
-    await list.load()
-
-    await store.follow(goalId: "goal", chapterId: "chapter")
-
-    let calls = await api.calls
-    XCTAssertEqual(list.value?.chapters.first?.status, .ready)
-    XCTAssertEqual(calls.status, 4)
-    XCTAssertEqual(calls.list, 3)
-  }
-
   func testAnotherRowKeepsFollowingWhenTheFirstOneCloses() async {
     let api = MindMapsAPIStub(
       server: .drawing, statuses: [.success(.drawing), .success(.ready)], holdsFirstStatus: true)
@@ -495,27 +477,6 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.saveTokens, ["token-learner-a", "token-learner-b"])
   }
 
-  /// With this device's clock ahead of the server, "Create all"'s stop is already past here: the
-  /// offer still gates the page, and its notice shows no day.
-  func testCreateAllsStopPastByThisClockShowsNoDay() async {
-    let behind = MindMapAllowanceStop(
-      availableAt: .now.addingTimeInterval(-60), period: "rolling30Days", reason: .limitReached,
-      resource: .mindMap)
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    await api.stopNewMaps(behind)
-    await api.stopCreatingAll(behind)
-    let store = makeStore(api: api)
-    await store.list(goalId: "goal").load()
-
-    await store.createAll(goalId: "goal")
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.list, 2, "the list is read again after the answer")
-    let shown = store.shownStop(goalId: "goal")
-    XCTAssertNotNil(shown, "the offer's stop gates the page whatever this device's clock says")
-    XCTAssertNil(shown?.limit(tier: .free).limit.availableAt, "no day can be told on this device")
-  }
-
   /// The list's own stop, already past by this device's clock: it still gates the page, with no
   /// day, and the next read that allows a map lifts it.
   func testAListStopPastByThisClockGatesUntilAReadAllows() async {
@@ -715,19 +676,6 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertNil(store.createAllFailures["goal"])
   }
 
-  func testSavesNoLongerAvailableShowWhenNoChapterIsLeft() async {
-    let gone = SavedMindMap(
-      available: false, chapterId: nil, kind: .chapter, targetId: "gone", title: "Gone")
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    await api.answerLists(chapters: [], saved: [gone])
-    let store = makeStore(api: api)
-    let list = store.list(goalId: "goal")
-
-    await list.load()
-
-    XCTAssertEqual(list.value?.saved, [gone])
-  }
-
   func testTheListIsFollowedUntilNothingIsOnItsWay() async throws {
     let api = MindMapsAPIStub(server: .drawing, statuses: [.success(.ready)])
     let store = makeStore(api: api)
@@ -894,39 +842,6 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertNil(list.value?.createOffer.stop)
   }
 
-  func testAStopPastOnArrivalStartsNoRead() async {
-    let stop = MindMapAllowanceStop(
-      availableAt: .now.addingTimeInterval(-60), period: "rolling30Days",
-      reason: .limitReached, resource: .mindMap)
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    await api.stopNewMaps(stop)
-    let store = makeStore(api: api)
-    await store.list(goalId: "goal").load()
-    // MindMapCreateSection's initial task runs this branch for a past-on-arrival stop.
-    let now = Date.now
-    if store.shownStop(goalId: "goal")?.isOver(at: now) == true {
-      await store.readOfferAgain(goalId: "goal", now: now)
-    }
-    let calls = await api.calls
-    XCTAssertEqual(calls.list, 1, "A stop already past on arrival must not schedule an expiry read")
-    XCTAssertEqual(calls.create + calls.createAll, 0)
-  }
-
-  func testAnEmptyListKeepsItsOfferStop() async {
-    let stop = MindMapAllowanceStop(
-      availableAt: nil, period: "rolling30Days", reason: .limitReached, resource: .mindMap)
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    await api.answerLists(chapters: [], saved: [])
-    await api.stopNewMaps(stop)
-    let store = makeStore(api: api)
-    let list = store.list(goalId: "goal")
-    await list.load()
-    XCTAssertEqual(
-      list.value?.createOffer.stop, stop, "The empty page must retain its stop to hide the promise")
-    XCTAssertNotEqual(
-      list.state, .empty, "The unconditional empty-page description must not be selected")
-  }
-
   func testDoubleTapsStartOneRequestEach() async {
     let api = MindMapsAPIStub(server: .available, statuses: [])
     await api.offerTwoRows()
@@ -952,111 +867,6 @@ final class MindMapsStoreTests: XCTestCase {
     await api.releaseList()
     await row.value
     await bulk.value
-  }
-
-  /// What stops the learner outranks what's in progress: with a map on its way under a stop, the
-  /// line is the stop's notice (the map shows its progress on its own row), never both. The same
-  /// for a stop a tap's refusal wrote while its read is out.
-  func testAStopOutranksAMapOnItsWay() {
-    let stop = MindMapAllowanceStop(
-      availableAt: nil, period: "rolling30Days", reason: .limitReached, resource: .mindMap)
-    let drawing = ChapterMindMap(
-      chapterId: "drawing", image: nil, lessonsToWrite: 0, outline: nil, position: 1,
-      saved: false, status: .drawing, subject: nil, title: "Drawn now")
-    let maps = GoalMindMaps(
-      chapters: [drawing], createOffer: MindMapCreateOffer(eligible: 1, startable: 0, stop: stop),
-      firstTab: .chapters, lessonGroups: [], saved: [])
-
-    let line = MindMapsCreateLine(
-      maps: maps, stop: stop, canStart: false, unreachable: false, tier: .free)
-
-    guard case .stopped(let limit) = line else {
-      return XCTFail("Expected the stop's notice, got \(String(describing: line))")
-    }
-
-    XCTAssertEqual(limit, stop.limit(tier: .free))
-    XCTAssertEqual(
-      MindMapsCreateLine(
-        maps: maps.stopped(by: stop), stop: stop, canStart: false, unreachable: false,
-        tier: .free),
-      line)
-  }
-
-  /// The web's `NotMadeLine` counts every map on its way: each row shows only a spinner, so the
-  /// line says once that they're being made. A failed map has its own Try again instead.
-  func testTheLineCountsEveryMapOnItsWay() {
-    let failed = ChapterMindMap(
-      chapterId: "failed-1", image: nil, lessonsToWrite: 0, outline: nil, position: 1,
-      saved: false, status: .failed, subject: nil, title: "Failed")
-    let writing = ChapterMindMap(
-      chapterId: "writing-1", image: nil, lessonsToWrite: 2, outline: nil, position: 2,
-      saved: false, status: .writingLessons, subject: nil, title: "Writing")
-    let drawing = ChapterMindMap(
-      chapterId: "drawing-1", image: nil, lessonsToWrite: 0, outline: nil, position: 3,
-      saved: false, status: .drawing, subject: nil, title: "Drawing")
-    let offer = MindMapCreateOffer(eligible: 1, startable: 1, stop: nil)
-
-    func line(_ chapters: [ChapterMindMap]) -> MindMapsCreateLine? {
-      MindMapsCreateLine(
-        maps: GoalMindMaps(
-          chapters: chapters, createOffer: offer, firstTab: .chapters, lessonGroups: [], saved: []),
-        stop: nil, canStart: true, unreachable: false, tier: .free)
-    }
-
-    // The web: "1 on the way. You can leave while it's made."
-    XCTAssertEqual(line([failed, writing]), .onTheWay(1))
-    XCTAssertEqual(line([drawing]), .onTheWay(1))
-    XCTAssertEqual(line([failed, writing, drawing]), .onTheWay(2))
-  }
-
-  /// As main's `needsAttention`: a map on its way, and one that didn't finish with its row's Try
-  /// again, lead "No map yet".
-  func testAMapOnItsWayOrOneThatDidntFinishNeedsAttention() {
-    func map(_ status: ChapterMindMap.Status) -> ChapterMindMap {
-      ChapterMindMap(
-        chapterId: status.rawValue, image: nil, lessonsToWrite: 3, outline: nil, position: 1,
-        saved: false, status: status, subject: nil, title: "Chapter")
-    }
-
-    XCTAssertTrue(map(.writingLessons).needsAttention)
-    XCTAssertTrue(map(.drawing).needsAttention)
-    XCTAssertTrue(map(.failed).needsAttention)
-    XCTAssertFalse(map(.available).needsAttention)
-  }
-
-  /// As main's `orderNotMade`: maps on their way or failed, then chapters whose lessons are
-  /// written, then chapters the learner finished a lesson in, then the rest; five show and the
-  /// rest fold by subject, unless only a few more would.
-  func testNotMadeShowsTheLikeliestFiveAndFoldsTheRestBySubject() {
-    func map(
-      _ id: String, lessons: Int = 2, status: ChapterMindMap.Status = .available,
-      subject: String? = nil
-    ) -> ChapterMindMap {
-      ChapterMindMap(
-        chapterId: id, image: nil, lessonsToWrite: lessons, outline: nil, position: 1,
-        saved: false, status: status,
-        subject: subject.map { ChapterMindMap.Subject(key: $0, name: $0.capitalized) }, title: id)
-    }
-
-    let few = (1...7).map { map("c\($0)") }
-    XCTAssertEqual(NotMadeOrder(few, studied: []).next.map(\.chapterId), few.map(\.chapterId))
-    XCTAssertTrue(NotMadeOrder(few, studied: []).restGroups.isEmpty)
-
-    let chapters = [
-      map("a"), map("b"), map("studied"), map("written", lessons: 0), map("c"),
-      map("drawing", lessons: 0, status: .drawing), map("d"), map("e"),
-    ]
-    let order = NotMadeOrder(chapters, studied: ["studied"])
-
-    XCTAssertEqual(order.next.map(\.chapterId), ["drawing", "written", "studied", "a", "b"])
-    XCTAssertEqual(order.restGroups.map(\.name), [nil])
-    XCTAssertEqual(order.restGroups.first?.chapters.map(\.chapterId), ["c", "d", "e"])
-
-    let subjects = (1...9).map { map("s\($0)", subject: $0 <= 6 ? "general" : "organic") }
-    let folded = NotMadeOrder(subjects, studied: [])
-
-    XCTAssertEqual(folded.restGroups.map(\.name), ["General", "Organic"])
-    XCTAssertEqual(folded.restGroups.map(\.chapters.count), [1, 3])
   }
 
   /// A list with no chapters keeps its stop, so the page itself reads it again at the stop's

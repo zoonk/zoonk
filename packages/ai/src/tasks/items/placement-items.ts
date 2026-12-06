@@ -150,6 +150,7 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
     template: taskPrompt,
     variants: {
       ...writes,
+      languageGoal: Boolean(params.targetLanguage),
       practitioner: Boolean(params.practitioner),
       trueFalse: writes.quick && params.quickFormat === "trueFalse",
     },
@@ -161,6 +162,7 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
     template: withItemRules(prompt, {
       field: false,
       formats,
+      language: params.language,
       languageGoal: Boolean(params.targetLanguage),
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
     }),

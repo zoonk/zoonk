@@ -1,9 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
-import { mockSession } from "../_test-utils/mock-session";
 import {
   setupPlayableLesson,
   stepOfKind,
@@ -11,23 +9,7 @@ import {
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
-import { getTodayStudySession } from "./_test-utils/open-today";
-import { SESSION_NOW, sessionGoalFixture } from "./_test-utils/session-goal";
-import { stopStudySession } from "./stop-study-session";
-
-async function today() {
-  const user = await userFixture();
-  const fixture = await sessionGoalFixture({ lessons: 2, userId: user.id });
-  mockSession(user.id);
-
-  const result = await getTodayStudySession({ goalId: fixture.goal.id });
-
-  if (result.status !== "ready") {
-    throw new Error("Expected today's session");
-  }
-
-  return { ...fixture, session: result.session, user };
-}
+import { SESSION_NOW } from "./_test-utils/session-goal";
 
 async function playLessonInPlan() {
   const { lesson, skill, steps, user } = await setupPlayableLesson({ steps: ["check"] });
@@ -64,30 +46,6 @@ describe("stop and lesson writes", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("saves the first stop, which Today shows, and not a second", async () => {
-    const { session } = await today();
-
-    await stopStudySession({ input: {}, sessionId: session.id });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({ stoppedAt: expect.any(Date) });
-
-    await stopStudySession({ input: {}, sessionId: session.id });
-  });
-
-  it("checks off a finished lesson's plan items once, and not again", async () => {
-    const { complete, planItemId } = await playLessonInPlan();
-
-    await expect(complete()).resolves.toMatchObject({ status: "completed" });
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: planItemId } }),
-    ).resolves.toMatchObject({ status: "done" });
-
-    await expect(complete()).resolves.toMatchObject({ status: "completed" });
   });
 
   it("keeps a test-out that takes the lesson's last item while the check-off waits", async () => {

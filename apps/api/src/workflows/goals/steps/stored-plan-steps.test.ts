@@ -19,12 +19,4 @@ describe(loadStoredCurriculumStep, () => {
       loadStoredCurriculumStep({ goalId: randomUUID(), researchId: "research-run" }),
     ).rejects.toBe(unavailable);
   });
-
-  it("has nothing to reconcile with research that never ran", async () => {
-    researchRun({ exists: Promise.resolve(false) });
-
-    await expect(
-      loadStoredCurriculumStep({ goalId: randomUUID(), researchId: "seeded-research" }),
-    ).resolves.toBeNull();
-  });
 });

@@ -80,15 +80,18 @@ function getHostname(url: string): string | null {
   return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : null;
 }
 
-/** A document on a site no search returned was invented, so callers drop it before fetching. */
+/**
+ * A document on a site no search returned was invented, so callers drop it before fetching. Only
+ * what a tool returned counts: its input is the model's own guess.
+ */
 export function collectSearchedHosts({
   sources,
-  toolResults,
+  toolOutputs,
 }: {
   sources: readonly unknown[];
-  toolResults: readonly unknown[];
+  toolOutputs: readonly unknown[];
 }): Set<string> {
-  const urls = [...collectUrls(sources), ...collectUrls(toolResults)];
+  const urls = [...collectUrls(sources), ...collectUrls(toolOutputs)];
 
   return new Set(urls.map((url) => getHostname(url)).filter((host) => host !== null));
 }

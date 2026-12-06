@@ -1,6 +1,7 @@
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
 import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
+import { abandonedAnswerWhere, isAnswerAbandoned } from "./abandoned-answer";
 import { getPriorTurns, hasBlockingQuestion } from "./answer-turns";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
 import { lessonQuestionResourceOmit, lessonQuestionResourceQuery } from "./question-resource";
@@ -10,24 +11,18 @@ import { decideTutorAudience } from "./tutor-audience";
 import { getTutorModel } from "./tutor-model";
 import { getTutorNeeds } from "./tutor-needs";
 
-const STALE_GENERATION_MILLISECONDS = 2 * 60 * 1000;
-
-function getStaleGenerationBoundary(now: Date): Date {
-  return new Date(now.getTime() - STALE_GENERATION_MILLISECONDS);
-}
-
 function isQuestionClaimable({
   now,
   question,
 }: {
   now: Date;
-  question: { status: "completed" | "failed" | "pending" | "running"; updatedAt: Date };
+  question: Pick<LessonQuestion, "status" | "updatedAt">;
 }): boolean {
-  if (question.status === "pending" || question.status === "failed") {
-    return true;
-  }
-
-  return question.status === "running" && question.updatedAt < getStaleGenerationBoundary(now);
+  return (
+    question.status === "pending" ||
+    question.status === "failed" ||
+    isAnswerAbandoned({ now, question })
+  );
 }
 
 type AnsweredQuestion = Pick<
@@ -137,10 +132,7 @@ function getClaimWhere({
   userId: string;
 }) {
   return {
-    OR: [
-      { status: { in: ["pending" as const, "failed" as const] } },
-      { status: "running" as const, updatedAt: { lt: getStaleGenerationBoundary(now) } },
-    ],
+    OR: [{ status: { in: ["pending" as const, "failed" as const] } }, abandonedAnswerWhere(now)],
     generationRevision: question.generationRevision,
     id: question.id,
     thread: { userId },

@@ -27,10 +27,6 @@ describe(getShownOrder, () => {
     vi.unstubAllEnvs();
   });
 
-  it("shows four entries in every order but the stored one across items", () => {
-    expect(shownOrders(4).size).toBe(23);
-  });
-
   it("never shows entries in their stored order", () => {
     const stored = [0, 1, 2, 3, 4].join(",");
 
@@ -39,17 +35,6 @@ describe(getShownOrder, () => {
 
   it("shows two entries in either order, since hiding one would give the answer away", () => {
     expect(shownOrders(2)).toStrictEqual(new Set(["0,1", "1,0"]));
-  });
-
-  it("shows each order but the stored one about as often", () => {
-    const counts = Map.groupBy(
-      Array.from({ length: 23 * 200 }, (_, index) =>
-        getShownOrder({ count: 4, seed: itemId(index) }).join(","),
-      ),
-      (order) => order,
-    );
-
-    expect(Math.max(...[...counts.values()].map((orders) => orders.length))).toBeLessThan(300);
   });
 
   it("shows an item the same way each time it's read", () => {

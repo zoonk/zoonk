@@ -10,6 +10,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { type MemoryChange } from "../memory/memory-contract";
 import { getSession } from "../users/get-session";
 import { claimAnswerInTransaction } from "./_utils/answer-claim";
+import { markClaimedLessonQuestionAnswerFailed } from "./_utils/failed-answer";
 import { loadLearnerNames } from "./_utils/learner-names";
 import { findQuestionPlanChange, lessonQuestionResourceOmit } from "./_utils/question-resource";
 import {
@@ -31,30 +32,6 @@ async function getQuestionAnswerAccess({
   });
 
   return thread ? findThreadSubject({ thread, userId }) : { status: "notFound" as const };
-}
-
-function markClaimedLessonQuestionAnswerFailed({
-  questionId,
-  revision,
-  userId,
-}: {
-  questionId: string;
-  revision: number;
-  userId: string;
-}) {
-  return writeLearnerChange({ userId }, async (tx) => {
-    const updated = await tx.lessonQuestion.updateMany({
-      data: { status: "failed" },
-      where: {
-        generationRevision: revision,
-        id: questionId,
-        status: "running",
-        thread: { userId },
-      },
-    });
-
-    return updated.count > 0 ? updated : unchanged(updated);
-  });
 }
 
 /** Release the claimed revision before propagating infrastructure failures. */
@@ -277,11 +254,17 @@ export async function rememberLessonQuestionAnswer({
   return rememberTutorExchange({ questionId, userId: session.user.id });
 }
 
-/** Changes only the owned current revision; stale streaming failures have no effect. */
+/**
+ * Changes only the owned current revision; stale streaming failures have no effect. An answer that
+ * failed before any of its words reached the learner gives its tutor message back
+ * (`answerShown: false`); one they saw part of keeps it, and a retry of the question is free.
+ */
 export async function failLessonQuestionAnswer({
+  answerShown,
   questionId,
   revision,
 }: {
+  answerShown: boolean;
   questionId: string;
   revision: number;
 }) {
@@ -296,6 +279,7 @@ export async function failLessonQuestionAnswer({
   }
 
   const updated = await markClaimedLessonQuestionAnswerFailed({
+    givesBack: !answerShown,
     questionId,
     revision,
     userId: session.user.id,

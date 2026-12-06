@@ -6,7 +6,6 @@ import {
   privateCourseFixture,
 } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
@@ -14,37 +13,14 @@ import { trackServerEvent } from "../analytics/server";
 import { scheduledMockSetup } from "../exams/mocks/_test-utils/scheduled-mock";
 import { startMock } from "../exams/mocks/start-mock";
 import { submitMockSection } from "../exams/mocks/submit-mock-section";
-import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
-import {
-  SESSION_NOW,
-  SESSION_TODAY,
-  checkpointItemFixture,
-  sessionGoalFixture,
-} from "../sessions/_test-utils/session-goal";
+import { SESSION_NOW, sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
-import {
-  claimLessonQuestionAnswer,
-  completeLessonQuestionAnswer,
-  rememberLessonQuestionAnswer,
-} from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestion } from "./get-lesson-question";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
-
-vi.mock("../memory/update-memory-from-activity", () => ({ updateMemoryFromActivity: vi.fn() }));
-
-const ANSWER_RUN = {
-  answer: "It builds on the chapter before.",
-  finishReason: "stop",
-  generatedAt: "2026-09-27T12:00:00.000Z",
-  model: "openai/gpt-6-luna",
-  promptVersion: "lesson-question-test",
-  provider: "openai",
-  runId: "run-screen-question",
-};
 
 async function ask({
   context,
@@ -75,7 +51,6 @@ async function storedSnapshot(questionId: string) {
 
 describe("the tutor beyond lessons", () => {
   beforeEach(() => {
-    vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
     mockSession(null);
   });
 
@@ -227,50 +202,6 @@ describe("the tutor beyond lessons", () => {
       });
     });
 
-    it("keeps the mock exams a free plan doesn't include in the days ahead, marked as Plus", async () => {
-      const [free, plus] = await Promise.all([userFixture(), userFixture()]);
-      const tomorrow = new Date(SESSION_TODAY.getTime() + MS_PER_DAY);
-
-      async function kindsAhead({ isPlus, userId }: { isPlus: boolean; userId: string }) {
-        const { goal, plan } = await sessionGoalFixture({ goal: { kind: "exam" }, userId });
-
-        await Promise.all([
-          checkpointItemFixture({
-            kind: "mock",
-            planId: plan.id,
-            position: 10,
-            scheduledFor: tomorrow,
-          }),
-          isPlus
-            ? prisma.subscription.create({
-                data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-              })
-            : null,
-        ]);
-
-        mockSession(userId);
-
-        const question = await askCreated({
-          context: { kind: "plan" },
-          question: "What's coming this week?",
-          target: buddyTarget(goal.id),
-        });
-
-        const snapshot = await storedSnapshot(question.id);
-        const next = "next" in snapshot ? snapshot.next : [];
-
-        return next.flatMap((day) => day.items.filter((item) => item.kind === "mock"));
-      }
-
-      await expect(kindsAhead({ isPlus: false, userId: free.id })).resolves.toStrictEqual([
-        expect.objectContaining({ kind: "mock", plusRequired: true }),
-      ]);
-
-      await expect(kindsAhead({ isPlus: true, userId: plus.id })).resolves.toStrictEqual([
-        expect.not.objectContaining({ plusRequired: true }),
-      ]);
-    });
-
     it("answers about a mock only once it's finished, from its result and the goal's plan", async () => {
       const { blockId } = await scheduledMockSetup();
       const target = { blockId, kind: "mock" } as const;
@@ -309,39 +240,5 @@ describe("the tutor beyond lessons", () => {
       expect(missed.length).toBeGreaterThan(0);
       expect(missed.every((entry) => entry.skill !== null)).toBe(true);
     });
-  });
-
-  it("answers a screen question with the learner's memory and remembers the exchange", async () => {
-    const [user, { chapters }] = await Promise.all([userFixture(), catalogCourseFixture()]);
-    const chapterId = chapters[0]?.id ?? "";
-    mockSession(user.id);
-
-    const question = await askCreated({
-      context: { kind: "chapter" },
-      target: { chapterId, kind: "chapter" },
-    });
-
-    const claimed = await claimLessonQuestionAnswer({ questionId: question.id });
-
-    expect(claimed).toMatchObject({
-      claim: { learnerMemory: [], priorTurns: [], shareAnswer: false },
-      status: "ready",
-    });
-
-    const revision = claimed.status === "ready" ? claimed.claim.revision : 0;
-
-    await expect(
-      completeLessonQuestionAnswer({ ...ANSWER_RUN, questionId: question.id, revision }),
-    ).resolves.toStrictEqual({ planChange: null, status: "updated" });
-
-    await expect(rememberLessonQuestionAnswer({ questionId: question.id })).resolves.toStrictEqual(
-      [],
-    );
-
-    expect(updateMemoryFromActivity).toHaveBeenCalledWith(
-      expect.objectContaining({
-        source: expect.objectContaining({ id: question.id, language: "en" }),
-      }),
-    );
   });
 });

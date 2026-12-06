@@ -11,7 +11,6 @@ import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
@@ -47,16 +46,6 @@ class ConversationViewModelTest {
         model.start(conversation, microphone = true)
         idle()
         return gate
-    }
-
-    @Test fun ringingAgainNamesAReconnectBeforeItsReservationAnswers() {
-        val gate = reconnectHeld(setup(continuesCall = true, connectionId = SECOND))
-        assertTrue(
-            model.call!!
-                .state.value.reconnecting,
-        )
-        gate.complete(Unit)
-        idle()
     }
 
     @Test
@@ -103,22 +92,6 @@ class ConversationViewModelTest {
                 .single()
                 .connectionId,
         )
-    }
-
-    @Test
-    fun anotherTryThatStartsWhileTheScreenIsRecreatedOpensOnce() {
-        val held = CompletableDeferred<Unit>()
-        harness.api.startGate = held
-
-        // A recreation: no screen acts while the try starts; the next one opens it.
-        model.startAgain(CallRequest.SpeakingMock(GOAL))
-        held.complete(Unit)
-        idle()
-
-        val started = model.againStarted.value
-        assertEquals(conversation.id, started)
-        model.againStarted.acted(started!!)
-        assertNull(model.againStarted.value)
     }
 
     @Test

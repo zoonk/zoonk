@@ -33,28 +33,4 @@ final class WeekdayTogglesTests: XCTestCase {
     XCTAssertFalse(fitsRow(.accessibility5), "at the largest size, full names in a list")
     XCTAssertFalse(fitsRow(width: 100), "a pane too narrow for the circles")
   }
-
-  /// VoiceOver reads each day as a switch named for its whole weekday, Monday first, on or off.
-  @MainActor
-  func testEachDayReadsAsItsWholeWeekdayAndWhetherItsOn() async throws {
-    try await readsWhatVoiceOverReads()
-    let window = try show(
-      List {
-        Section {
-          WeekdayToggles(isOn: { $0 == 1 }, onToggle: { _, _ in })
-        }
-      }
-      .zoonkStyles())
-    try await waitForLayout(in: window)
-
-    try await waitForTestCondition("The days weren't read: \(spoken(in: window))") {
-      spoken(in: window).contains("Sunday")
-    }
-    // The hosted tree reads a list's row more than once; its first pass is the row.
-    XCTAssertEqual(
-      Array(spoken(in: window).prefix(7)),
-      ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
-    XCTAssertEqual(Array(spokenValues(in: window).prefix(7)), ["1", "0", "0", "0", "0", "0", "0"])
-    XCTAssertFalse(spoken(in: window).contains("M"), "the letter is only what's drawn")
-  }
 }

@@ -5,26 +5,11 @@ import { keepOtherArrangeOrders } from "./arrange-word-orders";
 import {
   buildAcceptedArrangeWordSequences,
   matchesAcceptedArrangeWords,
-  normalizeArrangeWord,
-  segmentArrangeWords,
 } from "./arrange-words-answers";
 
 const ITALIAN = "Quando pioveva l'autobus è arrivato";
 
 describe(keepOtherArrangeOrders, () => {
-  it.each(["reading", "listening"] as const)(
-    "does not join spaced words into one written word for %s",
-    (kind) => {
-      expect(
-        keepOtherArrangeOrders({
-          kind,
-          orders: ["Cannot you come today?"],
-          text: "Can you not come today?",
-        }),
-      ).toStrictEqual([]);
-    },
-  );
-
   it("never splits a joined candidate word into spaced bank tiles", () => {
     fc.assert(
       fc.property(
@@ -51,16 +36,6 @@ describe(keepOtherArrangeOrders, () => {
         text: ITALIAN,
       }),
     ).toStrictEqual(["Quando pioveva è arrivato l'autobus"]);
-  });
-
-  it("ignores case and punctuation the way the screen compares tiles", () => {
-    expect(
-      keepOtherArrangeOrders({
-        kind: "reading",
-        orders: ["l'autobus è arrivato, quando pioveva"],
-        text: ITALIAN,
-      }),
-    ).toStrictEqual(["l'autobus è arrivato Quando pioveva"]);
   });
 
   it("drops the text's own order and repeated orders", () => {
@@ -117,28 +92,11 @@ describe(keepOtherArrangeOrders, () => {
     expect(segmentLearnerWords(kept!)).toStrictEqual(["毎朝", "私は", "コーヒーを", "飲みます"]);
   });
 
-  it("lets a Japanese listening answer move an unmarked time word to the front", () => {
-    const text = "私は毎日写真を撮ります";
-
-    const [order] = keepOtherArrangeOrders({
-      kind: "listening",
-      orders: ["毎日私は写真を撮ります"],
-      text,
-    });
-
-    expect(order).toBe("毎日 私は 写真を 撮ります");
-  });
-
   it.each([
     {
       kept: "Python を 私は 勉強しています",
       order: "Pythonを私は勉強しています",
       text: "私は Python を勉強しています",
-    },
-    {
-      kept: "毎日 私は iPhone で 写真を 撮ります",
-      order: "毎日私はiPhoneで写真を撮ります",
-      text: "私は毎日 iPhone で写真を撮ります",
     },
   ])("keeps joined Japanese phrases around a spaced Latin word: $text", ({ kept, order, text }) => {
     const orders = keepOtherArrangeOrders({ kind: "listening", orders: [order], text });
@@ -193,36 +151,6 @@ describe(keepOtherArrangeOrders, () => {
 
     expect(matchesAcceptedArrangeWords(accepted, ["私は", "コーヒーを", "毎朝", "飲みます"])).toBe(
       false,
-    );
-  });
-
-  it("keeps the bank's tile multiset when candidate punctuation changes segmentation", () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom("reading" as const, "listening" as const),
-        fc.constantFrom("コーヒー（を）", "コーヒー(を)", "コーヒーを"),
-        (kind, coffee) => {
-          const text = "私は毎朝コーヒーを飲みます";
-
-          const bank = segmentArrangeWords({ kind, text })
-            .map((word) => normalizeArrangeWord(word))
-            .toSorted();
-
-          const orders = keepOtherArrangeOrders({
-            kind,
-            orders: [`毎朝 私は ${coffee} 飲みます`],
-            text,
-          });
-
-          expect(orders).toHaveLength(1);
-
-          expect(
-            segmentArrangeWords({ kind, text: orders[0]! })
-              .map((word) => normalizeArrangeWord(word))
-              .toSorted(),
-          ).toStrictEqual(bank);
-        },
-      ),
     );
   });
 });

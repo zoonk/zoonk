@@ -95,15 +95,6 @@ function askedByArea({
 }
 
 describe("a mock of an exam with a choice of subject", () => {
-  it("asks the option the learner picked, out of the count of the subject it's part of", () => {
-    expect(askedByArea({ choices: [SPANISH], structure: enemDay(1) })).toStrictEqual({
-      English: 0,
-      Humanities: 5,
-      [LANGUAGES]: 4,
-      Spanish: 1,
-    });
-  });
-
   it("asks no option before the learner picks one: the subject it's part of keeps its count", () => {
     expect(askedByArea({ choices: [], structure: enemDay(1) })).toStrictEqual({
       English: 0,

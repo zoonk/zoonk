@@ -1,4 +1,5 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type OpeningStart } from "@zoonk/core/goals/goal-opening";
 import {
   type CurriculumScope,
   getGraphCourseScope,
@@ -15,7 +16,7 @@ import { type GoalRunContext } from "./goal-run-context";
 import { saveGoalSkillsStep } from "./steps/goal-curriculum-steps";
 import {
   type WrittenOpening,
-  findOpeningLessonStep,
+  findOpeningStartStep,
   saveOpeningChapterStep,
   writeGoalOpeningStep,
 } from "./steps/goal-opening-steps";
@@ -102,7 +103,7 @@ async function writeOpeningChapter({
   opening: Written;
   scope: CurriculumScope;
   userId: string;
-}): Promise<string | null> {
+}): Promise<OpeningStart | null> {
   const courseId = opening.opening.course.id;
   const { workflowRunId } = context;
 
@@ -113,7 +114,7 @@ async function writeOpeningChapter({
   }
 
   try {
-    const lessonId = await deliverCourseContent(
+    const written = await deliverCourseContent(
       saveOpeningChapterStep({
         ...context,
         chapter: opening.written.chapter,
@@ -121,6 +122,7 @@ async function writeOpeningChapter({
         provenance: opening.written.provenance,
         scope: getGraphCourseScope({ course: opening.opening.course, scope }),
         serviceTier: LEARNER_TIER,
+        startsSubject: opening.written.startsSubject,
         userId,
       }),
     );
@@ -129,7 +131,7 @@ async function writeOpeningChapter({
       finishCourseOutlineStep({ courseId, status: "completed", workflowRunId }),
     );
 
-    return lessonId;
+    return written;
   } catch (error) {
     await deliverCourseContent(
       finishCourseOutlineStep({ courseId, status: "failed", workflowRunId }),
@@ -139,7 +141,7 @@ async function writeOpeningChapter({
   }
 }
 
-export function findOrWriteOpeningLesson({
+export async function findOrWriteOpeningStart({
   context,
   opening,
   scope,
@@ -149,10 +151,12 @@ export function findOrWriteOpeningLesson({
   opening: Written;
   scope: CurriculumScope;
   userId: string;
-}): Promise<string | null> {
-  const { course, skill } = opening.opening;
+}): Promise<OpeningStart | null> {
+  const found = await findOpeningStartStep({
+    opening: opening.opening,
+    startsSubject: opening.written.startsSubject,
+    userId,
+  });
 
-  return findOpeningLessonStep({ courseId: course.id, skillId: skill.id, userId }).then(
-    (found) => found ?? writeOpeningChapter({ context, opening, scope, userId }),
-  );
+  return found ?? writeOpeningChapter({ context, opening, scope, userId });
 }

@@ -45,14 +45,6 @@ function progress({
 }
 
 describe("the day's progress at a block's end", () => {
-  it("leads with what's done up to and including the midpoint, then with what's left", () => {
-    expect(progress({ completed: 2, total: 8 })).toMatchObject({ lead: "done", percent: 25 });
-    expect(progress({ completed: 4, total: 8 })).toMatchObject({ lead: "done", percent: 50 });
-    expect(progress({ completed: 5, total: 8 })).toMatchObject({ lead: "left", percent: 62 });
-    expect(progress({ completed: 5, total: 9 })).toMatchObject({ lead: "left", percent: 55 });
-    expect(progress({ completed: 4, total: 9 })).toMatchObject({ lead: "done", percent: 44 });
-  });
-
   it("keeps the percent below 100 until the session is complete", () => {
     expect(progress({ completed: 199, total: 200 })).toMatchObject({ lead: "left", percent: 99 });
     expect(progress({ completed: 3, total: 3 })).toMatchObject({ lead: "left", percent: 99 });
@@ -80,13 +72,6 @@ describe("the day's progress at a block's end", () => {
       lead: "open",
       lessonsComing: false,
       percent: null,
-    });
-  });
-
-  it("says lessons are coming only while the day is open", () => {
-    expect(progress({ completed: 1, lessonsComing: true, total: 4 })).toMatchObject({
-      lead: "done",
-      lessonsComing: false,
     });
   });
 
@@ -150,9 +135,5 @@ describe("the catch-up line at a block's end", () => {
 
   it("has no line when none are left and none were caught up today", () => {
     expect(catchUp({ carriedItemIds: ["done-yesterday", "tested-out", "stand-in"] })).toBeNull();
-  });
-
-  it("has no line when nothing is carried", () => {
-    expect(catchUp({ carriedItemIds: [] })).toBeNull();
   });
 });

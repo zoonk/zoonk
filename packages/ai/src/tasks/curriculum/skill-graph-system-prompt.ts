@@ -34,6 +34,7 @@ export function buildSkillGraphSystemPrompt({
   hasMaterial = false,
   language,
   lessonBudget,
+  libraryCourses = [],
   librarySkills = false,
   ownLevel,
   practitioner = false,
@@ -50,6 +51,7 @@ export function buildSkillGraphSystemPrompt({
   | "hasMaterial"
   | "language"
   | "lessonBudget"
+  | "libraryCourses"
   | "librarySkills"
   | "ownLevel"
   | "practitioner"
@@ -73,6 +75,7 @@ export function buildSkillGraphSystemPrompt({
       firstSkill: goalKind === "learn" && Boolean(firstSkill),
       language: goalKind === "language",
       learn: goalKind === "learn",
+      libraryCourses: goalKind === "exam" && libraryCourses.length > 0,
       librarySkills: goalKind === "exam" && librarySkills,
       material: hasMaterial,
       practitioner,

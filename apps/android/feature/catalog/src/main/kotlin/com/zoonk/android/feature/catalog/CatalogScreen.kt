@@ -57,12 +57,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
+import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
+import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.search.SearchAction
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -98,7 +102,8 @@ import java.util.Locale
 
 /**
  * Main's `/courses`: the goal box, the categories and every course, a page at a time. A category
- * is the list's filter here, not a page of its own, so trying several never stacks up pages.
+ * is the list's filter here, not a page of its own, so trying several never stacks up pages. Build
+ * my plan reads the words at once, and goal setup opens on the draft it saved, already reading them.
  */
 @Composable
 fun CatalogScreen(
@@ -123,6 +128,8 @@ fun CatalogScreen(
     val hasCourses = if (countsState.value != null) categories.first { it.selected }.count > 0 else state != LoadState.Empty
     val gridState = rememberSaveable(category, saver = LazyGridState.Saver) { LazyGridState() }
     val goal = rememberTextFieldState()
+    val sender = viewModel(key = "catalog-goal") { GoalSenderViewModel(app.onboarding, app.analytics) }
+    SentGoalOpens(sender, goal, navigator)
     val title = category?.let { stringResource(R.string.catalog_category_title, stringResource(Subject.of(it).label!!)) }
 
     PageScaffold(
@@ -151,8 +158,16 @@ fun CatalogScreen(
                             title ?: stringResource(R.string.catalog_title),
                             hasCourses,
                             goal,
-                            onGoal = { navigator.open(AppRoute.StartGoal(goal = it)) },
-                        )
+                            isSending = sender.isSending,
+                            onGoal = { sender.send(it, language) },
+                        ) {
+                            GoalErrorAlert(
+                                sender.error,
+                                onCreateAccount = { navigator.open(AppRoute.Login) },
+                                onOpenPlan = { navigator.open(AppRoute.Plan()) },
+                                onSubscribe = { navigator.open(AppRoute.Subscription) },
+                            )
+                        }
                     },
                     chips = if (withChips) ({ CategoryChips(categories, onSelect = { category = it }) }) else null,
                     onRetry = { scope.launch { courses.refresh() } },
@@ -257,15 +272,18 @@ private fun List<CategoryLink>.asTabs(): List<FilterTab> =
     map { link -> FilterTab(link.key, link.label, link.count, link.selected, link.key?.let { { SubjectGlyph(Subject.of(it)) } }) }
 
 /**
- * Main's catalog header: the page's title and its line, then the goal box. The goal is the screen's,
- * so what the learner typed stays when a fold moves the courses to their own page.
+ * Main's catalog header: the page's title and its line, then the goal box with what went wrong
+ * ([error]) under it. The goal is the screen's, so what the learner typed stays when a fold moves
+ * the courses to their own page.
  */
 @Composable
 private fun CatalogHeader(
     title: String,
     hasCourses: Boolean,
     goal: TextFieldState,
+    isSending: Boolean,
     onGoal: (String) -> Unit,
+    error: @Composable () -> Unit,
 ) {
     Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         PageHeader(
@@ -274,14 +292,24 @@ private fun CatalogHeader(
             modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = COLUMN_WIDTH),
         )
 
-        GoalBox(
-            state = goal,
-            onSubmit = onGoal,
-            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = COLUMN_WIDTH),
-            placeholder = stringResource(R.string.catalog_goal_example),
-        )
+        Column(
+            Modifier.padding(horizontal = 16.dp).widthIn(max = COLUMN_WIDTH),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            GoalBox(
+                state = goal,
+                onSubmit = onGoal,
+                isSubmitting = isSending,
+                placeholder = stringResource(catalogGoalExample(currentLocale().language)),
+            )
+            error()
+        }
     }
 }
+
+/** Main's example in the catalog's box: Brazil's own exam in Portuguese. */
+private fun catalogGoalExample(language: String) =
+    if (language == "pt") R.string.catalog_goal_example_enem else R.string.catalog_goal_example
 
 /** Main pins the chips under the bar on phones, so another category is in reach however far the list scrolls. */
 @Composable

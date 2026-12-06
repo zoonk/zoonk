@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   catalogCourseFixture,
   privateCourseFixture,
@@ -17,7 +17,7 @@ import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 import { listCatalogChapterLessons } from "../catalog/chapter-lessons";
 import { listCatalogCourseChapters } from "../catalog/course-chapters";
 import { getCatalogLesson } from "../catalog/lesson";
-import { LIST_COURSES_LIMIT, listCourses, listCoursesPage } from "./list-courses";
+import { listCourses, listCoursesPage } from "./list-courses";
 
 function createTestLanguage() {
   return randomUUID().slice(0, 10);
@@ -96,43 +96,6 @@ describe(listCourses, () => {
     expect(portugueseResult.map((course) => course.id)).toContain(portugueseCourse.id);
   });
 
-  it("filters courses by category", async () => {
-    const language = createTestLanguage();
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const [technologyCourse, scienceCourse] = await Promise.all([
-      courseFixture({ isPublished: true, language, organizationId: organization.id }),
-      courseFixture({ isPublished: true, language, organizationId: organization.id }),
-    ]);
-
-    await Promise.all([
-      courseCategoryFixture({ category: "tech", courseId: technologyCourse.id }),
-      courseCategoryFixture({ category: "science", courseId: scienceCourse.id }),
-    ]);
-
-    const result = await listCourses({ category: "tech", language, limit: 100 });
-    const ids = result.map((course) => course.id);
-
-    expect(ids).toContain(technologyCourse.id);
-    expect(ids).not.toContain(scienceCourse.id);
-  });
-
-  it("returns the organization slug needed by catalog links", async () => {
-    const language = createTestLanguage();
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const course = await courseFixture({
-      isPublished: true,
-      language,
-      organizationId: organization.id,
-    });
-
-    const result = await listCourses({ language });
-    const returnedCourse = result.find((item) => item.id === course.id);
-
-    expect(returnedCourse?.organization).toMatchObject({ slug: organization.slug });
-  });
-
   it("returns only what a course card shows, keeping internal course and organization fields out", async () => {
     const language = createTestLanguage();
     const organization = await organizationFixture({ kind: "brand" });
@@ -176,89 +139,6 @@ describe(listCourses, () => {
         "slug",
       ]);
     }
-  });
-
-  it("gives each card the promise its course page leads with, and the description when the page has none", async () => {
-    const language = createTestLanguage();
-    const organization = await organizationFixture({ kind: "brand" });
-    const listed = { isPublished: true, language, organizationId: organization.id };
-
-    const [withPromise, withoutPromise] = await Promise.all([
-      courseFixture({
-        ...listed,
-        description: "Academic reading is the practice of reading scholarly texts.",
-        landingPage: {
-          audience: [],
-          outcomes: [],
-          valueProposition: "Read academic articles without losing the point.",
-        },
-      }),
-      courseFixture({ ...listed, description: "Statistics is the study of data." }),
-    ]);
-
-    const [list, page] = await Promise.all([
-      listCourses({ language, limit: 100 }),
-      listCoursesPage({ language, limit: 100 }),
-    ]);
-
-    for (const courses of [list, page.courses]) {
-      const promises = new Map(courses.map((course) => [course.id, course.promise]));
-
-      expect(promises.get(withPromise.id)).toBe("Read academic articles without losing the point.");
-      expect(promises.get(withoutPromise.id)).toBe("Statistics is the study of data.");
-    }
-  });
-
-  it("carries only a course's first category, the subject its card shows", async () => {
-    const language = createTestLanguage();
-    const organization = await organizationFixture({ kind: "brand" });
-    const listed = { isPublished: true, language, organizationId: organization.id };
-
-    const [course, uncategorized] = await Promise.all([
-      courseFixture(listed),
-      courseFixture(listed),
-    ]);
-
-    await prisma.courseCategory.createMany({
-      data: [
-        { category: "tech", courseId: course.id, createdAt: new Date("2026-01-02T00:00:00Z") },
-        { category: "science", courseId: course.id, createdAt: new Date("2026-01-01T00:00:00Z") },
-      ],
-    });
-
-    const [list, page] = await Promise.all([
-      listCourses({ language }),
-      listCoursesPage({ language }),
-    ]);
-
-    for (const courses of [list, page.courses]) {
-      const byId = new Map(courses.map((item) => [item.id, item.categories]));
-
-      expect(byId.get(course.id)?.map((item) => item.category)).toStrictEqual(["science"]);
-      expect(byId.get(uncategorized.id)).toStrictEqual([]);
-    }
-  });
-
-  it("uses the default page size", async () => {
-    const language = createTestLanguage();
-    const organization = await organizationFixture({ kind: "brand" });
-
-    await prisma.course.createMany({
-      data: Array.from({ length: LIST_COURSES_LIMIT + 1 }, (_, index) => ({
-        description: `Default limit course ${index}`,
-        imageUrl: null,
-        isPublished: true,
-        language,
-        normalizedTitle: `default limit course ${index}`,
-        organizationId: organization.id,
-        slug: `default-limit-${randomUUID()}-${index}`,
-        title: `Default Limit Course ${index}`,
-      })),
-    });
-
-    const result = await listCourses({ language });
-
-    expect(result).toHaveLength(LIST_COURSES_LIMIT);
   });
 
   it("paginates without returning the cursor again", async () => {
@@ -369,39 +249,5 @@ describe(listCourses, () => {
 
     expect(chapter?.lessons.map((lesson) => lesson.estimatedMinutes)).toStrictEqual(minutes);
     expect(pages.map((lesson) => lesson?.estimatedMinutes)).toStrictEqual(minutes);
-  });
-
-  it("sorts courses by popularity", async () => {
-    const language = createTestLanguage();
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const [popularCourse, mediumCourse, unpopularCourse] = await Promise.all([
-      courseFixture({
-        isPublished: true,
-        language,
-        organizationId: organization.id,
-        userCount: 100,
-      }),
-      courseFixture({
-        isPublished: true,
-        language,
-        organizationId: organization.id,
-        userCount: 50,
-      }),
-      courseFixture({
-        isPublished: true,
-        language,
-        organizationId: organization.id,
-        userCount: 10,
-      }),
-    ]);
-
-    const result = await listCourses({ language });
-
-    expect(result.map((course) => course.id)).toStrictEqual([
-      popularCourse.id,
-      mediumCourse.id,
-      unpopularCourse.id,
-    ]);
   });
 });

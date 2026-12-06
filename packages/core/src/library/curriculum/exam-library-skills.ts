@@ -1,6 +1,7 @@
 import "server-only";
 import { type ExamLibrary, type LibrarySkill } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type CourseLevel, prisma } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { CHALLENGE_LESSON_KEY_SQL_PATTERN } from "../challenges/challenge-lesson-spec";
 
 async function listExamSkillIds({
@@ -231,4 +232,52 @@ export async function findExamLibrary({
       return course ? [{ ...skill, course }] : [];
     }),
   };
+}
+
+const LISTED_SKILLS_PER_COURSE = 12;
+
+/**
+ * Internal workflow bridge: the shared courses saved exam graphs place skills in, one per
+ * discipline title, with some of those skills, so a new exam's frame titles a discipline the way
+ * the Library already does.
+ */
+export async function listExamCourses({
+  language,
+}: {
+  language: string;
+}): Promise<{ skills: string[]; title: string }[]> {
+  return prisma.$queryRaw<{ skills: string[]; title: string }[]>`
+    WITH eligible AS (
+      SELECT course.id::text AS course_id, course.normalized_title, course.title, course.created_at
+      FROM courses AS course
+      JOIN organizations AS organization ON organization.id = course.organization_id
+      WHERE organization.slug = ${AI_ORG_SLUG} AND course.visibility = 'public'
+        AND course.language = ${language} AND course.target_language IS NULL
+    ), placed AS (
+      SELECT DISTINCT eligible.normalized_title, eligible.title, eligible.created_at,
+        entry->>'skillId' AS skill_id
+      FROM exam_skill_graphs AS graph
+      CROSS JOIN LATERAL jsonb_array_elements(graph.graph->'skills') AS entry
+      CROSS JOIN LATERAL jsonb_array_elements_text(entry->'courseIds') AS placed(course_id)
+      JOIN eligible ON eligible.course_id = placed.course_id
+    ), listed AS (
+      SELECT DISTINCT ON (normalized_title) normalized_title, title
+      FROM placed ORDER BY normalized_title, created_at
+    ), taught AS (
+      SELECT DISTINCT placed.normalized_title, skill.name
+      FROM placed
+      JOIN skills AS skill ON skill.id::text = placed.skill_id
+      WHERE skill.visibility = 'public' AND skill.merged_into_id IS NULL
+        AND skill.language = ${language}
+    )
+    SELECT listed.title, COALESCE((
+      SELECT array_agg(named.name ORDER BY named.name) FROM (
+        SELECT taught.name FROM taught
+        WHERE taught.normalized_title = listed.normalized_title
+        ORDER BY taught.name LIMIT ${LISTED_SKILLS_PER_COURSE}
+      ) AS named
+    ), ARRAY[]::text[]) AS skills
+    FROM listed
+    ORDER BY listed.normalized_title
+  `;
 }
