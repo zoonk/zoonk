@@ -1,7 +1,7 @@
 import { type WrittenVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { describe, expect, it } from "vitest";
 import { censoLiteracyTable, regionLiteracyChart } from "../_test-utils/data-tables";
-import { checkDrawnVisual, drawWrittenVisual } from "./drawn-visuals";
+import { checkDrawnVisual, drawWrittenVisual, findMadeUpSourceCredit } from "./drawn-visuals";
 
 const tables = [censoLiteracyTable()];
 
@@ -170,5 +170,25 @@ describe(checkDrawnVisual, () => {
         visual: { ...exampleChart, drawnFrom: null, source: "IBGE, Censo Demográfico 2022" },
       }),
     ).toStrictEqual([expect.stringContaining("isn't drawn from a `DATA` table")]);
+  });
+});
+
+describe(findMadeUpSourceCredit, () => {
+  const madeUp = { ...exampleChart, drawnFrom: null, source: null };
+
+  it("catches a source credited in the words beside made-up numbers", () => {
+    expect(
+      findMadeUpSourceCredit({
+        texts: ["População residente em 2022.\nFonte: IBGE."],
+        visual: madeUp,
+      }),
+    ).toContain('("Fonte: IBGE.")');
+  });
+
+  it("leaves words without a credit, and a chart drawn from its table, alone", () => {
+    const drawn = drawWrittenVisual({ tables, visual: regionLiteracyChart() }).visual;
+
+    expect(findMadeUpSourceCredit({ texts: ["A open source app."], visual: madeUp })).toBeNull();
+    expect(findMadeUpSourceCredit({ texts: ["Source: IBGE"], visual: drawn })).toBeNull();
   });
 });

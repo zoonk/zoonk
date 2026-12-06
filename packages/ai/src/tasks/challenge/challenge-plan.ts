@@ -115,6 +115,7 @@ export function getChallengeSystemPrompt({
       data: Boolean(data?.length),
       field: job && Boolean(field),
       job,
+      noData: !data?.length,
       whatIf: !job,
       work: job && !field,
     },

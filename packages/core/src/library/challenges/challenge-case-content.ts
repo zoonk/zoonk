@@ -1,6 +1,6 @@
 import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
-import { checkDrawnVisual } from "../quality/_utils/drawn-visuals";
+import { checkDrawnVisual, findMadeUpSourceCredit } from "../quality/_utils/drawn-visuals";
 import { type DataTables } from "../quality/_utils/table-cells";
 import {
   drawsWithCharacters,
@@ -151,9 +151,16 @@ function getWrittenVisualProblems({
 
   const decisions = written.nodes.flatMap(({ id, choices, messages, prompt, visual }) => {
     if (visual) {
-      return [...checkDrawnVisual({ tables, visual }), ...getChartProblems(visual)].map(
-        (problem) => `Decision "${id}": ${problem}`,
-      );
+      const credit = findMadeUpSourceCredit({
+        texts: [prompt, ...messages.map(({ text }) => text)],
+        visual,
+      });
+
+      return [
+        ...checkDrawnVisual({ tables, visual }),
+        ...getChartProblems(visual),
+        ...(credit ? [credit] : []),
+      ].map((problem) => `Decision "${id}": ${problem}`);
     }
 
     const decisionTexts = [

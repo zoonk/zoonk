@@ -157,6 +157,7 @@ function buildSystemPrompt(params: LessonSpecParams): string {
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
+      noData: !params.data?.length,
       novice,
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),

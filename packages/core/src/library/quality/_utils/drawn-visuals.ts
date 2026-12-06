@@ -342,3 +342,26 @@ export function listDrawnSources(tables: readonly (ConfirmedDataTable | null)[])
 
   return [...used.values()];
 }
+
+const SOURCE_CREDIT =
+  /(?:^|[\s([—–-])(?:fontes?|sources?|fuentes?|quellen?|data source|adaptado de|adapted from)\s*:/imu;
+
+/**
+ * A made-up chart or plot shown beside words that credit a source ("Fonte: IBGE"): the source the
+ * writer can't put in `source` reappears in the text, so code catches it the same way.
+ */
+export function findMadeUpSourceCredit({
+  texts,
+  visual,
+}: {
+  texts: readonly string[];
+  visual: { kind: string; source?: string | null } | null;
+}): string | null {
+  const madeUp = visual !== null && visual.kind !== "timeline" && !visual.source;
+  const lines = madeUp ? texts.flatMap((text) => text.split("\n")) : [];
+  const credit = lines.find((line) => SOURCE_CREDIT.test(line));
+
+  return credit === undefined
+    ? null
+    : `Its words credit a source ("${credit.trim()}") for the made-up numbers of its ${visual?.kind}: name no source for an example, or draw the ${visual?.kind} from a \`DATA\` table, which names its source itself.`;
+}

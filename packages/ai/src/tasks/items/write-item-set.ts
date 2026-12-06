@@ -158,6 +158,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
     template: withPlotRule(taskPrompt),
     variants: {
       data: Boolean(params.data?.length),
+      noData: !params.data?.length,
       usedTitles: Boolean(params.usedTitles?.length),
     },
   });

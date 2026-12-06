@@ -15,7 +15,7 @@ import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
-import { listDrawnSources } from "./_utils/drawn-visuals";
+import { findMadeUpSourceCredit, listDrawnSources } from "./_utils/drawn-visuals";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
 import { findLessonPhrases } from "./_utils/lesson-phrases";
 import { findLongSentences } from "./_utils/reading-level";
@@ -271,7 +271,9 @@ export function checkWrittenLesson({
   });
 
   const dataProblems = drawings.flatMap((drawing, index) =>
-    drawing.problems.map((problem) => ({ code: "visualData" as const, problem, screen: index })),
+    [...drawing.problems, creditProblem(drawing.screen) ?? []]
+      .flat()
+      .map((problem) => ({ code: "visualData" as const, problem, screen: index })),
   );
 
   const countProblem: LessonCheckProblem[] =
@@ -308,6 +310,15 @@ export function checkWrittenLesson({
     ],
     screens,
   };
+}
+
+function creditProblem(screen: DrawnScreen): string | null {
+  return "visual" in screen
+    ? findMadeUpSourceCredit({
+        texts: getScreenTexts(screen).map((piece) => piece.text),
+        visual: screen.visual,
+      })
+    : null;
 }
 
 /** A screen drawn from a table records the table's source, so a change to it flags the screen. */

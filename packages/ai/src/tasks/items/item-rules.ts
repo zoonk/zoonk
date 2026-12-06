@@ -104,6 +104,7 @@ function buildItemRules({
       data,
       languageGoal,
       mock,
+      noData: !data,
       numericEntry,
       onePick: !severalPicks,
       practice: !mock,
