@@ -57,9 +57,7 @@
   "plan_ask_skip_areas": "874fd9607de622b3976a1ad5b40d86ab7da22387b90e0048e1fa72ad842a27d7",
   "plan_ask_skip_basics": "d0cdc779534b3875533be0a221d2caac8c4057295034af479e224d509bedc8d3",
   "plan_ask_usual_difficulty": "54a9aaef96ea01483637ae5c9d21bee418caa9943dc35ef191d84fef8135cb52",
-  "plan_audience_general": "4311407b1435885aa9ac3c81963b03a72135d933596de78497fd97a5f873ca46",
   "plan_audience_general_detail": "80cb62f1b491210fd6465181980e4736d3f9ee453d9bc0ea7cf3a810e8ae2fe9",
-  "plan_audience_practitioner": "3ece801b8d5e84859c91a753d57d908e5c67ce0bfb44da68ec0f7c21c6c23115",
   "plan_audience_practitioner_detail": "0c27ae013e16e0db173f48e0a317a16d0557f14cf44613cc9edeca280de83e1c",
   "plan_audience_section": "5aa2df7d07507a806fb11418119d79ad21acb87c0eac0b08b58b0f269dd77629",
   "plan_base_deep": "379c23c7d57aaaae0a5e39bee2d9fb892d0e4e68d5f6b487fc58b2ccd07082c5",
@@ -1285,10 +1283,6 @@
     <string name="plan_audience_section">レッスンの対象</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">この提案はもう当てはまりません。</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">この分野で働いている</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">この分野は初めて</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">レッスンでは分野の用語や事例を使います</string>
     <!-- Under the choice of being new to the goal's field -->

@@ -57,9 +57,7 @@
   "plan_ask_skip_areas": "1b5c98a8c8275ccee1f197f1621207e7cfcdeb62a925b04ee0fca4610f1bf169",
   "plan_ask_skip_basics": "f309deb8a33ea486cac656ee108333b06ee4d9176fd4092c96273ae48369ac86",
   "plan_ask_usual_difficulty": "c38a90fcf91f22263eeceb18e6dd3e8ff269b9afddf6ea2aedd8bdae3a3bb962",
-  "plan_audience_general": "4359fff333808b9a2a35d86e5c169efaf41d9b0a70bf249059bd90b3a449ca3e",
   "plan_audience_general_detail": "3bc879e833cd15c410b36cb0d65f8e953e76349dcff53737fb4b418d1e9ce192",
-  "plan_audience_practitioner": "19a3578e64c9a920f9d6344de8cc7fea301bae948f94be0412f121e431293d1f",
   "plan_audience_practitioner_detail": "4f534428a603d34a57d1d44a56fba4fa41174497dfce010b6b8eb61fce3e6e0b",
   "plan_audience_section": "e211028e68f2e9638ceee6726a58cfe100e55daebb495ec31df5065f8bc2cdda",
   "plan_base_deep": "cde0fe992e91703f36e6d8eafc56a14bca94a228bbfe65b7d9656d546c016576",
@@ -1411,10 +1409,6 @@
     <string name="plan_audience_section">Para quem são suas aulas</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">Essa sugestão não se aplica mais.</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">Trabalho nessa área</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">Estou começando nessa área</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">As aulas usam os termos e casos da área</string>
     <!-- Under the choice of being new to the goal's field -->

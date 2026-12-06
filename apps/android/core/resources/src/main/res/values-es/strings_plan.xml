@@ -57,9 +57,7 @@
   "plan_ask_skip_areas": "45abbd8559454c08075f20215f83260b56c548d76c07abc19d20661d6f7491e2",
   "plan_ask_skip_basics": "9d50923b96a7a0addf40357fd19a59844f725d85b04c24065ee9bc309bb4c572",
   "plan_ask_usual_difficulty": "abc0714672f2194691a271b65e0336a38da216a8bc1664a5e1d7146b4846338f",
-  "plan_audience_general": "7162755a1d91e2e1e41404b25f734302d3e51fe69c265be24cd4d95b5eed1ffd",
   "plan_audience_general_detail": "9d242bfb7484479033e0209313ed2a1dd205fa2615d86fab22a102e50614fbd9",
-  "plan_audience_practitioner": "14f7c4a3927339d301db36506ca2c8e82e872bf42465ff35f3fc4583518b8e0c",
   "plan_audience_practitioner_detail": "2c8481fb9686f88f470352937e354573c9892fec571627ef66a86fe27fe8d1df",
   "plan_audience_section": "1e0666da51bd8ec8bf467c64c7665e880229c713375c721b2b6da8f2687dc1c2",
   "plan_base_deep": "ed724b55cafdcf727fe3cdb1205698e2c80a12879e0a960d40311e683936a7c0",
@@ -1411,10 +1409,6 @@
     <string name="plan_audience_section">Público de tus lecciones</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">Esta sugerencia ya no aplica.</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">Trabajo en este campo</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">Estoy empezando en este campo</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">Las lecciones usan los términos y casos del campo</string>
     <!-- Under the choice of being new to the goal's field -->

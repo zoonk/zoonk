@@ -57,9 +57,7 @@
   "plan_ask_skip_areas": "1ad2e9c4b377bc70b67dd20ccbbef1b61b94156197ee0a6bfc21ebf1ec1d1bd3",
   "plan_ask_skip_basics": "1b73c6a92c408d6a22443310b5ce9cc3106c9329dec0efb4d1fa6e1aea30b45c",
   "plan_ask_usual_difficulty": "9e271249210ef0b156dbe14851da7179c0e6ba56bf19fcd8e5b742d80cdace0f",
-  "plan_audience_general": "d687c98b963a2f57c0b303cafdc21ad81f45ce6c09bf40a70af8a7e931b56d07",
   "plan_audience_general_detail": "e4bd1ea96a14c67176749b2ee694f64ccc4e1ad904e75752cf6d6e2ca21ef267",
-  "plan_audience_practitioner": "7262a8aa30eec8c40a71b2d9627437bb52873ef04dce17c38064242d749b3205",
   "plan_audience_practitioner_detail": "8f5282917f883d2ea1b4fd0e33e440b5b35b5e9e5f34c67f9c5c632adb39dd00",
   "plan_audience_section": "a0e14c0dd51d38f97433b7a8c1d008a1847b5a6b0dabd9077076e0ec04a02d2c",
   "plan_base_deep": "c8988458519f7cb0808f74838dabbdd57d06905fe174f738feb701c19a41a7f4",
@@ -1474,10 +1472,6 @@
     <string name="plan_audience_section">Dla kogo są lekcje</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">Ta sugestia jest już nieaktualna.</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">Pracuję w tej dziedzinie</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">Dopiero poznaję tę dziedzinę</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">Lekcje wykorzystują terminy i przykłady z tej dziedziny</string>
     <!-- Under the choice of being new to the goal's field -->

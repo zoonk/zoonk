@@ -57,9 +57,7 @@
   "plan_ask_skip_areas": "b60d3da6e842598fb3fff26e697dda678655c6267ef73c6146d9d57e3b77f81d",
   "plan_ask_skip_basics": "2650de6fd43adbaa8bb0daf85e692f276aca83d65780c56ac7a39bd5f292cd61",
   "plan_ask_usual_difficulty": "722cba8e92a1735eccfa5818cd1d6deb6294b36c285dfab828713657f3b7d5a6",
-  "plan_audience_general": "8509ddb30a45fa85e0c35d0a1e49a1c59a92ee09bb7a08219fd7c9a7e909694d",
   "plan_audience_general_detail": "e0033b233c7017f06b1e1b7f0b7b30aaabef91e85ffb0382b13bd08dded72917",
-  "plan_audience_practitioner": "199b301f2d2d7de793130128819a31f5e0384254ddc50c500ab6416d822d8f32",
   "plan_audience_practitioner_detail": "14ee3fd2c74ac0dc720610c454ab9791778aa1f8bf180810b146f6701144c6b5",
   "plan_audience_section": "7d87122d36d2fa786caaec111c3a0a7d7db03d2a723e6ec0b4bc7f1acdeb9d98",
   "plan_base_deep": "c4d2035b505e403e77da4c9fbebc5786aef99d4a98a8982edcbe6c6103c74404",
@@ -1285,10 +1283,6 @@
     <string name="plan_audience_section">레슨 대상</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">이 제안은 더 이상 적용되지 않아요.</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">이 분야에서 일해요</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">이 분야는 처음이에요</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">레슨에서 이 분야의 용어와 사례를 다뤄요</string>
     <!-- Under the choice of being new to the goal's field -->

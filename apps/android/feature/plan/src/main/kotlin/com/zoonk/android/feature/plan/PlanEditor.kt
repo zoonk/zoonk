@@ -529,6 +529,7 @@ internal fun ChoiceRow(
     markRoom: String? = null,
     marked: Boolean = false,
     trailing: String? = null,
+    supporting: (@Composable () -> Unit)? = listRowDescription(description),
 ) {
     val interaction = remember { MutableInteractionSource() }
     ListRow(
@@ -556,7 +557,7 @@ internal fun ChoiceRow(
         highlighted = selected,
         highlightColor = MaterialTheme.zoonk.selectedTint,
         interactionSource = interaction,
-        supporting = listRowDescription(description),
+        supporting = supporting,
         meta = trailing?.let { { Text(it) } },
         trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk(), enabled = enabled) },
     )

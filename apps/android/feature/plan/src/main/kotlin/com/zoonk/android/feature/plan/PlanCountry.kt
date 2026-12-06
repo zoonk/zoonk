@@ -32,12 +32,10 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountrySheet
 import com.zoonk.android.feature.country.choices
-import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -87,26 +85,18 @@ internal fun ContentCountryRow(
         )
     }
     drafts.countryAsked?.let { asked ->
-        AlertDialog(
-            onDismissRequest = { if (!pending) drafts.countryAsked = null },
-            title = { Text(stringResource(R.string.country_change_title)) },
-            text = {
-                Text(stringResource(R.string.country_change_body, asked.name), Modifier.verticalScroll(rememberScrollState()))
+        PlanChangeDialog(
+            title = stringResource(R.string.country_change_title),
+            confirmLabel = stringResource(R.string.country_change_confirm),
+            pending = pending,
+            onConfirm = {
+                drafts.countryAsked = asked.copy(sent = true)
+                onPick(asked.code)
             },
-            confirmButton = {
-                TextButton(
-                    busy = pending,
-                    enabled = !pending,
-                    onClick = {
-                        drafts.countryAsked = asked.copy(sent = true)
-                        onPick(asked.code)
-                    },
-                ) { Text(stringResource(R.string.country_change_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { drafts.countryAsked = null }, enabled = !pending) { Text(stringResource(R.string.plan_cancel)) }
-            },
-        )
+            onCancel = { drafts.countryAsked = null },
+        ) {
+            Text(stringResource(R.string.country_change_body, asked.name), Modifier.verticalScroll(rememberScrollState()))
+        }
     }
 }
 

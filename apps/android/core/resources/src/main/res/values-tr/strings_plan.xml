@@ -57,9 +57,7 @@
   "plan_ask_skip_areas": "35cc535e29e90a282f3ef9d1fbf348fccf260c5bbebb1af85ae883ec2912dd8a",
   "plan_ask_skip_basics": "33be5ae304efdc7fd26acd8fd174cdeb877d40acffc6e75fb0dca0bce33ec1d4",
   "plan_ask_usual_difficulty": "8572da6d4b8794e45fb9916d3752b623b256e56620521ec613ca04f4e1f4491d",
-  "plan_audience_general": "885d79efb1d2b54ce4e13a5e66a88724727c59a996f83ef0a4e8dffcfa247012",
   "plan_audience_general_detail": "b967fe8c61cbd38bc2ddd8b18e547eb8a9aa699b7f524c94121ca308a75eeaa5",
-  "plan_audience_practitioner": "88f96796877422ece550f9d1ee774a79e7172ca5ab92869c14071a1c1a52425b",
   "plan_audience_practitioner_detail": "34b226c45ed3e0a672969e0db5d3bd81e7e9cf0087cd46c5d6d6d3f64a29d456",
   "plan_audience_section": "62abe729070693486ad72a32984aefc156ede2f907cd861d44f551e4ab688eb7",
   "plan_base_deep": "c2571e3ca3861c043c877bb4116d921f3d02fd2071cb0876fde3fc41235a52b2",
@@ -1348,10 +1346,6 @@
     <string name="plan_audience_section">Derslerin kimlere yönelik</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">Bu öneri artık geçerli değil.</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">Bu alanda çalışıyorum</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">Bu alanda yeniyim</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">Derslerde alanın terimleri ve vaka örnekleri kullanılır</string>
     <!-- Under the choice of being new to the goal's field -->

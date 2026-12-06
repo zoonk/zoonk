@@ -57,9 +57,7 @@
   "plan_ask_skip_areas": "58044ebc651dbd69e83c238b9b93ccad90d8803b0c4af34dc81d6a5cbc07fc07",
   "plan_ask_skip_basics": "083c11c332cfd9fc2bf3674db0b20d0a626dd30b1fe321d598ddc9f9595df1a5",
   "plan_ask_usual_difficulty": "39bd25bf468b52522e7fd0e9fab6380e352496517a7163219e88a59daadf4b5d",
-  "plan_audience_general": "8b24c6b30bb69815e209532ae3bc722f4448f8cbf109ee1ecda502cb6a779d7b",
   "plan_audience_general_detail": "1182dff34f7f1bf5a9cf30a49ff13acde192b9af9a498f82bca79b3ccddbae5f",
-  "plan_audience_practitioner": "a0ed5edcb9ac79cb262affdaf089def61fe47d99506969db6d03f70b7aaa6bd4",
   "plan_audience_practitioner_detail": "d6caf8913af10412ff022f02a76e10809ee4fe1e57d07a3c8a72e6200995031a",
   "plan_audience_section": "fb216095c10f30bbaf2dbefd71eba8bcab483a01895235444f9d3a675afa4488",
   "plan_base_deep": "20a101600e84ce0b9a5fe842ef4e8c64f2cb6254bbd94a72fed5dd0ce965421a",
@@ -1348,10 +1346,6 @@
     <string name="plan_audience_section">Für wen deine Lektionen gedacht sind</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">Dieser Vorschlag gilt nicht mehr.</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">Ich arbeite in diesem Fachgebiet</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">Ich bin neu in diesem Fachgebiet</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">In den Lektionen verwenden wir Fachbegriffe und Fallbeispiele aus diesem Fachgebiet</string>
     <!-- Under the choice of being new to the goal's field -->

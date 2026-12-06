@@ -830,10 +830,6 @@
     <string name="plan_audience_section">Who your lessons are for</string>
     <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
     <string name="plan_suggestion_withdrawn">This suggestion no longer applies.</string>
-    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
-    <string name="plan_audience_practitioner">I work in this field</string>
-    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
-    <string name="plan_audience_general">I\'m new to this field</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">Lessons use the field\'s terms and cases</string>
     <!-- Under the choice of being new to the goal's field -->
