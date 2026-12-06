@@ -39,6 +39,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isServerGradedAnswer
@@ -274,6 +275,16 @@ class LessonPlayerViewModel(
     val explanations: StateFlow<Map<String, AnswerExplanation>> = mutableExplanations.asStateFlow()
 
     private var lesson: PlayableLesson? = null
+        set(value) {
+            field = value
+            saved[SHOWN_SCRIPT] = value?.readingScript?.value
+        }
+
+    /**
+     * The letters the lesson on screen is in. What the learner entered on its screens was in them, so the screen's own work
+     * starts over when they change, as [forgetScreenWork] does here; kept with the screen, so a rotation keeps it.
+     */
+    val shownScript: StateFlow<String?> = saved.getStateFlow(SHOWN_SCRIPT, null)
     private var openedAt = 0L
     private var replay = false
     private var owner = sessions.current
@@ -432,8 +443,11 @@ class LessonPlayerViewModel(
         openedAt = now()
     }
 
-    private fun LessonPlayerState.onScreen(stepId: String?): LessonPlayerState =
-        stepId?.let(queue::indexOf)?.takeIf { it >= 0 }?.let { copy(position = it) } ?: this
+    /** Back on the learner's screen, answered or not, even where the run alone would have taken them to the lesson's end. */
+    private fun LessonPlayerState.onScreen(stepId: String?): LessonPlayerState {
+        val index = stepId?.let(queue::indexOf)?.takeIf { it >= 0 } ?: return this
+        return copy(completion = null).enterPosition(index, openedAt)
+    }
 
     fun resume() {
         visible = true
@@ -1396,6 +1410,7 @@ class LessonPlayerViewModel(
         const val ROUNDS = "rounds"
         const val REVEALED = "revealed"
         const val ANSWERS = "answers"
+        const val SHOWN_SCRIPT = "shownScript"
     }
 }
 

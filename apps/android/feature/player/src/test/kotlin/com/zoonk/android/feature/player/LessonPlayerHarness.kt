@@ -49,6 +49,7 @@ import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -103,11 +104,12 @@ internal class LessonPlayerHarness(
         tutorAsIcon: Boolean = false,
         withSpeech: Boolean = false,
         targetLanguage: String? = null,
+        readingScript: ReadingScript? = null,
         heldAnswer: LessonAnswer? = null,
         sessionSteps: SessionSteps? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
-        val lesson = playable(steps).copy(targetLanguage = targetLanguage)
+        val lesson = playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript)
         api = FakeLessonPlayerApi(LessonLoad.Ready(lesson)).apply(configure)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         cache = AppCache(session, scope)

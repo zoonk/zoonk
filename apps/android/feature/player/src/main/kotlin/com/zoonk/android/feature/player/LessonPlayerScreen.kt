@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -341,7 +342,9 @@ fun LessonPlayer(
     val focus = remember { FocusRequester() }
     val primaryFocus = remember { FocusRequester() }
     val barKeys = remember { TaskBarKeys() }
-    val canvasWork = rememberSaveableStateHolder()
+    val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
+    // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
+    val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
     var asking by rememberSaveable { mutableStateOf(false) }
     // Ask opened beside the screen on an open book sits on the page after the fold, so it hides while the device is closed.
     var askedOnSpread by rememberSaveable { mutableStateOf(false) }
