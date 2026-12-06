@@ -57,39 +57,91 @@ function toLatinLetter(text: string, index: number): string {
   return shoutedWord ? latin.toUpperCase() : latin.charAt(0).toUpperCase() + latin.slice(1);
 }
 
-const CYRILLIC_LETTER = /\p{Script=Cyrillic}/gu;
-
-const URL_START = /[a-z][a-z\d+.-]*:\/\/|www\./iu;
+const SCHEME = /[a-z][a-z\d+.-]*$/iu;
 const WORD_GAP = /\s/u;
+const CYRILLIC = /\p{Script=Cyrillic}/u;
+/** How far back a range looks for where its word starts; no link's address is longer. */
+const MAX_ADDRESS_LENGTH = 2048;
+
+/** Whether the letters read so far are in a link's address, which names a page and never converts. */
+type LinkState = { address: boolean; destination: boolean; wordStart: number };
 
 /**
- * Whether `index` falls in a link's address, which names a page and never converts: after a scheme
- * or `www.` in the same word, or in a Markdown link's destination, `](…)`. Its text still does.
+ * The state after `text[index]`: an address starts after a scheme (`https://`) or `www.` and lasts
+ * to the end of its word, and a Markdown link's destination runs from `](` to `)`. Its text converts.
  */
-function isInLinkAddress(text: string, index: number): boolean {
+function readLinkChar(text: string, index: number, state: LinkState): LinkState {
+  const char = text[index] ?? "";
+
+  if (WORD_GAP.test(char)) {
+    return { address: false, destination: false, wordStart: index + 1 };
+  }
+
+  const startsAddress =
+    (char === "/" &&
+      text.startsWith("://", index - 2) &&
+      SCHEME.test(text.slice(state.wordStart, index - 2))) ||
+    (char === "." && text.slice(index - 3, index + 1).toLowerCase() === "www.");
+
+  return {
+    address: state.address || startsAddress,
+    destination:
+      char === ")" ? false : state.destination || (char === "(" && text[index - 1] === "]"),
+    wordStart: state.wordStart,
+  };
+}
+
+function findWordStart(text: string, index: number): number {
+  const limit = Math.max(0, index - MAX_ADDRESS_LENGTH);
   let start = index;
 
-  while (start > 0 && !WORD_GAP.test(text[start - 1] ?? "")) {
+  while (start > limit && !WORD_GAP.test(text[start - 1] ?? "")) {
     start -= 1;
   }
 
-  const word = text.slice(start, index);
-  const destination = word.lastIndexOf("](");
-
-  return URL_START.test(word) || (destination !== -1 && !word.slice(destination).includes(")"));
+  return start;
 }
 
-/** `text` from `start` to `end` in Latin, each letter cased by the ones around it in `text`. */
-function toSerbianLatinBetween(text: string, start: number, end: number): string {
-  return text
-    .slice(start, end)
-    .replaceAll(CYRILLIC_LETTER, (char: string, offset: number) =>
-      isInLinkAddress(text, start + offset) ? char : toLatinLetter(text, start + offset),
-    );
+/** The link state at `start`, read from where its word starts. */
+function readLinkStateAt(text: string, start: number): LinkState {
+  let state: LinkState = {
+    address: false,
+    destination: false,
+    wordStart: findWordStart(text, start),
+  };
+
+  for (let index = state.wordStart; index < start; index += 1) {
+    state = readLinkChar(text, index, state);
+  }
+
+  return state;
+}
+
+/**
+ * `text` from `start` to `end` in Latin, each letter cased by the ones around it in `text`. A
+ * stream passes the state the last piece ended in, so no letter is read twice.
+ */
+function toSerbianLatinBetween(
+  text: string,
+  start: number,
+  end: number,
+  from: LinkState = readLinkStateAt(text, start),
+): { latin: string; state: LinkState } {
+  let state = from;
+  let latin = "";
+
+  for (let index = start; index < end; index += 1) {
+    const char = text[index] ?? "";
+    const kept = state.address || state.destination || !CYRILLIC.test(char);
+    latin += kept ? char : toLatinLetter(text, index);
+    state = readLinkChar(text, index, state);
+  }
+
+  return { latin, state };
 }
 
 export function toSerbianLatin(text: string): string {
-  return toSerbianLatinBetween(text, 0, text.length);
+  return toSerbianLatinBetween(text, 0, text.length).latin;
 }
 
 /**
@@ -99,11 +151,7 @@ export function toSerbianLatin(text: string): string {
  */
 const CONVERTIBLE_SCRIPTS: Record<
   string,
-  {
-    convert: (text: string, start: number, end: number) => string;
-    other: ReadingScript;
-    stored: ReadingScript;
-  }
+  { convert: typeof toSerbianLatinBetween; other: ReadingScript; stored: ReadingScript }
 > = { sr: { convert: toSerbianLatinBetween, other: "Latn", stored: "Cyrl" } };
 
 function getBase(language: string): string {
@@ -140,7 +188,7 @@ export function inReadingScript({
     return text;
   }
 
-  return scripts.convert(text, 0, text.length);
+  return scripts.convert(text, 0, text.length).latin;
 }
 
 const ENDS_WITH_CYRILLIC = /\p{Script=Cyrillic}$/u;
@@ -166,11 +214,13 @@ export function createReadingScriptReplacer({
   const { convert } = scripts;
   let text = "";
   let sent = 0;
+  let state: LinkState | undefined;
 
   const send = (settled: number) => {
-    const piece = convert(text, sent, settled);
+    const converted = convert(text, sent, settled, state);
     sent = settled;
-    return piece;
+    state = converted.state;
+    return converted.latin;
   };
 
   return {
