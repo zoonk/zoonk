@@ -207,9 +207,25 @@ private fun consequence(
     dateKind: GoalDateKind,
     goalDate: GoalDateMove?,
 ): Consequence? {
+    audienceConsequence(effect)?.let { return it }
     val lessons = lessonConsequence(effect, byDate, dateKind, goalDate?.after)
     if (lessons?.key == NOT_IN_PLAN) return lessons
     return endConsequence(effect, goalDate) ?: lessons ?: eventConsequence(effect)
+}
+
+/** Whom the lessons ahead are written for: no count or date moves until they're written. */
+@Composable
+private fun audienceConsequence(effect: PlanEffect): Consequence? {
+    val audience = effect.audience ?: return null
+    val text =
+        stringResource(
+            if (audience.after.value == "practitioner") {
+                R.string.plan_effect_audience_practitioner
+            } else {
+                R.string.plan_effect_audience_general
+            },
+        )
+    return Consequence("audience", text, whole = true)
 }
 
 @Composable

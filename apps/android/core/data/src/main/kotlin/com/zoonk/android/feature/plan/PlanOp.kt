@@ -148,6 +148,11 @@ sealed interface PlanOp {
         val aim: String,
     ) : PlanOp
 
+    /** Whom the lessons are written for: `practitioner` or `general`. */
+    data class Audience(
+        val audience: String,
+    ) : PlanOp
+
     /** The optional exam study the learner asked for, such as exam strategy, by its skills. */
     data class Extras(
         val skillIds: List<String>,
@@ -187,6 +192,10 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
     when (json.string("kind")) {
         "setAim" -> {
             PlanOp.Aim(json.string("aim").orEmpty())
+        }
+
+        "setAudience" -> {
+            PlanOp.Audience(json.string("audience").orEmpty())
         }
 
         "setDailyMinutes" -> {
@@ -438,7 +447,7 @@ fun PlanOp.toOperation(): PlanOperation? =
         }
 
         is PlanOp.AddSkills, is PlanOp.Tools, PlanOp.FollowNotice, is PlanOp.NoticeDate, PlanOp.FitPhaseDates, is PlanOp.ExamChoice,
-        PlanOp.Unknown,
+        is PlanOp.Audience, PlanOp.Unknown,
         -> {
             null
         }

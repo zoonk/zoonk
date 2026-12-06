@@ -205,7 +205,7 @@ private fun ChangeActions(
 @Composable
 private fun answeredText(answer: PlanChangeAnswer): String =
     when (answer.status) {
-        PlanChangeDecisionInput.Status.APPLIED -> planChangeAppliedLine(answer.change.todaySession)
+        PlanChangeDecisionInput.Status.APPLIED -> planChangeAppliedLine(answer.change.todaySession, answer.change.effect)
         PlanChangeDecisionInput.Status.DECLINED -> stringResource(R.string.today_plan_stays)
         PlanChangeDecisionInput.Status.UNDONE -> stringResource(R.string.plan_change_undone)
         PlanChangeDecisionInput.Status.SEEN -> stringResource(R.string.today_noted)

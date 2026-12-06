@@ -21,6 +21,7 @@ class LearnerAccessTest {
         kind: LearnerSummaryGoal.Kind,
         status: LearnerSummaryGoal.Status = LearnerSummaryGoal.Status.ACTIVE,
     ) = LearnerSummaryGoal(
+        audience = null,
         courseChapterId = null,
         courseId = null,
         courseLevel = null,

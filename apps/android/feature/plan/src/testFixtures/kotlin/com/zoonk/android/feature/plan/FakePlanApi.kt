@@ -171,6 +171,14 @@ class FakePlanApi : PlanApi {
         return examGoal().copy(targetLanguage = "es", targetRegion = region, languageFlag = region?.lowercase() ?: "es")
     }
 
+    override suspend fun setAudience(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        audience: String,
+    ) {
+        goalWrite()
+    }
+
     override suspend fun setContentCountry(
         session: AuthenticatedSession,
         goalId: UUID,

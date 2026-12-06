@@ -763,6 +763,16 @@
     <string name="plan_effect_row_starts_with">Starts with %1$s</string>
     <string name="plan_effect_row_new_lessons_start">New lessons start</string>
     <string name="plan_change_aim">You now study up to %1$s.</string>
+    <!-- Says the lessons are written for someone who works in the goal's field -->
+    <string name="plan_change_audience_practitioner">Lessons for someone in the field from now on.</string>
+    <!-- Says the lessons are written for someone new to the goal's field -->
+    <string name="plan_change_audience_general">Lessons for someone new to the field from now on.</string>
+    <!-- The learner switched whom their lessons are written for; new ones are being written -->
+    <string name="plan_change_audience_applied">Done. Keep studying these lessons until the new ones are ready.</string>
+    <!-- What switching to lessons for someone who works in the goal's field does -->
+    <string name="plan_effect_audience_practitioner">Your next lessons will use the field\'s terms and cases. Finished lessons stay done.</string>
+    <!-- What switching to lessons for someone new to the goal's field does -->
+    <string name="plan_effect_audience_general">Your next lessons will explain the field\'s terms as they come up. Finished lessons stay done.</string>
     <string name="plan_change_topics_added">%1$s added to your plan.</string>
     <!-- %1$s is one subject. -->
     <string name="plan_change_area_left_out">%1$s isn\'t in your plan.</string>
@@ -807,6 +817,34 @@
     <string name="plan_ask_restore_activities">Bring %1$s back to your lessons?</string>
     <string name="plan_ask_prerequisites">Change your prerequisites?</string>
     <string name="plan_ask_aim">Study up to %1$s?</string>
+    <!-- Title of a choice between working in the field of the goal's subject or being new to it -->
+    <string name="plan_audience_title">Your background</string>
+    <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
+    <string name="plan_audience_practitioner">I work in this field</string>
+    <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
+    <string name="plan_audience_general">I\'m new to this field</string>
+    <!-- Under the choice of working in the goal's field -->
+    <string name="plan_audience_practitioner_detail">Lessons use the field\'s terms and cases</string>
+    <!-- Under the choice of being new to the goal's field -->
+    <string name="plan_audience_general_detail">Lessons explain the field\'s terms as they come up</string>
+    <!-- Title of the question before a goal's lessons are written for another reader -->
+    <string name="plan_audience_change_title">Change your background?</string>
+    <!-- Under the question before switching to lessons for someone in the field -->
+    <string name="plan_audience_change_practitioner">We\'ll write your next lessons for someone who works in this field. Finished lessons stay done.</string>
+    <!-- Under the question before switching to lessons for a newcomer -->
+    <string name="plan_audience_change_general">We\'ll write your next lessons for someone new to this field. Finished lessons stay done.</string>
+    <!-- Confirms a new background for the goal -->
+    <string name="plan_audience_change_confirm">Change background</string>
+    <!-- Asks to write the lessons for someone who works in the goal's field -->
+    <string name="plan_ask_audience_practitioner">Lessons for someone in the field?</string>
+    <!-- Asks to write the lessons for someone new to the goal's field -->
+    <string name="plan_ask_audience_general">Lessons for someone new to the field?</string>
+    <!-- Why the app offers lessons for someone in or new to the goal's field -->
+    <string name="plan_audience_why_background">From what you told us about your work.</string>
+    <!-- Why the app offers lessons for someone who works in the goal's field -->
+    <string name="plan_audience_why_go_deeper">You asked to go deeper on a few screens.</string>
+    <!-- Why the app offers lessons for someone new to the goal's field -->
+    <string name="plan_audience_why_hard_lessons">Your first lessons were hard.</string>
     <string name="plan_ask_fit_lessons">Add the lessons that fit your time?</string>
     <string name="plan_ask_remove_extras">Take exam strategy out of your plan?</string>
     <string name="plan_ask_change">Change your plan?</string>

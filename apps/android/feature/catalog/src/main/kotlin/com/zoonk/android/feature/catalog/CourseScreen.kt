@@ -41,6 +41,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
@@ -246,9 +247,12 @@ private fun CourseHero(
             Text(promise, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
 
-        course.contentCountry?.let {
+        // Two public courses can share a title: these facts tell them apart.
+        val professionals = stringResource(R.string.catalog_for_professionals).takeIf { course.audience?.value == "practitioner" }
+        val disclosure = factsLine(professionals, course.contentCountry?.let { countryDisclosure(it) })
+        if (disclosure.isNotEmpty()) {
             Spacer(Modifier.size(8.dp))
-            Text(countryDisclosure(it), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text(disclosure, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
 
         Spacer(Modifier.size(16.dp))
