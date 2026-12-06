@@ -29,11 +29,15 @@ function stableIds(board: unknown, boardId: string): unknown {
 
 /**
  * Misses beside the preview's: the code runner's unedited program, which prints what its authored
- * hint describes, and source comparison marks that use every key entry (a target and a passage
- * that isn't one).
+ * hint describes, source comparison marks that use every key entry (a target and a passage that
+ * isn't one), and a Punnett square filled in with one square wrong.
  */
 const moreMisses: Record<string, { answer: Record<string, unknown>; suffix: string }> = {
   "activity-codeRunner": { answer: { kind: "output", output: "4950" }, suffix: "starterRun" },
+  "activity-combinationGrid": {
+    answer: { cells: ["Pp", "pp", "pp", "pp"], kind: "grid" },
+    suffix: "filled",
+  },
   "activity-sourceComparison": {
     answer: { ids: ["p2", "p1b"], kind: "selection" },
     suffix: "wrongMark",
