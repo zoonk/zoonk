@@ -6,6 +6,7 @@ describe(toCatalogCourse, () => {
   it("gives a catalog card the line its course page leads with", () => {
     const card = toCatalogCourse({
       audience: "practitioner",
+      audienceTwin: true,
       categories: [],
       description: "Academic reading is the practice of reading scholarly texts.",
       estimatedMinutes: 30,
@@ -20,7 +21,10 @@ describe(toCatalogCourse, () => {
       title: "Academic Reading",
     });
 
-    expect(courseResultSchema.parse(card).audience).toBe("practitioner");
+    expect(courseResultSchema.parse(card)).toMatchObject({
+      audience: "practitioner",
+      audienceTwin: true,
+    });
 
     expect(courseResultSchema.parse(card).promise).toBe(
       "Read academic articles without losing the point.",

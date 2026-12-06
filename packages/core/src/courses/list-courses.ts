@@ -46,6 +46,47 @@ function hasBrandOrganization(course: CourseListRow): course is PublishedBrandCo
   return course.organization !== null;
 }
 
+function getTwinKey(course: Pick<CourseListRow, "audience" | "title">): string {
+  return `${course.audience ?? "general"}:${course.title}`;
+}
+
+/**
+ * The keys of listed courses another listed course shares a title with, written for the other
+ * audience, wherever either sits in the list: each says whom it's for, so neither reads as a copy.
+ */
+async function findAudienceTwins({
+  courses,
+  language,
+}: {
+  courses: readonly Pick<CourseListRow, "audience" | "title">[];
+  language: string;
+}): Promise<Set<string>> {
+  const titles = [...new Set(courses.map((course) => course.title))];
+
+  const sharing =
+    titles.length === 0
+      ? []
+      : await prisma.course.findMany({
+          select: { audience: true, title: true },
+          where: getListedCourseWhere({ language, title: { in: titles } }),
+        });
+
+  const listed = new Set(sharing.map((course) => getTwinKey(course)));
+
+  return new Set(
+    sharing
+      .filter((course) =>
+        listed.has(
+          getTwinKey({
+            audience: course.audience === "practitioner" ? null : "practitioner",
+            title: course.title,
+          }),
+        ),
+      )
+      .map((course) => getTwinKey(course)),
+  );
+}
+
 async function findCourses({
   category,
   cursor,
@@ -71,11 +112,14 @@ async function findCourses({
     }),
   });
 
+  const twins = await findAudienceTwins({ courses, language });
+
   return withOutlineTotals(
     courses
       .filter((course) => hasBrandOrganization(course))
       .map(({ landingPage, ...course }) => ({
         ...course,
+        audienceTwin: twins.has(getTwinKey(course)),
         promise: getCoursePromise({ description: course.description, landingPage }),
       })),
   );

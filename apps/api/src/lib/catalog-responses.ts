@@ -58,6 +58,7 @@ export function toCatalogCourse(course: CourseSummary) {
   return {
     ...toCourseSummary(course),
     audience: course.audience,
+    audienceTwin: course.audienceTwin,
     estimatedMinutes: course.estimatedMinutes,
     languageFlag: toLanguageFlag(course.targetLanguage),
     lessonCount: course.lessonCount,
