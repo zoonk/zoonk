@@ -7,6 +7,12 @@ const MIN_SCORE = 1;
 const MISS_PENALTY = 2;
 
 type ExpectedGoal = {
+  /**
+   * Whether the reading leaves the app to ask whose it is: it varies by country and no country
+   * came with it. False when either reading that places it is right (one country's own exam, or
+   * one the words placed).
+   */
+  asksCountry?: boolean;
   /** How much a learn goal asks for: a whole subject, or one bounded thing inside one. */
   breadth?: "bounded" | "field";
   /** Null when the words name no country the content is for. */
@@ -15,6 +21,8 @@ type ExpectedGoal = {
   contentCountryNot?: string;
   countryDependent?: boolean;
   displayName?: RegExp;
+  /** Countries the reading must offer first when it asks whose exam it is. */
+  examCountries?: string[];
   examDay?: "booked" | "official" | null;
   examMonth?: number;
   /** True when the learner says they haven't booked the test's day yet. */
@@ -159,7 +167,19 @@ function getCountryChecks({
   expected: ExpectedGoal;
   goal: Record<string, unknown>;
 }): [boolean, string][] {
+  const asksCountry = goal.countryDependent === true && !goal.contentCountry;
+
   return [
+    [
+      expected.asksCountry === undefined || asksCountry === expected.asksCountry,
+      asksCountry ? "asks whose it is" : "never asks whose it is",
+    ],
+    [
+      (expected.examCountries ?? []).every(
+        (code) => Array.isArray(goal.examCountries) && goal.examCountries.includes(code),
+      ),
+      `exam countries ${show(goal.examCountries)}`,
+    ],
     [
       expected.contentCountry === undefined ||
         (goal.contentCountry ?? null) === expected.contentCountry,

@@ -13,3 +13,11 @@ Recordings of real people for `pnpm --filter evals eval:spoken-grading`, which g
 ## Changes from the sources
 
 We converted every recording from WAV to WebM (Opus), which Chrome records, or MP4 (AAC), which Safari, iOS and Android record, alternating between them. Swap cases change one word of the sentence the speaker read. `src/tasks/assess-pronunciation/real-voice-cases.ts` lists each recording with its sentence, its labels, what the speaker read and its name in the source dataset.
+
+## Learners' disputed recordings
+
+When a learner says "I said it right" about a spoken answer the grader marked wrong, they can send the recording. A staff listener labels it in Admin (Disputed recordings) as understandable, not understandable with the words a native listener would miss, or unusable. On a machine logged in with a staff account (`pnpm zoonk login`), `pnpm --filter evals eval:spoken-grading` also grades every labeled recording that's still kept, the same way it grades the cases above, with the label as the expected answer, and reports them apart from the public recordings. Without a login it says once that it skipped them. `--only disputed-` grades only them.
+
+These recordings are a learner's voice, and this repository is public, so they're never committed or written here: the run loads them through the staff API into memory, prints only their ids and counts (never a transcript or a heard word), and leaves them out of `--out`. A recording is deleted 90 days after its dispute, so the set changes from week to week. A failure worth keeping as a lasting case gets a licensed public clip that shows the same problem.
+
+`--dry-run` loads and counts the cases without grading, so it spends nothing.

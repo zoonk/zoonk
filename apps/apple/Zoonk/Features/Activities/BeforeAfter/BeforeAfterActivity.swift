@@ -109,8 +109,7 @@ private struct BeforeAfterCanvas: View {
             isAfterFocused = true
           } label: {
             Text(
-              "Show after: \(fields.after.label)", tableName: "Activities",
-              comment: "Reveals the after state of a before-and-after comparison"
+              "Show after: \(fields.after.label)", tableName: "Activities"
             )
             .frame(maxWidth: .infinity)
           }
@@ -201,15 +200,13 @@ private struct BeforeAfterCanvas: View {
     switch change {
     case .same:
       Text(
-        "No change", tableName: "Activities", comment: "A fact that is the same before and after")
+        "No change", tableName: "Activities")
     case .less(let times):
       Text(
-        "\(ActivityNumberFormat.format(times)) times less", tableName: "Activities",
-        comment: "How many times smaller a fact is after a change")
+        "\(ActivityNumberFormat.format(times)) times less", tableName: "Activities")
     case .more(let times):
       Text(
-        "\(ActivityNumberFormat.format(times)) times more", tableName: "Activities",
-        comment: "How many times bigger a fact is after a change")
+        "\(ActivityNumberFormat.format(times)) times more", tableName: "Activities")
     case .percent(let percent):
       Text(verbatim: ActivityNumberFormat.format(percent, unit: "%", signed: true))
     }

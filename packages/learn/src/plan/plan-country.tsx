@@ -12,7 +12,6 @@ import { useId, useState, useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { type CountryChoice } from "../country/country-choice";
 import { CountryPicker } from "../country/country-picker";
-import { useLessonLanguageLine } from "../country/use-country-lines";
 import { PlanChangeDialog } from "./plan-change-dialog";
 import { type PlanContentCountry, usePlanScreen } from "./plan-context";
 
@@ -59,7 +58,6 @@ function ChangeCountryDialog({
  */
 function ContentCountryControl({ country }: { country: PlanContentCountry }) {
   const t = useExtracted();
-  const lessonLanguage = useLessonLanguageLine()(country.lessonVariety);
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState<CountryChoice | null>(null);
   const saveFailed = useChangeSaveFailed();
@@ -112,8 +110,6 @@ function ContentCountryControl({ country }: { country: PlanContentCountry }) {
       >
         <span id={valueId}>{country.name}</span>
       </NativeSelectButton>
-
-      {lessonLanguage && <p className="text-muted-foreground text-sm">{lessonLanguage}</p>}
 
       <CountryPicker
         language={country.language}

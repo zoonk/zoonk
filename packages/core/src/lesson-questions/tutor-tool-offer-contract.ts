@@ -169,7 +169,6 @@ export const tutorToolOfferSchema = z
         goalId: uuidSchema(),
         kind: z.enum(["contentCountry", "homeCountry"]),
         languageFlag: z.string(),
-        lessonVariety: z.object({ language: z.string(), region: z.string() }).nullable(),
       })
       .strict(),
     placeOfferSchema({ description: "The learner's statistics", kind: "stats" }),

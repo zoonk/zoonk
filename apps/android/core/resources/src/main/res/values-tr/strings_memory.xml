@@ -39,10 +39,11 @@
     <string name="memory_empty">Henüz bir şey yok. Çalışıp sohbet ettikçe paylaştıkların burada görünür.</string>
     <string name="memory_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="memory_category_goals">Hedefler</string>
-    <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
+    <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Kişisel bilgiler</string>
     <string name="memory_category_routine">Günlük düzen</string>
     <string name="memory_category_preferences">Tercihler</string>
+    <!-- A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
     <string name="memory_category_learning">Öğrenme</string>
     <string name="memory_category_context">Bağlam</string>
     <string name="memory_source_noticed">Etkinliklerinden fark ettik</string>
@@ -53,12 +54,12 @@
     <string name="memory_source_session">Derslerinden</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
-    <!-- %1$s is the fact, like "Studies after work". -->
     <string name="memory_fact_options">“%1$s” için seçenekler</string>
     <string name="memory_edit">Düzenle</string>
     <string name="memory_delete">Sil</string>
-    <!-- Title of the dialog that edits one fact Zoonk remembers about the learner. -->
+    <!-- A memory is one fact Zoonk remembers about the learner. -->
     <string name="memory_edit_title">Bellek kaydını düzenle</string>
+    <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Seni doğru yansıtacak şekilde yaz.</string>
     <string name="memory_edit_label">Zoonk’un hatırladıkları</string>
     <string name="memory_sensitive_note">Sen istemedikçe Zoonk sağlık, din gibi hassas konulardaki bilgilerini saklamaz.</string>

@@ -57,7 +57,7 @@ internal fun LessonStory(
 ) {
     val segments = state.screen().segments
     val correct = segments.count { it == TaskSegment.Right }
-    val total = correct + segments.count { it == TaskSegment.Wrong }
+    val total = correct + segments.count { it == TaskSegment.Wrong || it == TaskSegment.Almost }
     val beats = remember(result) { result.storyBeats(lesson.id, correct, total) }
     val testedOut = state.completion?.testedOut == true
     val goalId = (result.studyBlock?.finishedChapter ?: result.finishedChapter)?.goalId

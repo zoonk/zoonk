@@ -27,6 +27,7 @@ import { trackServerEvent } from "../../analytics/server";
 import * as languageEvidence from "../../language/levels/record-language-evidence";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
+import { moveOnFromHeldTakes } from "../../spoken-takes/_test-utils/move-on";
 import { appliedFixFixture } from "../../staff/content-fixes/_test-utils/applied-fix";
 import { toJson } from "../../staff/content-fixes/_utils/resolved-change";
 import { gradeSpokenAnswer } from "./grade-spoken-answer";
@@ -692,6 +693,8 @@ describe(gradeSpokenAnswer, () => {
       ]),
     );
 
+    await moveOnFromHeldTakes(nextLearner.id);
+
     const mistake = await prisma.mistake.findFirstOrThrow({
       where: { stepId: step.id, userId: nextLearner.id },
     });
@@ -845,6 +848,7 @@ describe(gradeSpokenAnswer, () => {
     mockExplanation('Ouvimos "hent".');
 
     await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
+    await moveOnFromHeldTakes(learner.id);
 
     const reviews = await prisma.pronunciationReview.findMany({
       include: { word: true },

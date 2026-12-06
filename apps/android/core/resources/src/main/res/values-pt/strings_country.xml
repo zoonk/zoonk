@@ -9,7 +9,6 @@
   "country_exam_label": "453e429f8e6d981aa1c42aebbdba9e51f1750763ef55727505712ee005535ab2",
   "country_home_label": "f35512f939674526d4807671d7d7109a3ad59b328d7ef21cd532180834146c34",
   "country_label": "b1b8a1a33e452afdafbc886cebca5926776e78bc95511ecf046aff68321e25ab",
-  "country_lesson_language_value": "3e3f42ba3174240b7cf490ac797943a0a65085dc17a0ccf7bb76d388b09fa928",
   "country_load_failed": "8cf3a81dbb69752a96d75677c33bb8295e10f4a9be5b2a69876662ff02c314d3",
   "country_no_match": "cf33bc7d084f2877bdeac414c517825260fb9ce230d4d8a7a9ed972638e73e98",
   "country_rebuild_body": "81c76725d80dce6806fbee157cf6a8b7aa7892db19fbb3ade69cea8521fcfdc4",
@@ -47,8 +46,6 @@
     <string name="country_content_value">País do conteúdo: %1$s</string>
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
     <string name="country_exam_label">País da prova</string>
-    <!-- %1$s is a language with its country, such as "Portuguese (Brazil)"; it always follows the colon, so it never needs an article or a case. -->
-    <string name="country_lesson_language_value">Idioma das aulas: %1$s</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->
     <string name="country_change_title">Mudar o país?</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->

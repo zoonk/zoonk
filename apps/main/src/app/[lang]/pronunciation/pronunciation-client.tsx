@@ -3,6 +3,7 @@
 import { useRouter } from "@/i18n/navigation";
 import { postToApp } from "@/lib/http/post-to-app";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
+import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import {
   type PronunciationAnswerOutcome,
@@ -55,6 +56,7 @@ export function PronunciationClient({
           goalId: reviews.goalId,
           timeZone: getLocalTimeZone(),
         }),
+      spokenTakes: SPOKEN_TAKE_REQUESTS,
     }),
     [reviews.goalId],
   );

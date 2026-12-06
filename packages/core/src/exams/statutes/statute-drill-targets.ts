@@ -25,6 +25,8 @@ type StatuteDrillStyle = "cebraspe" | "fgv" | "generic";
 
 export type StatuteDrillTarget = {
   articles: StatuteArticleText[];
+  /** The exam's country, whose variety reasons and misconceptions are written in. */
+  country: string | null;
   examBlueprintId: string;
   fillInTheBlank: boolean;
   language: string;
@@ -113,6 +115,7 @@ export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDr
         ? [
             {
               articles,
+              country: blueprint.country,
               examBlueprintId: blueprint.id,
               fillInTheBlank,
               language: goal.language,

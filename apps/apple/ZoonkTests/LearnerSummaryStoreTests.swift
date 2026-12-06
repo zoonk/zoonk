@@ -145,7 +145,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
   private static func row(_ code: String, rebuild: ContentCountry.Rebuild) -> ContentCountry {
     ContentCountry(
       code: code, name: code, kind: .content, editable: true, source: .picked,
-      lessonVariety: nil, rebuild: rebuild)
+      rebuild: rebuild)
   }
 
   func failReads() {

@@ -9,7 +9,6 @@
   "country_exam_label": "47c62621496fc04feae581ba76a22403bfb1021cb620c3d26fdd2a01d93c465a",
   "country_home_label": "9b89299bf8c263a1210a164d3157434f5c975e25a9b05e0850bb5b3e8343f05e",
   "country_label": "120d160cbdee495e01e0803c546a97a2ca530008bfbbb0ddc09562d52a89acb0",
-  "country_lesson_language_value": "5fcee43704cbf1b19ae2867f348bb5bd0b7dcd04fa9557e6ec9eb07a9cb139c6",
   "country_load_failed": "a7f6189b2fb391b59a600f8ebeef756050b2b9580e6dd31d0452ccbdf5043efd",
   "country_no_match": "9b00360ee1dba5595b116a584fbb8dc788d552e79212a62a8b298f7b372c8a2d",
   "country_rebuild_body": "3b3ff536bc2860eb8ded04d39f98e05323967b2f0428810cd9ac736bca9e6a73",
@@ -46,8 +45,6 @@
     <string name="country_content_value">İçerik ülkesi: %1$s</string>
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
     <string name="country_exam_label">Sınav ülkesi</string>
-    <!-- %1$s is a language with its country, such as "Portuguese (Brazil)"; it always follows the colon, so it never needs an article or a case. -->
-    <string name="country_lesson_language_value">Ders dili: %1$s</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->
     <string name="country_change_title">Ülke değişsin mi?</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->

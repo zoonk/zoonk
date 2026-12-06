@@ -15,11 +15,22 @@ struct BarBand {
   let tone: VerdictTone
   var arrives = false
   let content: AnyView
+  /// A button the band's words ask for, on its own line under them: it stays in reach while the
+  /// words scroll.
+  var foot: AnyView?
 
   init(tone: VerdictTone, arrives: Bool = false, @ViewBuilder content: () -> some View) {
     self.tone = tone
     self.arrives = arrives
     self.content = AnyView(content())
+  }
+
+  init(
+    tone: VerdictTone, arrives: Bool = false, @ViewBuilder content: () -> some View,
+    @ViewBuilder foot: () -> some View
+  ) {
+    self.init(tone: tone, arrives: arrives, content: content)
+    self.foot = AnyView(foot())
   }
 }
 
@@ -29,12 +40,21 @@ struct BarBandView: View {
   @Environment(\.windowHeight) private var windowHeight
   @ScaledMetric(relativeTo: .body) private var em = 16.0
 
+  /// Main's band: its words take at most half the window and scroll past it, fading where more
+  /// waits, and the buttons under them never count toward that half. Squeezed further, the words
+  /// keep their first lines, the verdict's own line and a little more.
   var body: some View {
-    ViewThatFits(in: .vertical) {
-      content
-      BandScroll {
-        content
+    VStack(alignment: .leading, spacing: 0) {
+      BandWordsHeight(cap: windowHeight > 0 ? windowHeight / 2 : nil, floor: 4 * em) {
+        ViewThatFits(in: .vertical) {
+          content
+          BandScroll {
+            content
+          }
+        }
       }
+
+      band.foot
     }
     .transition(.move(edge: .bottom).combined(with: .opacity))
   }
@@ -86,6 +106,28 @@ private struct BarHalfWindowCap: ViewModifier {
     HeightCap(cap: windowHeight > 0 ? windowHeight / 2 : nil) {
       content
     }
+  }
+}
+
+/// The band's words: offered no more than `cap`, and never squeezed under `floor` or their own
+/// height, whichever is less, so short words keep their height and long ones their first lines.
+private struct BandWordsHeight: Layout {
+  let cap: CGFloat?
+  let floor: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let words = subviews.first else { return .zero }
+    let whole = words.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)).height
+    let offered = min(proposal.height ?? cap ?? whole, cap ?? .infinity)
+    let size = words.sizeThatFits(ProposedViewSize(width: proposal.width, height: offered))
+    return CGSize(width: size.width, height: max(size.height, min(floor, whole)))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
   }
 }
 
@@ -146,7 +188,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .barNote(note) {
+      .barNote(note, inBar: band != nil) {
         $0.barNoteLines(isWide: isWide).barColumn(column, listMargins: listMargins, isTask: isTask)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
@@ -154,7 +196,16 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         Group(subviews: actions) { buttons in
           // A bar whose buttons all hide takes no room unless it has a note.
           if !buttons.isEmpty || note != nil {
-            bar
+            VStack(spacing: 0) {
+              if band != nil, let note {
+                note.barNoteLines(isWide: isWide)
+                  .barColumn(column, listMargins: listMargins, isTask: isTask)
+                  .barNoteOverVerdict()
+                  .barNoteBackdrop(overVerdict: true)
+              }
+
+              bar
+            }
           }
         }
         .bandArrival(band)
@@ -185,10 +236,35 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .barColumn(column, listMargins: listMargins, isTask: isTask)
       .scenePadding(.vertical)
     }
-    .barHalfWindowCap()
     .background(ListMarginsReader { listMargins = $0 })
     .keepsOffFold()
     .barBackdrop(hairline: note == nil, tone: band?.tone)
+  }
+}
+
+extension View {
+  /// A bar note the bar draws over a verdict's band takes at most a quarter of the window and
+  /// scrolls under a fade past it, so at the largest text the band under it keeps room for its
+  /// verdict's line and the action the note may name.
+  func barNoteOverVerdict() -> some View {
+    modifier(BarNoteOverVerdict())
+  }
+}
+
+private struct BarNoteOverVerdict: ViewModifier {
+  @Environment(\.windowHeight) private var windowHeight
+
+  func body(content: Content) -> some View {
+    HeightCap(cap: windowHeight > 0 ? windowHeight / 4 : nil) {
+      ViewThatFits(in: .vertical) {
+        content
+        BandScroll {
+          content
+        }
+      }
+    }
+    // Under that cap it keeps its height: a bar short of room shrinks its band, never its note.
+    .fixedSize(horizontal: false, vertical: true)
   }
 }
 
@@ -201,10 +277,11 @@ extension View {
   }
 
   /// A bar note's own room and backing, under the hairline that moves above it: one distance from
-  /// the note to the buttons on every bar.
-  func barNoteBackdrop() -> some View {
+  /// the note to the buttons on every bar. Over a verdict, the same room under it as above, before
+  /// the verdict's line.
+  func barNoteBackdrop(overVerdict: Bool = false) -> some View {
     padding(.top, 12)
-      .padding(.bottom, 4)
+      .padding(.bottom, overVerdict ? 12 : 4)
       .background {
         BarFill(hairline: true)
       }
@@ -246,13 +323,16 @@ extension View {
     }
   }
 
-  /// The page's bottom overlay ends at the bar and can receive taps on note actions.
+  /// The page's bottom overlay ends at the bar and can receive taps on note actions. Over a
+  /// verdict the bar draws the note itself (`inBar`), above the verdict's line, so the verdict's
+  /// band scrolls to leave it room and it never reaches over the page's top bar.
   func barNote(
     _ note: BarNote?,
+    inBar: Bool = false,
     @ViewBuilder column: (BarNote) -> some View
   ) -> some View {
     overlay(alignment: .bottom) {
-      if let note {
+      if let note, !inBar {
         column(note)
           .barNoteBackdrop()
       }

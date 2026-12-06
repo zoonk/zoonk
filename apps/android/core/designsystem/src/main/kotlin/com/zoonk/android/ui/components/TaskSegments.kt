@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -22,6 +23,9 @@ import com.zoonk.android.ui.theme.zoonk
 /** Main's `TaskSegment`: one screen, question or block of a task. */
 enum class TaskSegment {
     Ahead,
+
+    /** A part-right answer. */
+    Almost,
     Current,
 
     /** A block of the day finished, neither right nor wrong. */
@@ -29,6 +33,9 @@ enum class TaskSegment {
 
     /** Read, or not graded right or wrong (a placement question, a statement left blank, a skipped word). */
     Read,
+
+    /** The place a missed question takes when it comes back at the task's end: an outline, as nothing there is answered yet. */
+    Returns,
     Right,
     Wrong,
 }
@@ -50,6 +57,7 @@ fun TaskSegments(
 ) {
     val colors = MaterialTheme.colorScheme
     val wrong = MaterialTheme.zoonk.destructive
+    val almost = MaterialTheme.zoonk.warning
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val shares = segments.indices.map { weights?.getOrNull(it)?.coerceAtLeast(1f) ?: 1f }
     val groupEnds = groups.runningReduce(Int::plus).filter { it in 1 until segments.size }.toSet()
@@ -78,16 +86,25 @@ fun TaskSegments(
             val width = if (total > 0f) shared * shares[index] / total else 0f
             val left = if (rtl) size.width - start - width else start
 
-            val fill =
+            val color =
                 when (segment) {
                     TaskSegment.Ahead -> colors.surfaceContainerHighest
+                    TaskSegment.Almost -> almost
                     TaskSegment.Current -> colors.tertiary.copy(alpha = CURRENT_ALPHA)
                     TaskSegment.Done, TaskSegment.Right -> colors.tertiary
                     TaskSegment.Read -> colors.onSurface.copy(alpha = READ_ALPHA)
+                    TaskSegment.Returns -> wrong.copy(alpha = RETURNS_ALPHA)
                     TaskSegment.Wrong -> wrong
                 }
 
-            drawRoundRect(fill, Offset(left, 0f), Size(width, size.height), radius)
+            if (segment == TaskSegment.Returns) {
+                val line = RETURNS_LINE.toPx()
+                val inset = Offset(left + line / 2, line / 2)
+                val outline = Size((width - line).coerceAtLeast(0f), size.height - line)
+                drawRoundRect(color, inset, outline, radius, style = Stroke(line))
+            } else {
+                drawRoundRect(color, Offset(left, 0f), Size(width, size.height), radius)
+            }
 
             start += width + if (index + 1 in groupEnds) groupGap else gap
         }
@@ -98,6 +115,10 @@ private val SEGMENT_HEIGHT = 4.dp
 private val GROUP_GAP = 8.dp
 private const val DENSE_SEGMENTS = 40
 private const val READ_ALPHA = 0.25f
+
+/** Main's `ring-destructive/60 ring-1 ring-inset`. */
+private const val RETURNS_ALPHA = 0.6f
+private val RETURNS_LINE = 1.dp
 
 /** Main's `bg-success/40`: the segment under way, tinted. */
 private const val CURRENT_ALPHA = 0.4f

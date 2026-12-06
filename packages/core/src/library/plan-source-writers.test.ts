@@ -1236,6 +1236,7 @@ async function pastQuestionsCase(): Promise<WriterCase> {
         provenance: generatedProvenance(),
         questions: [copiedQuestion()],
         target: {
+          country: blueprint.country,
           exam: "Enem",
           examBlueprintId: blueprint.id,
           format: "multipleChoice",

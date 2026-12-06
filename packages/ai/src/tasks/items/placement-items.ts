@@ -158,6 +158,7 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
 
   return fillPromptLanguages({
     learnerLanguage: params.language,
+    learnerRegion: params.country,
     targetLanguage: params.targetLanguage ?? undefined,
     template: withItemRules(prompt, {
       field: false,
@@ -182,7 +183,7 @@ function buildUserPrompt(params: PlacementItemsParams): string {
     : "";
 
   return `${quickLines}
-    LANGUAGE: ${getPromptLanguageName({ language })}
+    LANGUAGE: ${getPromptLanguageName({ language, region: country })}
 ${formatItemSetting({ country, language, seed: getSituationSeed(skills), targetLanguage })}
     EXAM: ${examFormat?.name ?? "none"}
     EXAM_STYLE: ${examFormat?.style ?? "none"}

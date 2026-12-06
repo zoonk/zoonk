@@ -78,12 +78,14 @@ function formatChapters(chapters: readonly DetailsChapter[]): string {
 }
 
 function buildSystemPrompt({
+  country,
   language,
   practitioner,
   targetLanguage,
 }: CourseDetailsParams): string {
   return fillPromptLanguages({
     learnerLanguage: language,
+    learnerRegion: country,
     targetLanguage: targetLanguage ?? undefined,
     template: selectPromptVariants({
       template,
@@ -102,7 +104,7 @@ function buildUserPrompt(params: CourseDetailsParams): string {
     : "none";
 
   return `
-    LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+    LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     VERB_FORM: ${getVerbForm(params.language)}
     COURSE_TITLE: ${params.courseTitle}
     TARGET_LANGUAGE: ${targetLanguage}

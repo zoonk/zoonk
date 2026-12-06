@@ -2,16 +2,13 @@ import path from "node:path";
 
 export const REAL_VOICE_DIR = path.join(process.cwd(), "data", "real-voice");
 
-export type RealVoiceCase = {
-  file: string;
+type RealVoiceRecording = {
   /** Words a listener wouldn't understand as written. */
   flaggedWords: string[];
   id: string;
   language: string;
   learnerLanguage: string;
-  mediaType: "audio/mp4" | "audio/webm";
-  source: "fleurs" | "speechocean762";
-  sourceFile: string;
+  mediaType: string;
   /** What the speaker read, when the case asks for another sentence to plant a mistake. */
   spokenText?: string;
   targetText: string;
@@ -19,7 +16,17 @@ export type RealVoiceCase = {
   unscoredWords: string[];
 };
 
-export const REAL_VOICE_CASES: RealVoiceCase[] = [
+/**
+ * A public recording is a file in `REAL_VOICE_DIR`; a learner's disputed one is loaded from the staff
+ * API into memory and never written to disk.
+ */
+export type RealVoiceCase = RealVoiceRecording &
+  (
+    | { file: string; source: "fleurs" | "speechocean762"; sourceFile: string }
+    | { bytes: Uint8Array; source: "disputed" }
+  );
+
+export const REAL_VOICE_CASES: Extract<RealVoiceCase, { file: string }>[] = [
   {
     file: "en-so762-clear-01.webm",
     flaggedWords: [],

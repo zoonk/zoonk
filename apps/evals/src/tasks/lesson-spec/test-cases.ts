@@ -327,7 +327,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
   },
   {
     expectations: `
-      - MUST be in Brazilian Portuguese (você, celular, ônibus), even though the course is set in Portugal
+      - MUST be in European Portuguese, as Portugal writes it (tu, autocarro, telemóvel, "estás a"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, ônibus or celular
       - Beginner lesson on reading a payslip in Portugal: gross pay, the IRS withheld (retenção na fonte), the 11% Segurança Social contribution and net pay, and the subsídio de férias and de Natal that make 14 payments a year
       - Every amount is in euros, written as Portugal writes them (1250 € or 1250,00 €), and every institution is Portugal's: never reais, R$, INSS, FGTS, CLT or 13º salário
       - People and towns come from CAST (Portuguese names and towns), never Brazilian cities

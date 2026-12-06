@@ -421,7 +421,6 @@ test.describe("Buddy tab", () => {
               goalId: goal.id,
               kind: "contentCountry",
               languageFlag: "de",
-              lessonVariety: null,
             },
           },
         ],

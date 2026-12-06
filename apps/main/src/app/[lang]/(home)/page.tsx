@@ -63,7 +63,7 @@ export default async function HomePage() {
 
   // Clipped like every public page, so the bar's last button doesn't scroll the page sideways.
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip">
+    <div className="flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
       <JsonLd items={HOME_JSON_LD} />
       <PublicViewTracker page="home" />
       <VisitorSummarySeed />

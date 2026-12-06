@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { canStartUsage } from "../../entitlements/_utils/check-usage";
-import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
 import { settleMistakePracticeBlock } from "../../mistakes/_utils/settle-practice-run";
@@ -10,8 +10,9 @@ import { type FinishStudyBlockResult } from "../finish-study-block";
 import { completeBlockMoment } from "./block-completion";
 import { type StudySessionRow } from "./study-session-access";
 
-async function hasSpokenAllowance(): Promise<boolean> {
-  const viewer = await getEntitlementViewer();
+/** The block's own learner, from their row: the daily sweep finishes a block with no session. */
+async function hasSpokenAllowance(userId: string): Promise<boolean> {
+  const viewer = await getEntitlementViewerFor(userId);
 
   return viewer ? canStartUsage({ kind: "assist", now: new Date(), viewer }) : false;
 }
@@ -52,7 +53,7 @@ async function completeMistakeBlock({
     pending.some(
       (replay) => replay.kind !== "lesson" || replay.lesson.step.kind !== "spokenAnswer",
     ) ||
-    (pending.length > 0 && (await hasSpokenAllowance()))
+    (pending.length > 0 && (await hasSpokenAllowance(userId)))
   ) {
     return { status: "unanswered" };
   }

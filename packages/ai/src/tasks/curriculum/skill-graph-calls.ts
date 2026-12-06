@@ -74,6 +74,8 @@ export { type ExamLibrary, type LibraryCourse, type LibrarySkill } from "./_util
 export type SkillGraphParams = {
   practitioner?: boolean;
   language: string;
+  /** The country the goal's content is written for; null is the language's own. */
+  country?: string | null;
   /**
    * The learner's words only for their own private course; a shared graph gets the goal's general
    * form (`toScopedGraphPrompt` in core), since it serves other learners.

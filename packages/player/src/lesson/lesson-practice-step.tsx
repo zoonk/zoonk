@@ -3,6 +3,7 @@
 import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/verdict-explain";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
+import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useMemo, useState } from "react";
 import { PlayerAudioProvider } from "../player-audio-context";
@@ -47,9 +48,14 @@ function PlainLink({ children, ...props }: React.ComponentProps<"a">) {
   return <a {...props}>{children}</a>;
 }
 
-function getPracticeResult({ answer, lesson, result, spoken }: Props) {
+/**
+ * A replay comes from the notebook, so its miss is never newly saved there: the notebook marks the
+ * verdict itself (`verdictEnd`).
+ */
+function getPracticeResult({ answer, dispute, lesson, result, spoken }: Props) {
   if (spoken) {
-    return { ...fromSpokenGrade({ grade: spoken, step: lesson.step }), ...result };
+    const heard = fromSpokenGrade({ audio: null, grade: spoken, step: lesson.step });
+    return { ...heard, ...result, dispute, disputed: isDisputed(dispute), savedMistake: false };
   }
 
   if (!result) {
@@ -57,7 +63,7 @@ function getPracticeResult({ answer, lesson, result, spoken }: Props) {
   }
 
   const answerText = answer && "text" in answer ? answer.text : "";
-  return fromServerCheck({ answerText, result });
+  return { ...fromServerCheck({ answerText, result }), savedMistake: false };
 }
 
 function getPhase({
@@ -114,7 +120,7 @@ function PracticeVerdict({
     return null;
   }
 
-  const explains = lessonExplains || notes !== null;
+  const explains = lessonExplains || (notes !== null && !shown.result.disputed);
 
   return (
     <VerdictExplain>
@@ -161,7 +167,7 @@ function PracticeStepScreen({
         />
       </BoardMissesContext>
       {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
-      {graded?.heard && step.kind === "spokenAnswer" && (
+      {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
         <LessonSpokenWords heard={graded.heard} language={step.content.language} />
       )}
       {graded && <PracticeVerdict {...notebook} boardMisses={boardMisses} />}
@@ -178,11 +184,13 @@ export function LessonPracticeStep(props: Props) {
     lesson,
     notes,
     onAnswer,
+    onDispute,
     onDontKnow,
     onCheck,
     onRecord,
     recordIssue,
     runCode,
+    spokenTakes,
     verdictEnd,
   } = props;
 
@@ -221,6 +229,7 @@ export function LessonPracticeStep(props: Props) {
         setShown(shown + 1);
       }
     },
+    disputeSpokenAnswer: onDispute,
     dontKnow: onDontKnow,
     engage: idle,
     explainFirst: idle,
@@ -256,7 +265,7 @@ export function LessonPracticeStep(props: Props) {
   return (
     <LessonPlayerConfigContext
       value={{
-        adapters: { ...NO_ADAPTERS, runCode },
+        adapters: { ...NO_ADAPTERS, runCode, spokenTakes },
         canRecordSpokenAnswer: Boolean(onRecord),
         challengeTeam: null,
         exampleLinesWriting: null,

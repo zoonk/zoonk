@@ -185,7 +185,7 @@ function buildUserPrompt(params: LessonSpecParams): string {
   };
 
   return `
-    LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+    LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     VERB_FORM: ${getVerbForm(params.language)}
 ${formatLocalContext(place)}
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}

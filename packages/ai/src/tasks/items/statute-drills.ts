@@ -36,6 +36,8 @@ export type StatuteDrillParams = {
   practitioner?: boolean;
   /** For reasons and misconceptions; drills keep the law's own wording. */
   language: string;
+  /** The exam's country, for the variety of `language` those are written in. */
+  country?: string | null;
   law: { title: string; shortName: string; url: string | null };
   articles: StatuteArticle[];
   style: StatuteDrillStyle;
@@ -83,7 +85,14 @@ const STYLE_SCHEMAS = {
   ]),
 } as const satisfies Record<string, z.ZodType<Omit<StatuteDrill, keyof typeof NO_PICTURES>>>;
 
-function buildUserPrompt({ articles, count, language, law, style }: StatuteDrillParams): string {
+function buildUserPrompt({
+  articles,
+  count,
+  country,
+  language,
+  law,
+  style,
+}: StatuteDrillParams): string {
   const references = articles
     .map((article, index) => `${index + 1}. ${article.reference}`)
     .join("\n");
@@ -96,7 +105,7 @@ function buildUserPrompt({ articles, count, language, law, style }: StatuteDrill
     LAW: ${law.title} (${law.shortName})
     STYLE: ${style}
     COUNT: ${Math.min(Math.max(count, MIN_COUNT), MAX_COUNT)}
-    LANGUAGE: ${getPromptLanguageName({ language })}
+    LANGUAGE: ${getPromptLanguageName({ language, region: country })}
     ARTICLES:
 ${references}
 

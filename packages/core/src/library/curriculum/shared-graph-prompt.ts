@@ -175,6 +175,7 @@ export function toScopedGraphPrompt({
     return {
       ...inputs.graphPrompt,
       context: withCountryContext({ context: inputs.graphPrompt.context, scope }),
+      country: scope.country,
       courseLevel: undefined,
       hasMaterial: inputs.hasMaterial,
       practitioner: scope.audience === "practitioner",
@@ -185,6 +186,7 @@ export function toScopedGraphPrompt({
     return {
       ...inputs.graphPrompt,
       context: withCountryContext({ scope }),
+      country: scope.country,
       goal: inputs.examIdentity ?? toSharedGoal(scope),
       ownLevel: undefined,
       practitioner: scope.audience === "practitioner",
@@ -195,6 +197,7 @@ export function toScopedGraphPrompt({
   return {
     ...inputs.graphPrompt,
     context: withCountryContext({ context: inputs.sharedContext, scope }),
+    country: scope.country,
     goal: toSharedGoal(scope),
     practitioner: scope.audience === "practitioner",
     // A language's level test places each learner, and rewrites their level while this graph is built.

@@ -32,7 +32,6 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountrySheet
 import com.zoonk.android.feature.country.choices
-import com.zoonk.android.feature.country.lessonLanguageLine
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -64,16 +63,12 @@ internal fun ContentCountryRow(
     failed: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val lessonLanguage = lessonLanguageLine(country.lessonVariety)
     // A failed save closes the question it answered, and the picker shows the error with the old country still picked.
     LaunchedEffect(failed) { if (failed && drafts.countryAsked?.sent == true) drafts.countryAsked = null }
 
     ListRow(
         headline = { Text(stringResource(R.string.country_label)) },
-        supporting = {
-            Text(country.name)
-            lessonLanguage?.let { Text(it) }
-        },
+        supporting = { Text(country.name) },
         trailing = { Text(stringResource(R.string.onboarding_aim_change)) },
         chevron = false,
         onClick = { drafts.picking = PlanPicker.Country },

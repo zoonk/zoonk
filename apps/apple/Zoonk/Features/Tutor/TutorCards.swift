@@ -83,8 +83,7 @@ struct TutorPlanChangeCard: View {
         if failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Tutor",
-              comment: "Answering a plan change the buddy proposed failed")
+              "That didn't save. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
         }
@@ -107,11 +106,9 @@ struct TutorPlanChangeCard: View {
           } label: {
             overridesNotice
               ? Text(
-                "Use my date", tableName: "Tutor",
-                comment: "Applies a change that moves the exam off its official date")
+                "Use my date", tableName: "Tutor")
               : Text(
-                "Change my plan", tableName: "Tutor",
-                comment: "Applies a plan change the buddy proposed")
+                "Change my plan", tableName: "Tutor")
           }
           .buttonStyle(.mainAction)
           .buttonSizing(.flexible)
@@ -152,16 +149,13 @@ struct TutorPlanChangeCard: View {
           != nil)
     case .declined:
       String(
-        localized: "Your plan stays as it was.", table: "Tutor",
-        comment: "A plan change was declined")
+        localized: "Your plan stays as it was.", table: "Tutor")
     case .undone:
       String(
-        localized: "Undone. Your plan is back as it was.", table: "Tutor",
-        comment: "A plan change was undone")
+        localized: "Undone. Your plan is back as it was.", table: "Tutor")
     case .replaced:
       String(
-        localized: "A newer suggestion replaced this one.", table: "Tutor",
-        comment: "A newer plan change replaced this one")
+        localized: "A newer suggestion replaced this one.", table: "Tutor")
     case .proposed:
       nil
     }

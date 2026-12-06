@@ -68,6 +68,7 @@ function buildSystemPrompt(params: WriteWarmUpCardsParams): string {
 
   return fillPromptLanguages({
     learnerLanguage: params.language,
+    learnerRegion: params.country,
     targetLanguage: params.targetLanguage,
     template,
   }).replaceAll("{{TARGET_LANGUAGE}}", "the language GOAL names");
@@ -75,7 +76,7 @@ function buildSystemPrompt(params: WriteWarmUpCardsParams): string {
 
 function formatInputs(params: WriteWarmUpCardsParams): string {
   return [
-    `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
+    `LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}`,
     params.kind === "language" && `TARGET_LANGUAGE: ${formatTargetLanguage(params)}`,
     params.kind === "exam" && `SUBJECTS: ${params.subjects?.join("; ") || "none"}`,
     formatLocalContext({

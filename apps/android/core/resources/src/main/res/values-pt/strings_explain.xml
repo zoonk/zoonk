@@ -9,8 +9,8 @@
   "explain_load_failed": "b59d44fcae0fc95c08d158640c016c40e102ae2a2d7a46a4e86d6c38c75fb932",
   "explain_now_you_know": "08c59483db0d81f78f130b8258aef676ae7c90487a5fd8e7cc1ce0a5de5ce185",
   "explain_one_question": "58d4218b7f29c996b8542df6af0fd1a02bf313cf3654e0032bea94870269592c",
-  "explain_phase_find": "a4ad3822040b42e50136b043587a7e07c996502514140f9fd3cd82bf34a019f3",
-  "explain_phase_find_line": "db494b3b39b2085d582df6acced22fb4e02ce24a266902c047dcc47073f3c22e",
+  "explain_phase_find": "aaa9124e4277669506a7a984f2235f542677d452dc2670bbaecbdf9706476040",
+  "explain_phase_find_line": "bb3d5bf70fa1a22194d97aa0cc5a20ba34a8482f240314cf3517f87839447931",
   "explain_phase_read": "30db9ae35d9b029a5b1620992b8ca34dfab7d4b928217110507be294b0821eca",
   "explain_phase_read_line": "c57ef7308bb7bd54b7310b167af7c5fadb78fedbe058d5952c9ad8edd7f47021",
   "explain_phase_write": "7068b48ee5c191d9cf346438dcd5cefd5926ec3ec3db2335956aa5891ef64999",
@@ -21,7 +21,7 @@
   "explain_see": "87d212d4c976bccbdd980facc1153527348b3a89e2f6a43c3ed17c6810c705e4",
   "explain_slow": "f07c017a6a85e8428cf922b7b9716fcaf6774a7699323dd7e95bbbc0d9453466",
   "explain_still_writing": "442037ac33ef07e8382718af07f6140c874339ea3f203d3982e755e162d4133b",
-  "explain_try_again": "7ac7a5622df94c8b634f6388ac58602ac5215bb2b1abd96820507b1a82fbe5c5",
+  "explain_try_again": "6abbf7660d009a70f52d3d2ebddd94b30e5098d278c84fa74a8888550db935f4",
   "explain_writing": "db4e1572bc02a297679b4988791f13ea7c02b1754a2d3ab097fb1aaccae9d2ba"
 }
 -->
@@ -29,8 +29,8 @@
     <string name="explain_writing">Criando sua explicação</string>
     <string name="explain_phase_read">Lendo sua pergunta</string>
     <string name="explain_phase_read_line">Lendo sua pergunta…</string>
-    <string name="explain_phase_find">Conferindo se alguém já fez essa pergunta</string>
-    <string name="explain_phase_find_line">Procurando uma explicação para essa pergunta…</string>
+    <string name="explain_phase_find">Conferindo se alguém já perguntou isso</string>
+    <string name="explain_phase_find_line">Buscando uma explicação para essa pergunta…</string>
     <string name="explain_phase_write">Criando cerca de 5 telas curtas</string>
     <string name="explain_phase_write_line">Criando a tela %1$d…</string>
     <string name="explain_phase_write_review">Conferindo os fatos…</string>
@@ -45,7 +45,7 @@
     <string name="explain_deeper_goal">Quero entender %1$s a fundo</string>
     <string name="explain_slow">Está demorando mais que o normal.</string>
     <string name="explain_still_writing">Ainda preparando sua explicação.</string>
-    <string name="explain_try_again">Tente de novo</string>
+    <string name="explain_try_again">Tentar de novo</string>
     <string name="explain_see">Começar</string>
     <string name="explain_load_failed">Não conseguimos carregar esta explicação</string>
     <string name="explain_now_you_know">Agora você já sabe</string>

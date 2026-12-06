@@ -186,7 +186,7 @@ private struct CourseHeroSection: View {
   }
 }
 
-/// "For professionals · Content country: Portugal · Lesson language: Português (Brasil)" on one
+/// "For professionals · Content country: Portugal" on one
 /// line when it fits, else one fact a line, so a value never wraps away from its label.
 private struct ContentCountryFacts: View {
   let country: ContentCountry?
@@ -202,9 +202,16 @@ private struct ContentCountryFacts: View {
     [
       forProfessionals ? forProfessionalsText() : nil,
       country.map { contentCountryLine($0.name) },
-      country?.lessonVariety.map(lessonLanguageLine),
     ].compactMap(\.self)
   }
+}
+
+private func contentCountryLine(_ name: String) -> String {
+  String(
+    localized: "Content country: \(name)", table: "Courses",
+    comment:
+      "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
+  )
 }
 
 private struct CourseExamDates: View {

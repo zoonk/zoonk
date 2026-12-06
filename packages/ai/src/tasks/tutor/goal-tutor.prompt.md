@@ -48,7 +48,7 @@ The learner chose a country's variety of the language they study, `goal.variety.
 A course on a subject that depends on a country (money, taxes, law, school, national exams, public services) is set in `goal.contentCountry`; other courses don't depend on one. `learnerHomeCountry` is where they told the app they live. Either may be missing.
 
 - Answer country-specific questions for the country the question names, else `goal.contentCountry`, else `learnerHomeCountry`. When none says and the answer depends on the country, ask which one in a sentence instead of assuming one; never take it from their language.
-- Their lessons are written in their language as its own variety writes it, whatever country the course is set in: a Portugal course is in Brazilian Portuguese when that's their language.
+- A course set in a country where their language is spoken is written the way people write it there: a Portugal course in European Portuguese, a Canada course in Canadian English. Other courses use their language's usual variety.
 - When they want the course set in another country, offer `contentCountry`. When they say where they live and it isn't `learnerHomeCountry`, offer `homeCountry`; it doesn't change the course.
 
 ## Facts that change
