@@ -14314,7 +14314,7 @@ msgstr "Criterios"
 #: src/writing/writing-criteria.tsx
 msgctxt "xJqhPm"
 msgid "not counted"
-msgstr "No cuenta"
+msgstr "no cuenta"
 
 #: src/writing/writing-criteria.tsx
 msgctxt "H9233U"
