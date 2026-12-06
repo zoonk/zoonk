@@ -83,6 +83,7 @@ import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudySession
+import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -167,6 +168,8 @@ private val DayStep.needsAdmission: Boolean
 
 internal enum class TodayMainAction { ExamOver, SeePlan, Prepare, Continue, KeepLearning, Summary, Practice }
 
+private val REBUILD_REFRESH = 15.seconds
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayDay(
@@ -195,6 +198,13 @@ fun TodayDay(
             poll = refreshIfChanged,
         )
     FollowLessonsBeingWritten(read.day.lessonsBeingWritten, refreshIfLessonsMoved)
+    // New lessons the learner asked for are written in the background; Today reads itself again until they're in.
+    LaunchedEffect(read.today.goal.id, read.today.rebuild == Today.Rebuild.PREPARING) {
+        while (read.today.rebuild == Today.Rebuild.PREPARING) {
+            delay(REBUILD_REFRESH)
+            today.refresh()
+        }
+    }
     val model = remember(read, poll.stalled) { TodayDayModel(read, poll.stalled) }
     ReadAgainWhenLessonsReturn(model.allowance?.limit, today)
     val fresh by today.freshState.collectAsStateWithLifecycle()

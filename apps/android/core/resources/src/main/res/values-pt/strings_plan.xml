@@ -1347,12 +1347,6 @@
     <string name="plan_effect_row_starts_with">Começa com %1$s</string>
     <string name="plan_effect_row_new_lessons_start">Novas aulas começam</string>
     <string name="plan_change_aim">Agora você estuda até o nível %1$s.</string>
-    <!-- Says the lessons are written for someone who works in the goal's field -->
-    <string name="plan_change_audience_practitioner">Aulas para quem trabalha na área daqui em diante.</string>
-    <!-- Says the lessons are written for someone new to the goal's field -->
-    <string name="plan_change_audience_general">Aulas para quem está começando na área daqui em diante.</string>
-    <!-- The learner switched whom their lessons are written for; new ones are being written -->
-    <string name="plan_change_audience_applied">Feito. Continue estudando estas aulas até as novas ficarem prontas.</string>
     <!-- What switching to lessons for someone who works in the goal's field does -->
     <string name="plan_effect_audience_practitioner">Suas próximas aulas vão usar os termos e casos da área. Aulas concluídas continuam concluídas.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
@@ -1409,8 +1403,6 @@
     <string name="plan_ask_restore_activities">Colocar %1$s de volta nas suas aulas?</string>
     <string name="plan_ask_prerequisites">Mudar suas bases?</string>
     <string name="plan_ask_aim">Estudar até %1$s?</string>
-    <!-- Title of a choice between working in the field of the goal's subject or being new to it -->
-    <string name="plan_audience_title">Sua experiência</string>
     <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
     <string name="plan_audience_practitioner">Trabalho nessa área</string>
     <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
@@ -1419,18 +1411,6 @@
     <string name="plan_audience_practitioner_detail">As aulas usam os termos e casos da área</string>
     <!-- Under the choice of being new to the goal's field -->
     <string name="plan_audience_general_detail">As aulas explicam os termos da área conforme eles aparecem</string>
-    <!-- Title of the question before a goal's lessons are written for another reader -->
-    <string name="plan_audience_change_title">Mudar sua experiência?</string>
-    <!-- Under the question before switching to lessons for someone in the field -->
-    <string name="plan_audience_change_practitioner">Vamos criar suas próximas aulas para quem trabalha nessa área. Aulas concluídas continuam concluídas.</string>
-    <!-- Under the question before switching to lessons for a newcomer -->
-    <string name="plan_audience_change_general">Vamos criar suas próximas aulas para quem está começando nessa área. Aulas concluídas continuam concluídas.</string>
-    <!-- Confirms a new background for the goal -->
-    <string name="plan_audience_change_confirm">Mudar experiência</string>
-    <!-- Asks to write the lessons for someone who works in the goal's field -->
-    <string name="plan_ask_audience_practitioner">Aulas para quem trabalha na área?</string>
-    <!-- Asks to write the lessons for someone new to the goal's field -->
-    <string name="plan_ask_audience_general">Aulas para quem está começando na área?</string>
     <string name="plan_ask_fit_lessons">Adicionar as aulas que cabem no seu tempo?</string>
     <string name="plan_ask_remove_extras">Tirar estratégias para a prova do seu plano?</string>
     <string name="plan_ask_change">Mudar seu plano?</string>

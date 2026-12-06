@@ -437,6 +437,13 @@ private fun SuggestionLine(
     }
 }
 
+/** A notice that is one row of its own, such as new lessons on their way: it joins the list under it as a suggestion's row does. */
+@Composable
+fun NoticeListRow(
+    modifier: Modifier = Modifier,
+    content: @Composable (Modifier) -> Unit,
+) = JoinsList(row = true, modifier, content)
+
 /** A row joins the list under it over a divider; any other form keeps the list's gap below it. */
 @Composable
 private fun JoinsList(

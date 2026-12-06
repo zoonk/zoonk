@@ -1284,12 +1284,6 @@
     <string name="plan_effect_row_starts_with">%1$s ile başlar</string>
     <string name="plan_effect_row_new_lessons_start">Yeni derslerin başlangıcı</string>
     <string name="plan_change_aim">Artık %1$s seviyesine kadar çalışıyorsun.</string>
-    <!-- Says the lessons are written for someone who works in the goal's field -->
-    <string name="plan_change_audience_practitioner">Bundan böyle dersler bu alanda çalışan biri için hazırlanacak.</string>
-    <!-- Says the lessons are written for someone new to the goal's field -->
-    <string name="plan_change_audience_general">Bundan böyle dersler bu alanda yeni olan biri için hazırlanacak.</string>
-    <!-- The learner switched whom their lessons are written for; new ones are being written -->
-    <string name="plan_change_audience_applied">Tamam. Yeni dersler hazır olana kadar bu derslerle çalışmaya devam et.</string>
     <!-- What switching to lessons for someone who works in the goal's field does -->
     <string name="plan_effect_audience_practitioner">Bundan sonraki derslerde alanın terimleri ve vaka örnekleri kullanılacak. Tamamladığın dersler tamamlanmış kalacak.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
@@ -1346,8 +1340,6 @@
     <string name="plan_ask_restore_activities">Derslerine %1$s yeniden eklensin mi?</string>
     <string name="plan_ask_prerequisites">Ön bilgi tercihlerini değiştirelim mi?</string>
     <string name="plan_ask_aim">%1$s düzeyine kadar çalışalım mı?</string>
-    <!-- Title of a choice between working in the field of the goal's subject or being new to it -->
-    <string name="plan_audience_title">Bu alandaki deneyimin</string>
     <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
     <string name="plan_audience_practitioner">Bu alanda çalışıyorum</string>
     <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
@@ -1356,18 +1348,6 @@
     <string name="plan_audience_practitioner_detail">Derslerde alanın terimleri ve vaka örnekleri kullanılır</string>
     <!-- Under the choice of being new to the goal's field -->
     <string name="plan_audience_general_detail">Alan terimleri derslerde geçtikçe açıklanır</string>
-    <!-- Title of the question before a goal's lessons are written for another reader -->
-    <string name="plan_audience_change_title">Alan deneyimini değiştirmek istiyor musun?</string>
-    <!-- Under the question before switching to lessons for someone in the field -->
-    <string name="plan_audience_change_practitioner">Sonraki derslerini bu alanda çalışan biri için hazırlayacağız. Tamamladığın dersler tamamlanmış kalacak.</string>
-    <!-- Under the question before switching to lessons for a newcomer -->
-    <string name="plan_audience_change_general">Sonraki derslerini bu alanda yeni olan biri için hazırlayacağız. Tamamladığın dersler tamamlanmış kalacak.</string>
-    <!-- Confirms a new background for the goal -->
-    <string name="plan_audience_change_confirm">Alan deneyimini değiştir</string>
-    <!-- Asks to write the lessons for someone who works in the goal's field -->
-    <string name="plan_ask_audience_practitioner">Bu alanda çalışan biri için dersler?</string>
-    <!-- Asks to write the lessons for someone new to the goal's field -->
-    <string name="plan_ask_audience_general">Bu alanda yeni olan biri için dersler?</string>
     <string name="plan_ask_fit_lessons">Süreye uyan dersleri ekleyelim mi?</string>
     <string name="plan_ask_remove_extras">Sınav stratejisini planından çıkaralım mı?</string>
     <string name="plan_ask_change">Planını değiştirelim mi?</string>

@@ -330,11 +330,21 @@ private fun LessonCourseStart(
     place: ChapterPlace,
 ) {
     val startsHere = place.number > 1
+    // A learner whose plan follows the course sees what its page says to them, never a new plan.
+    val follows = followsCourse(app, detail.course.id.toString())
 
     Column(Modifier.widthIn(max = COLUMN_WIDTH).padding(bottom = 24.dp)) {
-        SectionHeader(stringResource(R.string.catalog_keep_going_with, detail.course.title))
-        Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = startsHere)
+        SectionHeader(
+            if (follows) {
+                stringResource(R.string.catalog_closing_follows)
+            } else {
+                stringResource(R.string.catalog_keep_going_with, detail.course.title)
+            },
+        )
+        if (!follows) {
+            Spacer(Modifier.size(16.dp))
+            PlanLine(startsHere = startsHere)
+        }
         Spacer(Modifier.size(24.dp))
         StartActions(
             app = app,

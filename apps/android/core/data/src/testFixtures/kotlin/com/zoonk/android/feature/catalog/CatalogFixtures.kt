@@ -30,7 +30,7 @@ private fun courseResult(
     title: String,
 ): CourseResult =
     ApiJson.decodeFromString(
-        """{"audience":null,"description":"A first sentence. A second one.","estimatedMinutes":90,"id":"$id","language":"en",
+        """{"audience":null,"audienceTwin":false,"description":"A first sentence. A second one.","estimatedMinutes":90,"id":"$id","language":"en",
             "lessonCount":6,"organization":{"id":"$ORG","name":"Zoonk","slug":"zoonk"},"promise":"A first sentence. A second one.","slug":"s","subject":"science",
             "title":"$title"}""",
     )

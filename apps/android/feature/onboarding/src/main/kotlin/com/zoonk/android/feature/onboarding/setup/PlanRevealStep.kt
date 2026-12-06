@@ -33,7 +33,9 @@ import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.RevealStructure
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
+import com.zoonk.android.feature.plan.ADJUST_AUDIENCE
 import com.zoonk.android.feature.plan.ADJUST_CHOICES
+import com.zoonk.android.feature.plan.PlanAudienceLine
 import com.zoonk.android.feature.plan.PlanChoiceLines
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.today
@@ -161,6 +163,10 @@ internal fun ColumnScope.PlanRevealStep(
                     onChangeChoice = {
                         navigator.closeSection()
                         navigator.open(AppRoute.Plan(focus = ADJUST_CHOICES))
+                    },
+                    onChangeAudience = {
+                        navigator.closeSection()
+                        navigator.open(AppRoute.Plan(focus = ADJUST_AUDIENCE))
                     },
                     onUseNoticeDay = onUseNoticeDay,
                     onCreateAccount = { navigator.open(AppRoute.Login) },
@@ -356,6 +362,7 @@ private fun ColumnScope.RevealBody(
     onStart: () -> Unit,
     onAdjust: () -> Unit,
     onChangeChoice: () -> Unit,
+    onChangeAudience: () -> Unit,
     onUseNoticeDay: (LocalDate) -> Unit,
     onCreateAccount: () -> Unit,
 ) {
@@ -365,6 +372,7 @@ private fun ColumnScope.RevealBody(
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             RevealReadouts(plan, goal)
             PlanChoiceLines(plan.examChoices, onChange = onChangeChoice)
+            PlanAudienceLine(goal.audience, onChange = onChangeAudience)
             NoticeDayLine(plan, enabled = !starting, onUse = onUseNoticeDay)
             if (plan.notice == Plan.Notice.USUAL) {
                 Text(

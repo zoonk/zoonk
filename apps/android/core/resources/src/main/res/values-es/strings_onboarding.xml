@@ -411,8 +411,6 @@
     <string name="onboarding_row_goal">Objetivo</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Lo que sabes</string>
-    <!-- Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor. -->
-    <string name="onboarding_row_level_field">Lecciones para alguien que trabaja en este campo</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">lo dijiste tú</string>
     <string name="onboarding_row_language">Idioma</string>

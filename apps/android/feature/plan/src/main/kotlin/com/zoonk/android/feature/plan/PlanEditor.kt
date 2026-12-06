@@ -381,7 +381,7 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
         CountryFacts(page.goal, Modifier.bleed(LIST_ITEM_INSET))
-        page.goal.audience?.let { audience -> PlanAudienceChoice(audience, edits) }
+        page.goal.audience?.let { audience -> PlanAudienceChoice(audience, edits, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
         PlanWrittenPractice(page, edits)
         PlanTools(page, edits, drafts)

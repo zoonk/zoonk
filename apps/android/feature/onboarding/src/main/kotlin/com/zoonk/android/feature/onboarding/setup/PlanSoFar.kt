@@ -83,6 +83,7 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
         } +
         listOfNotNull(
             levelFact(goal),
+            audienceFact(goal),
             if (details.answered("schedule")) {
                 PlanFact(
                     stringResource(R.string.onboarding_time_a_day),
@@ -95,13 +96,17 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
 }
 
 @Composable
+private fun audienceFact(goal: Goal): PlanFact? =
+    if (goal.audience?.built?.value == "practitioner") {
+        PlanFact(stringResource(R.string.onboarding_row_lessons), stringResource(R.string.catalog_for_professionals))
+    } else {
+        null
+    }
+
+@Composable
 private fun levelFact(goal: Goal): PlanFact? {
     if (goal.kind != Goal.Kind.LANGUAGE) {
-        // Lessons written for someone in the field say so beside the level, which alone reads as a
-        // beginner's course when the learner knows nothing of this topic yet.
-        val field = stringResource(R.string.onboarding_row_level_field).takeIf { goal.audience?.built?.value == "practitioner" }
-        val level = setupLevel(goal.details)
-        return (level ?: field)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it, note = field.takeIf { level != null }) }
+        return setupLevel(goal.details)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it) }
     }
 
     val test = goal.details["levelTest"] as? JsonObject

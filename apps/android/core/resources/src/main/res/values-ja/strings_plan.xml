@@ -1221,12 +1221,6 @@
     <string name="plan_effect_row_starts_with">%1$sから始まります</string>
     <string name="plan_effect_row_new_lessons_start">新しいレッスンの開始日</string>
     <string name="plan_change_aim">学習範囲が%1$sまでになりました。</string>
-    <!-- Says the lessons are written for someone who works in the goal's field -->
-    <string name="plan_change_audience_practitioner">これからは、この分野で働く人向けのレッスン。</string>
-    <!-- Says the lessons are written for someone new to the goal's field -->
-    <string name="plan_change_audience_general">これからは、この分野が初めての人向けのレッスン。</string>
-    <!-- The learner switched whom their lessons are written for; new ones are being written -->
-    <string name="plan_change_audience_applied">完了しました。新しいレッスンができるまで、今あるレッスンを続けて学習できます。</string>
     <!-- What switching to lessons for someone who works in the goal's field does -->
     <string name="plan_effect_audience_practitioner">これからのレッスンでは、分野の用語や事例を使います。完了したレッスンはそのまま完了です。</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
@@ -1283,8 +1277,6 @@
     <string name="plan_ask_restore_activities">%1$sをレッスンに戻しますか？</string>
     <string name="plan_ask_prerequisites">前提知識の学び方を変更しますか？</string>
     <string name="plan_ask_aim">%1$sまで学びますか？</string>
-    <!-- Title of a choice between working in the field of the goal's subject or being new to it -->
-    <string name="plan_audience_title">経験</string>
     <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
     <string name="plan_audience_practitioner">この分野で働いている</string>
     <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
@@ -1293,18 +1285,6 @@
     <string name="plan_audience_practitioner_detail">レッスンでは分野の用語や事例を使います</string>
     <!-- Under the choice of being new to the goal's field -->
     <string name="plan_audience_general_detail">レッスンでは分野の用語をその都度説明します</string>
-    <!-- Title of the question before a goal's lessons are written for another reader -->
-    <string name="plan_audience_change_title">経験を変更しますか？</string>
-    <!-- Under the question before switching to lessons for someone in the field -->
-    <string name="plan_audience_change_practitioner">これからのレッスンは、この分野で働く人向けに作成します。完了したレッスンはそのまま完了です。</string>
-    <!-- Under the question before switching to lessons for a newcomer -->
-    <string name="plan_audience_change_general">これからのレッスンは、この分野が初めての人向けに作成します。完了したレッスンはそのまま完了です。</string>
-    <!-- Confirms a new background for the goal -->
-    <string name="plan_audience_change_confirm">経験を変更する</string>
-    <!-- Asks to write the lessons for someone who works in the goal's field -->
-    <string name="plan_ask_audience_practitioner">この分野で働く人向けのレッスン？</string>
-    <!-- Asks to write the lessons for someone new to the goal's field -->
-    <string name="plan_ask_audience_general">この分野が初めての人向けのレッスン？</string>
     <string name="plan_ask_fit_lessons">時間内にできるレッスンを追加しますか？</string>
     <string name="plan_ask_remove_extras">学習計画から試験対策を外しますか？</string>
     <string name="plan_ask_change">学習計画を変更しますか？</string>

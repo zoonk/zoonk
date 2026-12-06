@@ -1410,12 +1410,6 @@
     <string name="plan_effect_row_starts_with">Na początek: %1$s</string>
     <string name="plan_effect_row_new_lessons_start">Początek nowych lekcji</string>
     <string name="plan_change_aim">Uczysz się teraz do poziomu %1$s.</string>
-    <!-- Says the lessons are written for someone who works in the goal's field -->
-    <string name="plan_change_audience_practitioner">Od teraz lekcje dla osoby pracującej w tej dziedzinie.</string>
-    <!-- Says the lessons are written for someone new to the goal's field -->
-    <string name="plan_change_audience_general">Od teraz lekcje dla osoby, która dopiero poznaje tę dziedzinę.</string>
-    <!-- The learner switched whom their lessons are written for; new ones are being written -->
-    <string name="plan_change_audience_applied">Gotowe. Ucz się dalej z tymi lekcjami, aż przygotujemy nowe.</string>
     <!-- What switching to lessons for someone who works in the goal's field does -->
     <string name="plan_effect_audience_practitioner">W kolejnych lekcjach pojawią się terminy i przykłady z tej dziedziny. Ukończone lekcje pozostaną ukończone.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
@@ -1472,8 +1466,6 @@
     <string name="plan_ask_restore_activities">Przywrócić do lekcji: %1$s?</string>
     <string name="plan_ask_prerequisites">Zmienić zakres podstaw?</string>
     <string name="plan_ask_aim">Uczyć się do poziomu: %1$s?</string>
-    <!-- Title of a choice between working in the field of the goal's subject or being new to it -->
-    <string name="plan_audience_title">Twoje doświadczenie</string>
     <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
     <string name="plan_audience_practitioner">Pracuję w tej dziedzinie</string>
     <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
@@ -1482,18 +1474,6 @@
     <string name="plan_audience_practitioner_detail">Lekcje wykorzystują terminy i przykłady z tej dziedziny</string>
     <!-- Under the choice of being new to the goal's field -->
     <string name="plan_audience_general_detail">Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają</string>
-    <!-- Title of the question before a goal's lessons are written for another reader -->
-    <string name="plan_audience_change_title">Zmienić swoje doświadczenie?</string>
-    <!-- Under the question before switching to lessons for someone in the field -->
-    <string name="plan_audience_change_practitioner">Przygotujemy kolejne lekcje dla osoby pracującej w tej dziedzinie. Ukończone lekcje pozostaną ukończone.</string>
-    <!-- Under the question before switching to lessons for a newcomer -->
-    <string name="plan_audience_change_general">Przygotujemy kolejne lekcje dla osoby, która dopiero poznaje tę dziedzinę. Ukończone lekcje pozostaną ukończone.</string>
-    <!-- Confirms a new background for the goal -->
-    <string name="plan_audience_change_confirm">Zmień swoje doświadczenie</string>
-    <!-- Asks to write the lessons for someone who works in the goal's field -->
-    <string name="plan_ask_audience_practitioner">Lekcje dla osoby pracującej w tej dziedzinie?</string>
-    <!-- Asks to write the lessons for someone new to the goal's field -->
-    <string name="plan_ask_audience_general">Lekcje dla osoby, która dopiero poznaje tę dziedzinę?</string>
     <string name="plan_ask_fit_lessons">Dodać lekcje, na które masz czas?</string>
     <string name="plan_ask_remove_extras">Usunąć naukę strategii egzaminacyjnych z planu?</string>
     <string name="plan_ask_change">Zmienić plan?</string>

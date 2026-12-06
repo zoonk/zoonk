@@ -2,8 +2,11 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,7 +15,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -37,6 +42,7 @@ import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.api.models.ExamChoice
+import com.zoonk.api.models.GoalAudience
 
 /**
  * Main's `PlanExamChoices`: the choices of one as a list's rows, each opening its options; a choice of several under
@@ -269,5 +275,31 @@ internal fun ExamChoiceSuggestion(
             ExamChoiceButtons(choice, enabled = !pending, onChoose = onChoose)
         }
         if (failed) SuggestionSaveError()
+    }
+}
+
+/** Lessons written for professionals, said where the plan is first shown, with the way to change it. */
+@Composable
+fun PlanAudienceLine(
+    audience: GoalAudience?,
+    onChange: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (audience?.built?.value != "practitioner") return
+    val link = statusLink(stringResource(R.string.plan_choice_change), onChange)
+    val ink = MaterialTheme.colorScheme.onSurface
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.ic_work), contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
+        Text(
+            text =
+                buildAnnotatedString {
+                    append(audienceName(practitioner = true))
+                    append("\u00A0·\u00A0")
+                    withStyle(SpanStyle(color = ink)) { append(link) }
+                },
+            style = MaterialTheme.typography.bodyMedium,
+            color = muted,
+        )
     }
 }

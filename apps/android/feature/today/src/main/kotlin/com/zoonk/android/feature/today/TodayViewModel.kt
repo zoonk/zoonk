@@ -283,6 +283,30 @@ class TodayViewModel(
         }
     }
 
+    var isRetryingRebuild by mutableStateOf(false)
+        private set
+
+    /** Started again: shows as preparing until Today's next read says how it's going. */
+    var rebuildRetried by mutableStateOf(false)
+        private set
+
+    var rebuildRetryFailed by mutableStateOf(false)
+        private set
+
+    /** Writes the new lessons again after that stopped: only from the learner's tap, since it runs models. */
+    fun retryRebuild(read: TodayRead.Day) {
+        if (isRetryingRebuild) return
+        isRetryingRebuild = true
+        rebuildRetryFailed = false
+
+        viewModelScope.launch {
+            val result = plans.retryCountryRebuild(read.today.goal.id)
+            isRetryingRebuild = false
+            rebuildRetried = result is MutationResult.Done
+            rebuildRetryFailed = result is MutationResult.Failed
+        }
+    }
+
     /** Shows the change Today offers next, after this one's answer. */
     fun nextPlanChange() {
         planChangeAnswer = null

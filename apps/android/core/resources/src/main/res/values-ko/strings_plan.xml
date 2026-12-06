@@ -1221,12 +1221,6 @@
     <string name="plan_effect_row_starts_with">%1$s부터 시작</string>
     <string name="plan_effect_row_new_lessons_start">새 레슨 시작</string>
     <string name="plan_change_aim">이제 %1$s까지 공부해요.</string>
-    <!-- Says the lessons are written for someone who works in the goal's field -->
-    <string name="plan_change_audience_practitioner">앞으로 이 분야에서 일하는 분을 위한 레슨.</string>
-    <!-- Says the lessons are written for someone new to the goal's field -->
-    <string name="plan_change_audience_general">앞으로 이 분야를 처음 접하는 분을 위한 레슨.</string>
-    <!-- The learner switched whom their lessons are written for; new ones are being written -->
-    <string name="plan_change_audience_applied">변경했어요. 새 레슨이 준비될 때까지 지금 레슨을 계속 학습해 주세요.</string>
     <!-- What switching to lessons for someone who works in the goal's field does -->
     <string name="plan_effect_audience_practitioner">다음 레슨에서는 이 분야의 용어와 사례를 다뤄요. 완료한 레슨은 그대로 완료 상태로 남아요.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
@@ -1283,8 +1277,6 @@
     <string name="plan_ask_restore_activities">레슨에 %1$s을(를) 다시 넣을까요?</string>
     <string name="plan_ask_prerequisites">사전 지식 설정을 바꿀까요?</string>
     <string name="plan_ask_aim">%1$s까지 공부할까요?</string>
-    <!-- Title of a choice between working in the field of the goal's subject or being new to it -->
-    <string name="plan_audience_title">내 경험</string>
     <!-- A choice about the learner's background: they work in the field of the subject they're learning, such as a doctor learning about a disease. -->
     <string name="plan_audience_practitioner">이 분야에서 일해요</string>
     <!-- A choice about the learner's background: they don't work in the field of the subject they're learning. -->
@@ -1293,18 +1285,6 @@
     <string name="plan_audience_practitioner_detail">레슨에서 이 분야의 용어와 사례를 다뤄요</string>
     <!-- Under the choice of being new to the goal's field -->
     <string name="plan_audience_general_detail">레슨에서 이 분야의 용어가 나오면 설명해 드려요</string>
-    <!-- Title of the question before a goal's lessons are written for another reader -->
-    <string name="plan_audience_change_title">경험을 변경할까요?</string>
-    <!-- Under the question before switching to lessons for someone in the field -->
-    <string name="plan_audience_change_practitioner">다음 레슨은 이 분야에서 일하는 분을 대상으로 만들게요. 완료한 레슨은 그대로 완료 상태로 남아요.</string>
-    <!-- Under the question before switching to lessons for a newcomer -->
-    <string name="plan_audience_change_general">다음 레슨은 이 분야를 처음 접하는 분을 대상으로 만들게요. 완료한 레슨은 그대로 완료 상태로 남아요.</string>
-    <!-- Confirms a new background for the goal -->
-    <string name="plan_audience_change_confirm">경험 변경</string>
-    <!-- Asks to write the lessons for someone who works in the goal's field -->
-    <string name="plan_ask_audience_practitioner">이 분야에서 일하는 분을 위한 레슨?</string>
-    <!-- Asks to write the lessons for someone new to the goal's field -->
-    <string name="plan_ask_audience_general">이 분야를 처음 접하는 분을 위한 레슨?</string>
     <string name="plan_ask_fit_lessons">시간에 맞는 레슨을 추가할까요?</string>
     <string name="plan_ask_remove_extras">계획에서 시험 전략을 뺄까요?</string>
     <string name="plan_ask_change">계획을 바꿀까요?</string>

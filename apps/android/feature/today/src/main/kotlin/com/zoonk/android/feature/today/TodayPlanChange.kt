@@ -50,7 +50,11 @@ internal fun PlanChangeNotice(
     val change = answer?.change ?: repriced ?: state.read.today.planChange ?: return
     val behind = change.behind
 
-    if (change.kind == "testedOut") {
+    if (answer?.status == PlanChangeDecisionInput.Status.APPLIED && answer.change.status == PlanChange.Status.APPLIED &&
+        answer.change.effect?.audience != null
+    ) {
+        TodayRebuildRow(state, asked = true, modifier)
+    } else if (change.kind == "testedOut") {
         TestedOutChangeCard(
             change = change,
             dateKind = state.read.today.goal.dateKind,
@@ -205,11 +209,30 @@ private fun ChangeActions(
 
 @Composable
 private fun answeredText(answer: PlanChangeAnswer): String =
+    when {
+        answer.change.status == PlanChange.Status.REPLACED -> stringResource(R.string.plan_suggestion_withdrawn)
+        else -> statusText(answer)
+    }
+
+@Composable
+private fun statusText(answer: PlanChangeAnswer): String =
     when (answer.status) {
-        PlanChangeDecisionInput.Status.APPLIED -> planChangeAppliedLine(answer.change.todaySession, answer.change.effect)
-        PlanChangeDecisionInput.Status.DECLINED -> stringResource(R.string.today_plan_stays)
-        PlanChangeDecisionInput.Status.UNDONE -> stringResource(R.string.plan_change_undone)
-        PlanChangeDecisionInput.Status.SEEN -> stringResource(R.string.today_noted)
+        PlanChangeDecisionInput.Status.APPLIED -> {
+            planChangeAppliedLine(answer.change.todaySession, answer.change.effect)
+                ?: stringResource(R.string.plan_change_from_now_on)
+        }
+
+        PlanChangeDecisionInput.Status.DECLINED -> {
+            stringResource(R.string.today_plan_stays)
+        }
+
+        PlanChangeDecisionInput.Status.UNDONE -> {
+            stringResource(R.string.plan_change_undone)
+        }
+
+        PlanChangeDecisionInput.Status.SEEN -> {
+            stringResource(R.string.today_noted)
+        }
     }
 
 /** Keeping their time changes nothing: the learner's "seen" is their answer. */

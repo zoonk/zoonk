@@ -161,6 +161,7 @@ private fun courseBlocks(
                     levels = course.levels,
                     goal = summary.value?.goals?.firstOrNull { it.courseId?.toString() == courseId },
                     disclosures = layout.disclosures,
+                    audience = course.audience?.value,
                 )
             },
         )

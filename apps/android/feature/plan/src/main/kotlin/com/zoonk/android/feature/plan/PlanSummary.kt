@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -72,6 +73,7 @@ internal fun PlanSummary(
     links: PlanLinks,
     modifier: Modifier = Modifier,
     onAdjust: (() -> Unit)? = null,
+    onAudience: (() -> Unit)? = null,
     onOpenPath: (() -> Unit)? = null,
     suggestion: (@Composable () -> Unit)? = null,
 ) {
@@ -92,6 +94,15 @@ internal fun PlanSummary(
         if (!page.isPaused) PlanMeter(page, onOpenPath)
         suggestion?.let { Box(Modifier.padding(top = 16.dp)) { it() } }
         pace?.let { PlanStanding(page, it, Modifier.padding(top = 16.dp)) { open = SummarySheet.Schedule } }
+        onAudience?.let { opens ->
+            if (pace != null && page.goal.audience
+                    ?.built
+                    ?.value == "practitioner"
+            ) {
+                HorizontalDivider()
+            }
+            PlanAudienceRow(page.goal.audience, opens, Modifier.bleed(LIST_ITEM_INSET))
+        }
     }
 
     when (open) {

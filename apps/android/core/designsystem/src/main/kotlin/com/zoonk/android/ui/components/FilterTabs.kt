@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilterChip
@@ -15,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -96,8 +98,22 @@ fun FilterChips(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) { tabs.forEach { chip(it) } }
     } else {
+        // A pick made elsewhere, such as a category the page opened on, is in sight, not past the screen's edge.
+        val selected = tabs.indexOfFirst { it.selected }
+        val row = rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceAtLeast(0))
+        LaunchedEffect(selected) {
+            val info = row.layoutInfo
+            val inSight =
+                info.visibleItemsInfo.any {
+                    it.index == selected && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
+                }
+            if (selected >= 0 && !inSight) {
+                row.animateScrollToItem(selected)
+            }
+        }
         LazyRow(
             modifier = group,
+            state = row,
             contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

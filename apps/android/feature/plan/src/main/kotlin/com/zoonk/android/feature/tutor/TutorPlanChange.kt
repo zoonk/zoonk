@@ -111,12 +111,35 @@ private fun statusLine(
     live: Boolean,
 ): String? =
     when (change.status) {
-        PlanChange.Status.UNKNOWN_DEFAULT_OPEN_API -> null
-        PlanChange.Status.APPLIED -> planChangeAppliedLine(change.todaySession, change.effect)
-        PlanChange.Status.DECLINED -> stringResource(R.string.tutor_plan_change_declined)
-        PlanChange.Status.UNDONE -> stringResource(R.string.plan_change_undone)
-        PlanChange.Status.REPLACED -> stringResource(R.string.tutor_plan_change_replaced)
-        PlanChange.Status.PROPOSED -> if (live) null else stringResource(R.string.tutor_plan_change_replaced)
+        PlanChange.Status.UNKNOWN_DEFAULT_OPEN_API -> {
+            null
+        }
+
+        PlanChange.Status.APPLIED -> {
+            if (change.effect?.audience != null) {
+                stringResource(R.string.country_rebuild_title)
+            } else {
+                planChangeAppliedLine(change.todaySession, change.effect)
+            }
+        }
+
+        PlanChange.Status.DECLINED -> {
+            stringResource(R.string.tutor_plan_change_declined)
+        }
+
+        PlanChange.Status.UNDONE -> {
+            stringResource(R.string.plan_change_undone)
+        }
+
+        PlanChange.Status.REPLACED -> {
+            stringResource(
+                if (change.effect?.audience != null) R.string.plan_suggestion_withdrawn else R.string.tutor_plan_change_replaced,
+            )
+        }
+
+        PlanChange.Status.PROPOSED -> {
+            if (live) null else stringResource(R.string.tutor_plan_change_replaced)
+        }
     }
 
 /**

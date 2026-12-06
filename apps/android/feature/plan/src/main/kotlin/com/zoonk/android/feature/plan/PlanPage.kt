@@ -235,12 +235,15 @@ internal fun PlanPage(
     }
     ActOn(claim.opened, navigator::open)
     val focusTest = page.plan.focusTest
-    var editing by rememberSaveable { mutableStateOf(focus == ADJUST || focus == ADJUST_TIME || focus == ADJUST_CHOICES) }
+    var editing by rememberSaveable {
+        mutableStateOf(focus == ADJUST || focus == ADJUST_TIME || focus == ADJUST_CHOICES || focus == ADJUST_AUDIENCE)
+    }
     var editingAt by rememberSaveable {
         mutableStateOf(
             when (focus) {
                 ADJUST_TIME -> PlanSection.Time
                 ADJUST_CHOICES -> PlanSection.Choices
+                ADJUST_AUDIENCE -> PlanSection.Audience
                 else -> null
             },
         )
@@ -393,6 +396,9 @@ const val ADJUST_TIME = "time"
 
 /** The plan reveal's Change beside the exam option the plan follows: Android's reveal can't open the editor itself. */
 const val ADJUST_CHOICES = "choices"
+
+/** Opens the Plan's editor at whom the lessons are written for. */
+const val ADJUST_AUDIENCE = "audience"
 private const val CHOOSE_FOCUS = "choose"
 private const val STUDY_EVERYTHING = "everything"
 
@@ -428,6 +434,7 @@ internal fun PlanContent(
     countryRebuild: CountryRebuild? = null,
 ) {
     val adjust = onAdjust?.let { { it(null) } }
+    val adjustAudience = onAdjust?.let { { it(PlanSection.Audience) } }
     // The app's page margin, which its bottom bar keeps too, so the bar's buttons line up with the page.
     val margin = pageMargin()
     val suggestion =
@@ -507,6 +514,7 @@ internal fun PlanContent(
                                     standing,
                                     links,
                                     onAdjust = adjust,
+                                    onAudience = adjustAudience,
                                     onOpenPath = openPath,
                                     suggestion = if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null,
                                 )
@@ -564,6 +572,7 @@ internal fun PlanContent(
                         standing,
                         links,
                         onAdjust = adjust,
+                        onAudience = adjustAudience,
                         onOpenPath = openPath,
                         suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
                     )

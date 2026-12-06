@@ -410,8 +410,6 @@
     <string name="onboarding_row_goal">Ziel</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Was du schon weißt</string>
-    <!-- Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor. -->
-    <string name="onboarding_row_level_field">Lektionen für Fachkräfte</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">Das hast du gesagt</string>
     <string name="onboarding_row_language">Sprache</string>

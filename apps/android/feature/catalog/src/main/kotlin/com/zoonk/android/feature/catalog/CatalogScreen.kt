@@ -456,10 +456,12 @@ private fun CourseCell(
                     )
                 }
 
+                // When another course for everyone shares its title, that one says so too, so neither reads as a copy.
                 val forProfessionals = course.audience?.value == PRACTITIONER
-                if (course.lessonCount > 0 || forProfessionals) {
+                val marked = forProfessionals || course.audienceTwin
+                if (course.lessonCount > 0 || marked) {
                     Spacer(Modifier.size(6.dp))
-                    CourseMeta(course, forProfessionals, locale)
+                    CourseMeta(course, marked, locale)
                 }
             }
         }
@@ -483,15 +485,15 @@ private const val LOAD_AHEAD = 4
 @Composable
 private fun CourseMeta(
     course: CourseResult,
-    forProfessionals: Boolean,
+    marked: Boolean,
     locale: Locale,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-        if (forProfessionals) {
-            ForProfessionalsMark(MaterialTheme.typography.bodySmall)
+        if (marked) {
+            AudienceMark(course.audience?.value == PRACTITIONER, MaterialTheme.typography.bodySmall)
         }
-        if (forProfessionals && course.lessonCount > 0) {
+        if (marked && course.lessonCount > 0) {
             Text(
                 FACT_SEPARATOR.trim(),
                 color = muted,
