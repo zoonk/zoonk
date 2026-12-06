@@ -130,6 +130,16 @@ describe(findQuotedEntries, () => {
     ]);
   });
 
+  it("reads the whole number the page writes where the quote stops inside it", () => {
+    expect(
+      findQuotedEntries({ names, passage: "Algebra | 1", text: "| Algebra | 1.000 questions |" }),
+    ).toStrictEqual([{ entry: "algebra | 1.000", name: "Algebra" }]);
+
+    expect(
+      findQuotedEntries({ names, passage: "Algebra | 28", text: "| Algebra | 28,00 |" }),
+    ).toStrictEqual([{ entry: "algebra | 28,00", name: "Algebra" }]);
+  });
+
   it("finds nothing when a word is missing or out of order", () => {
     expect(entries("Algebra … 20%")).toStrictEqual([]);
     expect(entries("50% … Problem-Solving")).toStrictEqual([]);

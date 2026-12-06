@@ -103,8 +103,8 @@ function finding(
   return { maxPoints: null, pair, questions: null, ...numbers };
 }
 
-function stated(passage: string, value: number) {
-  return { document: 1, passage, value };
+function stated(passage: string, value: number, label = "") {
+  return { document: 1, label, passage, value };
 }
 
 function partNumbersOf(result: BlueprintContent) {
@@ -189,7 +189,7 @@ describe(applyPartNumbers, () => {
     expect(partNumbersOf(result).Fizik).toBeNull();
   });
 
-  it("keeps only the points in the part the subject's questions already count", () => {
+  it("keeps the questions and points of the part the subject's questions count", () => {
     const line = "Paper 1 – Physics: 20 questions, 40,00 points";
 
     const exam = content({
@@ -201,7 +201,12 @@ describe(applyPartNumbers, () => {
     const result = applyPartNumbers({
       content: exam,
       documents: [{ sourceId: "guide", text: `${line}\nPaper 2 – Physics: 10 essays` }],
-      findings: [finding(1, { maxPoints: stated(line, 40), questions: stated(line, 20) })],
+      findings: [
+        finding(1, {
+          maxPoints: stated(line, 40, "points"),
+          questions: stated(line, 20, "questions"),
+        }),
+      ],
     });
 
     expect(partNumbersOf(result).Physics).toStrictEqual([
@@ -209,7 +214,7 @@ describe(applyPartNumbers, () => {
         citation: { passage: line, sourceId: "guide" },
         maxPoints: 40,
         part: "Paper 1",
-        questions: null,
+        questions: 20,
       },
     ]);
   });
@@ -264,13 +269,253 @@ describe(applyPartNumbers, () => {
     });
   });
 
-  it("stores nothing for a part whose only number is the questions it already counts", () => {
+  it("keeps each part's count, the part the subject's questions count included", () => {
     const result = applyPartNumbers({
       content: YKS,
       documents,
-      findings: [finding(1, { questions: stated("| Fizik | 7 |", 7) })],
+      findings: [
+        finding(1, { questions: stated("| Fizik | 7 |", 7) }),
+        finding(2, { questions: stated("| Fizik | 14 |", 14) }),
+      ],
     });
 
-    expect(partNumbersOf(result).Fizik).toBeNull();
+    expect(partNumbersOf(result).Fizik).toStrictEqual([
+      {
+        citation: { passage: "| Fizik | 7 |", sourceId: "guide" },
+        maxPoints: null,
+        part: TYT,
+        questions: 7,
+      },
+      {
+        citation: { passage: "| Fizik | 14 |", sourceId: "guide" },
+        maxPoints: null,
+        part: AYT,
+        questions: 14,
+      },
+    ]);
+  });
+});
+
+const UNESP_FIRST = "Prova de Conhecimentos Gerais (1ª fase)";
+const UNESP_SECOND = "Prova de Conhecimentos Específicos e Redação (2ª fase)";
+
+/** Pages 9–10 of the Vestibular Unesp 2026 manual, as its PDF text reads. */
+const UNESP_MANUAL = [
+  "1ª FASE: PROVA DE CONHECIMENTOS GERAIS",
+  "Constará de 90 questões objetivas, sob a forma de teste de múltipla escolha, com 5 alternativas cada, contemplando cada uma das seguintes áreas especificadas na Base Nacional Comum Curricular (BNCC) para o Ensino Médio:",
+  "Linguagens e suas tecnologias: elementos de língua portuguesa e literatura, língua inglesa, educação física e arte;",
+  "Ciências Humanas e Sociais Aplicadas: elementos de história, geografia, filosofia e sociologia;",
+  "Ciências da Natureza e suas tecnologias: elementos de biologia, química e física; e",
+  "Matemática e suas tecnologias.",
+  "A prova poderá conter questões interdisciplinares. Duração: 5 horas.2ª FASE: PROVA DE CONHECIMENTOS ESPECÍFICOS E REDAÇÃO",
+  "Constará de 36 questões discursivas e uma redação em gênero dissertativo, contemplando cada uma das seguintes áreas especificadas na Base Nacional Comum Curricular (BNCC) para o Ensino Médio e será realizada em dois dias:",
+  "1º dia: 24 questões contemplando as áreas de Ciências Humanas e Sociais Aplicadas (elementos de história, geografia, filosofia e sociologia); Ciências da Natureza e suas tecnologias (elementos de biologia, química e física) e Matemática e suas tecnologias.",
+  "2º dia: 12 questões contemplando a área de Linguagens e suas tecnologias (elementos de língua portuguesa e literatura, língua inglesa, educação física e arte) e Redação. Duração: 5 horas.",
+].join("\n");
+
+function area(name: string, shortName: string): Subject {
+  return { ...subject({ group: UNESP_FIRST, name, otherGroups: [UNESP_SECOND] }), shortName };
+}
+
+const UNESP = content({
+  parts: [scoredPart("Redação")],
+  subjects: [
+    area("Linguagens e suas Tecnologias", "Linguagens"),
+    area("Ciências Humanas e Sociais Aplicadas", "Ciências Humanas"),
+    area("Ciências da Natureza e suas Tecnologias", "Ciências da Natureza"),
+    area("Matemática e suas Tecnologias", "Matemática"),
+    subject({ group: UNESP_SECOND, name: "Redação" }),
+  ],
+});
+
+describe("a count several subjects share", () => {
+  const documents = [{ sourceId: "manual", text: UNESP_MANUAL }];
+
+  it("gives it to none of them when the quote stops before the others", () => {
+    const cropped =
+      "1º dia: 24 questões contemplando as áreas de Ciências Humanas e Sociais Aplicadas";
+
+    const result = applyPartNumbers({
+      content: UNESP,
+      documents,
+      findings: [finding(4, { questions: stated(cropped, 24, "questões") })],
+    });
+
+    expect(partNumbersOf(result)["Ciências Humanas e Sociais Aplicadas"]).toBeNull();
+  });
+
+  it("gives it to the last subject of a list it follows", () => {
+    const line = "Paper 2 – Physics and Chemistry: 24 questions";
+
+    const exam = content({
+      subjects: ["Physics", "Chemistry"].map((name) =>
+        subject({ group: "Paper 1", name, otherGroups: ["Paper 2"] }),
+      ),
+    });
+
+    const result = applyPartNumbers({
+      content: exam,
+      documents: [{ sourceId: "guide", text: line }],
+      findings: [finding(4, { questions: stated("Chemistry: 24 questions", 24, "questions") })],
+    });
+
+    expect(partNumbersOf(result).Chemistry).toBeNull();
+  });
+
+  it("still keeps a count a subject shares only with a test scored on its own", () => {
+    const line =
+      "2º dia: 12 questões contemplando a área de Linguagens e suas tecnologias (elementos de língua portuguesa e literatura, língua inglesa, educação física e arte) e Redação.";
+
+    const result = applyPartNumbers({
+      content: UNESP,
+      documents,
+      findings: [finding(2, { questions: stated(line, 12, "questões") })],
+    });
+
+    expect(partNumbersOf(result)["Linguagens e suas Tecnologias"]).toStrictEqual([
+      {
+        citation: { passage: line, sourceId: "manual" },
+        maxPoints: null,
+        part: UNESP_SECOND,
+        questions: 12,
+      },
+    ]);
+  });
+});
+
+describe("a number's column and label", () => {
+  const exam = content({
+    subjects: [subject({ group: "Paper 1", name: "Humanas", otherGroups: ["Paper 2"] })],
+  });
+
+  const table = ["| Subject | Paper 1 | Paper 2 |", "| Humanas | 7 | 14 |"].join("\n");
+  const row = "| Humanas | 7 | 14 |";
+
+  function read(text: string, findings: PartNumbersFinding[]) {
+    return partNumbersOf(
+      applyPartNumbers({ content: exam, documents: [{ sourceId: "guide", text }], findings }),
+    ).Humanas;
+  }
+
+  it("reads each paper's count from that paper's column", () => {
+    expect(
+      read(table, [
+        finding(1, { questions: stated(row, 7) }),
+        finding(2, { questions: stated(row, 14) }),
+      ]),
+    ).toStrictEqual([
+      {
+        citation: { passage: row, sourceId: "guide" },
+        maxPoints: null,
+        part: "Paper 1",
+        questions: 7,
+      },
+      {
+        citation: { passage: row, sourceId: "guide" },
+        maxPoints: null,
+        part: "Paper 2",
+        questions: 14,
+      },
+    ]);
+  });
+
+  it("rejects a count from another paper's column", () => {
+    expect(read(table, [finding(2, { questions: stated(row, 7) })])).toBeNull();
+  });
+
+  it("rejects a count from a column that names no paper when the header names papers", () => {
+    const totals = ["| Subject | Paper 1 | Paper 2 | Total |", "| Humanas | 7 | 14 | 21 |"].join(
+      "\n",
+    );
+
+    expect(
+      read(totals, [finding(2, { questions: stated("| Humanas | 7 | 14 | 21 |", 21) })]),
+    ).toBeNull();
+  });
+
+  it("rejects a count when the heading names both papers and the row can't tell them apart", () => {
+    const text = ["Subject Paper 1 Paper 2", "Humanas 7 14"].join("\n");
+
+    expect(read(text, [finding(2, { questions: stated("Humanas 7 14", 7) })])).toBeNull();
+  });
+
+  it("reads questions and points by the label beside each number", () => {
+    const line = "Paper 2 – Humanas: 4 questions worth 40 marks";
+
+    expect(
+      read(line, [
+        finding(2, {
+          maxPoints: stated(line, 40, "marks"),
+          questions: stated(line, 4, "questions"),
+        }),
+      ]),
+    ).toStrictEqual([
+      {
+        citation: { passage: line, sourceId: "guide" },
+        maxPoints: 40,
+        part: "Paper 2",
+        questions: 4,
+      },
+    ]);
+  });
+
+  it("rejects a number whose label says it counts something else", () => {
+    const line = "Paper 2 – Humanas: 4 questions worth 40 marks";
+
+    expect(read(line, [finding(2, { questions: stated(line, 40, "questions") })])).toBeNull();
+  });
+
+  it("reads the label from the column's heading", () => {
+    const text = ["Paper 2", "| Subject | Questions | Marks |", "| Humanas | 4 | 40 |"].join("\n");
+    const marks = "| Humanas | 4 | 40 |";
+
+    expect(read(text, [finding(2, { questions: stated(marks, 40, "Questions") })])).toBeNull();
+
+    expect(
+      read(text, [
+        finding(2, {
+          maxPoints: stated(marks, 40, "Marks"),
+          questions: stated(marks, 4, "Questions"),
+        }),
+      ]),
+    ).toStrictEqual([
+      {
+        citation: { passage: marks, sourceId: "guide" },
+        maxPoints: 40,
+        part: "Paper 2",
+        questions: 4,
+      },
+    ]);
+  });
+});
+
+describe("a number the quote cuts short", () => {
+  const exam = content({
+    subjects: [subject({ group: "Paper 1", name: "Humanas", otherGroups: ["Paper 2"] })],
+  });
+
+  function read(text: string, findings: PartNumbersFinding[]) {
+    return partNumbersOf(
+      applyPartNumbers({ content: exam, documents: [{ sourceId: "guide", text }], findings }),
+    ).Humanas;
+  }
+
+  it("rejects a count the page writes as a longer number", () => {
+    const text = ["Paper 2", "| Humanas | 1.000 questões |"].join("\n");
+
+    expect(read(text, [finding(2, { questions: stated("Humanas | 1", 1) })])).toBeNull();
+  });
+
+  it("keeps points the page writes with cents", () => {
+    const text = ["Paper 2", "| Humanas | 28,00 |"].join("\n");
+
+    expect(read(text, [finding(2, { maxPoints: stated("Humanas | 28", 28) })])).toStrictEqual([
+      {
+        citation: { passage: "Humanas | 28", sourceId: "guide" },
+        maxPoints: 28,
+        part: "Paper 2",
+        questions: null,
+      },
+    ]);
   });
 });

@@ -43,10 +43,7 @@ const partNumbersSchema = z.object({
     .int()
     .min(1)
     .nullable()
-    .meta({
-      description:
-        "The subject's questions in the part; null when the notice doesn't say, and in the part its `questions` counts",
-    }),
+    .meta({ description: "The subject's questions in the part; null when the notice doesn't say" }),
 });
 
 export const blueprintSubjectSchema = z.object({

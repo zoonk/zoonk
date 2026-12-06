@@ -20,7 +20,7 @@ const TIMEOUT_MS = 120_000;
 export type PartPair = { part: string; subject: string };
 
 const statedSchema = z
-  .object({ document: z.number().int(), passage: z.string(), value: z.number() })
+  .object({ document: z.number().int(), label: z.string(), passage: z.string(), value: z.number() })
   .nullable();
 
 const schema = z.object({

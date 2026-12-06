@@ -421,7 +421,12 @@ describe("a reading whose subjects sit in two parts that count", () => {
         {
           maxPoints: null,
           pair: 2,
-          questions: { document: 1, passage: "Paper 2: Physics 14 questions", value: 14 },
+          questions: {
+            document: 1,
+            label: "questions",
+            passage: "Paper 2: Physics 14 questions",
+            value: 14,
+          },
         },
       ],
     });
