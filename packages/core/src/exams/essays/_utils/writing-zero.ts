@@ -25,6 +25,19 @@ const TEXT_VERIFIED_ZEROS: ReadonlySet<ZeroKind> = new Set([
   "tooFewLines",
 ]);
 
+/**
+ * An answer too short to send to the grader still names its author on a line of its own, so the
+ * identification rule can be checked without a model.
+ */
+export function findSignedLine(text: string): string | null {
+  const line = text
+    .split(WRITING_LINE_BREAK)
+    .map((candidate) => candidate.trim())
+    .find((candidate) => IDENTITY.test(candidate));
+
+  return line ?? null;
+}
+
 export function isTextVerifiedWritingZero(kind: ZeroKind | null | undefined): boolean {
   return kind ? TEXT_VERIFIED_ZEROS.has(kind) : false;
 }

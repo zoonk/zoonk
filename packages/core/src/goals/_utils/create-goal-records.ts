@@ -17,7 +17,7 @@ import { type GoalBreadth, resolveNewGoalBreadth } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { getCourseGoalIds } from "./find-course-goal";
-import { resolveNewGoalCountry } from "./goal-content-country";
+import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
 
@@ -41,25 +41,6 @@ function getWeekdayMinutes({
 function toScopeSettings(value: unknown): { examSubjects?: string[] } {
   const subjects = Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
   return subjects.length > 0 ? { examSubjects: subjects } : {};
-}
-
-function getCountryDetails(
-  country: Awaited<ReturnType<typeof resolveNewGoalCountry>>,
-  details: Record<string, unknown>,
-) {
-  const answered = Array.isArray(details.answered)
-    ? details.answered.filter((value): value is string => typeof value === "string")
-    : [];
-
-  return country.countryDependent === null
-    ? {}
-    : {
-        contentCountrySource: country.source,
-        countryDependent: country.countryDependent,
-        ...(country.source !== "default" && {
-          answered: [...new Set([...answered, "contentCountry"])],
-        }),
-      };
 }
 
 export type CourseGoalOrigin = {

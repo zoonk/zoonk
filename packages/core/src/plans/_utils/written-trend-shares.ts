@@ -77,6 +77,14 @@ export function getWrittenTrendShares({
 }) {
   const groups = Map.groupBy(criteria, getCriterionKind);
   const presentation = groups.get("presentation") ?? [];
+
+  if (grade.zeroReason) {
+    return {
+      contentShare: groups.has("content") ? 0 : null,
+      presentationShare: presentation.length > 0 ? 0 : null,
+    };
+  }
+
   const presentationLevel = getLevelShare({ criteria: presentation, levels: grade.criteria });
 
   if (grade.kind === "levels") {

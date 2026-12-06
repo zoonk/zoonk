@@ -29,6 +29,7 @@ const goalSchema = z.object({
   contentCountry: z.string().nullable(),
   countryDependent: z.boolean(),
   displayName: z.string(),
+  examCountries: z.array(z.string()).nullable(),
   examDay: z.enum(["official", "booked"]).nullable(),
   examMonth: z.number().nullable(),
   examName: z.string().nullable(),
