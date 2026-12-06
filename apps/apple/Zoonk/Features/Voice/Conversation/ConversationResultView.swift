@@ -558,6 +558,7 @@ private struct CallImproveStep: View {
               .frame(maxWidth: .infinity, alignment: .leading)
 
             SpeakButton(sound: .text(improve.better, language: language, personal: true))
+              .layoutPart(.end, words: false)
           }
         }
         .layoutRow(.listGroup)
@@ -597,6 +598,7 @@ private struct CallImproveStep: View {
             Spacer()
 
             SpeakButton(sound: .text(item.word, language: language))
+              .layoutPart(.end, words: false)
           }
           .layoutRow(.listGroup)
         }

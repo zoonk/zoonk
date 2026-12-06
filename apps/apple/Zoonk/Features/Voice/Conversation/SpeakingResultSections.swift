@@ -141,16 +141,17 @@ private struct ExamCriteriaStep: View {
           }
           .frame(maxWidth: .infinity, alignment: .leading)
 
-          Group {
-            if let grade = row.grade {
-              estimate(grade, isFocus: row.criterion.key == feedback.focus)
-            } else {
-              Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
-                .typeStyle(.body)
-                .foregroundStyle(.mutedForeground)
-            }
+          if let grade = row.grade {
+            estimate(grade, isFocus: row.criterion.key == feedback.focus)
+          } else {
+            let notRated = Text(
+              "Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+
+            notRated
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+              .layoutPart(.value, text: notRated)
           }
-          .layoutPart(.value)
         }
         .layoutRow(.listGroup)
       }
@@ -204,10 +205,13 @@ private struct ExamCriteriaStep: View {
   }
 
   private func estimate(_ grade: ExamSpeakingSteps.Grade, isFocus: Bool) -> some View {
-    VStack(alignment: .trailing, spacing: 4) {
-      Text(SpeakingEstimateText.text(grade.estimate))
+    let figure = Text(SpeakingEstimateText.text(grade.estimate))
+
+    return VStack(alignment: .trailing, spacing: 4) {
+      figure
         .typeWeight(.medium)
         .monospacedDigit()
+        .layoutPart(.value, text: figure)
       if let standing = Self.standingText(grade.standing, level: task.level) {
         Text(standing)
           .typeStyle(.meta)
