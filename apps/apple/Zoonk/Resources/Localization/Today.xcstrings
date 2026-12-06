@@ -1283,7 +1283,7 @@
       }
     },
     "%lld done" : {
-      "comment" : "Folded done blocks",
+      "comment" : "[session-step-count] Folded done blocks",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1646,6 +1646,7 @@
       }
     },
     "%lld more lessons" : {
+      "comment" : "[fold-row] Counts the additional lessons in today's collapsed list.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1818,7 +1819,7 @@
       }
     },
     "%lld of %lld done" : {
-      "comment" : "How far the day's session is",
+      "comment" : "[session-progress] How far the day's session is",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2130,7 +2131,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "A practice block's questions\nHow many questions the week's challenge asks",
+      "comment" : "[assessment-count] A practice block's questions\n[assessment-count] How many questions the week's challenge asks",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -3728,7 +3729,7 @@
       }
     },
     "Almost there" : {
-      "comment" : "Today's title while the learner still has questions to answer before their plan is made.",
+      "comment" : "[setup-heading] Today's title while the learner still has questions to answer before their plan is made.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5500,7 +5501,7 @@
       }
     },
     "Done" : {
-      "comment" : "A finished block\nA mission that's done",
+      "comment" : "[completion-status] A finished block\n[completion-status] A mission that's done",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7464,7 +7465,7 @@
       }
     },
     "missionsDone" : {
-      "comment" : "Under the title Today's missions: how many of today's missions are done.",
+      "comment" : "[mission-progress] Under the title Today's missions: how many of today's missions are done.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8024,7 +8025,7 @@
       }
     },
     "Next" : {
-      "comment" : "The day's next block",
+      "comment" : "[schedule-label] The day's next block",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8260,7 +8261,7 @@
       }
     },
     "Not ready yet" : {
-      "comment" : "The day's next lessons, which nobody has asked for yet",
+      "comment" : "[upcoming-lessons] The day's next lessons, which nobody has asked for yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8672,7 +8673,7 @@
       }
     },
     "Paused" : {
-      "comment" : "Today's title while the learner's goal is paused.",
+      "comment" : "[status] Today's title while the learner's goal is paused.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8731,7 +8732,7 @@
       }
     },
     "planFollowsNotice" : {
-      "comment" : "Title once the plan changed by itself to follow the exam's public notice, the document that lists its subjects",
+      "comment" : "[notice-title] Title once the plan changed by itself to follow the exam's public notice, the document that lists its subjects",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -8856,7 +8857,7 @@
       }
     },
     "Practice" : {
-      "comment" : "Mission: practice",
+      "comment" : "[action] Mission: practice",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8915,7 +8916,7 @@
       }
     },
     "Practice %@" : {
-      "comment" : "Mission: practice an area",
+      "comment" : "[mission] Mission: practice an area",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8974,7 +8975,7 @@
       }
     },
     "Practice %lld" : {
-      "comment" : "One of the day's practice blocks, numbered in the order the day lists them, like \"Practice 2\".",
+      "comment" : "[block-label] One of the day's practice blocks, numbered in the order the day lists them, like \"Practice 2\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9446,7 +9447,7 @@
       }
     },
     "practiceBlock" : {
-      "comment" : "A block of the day's practice questions, when it's the day's only one",
+      "comment" : "[noun] A block of the day's practice questions, when it's the day's only one",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -10113,7 +10114,7 @@
       }
     },
     "Review" : {
-      "comment" : "A review block\nMission: do the day's review",
+      "comment" : "[noun] A review block",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10226,6 +10227,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "genel tekrar"
+          }
+        }
+      }
+    },
+    "reviewMission" : {
+      "comment" : "[mission] Mission: do the day's review",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repasa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réviser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripassa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復習"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복습하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrób powtórkę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar yap"
           }
         }
       }
@@ -11348,7 +11415,7 @@
       }
     },
     "Start" : {
-      "comment" : "Accepts the suggested goal\nStarts today's session",
+      "comment" : "[start-button] Accepts the suggested goal\n[start-button] Starts today's session",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11407,7 +11474,7 @@
       }
     },
     "studied" : {
-      "comment" : "A day's status",
+      "comment" : "[day-status] A day's status",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15452,7 +15519,7 @@
       }
     },
     "Your plan now follows the official guide" : {
-      "comment" : "Title once the plan changed by itself to follow the official guide of a language certificate",
+      "comment" : "[guide-title] Title once the plan changed by itself to follow the official guide of a language certificate",
       "localizations" : {
         "de" : {
           "stringUnit" : {

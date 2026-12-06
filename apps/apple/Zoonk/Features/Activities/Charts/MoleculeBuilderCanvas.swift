@@ -175,7 +175,9 @@ struct MoleculeBuilderCanvas: View {
 
       Button(action: remove) {
         Label {
-          Text("Remove", tableName: "ActivitiesCharts", comment: "Removes the selected atom")
+          Text(
+            "Remove", tableName: "ActivitiesCharts",
+            comment: "[activity-remove] Removes the selected atom")
         } icon: {
           Image(systemName: "trash")
         }
@@ -476,7 +478,7 @@ enum MoleculeWords {
     let number = String(atom.id.drop { !$0.isNumber })
     return String(
       localized: "\(elementName(atom.element)) \(number)", table: "ActivitiesCharts",
-      comment: "An atom's name, like Oxygen 2")
+      comment: "[joined-parts] An atom's name, like Oxygen 2")
   }
 
   static func atomLabel(_ atom: MoleculeBuild.Atom, in build: MoleculeBuild) -> String {

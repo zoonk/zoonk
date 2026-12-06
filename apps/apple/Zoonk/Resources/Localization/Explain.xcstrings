@@ -706,7 +706,7 @@
       }
     },
     "Start" : {
-      "comment" : "Plays a written quick explanation",
+      "comment" : "[playback-button] Plays a written quick explanation",
       "localizations" : {
         "de" : {
           "stringUnit" : {

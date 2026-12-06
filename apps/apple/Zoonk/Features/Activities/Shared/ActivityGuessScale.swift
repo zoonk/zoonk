@@ -152,7 +152,7 @@ struct ActivityGuessScaleView: View {
         ) {
           Text(
             "Your guess", tableName: "Activities",
-            comment: "VoiceOver: the slider the learner guesses with")
+            comment: "[slider-label] VoiceOver: the slider the learner guesses with")
         }
         .accessibilityValue(
           guess.map { value in
@@ -160,7 +160,7 @@ struct ActivityGuessScaleView: View {
             return guessUnitLabel(unit).map {
               Text(
                 "\(number). \($0)", tableName: "Activities",
-                comment: "VoiceOver: the learner's guess, then the scale's unit")
+                comment: "[text-pair] VoiceOver: the learner's guess, then the scale's unit")
             } ?? number
           }
             ?? Text(

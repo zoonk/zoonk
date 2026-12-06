@@ -1346,7 +1346,7 @@
       }
     },
     "Almost there" : {
-      "comment" : "A typed or spoken answer that was partly right",
+      "comment" : "[answer-verdict] A typed or spoken answer that was partly right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2773,7 +2773,7 @@
       }
     },
     "Correct" : {
-      "comment" : "VoiceOver: a checked word in its right place",
+      "comment" : "[word-status] VoiceOver: a checked word in its right place",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3127,6 +3127,7 @@
       }
     },
     "Done" : {
+      "comment" : "[button] Leaves the lesson after finishing it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3893,7 +3894,7 @@
       }
     },
     "Finish" : {
-      "comment" : "Saves a lesson answered in an earlier sitting",
+      "comment" : "[finish-button] Saves a lesson answered in an earlier sitting",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5845,6 +5846,72 @@
         }
       }
     },
+    "lessonWaitDone" : {
+      "comment" : "[completion-status] The wait progress strip once a lesson or challenge is ready.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı"
+          }
+        }
+      }
+    },
     "Listen" : {
       "comment" : "Plays a word to practice",
       "localizations" : {
@@ -6502,7 +6569,7 @@
       }
     },
     "Next" : {
-      "comment" : "Moves to the next screen of the lesson",
+      "comment" : "[navigation-action] Moves to the next screen of the lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9508,7 +9575,7 @@
       }
     },
     "Start" : {
-      "comment" : "Starts a challenge after its intro",
+      "comment" : "[start-button] Starts a challenge after its intro\n[start-button] Starts a lesson or challenge from its wait screen.\n[start-button] Starts the lesson once it is ready.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12157,7 +12224,7 @@
       }
     },
     "What happened" : {
-      "comment" : "Above how a challenge's path ended, before the learner checks it",
+      "comment" : "[challenge-heading] Above how a challenge's path ended, before the learner checks it",
       "localizations" : {
         "de" : {
           "stringUnit" : {

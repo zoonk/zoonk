@@ -2405,7 +2405,7 @@
       }
     },
     "Saved" : {
-      "comment" : "About you row value: how to address the learner is saved, without showing it",
+      "comment" : "[item-status] About you row value: how to address the learner is saved, without showing it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2641,7 +2641,7 @@
       }
     },
     "Start" : {
-      "comment" : "Opens the goal's first lesson from an About you question, saving its answer first",
+      "comment" : "[start-button] Opens the goal's first lesson from an About you question, saving its answer first",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -24,7 +24,7 @@ extension StudyWeek.Day {
     }
 
     if studied {
-      return String(localized: "studied", table: "Today", comment: "A day's status")
+      return String(localized: "studied", table: "Today", comment: "[day-status] A day's status")
     }
 
     switch kind {

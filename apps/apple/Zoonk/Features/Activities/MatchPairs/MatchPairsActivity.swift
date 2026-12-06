@@ -106,7 +106,7 @@ private struct MatchPairsCanvas: View {
     return Text(
       "\(Text("Not quite:", tableName: "Activities", comment: "Before why two picked cards don't match").typeWeight(.semibold, legibility: legibilityWeight)) \(explanation)",
       tableName: "Activities",
-      comment: "Why two picked cards don't match, after a bold 'Not quite:'")
+      comment: "[joined-parts] Why two picked cards don't match, after a bold 'Not quite:'")
   }
 
   private func cardButton(

@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "All" : {
-      "comment" : "The first choice of the filter on Completed lessons, before the subjects: every lesson.",
+      "comment" : "[completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

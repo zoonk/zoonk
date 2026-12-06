@@ -2798,7 +2798,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "How many questions a test asks.",
+      "comment" : "[assessment-count] How many questions a test asks.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -5700,7 +5700,7 @@
       }
     },
     "Correct" : {
-      "comment" : "VoiceOver: the right option the learner missed, once a question is graded.",
+      "comment" : "[option-tag] VoiceOver: the right option the learner missed, once a question is graded.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5936,7 +5936,7 @@
       }
     },
     "Done" : {
-      "comment" : "Leaves a finished screen.",
+      "comment" : "[button] Leaves a finished screen.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6290,7 +6290,7 @@
       }
     },
     "Finish" : {
-      "comment" : "Finishes a block opened with every answer in.\nSends a test's answers to be graded.",
+      "comment" : "[finish-button] Finishes a block opened with every answer in.\n[finish-button] Sends a test's answers to be graded.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6526,7 +6526,7 @@
       }
     },
     "Fixed" : {
-      "comment" : "Notebook list of fixed mistakes.",
+      "comment" : "[notebook-tab] Notebook list of fixed mistakes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8646,7 +8646,7 @@
       }
     },
     "Next" : {
-      "comment" : "Moves to a test's next question.",
+      "comment" : "[navigation-action] Moves to a test's next question.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9933,7 +9933,7 @@
       }
     },
     "Practice" : {
-      "comment" : "Starts a mistake pattern's drill.",
+      "comment" : "[action] Starts a mistake pattern's drill.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10862,7 +10862,7 @@
       }
     },
     "Questions" : {
-      "comment" : "A mock's unnamed part",
+      "comment" : "[question-label] A mock's unnamed part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12400,7 +12400,7 @@
       }
     },
     "Right" : {
-      "comment" : "Judging an exam statement as right (Cebraspe style).",
+      "comment" : "[statement-option] Judging an exam statement as right (Cebraspe style).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13330,7 +13330,7 @@
       }
     },
     "Start" : {
-      "comment" : "Starts a challenge.",
+      "comment" : "[start-button] Starts a challenge.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16462,7 +16462,7 @@
       }
     },
     "Wrong" : {
-      "comment" : "Judging an exam statement as wrong (Cebraspe style).",
+      "comment" : "[statement-option] Judging an exam statement as wrong (Cebraspe style).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16993,7 +16993,7 @@
       }
     },
     "You said" : {
-      "comment" : "Label of the learner's slip in a pattern.",
+      "comment" : "[correction-label] Label of the learner's slip in a pattern.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17464,7 +17464,7 @@
       }
     },
     "Your guess" : {
-      "comment" : "Mark beside the learner's pick when it counts as neither right nor wrong.",
+      "comment" : "[option-tag] Mark beside the learner's pick when it counts as neither right nor wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

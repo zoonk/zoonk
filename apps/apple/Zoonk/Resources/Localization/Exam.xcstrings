@@ -887,7 +887,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "The number of questions in an exam or a mock exam.",
+      "comment" : "[assessment-count] The number of questions in an exam or a mock exam.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1060,7 +1060,7 @@
       }
     },
     "%lld taken" : {
-      "comment" : "How many mock exams the learner took, after “Mock exams”",
+      "comment" : "[mock-exam-count] How many mock exams the learner took, after “Mock exams”",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -3550,7 +3550,7 @@
       }
     },
     "No" : {
-      "comment" : "Didn't pass",
+      "comment" : "[pass-option] Didn't pass",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3668,7 +3668,7 @@
       }
     },
     "Not yet" : {
-      "comment" : "Doesn't know yet",
+      "comment" : "[pass-status] Doesn't know yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4087,7 +4087,7 @@
       }
     },
     "Right answers" : {
-      "comment" : "What a mock's column measures",
+      "comment" : "[accuracy-rate] What a mock's column measures",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4441,7 +4441,7 @@
       }
     },
     "Start" : {
-      "comment" : "Starts the speaking mock exam",
+      "comment" : "[start-button] Starts the speaking mock exam",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5432,7 +5432,7 @@
       }
     },
     "Use %@" : {
-      "comment" : "Moves the plan to one of the closest sittings\nMoves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'",
+      "comment" : "[date-button] Moves the plan to one of the closest sittings\n[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6019,7 +6019,7 @@
       }
     },
     "Yes" : {
-      "comment" : "Passed",
+      "comment" : "[pass-option] Passed",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -101,7 +101,7 @@ struct LimitWords: Equatable {
     return LocalizedStringResource(
       "\(title). \(line)", table: "Subscriptions",
       comment:
-        "A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\""
+        "[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\""
     )
   }
 
@@ -379,13 +379,13 @@ extension HelpLimit {
       LocalizedStringResource(
         "Questions", table: "Subscriptions",
         comment:
-          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+          "[question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
       )
     case .callTime:
       LocalizedStringResource(
         "Call time", table: "Subscriptions",
         comment:
-          "On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back."
+          "[quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back."
       )
     case .runs:
       LocalizedStringResource(

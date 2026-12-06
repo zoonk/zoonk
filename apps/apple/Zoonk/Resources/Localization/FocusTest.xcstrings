@@ -452,7 +452,7 @@
       }
     },
     "Done" : {
-      "comment" : "Leaves the Focus test's result for the plan",
+      "comment" : "[button] Leaves the Focus test's result for the plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -227,7 +227,8 @@ private struct SpeakingPaperView: View {
                 startTask(task.key)
               }
             } label: {
-              Text("Start", tableName: "Voice", comment: "Starts an exam speaking task")
+              Text(
+                "Start", tableName: "Voice", comment: "[start-button] Starts an exam speaking task")
             }
             .buttonStyle(.outline)
             .disabled(start.isRunning && startingTask != task.key)

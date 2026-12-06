@@ -740,7 +740,7 @@
       }
     },
     "%@ today" : {
-      "comment" : "The buddy's Energy now, as a big number, such as “72% today”.",
+      "comment" : "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -864,7 +864,7 @@
       }
     },
     "%lld %@" : {
-      "comment" : "The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.",
+      "comment" : "[belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2902,6 +2902,7 @@
       }
     },
     "Earned" : {
+      "comment" : "[belt-status] VoiceOver: the learner has earned this belt.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3851,7 +3852,7 @@
       }
     },
     "More" : {
-      "comment" : "The dark end of a heatmap's legend: more activity.",
+      "comment" : "[activity-legend] The dark end of a heatmap's legend: more activity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4498,7 +4499,7 @@
       }
     },
     "Not yet" : {
-      "comment" : "A stat without a value yet",
+      "comment" : "[stat-placeholder] A stat without a value yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5204,7 +5205,7 @@
       }
     },
     "Right answers" : {
-      "comment" : "Statistics row: the share of answers right",
+      "comment" : "[accuracy-rate] Statistics row: the share of answers right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5381,7 +5382,7 @@
       }
     },
     "Study time" : {
-      "comment" : "Names the legend of a calendar of study days: a darker square means more minutes studied that day.",
+      "comment" : "[activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

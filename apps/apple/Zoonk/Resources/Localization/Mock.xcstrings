@@ -2070,7 +2070,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "The number of questions in a mock exam.",
+      "comment" : "[assessment-count] The number of questions in a mock exam.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -6267,7 +6267,7 @@
       }
     },
     "Done" : {
-      "comment" : "A speaking task that's done",
+      "comment" : "[completion-status] A speaking task that's done",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8421,7 +8421,7 @@
       }
     },
     "mockReviewRight" : {
-      "comment" : "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+      "comment" : "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -8487,7 +8487,7 @@
       }
     },
     "mockReviewWrong" : {
-      "comment" : "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+      "comment" : "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -8553,7 +8553,7 @@
       }
     },
     "mockWritingDone" : {
-      "comment" : "The wait for a mock exam's questions is over: they're written.",
+      "comment" : "[completion-status] The wait for a mock exam's questions is over: they're written.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -8802,7 +8802,7 @@
       }
     },
     "Next" : {
-      "comment" : "The next question",
+      "comment" : "[navigation-action] The next question",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10057,7 +10057,7 @@
       }
     },
     "Questions" : {
-      "comment" : "The answer sheet's questions",
+      "comment" : "[question-label] The answer sheet's questions",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10534,7 +10534,7 @@
       }
     },
     "Right answers" : {
-      "comment" : "A raw score's label",
+      "comment" : "[raw-count] A raw score's label",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11237,7 +11237,7 @@
       }
     },
     "Start" : {
-      "comment" : "Starts a speaking task's call\nStarts mock speaking\nStarts the picked mock",
+      "comment" : "[start-button] Starts a speaking task's call\n[start-button] Starts mock speaking\n[start-button] Starts the picked mock",
       "localizations" : {
         "de" : {
           "stringUnit" : {

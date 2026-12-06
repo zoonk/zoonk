@@ -67,7 +67,7 @@
       }
     },
     "%@ %@" : {
-      "comment" : "A language and a CEFR level, such as \"Spanish B1\": a certificate's name.",
+      "comment" : "[joined-parts] A language and a CEFR level, such as \"Spanish B1\": a certificate's name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3107,7 +3107,7 @@
       }
     },
     "linkedInCertificationName" : {
-      "comment" : "LinkedIn's field for the certificate's name, labeled as in LinkedIn's \"Add license or certification\" form",
+      "comment" : "[item-name] LinkedIn's field for the certificate's name, labeled as in LinkedIn's \"Add license or certification\" form",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -3173,7 +3173,7 @@
       }
     },
     "Name" : {
-      "comment" : "Labels the learner's full name, as their certificates print it",
+      "comment" : "[recipient-full-name] Labels the learner's full name, as their certificates print it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3760,7 +3760,7 @@
       }
     },
     "Study time" : {
-      "comment" : "A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.",
+      "comment" : "[certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -244,7 +244,7 @@
       }
     },
     "%@ more" : {
-      "comment" : "Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.",
+      "comment" : "[study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -672,7 +672,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "The week's questions answered, as a big number, such as “106 questions”.",
+      "comment" : "[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -857,7 +857,7 @@
       }
     },
     "%lld today" : {
-      "comment" : "After an up arrow, under the goal's progress: how many percentage points today added.",
+      "comment" : "[progress-gain] After an up arrow, under the goal's progress: how many percentage points today added.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2271,7 +2271,7 @@
       }
     },
     "Finish" : {
-      "comment" : "Closes the summary",
+      "comment" : "[finish-button] Closes the summary",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3923,7 +3923,7 @@
       }
     },
     "Practice" : {
-      "comment" : "A kind of study step",
+      "comment" : "[noun] A kind of study step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4100,7 +4100,7 @@
       }
     },
     "Preparation" : {
-      "comment" : "An exam's preparation",
+      "comment" : "[readiness-summary] An exam's preparation",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4466,7 +4466,7 @@
       }
     },
     "Review" : {
-      "comment" : "A kind of study step",
+      "comment" : "[noun] A kind of study step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5003,7 +5003,7 @@
       }
     },
     "Start" : {
-      "comment" : "Closes the weekly summary and opens Today\nOpens the session's next block, not begun yet",
+      "comment" : "[start-button] Closes the weekly summary and opens Today\n[start-button] Opens the session's next block, not begun yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5068,7 +5068,7 @@
       }
     },
     "Start %@" : {
-      "comment" : "Starts another of the day's steps instead; the argument is its name",
+      "comment" : "[challenge-button] Starts another of the day's steps instead; the argument is its name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5245,7 +5245,7 @@
       }
     },
     "Studied" : {
-      "comment" : "A day studied this week",
+      "comment" : "[day-status] A day studied this week",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5304,7 +5304,7 @@
       }
     },
     "studied" : {
-      "comment" : "Under a duration such as \"14 min\": how long the learner studied today.",
+      "comment" : "[duration-caption] Under a duration such as \"14 min\": how long the learner studied today.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

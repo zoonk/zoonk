@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ %@" : {
-      "comment" : "Why two picked cards don't match, after a bold 'Not quite:'",
+      "comment" : "[joined-parts] Why two picked cards don't match, after a bold 'Not quite:'",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1473,7 +1473,7 @@
       }
     },
     "%@. %@" : {
-      "comment" : "VoiceOver: the learner's guess, then the scale's unit",
+      "comment" : "[text-pair] VoiceOver: the learner's guess, then the scale's unit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2841,7 +2841,7 @@
       }
     },
     "%lld. %@" : {
-      "comment" : "A map place's number, then its name\nVoiceOver: a numbered place on a map\nVoiceOver: a step's place in the learner's order, then the step",
+      "comment" : "[numbered-label] A map place's number, then its name\n[numbered-label] VoiceOver: a numbered place on a map\n[numbered-label] VoiceOver: a step's place in the learner's order, then the step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5397,7 +5397,7 @@
       }
     },
     "Missed" : {
-      "comment" : "Legend: a passage the learner should have marked",
+      "comment" : "[unmarked-passage] Legend: a passage the learner should have marked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6693,7 +6693,7 @@
       }
     },
     "Problem" : {
-      "comment" : "Above the problem of a worked answer",
+      "comment" : "[exercise-heading] Above the problem of a worked answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7183,7 +7183,7 @@
       }
     },
     "Right" : {
-      "comment" : "VoiceOver: a tile the learner placed right",
+      "comment" : "[tile-placement] VoiceOver: a tile the learner placed right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10198,7 +10198,7 @@
       }
     },
     "Wrong" : {
-      "comment" : "VoiceOver: a tile the learner placed wrong",
+      "comment" : "[tile-placement] VoiceOver: a tile the learner placed wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10741,7 +10741,7 @@
       }
     },
     "Your guess" : {
-      "comment" : "VoiceOver: the slider the learner guesses with",
+      "comment" : "[slider-label] VoiceOver: the slider the learner guesses with",
       "localizations" : {
         "de" : {
           "stringUnit" : {

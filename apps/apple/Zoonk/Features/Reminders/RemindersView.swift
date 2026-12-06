@@ -371,7 +371,7 @@ struct NotificationsOffNotice<Actions: View>: View {
     } label: {
       Text(
         "Open Settings", tableName: "Reminders",
-        comment: "Opens the system's notification settings for the app")
+        comment: "[system-settings] Opens the system's notification settings for the app")
     }
     .buttonStyle(.outline)
 

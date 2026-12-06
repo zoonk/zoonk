@@ -336,7 +336,7 @@ private struct MockChooser: View {
   }
 
   private var startLabel: Text {
-    Text("Start", tableName: "Mock", comment: "Starts the picked mock")
+    Text("Start", tableName: "Mock", comment: "[start-button] Starts the picked mock")
   }
 
   /// A Start that failed, over the bar where Start was pressed; the bar's note reads it out.

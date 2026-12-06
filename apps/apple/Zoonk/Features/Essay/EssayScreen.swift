@@ -207,7 +207,9 @@ private struct EssayContent: View {
             Button {
               sheet = .question
             } label: {
-              Text("Question", tableName: "Essay")
+              Text(
+                "Question", tableName: "Essay",
+                comment: "[writing-prompt] Opens the prompt the learner is writing an essay about.")
             }
           }
         }

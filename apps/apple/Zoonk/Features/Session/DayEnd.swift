@@ -82,7 +82,7 @@ struct DayEnd: View {
         if isLast {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Finish", table: "Session", comment: "Closes the summary")
+              "Finish", table: "Session", comment: "[finish-button] Closes the summary")
           ) {
             router.dismissTask()
           }
@@ -183,7 +183,8 @@ struct DayStopped: View {
     } actions: {
       PracticeActionRow {
         PracticeSecondaryButton(
-          title: LocalizedStringResource("Finish", table: "Session", comment: "Closes the summary"),
+          title: LocalizedStringResource(
+            "Finish", table: "Session", comment: "[finish-button] Closes the summary"),
           icon: nil, isDisabled: isBusy
         ) {
           router.dismissTask()
@@ -261,7 +262,9 @@ private struct DayReadouts: View {
       minutes: summary.minutes,
       label: Text(
         "studied", tableName: "Session",
-        comment: "Under a duration such as \"14 min\": how long the learner studied today."))
+        comment:
+          "[duration-caption] Under a duration such as \"14 min\": how long the learner studied today."
+      ))
 
     StageBrainPower(points: summary.brainPower)
   }
@@ -381,7 +384,7 @@ private struct GoalNumber: View {
     Stage(
       title: rise.isExam
         ? LocalizedStringResource(
-          "Preparation", table: "Session", comment: "An exam's preparation")
+          "Preparation", table: "Session", comment: "[readiness-summary] An exam's preparation")
         : LocalizedStringResource("Progress", table: "Session", comment: "The goal's progress")
     ) {
       VStack(spacing: 32) {
@@ -394,7 +397,8 @@ private struct GoalNumber: View {
         Text(
           "\(rise.points) today", tableName: "Session",
           comment:
-            "After an up arrow, under the goal's progress: how many percentage points today added.")
+            "[progress-gain] After an up arrow, under the goal's progress: how many percentage points today added."
+        )
       } icon: {
         Image(systemName: "arrow.up")
       }

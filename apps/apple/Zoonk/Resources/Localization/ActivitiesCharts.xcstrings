@@ -66,7 +66,7 @@
       }
     },
     "%@ %@" : {
-      "comment" : "An atom's name, like Oxygen 2",
+      "comment" : "[joined-parts] An atom's name, like Oxygen 2",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7185,7 +7185,7 @@
       }
     },
     "Group" : {
-      "comment" : "The regex ( ) button",
+      "comment" : "[button] The regex ( ) button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8129,7 +8129,7 @@
       }
     },
     "No" : {
-      "comment" : "A run that missed",
+      "comment" : "[chart-label] A run that missed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8660,7 +8660,7 @@
       }
     },
     "Optional" : {
-      "comment" : "The regex ? button",
+      "comment" : "[regex-quantifier] The regex ? button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9249,7 +9249,7 @@
       }
     },
     "Remove" : {
-      "comment" : "Removes the selected atom",
+      "comment" : "[activity-remove] Removes the selected atom",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12856,6 +12856,7 @@
       }
     },
     "What happened" : {
+      "comment" : "[chart-label] Labels the dashed line showing the actual movement.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13209,7 +13210,7 @@
       }
     },
     "Yes" : {
-      "comment" : "A run that hit",
+      "comment" : "[chart-label] A run that hit",
       "localizations" : {
         "de" : {
           "stringUnit" : {

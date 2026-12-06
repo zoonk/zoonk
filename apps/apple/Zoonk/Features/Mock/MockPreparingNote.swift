@@ -92,7 +92,8 @@ private struct MockWritingProgress: View {
       // The Mock table's "Done" is a speaking task's.
       return String(
         localized: "mockWritingDone", defaultValue: "Done", table: "Mock",
-        comment: "The wait for a mock exam's questions is over: they're written.")
+        comment:
+          "[completion-status] The wait for a mock exam's questions is over: they're written.")
     }
 
     let shown = wait.visiblePhases

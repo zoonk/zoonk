@@ -472,7 +472,7 @@
       }
     },
     "Open Settings" : {
-      "comment" : "Opens the system's notification settings for the app",
+      "comment" : "[system-settings] Opens the system's notification settings for the app",
       "localizations" : {
         "de" : {
           "stringUnit" : {

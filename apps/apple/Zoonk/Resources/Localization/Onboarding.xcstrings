@@ -427,7 +427,7 @@
       }
     },
     "%@, to be confirmed" : {
-      "comment" : "An exam date that isn't out yet, with the month the learner named\nAn exam date that isn't out yet, with the year the learner named",
+      "comment" : "[formatted-date-row] An exam date that isn't out yet, with the month the learner named",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1574,6 +1574,7 @@
       }
     },
     "About %@" : {
+      "comment" : "[duration] How long the offered test is expected to take.\n[duration] How long the onboarding test is expected to take.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5523,7 +5524,7 @@
       }
     },
     "Done" : {
-      "comment" : "A finished step of a wait",
+      "comment" : "[completion-status] A finished step of a wait",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9055,7 +9056,7 @@
       }
     },
     "Language" : {
-      "comment" : "Row with the language a goal learns",
+      "comment" : "[language-label] Row with the language a goal learns",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9291,7 +9292,7 @@
       }
     },
     "leaveTestResult" : {
-      "comment" : "Leaves a test's result",
+      "comment" : "[button] Leaves a test's result",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -9769,7 +9770,7 @@
       }
     },
     "More" : {
-      "comment" : "Opens onboarding's menu",
+      "comment" : "[other-options] Opens onboarding's menu",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12303,7 +12304,7 @@
       }
     },
     "Pass the SAT" : {
-      "comment" : "An example goal",
+      "comment" : "[sat-goal] An example goal",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15962,7 +15963,7 @@
       }
     },
     "Start" : {
-      "comment" : "Opens the goal's first lesson, written before its plan\nOpens the plan's first step\nStarts a musicianship goal\nStarts the test the learner picked",
+      "comment" : "[start-button] Opens the goal's first lesson, written before its plan\n[start-button] Opens the plan's first step\n[start-button] Starts a musicianship goal\n[start-button] Starts the test the learner picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16021,7 +16022,7 @@
       }
     },
     "Start %@" : {
-      "comment" : "Names the screen that starts a course as a goal; the argument is the course",
+      "comment" : "[course-heading] Names the screen that starts a course as a goal; the argument is the course",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19118,6 +19119,72 @@
         }
       }
     },
+    "unconfirmedExamYear" : {
+      "comment" : "[bare-year-row] An exam date that isn't out yet, with the year the learner named",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, noch nicht bestätigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, to be confirmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, por confirmar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, à confirmer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, da confermare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（未確定）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, 추후 확정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, do potwierdzenia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, a confirmar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, henüz kesinleşmedi"
+          }
+        }
+      }
+    },
     "Understand it well" : {
       "comment" : "Purpose choice",
       "localizations" : {
@@ -19775,7 +19842,7 @@
       }
     },
     "Use %@" : {
-      "comment" : "A button that sets the daily study time to the one we suggest. {time} is like \"2 h\".",
+      "comment" : "[duration-button] A button that sets the daily study time to the one we suggest. {time} is like \"2 h\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {

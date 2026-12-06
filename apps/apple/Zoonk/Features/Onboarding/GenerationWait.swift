@@ -1440,7 +1440,8 @@ struct GenerationPhaseRow: View {
         "In progress", tableName: "Onboarding",
         comment: "VoiceOver: the step of a wait that's running")
     case .done:
-      Text("Done", tableName: "Onboarding", comment: "A finished step of a wait")
+      Text(
+        "Done", tableName: "Onboarding", comment: "[completion-status] A finished step of a wait")
     case .failed:
       Text(
         "Stopped here", tableName: "Onboarding",

@@ -67,7 +67,7 @@
       }
     },
     "%@ %@" : {
-      "comment" : "A deleted fact, struck through after “Memory updated:”",
+      "comment" : "[joined-parts] A deleted fact, struck through after “Memory updated:”",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1956,7 +1956,7 @@
       }
     },
     "Learning" : {
-      "comment" : "Memory category: learning",
+      "comment" : "[memory-category] Memory category: learning",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2603,7 +2603,7 @@
       }
     },
     "Preferences" : {
-      "comment" : "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
+      "comment" : "[memory-category] Memory category: the learner's likes and preferences.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2662,7 +2662,7 @@
       }
     },
     "Privacy" : {
-      "comment" : "Settings row for the Privacy page\nTitle of the Privacy page",
+      "comment" : "[privacy-settings] Settings row for the Privacy page\n[privacy-settings] Title of the Privacy page",
       "localizations" : {
         "de" : {
           "stringUnit" : {

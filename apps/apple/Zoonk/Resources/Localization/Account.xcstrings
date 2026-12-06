@@ -1477,7 +1477,7 @@
       }
     },
     "Done" : {
-      "comment" : "Closes successful account deletion\nCloses the Apple revocation outcome",
+      "comment" : "[button] Closes successful account deletion\n[button] Closes the Apple revocation outcome",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1829,7 +1829,7 @@
       }
     },
     "Help" : {
-      "comment" : "Settings row that opens the form to write to Zoonk",
+      "comment" : "[support] Settings row that opens the form to write to Zoonk",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2301,7 +2301,7 @@
       }
     },
     "Name" : {
-      "comment" : "Profile name field label",
+      "comment" : "[profile-or-buddy-name] Profile name field label",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2484,7 +2484,7 @@
       }
     },
     "Preferences" : {
-      "comment" : "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.\nTitle of the Preferences page",
+      "comment" : "[app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.\n[app-settings] Title of the Preferences page",
       "localizations" : {
         "de" : {
           "stringUnit" : {

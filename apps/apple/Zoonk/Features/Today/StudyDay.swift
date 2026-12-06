@@ -247,7 +247,7 @@ enum ComingLessons {
     case .toPrepare:
       String(
         localized: "Not ready yet", table: "Today",
-        comment: "The day's next lessons, which nobody has asked for yet")
+        comment: "[upcoming-lessons] The day's next lessons, which nobody has asked for yet")
     case .beingWritten:
       String(localized: "Getting ready…", table: "Today")
     }

@@ -2722,7 +2722,7 @@
       }
     },
     "%@ won't be in your plan." : {
-      "comment" : "A plan change's consequence: one topic leaves the plan",
+      "comment" : "[single-topic] A plan change's consequence: one topic leaves the plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9472,7 +9472,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "A written part's questions\nThe number of questions in an exam or a mock exam.",
+      "comment" : "[assessment-count] A written part's questions\n[assessment-count] How many questions a subject has on the exam.\n[assessment-count] The number of questions in an exam or a mock exam.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -11756,7 +11756,7 @@
       }
     },
     "About %@" : {
-      "comment" : "An estimated day, read aloud; the argument is a day like 'Nov 20'",
+      "comment" : "[date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12053,7 +12053,7 @@
       }
     },
     "aboutMonth" : {
-      "comment" : "An estimated month, read aloud; the argument is a month like 'May 2027'",
+      "comment" : "[month-estimate] An estimated month, read aloud; the argument is a month like 'May 2027'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -12119,7 +12119,7 @@
       }
     },
     "aboutYear" : {
-      "comment" : "An estimated year, read aloud; the argument is a year like '2031'",
+      "comment" : "[year-estimate] An estimated year, read aloud; the argument is a year like '2031'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -14848,7 +14848,7 @@
       }
     },
     "chapterMarkDone" : {
-      "comment" : "Spoken on a done chapter, before its title",
+      "comment" : "[completion-status] Spoken on a done chapter, before its title",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -14980,7 +14980,7 @@
       }
     },
     "chapterMarkSkipped" : {
-      "comment" : "Spoken on a chapter the learner already knew, before its title",
+      "comment" : "[item-status] Spoken on a chapter the learner already knew, before its title",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -16828,7 +16828,7 @@
       }
     },
     "coverageStudied" : {
-      "comment" : "Legend of a progress bar's part: the lessons studied",
+      "comment" : "[coverage-label] Legend of a progress bar's part: the lessons studied",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -17245,7 +17245,7 @@
       }
     },
     "Done" : {
-      "comment" : "Spoken state of a lesson done",
+      "comment" : "[completion-status] Spoken state of a lesson done",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17893,7 +17893,7 @@
       }
     },
     "Ends %@" : {
-      "comment" : "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a day like 'Dec 12'",
+      "comment" : "[end-day] When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a day like 'Dec 12'",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17952,7 +17952,7 @@
       }
     },
     "Ends around %@" : {
-      "comment" : "When a phase of the plan ends, about, read aloud; the argument is a day like 'Dec 12'",
+      "comment" : "[estimated-end-day] When a phase of the plan ends, about, read aloud; the argument is a day like 'Dec 12'",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18069,7 +18069,7 @@
       }
     },
     "endsAboutMonth" : {
-      "comment" : "When a phase of the plan ends, about, read aloud; the argument is a month and year like 'Jan 2028'",
+      "comment" : "[estimated-end-month] When a phase of the plan ends, about, read aloud; the argument is a month and year like 'Jan 2028'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -18135,7 +18135,7 @@
       }
     },
     "endsAboutYear" : {
-      "comment" : "When a phase of the plan ends, about, read aloud; the argument is a year like '2030'",
+      "comment" : "[estimated-end-year] When a phase of the plan ends, about, read aloud; the argument is a year like '2030'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -18201,7 +18201,7 @@
       }
     },
     "endsMonth" : {
-      "comment" : "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a month and year like 'Jan 2028'",
+      "comment" : "[end-month] When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a month and year like 'Jan 2028'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -18267,7 +18267,7 @@
       }
     },
     "endsYear" : {
-      "comment" : "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a year like '2030'",
+      "comment" : "[end-year] When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a year like '2030'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -22105,7 +22105,7 @@
       }
     },
     "Learning" : {
-      "comment" : "A skill being learned",
+      "comment" : "[skill-status] A skill being learned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23812,7 +23812,7 @@
       }
     },
     "More" : {
-      "comment" : "Section of other places the Plan leads to",
+      "comment" : "[other-options] Section of other places the Plan leads to",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25263,7 +25263,7 @@
       }
     },
     "Name" : {
-      "comment" : "Field holding the goal's name",
+      "comment" : "[item-name] Field holding the goal's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26205,7 +26205,7 @@
       }
     },
     "Not in the official guide" : {
-      "comment" : "Labels a language certificate's optional study, such as its strategy, which its official guide doesn't list",
+      "comment" : "[official-guide] Labels a language certificate's optional study, such as its strategy, which its official guide doesn't list",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26617,7 +26617,7 @@
       }
     },
     "Not ready yet" : {
-      "comment" : "A topic whose lessons aren't ready",
+      "comment" : "[topic-status] A topic whose lessons aren't ready",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27028,7 +27028,7 @@
       }
     },
     "notInNotice" : {
-      "comment" : "Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list",
+      "comment" : "[public-notice] Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -27328,7 +27328,7 @@
       }
     },
     "Optional" : {
-      "comment" : "An optional tool\nLabels an exam's optional study, such as its strategy, when the exam has no official guide",
+      "comment" : "[plan-label] An optional tool\n[plan-label] Labels an exam's optional study, such as its strategy, when the exam has no official guide",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27622,7 +27622,7 @@
       }
     },
     "Paused" : {
-      "comment" : "State of a paused goal's plan",
+      "comment" : "[status] State of a paused goal's plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28403,7 +28403,7 @@
       }
     },
     "planChangeTopicsLeave" : {
-      "comment" : "A plan change's consequence: several topics leave the plan, named as a list such as \"Statistics, Geometry and 3 more topics\"",
+      "comment" : "[topic-list] A plan change's consequence: several topics leave the plan, named as a list such as \"Statistics, Geometry and 3 more topics\"",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -28469,7 +28469,7 @@
       }
     },
     "Practice" : {
-      "comment" : "Name of an exam plan's practice phase\nSection of a chapter's practice\nStarts practice on a finished chapter or unit",
+      "comment" : "[noun] Name of an exam plan's practice phase\n[noun] Section of a chapter's practice",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28940,7 +28940,7 @@
       }
     },
     "Questions" : {
-      "comment" : "Labels the number of questions in an exam or a mock exam.",
+      "comment" : "[count-label] Labels the number of questions in an exam or a mock exam.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31002,7 +31002,7 @@
       }
     },
     "Skipped" : {
-      "comment" : "Label of a subject's lessons the learner already knew",
+      "comment" : "[lesson-count-label] Label of a subject's lessons the learner already knew",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31597,7 +31597,7 @@
       }
     },
     "Start" : {
-      "comment" : "Opens the chapter's first lesson\nOpens the subject's first chapter\nOpens the unit's first lesson",
+      "comment" : "[start-button] Opens the chapter's first lesson\n[start-button] Opens the subject's first chapter\n[start-button] Opens the unit's first lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31773,6 +31773,72 @@
         }
       }
     },
+    "startChapterPractice" : {
+      "comment" : "[action] Starts practice on a finished chapter or unit",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Practice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Práctica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esercitazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연습"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ćwiczenia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prática"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratik"
+          }
+        }
+      }
+    },
     "Starts with %@" : {
       "comment" : "A row of a plan change's details: the subjects a review asks first",
       "localizations" : {
@@ -31833,7 +31899,7 @@
       }
     },
     "Studied" : {
-      "comment" : "A prerequisite already studied",
+      "comment" : "[prerequisite-status] A prerequisite already studied",
       "localizations" : {
         "de" : {
           "stringUnit" : {

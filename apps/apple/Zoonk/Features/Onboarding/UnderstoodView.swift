@@ -1004,7 +1004,7 @@ private struct InstrumentOutcome: View {
         StepButtons(
           canSkip: waitlist != .joined,
           continueLabel: Text(
-            "Start", tableName: "Onboarding", comment: "Starts a musicianship goal"),
+            "Start", tableName: "Onboarding", comment: "[start-button] Starts a musicianship goal"),
           skipLabel: Text(
             "Join waitlist", tableName: "Onboarding",
             comment: "Joins the waitlist for lessons that teach playing an instrument"),

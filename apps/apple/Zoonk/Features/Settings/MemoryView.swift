@@ -367,7 +367,8 @@ private struct MemoryUpdatedNotice: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(
         "\(Text("Memory updated:", tableName: "Settings", comment: "Starts the line saying a fact was deleted").typeWeight(.medium, legibility: legibilityWeight).foregroundStyle(Color(.foreground))) \(Text(fact.statement).strikethrough())",
-        tableName: "Settings", comment: "A deleted fact, struck through after “Memory updated:”")
+        tableName: "Settings",
+        comment: "[joined-parts] A deleted fact, struck through after “Memory updated:”")
 
       switch status {
       case .failed, .undoing, nil:
@@ -418,9 +419,11 @@ extension MemoryFact.Category {
       Text(
         "Preferences", tableName: "Settings",
         comment:
-          "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
+          "[memory-category] Memory category: the learner's likes and preferences."
       )
-    case .learning: Text("Learning", tableName: "Settings", comment: "Memory category: learning")
+    case .learning:
+      Text(
+        "Learning", tableName: "Settings", comment: "[memory-category] Memory category: learning")
     case .context: Text("Context", tableName: "Settings", comment: "Memory category: context")
     }
   }

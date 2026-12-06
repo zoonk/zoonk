@@ -387,7 +387,7 @@ struct MistakePracticeScreen: View {
           ? LocalizedStringResource(
             "Back", table: "Practice", comment: "Leaves an empty practice.")
           : LocalizedStringResource(
-            "Done", table: "Practice", comment: "Leaves a finished screen.")
+            "Done", table: "Practice", comment: "[button] Leaves a finished screen.")
       ) {
         dismiss()
       }
@@ -445,7 +445,7 @@ struct MistakePracticeScreen: View {
 
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Done", table: "Practice", comment: "Leaves a finished screen."),
+              "Done", table: "Practice", comment: "[button] Leaves a finished screen."),
             isBusy: isFinishing
           ) {
             dismiss()
@@ -706,7 +706,7 @@ private struct PracticeDoneView: View {
         ? LocalizedStringResource(
           "Continue", table: "Practice", comment: "Moves on after a grade.")
         : LocalizedStringResource(
-          "Done", table: "Practice", comment: "Leaves a finished screen."),
+          "Done", table: "Practice", comment: "[button] Leaves a finished screen."),
       action: close)
   }
 }

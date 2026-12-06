@@ -1394,7 +1394,7 @@
       }
     },
     "Allow the microphone in Settings to talk with %@, or do this call by typing." : {
-      "comment" : "How to do a call with the microphone blocked",
+      "comment" : "[ios-permission] How to do a call with the microphone blocked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2338,7 +2338,7 @@
       }
     },
     "Call time" : {
-      "comment" : "VoiceOver: the call's clock",
+      "comment" : "[call-timer] VoiceOver: the call's clock",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2933,6 +2933,72 @@
         }
       }
     },
+    "conversationGoalMet" : {
+      "comment" : "[goal-status] VoiceOver: a goal is met",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        }
+      }
+    },
     "Doing the task" : {
       "comment" : "A speaking criterion",
       "localizations" : {
@@ -2993,7 +3059,7 @@
       }
     },
     "Done" : {
-      "comment" : "Closes the finished round\nVoiceOver: a goal is met",
+      "comment" : "[button] Closes the finished round",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3877,7 +3943,7 @@
       }
     },
     "Help" : {
-      "comment" : "Shows phrases to use in the call",
+      "comment" : "[call-hints] Shows phrases to use in the call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4172,7 +4238,7 @@
       }
     },
     "Language" : {
-      "comment" : "A speaking criterion",
+      "comment" : "[speaking-criterion] A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5545,7 +5611,7 @@
       }
     },
     "Open Settings" : {
-      "comment" : "Button that opens the app's settings",
+      "comment" : "[system-settings] Opens the app's page in iOS Settings to manage microphone access.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6076,7 +6142,7 @@
       }
     },
     "Preparation" : {
-      "comment" : "An exam task's preparation time",
+      "comment" : "[prep-timer] An exam task's preparation time",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7556,7 +7622,7 @@
       }
     },
     "Start" : {
-      "comment" : "Gets a checkpoint's call ready, then opens it\nStarts an exam speaking task",
+      "comment" : "[start-button] Gets a checkpoint's call ready, then opens it\n[start-button] Starts an exam speaking task",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11333,7 +11399,7 @@
       }
     },
     "You said" : {
-      "comment" : "What the learner said in the call",
+      "comment" : "[correction-label] What the learner said in the call",
       "localizations" : {
         "de" : {
           "stringUnit" : {

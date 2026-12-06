@@ -598,7 +598,7 @@
       }
     },
     "Help" : {
-      "comment" : "Search group of help",
+      "comment" : "[support] Search group of help",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1070,7 +1070,7 @@
       }
     },
     "Preferences" : {
-      "comment" : "Search row for Preferences",
+      "comment" : "[app-settings] Search row for Preferences",
       "localizations" : {
         "de" : {
           "stringUnit" : {

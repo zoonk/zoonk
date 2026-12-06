@@ -131,7 +131,7 @@ struct BuddyGoalStart: View {
       default:
         String(
           localized: "Pass the SAT", table: "Buddy",
-          comment: "An example goal: the US college entrance exam")
+          comment: "[sat-goal] An example goal: the US college entrance exam")
       }
 
     return [

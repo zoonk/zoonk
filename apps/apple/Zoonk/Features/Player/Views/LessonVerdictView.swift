@@ -661,7 +661,8 @@ extension LessonVerdict {
     if let score = result.score, score > 0 {
       return LessonVerdict(
         title: LocalizedStringResource(
-          "Almost there", table: "Player", comment: "A typed or spoken answer that was partly right"
+          "Almost there", table: "Player",
+          comment: "[answer-verdict] A typed or spoken answer that was partly right"
         ),
         tone: .almost, name: "almost")
     }

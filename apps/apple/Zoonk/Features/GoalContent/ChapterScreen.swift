@@ -151,7 +151,9 @@ private struct ChapterContent: View {
           if done > 0 {
             Text("Continue", tableName: "Plan", comment: "Opens the chapter's next lesson")
           } else {
-            Text("Start", tableName: "Plan", comment: "Opens the chapter's first lesson")
+            Text(
+              "Start", tableName: "Plan", comment: "[start-button] Opens the chapter's first lesson"
+            )
           }
         }
         .buttonStyle(.mainAction)
@@ -240,7 +242,7 @@ private struct ChapterContent: View {
         }
       } header: {
         SectionTitle(
-          Text("Practice", tableName: "Plan", comment: "Section of a chapter's practice"))
+          Text("Practice", tableName: "Plan", comment: "[noun] Section of a chapter's practice"))
       }
     }
   }
@@ -353,7 +355,8 @@ extension GoalChapter.Skill.State {
   var label: Text {
     switch self {
     case .new: Text("New", tableName: "Plan", comment: "A skill not studied yet")
-    case .learning: Text("Learning", tableName: "Plan", comment: "A skill being learned")
+    case .learning:
+      Text("Learning", tableName: "Plan", comment: "[skill-status] A skill being learned")
     case .solid: Text("Solid", tableName: "Plan", comment: "A skill learned well")
     case .mastered: Text("Mastered", tableName: "Plan", comment: "A skill mastered")
     }

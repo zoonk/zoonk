@@ -235,6 +235,7 @@
       }
     },
     "Remove" : {
+      "comment" : "[unsave] Removes a lesson from saved lessons.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -527,7 +528,7 @@
       }
     },
     "Saved" : {
-      "comment" : "Says the lesson is saved to do again later: the bookmark's state.",
+      "comment" : "[item-status] Says the lesson is saved to do again later: the bookmark's state.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -586,7 +587,7 @@
       }
     },
     "Saved %@" : {
-      "comment" : "Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.",
+      "comment" : "[lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

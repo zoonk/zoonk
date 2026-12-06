@@ -606,7 +606,7 @@ struct ProfileStep: View {
               Text(
                 "Start", tableName: "AboutYou",
                 comment:
-                  "Opens the goal's first lesson from an About you question, saving its answer first"
+                  "[start-button] Opens the goal's first lesson from an About you question, saving its answer first"
               )
               .underline()
             } icon: {

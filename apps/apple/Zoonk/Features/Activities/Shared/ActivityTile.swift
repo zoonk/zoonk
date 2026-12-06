@@ -17,9 +17,13 @@ enum ActivityTileMark: Hashable, Sendable {
   var verdict: Text? {
     switch self {
     case .right:
-      Text("Right", tableName: "Activities", comment: "VoiceOver: a tile the learner placed right")
+      Text(
+        "Right", tableName: "Activities",
+        comment: "[tile-placement] VoiceOver: a tile the learner placed right")
     case .wrong:
-      Text("Wrong", tableName: "Activities", comment: "VoiceOver: a tile the learner placed wrong")
+      Text(
+        "Wrong", tableName: "Activities",
+        comment: "[tile-placement] VoiceOver: a tile the learner placed wrong")
     default:
       nil
     }

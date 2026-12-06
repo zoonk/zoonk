@@ -1597,7 +1597,7 @@
       }
     },
     "Paused" : {
-      "comment" : "A goal the learner paused",
+      "comment" : "[goal-tag] A goal the learner paused",
       "localizations" : {
         "de" : {
           "stringUnit" : {

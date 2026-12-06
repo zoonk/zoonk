@@ -164,6 +164,9 @@ struct FinishedBarActions: View {
   }
 
   private var practiceLabel: Text {
-    Text("Practice", tableName: "Plan", comment: "Starts practice on a finished chapter or unit")
+    Text(
+      LocalizedStringResource(
+        "startChapterPractice", defaultValue: "Practice", table: "Plan",
+        comment: "[action] Starts practice on a finished chapter or unit"))
   }
 }

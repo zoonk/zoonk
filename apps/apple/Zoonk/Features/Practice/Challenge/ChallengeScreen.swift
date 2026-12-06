@@ -364,7 +364,7 @@ struct ChallengeScreen: View {
                   "Continue", table: "Practice",
                   comment: "Goes back into a challenge already started.")
                 : LocalizedStringResource(
-                  "Start", table: "Practice", comment: "Starts a challenge."),
+                  "Start", table: "Practice", comment: "[start-button] Starts a challenge."),
               isBusy: isStarting || isWriting,
               isDisabled: isMoving
             ) { run { await start(afterWriting: false) } }
@@ -653,7 +653,7 @@ struct ChallengeScreen: View {
       facts.append(
         String(
           localized: "\(questions) questions", table: "Practice",
-          locale: .appLanguage, comment: "How many questions a test asks."))
+          locale: .appLanguage, comment: "[assessment-count] How many questions a test asks."))
     }
 
     if let date = challenge.date, challenge.status == .upcoming, when(challenge) == nil {

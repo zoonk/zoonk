@@ -185,7 +185,7 @@ struct MockRunnerView: View {
       }
     } label: {
       if !isLastQuestion {
-        Text("Next", tableName: "Mock", comment: "The next question")
+        Text("Next", tableName: "Mock", comment: "[navigation-action] The next question")
       } else if view.isLastSectionCurrent {
         Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
       } else {
@@ -688,7 +688,9 @@ private struct MockAnswerSheet: View {
         }
       } header: {
         SectionTitle(
-          Text("Questions", tableName: "Mock", comment: "The answer sheet's questions"))
+          Text(
+            "Questions", tableName: "Mock", comment: "[question-label] The answer sheet's questions"
+          ))
       } footer: {
         if let tools = view.currentSection?.tools {
           SectionFooter {

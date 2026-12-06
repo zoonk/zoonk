@@ -975,6 +975,7 @@
       }
     },
     "About %@" : {
+      "comment" : "[duration] How long the writing task is expected to take.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4329,6 +4330,7 @@
       }
     },
     "Question" : {
+      "comment" : "[writing-prompt] Opens the prompt the learner is writing an essay about.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -625,7 +625,7 @@ private struct MockScoreSections: View {
     }
 
     return (
-      String(localized: "Right answers", table: "Mock", comment: "A raw score's label"),
+      String(localized: "Right answers", table: "Mock", comment: "[raw-count] A raw score's label"),
       String(
         localized: "\(MockLabels.number(result.correct)) of \(result.total)", table: "Mock",
         locale: .appLanguage, comment: "Right answers of the questions")
@@ -1472,13 +1472,13 @@ private struct MockReviewSection: View {
         String(
           localized: "mockReviewRight", defaultValue: "Right", table: "Mock",
           comment:
-            "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
+            "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
         )
       case .wrong:
         String(
           localized: "mockReviewWrong", defaultValue: "Wrong", table: "Mock",
           comment:
-            "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
+            "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
         )
       }
 

@@ -125,7 +125,7 @@
       }
     },
     "%@. %@" : {
-      "comment" : "A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\"",
+      "comment" : "[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1725,7 +1725,7 @@
       }
     },
     "Call time" : {
-      "comment" : "On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.",
+      "comment" : "[quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5664,7 +5664,7 @@
       }
     },
     "Questions" : {
-      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.",
+      "comment" : "[question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

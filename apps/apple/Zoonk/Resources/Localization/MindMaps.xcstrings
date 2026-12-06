@@ -1869,7 +1869,7 @@
       }
     },
     "Done" : {
-      "comment" : "Closes the reader after the last map",
+      "comment" : "[button] Closes the reader after the last map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2701,7 +2701,7 @@
       }
     },
     "Next" : {
-      "comment" : "Goes to the deck's next map",
+      "comment" : "[navigation-action] Goes to the deck's next map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3409,7 +3409,7 @@
       }
     },
     "Remove" : {
-      "comment" : "Removes a saved map",
+      "comment" : "[unsave] Removes a saved map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3882,7 +3882,7 @@
       }
     },
     "Saved" : {
-      "comment" : "A map the learner saved to study again",
+      "comment" : "[map-status] A map the learner saved to study again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3941,7 +3941,7 @@
       }
     },
     "Saved %@" : {
-      "comment" : "Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.",
+      "comment" : "[map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4000,7 +4000,7 @@
       }
     },
     "Saved %lld" : {
-      "comment" : "Tab of the learner's saved maps, with how many open",
+      "comment" : "[saved-maps-tab] Tab of the learner's saved maps, with how many open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4471,7 +4471,7 @@
       }
     },
     "Text" : {
-      "comment" : "Shows a map as text",
+      "comment" : "[display-mode] Shows a map as text",
       "localizations" : {
         "de" : {
           "stringUnit" : {

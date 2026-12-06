@@ -165,7 +165,7 @@ private struct MindMapsPage: View {
     case .saved:
       Text(
         "Saved \(count)", tableName: "MindMaps",
-        comment: "Tab of the learner's saved maps, with how many open")
+        comment: "[saved-maps-tab] Tab of the learner's saved maps, with how many open")
     }
   }
 
@@ -588,7 +588,7 @@ private struct MindMapSavedTab: View {
         ForEach(gone) { save in
           UnavailableSaveRow(
             title: save.title,
-            remove: Text("Remove", tableName: "MindMaps", comment: "Removes a saved map"),
+            remove: Text("Remove", tableName: "MindMaps", comment: "[unsave] Removes a saved map"),
             spoken: Text(
               "Remove \(save.title) from saved maps", tableName: "MindMaps",
               comment: "What screen readers say for Remove, naming the map.")
@@ -666,7 +666,7 @@ private struct SavedRow: View {
         saved: Text(
           "Saved \(save.title)", tableName: "MindMaps",
           comment:
-            "Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved."
+            "[map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved."
         )
       ) {
         toggle(isSaved)

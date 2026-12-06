@@ -155,7 +155,7 @@ enum TestCopy {
     "That didn't save. Try again.", table: "Onboarding", comment: "A change couldn't be saved")
 
   static let start = LocalizedStringResource(
-    "Start", table: "Onboarding", comment: "Starts the test the learner picked")
+    "Start", table: "Onboarding", comment: "[start-button] Starts the test the learner picked")
 
   /// Onboarding still asks the daily time and builds the plan, so "First lesson" can't say Start.
   static let continueSetup = LocalizedStringResource(
@@ -186,7 +186,7 @@ enum TestCopy {
   /// Its own key: a wait's finished step says "Done" too, which some languages word otherwise.
   static let done = LocalizedStringResource(
     "leaveTestResult", defaultValue: "Done", table: "Onboarding",
-    comment: "Leaves a test's result")
+    comment: "[button] Leaves a test's result")
 
   static let answersSaved = LocalizedStringResource(
     "Your answers are saved", table: "Onboarding")
@@ -218,7 +218,8 @@ enum TestCopy {
 
   static func about(minutes: Int) -> String {
     String(
-      localized: "About \(studyDuration(minutes: minutes))", table: "Onboarding")
+      localized: "About \(studyDuration(minutes: minutes))", table: "Onboarding",
+      comment: "[duration] How long the offered test is expected to take.")
   }
 
   /// A row's end: the test's result opens from it.

@@ -46,7 +46,8 @@ struct MissionsSummary: View {
                 localized: "missionsDone", defaultValue: "\(done) of \(missions.count) done",
                 table: "Today",
                 locale: .appLanguage,
-                comment: "Under the title Today's missions: how many of today's missions are done."
+                comment:
+                  "[mission-progress] Under the title Today's missions: how many of today's missions are done."
               )))
 
           BrainPowerReward(points: bonus, earned: won)

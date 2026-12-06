@@ -4109,7 +4109,7 @@
       }
     },
     "Start" : {
-      "comment" : "Starts the clicks to tap along with",
+      "comment" : "[start-button] Starts the clicks to tap along with",
       "localizations" : {
         "de" : {
           "stringUnit" : {

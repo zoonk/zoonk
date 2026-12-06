@@ -22,8 +22,11 @@ struct ExamPrepTimer: View {
     Section {
       AccessibilityStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Preparation", tableName: "Voice", comment: "An exam task's preparation time")
-            .typeStyle(.body.weight(.semibold))
+          Text(
+            "Preparation", tableName: "Voice",
+            comment: "[prep-timer] An exam task's preparation time"
+          )
+          .typeStyle(.body.weight(.semibold))
 
           if let start {
             clock(from: start)

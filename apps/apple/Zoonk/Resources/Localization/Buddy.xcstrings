@@ -2347,7 +2347,7 @@
       }
     },
     "Name" : {
-      "comment" : "The buddy's custom name",
+      "comment" : "[profile-or-buddy-name] The buddy's custom name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2760,7 +2760,7 @@
       }
     },
     "Pass the SAT" : {
-      "comment" : "An example goal: the US college entrance exam",
+      "comment" : "[sat-goal] An example goal: the US college entrance exam",
       "localizations" : {
         "de" : {
           "stringUnit" : {

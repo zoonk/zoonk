@@ -386,7 +386,9 @@ private struct CallFeedbackSections: View {
             LabeledContent {
               Text(improve.said).typesettingLanguage(.init(identifier: language))
             } label: {
-              Text("You said", tableName: "Voice", comment: "What the learner said in the call")
+              Text(
+                "You said", tableName: "Voice",
+                comment: "[correction-label] What the learner said in the call")
             }
 
             HStack {

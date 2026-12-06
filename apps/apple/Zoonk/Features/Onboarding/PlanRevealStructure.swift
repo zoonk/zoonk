@@ -197,7 +197,7 @@ private struct RevealSubjectRow: View {
       if sizeClass == .regular, let questions = subject.questions, questions > 0 {
         Text(
           "\(questions) questions", tableName: "Plan",
-          comment: "The number of questions in an exam or a mock exam.")
+          comment: "[assessment-count] The number of questions in an exam or a mock exam.")
       }
     }
     .accessibilityElement(children: .combine)

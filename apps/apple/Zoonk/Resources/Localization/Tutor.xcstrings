@@ -5495,7 +5495,7 @@
       }
     },
     "Practice" : {
-      "comment" : "Opens a unit's practice call\nOpens pronunciation practice",
+      "comment" : "[action] Opens a unit's practice call\n[action] Opens pronunciation practice",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6433,7 +6433,7 @@
       }
     },
     "Start" : {
-      "comment" : "Starts the goal the buddy offered",
+      "comment" : "[start-button] Starts the goal the buddy offered",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -43,11 +43,13 @@ extension FeedbackTopic {
     case .question:
       Text(
         "Question", tableName: "Feedback",
-        comment: "A kind of message on the Help form: a question about Zoonk.")
+        comment: "[feedback-topic] A kind of message on the Help form: a question about Zoonk.")
     case .problem:
       Text(
         "Problem", tableName: "Feedback",
-        comment: "A kind of message on the Help form: something in Zoonk that went wrong.")
+        comment:
+          "[feedback-topic] A kind of message on the Help form: something in Zoonk that went wrong."
+      )
     case .idea:
       Text(
         "Idea", tableName: "Feedback",

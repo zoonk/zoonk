@@ -259,7 +259,7 @@ private struct TodayPreparing: View {
           title: Text(
             "Almost there", tableName: "Today",
             comment:
-              "Today's title while the learner still has questions to answer before their plan is made."
+              "[setup-heading] Today's title while the learner still has questions to answer before their plan is made."
           ),
           line: Text(
             "\(steps.setupQuestionsLeft) questions left", tableName: "Today",
@@ -405,7 +405,7 @@ private struct TodayGoalPaused: View {
           PageHeader(
             LocalizedStringResource(
               "Paused", table: "Today",
-              comment: "Today's title while the learner's goal is paused."))
+              comment: "[status] Today's title while the learner's goal is paused."))
         }
       }
       .listSectionSpacing(.compact)

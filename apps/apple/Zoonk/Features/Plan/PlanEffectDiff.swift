@@ -145,12 +145,12 @@ enum PlanChangeEffect {
         text: topicsOut.count == 1
           ? String(
             localized: "\(topics) won't be in your plan.", table: "Plan",
-            comment: "A plan change's consequence: one topic leaves the plan")
+            comment: "[single-topic] A plan change's consequence: one topic leaves the plan")
           : String(
             localized: "planChangeTopicsLeave", defaultValue: "\(topics) won't be in your plan.",
             table: "Plan",
             comment:
-              "A plan change's consequence: several topics leave the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
+              "[topic-list] A plan change's consequence: several topics leave the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
           ),
         whole: topicsOut.count <= namedInSentence && removed == 0)
     }

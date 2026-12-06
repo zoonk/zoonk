@@ -93,8 +93,10 @@ struct MistakesScreen: View {
       Picker(selection: $showsFixed) {
         Text("To fix", tableName: "Practice", comment: "Notebook list of open mistakes.")
           .tag(false)
-        Text("Fixed", tableName: "Practice", comment: "Notebook list of fixed mistakes.")
-          .tag(true)
+        Text(
+          "Fixed", tableName: "Practice", comment: "[notebook-tab] Notebook list of fixed mistakes."
+        )
+        .tag(true)
       } label: {
         Text(
           "Mistakes", tableName: "Practice",
@@ -131,7 +133,8 @@ struct MistakesScreen: View {
         "Fixed \(counts.fixed)", tableName: "Practice",
         comment: "Notebook list of fixed mistakes, with its count.")
     case (true, nil):
-      Text("Fixed", tableName: "Practice", comment: "Notebook list of fixed mistakes.")
+      Text(
+        "Fixed", tableName: "Practice", comment: "[notebook-tab] Notebook list of fixed mistakes.")
     }
   }
 
