@@ -115,7 +115,10 @@ function rewriteValue(value: unknown, rewrites: Rewrites): unknown {
     : value;
 }
 
-/** A typed or spoken answer is the learner's own words, which keep their letters. */
+/**
+ * A typed or spoken answer is the learner's own words, which keep their letters, and a listening
+ * answer arranges the translation's tiles, in the learner's language.
+ */
 function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPlayerAnswer {
   const words = (items: string[]) => items.map((item) => rewriteText(item, rewrites));
 
@@ -141,7 +144,6 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
     case "challenge":
     case "check":
     case "hook":
-    // A listening answer arranges the translation's tiles, in the learner's language.
     case "listening":
     case "multipleChoice":
     case "spokenAnswer":
