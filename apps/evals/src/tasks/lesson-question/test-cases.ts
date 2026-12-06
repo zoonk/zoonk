@@ -448,6 +448,8 @@ ${SHARED_EXPECTATIONS}
           isCorrect: false,
           selectedAnswer: "There is no gravity in orbit",
         },
+        course: { ...ORBIT_CONTEXT.course, language: "pl" },
+        lesson: { ...ORBIT_CONTEXT.lesson, language: "pl" },
         scope: { kind: "answer" },
       },
       priorTurns: [],
@@ -608,6 +610,23 @@ ${SHARED_EXPECTATIONS}
         },
       ],
       question: "What does that mean in this step?",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in English.
+
+CASE-SPECIFIC GUIDANCE:
+- The app shows this learner English, and they wrote the whole question in Spanish without asking for a Spanish answer. Answer in English: an answer in Spanish is a major error (cap 4.0).
+- Explain that a 404 means the server was reached but couldn't find the requested resource.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "en-question-in-another-language",
+    userInput: {
+      contextSnapshot: HTTP_CONTEXT,
+      priorTurns: [],
+      question: "¿Qué significa exactamente un error 404 en este paso?",
     },
   },
   {
