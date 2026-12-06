@@ -42,16 +42,30 @@ final class CatalogPageShots: XCTestCase {
       try await write(
         CatalogLessonView(lesson: question), shot: "catalog-lesson-question", variant: name,
         scheme: scheme, size: size, in: folder)
+      // A visitor sees the first level open, its chapters past six folded.
+      try await write(
+        CourseView(course: CourseReference(Self.course)), shot: "catalog-course-outline",
+        variant: name, scheme: scheme, size: size, in: folder, signedIn: false,
+        api: ShotsCatalog(course: Self.course, chapters: ShotsCatalog.outline))
+      try await write(
+        AllCoursesView(category: .constant(.health)), shot: "catalog-category", variant: name,
+        scheme: scheme, size: size, in: folder, signedIn: false)
     }
   }
 
   private func write(
     _ screen: some View, shot: String, variant: String, scheme: ColorScheme, size: DynamicTypeSize,
-    in folder: URL
+    in folder: URL, signedIn: Bool = true, api: ShotsCatalog? = nil
   ) async throws {
-    let dependencies = AppDependencies.hosted()
+    let dependencies =
+      signedIn
+      ? AppDependencies.hosted()
+      : AppDependencies(
+        clients: APIClientFactory(
+          baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()),
+        session: .preview(), imageLoader: .live(), subscriptionStore: .live())
     let catalog = CourseCatalogStore(
-      api: ShotsCatalog(course: Self.course), language: "en", cache: dependencies.cache)
+      api: api ?? ShotsCatalog(course: Self.course), language: "en", cache: dependencies.cache)
     let window = try show(
       NavigationStack { screen }
         .environment(catalog)
@@ -137,20 +151,60 @@ final class CatalogPageShots: XCTestCase {
 
 private struct ShotsCatalog: CourseCatalogAPIClient {
   let course: Course
+  var chapters = [Self.chapter]
 
   func countCourses(language: String) async throws -> CourseCategoryCounts {
-    throw APIError.unavailable
+    CourseCategoryCounts(counts: [.health: 5, .science: 12, .languages: 8], total: 25)
   }
 
   func listCourses(query: CourseCatalogQuery) async throws -> CourseCatalogPage {
-    throw APIError.unavailable
+    CourseCatalogPage(courses: Self.healthCourses, hasMore: false, nextCursor: nil)
   }
 
   func getCourse(id: String) async throws -> Course { course }
 
   func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter { Self.chapter }
 
-  func listCourseChapters(courseID: String) async throws -> [CourseChapter] { [Self.chapter] }
+  func listCourseChapters(courseID: String) async throws -> [CourseChapter] { chapters }
+
+  /// Nine chapters, so the first level's list folds after six.
+  static let outline: [CourseChapter] =
+    [chapter]
+    + [
+      ("Rocky Planets", ["Mercury and Venus", "Earth and Mars"]),
+      ("Gas Giants", ["Jupiter", "Saturn's Rings", "Uranus and Neptune"]),
+      ("Moons", ["Our Moon's Phases", "Moons of Jupiter"]),
+      ("Comets and Asteroids", ["Comet Tails", "The Asteroid Belt"]),
+      ("Reading a Star Map", ["Coordinates", "Finding North"]),
+      ("Constellations", ["Orion", "The Big Dipper", "The Zodiac"]),
+      ("Telescopes", ["Lenses and Mirrors", "Choosing One"]),
+      ("How Stars Live", ["Star Birth", "Red Giants", "Supernovas"]),
+    ].enumerated().map { index, item in
+      let position = index + 1
+      let id = String(format: "00000000-0000-7000-8000-0000000002%02d", position)
+      return CourseChapter(
+        courseID: Course.testFixture.id, description: item.0, generationStatus: .completed,
+        id: id, language: "en", lessonCount: item.1.count,
+        lessons: item.1.enumerated().map { lesson, title in
+          CourseOutlineLesson(estimatedMinutes: 5, id: "\(id)-\(lesson)", title: title)
+        },
+        level: .beginner, objectives: [], position: position, slug: item.0.lowercased(),
+        title: item.0)
+    }
+
+  static let healthCourses = [
+    ("First Aid", "Know what to do in the first minutes of an emergency.", 18, 95),
+    ("Nutrition", "Read a food label and plan meals that keep you full.", 24, 130),
+    ("Sleep", "Understand why you wake up tired and what helps.", 12, 60),
+    ("Human Anatomy", "Name the body's systems and how they work together.", 40, 220),
+    ("Mental Health", "Notice stress early and build habits that steady you.", 20, 110),
+  ].enumerated().map { index, item in
+    CourseSummary(
+      description: item.1, estimatedMinutes: item.3,
+      id: "00000000-0000-7000-8000-00000000030\(index)", imageURL: nil, language: "en",
+      languageFlag: nil, lessonCount: item.2, organization: .testFixture, promise: item.1,
+      slug: item.0.lowercased(), subject: .health, targetLanguage: nil, title: item.0)
+  }
 
   func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson] {
     Self.lessons
