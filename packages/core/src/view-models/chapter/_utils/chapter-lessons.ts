@@ -2,7 +2,11 @@ import "server-only";
 import { type Lesson, type PlanItem, prisma } from "@zoonk/db";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../../library/lessons/lesson-minutes";
-import { type GoalConnections, NO_CONNECTIONS } from "../../../plans/goal-connections";
+import {
+  type GoalConnections,
+  NO_CONNECTIONS,
+  findGoalConnection,
+} from "../../../plans/goal-connections";
 import { buildPlanLessonRows } from "../../_utils/plan-lesson-rows";
 import { type ChapterView } from "../chapter-contract";
 
@@ -44,37 +48,14 @@ export async function loadChapterLessons(chapterId: string): Promise<ChapterLess
   }));
 }
 
-type LessonState = Pick<ChapterView["lessons"][number], "state"> & { skillIds: readonly string[] };
-
 /**
- * A narrow goal's sentence sits once on each run of lessons of one skill, under the first the
- * learner hasn't finished: where they'd start it, also when they skip ahead.
+ * A narrow goal's sentence sits on the one lesson the learner would open here: the chapter's next,
+ * or its first unfinished one. One sentence keeps the list quick to scan; the lesson's tutor says
+ * why for any other.
  */
-function placeGoalConnections({
-  connections,
-  lessons,
-}: {
-  connections: GoalConnections;
-  lessons: readonly LessonState[];
-}): (string | null)[] {
-  const skillOf = (lesson: LessonState) =>
-    lesson.skillIds.find((skillId) => connections.has(skillId)) ?? null;
-
-  return lessons.map((lesson, index) => {
-    const skillId = skillOf(lesson);
-
-    if (!skillId || lesson.state === "done") {
-      return null;
-    }
-
-    const runStart = lessons.findLastIndex(
-      (other, before) => before < index && skillOf(other) !== skillId,
-    );
-
-    const earlierOpen = lessons.slice(runStart + 1, index).some((other) => other.state !== "done");
-
-    return earlierOpen ? null : (connections.get(skillId) ?? null);
-  });
+function findExplainedLesson(states: readonly ChapterView["lessons"][number]["state"][]): number {
+  const next = states.indexOf("next");
+  return next === -1 ? states.findIndex((state) => state !== "done") : next;
 }
 
 /** Every lesson of the chapter, split as the Plan counts them, with next selection shared with Today. */
@@ -110,20 +91,17 @@ export function buildChapterLessons({
     studiedSkillIds: studied,
   });
 
-  const states = lessons.map((lesson, index) => ({
-    skillIds: lesson.skillIds,
-    state: rows[index]?.state ?? "upcoming",
-  }));
-
-  const placed = placeGoalConnections({ connections, lessons: states });
+  const states = lessons.map((_lesson, index) => rows[index]?.state ?? "upcoming");
+  const explained = findExplainedLesson(states);
 
   return lessons.map((lesson, index) => ({
-    goalConnection: placed[index] ?? null,
+    goalConnection:
+      index === explained ? findGoalConnection({ connections, skillIds: lesson.skillIds }) : null,
     lessonId: lesson.id,
     minutes: lesson.estimatedMinutes,
     plan: rows[index]?.plan ?? "planned",
     skillIds: lesson.skillIds,
-    state: states[index]?.state ?? "upcoming",
+    state: states[index] ?? "upcoming",
     title: lesson.title,
     written: lesson.contentStatus === "completed",
   }));

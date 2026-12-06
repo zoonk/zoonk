@@ -207,7 +207,7 @@ internal fun lesson(
     position,
 )}","minutes":$minutes,"plan":"$plan","skillIds":[],"state":"$state","title":"$title","written":true}"""
 
-/** A narrow goal's chapter: its shared lessons say what each skill settles in the learner's question, once per skill's run. */
+/** A narrow goal's chapter: the lesson to open next says what its skill settles in the learner's question. */
 fun narrowGoalChapter(): GoalChapter =
     ApiJson.decodeFromString(
         """
@@ -223,13 +223,7 @@ fun narrowGoalChapter(): GoalChapter =
             minutes = 4,
             goalConnection = "Ferritin is how you tell iron deficiency apart in heart failure, where inflammation raises it.",
         )},
-          ${lesson(
-            3,
-            "Transferrin saturation",
-            "upcoming",
-            minutes = 4,
-            goalConnection = "It catches iron deficiency that a normal ferritin hides in heart failure.",
-        )},
+          ${lesson(3, "Transferrin saturation", "upcoming", minutes = 4)},
           ${lesson(4, "Reading TSAT with ferritin", "upcoming", minutes = 4)},
           ${lesson(5, "Identify iron deficiency in heart failure", "upcoming", minutes = 4)}],
          "mistakes":{"open":0},

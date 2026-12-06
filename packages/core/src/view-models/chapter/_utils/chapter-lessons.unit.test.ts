@@ -39,22 +39,24 @@ function build(finished: string[]) {
 }
 
 describe(buildChapterLessons, () => {
-  it("puts each skill's sentence once, on the first lesson of its run the learner hasn't finished", () => {
+  it("puts the sentence only on the lesson the learner would open next", () => {
     expect(build([])).toStrictEqual([
       ["a1", "Ferritin tells iron deficiency apart."],
+      ["a2", null],
+      ["b1", null],
+      ["b2", null],
+      ["c1", null],
+    ]);
+
+    expect(build(["a1", "a2"])).toStrictEqual([
+      ["a1", null],
       ["a2", null],
       ["b1", "Saturation catches what ferritin hides."],
       ["b2", null],
       ["c1", null],
     ]);
 
-    expect(build(["a1", "b1", "b2"])).toStrictEqual([
-      ["a1", null],
-      ["a2", "Ferritin tells iron deficiency apart."],
-      ["b1", null],
-      ["b2", null],
-      ["c1", null],
-    ]);
+    expect(build(["a1", "a2", "b1", "b2"]).every(([, sentence]) => sentence === null)).toBe(true);
   });
 
   it("puts none on a chapter of a goal without sentences", () => {

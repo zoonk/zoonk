@@ -12,7 +12,7 @@ const chapterLessonSchema = z
       .nullable()
       .meta({
         description:
-          "On a goal that asks one narrow question: what this lesson's skill settles in it. Set once per run of lessons of one skill, on the first the learner hasn't finished. Null otherwise",
+          "On a goal that asks one narrow question: what this lesson's skill settles in it. Set only on the lesson the learner would open next in the chapter (the `next` one, or else the first not `done`). Null otherwise",
       }),
     lessonId: uuidSchema(),
     minutes: z.int().min(0),
