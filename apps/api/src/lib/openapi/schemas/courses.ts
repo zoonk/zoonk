@@ -30,7 +30,7 @@ export const courseResultSchema = z
       .boolean()
       .meta({
         description:
-          "Another listed course shares this title, written for the other audience: say whom each is for (`practitioner`: for professionals; otherwise for everyone) so neither reads as a copy",
+          "Another listed course shares this title, written for the other audience (`audience` tells them apart: `practitioner` is for professionals, null for everyone)",
       }),
     description: z.string().nullable().meta({ description: "Course description" }),
     estimatedMinutes: z

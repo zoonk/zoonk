@@ -38,10 +38,10 @@ function useEstimatedDateQuestion() {
 export function useAppliedLine() {
   const t = useExtracted();
 
-  return (
+  return function appliedLine(
     todaySession: PlanChangeView["todaySession"],
     effect?: PlanChangeView["effect"],
-  ): string | null => {
+  ): string | null {
     if (effect?.audience) {
       return null;
     }

@@ -443,7 +443,7 @@ describe("judging the current evidence", () => {
         goalId: goal.id,
         input: { quote: null, status: "applied", timeZone: "UTC" },
       }),
-    ).resolves.toMatchObject({ status: "conflict" });
+    ).resolves.toMatchObject({ change: { status: "replaced" }, status: "updated" });
 
     await finishJudging(goal.id);
     await offerSavedGoalAudience(goal.id);

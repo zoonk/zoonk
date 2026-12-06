@@ -117,16 +117,17 @@ function toRebuildState(owed: OwedRebuild | undefined): GoalContentCountry["rebu
   return owed.failedAt ? "failed" : "preparing";
 }
 
-/** The goal's one rebuild, for a new country or a new audience alike. */
+/** The goal's one rebuild, for a new country or a new audience alike; null when none is owed. */
 export async function loadGoalRebuild(
   goal: Pick<Goal, "id" | "userId">,
-): Promise<GoalContentCountry["rebuild"]> {
+): Promise<"failed" | "preparing" | null> {
   const owed = await prisma.followUp.findFirst({
     select: { failedAt: true, input: true },
     where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId },
   });
 
-  return toRebuildState(owed ?? undefined);
+  const state = toRebuildState(owed ?? undefined);
+  return state === "none" ? null : state;
 }
 
 /** GET callers pass `readRecentCountries`; writes read the goals fresh. */
