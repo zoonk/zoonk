@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -26,6 +27,26 @@ describe(getLessonQuestion, () => {
 
     await expect(getLessonQuestion({ questionId: question.id })).resolves.toStrictEqual({
       status: "notFound",
+    });
+  });
+
+  it("gives a Latin reader of Serbian the answer in Latin, and their question as they wrote it", async () => {
+    const { lesson, question, user } = await createLessonQuestionFixture();
+
+    await prisma.$transaction([
+      prisma.lesson.update({ data: { targetLanguage: "sr" }, where: { id: lesson.id } }),
+      prisma.lessonQuestion.update({
+        data: { answer: "Кажемо „Здраво“.", question: "Како се каже hello?", status: "completed" },
+        where: { id: question.id },
+      }),
+      prisma.learnerLanguage.create({
+        data: { language: "sr", readingScript: "Latn", userId: user.id },
+      }),
+    ]);
+
+    await expect(getLessonQuestion({ questionId: question.id })).resolves.toMatchObject({
+      question: { answer: "Kažemo „Zdravo“.", question: "Како се каже hello?" },
+      status: "ready",
     });
   });
 });

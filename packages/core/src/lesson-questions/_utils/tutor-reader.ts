@@ -3,7 +3,10 @@ import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { type LearnerText } from "../../language/reading-script/_utils/in-reader-script";
-import { getGoalContentLanguage } from "../../language/reading-script/_utils/learner-script";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import {
   getReaderScript,
   loadReadingScripts,
@@ -25,6 +28,21 @@ export function getSubjectLanguage(subject: TutorSubject): string | null {
   return subject.kind === "plan" || subject.kind === "subject"
     ? getGoalContentLanguage(subject.goal)
     : null;
+}
+
+/**
+ * A tutor read as its learner reads the subject's language. A shared answer was written in the
+ * stored script for whoever asked first; the learner's own questions keep their letters.
+ */
+export function inTutorReaderScript<T>(
+  value: T,
+  { subject, userId }: { subject: TutorSubject; userId: string },
+): Promise<T> {
+  return inLearnerScript(value, {
+    language: getSubjectLanguage(subject),
+    learnerText: tutorLearnerText,
+    userId,
+  });
 }
 
 /** The language the lesson a question is about teaches, from its screen's snapshot. */

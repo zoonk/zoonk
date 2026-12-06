@@ -16,7 +16,7 @@ import { loadLearnerNames } from "./_utils/learner-names";
 import { lessonQuestionResourceOmit } from "./_utils/question-resource";
 import { getSharedAnswerKey, saveSharedAnswer } from "./_utils/shared-answers";
 import { findTutorMemory, markTutorMemoryUsed, rememberTutorExchange } from "./_utils/tutor-memory";
-import { loadTutorReader } from "./_utils/tutor-reader";
+import { inTutorReaderScript, loadTutorReader } from "./_utils/tutor-reader";
 import { findThreadSubject } from "./_utils/tutor-subject";
 
 type CompleteLessonQuestionAnswerInput = LessonQuestionAnswerCompletion & {
@@ -164,6 +164,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
 
   if (claimed.status === "shared") {
     revalidateCacheTags([getAllowanceCacheTag(userId)]);
+    return inTutorReaderScript(claimed, { subject: access.subject, userId });
   }
 
   if (claimed.status !== "ready") {

@@ -1,7 +1,6 @@
 import { prisma } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
-import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getSession } from "../users/get-session";
 import { mistakeQuestionWhere } from "./_utils/mistake-scope";
 import {
@@ -10,7 +9,7 @@ import {
   markItemTurnsAnswered,
   toLessonQuestionThreadResource,
 } from "./_utils/question-resource";
-import { getSubjectLanguage, tutorLearnerText } from "./_utils/tutor-reader";
+import { inTutorReaderScript } from "./_utils/tutor-reader";
 import { findTutorSubject, findTutorThread } from "./_utils/tutor-subject";
 import {
   type GetLessonQuestionThreadInput,
@@ -146,10 +145,6 @@ export async function getLessonQuestionThread({
 
   return {
     status: "ready" as const,
-    thread: await inLearnerScript(thread, {
-      language: getSubjectLanguage(access.subject),
-      learnerText: tutorLearnerText,
-      userId,
-    }),
+    thread: await inTutorReaderScript(thread, { subject: access.subject, userId }),
   };
 }
