@@ -1,0 +1,183 @@
+{
+  "modelId": "google/gemini-3.8-flash",
+  "results": [
+    {
+      "outputHash": "c6103f4f2fb74d937416f51b2dbe0bc8ecb8da50d38cc6c5887dae3744e97927",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "2.1": [
+            "Fundamentos de Governança, Riscos e Integridade Pública e Privada",
+            "Fundamentos de Transparência, Ouvidoria e Participação Social",
+            "Fundamentos de Direito Público Aplicado, Controle e Responsabilização",
+            "Fundamentos de Evidências, Dados e Inteligência Artificial",
+            "Fundamentos de Auditoria Governamental e Atuação Integrada da CGU"
+          ],
+          "2.2": [
+            "Auditoria",
+            "Tecnologia da Informação – Ciência de Dados",
+            "Tecnologia da Informação – Infraestrutura de TI",
+            "Tecnologia da Informação – Desenvolvimento de Sistemas"
+          ]
+        },
+        "id": "cgu-2026-part-and-specialty-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
+              "url": "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "CGU 2026, Auditor Federal de Finanças e Controle",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Ética Pública e Responsabilidade Profissional"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Governança, Riscos e Integridade Pública e Privada"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Transparência, Ouvidoria e Participação Social"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Direito Público Aplicado, Controle e Responsabilização"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Evidências, Dados e Inteligência Artificial"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Auditoria Governamental e Atuação Integrada da CGU"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Auditoria"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Ciência de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Desenvolvimento de Sistemas"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos",
+              "id": "2.1",
+              "section": "Prova discursiva (P4)"
+            },
+            {
+              "description": "uma questão envolvendo situação-problema, a ser respondida em até 60 linhas, no valor de 70,00 pontos",
+              "id": "2.2",
+              "section": "Prova discursiva (P4)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "2845cfd16cfa0519e9ba23b7a95f234bebc1babaafc6a7125b9adb525c4cb552",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "1.1": [
+            "Direito Constitucional"
+          ],
+          "1.2": [
+            "Direito Administrativo"
+          ]
+        },
+        "id": "court-one-discipline-each-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "TRIBUNAL REGIONAL DE SERRA CLARA – EDITAL Nº 2/2027\n6.1 A prova discursiva será composta de duas questões, de até 20 linhas cada.\n6.2 A primeira questão versará sobre Direito Constitucional e a segunda, sobre Direito Administrativo.\n7.1 A prova objetiva abordará Língua Portuguesa, Direito Constitucional, Direito Administrativo e Noções de Informática.",
+              "title": "Edital nº 2/2027 – TR Serra Clara"
+            }
+          ],
+          "exam": "Tribunal Regional de Serra Clara, Analista Judiciário",
+          "subjects": [
+            {
+              "name": "Língua Portuguesa"
+            },
+            {
+              "name": "Direito Constitucional"
+            },
+            {
+              "name": "Direito Administrativo"
+            },
+            {
+              "name": "Noções de Informática"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "primeira questão discursiva, de até 20 linhas",
+              "id": "1.1",
+              "section": "Prova discursiva"
+            },
+            {
+              "description": "segunda questão discursiva, de até 20 linhas",
+              "id": "1.2",
+              "section": "Prova discursiva"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "taskId": "find-written-task-subjects"
+}
