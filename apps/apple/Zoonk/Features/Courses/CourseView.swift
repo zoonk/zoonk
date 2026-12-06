@@ -123,9 +123,12 @@ private struct EditionNotice: View {
         Label {
           Text(
             "This course is also available in your language.", tableName: "Courses",
-            comment: "Links a course page in another language to its edition in the reader's")
+            comment: "Links a course page in another language to its edition in the reader's"
+          )
+          .layoutPart(.label)
         } icon: {
           Image(systemName: "translate")
+            .layoutPart(.mark)
         }
       }
     }

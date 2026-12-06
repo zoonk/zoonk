@@ -61,8 +61,8 @@ private struct PlanFirstDay: View {
   let lessons: [CoursePlanEstimate.FirstDayLesson]
 
   var body: some View {
-    let rows = zip(lessons, roundParts(lessons.map(\.dayMinutes), digits: 0)).map {
-      (lesson: $0, minutes: Int($1))
+    let rows = zip(lessons, roundToTotal(lessons.map(\.dayMinutes))).map {
+      (lesson: $0, minutes: $1)
     }
     let folded = rows.dropFirst(Self.shown)
 

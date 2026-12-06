@@ -103,6 +103,7 @@ struct CourseOutlineSections: View {
     Section {
       if let lead {
         Text(lead)
+          .layoutSectionText()
       }
 
       if chapters.isEmpty {
@@ -115,6 +116,7 @@ struct CourseOutlineSections: View {
             .foregroundStyle(.mutedForeground)
             .accessibilityHidden(true)
         }
+        .layoutSectionText()
       }
     } header: {
       SectionTitle(
@@ -222,12 +224,14 @@ private struct OutlineZoneLabel<Title: View>: View {
           count
         }
       }
+      .layoutPart(.label)
 
       if !expanded {
         ForEach(chapters.prefix(3)) { chapter in
           Text(verbatim: chapter.title)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .layoutPart(.note, text: Text(verbatim: chapter.title))
         }
       }
     }
@@ -279,6 +283,7 @@ private struct UnwrittenLevel: View {
     Section {
       VStack(alignment: .leading, spacing: 2) {
         LevelTitle(level: level, isHere: isHere)
+          .layoutPart(.label, text: Text(level.localizedTitle))
 
         Text(
           "Chapters are ready by the time you reach this level.", tableName: "Courses",
@@ -287,6 +292,7 @@ private struct UnwrittenLevel: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.note)
       }
       .accessibilityElement(children: .combine)
     }

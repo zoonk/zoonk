@@ -20,6 +20,9 @@ final class CatalogPageShots: XCTestCase {
     let lesson = LessonReference(
       chapter: chapter, chapterNumber: 1, id: CourseLesson.testFixture.id, lessonCount: 1,
       minutes: 6, number: 1, title: CourseLesson.testFixture.displayTitle())
+    let question = LessonReference(
+      chapter: chapter, chapterNumber: 1, id: ShotsCatalog.questionLessonID, lessonCount: 1,
+      minutes: 6, number: 1, title: "The Moon")
 
     for (name, scheme, size) in [
       ("light", ColorScheme.light, DynamicTypeSize.large),
@@ -35,6 +38,9 @@ final class CatalogPageShots: XCTestCase {
       try await write(
         CatalogLessonView(lesson: lesson), shot: "catalog-lesson", variant: name, scheme: scheme,
         size: size, in: folder)
+      try await write(
+        CatalogLessonView(lesson: question), shot: "catalog-lesson-question", variant: name,
+        scheme: scheme, size: size, in: folder)
     }
   }
 
@@ -152,15 +158,27 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     [.testFixture]
   }
 
+  static let questionLessonID = "00000000-0000-7000-8000-000000000110"
+
+  /// The fixture's lesson opens on a text, and the Moon's lesson on a question to guess.
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {
-    try JSONDecoder().decode(
-      CatalogLesson.self,
-      from: Data(
-        """
-        {"description": "A first look at our star.", "estimatedMinutes": 6,
-         "firstScreen": {"kind": "text", "text": "The Sun holds the planets in their paths."},
-         "id": "\(CourseLesson.testFixture.id)", "title": "The Sun"}
-        """.utf8))
+    let json =
+      key.lessonID == Self.questionLessonID
+      ? """
+      {"description": "Why it changes shape.", "estimatedMinutes": 6,
+       "firstScreen": {"kind": "choice", "guess": true,
+         "context": "Every night the Moon looks a little different.",
+         "question": "Why does the Moon change shape?",
+         "options": [{"id": "a", "text": "Earth's shadow covers it"},
+           {"id": "b", "text": "We see more or less of its lit half"}]},
+       "id": "\(Self.questionLessonID)", "title": "The Moon"}
+      """
+      : """
+      {"description": "A first look at our star.", "estimatedMinutes": 6,
+       "firstScreen": {"kind": "text", "text": "The Sun holds the planets in their paths."},
+       "id": "\(CourseLesson.testFixture.id)", "title": "The Sun"}
+      """
+    return try JSONDecoder().decode(CatalogLesson.self, from: Data(json.utf8))
   }
 
   func searchCatalog(query: CatalogSearchQuery) async throws -> CatalogSearchResults {
