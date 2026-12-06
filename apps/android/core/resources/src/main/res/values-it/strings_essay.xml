@@ -18,7 +18,7 @@
   "essay_criteria_complete": "7887ef80c90a91f064c7fddf602df749857fa0a4f2c2de0a8b86f96eb89f68e9",
   "essay_criteria_from_notice": "a5a6bc827bac63da46ae88ed6ac4521b41ad932896024d96b44e15e890ae9e4f",
   "essay_criteria_from_notice_practice_key": "c81f874cf9ded40cb9ab52edb28346df5eb791a3b649f9d4478f787d61940f86",
-  "essay_criteria_zeroed": "4a1b8a86b60989540b5db66d67c3c07d3d8981401c6c6bb9ac61e4f9e2085836",
+  "essay_criteria_not_counted": "a70af359098044b8f8a4b81399c0b778f654e4b4e0a43eb7ab6749a8bab8a49b",
   "essay_depends_on_choice": "736502ab266b135990dd8dd1dddacbd5158bec9b7ffffb451568bac1aaa93507",
   "essay_errors": "dbd4b6dc71be468c3824f73d100e7657d95d6f46cc24e504b2e5cc787d91af8d",
   "essay_estimated_score": "b17c16512660fdd87f2a3301c6190aab3528137e1005383b110e8aecf913f7a4",
@@ -301,7 +301,8 @@
     <string name="essay_no_points_in_notice">Il bando d’esame non specifica quanti punti vale ogni criterio.</string>
     <string name="essay_criteria_from_notice">Criteri e punteggi dal bando d’esame.</string>
     <string name="essay_criteria_from_notice_practice_key">Criteri e punteggi dal bando d’esame. La griglia di valutazione è nostra, per esercitarti.</string>
-    <string name="essay_criteria_zeroed">Nessuno di questi viene conteggiato se la risposta non rispetta la regola qui sopra.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">non conteggiati</string>
     <string name="essay_graded_by_level_why">Valutazione per livello. Per questa risposta non è ancora disponibile una stima del punteggio.</string>
     <string name="essay_see_comments">Leggi i commenti</string>
     <string name="essay_comments">Commenti</string>

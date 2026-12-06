@@ -18,7 +18,7 @@
   "essay_criteria_complete": "df32e2daaca548e9fc49fa23b8754269e3634c29b3df1831e8c27ab8091996b4",
   "essay_criteria_from_notice": "7621a90b8a38c93a2175f71d67de27591d54de7079dd2a565faa33e1fe446996",
   "essay_criteria_from_notice_practice_key": "cfbda53f0a502cd11b6c516e8904619cf339395766370dd514e5b25c1aba7ac9",
-  "essay_criteria_zeroed": "1dfaf09eac0befa31c6ee01b835cd468b0a17905728614c4f3f5e31f45a9ce16",
+  "essay_criteria_not_counted": "cb6b3b6463e7dfde46b18e00478a7028eb004b778fbeab69548e856d850e980c",
   "essay_depends_on_choice": "686945295d50bf8f2cd12d7b763bf0e4fdd2228ad831c2b51c5630fa46b97d41",
   "essay_errors": "db2b3d5b913c84be1f72a9bcaadddc21fb5df17dd3bad151424a936d14005ba1",
   "essay_estimated_score": "df6e8ffac3e4cff9fed23a3f5521571ab390623ff8079b1866fa0a27a0ff59c4",
@@ -291,7 +291,8 @@
     <string name="essay_no_points_in_notice">Sınav ilanında her ölçütün kaç puan değerinde olduğu belirtilmiyor.</string>
     <string name="essay_criteria_from_notice">Sınav ilanındaki ölçütler ve puanlar.</string>
     <string name="essay_criteria_from_notice_practice_key">Sınav ilanındaki ölçütler ve puanlar. Cevap anahtarı bize ait, pratik yapman için hazırlandı.</string>
-    <string name="essay_criteria_zeroed">Cevap yukarıdaki kuralı ihlal ettiği sürece bunların hiçbiri sayılmaz.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">Puana dahil değil</string>
     <string name="essay_graded_by_level_why">Düzeye göre değerlendirildi. Bu cevap için henüz puan tahmini yapılamıyor.</string>
     <string name="essay_see_comments">Yorumları gör</string>
     <string name="essay_comments">Yorumlar</string>

@@ -18,7 +18,7 @@
   "essay_criteria_complete": "228f6dd759478e97848dd424c19452aa317194d58d8c882736924bf3a77ef15d",
   "essay_criteria_from_notice": "b4d2199bee4df5dc8f430bfd4b649d066325ffd9730a5f18fe7bb8cd750bd278",
   "essay_criteria_from_notice_practice_key": "31841a14f7735302e0d3a1c031bea171b3d8fa5b3ba9453b494763cc6105db5f",
-  "essay_criteria_zeroed": "c70bc5b0f51cbfdb3a2686df95dd976c0a4b93ec2a48a6ef321bcf5a28e00e07",
+  "essay_criteria_not_counted": "64cd873492ee75142961eb52af904eb0968f71c6622b6429b48f283da300d199",
   "essay_depends_on_choice": "f0ffa5bacfda4d7f14fa6dc4d5dfd38435b8c8d9afd252c7246a71348f5a2e3e",
   "essay_errors": "cf5a9705e449dbd78b7681c75f96248835b56981b2c45a4f06d089a91fb40287",
   "essay_estimated_score": "3fe0d3212142b00a385a803a5bd566110a5dea8cc64c138e1a0627036e19a25b",
@@ -301,7 +301,8 @@
     <string name="essay_no_points_in_notice">L’avis d’examen ne précise pas le nombre de points attribués à chaque critère.</string>
     <string name="essay_criteria_from_notice">Critères et points indiqués dans l’avis d’examen.</string>
     <string name="essay_criteria_from_notice_practice_key">Critères et points indiqués dans l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner.</string>
-    <string name="essay_criteria_zeroed">Aucun de ces critères ne compte si la réponse enfreint la règle ci-dessus.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">non pris en compte</string>
     <string name="essay_graded_by_level_why">Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse.</string>
     <string name="essay_see_comments">Voir les commentaires</string>
     <string name="essay_comments">Commentaires</string>

@@ -18,7 +18,7 @@
   "essay_criteria_complete": "828c098073a87c5c1e5024cf8ac56318c5fab3ae2b8fe3c8b967e09b3cdc9c83",
   "essay_criteria_from_notice": "8e60f3334a8f605cedeea480e73040c2ab2bcff5b54360a5dc0b32891bbf3204",
   "essay_criteria_from_notice_practice_key": "550193611c1304de6a1a5678986bb715b37da43f5f0a63d3db4d3f841fb8f2eb",
-  "essay_criteria_zeroed": "3ec88d93d7c4de288f992ccc9b37cebf0f2b624807e70f5ac7632b439e38fd31",
+  "essay_criteria_not_counted": "09da4fe107f6377bcb9ab30d7770d464b2bbb7251b415ff5443a12c80b1fd1c7",
   "essay_depends_on_choice": "15cf30e9df50f91ebe8c7a08ccfdc9f41ef6bea1c96c3b90a431783b893311d9",
   "essay_errors": "1193c20d05cb5bb593fe14f5424a23f5a6f2f5cc08c8a4df6fee904a7706ee60",
   "essay_estimated_score": "7ba7b9d43bb34a8a60faa5af0a4bc9431d9df2ad4e4e760872bcf1d876f03bc4",
@@ -311,7 +311,8 @@
     <string name="essay_no_points_in_notice">Oficjalne ogłoszenie nie podaje, ile punktów jest warte każde kryterium.</string>
     <string name="essay_criteria_from_notice">Kryteria i punktacja z oficjalnego ogłoszenia.</string>
     <string name="essay_criteria_from_notice_practice_key">Kryteria i punktacja z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń.</string>
-    <string name="essay_criteria_zeroed">Żadne z nich się nie liczy, gdy odpowiedź łamie powyższą zasadę.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">nie wlicza się do wyniku</string>
     <string name="essay_graded_by_level_why">Oceniono według poziomów. Szacunkowa liczba punktów za tę odpowiedź nie jest jeszcze dostępna.</string>
     <string name="essay_see_comments">Zobacz komentarze</string>
     <string name="essay_comments">Komentarze</string>

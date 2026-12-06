@@ -18,7 +18,7 @@
   "essay_criteria_complete": "395234d647b811afa6ac9121ddcf4e8ae1cdaa950046f48baa32d89aa14a8d94",
   "essay_criteria_from_notice": "e13ce28a01024cae54fceeb1ab1063a0877011f36604f49e39ae43141792261b",
   "essay_criteria_from_notice_practice_key": "201287d33af15e9f1050bcdff9e8edca7a28422ac0427d7dc0c2678331719dd2",
-  "essay_criteria_zeroed": "dd2a6718baeeaac3ca56eede80fda585519c8a49aba5f8e56f4d88f147dfd274",
+  "essay_criteria_not_counted": "e8be5eaa346fa4d967c759c608d073650b71e8e66de7388e013ab1b8b7a6ef1c",
   "essay_depends_on_choice": "66278ab267ac747b297636a23fecaa6eef4876d3b00ee3d445dc341d96b94f2d",
   "essay_errors": "44ea9af8a1dee28ba5205157cdcf3b0c8c9b2b6a90a1717eb417a71c1581632d",
   "essay_estimated_score": "08fabd63652898d3053f68051de7b794c6e4f7f40ed736080ed8cffbe99a0310",
@@ -301,7 +301,8 @@
     <string name="essay_no_points_in_notice">El aviso del examen no indica cuántos puntos vale cada criterio.</string>
     <string name="essay_criteria_from_notice">Criterios y puntajes del aviso del examen.</string>
     <string name="essay_criteria_from_notice_practice_key">Criterios y puntajes del aviso del examen. La clave de respuestas es nuestra y sirve para practicar.</string>
-    <string name="essay_criteria_zeroed">Ninguno de estos cuenta mientras la respuesta incumpla la regla anterior.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">No cuenta</string>
     <string name="essay_graded_by_level_why">Calificada por nivel. Aún no hay una estimación del puntaje para esta respuesta.</string>
     <string name="essay_see_comments">Ver comentarios</string>
     <string name="essay_comments">Comentarios</string>

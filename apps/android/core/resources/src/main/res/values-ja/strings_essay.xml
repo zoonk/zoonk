@@ -18,7 +18,7 @@
   "essay_criteria_complete": "8086fd15141099311240633a2afb3cbec7a83b5492a90af0b66629f0e5f6912e",
   "essay_criteria_from_notice": "83a8b6efe682e87fb3d35d6c38bc434760a72f64e03e3ce32c6761ac4adcf839",
   "essay_criteria_from_notice_practice_key": "03a69a007ee31989d7c23de19f6793ed71ded59b5f89e2e2d405007fad80fa43",
-  "essay_criteria_zeroed": "5c37b8d00d4da75be932f56c7fda50d1106a079511593c0ada1bff6c3ef47585",
+  "essay_criteria_not_counted": "14055eec16251e89601f74729fb9c8cca9de6fe5e80dda8e524cb60455683038",
   "essay_depends_on_choice": "9d2906fce3b8ca0b8b529fa4d41e3fb86b67d3dabe6c4150b818aa7c58eabfda",
   "essay_errors": "146cac22d674fdb717dcb6f154660e5f66605129dc9f58c05696c8721feb5557",
   "essay_estimated_score": "1ed0850d416158ef65a9cf0c0181950dafb5ed7fd40131f19c319e2b95fb0107",
@@ -281,7 +281,8 @@
     <string name="essay_no_points_in_notice">試験要項には、各採点基準の配点が記載されていません。</string>
     <string name="essay_criteria_from_notice">採点基準と配点は試験要項に記載されています。</string>
     <string name="essay_criteria_from_notice_practice_key">採点基準と配点は試験要項に記載されています。解答例は練習用にこちらで用意しています。</string>
-    <string name="essay_criteria_zeroed">回答が上のルールに反している場合、これらはどれも採点されません。</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">スコアに含まれません</string>
     <string name="essay_graded_by_level_why">レベル別に評価されています。この回答のポイントはまだ推定できません。</string>
     <string name="essay_see_comments">コメントを見る</string>
     <string name="essay_comments">コメント</string>

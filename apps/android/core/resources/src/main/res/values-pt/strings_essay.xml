@@ -18,7 +18,7 @@
   "essay_criteria_complete": "55f10e3eb2c6973a9763d0a48c218d7e7603e0885aa048914ae5258cf5bafe7e",
   "essay_criteria_from_notice": "e89844db733bfc401851843e34075facf669442dfde6733e8bc4d399d448f0ef",
   "essay_criteria_from_notice_practice_key": "d868e06310b11bd78836af969ec10a46bfe8db585159b8b81e00c9d56fd2ddd4",
-  "essay_criteria_zeroed": "c13960b6d45eaccecc45d3cb8c87b12e5cf6cf4a3b68060fedf7a3b71fc92df4",
+  "essay_criteria_not_counted": "4124da7e96b4150a420c8ba1fa543463df2cf6fadd5dfa1984c730575213214e",
   "essay_depends_on_choice": "7483a60eacee53d7e8147710317053df8e12027feefdc6c19e3759cbfb192448",
   "essay_errors": "90e9359c206a39813d57947a027930b3b958f1dc8626b55f535e3dbfa673f933",
   "essay_estimated_score": "d14fe6ff10d9dca5ab0d738412977314bef1ba9c9c311145f2ca1df056cf1261",
@@ -301,7 +301,8 @@
     <string name="essay_no_points_in_notice">O edital da prova não informa quantos pontos vale cada critério.</string>
     <string name="essay_criteria_from_notice">Critérios e pontuação do edital da prova.</string>
     <string name="essay_criteria_from_notice_practice_key">Critérios e pontuação do edital da prova. O gabarito é nosso, para você praticar.</string>
-    <string name="essay_criteria_zeroed">Nenhum desses critérios conta enquanto a resposta desrespeitar a regra acima.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">não contabilizados</string>
     <string name="essay_graded_by_level_why">Avaliado por nível. Ainda não há estimativa de pontuação disponível para esta resposta.</string>
     <string name="essay_see_comments">Ver comentários</string>
     <string name="essay_comments">Comentários</string>

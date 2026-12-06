@@ -18,7 +18,7 @@
   "essay_criteria_complete": "401143498cda0746d53b6409af98a4a5d2bc9463969a96e8c1a45e8932de3f25",
   "essay_criteria_from_notice": "f250563d25b53b4ae9aee53cb538ed123bd4fc9c1460702d7f3a6aad0b902887",
   "essay_criteria_from_notice_practice_key": "f9305d7efc0a07a0685c17e474b4166167a412d0867c17480abd05fd54fc4791",
-  "essay_criteria_zeroed": "5eabc552790b0d7531f3354331ed2caa7209d19bf5811da1b3f136958eef7610",
+  "essay_criteria_not_counted": "d869371815b464ee432836e7211057281d5926b793c3cdacf5bc4ab5543c0260",
   "essay_depends_on_choice": "d40b3be8a7d9e59c06001d3b52939a7700b96f5a276be42f34e8187a480f6e26",
   "essay_errors": "48ffe2e2d853d9cf907de70bf776b813a5b4b31449dd401a17ac31090a30d573",
   "essay_estimated_score": "dbd0295720e1637acadac323a8e758181adfd7fba568721abc80f2730a7f06d8",
@@ -281,7 +281,8 @@
     <string name="essay_no_points_in_notice">시험 공고에 각 기준의 배점이 나와 있지 않아요.</string>
     <string name="essay_criteria_from_notice">시험 공고에 나온 채점 기준과 배점이에요.</string>
     <string name="essay_criteria_from_notice_practice_key">시험 공고에 나온 채점 기준과 배점이에요. 답안 기준은 연습용으로 저희가 만들었어요.</string>
-    <string name="essay_criteria_zeroed">답변이 위 규칙을 어기면 이 항목들은 점수에 반영되지 않아요.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">점수에 반영되지 않음</string>
     <string name="essay_graded_by_level_why">등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요.</string>
     <string name="essay_see_comments">평가 의견 보기</string>
     <string name="essay_comments">평가 의견</string>

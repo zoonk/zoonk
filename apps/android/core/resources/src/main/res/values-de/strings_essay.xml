@@ -18,7 +18,7 @@
   "essay_criteria_complete": "dcf5f7d695eac6e9f5a206290feafdcdee4c31f80fe5b62636cdb35a607b4bd0",
   "essay_criteria_from_notice": "a37b68604d4efeb866f2becdb65a9bee5247ac0ff1778a392928effb8a010923",
   "essay_criteria_from_notice_practice_key": "5cc0c71f36ad1df574106e3b7fbf8e968198e6619906a63fc6fad342c65e3b78",
-  "essay_criteria_zeroed": "b6d3a44b030ed1362b2a990969ba3b28a943502a673d2f1daaec283c6f53f5f6",
+  "essay_criteria_not_counted": "a9160d3e2ae5570125fcdd4ccb07a0b16d46b6a8efd3456fc20bd9a9d6352c3f",
   "essay_depends_on_choice": "3ca007e3a4eb424f9c58a4febdebd688a11d51f43e3d1cb353180efbea8cee6e",
   "essay_errors": "06c961afa6c4333ad6b1f9a8310e9119bcef15902a95959e0ce27a3cc02050c7",
   "essay_estimated_score": "468f292db1e14bae7d29ff14778770c144e08e4ad0a9ef2f5dda43bc300ce10f",
@@ -291,7 +291,8 @@
     <string name="essay_no_points_in_notice">In der Prüfungsbeschreibung steht nicht, wie viele Punkte die einzelnen Kriterien wert sind.</string>
     <string name="essay_criteria_from_notice">Kriterien und Punkte aus der Prüfungsbeschreibung.</string>
     <string name="essay_criteria_from_notice_practice_key">Kriterien und Punkte aus der Prüfungsbeschreibung. Den Lösungsschlüssel haben wir zum Üben erstellt.</string>
-    <string name="essay_criteria_zeroed">Keines davon zählt, solange die Antwort gegen die obige Regel verstößt.</string>
+    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
+    <string name="essay_criteria_not_counted">nicht gewertet</string>
     <string name="essay_graded_by_level_why">Nach Level bewertet. Für diese Antwort gibt es noch keine Punktschätzung.</string>
     <string name="essay_see_comments">Kommentare ansehen</string>
     <string name="essay_comments">Kommentare</string>

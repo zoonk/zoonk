@@ -442,7 +442,6 @@ private fun criteriaFooter(
     prompt: WritingPromptOutput,
 ): String? =
     when {
-        grade.zeroReason != null -> stringResource(R.string.essay_criteria_zeroed)
         grade.points == null && prompt.criteria.all { it.points == null } -> stringResource(R.string.essay_no_points_in_notice)
         grade.points == null && grade.turnedBack -> null
         grade.points == null -> stringResource(R.string.essay_graded_by_level_why)
@@ -462,7 +461,10 @@ private fun WritingCriteria(
     val zeroed = grade.zeroReason != null
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.essay_criteria))
+        SectionHeader(
+            stringResource(R.string.essay_criteria),
+            detail = stringResource(R.string.essay_criteria_not_counted).takeIf { zeroed },
+        )
         Column {
             grade.criteria.forEachIndexed { index, criterion ->
                 if (index > 0) HorizontalDivider()
