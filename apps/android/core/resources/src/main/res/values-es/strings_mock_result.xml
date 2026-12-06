@@ -40,7 +40,7 @@
   "mock_result_keep_them": "c87afcaa73a0f7846b52f43f258f44c474e4905e4b712def8cdb1b3976c16df5",
   "mock_result_left_at_timeout": "b5b7cde7f37f1ec8700c3c7fdc1b70b976ea91fbc9fe13d1a4c264be3d193323",
   "mock_result_left_blank": "24c887f725f85f317edd4bd6e8bd646eff407968a63d81dd039f7cc202298643",
-  "mock_result_left_out_choice": "f8fb5e8e256288853279aba661d182fe8139eb820cb706c6a39ebe16af51aa68",
+  "mock_result_left_out_choice": "3ae8d646ca2fd1b7b5dc6e96a96a1f221d7185de007302314259f728b1b9619c",
   "mock_result_left_out_listening": "ec5a055f0b457294d62f348ea40af1dca67dcbb0d452343b211a86e68acaa16d",
   "mock_result_left_out_named": "3127ded0d252ee92bc09596d4ec4103c24f0c3c8b64eb5840a6c34fa677018d1",
   "mock_result_left_out_practical": "1d84eccc0dd3c252a2f4dff3a3e83ec785e108159dd024168c06d4cc21c8738f",
@@ -189,7 +189,7 @@
     <string name="mock_result_left_out_practical_named">%1$s no se puede incluir en un simulacro.</string>
     <string name="mock_result_left_out_practical">La prueba práctica no se puede incluir en un simulacro.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s no se incluye en el simulacro hasta que elijas qué opción presentar.</string>
+    <string name="mock_result_left_out_choice">%1$s no aparece en tus simulacros hasta que elijas cuál vas a presentar.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">Este simulacro incluyó %1$d de las %2$s preguntas del examen.</item>

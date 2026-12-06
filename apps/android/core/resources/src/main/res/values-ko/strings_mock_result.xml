@@ -40,7 +40,7 @@
   "mock_result_keep_them": "68200615b855e6b78608b2c9fdaa33fba792622ee92fa082a91a474863d4898f",
   "mock_result_left_at_timeout": "b9300c37fc1b74579170285dd1dde6701a58447e5365859309ba62cc3b91901b",
   "mock_result_left_blank": "69b5f0fea7cb7805f4102ce053b798a09de0b4d60bc78a2dc5cf83fbb6f5fcd1",
-  "mock_result_left_out_choice": "54da0cf12ffdfa5749307a049b7064c6d9a6b0ed535a39b42107476e0d84c31f",
+  "mock_result_left_out_choice": "73e922dc9a7edbc979c36eee2da176c230ad8275287e6a3ebdafd9ce8488e318",
   "mock_result_left_out_listening": "f54664c2edaaec825d208192d2efcfe14c4a88f4f5e7b715861d04e25b9ccb76",
   "mock_result_left_out_named": "75c13a337f5fc8a7dca13c9c0827f1337bbaefd2f2d6912dbf6c15edd510ac4a",
   "mock_result_left_out_practical": "7ca83f06331c2c27e8311843f370b0606246b188e7fcaccd0d8aa84f7b76c055",
@@ -189,7 +189,7 @@
     <string name="mock_result_left_out_practical_named">%1$s은(는) 모의고사에 포함할 수 없어요.</string>
     <string name="mock_result_left_out_practical">실기 시험은 모의고사에 포함할 수 없어요.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s은(는) 응시할 항목을 골라야 모의고사에 포함돼요.</string>
+    <string name="mock_result_left_out_choice">어떤 모의고사를 볼지 선택하기 전까지는 %1$s이(가) 모의고사에 포함되지 않아요.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="other">이번 모의고사는 %1$d문제였고, 실제 시험은 %2$s문제예요.</item>

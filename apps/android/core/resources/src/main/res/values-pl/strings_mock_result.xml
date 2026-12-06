@@ -40,7 +40,7 @@
   "mock_result_keep_them": "f413dba102feec6deed7ed49bd22d7b7c526fb00443627574597ef76b06972b0",
   "mock_result_left_at_timeout": "ff5c8a135452928a250fdc8e1bbcc5730635f5103b4c6962ba2b6bff0e2e463d",
   "mock_result_left_blank": "3a86ebb48032669e4492a1c07e43aa37ec48ce1e7baa3f570ed6dbf814d0b3fe",
-  "mock_result_left_out_choice": "8987e11a56f2651c79efd1182507e0ffeed464fcd214eda61289e54bf38d49a8",
+  "mock_result_left_out_choice": "5a1a33e98371f79bba65d58415a92e2f518c20760942b63d3941dcc04bf9417d",
   "mock_result_left_out_listening": "d76f55d44a7b8043056cfcd6aac15dcde959ae6e2230ecee4b9fe64e2b08feea",
   "mock_result_left_out_named": "b07591fe405c38d1cd14badbe9e930138481eaff4725918c4a21d66471db06e6",
   "mock_result_left_out_practical": "7c21ff0b7a51aed44a40783ef7686cb59f9d7bb697328ebba741d1644511b0a7",
@@ -189,7 +189,7 @@
     <string name="mock_result_left_out_practical_named">%1$s: tej części nie da się przeprowadzić w egzaminie próbnym.</string>
     <string name="mock_result_left_out_practical">Test praktyczny nie może być częścią egzaminu próbnego.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s: ta część pojawi się tu dopiero, gdy wybierzesz jej wariant.</string>
+    <string name="mock_result_left_out_choice">Nie uwzględnimy %1$s w egzaminach próbnych, dopóki nie wybierzesz, który egzamin zdajesz.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">Ten egzamin próbny obejmował %1$d z %2$s pytań prawdziwego egzaminu.</item>

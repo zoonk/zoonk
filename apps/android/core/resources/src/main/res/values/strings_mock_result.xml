@@ -63,7 +63,7 @@
     <string name="mock_result_left_out_practical_named">%1$s can\'t be part of a mock exam.</string>
     <string name="mock_result_left_out_practical">The practical test can\'t be part of a mock exam.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s isn\'t in it until you pick which one you take.</string>
+    <string name="mock_result_left_out_choice">%1$s isn\'t in your mock exams until you pick which one you take.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">This mock exam had %1$d of the exam\'s %2$s questions.</item>

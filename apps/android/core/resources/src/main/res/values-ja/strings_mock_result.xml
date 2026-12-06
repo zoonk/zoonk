@@ -40,7 +40,7 @@
   "mock_result_keep_them": "9598c8f1ff6b2cef1b433641299f42f225289428e8b2da607beb481a0630e467",
   "mock_result_left_at_timeout": "46d8d7129e9a40e5c69899eb14a98391a734cb5ddc67a4ddfb70ee71936fe7f9",
   "mock_result_left_blank": "561d26a1259414528e352598af4a1fc14986fdcb3599c069a1ca34f4b34d65a8",
-  "mock_result_left_out_choice": "1b5af955335846c6f582469286343e1e2ccaf7d0fd19c8e3880f4e71da7187c5",
+  "mock_result_left_out_choice": "5be2b8ba9db2065c2ea2014fecfd61c918609403a2e329b8cac6b5044e228ded",
   "mock_result_left_out_listening": "47e8524bd8491ef5e2cc0c933fbd3fbeda9fe62958594c4dcea8c8734b2ba4d0",
   "mock_result_left_out_named": "15fab71defb78d367e0acdbeb4d412b3c427f02bc022fa3e494877f3357e735a",
   "mock_result_left_out_practical": "8f806bc5cd7b61714144996525c020af6cbec14df6ab43fd5d419b61283fcfcd",
@@ -189,7 +189,7 @@
     <string name="mock_result_left_out_practical_named">%1$sは模試では実施できません。</string>
     <string name="mock_result_left_out_practical">実技試験は模試では実施できません。</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$sは、どれを受けるか選ぶまで模試に含まれません。</string>
+    <string name="mock_result_left_out_choice">%1$sは、受ける模試を選ぶまで模試に含まれません。</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="other">この模試は%1$d問で、本試験は全%2$s問です。</item>

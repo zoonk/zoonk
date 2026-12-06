@@ -40,7 +40,7 @@
   "mock_result_keep_them": "c99069087de62b0086e60d2cdf9fcb2c9156eddd4f9ecf08bb2bbc23e132d281",
   "mock_result_left_at_timeout": "6d1d1329f9f9c56745dda2cdf09d064176ea5c63e7c250ac14c00edd8686d573",
   "mock_result_left_blank": "8e4c47c57d52f06c0d58f6a354cfff5d18da2484707f7d6919846245d630772a",
-  "mock_result_left_out_choice": "f8b3a874f1c99026a0ba5f84170069a363399c9b2080d4a4eb814ec002a86393",
+  "mock_result_left_out_choice": "523270d51978248a13637abe98e1cdd13de38e5692e20c5ef7e45d7de9de1b31",
   "mock_result_left_out_listening": "fac5e22f3ec40cca65f68392102d77e85a1f952a71a970d51e46a5890094a349",
   "mock_result_left_out_named": "49f91d9aeae7130c246c90a88bae13d36a97e9f3a5938cc303e447c327a016fc",
   "mock_result_left_out_practical": "8408ad1c3dbcd1bed0da389e81bce5afad66e521648b3fd4ecad4bf88f8b5568",
@@ -189,7 +189,7 @@
     <string name="mock_result_left_out_practical_named">%1$s kann nicht Teil einer Probeprüfung sein.</string>
     <string name="mock_result_left_out_practical">Die praktische Prüfung kann nicht Teil einer Probeprüfung sein.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s ist erst dabei, wenn du eine Variante ausgewählt hast.</string>
+    <string name="mock_result_left_out_choice">%1$s ist in deinen Probeprüfungen nicht enthalten, bis du auswählst, welche du ablegst.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">Diese Probeprüfung hatte %1$d Frage. Die echte Prüfung hat %2$s.</item>

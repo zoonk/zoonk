@@ -40,7 +40,7 @@
   "mock_result_keep_them": "6d91cbeab3424ced0151e7fd592134f4e3d69e38b2684ff793e46a44b0d575dc",
   "mock_result_left_at_timeout": "dd808f4f00fa25741cd936b19184fa80e67cab22503d9deb60dd883896c2ef4f",
   "mock_result_left_blank": "bbc0b69f1657254f341f2e39b92688f6c0dd85f2b7082ef974cba03a9a3ba903",
-  "mock_result_left_out_choice": "17f3106e1e4cdcc9b1d5afc4d2e2612c20ebcce9b1395467bd7f38fd2f57c091",
+  "mock_result_left_out_choice": "4bef1887743c2e0d4c603581d5d54de3204884785dbce480098091302efe92a9",
   "mock_result_left_out_listening": "a29c1ad56471fb2e3fa050943bb5e95391e862bc4bedffedbbd33b347341fc59",
   "mock_result_left_out_named": "9b72e2e8013db81679867f1170e7125dfdaef84c5d1da50a8f94f1601c90d39e",
   "mock_result_left_out_practical": "1f5ec6f01b64cd64c419063298817581c4db0a5cf0562caea242ddaf8e80ea95",
@@ -189,7 +189,7 @@
     <string name="mock_result_left_out_practical_named">Non si può includere %1$s in una simulazione.</string>
     <string name="mock_result_left_out_practical">La prova pratica non può far parte di una simulazione.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">La simulazione non include %1$s finché non scegli quale prova sostenere.</string>
+    <string name="mock_result_left_out_choice">%1$s non compare nelle tue simulazioni finché non scegli quale esame sostenere.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">Questa simulazione comprendeva %1$d delle %2$s domande dell’esame.</item>

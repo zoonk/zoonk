@@ -40,7 +40,7 @@
   "mock_result_keep_them": "27a333538d390f2625ae253b2fa835a935274d6fa04e2c2e133b3615ceb5639c",
   "mock_result_left_at_timeout": "c07d8fdd7ef8c7a78bce8b470edd479225f2d589f50db8bc8092b81271dd7ffe",
   "mock_result_left_blank": "5cef8730f6afcb44f2d729387e7198c7181e2824e54a514f847f8f0bbb00639d",
-  "mock_result_left_out_choice": "89523651b34af19520708b62a530121278ed0fb59cf98fa84beeef8271a4730a",
+  "mock_result_left_out_choice": "5b651c137fb2706675416e809a0a06073943723e093ec07ff6949886e4d5f1e0",
   "mock_result_left_out_listening": "851f11df1ab327a7c6ca645917a4a86dcf411d4d9b4ffcbdd12420b5ad3f3a84",
   "mock_result_left_out_named": "9d498792244e22c631aba6dc16e893057f5ff4d54bfdc29434b935ceeeedb24a",
   "mock_result_left_out_practical": "b60f5ab721e766eacade34b184fecef51f9106a18aea945b54eca8818e6fb7b5",
@@ -189,7 +189,7 @@
     <string name="mock_result_left_out_practical_named">%1$s deneme sınavında yer alamaz.</string>
     <string name="mock_result_left_out_practical">Uygulamalı sınav deneme sınavında yer alamaz.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s, hangisine gireceğini seçene kadar deneme sınavına dahil edilmez.</string>
+    <string name="mock_result_left_out_choice">Hangi deneme sınavına gireceğini seçene kadar %1$s deneme sınavlarında yer almaz.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">Bu deneme sınavında %1$d soru vardı; asıl sınavda %2$s soru var.</item>
