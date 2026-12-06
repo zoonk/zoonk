@@ -127,6 +127,7 @@ test("an Outcome section counts only as the body's first heading, with something
   const filled = "Fixes #3\n\n## Outcome\n\nThe chart shows the census figures.";
 
   expect(opensWithOutcome(filled)).toBe(true);
+  expect(opensWithOutcome("## Outcome\n\n### Case\n\nA nurse new to one specialty.")).toBe(true);
   expect(opensWithOutcome("## Outcome\n\n## What changes\n\nA check runs.")).toBe(false);
   expect(opensWithOutcome("## Outcome\n\n<!-- to do -->\n\n## What changes")).toBe(false);
   expect(opensWithOutcome("## What changes\n\nA check.\n\n## Outcome\n\nLater.")).toBe(false);

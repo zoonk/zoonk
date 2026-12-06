@@ -36,7 +36,9 @@ export function opensWithOutcome(body: string): boolean {
     return false;
   }
 
-  const next = nodes.findIndex((node, index) => index > first && node.type === "heading");
+  const next = nodes.findIndex(
+    (node, index) => index > first && node.type === "heading" && node.depth <= heading.depth,
+  );
   const section = nodes.slice(first + 1, next === -1 ? undefined : next);
 
   return section.some((node) => node.type !== "html" && text(node).trim() !== "");
