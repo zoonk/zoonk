@@ -221,7 +221,7 @@ export const playableLibraryLessonResponseSchema = z
         .nullable()
         .meta({
           description:
-            "When the signed-up learner's active goal asks one narrow question: what this lesson settles in it. While it's set, the lesson's tutor also offers \"Why am I studying this?\", sent as the learner's own question (no `suggestion`), so it's answered for their goal. Never shown on the lesson's screens",
+            "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
         }),
       lesson: z.object({
         ...lessonOutlineShape,
