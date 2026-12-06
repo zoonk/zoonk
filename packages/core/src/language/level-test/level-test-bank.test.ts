@@ -32,7 +32,13 @@ import { finishLanguageLevelTest } from "./finish-language-level-test";
 import { getLanguageLevelTest } from "./get-language-level-test";
 import { LANGUAGE_LEVEL_TEST_OFFER, levelTestBankSchema } from "./level-test-contract";
 import { prepareLanguageLevelTest } from "./prepare-language-level-test";
-import { listLevelTestPassagesToVoice, voiceLevelTestPassage } from "./prepare-level-test-audio";
+import {
+  findOwedLevelTestAudio,
+  listLevelTestPassagesToVoice,
+  listOwedLevelTestAudio,
+  settleLevelTestAudio,
+  voiceLevelTestPassage,
+} from "./prepare-level-test-audio";
 import {
   claimLevelTestBank,
   releaseLevelTestBankClaim,
@@ -203,6 +209,16 @@ async function answerReadingQuestions(goalId: string, count = 1) {
   }
 
   return view;
+}
+
+async function findOwedOrThrow(pair: Pair) {
+  const owed = await findOwedLevelTestAudio(pair);
+
+  if (!owed) {
+    throw new Error("Expected the bank to owe audio");
+  }
+
+  return owed;
 }
 
 function findRow(pair: Pair) {
@@ -571,6 +587,69 @@ describe("placement listening audio", () => {
     expect(retriedRow.content).toStrictEqual(questions);
     expect(generateLevelTestBankPart).toHaveBeenCalledTimes(BANK_CALLS);
     expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length + 1);
+  });
+
+  it("owes a bank's audio until every passage has a clip, and stops after three failed runs", async () => {
+    const pair = freshPair();
+    mockWriter(crypto.randomUUID());
+
+    vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
+      data: null,
+      error: new Error("Voice unavailable"),
+    });
+
+    await writeLevelTestBank({ pair });
+    const firstRun = await findOwedOrThrow(pair);
+
+    expect(firstRun.audioFailures).toBe(0);
+
+    await voiceBank(pair);
+    await settleLevelTestAudio({ owed: firstRun, pair });
+    await settleLevelTestAudio({ owed: firstRun, pair });
+    const secondRun = await findOwedOrThrow(pair);
+
+    expect(secondRun.audioFailures).toBe(1);
+    await expect(listOwedLevelTestAudio()).resolves.toContainEqual(pair);
+
+    await voiceBank(pair);
+    await settleLevelTestAudio({ owed: secondRun, pair });
+
+    await expect(findOwedLevelTestAudio(pair)).resolves.toBeNull();
+    await expect(listOwedLevelTestAudio()).resolves.not.toContainEqual(pair);
+
+    const failing = freshPair();
+    mockWriter(crypto.randomUUID());
+    await writeLevelTestBank({ pair: failing });
+
+    for (const run of [1, 2, 3]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each run counts on from the last.
+      const owed = await findOwedOrThrow(failing);
+
+      expect(owed.audioFailures).toBe(run - 1);
+
+      // oxlint-disable-next-line no-await-in-loop -- Each run counts on from the last.
+      await settleLevelTestAudio({ owed, pair: failing });
+    }
+
+    await expect(findOwedLevelTestAudio(failing)).resolves.toBeNull();
+    await expect(listOwedLevelTestAudio()).resolves.not.toContainEqual(failing);
+  });
+
+  it("keeps passages a later write added owed when an older run settles", async () => {
+    const pair = freshPair();
+    mockWriter(crypto.randomUUID());
+    await writeLevelTestBank({ pair });
+    await voiceBank(pair);
+    const olderRun = await findOwedOrThrow(pair);
+
+    await prisma.languageLevelTest.update({
+      data: { audioFailures: 0, audioOwedAt: new Date(olderRun.audioOwedAt.getTime() + 1) },
+      where: { languagePair: pair },
+    });
+
+    await settleLevelTestAudio({ owed: olderRun, pair });
+
+    await expect(findOwedLevelTestAudio(pair)).resolves.not.toBeNull();
   });
 
   it("prepares an existing text bank without rewriting it, including long advanced passages", async () => {

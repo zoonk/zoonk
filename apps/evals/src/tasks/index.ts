@@ -47,6 +47,7 @@ import { generateMockItemsTask } from "./generate-mock-items/task";
 import { goalConnectionsTask } from "./goal-connections/task";
 import { goalOpeningTask } from "./goal-opening/task";
 import { goalSpecificityTask } from "./goal-specificity/task";
+import { goalTutorNewGoalTask } from "./goal-tutor-new-goal/task";
 import { goalTutorSearchTask } from "./goal-tutor-search/task";
 import { goalTutorTask } from "./goal-tutor/task";
 import { gradeEssayTask } from "./grade-essay/task";
@@ -239,6 +240,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       questionGeneralityTask,
       goalTutorTask,
       goalTutorSearchTask,
+      goalTutorNewGoalTask,
     ],
   },
   {

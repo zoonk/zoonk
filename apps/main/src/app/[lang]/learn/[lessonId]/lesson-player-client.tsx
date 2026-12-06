@@ -22,6 +22,7 @@ import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
+import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
@@ -228,7 +229,10 @@ function LessonPlayerVisit({
   );
 
   if (reopenedBlockId) {
-    redirect({ href: `/session?block=${reopenedBlockId}`, locale });
+    redirect({
+      href: { pathname: "/session", query: { [SESSION_BLOCK_PARAM]: reopenedBlockId } },
+      locale,
+    });
   }
 
   return (

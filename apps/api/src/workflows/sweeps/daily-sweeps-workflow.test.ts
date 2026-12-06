@@ -42,6 +42,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { followUpsWorkflow } from "../follow-ups/follow-ups-workflow";
 import { freshnessWorkflow } from "../freshness/freshness-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
+import { levelTestAudioWorkflow } from "../language/level-test-audio-workflow";
 import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-workflow";
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
@@ -320,6 +321,38 @@ describe(dailySweepsWorkflow, () => {
       levelTestBankCheckWorkflow,
       [{ pair: { language: owed.language, targetLanguage: "es" } }],
       { hook: { token: `level-test-bank-check:${owed.language}:es` } },
+    ]);
+  });
+
+  it("starts a token-owned voicing run for each bank still owing audio, up to its third failed run", async () => {
+    const [owed, voiced, exhausted] = [
+      { ...bankRow(new Date()), audioOwedAt: new Date() },
+      { ...bankRow(new Date()), audioOwedAt: null },
+      { ...bankRow(new Date()), audioFailures: 3, audioOwedAt: new Date() },
+    ];
+
+    await prisma.languageLevelTest.createMany({ data: [owed, voiced, exhausted] });
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const runs = getStartMock().mock.calls.filter(
+      ([workflow]) => workflow === levelTestAudioWorkflow,
+    );
+
+    const started = runs.map(
+      ([, args]) => (args as [{ pair: { language: string } }])[0].pair.language,
+    );
+
+    expect(started).toContain(owed.language);
+    expect(started).not.toContain(voiced.language);
+    expect(started).not.toContain(exhausted.language);
+    expect(result.levelTestAudio).toBe(started.length);
+
+    expect(runs.find(([, args]) => JSON.stringify(args).includes(owed.language))).toStrictEqual([
+      levelTestAudioWorkflow,
+      [{ pair: { language: owed.language, targetLanguage: "es" } }],
+      { hook: { token: `level-test-audio:${owed.language}:es` } },
     ]);
   });
 

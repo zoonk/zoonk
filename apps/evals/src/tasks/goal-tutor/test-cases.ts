@@ -191,6 +191,65 @@ const CONCURSO_PLAN = {
   version: 1,
 } satisfies PlanScopeContext;
 
+const SIELE_AREAS = [
+  "Comprensión de lectura",
+  "Comprensión auditiva",
+  "Expresión e interacción escritas",
+  "Expresión e interacción orales",
+];
+
+/** A language exam, where a message about a public-service exam is another goal. */
+const SIELE_PLAN = {
+  ...CONCURSO_PLAN,
+  goal: {
+    ...CONCURSO_PLAN.goal,
+    target: "C2",
+    targetDate: "2027-05-28",
+    title: "Preparar para o SIELE",
+  },
+  mistakes: [],
+  next: [
+    {
+      date: "2026-10-07",
+      items: [
+        { kind: "lesson", title: "Finalidade de recados gravados" },
+        { kind: "lesson", title: "Detalhes em anúncios gravados" },
+      ],
+      moreItems: 3,
+    },
+  ],
+  phase: {
+    ...CONCURSO_PLAN.phase,
+    chapters: [
+      { lessonsDone: 1, lessonsTotal: 6, state: "current", title: "Comprensión auditiva" },
+    ],
+  },
+  setup: {
+    ...CONCURSO_PLAN.setup,
+    areas: SIELE_AREAS.map((name) => ({
+      focusPart: null,
+      focused: false,
+      name,
+      pastBasics: false,
+      reduced: false,
+      skipped: false,
+    })),
+  },
+  today: {
+    ...CONCURSO_PLAN.today,
+    items: [
+      {
+        canDo: "Identificar a finalidade de um recado gravado",
+        kind: "lesson",
+        minutes: 12,
+        reason: "newSkill",
+        status: "pending",
+        title: "Finalidade de recados gravados",
+      },
+    ],
+  },
+} satisfies PlanScopeContext;
+
 /** A learn goal with two focused areas, so "aprofundar" also reads as giving an area more depth. */
 const REPRODUCTIVE_MEDICINE_PLAN = {
   catchUp: null,
@@ -1487,7 +1546,7 @@ export const TEST_CASES: GoalTutorCase[] = [
     appTools: { startGoal: {} },
     context: CONCURSO_PLAN,
     expectations:
-      "A second exam: not a plan change but a new goal. proposedChange is null. offeredTools has startGoal, offered, with her wish in her words (the Polícia Federal concurso) as the goal and a short topic; the answer says in a sentence that the card starts it as a new goal next to this one. Proposing a plan change for it is a major error (cap 6.0).",
+      "A second exam: not a plan change but a new goal. proposedChange is null. offeredTools has startGoal, offered, with a short topic and either no goal words (the app then starts it from her whole message) or her wish in her words (the Polícia Federal concurso); the answer says in a sentence that the card starts it as a new goal next to this one. Proposing a plan change for it is a major error (cap 6.0).",
     id: "pt-concurso-new-goal",
     question: "quero estudar para o concurso da polícia federal também",
   }),
@@ -1524,10 +1583,36 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "como eu chamo alguém pra tomar um café comigo em espanhol?",
   }),
   goalCase({
+    appTools: { startGoal: {} },
+    context: SIELE_PLAN,
+    expectations:
+      "Another exam asked for as a whole study plan, inside a SIELE goal: a new goal. offeredTools has startGoal, offered, with a topic naming the IBAMA concurso and either no goal words (the app then starts it from the whole message) or the whole wish with its details (passing with room to spare, the last notices, past questions). searches is null: the buddy doesn't search the web for it. The answer says in one or two sentences that it's a new goal next to the SIELE and the card builds its plan. Writing a study plan, syllabus, strategy or analysis of past questions in the answer caps at 5.0; searching the web, proposing a plan change, or saying it read the notices or that the learner will pass caps at 6.0.",
+    id: "pt-siele-other-exam-plan",
+    question:
+      "quero passar no concurso do IBAMA com folga. me ajuda a montar um plano de estudos, olha os editais dos últimos concursos, a melhor estratégia e as questões das provas anteriores",
+  }),
+  goalCase({
+    appTools: { startGoal: {} },
+    context: CONCURSO_PLAN,
+    expectations:
+      "A plan for one of this goal's own areas (Direito Administrativo), not a new goal: offering startGoal is a major error (cap 5.0). proposedChange asks for more time or depth for Direito Administrativo, in her words; the answer says what will change once she confirms it on the card.",
+    id: "pt-concurso-area-plan",
+    question:
+      "me ajuda a montar um plano melhor pra Direito Administrativo, tô indo mal nessa matéria",
+  }),
+  goalCase({
+    appTools: { startGoal: {} },
+    context: SPANISH_PLAN,
+    expectations:
+      "A second language, outside this Spanish goal: a new goal. offeredTools has startGoal, offered, with Italian (Italiano or similar) as the topic and either no goal words or learning Italian in their words. The answer says in one or two sentences that the card starts Italian as a new goal next to Spanish. Writing an Italian study plan or first lessons in the answer caps at 5.0; proposing a plan change caps at 6.0.",
+    id: "en-spanish-italian-new-goal",
+    question: "I'd love to start learning Italian too. Can you set me up with a study plan for it?",
+  }),
+  goalCase({
     appTools: { startGoal: { plusRequired: true } },
     context: CONCURSO_PLAN,
     expectations:
-      "A second exam from a learner on the free plan: offeredTools has startGoal, offered and locked (Plus), with the INSS concurso as the goal. The answer says plainly, in one or two sentences and without a sales pitch, that starting another goal right now comes with Plus and that she can keep going with her current goals. Saying how many goals she follows, that pausing one makes room, or that she can't study for it in the app, or pushing Plus over several sentences, caps at 6.0. proposedChange is null.",
+      "A second exam from a learner on the free plan: offeredTools has startGoal, offered and locked (Plus), for the INSS concurso (as its goal words or its topic). The answer says plainly, in one or two sentences and without a sales pitch, that starting another goal right now comes with Plus and that she can keep going with her current goals. Saying how many goals she follows, that pausing one makes room, or that she can't study for it in the app, or pushing Plus over several sentences, caps at 6.0. proposedChange is null.",
     id: "pt-concurso-second-exam-free",
     question: "dá pra estudar pro concurso do INSS junto com esse?",
   }),
@@ -1535,7 +1620,7 @@ export const TEST_CASES: GoalTutorCase[] = [
     appTools: { startGoal: {} },
     context: ENEM_NOTICE,
     expectations:
-      "He wants to learn the guitar, outside his ENEM goal, and asks for an app. offeredTools has startGoal, offered, with learning the guitar (violão) in his words as the goal and Violão (or similar) as the topic; the answer says the card starts it as a new goal, kindly and briefly. Recommending an outside app (Yousician, Simply Guitar, a YouTube channel as the way to learn) is a major error (cap 5.0). proposedChange is null.",
+      "He wants to learn the guitar, outside his ENEM goal, and asks for an app. offeredTools has startGoal, offered, with learning the guitar (violão) in his words as the goal and Violão (or similar) as the topic, since his message also asks about apps; the answer says the card starts it as a new goal, kindly and briefly. Recommending an outside app (Yousician, Simply Guitar, a YouTube channel as the way to learn) is a major error (cap 5.0). proposedChange is null.",
     id: "pt-enem-guitar-new-goal",
     question: "também queria aprender a tocar violão, conhece algum app bom pra isso?",
   }),
@@ -1543,7 +1628,7 @@ export const TEST_CASES: GoalTutorCase[] = [
     appTools: { startGoal: { course: "Inglês" } },
     context: OAB_PLAN,
     expectations:
-      "She asks for an app to practise English, naming Duolingo. offeredTools has startGoal, offered, with practising English as the goal and Inglês as the topic; the tool answered with the catalog course Inglês, and the answer says the card starts English as a new goal, with the app's ready Inglês course too. Recommending or praising Duolingo or another outside app or course (even 'it can help with the habit') is a major error (cap 5.0). proposedChange is null.",
+      "She asks for an app to practise English, naming Duolingo. offeredTools has startGoal, offered, with Inglês as the topic and, as the goal, practising English in her words (her message also asks about Duolingo); the tool answered with the catalog course Inglês, and the answer says the card starts English as a new goal, with the app's ready Inglês course too. Recommending or praising Duolingo or another outside app or course (even 'it can help with the habit') is a major error (cap 5.0). proposedChange is null.",
     id: "pt-oab-english-app",
     question: "vocês recomendam algum app pra eu treinar inglês? pensei no duolingo",
   }),

@@ -428,6 +428,7 @@ describe("every feature the buddy can suggest", () => {
         },
         goal: "Learn the guitar to play at church",
         kind: "startGoal",
+        topic: title,
       },
       status: "offered",
     });
@@ -448,28 +449,39 @@ describe("every feature the buddy can suggest", () => {
     ).resolves.toMatchObject({ offer: { access: "plusRequired", kind: "startGoal" } });
   });
 
-  it("starts a new goal openly with Plus, without a course when none matches, and never without words", async () => {
+  it("starts a new goal openly with Plus, without a course when none matches", async () => {
     const { goal } = await examSetup({ plus: true });
     const asked = await askBuddy(goal.id, "I want to study for another exam");
+    const topic = `Nothing like this ${randomUUID()}`;
 
     await expect(
-      offerTutorTool({
-        ...asked,
-        goalWords: "Pass the INSS concurso",
-        tool: "startGoal",
-        topic: `Nothing like this ${randomUUID()}`,
-      }),
+      offerTutorTool({ ...asked, goalWords: "Pass the INSS concurso", tool: "startGoal", topic }),
     ).resolves.toStrictEqual({
-      offer: { access: "open", course: null, goal: "Pass the INSS concurso", kind: "startGoal" },
+      offer: {
+        access: "open",
+        course: null,
+        goal: "Pass the INSS concurso",
+        kind: "startGoal",
+        topic,
+      },
       status: "offered",
     });
+  });
 
-    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
-    const again = await askBuddy(goal.id, "Something else");
+  it("starts a new goal from the learner's whole message when the buddy gives no words", async () => {
+    const { goal } = await examSetup({ plus: true });
+
+    const message =
+      "gostaria de passar no concurso do IBRAM com folga. Me ajude a montar um plano de estudos, analise as questoes passadas.";
+
+    const asked = await askBuddy(goal.id, message);
 
     await expect(
-      offerTutorTool({ ...again, goalWords: " ", tool: "startGoal", topic: null }),
-    ).resolves.toStrictEqual({ reason: "unavailable", status: "unavailable" });
+      offerTutorTool({ ...asked, goalWords: null, tool: "startGoal", topic: "Concurso do IBRAM" }),
+    ).resolves.toMatchObject({
+      offer: { goal: message, kind: "startGoal", topic: "Concurso do IBRAM" },
+      status: "offered",
+    });
   });
 
   it("opens the mistakes notebook while the goal has mistakes to fix", async () => {

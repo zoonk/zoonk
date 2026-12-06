@@ -582,7 +582,7 @@ describe("pictures questions are asked about", () => {
     ).resolves.toStrictEqual({ status: "none" });
   });
 
-  it("numbers a question's picture from its parts, in order, and draws no words", async () => {
+  it("numbers a question's picture from its parts, in order, draws no words and holds it for its check", async () => {
     const lesson = await libraryLessonFixture();
 
     const step = await libraryStepFixture({
@@ -601,9 +601,9 @@ describe("pictures questions are asked about", () => {
     mockSearchTerms([]);
     mockDrawnImages([await drawTestImage()]);
 
-    await expect(createStepImage({ stepId: step.id })).resolves.toMatchObject({
-      status: "generated",
-    });
+    const outcome = await createStepImage({ stepId: step.id });
+
+    expect(outcome).toMatchObject({ heldForCheck: true, status: "generated" });
 
     expect(sceneSpy).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -612,12 +612,16 @@ describe("pictures questions are asked about", () => {
       }),
     );
 
-    const linked = await prisma.step.findUniqueOrThrow({
-      include: { mediaAsset: true },
-      where: { id: step.id },
+    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
+      mediaAssetId: null,
+      pictureAvailableAt: null,
     });
 
-    expect(linked.mediaAsset?.scene).toMatchObject({
+    const asset = await prisma.mediaAsset.findUniqueOrThrow({
+      where: { id: "mediaAssetId" in outcome ? outcome.mediaAssetId : "" },
+    });
+
+    expect(asset.scene).toMatchObject({
       labels: [
         { target: "pointing at the petal", text: "1" },
         { target: "pointing at the stigma", text: "2" },
@@ -625,6 +629,6 @@ describe("pictures questions are asked about", () => {
       ],
     });
 
-    expect(linked.mediaAsset?.language).toBeNull();
+    expect(asset.language).toBeNull();
   });
 });

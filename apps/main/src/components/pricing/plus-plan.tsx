@@ -1,6 +1,7 @@
 import { Variant, VariantSwitch, VariantSwitchOption } from "@/components/public/variant-switch";
 import { getAppLocale } from "@/i18n/locale";
-import { Link, getPathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { getLoginPath } from "@/lib/auth/login-href";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -59,13 +60,12 @@ export async function PlusLoginLink({
 }) {
   const t = await getExtracted();
   const locale = await getAppLocale();
-  const login = getPathname({ href: "/login", locale });
-  const subscription = getPathname({ href: "/subscription", locale });
 
-  const getHref = (period?: BillingPeriod) => {
-    const next = period ? `${subscription}?${BILLING_PERIOD_PARAM}=${period}` : subscription;
-    return `${login}?next=${encodeURIComponent(next)}`;
-  };
+  const getHref = (period?: BillingPeriod) =>
+    getLoginPath({
+      locale,
+      next: { pathname: "/subscription", query: period ? { [BILLING_PERIOD_PARAM]: period } : "" },
+    });
 
   if (!hasChoice) {
     return (

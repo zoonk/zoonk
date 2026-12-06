@@ -1,7 +1,8 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { MainDocumentLink } from "@/components/main-document-link";
 import { getAppLocale } from "@/i18n/locale";
-import { Link, getPathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { type AppHref, getLoginPath } from "@/lib/auth/login-href";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { getSession } from "@zoonk/core/users/get-session";
 import { AccountAskMark } from "@zoonk/learn/_components/account-ask";
@@ -37,11 +38,10 @@ type Gate = {
 };
 
 /** A guest is asked for an account; a browser whose session ended is told so, since its plan is still there. */
-async function readGate({ ended, next }: { ended?: boolean; next: string }): Promise<Gate> {
+async function readGate({ ended, next }: { ended?: boolean; next: AppHref }): Promise<Gate> {
   const session = await getSession();
   const locale = await getAppLocale();
-  const back = encodeURIComponent(getPathname({ href: next, locale }));
-  const login = `${getPathname({ href: "/login", locale })}?next=${back}`;
+  const login = getLoginPath({ locale, next });
 
   if (session?.user.isAnonymous) {
     return { kind: "account", login };
@@ -131,7 +131,7 @@ export async function AuthGate({
   className?: string;
   ended?: boolean;
   heading?: "h1" | "h2";
-  next: string;
+  next: AppHref;
 }) {
   const t = await getExtracted();
   const gate = await readGate({ ended, next });
@@ -180,7 +180,7 @@ export async function AuthGate({
 }
 
 /** A task's gate, in the task's own frame: its ✕ leaves for the home page, as its not-found does. */
-export async function AuthGateScreen({ next }: { next: string }) {
+export async function AuthGateScreen({ next }: { next: AppHref }) {
   const gate = await readGate({ next });
   const words = await getGateWords(gate);
 
@@ -260,7 +260,7 @@ export async function AuthGatePage({
 }: {
   description: string;
   ended?: boolean;
-  next: string;
+  next: AppHref;
   title: string;
 }) {
   const gate = await readGate({ ended, next });
