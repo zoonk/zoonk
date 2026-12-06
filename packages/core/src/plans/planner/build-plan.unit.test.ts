@@ -2942,6 +2942,24 @@ describe("conversation-focused language plans", () => {
     expect(calls.map((call) => call.minutes)).toStrictEqual([2, 2, 2, 2, 2]);
   });
 
+  it("keeps a unit's pending call when its last lesson finishes", () => {
+    const input = { ...languagePlan(3), unitCalls };
+    const saved = saveWithFacts(input);
+    const first = saved.find((item) => item.kind === "lesson")?.chapterId;
+
+    const items = saved.map((item) =>
+      item.kind === "lesson" && item.chapterId === first
+        ? { ...item, completedAt: TODAY, status: "done" as const }
+        : item,
+    );
+
+    const rebuilt = buildPlan({ ...input, items, mode: "automatic" });
+
+    expect(rebuilt.items).toContainEqual(
+      expect.objectContaining({ chapterId: first, key: `call:${first}`, status: "todo" }),
+    );
+  });
+
   it("keeps the free rows without charging the calendar study time", () => {
     const input = languagePlan(6);
     const free = buildPlan({ ...input, unitCalls: { ...unitCalls, plus: false } });
