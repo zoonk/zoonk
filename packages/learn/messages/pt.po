@@ -10379,7 +10379,7 @@ msgstr "O Pegadinha vai aparecer na {day}."
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "wEr1sG"
 msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "Pelo que você contou sobre seu trabalho, suas próximas aulas vão usar os termos e as situações da área. As aulas concluídas continuam concluídas."
+msgstr "Pelo que você contou sobre seu trabalho, suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas."
 
 #. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
 #: src/plan-diff/use-change-consequence.ts
@@ -10391,7 +10391,7 @@ msgstr "Pelo que você contou sobre seu trabalho, suas próximas aulas vão expl
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "iuXLr1"
 msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "Você pediu para aprofundar algumas vezes, então suas próximas aulas vão usar os termos e exemplos da área. As aulas que você já concluiu continuam concluídas."
+msgstr "Você pediu para aprofundar algumas vezes, então suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas."
 
 #. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
 #: src/plan-diff/use-change-consequence.ts
@@ -10403,13 +10403,13 @@ msgstr "Suas primeiras aulas foram difíceis, então as próximas vão explicar 
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "ftO1OT"
 msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "Suas próximas aulas vão usar os termos e casos da área. Aulas concluídas continuam concluídas."
+msgstr "Suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas."
 
 #. What switching to lessons for someone new to the goal's field does
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "b43RKp"
 msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "Suas próximas aulas vão explicar os termos da área conforme eles aparecerem. Aulas concluídas continuam concluídas."
+msgstr "Suas próximas aulas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas."
 
 #: src/plan-diff/use-change-rows.ts
 #: src/plan/plan-fit-suggestion.tsx

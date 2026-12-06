@@ -1348,15 +1348,15 @@
     <!-- Says the goal's lessons are now written for anyone, explaining the field's terms -->
     <string name="plan_change_lessons_everyone">Aulas para todo mundo a partir de agora.</string>
     <!-- What switching to lessons for someone who works in the goal's field does -->
-    <string name="plan_effect_audience_practitioner">Suas próximas aulas vão usar os termos e casos da área. Aulas concluídas continuam concluídas.</string>
+    <string name="plan_effect_audience_practitioner">Suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
-    <string name="plan_effect_audience_general">Suas próximas aulas vão explicar os termos da área conforme eles aparecerem. Aulas concluídas continuam concluídas.</string>
+    <string name="plan_effect_audience_general">Suas próximas aulas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas.</string>
     <!-- Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does -->
-    <string name="plan_effect_audience_practitioner_background">Pelo que você contou sobre seu trabalho, suas próximas aulas vão usar os termos e as situações da área. As aulas concluídas continuam concluídas.</string>
+    <string name="plan_effect_audience_practitioner_background">Pelo que você contou sobre seu trabalho, suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas.</string>
     <!-- Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does -->
     <string name="plan_effect_audience_general_background">Pelo que você contou sobre seu trabalho, suas próximas aulas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas.</string>
     <!-- Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does -->
-    <string name="plan_effect_audience_practitioner_go_deeper">Você pediu para aprofundar algumas vezes, então suas próximas aulas vão usar os termos e exemplos da área. As aulas que você já concluiu continuam concluídas.</string>
+    <string name="plan_effect_audience_practitioner_go_deeper">Você pediu para aprofundar algumas vezes, então suas próximas aulas vão usar os termos e casos da área. As aulas concluídas continuam concluídas.</string>
     <!-- Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does -->
     <string name="plan_effect_audience_general_hard_lessons">Suas primeiras aulas foram difíceis, então as próximas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas.</string>
     <string name="plan_change_topics_added">%1$s entrou no seu plano.</string>

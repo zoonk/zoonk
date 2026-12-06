@@ -93,7 +93,7 @@
 - “End date” (a plan’s): “data final”, not “data de término”
 - “left out”: “ficar de fora”, not “pulado” or “ignorado”
 - “skipped” (known through placement): “pulado”, not “ignorado”
-- Whom a goal's lessons are written for: “for someone in the field”, “I work in this field”: “quem trabalha na área”, not “quem já atua”; “for someone new to the field”: “quem está começando na área”
+- Whom a goal's lessons are written for: “I work in this field”: “Trabalho nessa área”, not “Já atuo”; “I'm new to this field”: “Estou começando nessa área”; “the field's terms and cases”: “os termos e casos da área”; “Finished lessons stay done”: “As aulas concluídas continuam concluídas”
 - “Daily study time”, the setting's name, and “Time a day” as a label (how long the learner studies each day): “Tempo diário”, not “Tempo por dia”
 
 ## Buddy names
