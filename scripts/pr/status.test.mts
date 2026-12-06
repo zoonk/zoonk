@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { type PrFacts } from "./pr-facts.mts";
-import { lacksOutcome, prProgress } from "./status.mts";
+import { opensWithOutcome, prProgress } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
@@ -9,6 +9,7 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
       { name: "vitest", outcome: "passed", workflow: "Vitest" },
     ],
+    closesIssues: false,
     conflicts: false,
     headSha: "abc",
     isDraft: false,
@@ -108,19 +109,26 @@ test("cubic counts only while its check on the head commit runs", () => {
   expect(prProgress(facts()).running).toStrictEqual([]);
 });
 
-test("a PR that closes an issue isn't done until its body states the outcome on the issue's case", () => {
-  const closing = "Fixes #12\n\n## What changes\n\nA check runs.";
-  const stated = `${closing}\n\n## Outcome\n\nTheir plan starts where they are.`;
-  const mentioning = "Mentions #12 without closing it.";
+test("a PR that closes an issue isn't done until its body opens with the outcome on the issue's case", () => {
+  const changes = "## What changes\n\nA check runs.";
+  const outcome = "## Outcome\n\nTheir first lessons start where what they know ends.";
 
-  expect(prProgress(facts({ body: closing })).problems).toHaveLength(1);
-  expect(prProgress(facts({ body: stated })).problems).toStrictEqual([]);
-  expect(prProgress(facts({ body: mentioning })).problems).toStrictEqual([]);
+  expect(prProgress(facts({ body: changes, closesIssues: true })).problems).toHaveLength(1);
+
+  expect(
+    prProgress(facts({ body: `Fixes #12\n\n${outcome}\n\n${changes}`, closesIssues: true }))
+      .problems,
+  ).toStrictEqual([]);
+
+  expect(prProgress(facts({ body: changes })).problems).toStrictEqual([]);
 });
 
-test("every GitHub closing form counts as closing an issue", () => {
-  expect(lacksOutcome("Closes zoonk/zoonk#3")).toBe(true);
-  expect(lacksOutcome("resolved: #3")).toBe(true);
-  expect(lacksOutcome("Fixes https://github.com/zoonk/zoonk/issues/3")).toBe(true);
-  expect(lacksOutcome("Refs #3")).toBe(false);
+test("an Outcome section counts only as the body's first heading, with something in it", () => {
+  const filled = "Fixes #3\n\n## Outcome\n\nThe chart shows the census figures.";
+
+  expect(opensWithOutcome(filled)).toBe(true);
+  expect(opensWithOutcome("## Outcome\n\n## What changes\n\nA check runs.")).toBe(false);
+  expect(opensWithOutcome("## Outcome\n\n<!-- to do -->\n\n## What changes")).toBe(false);
+  expect(opensWithOutcome("## What changes\n\nA check.\n\n## Outcome\n\nLater.")).toBe(false);
+  expect(opensWithOutcome("Example:\n\n```md\n## Outcome\n\nText\n```")).toBe(false);
 });
