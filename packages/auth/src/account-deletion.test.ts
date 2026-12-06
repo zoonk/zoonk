@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { del, list } from "@vercel/blob";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureAccountDeletionCleanup,
@@ -439,6 +440,33 @@ describe("deleting a learner's private files", () => {
     ]);
 
     await expect(prisma.spokenTake.count({ where: { id } })).resolves.toBe(0);
+  });
+
+  it("account deletion waits when its recording exists but the blob store is unavailable", async () => {
+    const user = await createTestUser();
+    const id = randomUUID();
+    const recordingPath = `audio/${user.id}/${id}.webm`;
+    const recordingUrl = `https://store.private.blob.vercel-storage.com/${recordingPath}`;
+
+    await spokenTakeFixture({
+      id,
+      recordingPath,
+      recordingUrl,
+      sharedAt: new Date(),
+      userId: user.id,
+    });
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
+
+    await expect(deleteUserDependenciesBeforeAuthDelete(user)).rejects.toThrow(
+      "The private Blob store isn't configured",
+    );
+
+    await expect(prisma.spokenTake.findUnique({ where: { id } })).resolves.toMatchObject({
+      recordingPath,
+      recordingUrl,
+      userId: user.id,
+    });
   });
 
   it("stops the deletion when the files can't be deleted, so a retry finishes it", async () => {

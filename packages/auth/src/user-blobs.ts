@@ -69,7 +69,7 @@ async function findMovedPictures(tx: TransactionClient, userId: string): Promise
  */
 async function deleteTakesAndRecordings(
   tx: TransactionClient,
-  { store, userIds }: { store: PrivateStore; userIds: string[] },
+  { store, userIds }: { store: PrivateStore | null; userIds: string[] },
 ): Promise<void> {
   const takes = await tx.spokenTake.findMany({
     select: { recordingPath: true, recordingUrl: true },
@@ -83,8 +83,13 @@ async function deleteTakesAndRecordings(
     .map((take) => take.recordingUrl ?? take.recordingPath)
     .filter((file): file is string => file !== null);
 
+  const configuredStore = files.length > 0 ? (store ?? getPrivateBlobStore()) : null;
+
   await tx.spokenTake.deleteMany({ where: { userId: { in: userIds } } });
-  await Promise.all(chunk(files, PAGE_SIZE).map((page) => del(page, store)));
+
+  if (configuredStore) {
+    await Promise.all(chunk(files, PAGE_SIZE).map((page) => del(page, configuredStore)));
+  }
 }
 
 async function deleteListedFiles({
@@ -117,8 +122,16 @@ async function deleteListedFiles({
 
 /** Listing can run before the lock. Only the transaction that still owns the learners deletes files. */
 export async function prepareUserBlobDeletion(folderOwners: string[]) {
-  if (!isPrivateBlobStoreConfigured() || getEnvironment() === "e2e") {
+  if (getEnvironment() === "e2e") {
     return null;
+  }
+
+  if (!isPrivateBlobStoreConfigured()) {
+    return async (tx: TransactionClient, userIds: string[]) => {
+      if (userIds.length > 0) {
+        await deleteTakesAndRecordings(tx, { store: null, userIds });
+      }
+    };
   }
 
   const store = getPrivateBlobStore();
