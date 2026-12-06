@@ -180,9 +180,7 @@ export function MapLegend({
               aria-expanded={isPicked}
               className={cn(
                 "focus-visible:ring-ring/50 min-h-control flex w-full items-center gap-2 rounded-lg px-2 text-start text-sm outline-none focus-visible:ring-[3px] motion-safe:transition-colors",
-                isPicked
-                  ? "bg-muted ring-border font-medium ring-1 ring-inset"
-                  : "hover:bg-muted/60",
+                isPicked ? "bg-muted ring-border ring-1 ring-inset" : "hover:bg-muted/60",
                 isDimmed && "text-muted-foreground",
               )}
               onClick={() => onSelect(isPicked ? null : { classIndex: index, kind: "class" })}

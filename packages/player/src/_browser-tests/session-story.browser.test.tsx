@@ -6,7 +6,7 @@ import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";
-import { TestLink } from "../_test-utils/render-lesson-player";
+import { PreviewLink } from "../preview/preview-link";
 
 const DONE: StoryBeat = {
   brainPower: 12,
@@ -35,7 +35,7 @@ const ENDED: StoryMoment = {
 
 const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   analytics: { track: vi.fn() },
-  linkComponent: (props) => <TestLink {...props}>{props.children}</TestLink>,
+  linkComponent: PreviewLink,
   loadCountries: () => Promise.resolve([]),
   routes: {
     buddy: "/buddy",

@@ -10,7 +10,7 @@ import { buildLesson } from "../preview/preview-lesson";
 import { regionsCheckContent } from "../preview/preview-maps";
 import { contentStep, explanationStep } from "../preview/preview-steps";
 
-const PHONE = { height: 812, width: 375 };
+const PHONE = { height: 900, width: 430 };
 
 function explanationWith(visual: object) {
   return explanationStep({
@@ -184,7 +184,7 @@ describe("thematic maps", () => {
         .element()
         .getBoundingClientRect().top;
 
-      await legendButton("Mais de 15%").click();
+      await legendButton("Mais de 10% a 15%").click();
 
       expect(
         page.getByRole("radio", { name: "Nordeste" }).element().getBoundingClientRect().top,
