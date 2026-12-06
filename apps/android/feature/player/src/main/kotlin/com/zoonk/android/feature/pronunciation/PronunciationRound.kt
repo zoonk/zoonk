@@ -11,6 +11,9 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.PendingTakeDisputes
+import com.zoonk.android.feature.audio.SpokenTakes
+import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceIssue
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -19,13 +22,16 @@ import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviews
 import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import java.util.UUID
 
 sealed interface RoundStep {
+    /** [disputed]: the learner said they said it right, so the take counts neither way. */
     data class Sentence(
         val index: Int,
         val grade: PronunciationAnswerGrade? = null,
+        val disputed: Boolean = false,
     ) : RoundStep
 
     data class Result(
@@ -34,8 +40,9 @@ sealed interface RoundStep {
 }
 
 /**
- * Main's `usePronunciationRound`. The round is counted once, at the end, and only when a sentence was
- * said. It keeps the sentences it started with, even if grading changes what's due.
+ * Main's `usePronunciationRound`. The round is counted once, at the end, and only when a take still counts: one the learner
+ * said they said right doesn't. A round with none ends without a result, back where it was opened ([ended]). It keeps the
+ * sentences it started with, even if grading changes what's due.
  */
 @Stable
 class PronunciationRound(
@@ -45,6 +52,8 @@ class PronunciationRound(
     val nextDay: PronunciationReviewsNextDay? = null,
     private val answer: suspend (reviewId: String, roundId: String, VoiceRecording) -> GradeOutcome<PronunciationAnswerGrade>,
     private val complete: suspend (roundId: String) -> MutationResult<PronunciationRoundResult>,
+    /** Where "I said it right" goes. */
+    private val takes: SpokenTakes? = null,
 ) {
     val roundId = UUID.randomUUID().toString()
 
@@ -60,7 +69,17 @@ class PronunciationRound(
     var finishFailures by mutableIntStateOf(0)
         private set
 
-    private var hasAnswers = false
+    /** Takes that count, a wrong one the learner didn't dispute included. */
+    private var counted by mutableIntStateOf(0)
+
+    /** Nothing said so far counts, so the round's end has no result to show. */
+    val countsNothing: Boolean get() = counted == 0
+
+    /** The wrong take in view, while it can still be disputed, with its recording. */
+    var dispute by mutableStateOf<TakeDispute?>(null)
+        private set
+
+    private val disputes = PendingTakeDisputes()
 
     /**
      * As in the lesson, a sentence's takes after a missed start go without the mic's startup, so a slow mic can't ask
@@ -77,6 +96,9 @@ class PronunciationRound(
 
     private val takeIssue = visit.outcome<VoiceIssue>()
 
+    /** The round ended with nothing that counts: its screen closes, back where it was opened. */
+    val ended = visit.outcome<Unit>()
+
     /** Why the take in view couldn't be graded. */
     val issue: VoiceIssue? get() = takeIssue.value
 
@@ -87,6 +109,9 @@ class PronunciationRound(
 
     var attempt = 0
         private set
+
+    /** The attempt whose take marked each sentence on the meter, as Apple's `markedTakes`: a late dispute un-marks only its own take. */
+    private var markedAttempts = emptyMap<Int, Int>()
 
     /**
      * A take answers the attempt it was recorded for. One from an earlier attempt, one that arrives
@@ -99,15 +124,23 @@ class PronunciationRound(
         val sentence = step as? RoundStep.Sentence ?: return
         if (attempt != this.attempt || sentence.grade != null || pending) return
         val index = sentence.index
+        val reviewId = sentences[index].id
         val started = visit.number
         val sent = if (missedStartAt == index) recording.withoutMicStartup() else recording
         pending = true
         try {
+            // A new answer counts every take held earlier in the round, so each dispute lands first.
+            disputes.await()
             val issue =
-                when (val outcome = answer(sentences[index].id.toString(), roundId, sent)) {
+                when (val outcome = answer(reviewId.toString(), roundId, sent)) {
                     is GradeOutcome.Graded -> {
-                        hasAnswers = true
+                        counted++
                         outcomes = outcomes + (index to if (outcome.value.isCorrect) TaskSegment.Right else TaskSegment.Wrong)
+                        markedAttempts = markedAttempts + (index to attempt)
+                        dispute =
+                            outcome.value.disputeId
+                                ?.takeIf { takes != null }
+                                ?.let { TakeDispute(it, sent) }
                         step = RoundStep.Sentence(index, grade = outcome.value)
                         takeIssue.clear()
                         null
@@ -140,6 +173,31 @@ class PronunciationRound(
         }
     }
 
+    /**
+     * "I said it right" on the take in view. Once the server takes it back, the take counts neither way: its sentence is
+     * neither right nor wrong on the meter, and nothing of the review changes. Continue and Try again don't wait for it.
+     */
+    suspend fun disputeTake() {
+        val held = dispute ?: return
+        val takes = takes ?: return
+        val index = (step as? RoundStep.Sentence)?.index ?: return
+        val takeAttempt = attempt
+        disputes.dispute(held, takes) {
+            counted--
+            // Try again on this sentence started another take, whose outcome stays.
+            if (markedAttempts[index] == takeAttempt) outcomes = outcomes + (index to TaskSegment.Read)
+            val shown = step as? RoundStep.Sentence
+            if (shown?.index == index && attempt == takeAttempt) step = shown.copy(disputed = true)
+        }
+    }
+
+    /** "Send recording" under "Not counted": the take's own bytes, which Continue never waits for. */
+    suspend fun sendTakeRecording() {
+        val held = dispute ?: return
+        val takes = takes ?: return
+        held.sendRecording(takes)
+    }
+
     /** The learner said no to the microphone this time; Record asks again. */
     fun refused() = takeIssue.send(visit.number, VoiceIssue.Refused)
 
@@ -147,6 +205,8 @@ class PronunciationRound(
         val index = (step as? RoundStep.Sentence)?.index ?: return
         attempt++
         outcomes = outcomes - index
+        markedAttempts = markedAttempts - index
+        dispute = null
         takeIssue.clear()
         step = RoundStep.Sentence(index)
     }
@@ -155,6 +215,7 @@ class PronunciationRound(
         val index = (step as? RoundStep.Sentence)?.index ?: return
         if (index !in outcomes) outcomes = outcomes + (index to TaskSegment.Read)
         attempt++
+        dispute = null
         takeIssue.clear()
         if (index + 1 < sentences.size) {
             step = RoundStep.Sentence(index + 1)
@@ -163,13 +224,16 @@ class PronunciationRound(
         finish()
     }
 
+    /** Busy from the tap, as the web's See result is while the last dispute decides: no new take starts under a round that's ending. */
     suspend fun finish() {
-        if (!hasAnswers) {
-            step = RoundStep.Result(null)
-            return
-        }
+        val started = visit.number
         pending = true
         try {
+            disputes.await()
+            if (counted == 0) {
+                ended.send(started, Unit)
+                return
+            }
             when (val result = complete(roundId)) {
                 is MutationResult.Done -> {
                     finishFailures = 0
@@ -203,6 +267,7 @@ class PronunciationViewModel(
         goalId: String,
         reviews: PronunciationReviews?,
         store: PronunciationStore,
+        takes: SpokenTakes? = null,
     ) {
         if (round != null) return
         round =
@@ -212,7 +277,16 @@ class PronunciationViewModel(
                 nextDay = reviews?.nextDay,
                 answer = { reviewId, roundId, recording -> store.answer(reviewId, goalId, roundId, recording) },
                 complete = { roundId -> store.finish(roundId, goalId) },
+                takes = takes,
             )
+    }
+
+    fun disputeTake() {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { round?.disputeTake() }
+    }
+
+    fun sendTakeRecording() {
+        viewModelScope.launch { round?.sendTakeRecording() }
     }
 
     fun record() {

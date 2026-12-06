@@ -216,3 +216,69 @@ model MistakePattern {
   @@index([goalId])
   @@map("mistake_patterns")
 }
+
+enum SpokenTakeSurface {
+  lesson
+  replay
+  review
+}
+
+/// A staff listener's judgment of a disputed take; the learner's claim is never the label.
+enum SpokenTakeLabel {
+  understandable
+  notUnderstandable @map("not_understandable")
+  /// Noise, another sentence or nobody speaking: nothing to judge.
+  unusable
+}
+
+/// A spoken take heard as wrong, held before it counts so the learner can say they said it right.
+/// A pending take (no `disputedAt`) counts at the learner's next step, in the write that deletes
+/// it; a disputed one never counts. The id is the recording's, which becomes the attempt's id when
+/// it counts. `context` is what counting it needs, checked by core per surface. The audio is kept
+/// only when the learner sends it after disputing, and a disputed take is deleted with its
+/// recording 90 days after the dispute.
+model SpokenTake {
+  id              String            @id @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  user            User              @relation("SpokenTakeLearner", fields: [userId], references: [id], onDelete: Cascade)
+  surface         SpokenTakeSurface
+  /// The step, notebook mistake or pronunciation review the take answered, as a plain id.
+  questionId      String            @map("question_id") @db.Uuid
+  /// A lesson take's lesson, as a plain id.
+  lessonId        String?           @map("lesson_id") @db.Uuid
+  /// A notebook replay's day block, as a plain id.
+  practiceBlockId String?           @map("practice_block_id") @db.Uuid
+  /// A pronunciation review's round, as the client named it.
+  roundId         String?           @map("round_id") @db.Uuid
+  context         Json
+  /// SHA-256 of the graded bytes, hex: only those bytes can be sent as its recording.
+  audioSha256     String            @map("audio_sha256") @db.Char(64)
+  mediaType       String            @map("media_type") @db.VarChar(64)
+  language        String            @db.VarChar(10)
+  userLanguage    String            @map("user_language") @db.VarChar(10)
+  targetText      String            @map("target_text")
+  /// The word a pronunciation review practiced inside `targetText`.
+  focusWord       String?           @map("focus_word")
+  /// What the grader heard, as the learner saw it.
+  transcript      String
+  words           Json
+  disputedAt      DateTime?         @map("disputed_at")
+  /// Set when the learner agreed to send the recording, before it's stored, so the cap counts it.
+  sharedAt        DateTime?         @map("shared_at")
+  /// Where the recording is written, set with `sharedAt`: a guest's take moved to their account
+  /// still points at the file the guest sent, even when saving `recordingUrl` failed.
+  recordingPath   String?           @map("recording_path")
+  recordingUrl    String?           @map("recording_url")
+  label           SpokenTakeLabel?
+  flaggedWords    String[]          @default([]) @map("flagged_words")
+  unscoredWords   String[]          @default([]) @map("unscored_words")
+  labeledAt       DateTime?         @map("labeled_at")
+  labeledById     String?           @map("labeled_by_id") @db.Uuid
+  labeledBy       User?             @relation("SpokenTakeLabeler", fields: [labeledById], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now()) @map("created_at")
+
+  @@index([userId, surface])
+  @@index([disputedAt, createdAt])
+  @@index([labeledById])
+  @@map("spoken_takes")
+}

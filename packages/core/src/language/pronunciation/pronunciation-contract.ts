@@ -7,6 +7,7 @@ import {
 } from "../../library/language/spoken-answer-contract";
 import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
+import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
 
 const sentencePieceSchema = z
   .object({
@@ -106,6 +107,7 @@ const gradedSentencePieceSchema = z
 export const pronunciationAnswerGradeSchema = z
   .object({
     attemptId: uuidSchema(),
+    disputeId: disputeIdSchema,
     isCorrect: z
       .boolean()
       .meta({ description: "Every occurrence of the word was heard as expected" }),

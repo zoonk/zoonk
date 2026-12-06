@@ -83,12 +83,14 @@ fun runAnswerJson(
     answer: String = "null",
     answerText: String? = null,
     answeredAt: String = "2026-10-28T10:01:00Z",
+    /** A spoken take the learner said they said right: answered, checked neither way. */
+    disputed: Boolean = false,
 ): String =
     """
     {"answer":$answer,"answeredAt":"$answeredAt","isCorrect":$isCorrect,"stepId":"$stepId",
-     "result":{"answerText":${answerText?.let { "\"$it\"" } ?: "null"},"checked":true,"correctAnswer":null,"corrections":[],
+     "result":{"answerText":${answerText?.let { "\"$it\"" } ?: "null"},"checked":${!disputed},"correctAnswer":null,"corrections":[],
      "expected":null,"feedback":null,"isCorrect":$isCorrect,"keyPoints":null,"savedMistake":false,
-     "score":null,"spelling":null}}
+     "score":null,"spelling":null${if (disputed) ",\"disputed\":true" else ""}}}
     """.trimIndent()
 
 val COMPLETION =

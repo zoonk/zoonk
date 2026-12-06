@@ -95,11 +95,10 @@ private struct SetTextView: View {
         } label: {
           Label {
             if expanded {
-              Text("Show less", tableName: "Practice", comment: "Folds a shared text read before.")
+              Text("Show less", tableName: "Practice")
             } else {
               Text(
-                "Read it all again", tableName: "Practice",
-                comment: "Unfolds a shared text read before.")
+                "Read it all again", tableName: "Practice")
             }
           } icon: {
             Image(systemName: expanded ? "chevron.up" : "chevron.down")
@@ -261,8 +260,7 @@ private struct RecordingProgress: View {
       VStack(alignment: .leading, spacing: 4) {
         Meter(value: elapsed, total: length)
         Text(
-          "\(clock(elapsed)) of \(clock(length))", tableName: "Practice",
-          comment: "How far a recording has played, as in “0:42 of 3:19”."
+          "\(clock(elapsed)) of \(clock(length))", tableName: "Practice"
         )
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
@@ -311,11 +309,11 @@ private struct ListeningPlayerView: View {
       Button(action: play) {
         Label {
           if isPlaying {
-            Text("Playing", tableName: "Practice", comment: "The recording is playing.")
+            Text("Playing", tableName: "Practice")
           } else if played > 0 {
-            Text("Play it again", tableName: "Practice", comment: "Plays a recording another time.")
+            Text("Play it again", tableName: "Practice")
           } else {
-            Text("Play the recording", tableName: "Practice", comment: "Plays a set's recording.")
+            Text("Play the recording", tableName: "Practice")
           }
         } icon: {
           Image(systemName: isPlaying ? "waveform" : "play.fill")
@@ -332,7 +330,7 @@ private struct ListeningPlayerView: View {
         FailureLine(
           message: LocalizedStringResource(
             "The recording didn't load. Check your connection and try again.",
-            table: "Practice", comment: "Shown when a set's recording fails to load.")
+            table: "Practice")
         )
         .typeStyle(.note)
       }
@@ -372,7 +370,7 @@ private struct ListeningPlayerView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.top, 6)
         } label: {
-          Text("Transcript", tableName: "Practice", comment: "Folds who said what in a recording.")
+          Text("Transcript", tableName: "Practice")
             .typeStyle(.body.weight(.medium))
         }
       }
@@ -424,33 +422,27 @@ private struct ListeningPlayerView: View {
   private func rule(answered: Bool, playsLeft: Int, isPlaying: Bool) -> LocalizedStringResource {
     if answered {
       return LocalizedStringResource(
-        "Listen again as often as you like.", table: "Practice",
-        comment: "Under a recording once its questions are answered.")
+        "Listen again as often as you like.", table: "Practice")
     }
 
     if isPlaying {
       return LocalizedStringResource(
-        "Playing. It doesn't pause, like in the exam.", table: "Practice",
-        comment: "Under a recording while it plays in exam conditions.")
+        "Playing. It doesn't pause, like in the exam.", table: "Practice")
     }
 
     if played == 0 {
       return listening.plays == 1
         ? LocalizedStringResource(
-          "You hear it once, like in the exam. Read the questions first.", table: "Practice",
-          comment: "Under a recording that plays once.")
+          "You hear it once, like in the exam. Read the questions first.", table: "Practice")
         : LocalizedStringResource(
-          "You hear it twice, like in the exam. Read the questions first.", table: "Practice",
-          comment: "Under a recording that plays twice.")
+          "You hear it twice, like in the exam. Read the questions first.", table: "Practice")
     }
 
     return playsLeft > 0
       ? LocalizedStringResource(
-        "You can listen one more time.", table: "Practice",
-        comment: "Under a recording with one play left.")
+        "You can listen one more time.", table: "Practice")
       : LocalizedStringResource(
-        "You've used every play. Answer from what you heard.", table: "Practice",
-        comment: "Under a recording with no plays left.")
+        "You've used every play. Answer from what you heard.", table: "Practice")
   }
 
   private func play() {

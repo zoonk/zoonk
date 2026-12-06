@@ -612,23 +612,19 @@ struct GenerationWait: Equatable, Sendable {
         Phase(
           id: "plan",
           label: LocalizedStringResource(
-            "Planning the lesson", table: "Player",
-            comment: "A step of the wait while a lesson is written"),
+            "Planning the lesson", table: "Player"),
           isOptional: false, seconds: 40,
           lines: [
             LocalizedStringResource(
-              "Choosing what to cover…", table: "Player",
-              comment: "What the wait is doing while a lesson is planned"),
+              "Choosing what to cover…", table: "Player"),
             LocalizedStringResource(
               "Picking the best way to explain it…", table: "Player",
-              comment:
-                "What the wait is doing while a lesson is planned. \"It\" is the lesson's topic."),
+              comment: "Zoonk at work on a lesson. \"It\" is the lesson's topic."),
           ]),
         Phase(
           id: "write",
           label: LocalizedStringResource(
-            "Writing the lesson", table: "Player",
-            comment: "A step of the wait while a lesson is written"),
+            "Writing the lesson", table: "Player"),
           isOptional: false, seconds: 50,
           numbered: NumberedLines(count: 6, line: .lessonScreen)),
         Phase(
@@ -636,17 +632,16 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Highlighting the key ideas", table: "Player",
             comment:
-              "A step of the wait while a lesson is written, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\"."
+              "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\"."
           ),
           isOptional: false, seconds: 10,
           lines: [
             LocalizedStringResource(
-              "Underlining what matters most…", table: "Player",
-              comment: "What the wait is doing while a lesson's key ideas are highlighted"),
+              "Underlining what matters most…", table: "Player"),
             LocalizedStringResource(
               "Matching each screen to its idea…", table: "Player",
               comment:
-                "What the wait is doing while a lesson's key ideas are highlighted. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\"."
+                "Zoonk at work on a lesson. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\"."
             ),
           ]),
         Phase(
@@ -654,17 +649,16 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Drawing the pictures", table: "Player",
             comment:
-              "A step of the wait while a lesson is written, like \"Planning the lesson\" and \"Writing the lesson\" before it"
+              "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it."
           ),
           isOptional: false, runsAlongside: true, seconds: 45,
           lines: [
             LocalizedStringResource(
-              "Drawing what each screen describes…", table: "Player",
-              comment: "What the wait is doing while a lesson's pictures are drawn"),
+              "Drawing what each screen describes…", table: "Player"),
             LocalizedStringResource(
               "Drawing an icon for each idea…", table: "Player",
               comment:
-                "What the wait is doing while a lesson's pictures are drawn. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\"."
+                "Zoonk at work on a lesson. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\"."
             ),
           ]),
       ]
@@ -673,46 +667,38 @@ struct GenerationWait: Equatable, Sendable {
         Phase(
           id: "plan",
           label: LocalizedStringResource(
-            "Planning the challenge", table: "Player",
-            comment: "A step of the wait while a challenge is written"),
+            "Planning the challenge", table: "Player"),
           isOptional: false, seconds: 75,
           lines: [
             LocalizedStringResource(
-              "Picking the situation…", table: "Player",
-              comment: "What the wait is doing while a challenge is planned"),
+              "Picking the situation…", table: "Player"),
             LocalizedStringResource(
-              "Mapping the choices you'll face…", table: "Player",
-              comment: "What the wait is doing while a challenge is planned"),
+              "Mapping the choices you'll face…", table: "Player"),
           ]),
         Phase(
           id: "write",
           label: LocalizedStringResource(
-            "Writing the challenge", table: "Player",
-            comment: "A step of the wait while a challenge is written"),
+            "Writing the challenge", table: "Player"),
           isOptional: false, seconds: 50,
           lines: [
             LocalizedStringResource(
-              "Writing what each choice leads to…", table: "Player",
-              comment: "What the wait is doing while a challenge is written"),
+              "Writing what each choice leads to…", table: "Player"),
             LocalizedStringResource(
-              "Checking every path…", table: "Player",
-              comment: "What the wait is doing while a challenge is written"),
+              "Checking every path…", table: "Player"),
           ]),
         Phase(
           id: "fix",
           label: LocalizedStringResource(
             "Fixing what the check found", table: "Player",
             comment:
-              "A step of the wait while a challenge is written, after \"Writing the challenge\": its check found a problem, so Zoonk fixes it and checks the challenge again"
+              "A step Zoonk shows while it prepares a challenge, after \"Writing the challenge\": its check found a problem, so Zoonk fixes it and checks the challenge again."
           ),
           isOptional: true, seconds: 25,
           lines: [
             LocalizedStringResource(
-              "Rewriting the parts that didn't add up…", table: "Player",
-              comment: "What the wait is doing while it fixes a challenge its check held back"),
+              "Rewriting the parts that didn't add up…", table: "Player"),
             LocalizedStringResource(
-              "Checking every path…", table: "Player",
-              comment: "What the wait is doing while a challenge is written"),
+              "Checking every path…", table: "Player"),
           ]),
       ]
     }
@@ -767,8 +753,7 @@ extension GenerationWait.NumberedLines {
     switch line {
     case .lessonScreen:
       LocalizedStringResource(
-        "Checking the answers…", table: "Player",
-        comment: "What the wait is doing between screens while a lesson is written")
+        "Checking the answers…", table: "Player")
     case .explanationScreen:
       LocalizedStringResource(
         "Checking the facts…", table: "Onboarding",
@@ -1284,11 +1269,10 @@ extension GenerationWait.Kind {
         "Preparing your level test", table: "Onboarding", comment: "VoiceOver: the bar of a wait")
     case .lesson:
       LocalizedStringResource(
-        "Writing your lesson", table: "Player", comment: "VoiceOver: the bar of a lesson's wait")
+        "Writing your lesson", table: "Player")
     case .challenge:
       LocalizedStringResource(
-        "Writing your challenge", table: "Player",
-        comment: "VoiceOver: the bar of a challenge's wait")
+        "Writing your challenge", table: "Player")
     case .mockPaper:
       LocalizedStringResource("Getting your mock exam ready", table: "Mock")
     }

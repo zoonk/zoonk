@@ -988,7 +988,6 @@ private fun ReviewItem(
                     question,
                     duel.read.words,
                     MaterialTheme.typography.bodyMedium,
-                    mutedLabel = true,
                 )
             }
             answer.explanation?.let { ItemText(it, style = MaterialTheme.typography.bodyMedium) }

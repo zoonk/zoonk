@@ -39,10 +39,11 @@
     <string name="memory_empty">Na razie nic. To, czym się dzielisz, pojawia się tutaj, gdy się uczysz i rozmawiasz.</string>
     <string name="memory_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <string name="memory_category_goals">Cele</string>
-    <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
+    <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Podstawowe informacje</string>
     <string name="memory_category_routine">Codzienne zwyczaje</string>
     <string name="memory_category_preferences">Preferencje</string>
+    <!-- A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
     <string name="memory_category_learning">Nauka</string>
     <string name="memory_category_context">Kontekst</string>
     <string name="memory_source_noticed">Na podstawie twojej aktywności</string>
@@ -53,12 +54,12 @@
     <string name="memory_source_session">Z twoich lekcji</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
-    <!-- %1$s is the fact, like "Studies after work". -->
     <string name="memory_fact_options">Opcje dla „%1$s”</string>
     <string name="memory_edit">Edytuj</string>
     <string name="memory_delete">Usuń</string>
-    <!-- Title of the dialog that edits one fact Zoonk remembers about the learner. -->
+    <!-- A memory is one fact Zoonk remembers about the learner. -->
     <string name="memory_edit_title">Edytuj zapamiętaną informację</string>
+    <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Napisz to tak, jak jest u ciebie.</string>
     <string name="memory_edit_label">Co pamięta Zoonk</string>
     <string name="memory_sensitive_note">Zoonk nie zapisuje informacji o zdrowiu, religii ani innych wrażliwych danych, chyba że o to poprosisz.</string>

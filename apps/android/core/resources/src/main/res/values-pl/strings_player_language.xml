@@ -6,7 +6,7 @@
   "player_language_blank_checked": "7cf041c4a0931b43578d47da93be580d04e05da6c45035dc08f287d3364db5a6",
   "player_language_blank_filled": "dcecced7617cd4596ea1497c279fcf7c09851325b402b115317c3ca9e4a90e62",
   "player_language_checked_word": "77b17748770707745d092013cdbd6ec0a25d01141682ba441e58f2f50de8773a",
-  "player_language_correct": "3b55cf98428eb2276bc171b833050c769937a5ae6223a2450e2796b3825f4db2",
+  "player_language_correct": "142132e21d8e5c2eb0b65d45fffb7f0824940f4659148f8ed1783b5409deea3c",
   "player_language_incorrect": "9a4db2084abeec35b4423f700a286e1ad5aae197aef856b1c547a04d138835a0",
   "player_language_match_the_pairs": "702db3d055ea0515952d98d0e36dce8ee03d048b77a1f3aa888d21d8caa18105",
   "player_language_move_earlier": "2ed35e4e64e19ce5c7d7cc2e90712e4a2591fd08ba8fc9f2b48b1e26b23a84d4",
@@ -16,44 +16,39 @@
   "player_language_play_pronunciation": "eba3f83b4097837079be37dac39ca89e79581a87d7f4d09e039e3577ae7dc1ae",
   "player_language_play_slowly": "b6e36ac7200865e0c5e84ff01d35e17e61b31c05e6d08c156e2c1fe7206414a7",
   "player_language_position": "aabe8c14447a6f8992c2c2c744dca733c99d584389a256b1191667550d04ed6b",
-  "player_language_pronunciation_tip": "4580e077ee459ba62d355f696c87d2c38b8d13bcd776b8d9cab9b396b31aecbf",
+  "player_language_pronunciation_tip": "4d6e2af59d4372232bce85520387745f1e0b887094fbd226d048bea18603bdde",
   "player_language_remove": "14ff913326249a3c362be8bb0d8e33406004a23f670d76887dad57722f3941e3",
   "player_language_show_translation": "1a33eb95999a1850171271e0314404fa18a987d82973929f9fb50aaf041c307f",
   "player_language_translate": "fe842c72b11015a10d6bdbc069a5e65ad14bb6ee198bf33c657bfc2f1ea15b72",
   "player_language_usage": "6d6afda6f0f542a88afc6af1afd0bb5d2a92aebf2522e870c37fdce149cbcb61",
   "player_language_vocabulary": "2f48978a275ca2636bc1fa0860570c78e6206dd32dd2676c7d57e6152e003047",
   "player_language_what_do_you_hear": "cb92a3e900e33b9b453e5abbfe9219add1b42601a9960e32824d46edb8bb2b57",
-  "player_language_which_means_this": "aeb911f91a7c2e2b1122a456736d70f1d9110b4c8787b5e25767c88c8d902199",
-  "player_language_word_bank": "e1ebddbfbf9b3026b80988455f779aedf3c9484ccac927a86b63c31bfe08eb47",
+  "player_language_which_means_this": "761bb26dad647aab3e7af16afe7ac0f33fd765bd6ac2ec32d44c9ef95fbe49f6",
+  "player_language_word_bank": "f33a9e490e807dc7f609e429a4a5e2d3364412079b84cdc0798109167febab3a",
   "player_language_your_answer": "597e06262386563e5c5c0c108c9b413357061aa874c8952e9c43bdeb5b279bcf"
 }
 -->
 <resources>
     <string name="player_language_translate">Przetłumacz</string>
-    <!-- Shown over a word to pick its match when the lesson is in the learner's own language. -->
-    <string name="player_language_which_means_this">Co oznacza to słowo?</string>
+    <string name="player_language_which_means_this">Które słowo ma takie znaczenie?</string>
     <string name="player_language_what_do_you_hear">Co słyszysz?</string>
     <string name="player_language_play_pronunciation">Odtwórz wymowę</string>
-    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
     <string name="player_language_play_slowly">Odtwórz wolniej</string>
-    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
     <string name="player_language_play_again">Odtwórz ponownie</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Słownictwo: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->
     <string name="player_language_alphabet">Alfabet: %1$s</string>
-    <!-- Read before a note on how a word is used. -->
     <string name="player_language_usage">Użycie:</string>
-    <!-- Read before a tip on how to say a word. -->
-    <string name="player_language_pronunciation_tip">Wskazówka dotycząca wymowy:</string>
-    <string name="player_language_word_bank">Bank słów</string>
+    <string name="player_language_pronunciation_tip">Jak to wymówić:</string>
+    <string name="player_language_word_bank">Słowa do wyboru</string>
     <string name="player_language_your_answer">Twoja odpowiedź</string>
     <string name="player_language_pick_words">Wybierz słowa, aby ułożyć odpowiedź</string>
     <!-- Screen reader name of a placed word; %1$d is its place in the answer, %2$s the word. -->
     <string name="player_language_position">Pozycja %1$d: %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
-    <string name="player_language_correct">Poprawnie</string>
+    <string name="player_language_correct">Poprawna odpowiedź</string>
     <string name="player_language_incorrect">Niepoprawnie</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
     <string name="player_language_move_earlier">Przesuń na wcześniejsze miejsce</string>
@@ -61,12 +56,12 @@
     <string name="player_language_move_later">Przesuń na późniejsze miejsce</string>
     <!-- Screen reader action that shows a word's translation. -->
     <string name="player_language_show_translation">Pokaż tłumaczenie</string>
-    <!-- Screen reader name of an empty blank; %1$d is its place in the sentence. -->
+    <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
     <string name="player_language_blank">Luka %1$d</string>
     <string name="player_language_blank_filled">Luka %1$d: %2$s</string>
     <!-- Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Usuń</string>
-    <!-- %1$d is the blank's place, %2$s the word, %3$s says whether it's correct. -->
+    <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Luka %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Połącz w pary.</string>
 </resources>

@@ -325,6 +325,7 @@ internal fun Runner(
         actions = {
             BlockActions(read, run, question, draft, viewModel, ask, openLesson = { navigator.open(AppRoute.Lesson(it)) }, saveReport::open)
         },
+        closeLabel = stringResource(R.string.practice_leave_saved),
         verdict = questionRunVerdict(run.checked(question, detail.trueFalseWords), run.index, { viewModel.next(questions) }, ask),
     ) { part, inlineSet, _ ->
         if (run.phase == RunPhase.FinishReady) {
