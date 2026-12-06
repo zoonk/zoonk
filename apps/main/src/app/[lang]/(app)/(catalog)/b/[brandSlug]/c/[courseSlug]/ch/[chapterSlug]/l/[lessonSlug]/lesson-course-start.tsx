@@ -39,7 +39,7 @@ export async function LessonCourseStart({
 
       <StartBlock note={<StartFreeNote pricing />}>
         <CourseGoalSwitch
-          continueLink={<CourseContinueLink courseId={course.id} />}
+          continueLink={<CourseContinueLink courseId={course.id} secondary />}
           courseId={course.id}
           startLinks={<StartPlanLink chapterId={startChapterId} courseId={course.id} secondary />}
         />

@@ -2,7 +2,10 @@
 
 import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
 import { VisitorLook } from "@/components/learner/visitor-look";
-import { getStartControlClassName } from "@/components/public/public-start";
+import {
+  getSecondaryStartControlClassName,
+  getStartControlClassName,
+} from "@/components/public/public-start";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
@@ -134,7 +137,14 @@ function useCourseGoal(courseId: string, forStart = false): LearnerSummaryGoal |
  * Goes where the plan is, so it never waits on the start page's redirect: its setup while questions
  * are left, or Today, after making the goal the one the tabs show.
  */
-export function CourseContinueLink({ courseId }: { courseId: string }) {
+export function CourseContinueLink({
+  courseId,
+  secondary = false,
+}: {
+  courseId: string;
+  /** Beside the page's own main action, such as a lesson's start. */
+  secondary?: boolean;
+}) {
   const t = useExtracted();
   const router = useRouter();
   const switchFailed = t("We couldn't switch goals. Try again.");
@@ -150,7 +160,7 @@ export function CourseContinueLink({ courseId }: { courseId: string }) {
   if (goal.isSettingUp || goal.isActive) {
     return (
       <Link
-        className={getStartControlClassName()}
+        className={secondary ? getSecondaryStartControlClassName() : getStartControlClassName()}
         href={goal.isSettingUp ? `/start/${goal.id}` : "/today"}
       >
         {label}
@@ -179,9 +189,10 @@ export function CourseContinueLink({ courseId }: { courseId: string }) {
   return (
     <Button
       busy={isPending}
-      className={getStartControlClassName()}
+      className={secondary ? getSecondaryStartControlClassName() : getStartControlClassName()}
       onClick={continueGoal}
       size="lg"
+      variant={secondary ? "outline" : "default"}
     >
       {label}
     </Button>

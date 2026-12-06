@@ -246,7 +246,8 @@ export function PlanAudienceRow({ onOpen }: { onOpen: () => void }) {
   return (
     <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
       <ListRowLeading>
-        <ListRowIcon>
+        {/* The briefcase's ink sits high in its box; a pixel down levels it with the label. */}
+        <ListRowIcon className="translate-y-px">
           <BriefcaseIcon />
         </ListRowIcon>
       </ListRowLeading>
