@@ -1,10 +1,11 @@
 import { type CallReuse } from "@zoonk/ai/provider-options";
 import { type SearchTermsParams } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { type CourseLevel } from "@zoonk/db";
+import { type ContentAudience, type CourseLevel } from "@zoonk/db";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam } from "../exams/candidate-exams";
 
 export type CurriculumScope = {
+  audience?: ContentAudience | null;
   country?: string | null;
   exams?: CandidateExam[];
   generalGoal: string | null;
@@ -13,14 +14,20 @@ export type CurriculumScope = {
   targetLanguage: string | null;
 };
 
-export function getGraphCourseCountry({
+export type GraphCourseScope = { key: string; countrySpecific?: boolean; practitioner?: boolean };
+
+export function getGraphCourseScope({
   course,
   scope,
 }: {
-  course: { key: string; countrySpecific?: boolean };
+  course?: GraphCourseScope;
   scope: CurriculumScope;
-}): string | null {
-  return course.countrySpecific ? getContentCountryScope(scope) : null;
+}): CurriculumScope {
+  return {
+    ...scope,
+    audience: course?.practitioner ? (scope.audience ?? null) : null,
+    country: course?.countrySpecific ? getContentCountryScope(scope) : null,
+  };
 }
 
 /**

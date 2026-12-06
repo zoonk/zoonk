@@ -69,6 +69,7 @@ function describeEntry(entry: NumericEntry | null | undefined): string | null {
 type ItemPurpose = "practice" | "mock";
 
 export type GenerateItemsParams = {
+  practitioner?: boolean;
   skill: { name: string; description: string; example?: string | null };
   format: ItemFormat;
   purpose?: ItemPurpose;
@@ -162,6 +163,7 @@ export async function generateItems(params: GenerateItemsParams) {
     variants: {
       mock,
       practice: !mock,
+      practitioner: Boolean(params.practitioner),
       usedSituations,
       wrongPenalty: getWrongPenalty(params) !== null,
     },

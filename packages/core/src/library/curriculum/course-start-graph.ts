@@ -1,4 +1,10 @@
-import { type Course, type CourseFormat, type CourseLevel, type Goal } from "@zoonk/db";
+import {
+  type ContentAudience,
+  type Course,
+  type CourseFormat,
+  type CourseLevel,
+  type Goal,
+} from "@zoonk/db";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils/course-plan-graph";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
@@ -8,6 +14,7 @@ import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
 export type StartedCourse = {
+  audience?: ContentAudience | null;
   country: string | null;
   id: string;
   ownerId: string | null;
@@ -26,7 +33,15 @@ export function pinGraphToCourse({
 
   return {
     ...graph,
-    courses: [{ countrySpecific: Boolean(course.country), key, levels, title: course.title }],
+    courses: [
+      {
+        countrySpecific: Boolean(course.country),
+        key,
+        levels,
+        ...(course.audience && { practitioner: true }),
+        title: course.title,
+      },
+    ],
     ...(graph.extraSkills && {
       extraSkills: graph.extraSkills.map((skill) => ({ ...skill, course: key })),
     }),
@@ -121,6 +136,7 @@ export function getStartedCourseScope({
   goal: { language: string; targetLanguage: string | null };
 }): CurriculumScope {
   return {
+    audience: course.audience ?? null,
     country: course.country,
     generalGoal: course.ownerId ? null : course.title,
     language: goal.language,
@@ -140,20 +156,34 @@ export function toStartedCourseIds({
 }
 
 export function toStartedCourse({
+  audience,
   country,
   kind,
   course,
   details,
 }: {
+  audience?: ContentAudience | null;
   country: string | null;
   kind: Goal["kind"];
-  course: Pick<Course, "country" | "id" | "title" | "userId" | "visibility"> | null;
+  course: Pick<Course, "audience" | "country" | "id" | "title" | "userId" | "visibility"> | null;
   details: Record<string, unknown>;
 }): StartedCourse | null {
-  if (!course || (kind === "learn" && course.country !== country) || !readCourseStart(details)) {
+  if (
+    !course ||
+    course.audience !== (audience ?? null) ||
+    (kind === "learn" && course.country !== country) ||
+    !readCourseStart(details)
+  ) {
     return null;
   }
 
   const ownerId = course.visibility === "private" ? course.userId : null;
-  return { country: course.country, id: course.id, ownerId, title: course.title };
+
+  return {
+    audience: course.audience,
+    country: course.country,
+    id: course.id,
+    ownerId,
+    title: course.title,
+  };
 }

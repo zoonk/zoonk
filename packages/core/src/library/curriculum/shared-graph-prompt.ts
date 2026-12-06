@@ -168,7 +168,7 @@ export function toScopedGraphPrompt({
   scope,
 }: {
   inputs: ScopedInputs;
-  scope: Pick<CurriculumScope, "country" | "generalGoal" | "ownerId">;
+  scope: Pick<CurriculumScope, "audience" | "country" | "generalGoal" | "ownerId">;
 }): GraphPrompt {
   // A private course has no next level to continue at, so its path stays whole.
   if (scope.ownerId) {
@@ -177,6 +177,7 @@ export function toScopedGraphPrompt({
       context: withCountryContext({ context: inputs.graphPrompt.context, scope }),
       courseLevel: undefined,
       hasMaterial: inputs.hasMaterial,
+      practitioner: scope.audience === "practitioner",
     };
   }
 
@@ -186,6 +187,7 @@ export function toScopedGraphPrompt({
       context: withCountryContext({ scope }),
       goal: inputs.examIdentity ?? toSharedGoal(scope),
       ownLevel: undefined,
+      practitioner: scope.audience === "practitioner",
       purpose: undefined,
     };
   }
@@ -194,6 +196,7 @@ export function toScopedGraphPrompt({
     ...inputs.graphPrompt,
     context: withCountryContext({ context: inputs.sharedContext, scope }),
     goal: toSharedGoal(scope),
+    practitioner: scope.audience === "practitioner",
     // A language's level test places each learner, and rewrites their level while this graph is built.
     ...(inputs.goal.kind === "language" && { ownLevel: undefined, purpose: undefined }),
   };

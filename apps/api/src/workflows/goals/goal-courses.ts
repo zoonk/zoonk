@@ -1,7 +1,8 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type CurriculumScope,
-  getGraphCourseCountry,
+  type GraphCourseScope,
+  getGraphCourseScope,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalProduct } from "@zoonk/core/library/products/goal-product";
 import { type GoalKind } from "@zoonk/db";
@@ -25,7 +26,7 @@ export async function findGoalCourses({
   workflowRunId,
 }: {
   analytics?: ContentAnalytics;
-  courses: readonly { key: string; title: string; countrySpecific?: boolean }[];
+  courses: readonly (GraphCourseScope & { title: string })[];
   goal: { kind: GoalKind };
   examCourseStart?: boolean;
   /** The product the graph was told about, so a graph built without it gets no product course. */
@@ -42,7 +43,7 @@ export async function findGoalCourses({
   const found = await Promise.all(
     courses.map(async (course) => {
       const { key, title } = course;
-      const courseScope = { ...scope, country: getGraphCourseCountry({ course, scope }) };
+      const courseScope = getGraphCourseScope({ course, scope });
       const existing = resolved[key];
 
       if (existing) {

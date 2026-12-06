@@ -33,10 +33,11 @@ export type OpeningLesson = SavedGoalOpening["lesson"];
 export async function readSavedGoalOpeningStep(
   goalId: string,
   country: string | null,
+  audience?: GoalOpeningSkill["audience"],
 ): Promise<SavedGoalOpening | null> {
   "use step";
 
-  return readSavedGoalOpening(goalId, country);
+  return readSavedGoalOpening(goalId, country, audience);
 }
 
 export async function writeGoalOpeningStep({
@@ -117,6 +118,7 @@ export async function saveOpeningChapterStep({
 }
 
 export async function saveGoalOpeningStep(input: {
+  audience?: GoalOpeningSkill["audience"];
   country: string | null;
   goalId: string;
   lessonId: string;

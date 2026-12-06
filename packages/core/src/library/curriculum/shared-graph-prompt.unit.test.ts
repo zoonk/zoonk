@@ -5,6 +5,7 @@ function buildInputs(hasMaterial: boolean): Parameters<typeof toScopedGraphPromp
   return {
     examIdentity: null,
     goal: {
+      audience: null,
       contentCountry: null,
       examBlueprintId: null,
       id: "goal-1",

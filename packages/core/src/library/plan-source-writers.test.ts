@@ -1541,6 +1541,7 @@ async function drillsCase(): Promise<WriterCase> {
           itemIds: [drill.id],
           language: "pt",
           law: { shortName: "Lei nº 8.112", title: law.title, url: law.url },
+          practitioner: false,
           preparedAt: new Date(),
           sourceHash: law.contentHash,
           sourceId: law.id,

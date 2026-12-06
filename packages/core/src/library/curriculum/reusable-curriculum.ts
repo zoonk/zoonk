@@ -47,7 +47,7 @@ async function findSharedExam({
 }): Promise<string | null> {
   const { examBlueprintId, id, language } = inputs.goal;
 
-  if (!isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
+  if (scope.audience || !isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
     return null;
   }
 
@@ -190,6 +190,7 @@ function findLanguageGraphKey({
     normalizeString(prompt),
     inputs.sharedContext ?? null,
     ...(inputs.sourceCourse ? [inputs.sourceCourse.id, scope.country ?? null] : []),
+    ...(scope.audience ? [scope.audience] : []),
   ];
 
   return createHash("sha256").update(JSON.stringify(answers)).digest("hex");

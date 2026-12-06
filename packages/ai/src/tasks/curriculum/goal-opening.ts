@@ -87,6 +87,7 @@ export async function generateGoalOpening(params: GoalOpeningParams) {
       bounded,
       field: !bounded,
       material: Boolean(params.hasMaterial),
+      practitioner: Boolean(params.practitioner),
       product: Boolean(params.product),
     },
   });

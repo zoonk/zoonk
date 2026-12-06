@@ -3,6 +3,7 @@ import { getContentLocale } from "@zoonk/utils/locale";
 
 type EditionCourse = Pick<
   Course,
+  | "audience"
   | "country"
   | "familyId"
   | "format"
@@ -47,6 +48,10 @@ export async function getCourseEditionProblem(
 
   if (courseContentLanguage(course.language) === courseContentLanguage(edition.language)) {
     return "Editions must have different content languages.";
+  }
+
+  if (course.audience !== edition.audience) {
+    return "Editions must have the same audience.";
   }
 
   if (course.targetLanguage !== edition.targetLanguage || course.format !== edition.format) {

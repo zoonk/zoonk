@@ -4,7 +4,8 @@ import {
   type CourseOutlineNeed,
   type CurriculumScope,
   type GoalSkillRef,
-  getGraphCourseCountry,
+  type GraphCourseScope,
+  getGraphCourseScope,
   toExamSkillAreas,
 } from "./curriculum-scope";
 import { type GoalSkillGraph } from "./save-goal-skills";
@@ -95,9 +96,7 @@ function mergePrivateBands(need: GoalCourseNeed): GoalCourseNeed {
   return { ...need, bands: [{ ...first, skills: need.bands.flatMap((band) => band.skills) }] };
 }
 
-export function orderGoalCourses(
-  graph: GoalSkillGraph,
-): { key: string; title: string; countrySpecific: boolean }[] {
+export function orderGoalCourses(graph: GoalSkillGraph): (GraphCourseScope & { title: string })[] {
   const skills = [...graph.skills, ...(graph.extraSkills ?? [])];
 
   const courses = graph.courses.flatMap((course) => {
@@ -111,6 +110,7 @@ export function orderGoalCourses(
     .map(({ course }) => ({
       countrySpecific: course.countrySpecific,
       key: course.key,
+      ...(course.practitioner !== undefined && { practitioner: course.practitioner }),
       title: course.title,
     }));
 }
@@ -148,10 +148,7 @@ export function toGoalCourses({
 
     const course = graph.courses.find((candidate) => candidate.key === need.key);
 
-    const courseScope = {
-      ...scope,
-      country: course ? getGraphCourseCountry({ course, scope }) : null,
-    };
+    const courseScope = getGraphCourseScope({ course, scope });
 
     return [
       {

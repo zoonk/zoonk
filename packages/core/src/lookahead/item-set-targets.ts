@@ -71,12 +71,15 @@ export async function pickItemSetTargets({
   const exam = toItemExam(blueprint);
   const format = getPlacementQuickFormat(readBlueprintContent(blueprint).structure);
 
-  const areas = Map.groupBy(firstSkills, (skill) =>
-    JSON.stringify([
+  const areas = Map.groupBy(firstSkills, (skill) => {
+    const row = rows.find((candidate) => candidate.id === skill.skillId);
+
+    return JSON.stringify([
       getSkillArea({ graph, skill }),
-      rows.find((row) => row.id === skill.skillId)?.country ?? null,
-    ]),
-  );
+      row?.audience ?? null,
+      row?.country ?? null,
+    ]);
+  });
 
   const targets = [...areas.values()]
     .filter(

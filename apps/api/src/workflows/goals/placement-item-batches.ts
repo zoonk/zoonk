@@ -4,7 +4,8 @@ import { splitEvenly } from "@zoonk/utils/split-evenly";
 /** Small calls keep the first question from waiting on a long output; batching avoids repeated instructions. */
 const ITEMS_PER_CALL = 2;
 
-type BatchedPick = Pick<PlacementItemPick, "country" | "needsQuick" | "ownerId" | "tapsNeeded">;
+type BatchedPick = Pick<PlacementItemPick, "country" | "needsQuick" | "ownerId" | "tapsNeeded"> &
+  Partial<Pick<PlacementItemPick, "audience">>;
 
 /** How many questions of each kind one call writes for a skill. */
 export type PlacementSkillWrite<TSkill> = TSkill & { quickCount: number; tapCount: number };
@@ -45,7 +46,9 @@ export function toPlacementItemBatches<TSkill extends BatchedPick>({
     return [];
   }
 
-  const groups = Map.groupBy(rest, (skill) => JSON.stringify([skill.country, skill.ownerId]));
+  const groups = Map.groupBy(rest, (skill) =>
+    JSON.stringify([skill.audience ?? null, skill.country, skill.ownerId]),
+  );
 
   return [
     ...splitFirst(first),

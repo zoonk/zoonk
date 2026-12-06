@@ -12,6 +12,7 @@ import { buildGoalSkillGraph } from "../goal-skill-graph";
 import { decideGoalScopeStep, keepMaterialPrivate } from "./goal-curriculum-steps";
 
 const goal = {
+  audience: null,
   contentCountry: null,
   examBlueprintId: null,
   id: "goal",

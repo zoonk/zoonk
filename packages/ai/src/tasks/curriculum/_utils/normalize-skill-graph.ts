@@ -41,6 +41,7 @@ type RawSkillGraphSkill = {
 export type RawSkillGraph = {
   courses: {
     countrySpecific: boolean;
+    practitioner?: boolean;
     key: string;
     levels: CourseLevel[];
     supporting?: boolean;
@@ -83,6 +84,7 @@ type SkillGraphCourse = {
   levels: CourseLevel[];
   /** Its subject is a country's laws, taxes, money, schools, institutions or exams. */
   countrySpecific: boolean;
+  practitioner?: boolean;
 };
 
 type SkillGraphPhase = {
@@ -117,7 +119,17 @@ export function toKey(value: string): string {
  * same words ("Converter frações em decimais" is not "Converter decimais em frações"). A dropped
  * duplicate's key becomes an alias, so edges that pointed at it still resolve.
  */
-function dedupeSkills(skills: readonly RawSkillGraphSkill[]) {
+function dedupeSkills({
+  courses,
+  skills,
+}: {
+  courses: RawSkillGraph["courses"];
+  skills: readonly RawSkillGraphSkill[];
+}) {
+  const practitioner = new Set(
+    courses.filter((course) => course.practitioner).map((course) => toKey(course.key)),
+  );
+
   const survivors = new Map<string, RawSkillGraphSkill>();
   const aliases = new Map<string, string>();
   const keysByIdentity = new Map<string, string>();
@@ -125,7 +137,12 @@ function dedupeSkills(skills: readonly RawSkillGraphSkill[]) {
   for (const skill of skills) {
     const key = toKey(skill.key || skill.name);
     const name = toSkillNameKey(skill.name) || normalizeString(skill.name);
-    const identity = toSkillIdentityKey(skill) || name;
+
+    const identity = JSON.stringify([
+      practitioner.has(toKey(skill.course)),
+      toSkillIdentityKey(skill) || name,
+    ]);
+
     const survivorKey = survivors.has(key) ? key : keysByIdentity.get(identity);
     const survivor = survivorKey ? survivors.get(survivorKey) : undefined;
 
@@ -185,6 +202,7 @@ export function normalizeCourses({
 
     return {
       countrySpecific: course.countrySpecific,
+      ...(course.practitioner !== undefined && { practitioner: course.practitioner }),
       key,
       levels,
       title: toPlainLine(course.title),
@@ -261,7 +279,11 @@ function normalizeExtras({
   phase: number;
   raw: RawSkillGraph;
 }): SkillGraphSkill[] {
-  const { aliases, skills } = dedupeSkills(raw.skills.filter((skill) => skill.extra));
+  const { aliases, skills } = dedupeSkills({
+    courses: raw.courses,
+    skills: raw.skills.filter((skill) => skill.extra),
+  });
+
   const area = skills.find((skill) => skill.area.trim())?.area.trim();
 
   return skills.map((skill) => ({
@@ -294,7 +316,10 @@ export function normalizeSkillGraph(
     throw new EmptySkillGraphError();
   }
 
-  const { aliases, skills: uniqueSkills } = dedupeSkills(required);
+  const { aliases, skills: uniqueSkills } = dedupeSkills({
+    courses: raw.courses,
+    skills: required,
+  });
 
   const graphSkills = distinguishBoundSkillNames(
     dropChoicePrerequisites({

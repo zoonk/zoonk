@@ -9,7 +9,7 @@ import {
   scopeIdentityKey,
 } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
-import { countryIdentityKey } from "../content-country";
+import { contentIdentityKey } from "../content-country";
 import { buildExamIdentityKey } from "../exams/exam-identity";
 
 const migration = readFileSync(
@@ -92,7 +92,7 @@ describe("symbol identity keys migration", () => {
         {
           id: "private",
           identity_key: scopeIdentityKey({
-            key: countryIdentityKey({
+            key: contentIdentityKey({
               country: "PT",
               key: skillKey("Compile and run C++ programs"),
             }),

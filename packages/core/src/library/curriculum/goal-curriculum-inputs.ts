@@ -58,6 +58,7 @@ const OMITTED_CONTEXT_FIELDS = new Set([
 export type GoalCurriculumInputs = {
   goal: Pick<
     Goal,
+    | "audience"
     | "contentCountry"
     | "examBlueprintId"
     | "id"
@@ -213,11 +214,12 @@ export function getReferenceSyllabusNeed(
 
 function toSourceCourse(
   course: Pick<Course, "format" | "id" | "title" | "userId"> | null,
-  country: string | null,
+  scope: Pick<Goal, "audience" | "contentCountry">,
 ) {
   return (
     course && {
-      country,
+      audience: scope.audience,
+      country: scope.contentCountry,
       format: course.format,
       id: course.id,
       ownerId: course.userId,
@@ -234,9 +236,7 @@ export async function loadGoalCurriculumInputs(
     include: {
       examBlueprint: true,
       plan: { select: { graph: true } },
-      primaryCourse: {
-        select: { country: true, id: true, title: true, userId: true, visibility: true },
-      },
+      primaryCourse: { omit: { landingPage: true } },
       sourceCourse: { select: { format: true, id: true, title: true, userId: true } },
       ...GOAL_PRODUCT_SELECT,
       user: { select: { isAnonymous: true } },
@@ -288,6 +288,7 @@ export async function loadGoalCurriculumInputs(
     examIdentity: goal.kind === "exam" ? toExamIdentity({ details, exams }) : null,
     exams,
     goal: {
+      audience: goal.audience,
       contentCountry: country,
       examBlueprintId: goal.examBlueprintId,
       id: goal.id,
@@ -325,8 +326,9 @@ export async function loadGoalCurriculumInputs(
     productChecked: goal.productCheckedAt !== null,
     references: coverageReferences,
     sharedContext: toSharedContext(details),
-    sourceCourse: toSourceCourse(source, country),
+    sourceCourse: toSourceCourse(source, { audience: goal.audience, contentCountry: country }),
     startedCourse: toStartedCourse({
+      audience: goal.audience,
       country,
       course: source ? null : goal.primaryCourse,
       details,

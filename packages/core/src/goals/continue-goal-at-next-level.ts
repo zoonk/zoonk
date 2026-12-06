@@ -118,7 +118,10 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
 
       const origin =
         start &&
-        (await tx.course.findUnique({ select: { country: true }, where: { id: course.courseId } }));
+        (await tx.course.findUnique({
+          select: { audience: true, country: true },
+          where: { id: course.courseId },
+        }));
 
       // A bounded goal's next level is the same ask one band deeper, so it keeps the ask's name.
       const breadth = origin ? undefined : readBreadth(details.breadth);
@@ -127,6 +130,7 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
       await insertGoalWithPlan(tx, {
         ...(origin && {
           courseStart: {
+            audience: origin.audience,
             country: origin.country,
             courseId: course.courseId,
             details: start,
@@ -151,7 +155,7 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
           timeZone: goal.timezone ?? undefined,
         },
         planShown: true,
-        replacesGoalId: goal.id,
+        replacesGoal: goal,
         testedLanguage: null,
         userId,
       });

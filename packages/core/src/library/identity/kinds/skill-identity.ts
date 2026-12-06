@@ -2,7 +2,7 @@ import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { prisma, sql } from "@zoonk/db";
 import { buildSkillIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { countryIdentityKey, getContentCountryScope } from "../../content-country";
+import { contentIdentityKey, getContentCountryScope } from "../../content-country";
 import { findSurvivingSkill } from "../../skills/_utils/find-surviving-skill";
 import { listChaptersCourses } from "../_utils/candidate-courses";
 import { isInRequestScope } from "../_utils/exact-match-scope";
@@ -31,6 +31,7 @@ async function findExactSkill({
   if (
     !survivor ||
     !isInRequestScope({ ownerId: request.ownerId, row: survivor.skill }) ||
+    survivor.skill.audience !== (request.audience ?? null) ||
     survivor.skill.country !== getContentCountryScope(request)
   ) {
     return null;
@@ -49,6 +50,7 @@ async function findSkillCandidateIds({
   return findRankedIds({
     document: SKILL_DOCUMENT,
     filters: sql`s.language = ${request.language}
+      AND s.audience IS NOT DISTINCT FROM ${request.audience ?? null}::"ContentAudience"
       AND s.country IS NOT DISTINCT FROM ${getContentCountryScope(request)}
       AND s.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND s.merged_into_id IS NULL
@@ -93,7 +95,8 @@ export async function loadSkillCandidates(
 
 export function getSkillIdentitySearch(request: SkillIdentityRequest): IdentityKindSearch {
   const identityKey = scopeIdentityKey({
-    key: countryIdentityKey({
+    key: contentIdentityKey({
+      audience: request.audience,
       country: getContentCountryScope(request),
       key: buildSkillIdentityKey(request),
     }),

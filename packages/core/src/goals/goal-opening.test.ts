@@ -216,6 +216,36 @@ describe(saveGoalOpening, () => {
 });
 
 describe(readSavedGoalOpening, () => {
+  it("keeps a saved opening only for its goal audience", async () => {
+    const user = await userFixture();
+
+    const [goal, lesson, course, skill] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      libraryLessonFixture(),
+      courseFixture(),
+      skillFixture(),
+    ]);
+
+    const request = {
+      country: null,
+      goalId: goal.id,
+      lessonId: lesson.id,
+      opening: openingFor({ course, skill }),
+    };
+
+    await saveGoalOpening(request);
+    await prisma.goal.update({ data: { audience: "practitioner" }, where: { id: goal.id } });
+
+    await expect(readSavedGoalOpening(goal.id, null, "practitioner")).resolves.toBeNull();
+    await expect(saveGoalOpening(request)).resolves.toBeNull();
+
+    await saveGoalOpening({ ...request, audience: "practitioner" });
+
+    await expect(readSavedGoalOpening(goal.id, null, "practitioner")).resolves.toMatchObject({
+      lesson: { id: lesson.id },
+    });
+  });
+
   it("retries from the opening skill even when a reused chapter has an older skill tag", async () => {
     const user = await userFixture();
 

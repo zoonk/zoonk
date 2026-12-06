@@ -15,10 +15,11 @@ import { getSinglePlanCourseId } from "./goal-plan-graph";
 async function readOrigin(db: TransactionClient, editionId: string) {
   const goals = await db.goal.findMany({
     select: {
+      audience: true,
       contentCountry: true,
       language: true,
       plan: { select: { graph: true } },
-      sourceCourse: { select: { country: true, id: true } },
+      sourceCourse: { select: { audience: true, country: true, id: true } },
     },
     where: { primaryCourseId: editionId, replacesGoalId: null, sourceCourseId: { not: null } },
   });
@@ -33,6 +34,7 @@ async function readOrigin(db: TransactionClient, editionId: string) {
     const graph = parsePlanGraph(row.plan?.graph);
 
     return (
+      row.audience === origin.audience &&
       row.contentCountry === origin.country &&
       graph.editionCandidate &&
       getSinglePlanCourseId(graph) === editionId
@@ -74,6 +76,7 @@ export async function linkResolvedCourseEdition({
       !pair ||
       (pair.course.familyId !== null && pair.course.familyId === pair.edition.familyId) ||
       courseContentLanguage(pair.edition.language) !== origin.language ||
+      pair.edition.audience !== pair.course.audience ||
       getContentCountryScope({ country: pair.edition.country, language: pair.edition.language }) !==
         getContentCountryScope({ country: pair.course.country, language: pair.edition.language }) ||
       (await getCourseEditionProblem(tx, pair))

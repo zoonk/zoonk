@@ -2,7 +2,7 @@ import { courseExamDaysSchema } from "@zoonk/core/catalog/course-exam-days-contr
 import { coursePlanExampleSchema } from "@zoonk/core/catalog/course-plan-example-contract";
 import { goalContentCountrySchema } from "@zoonk/core/goals/country-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
-import { CourseFormat, CourseLevel } from "@zoonk/db";
+import { ContentAudience, CourseFormat, CourseLevel } from "@zoonk/db";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -85,8 +85,14 @@ const courseLandingPageSchema = z
   })
   .meta({ id: "CourseLandingPage" });
 
+export const courseAudienceSchema = z
+  .enum(ContentAudience)
+  .nullable()
+  .meta({ description: "The course's intended audience. Null means a general audience." });
+
 export const courseResourceSchema = z
   .object({
+    audience: courseAudienceSchema,
     categories: z
       .array(z.enum(COURSE_CATEGORIES))
       .meta({ description: "Oldest first: the first is the course's subject, its pages' color" }),

@@ -16,7 +16,12 @@ async function findExactChapter({
   request: ChapterIdentityRequest;
 }): Promise<string | null> {
   const chapter = await prisma.chapter.findUnique({
-    where: { languageIdentity: { identityKey, language: request.language } },
+    where: {
+      languageIdentity: { identityKey, language: request.language },
+      ...(request.audience
+        ? { homeCourse: { audience: request.audience } }
+        : { OR: [{ homeCourse: null }, { homeCourse: { audience: null } }] }),
+    },
   });
 
   return chapter && isInRequestScope({ ownerId: request.ownerId, row: chapter })
@@ -40,6 +45,8 @@ async function findChapterCandidateIds({
     filters: sql`c.language = ${request.language}
       AND (SELECT home.country FROM courses home WHERE home.id = c.home_course_id)
         IS NOT DISTINCT FROM (SELECT asking.country FROM courses asking WHERE asking.id = ${request.course.id}::uuid)
+      AND (SELECT home.audience FROM courses home WHERE home.id = c.home_course_id)
+        IS NOT DISTINCT FROM ${request.audience ?? null}::"ContentAudience"
       AND c.level = ${request.level}::"CourseLevel"
       AND c.visibility = 'public'
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}

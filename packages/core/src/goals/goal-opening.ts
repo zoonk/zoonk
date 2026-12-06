@@ -71,10 +71,11 @@ export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill 
 async function findSavedOpening(
   goalId: string,
   country: string | null,
+  audience?: GoalOpeningSkill["audience"],
 ): Promise<{ lessonId: string | null; saved: SavedGoalOpening | null }> {
   const goal = await prisma.goal.findUnique({
     select: { openingLesson: { select: { id: true, title: true } }, openingSkill: true },
-    where: { id: goalId },
+    where: { audience: audience ?? null, id: goalId },
   });
 
   const lesson = goal?.openingLesson;
@@ -86,17 +87,29 @@ async function findSavedOpening(
   const skill = goalOpeningSkillSchema.parse(goal.openingSkill);
 
   const course = await prisma.course.findFirst({
-    select: { country: true },
+    select: { audience: true, country: true },
     where: { id: skill.course.id },
   });
 
   const countrySpecific = Boolean(course?.country) || skill.course.countrySpecific;
-  const fits = course && course.country === (countrySpecific ? country : null);
+  const practitioner = course?.audience === "practitioner";
+
+  const fits =
+    course &&
+    (skill.audience ?? null) === (audience ?? null) &&
+    course.audience === (practitioner ? (audience ?? null) : null) &&
+    course.country === (countrySpecific ? country : null);
 
   return {
     lessonId: lesson.id,
     saved: fits
-      ? { lesson, skill: { ...skill, course: { ...skill.course, countrySpecific } } }
+      ? {
+          lesson,
+          skill: {
+            ...skill,
+            course: { ...skill.course, countrySpecific, ...(practitioner && { practitioner }) },
+          },
+        }
       : null,
   };
 }
@@ -108,8 +121,9 @@ async function findSavedOpening(
 export async function readSavedGoalOpening(
   goalId: string,
   country: string | null,
+  audience?: GoalOpeningSkill["audience"],
 ): Promise<SavedGoalOpening | null> {
-  const { saved } = await findSavedOpening(goalId, country);
+  const { saved } = await findSavedOpening(goalId, country, audience);
   return saved;
 }
 
@@ -189,31 +203,32 @@ export async function findOpeningLesson({
  * another country is replaced.
  */
 export async function saveGoalOpening({
+  audience,
   country,
   goalId,
   lessonId,
   opening,
 }: {
+  audience?: GoalOpeningSkill["audience"];
   country: string | null;
   goalId: string;
   lessonId: string;
   opening: GoalOpeningSkill;
 }): Promise<OpeningLesson | null> {
-  const found = await findSavedOpening(goalId, country);
+  const found = await findSavedOpening(goalId, country, audience);
 
   if (found.saved) {
     return found.saved.lesson;
   }
 
   await prisma.goal.updateMany({
-    data: { openingLessonId: lessonId, openingSkill: opening },
-    where: { id: goalId, openingLessonId: found.lessonId },
+    data: {
+      openingLessonId: lessonId,
+      openingSkill: { ...opening, ...(audience && { audience }) },
+    },
+    where: { audience: audience ?? null, id: goalId, openingLessonId: found.lessonId },
   });
 
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { openingLesson: { select: { id: true, title: true } } },
-    where: { id: goalId },
-  });
-
-  return goal.openingLesson;
+  const settled = await findSavedOpening(goalId, country, audience);
+  return settled.saved?.lesson ?? null;
 }

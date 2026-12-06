@@ -89,6 +89,7 @@ async function writeExamFormatItemsStep({
     format,
     language: skill.language,
     level: skill.level ?? "intermediate",
+    practitioner: skill.audience === "practitioner",
     purpose: mock ? "mock" : "practice",
     serviceTier: chooseServiceTier({ wait }),
     skill: { description: skill.description, name: skill.name },

@@ -18,7 +18,8 @@ import { type OutlineWindow, getOutlineWindow } from "./outline-window";
 
 type NeedSkill = Pick<Skill, "description" | "id" | "level" | "name">;
 
-type NeedCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility">;
+type NeedCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility"> &
+  Partial<Pick<Course, "audience">>;
 
 type PlanGoal = Pick<
   Goal,
@@ -124,6 +125,7 @@ export function toPlanCourseScope({
     : toGoalCandidateExams({ blueprint: goal.examBlueprint, kind: goal.kind });
 
   return {
+    ...(course.audience && { audience: course.audience }),
     exams,
     generalGoal: ownerId ? null : toSharedGoalName({ exams, goal, language: course.language }),
     language: course.language,
@@ -165,7 +167,14 @@ async function toOutlineNeeds(standIns: StandIns): Promise<CourseOutlineNeed[]> 
       where: { id: { in: standIns.skillIds } },
     }),
     prisma.course.findMany({
-      select: { id: true, language: true, targetLanguage: true, userId: true, visibility: true },
+      select: {
+        audience: true,
+        id: true,
+        language: true,
+        targetLanguage: true,
+        userId: true,
+        visibility: true,
+      },
       where: { id: { in: courseIds } },
     }),
     goalUsesTools(standIns.goal),

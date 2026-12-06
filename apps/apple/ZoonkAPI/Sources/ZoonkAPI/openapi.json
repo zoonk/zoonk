@@ -33784,6 +33784,15 @@
       "CourseResult": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "The course's intended audience. Null means a general audience.",
+            "type": "string",
+            "enum": [
+              "practitioner",
+              "__unknown_api_value__"
+            ]
+          },
           "description": {
             "nullable": true,
             "description": "Course description",
@@ -33868,6 +33877,7 @@
           }
         },
         "required": [
+          "audience",
           "description",
           "estimatedMinutes",
           "id",
@@ -34474,6 +34484,15 @@
       "CourseResource": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "The course's intended audience. Null means a general audience.",
+            "type": "string",
+            "enum": [
+              "practitioner",
+              "__unknown_api_value__"
+            ]
+          },
           "categories": {
             "type": "array",
             "items": {
@@ -34678,6 +34697,7 @@
           }
         },
         "required": [
+          "audience",
           "categories",
           "contentCountry",
           "description",
@@ -41247,6 +41267,9 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/PlanOperationOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/PlanChangeOperationsItemSetAudience"
                 },
                 {
                   "$ref": "#/components/schemas/PlanChangeOperationsItemAddSkills"
@@ -76268,6 +76291,29 @@
         ],
         "type": "object"
       },
+      "PlanChangeOperationsItemSetAudience": {
+        "type": "object",
+        "properties": {
+          "audience": {
+            "type": "string",
+            "enum": [
+              "general",
+              "practitioner",
+              "__unknown_api_value__"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setAudience"
+            ]
+          }
+        },
+        "required": [
+          "audience",
+          "kind"
+        ]
+      },
       "PlanChangeOperationsItemAddSkills": {
         "type": "object",
         "properties": {
@@ -76586,6 +76632,7 @@
               "setAim",
               "setAreaStart",
               "setExtras",
+              "setAudience",
               "addSkills",
               "deepenTopic",
               "setTools",
@@ -77158,6 +77205,7 @@
               "setAim",
               "setAreaStart",
               "setExtras",
+              "setAudience",
               "addSkills",
               "deepenTopic",
               "setTools",

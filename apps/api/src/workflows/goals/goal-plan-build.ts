@@ -56,7 +56,7 @@ async function buildScopedPlan({
     followUp: input.followUp,
     inputs,
     opening: rebuild
-      ? readSavedGoalOpeningStep(input.goalId, scope.country ?? null).then(
+      ? readSavedGoalOpeningStep(input.goalId, scope.country ?? null, scope.audience).then(
           (saved) => saved?.skill ?? null,
         )
       : opening?.skill,

@@ -72,6 +72,7 @@ export type WrittenChallengeCase = z.infer<typeof challengeCaseSchema>;
 type ChallengeSkillInput = { name: string; description?: string | null };
 
 export type ChallengeCaseParams = {
+  practitioner?: boolean;
   language: string;
   country: string | null;
   level: CourseLevel;

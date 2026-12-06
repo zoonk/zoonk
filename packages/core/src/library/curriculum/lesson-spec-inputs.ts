@@ -4,7 +4,7 @@ import { prisma } from "@zoonk/db";
 import { isSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
-import { getLessonCountry } from "../content-country";
+import { getLessonAudience, getLessonCountry } from "../content-country";
 import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesson-exams";
 import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
@@ -35,7 +35,11 @@ async function loadSecondTakeSpecInputs({
   skillId,
 }: {
   lesson: { language: string; ownerId: string | null; targetLanguage: string | null };
-  skill: { country: string | null; name: string };
+  skill: {
+    audience: NonNullable<CurriculumScope["audience"]> | null;
+    country: string | null;
+    name: string;
+  };
   skillId: string;
 }): Promise<LessonSpecInputs | null> {
   const { language, ownerId, targetLanguage } = lesson;
@@ -47,7 +51,9 @@ async function loadSecondTakeSpecInputs({
   }
 
   const chapter = source.homeChapter;
-  const country = getLessonCountry({ course: chapter?.homeCourse, skill });
+  const place = { course: chapter?.homeCourse, skill };
+  const country = getLessonCountry(place);
+  const audience = getLessonAudience(place);
   const wrongAnswers = await loadSecondTakeWrongAnswers({ lessonId: source.id, skillId });
 
   return {
@@ -63,11 +69,12 @@ async function loadSecondTakeSpecInputs({
       lessonDescription: source.description,
       lessonTitle: source.title,
       level: source.level,
+      practitioner: audience === "practitioner",
       secondTake: { firstLessonMap: source.map, wrongAnswers },
       skills: [skill.name],
       targetLanguage,
     },
-    scope: { country, generalGoal: null, language, ownerId, targetLanguage },
+    scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage },
   };
 }
 
@@ -77,12 +84,20 @@ function readLessonForSpec(lessonId: string) {
       homeChapter: {
         include: {
           homeCourse: {
-            select: { ...COURSE_PRODUCT_SELECT, country: true, id: true, title: true },
+            select: {
+              ...COURSE_PRODUCT_SELECT,
+              audience: true,
+              country: true,
+              id: true,
+              title: true,
+            },
           },
         },
       },
       skills: {
-        include: { skill: { select: { country: true, identityKey: true, name: true } } },
+        include: {
+          skill: { select: { audience: true, country: true, identityKey: true, name: true } },
+        },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -112,7 +127,10 @@ async function loadDeepeningSpecInputs({
       canDo: true,
       description: true,
       homeChapter: {
-        select: { homeCourse: { select: { country: true, title: true } }, title: true },
+        select: {
+          homeCourse: { select: { audience: true, country: true, title: true } },
+          title: true,
+        },
       },
       summary: true,
       title: true,
@@ -126,7 +144,9 @@ async function loadDeepeningSpecInputs({
 
   const chapter = anchor.homeChapter;
   const skills = lesson.skills.map(({ skill }) => skill.name);
-  const country = getLessonCountry({ course: chapter?.homeCourse, skill: lesson.skills[0]?.skill });
+  const place = { course: chapter?.homeCourse, skill: lesson.skills[0]?.skill };
+  const country = getLessonCountry(place);
+  const audience = getLessonAudience(place);
 
   return {
     homeChapterId: null,
@@ -149,10 +169,11 @@ async function loadDeepeningSpecInputs({
       lessonDescription: anchor.description,
       lessonTitle: anchor.title,
       level: lesson.level,
+      practitioner: audience === "practitioner",
       skills,
       targetLanguage,
     },
-    scope: { country, generalGoal: null, language, ownerId, targetLanguage },
+    scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage },
   };
 }
 
@@ -189,7 +210,9 @@ export async function loadLessonSpecInputs(lessonId: string): Promise<LessonSpec
 async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpecInputs> {
   const lessonId = lesson.id;
   const chapter = lesson.homeChapter;
-  const country = getLessonCountry({ course: chapter?.homeCourse, skill: lesson.skills[0]?.skill });
+  const place = { course: chapter?.homeCourse, skill: lesson.skills[0]?.skill };
+  const country = getLessonCountry(place);
+  const audience = getLessonAudience(place);
   const skills = lesson.skills.map((entry) => entry.skill.name);
 
   const goalsOf = {
@@ -228,6 +251,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       lessonTitle: lesson.title,
       level: lesson.level,
       material: material.length > 0 ? formatMaterialPages(material) : undefined,
+      practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
       setup: lesson.skills.some(({ skill }) => isSetupSkillIdentityKey(skill.identityKey)),
@@ -237,6 +261,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       targetLanguage: lesson.targetLanguage,
     },
     scope: {
+      audience,
       country,
       generalGoal: null,
       language: lesson.language,

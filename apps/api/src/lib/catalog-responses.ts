@@ -57,6 +57,7 @@ function toLanguageFlag(targetLanguage: string | null) {
 export function toCatalogCourse(course: CourseSummary) {
   return {
     ...toCourseSummary(course),
+    audience: course.audience,
     estimatedMinutes: course.estimatedMinutes,
     languageFlag: toLanguageFlag(course.targetLanguage),
     lessonCount: course.lessonCount,
@@ -68,6 +69,7 @@ export function toCatalogCourse(course: CourseSummary) {
 
 export function toCourseResource(course: CourseResource) {
   return {
+    audience: course.audience,
     categories: course.categories
       .toSorted((one, other) => one.createdAt.getTime() - other.createdAt.getTime())
       .map((category) => category.category),

@@ -445,6 +445,34 @@ describe("shared warm-up writing", () => {
     ).resolves.toStrictEqual({ id: newId, status: "ready" });
   });
 
+  it("replaces a ready general deck after the goal moves to practitioner content", async () => {
+    const { goals, scope } = await newGoals();
+    const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
+    const generalId = await writeDeck({ ...request, claim: await claimWarmUp(request) });
+
+    await prisma.goal.update({ data: { audience: "practitioner" }, where: { id: request.goalId } });
+
+    const current = {
+      ...request,
+      scope: { ...scope, audience: "practitioner" as const },
+      workflowRunId: crypto.randomUUID(),
+    };
+
+    const claim = await claimWarmUp(current);
+
+    expect(claim).toMatchObject({ input: { practitioner: true }, status: "claimed" });
+
+    const practitionerId = await writeDeck({ ...current, claim });
+
+    expect(practitionerId).not.toBe(generalId);
+
+    await expect(claimWarmUp(request)).resolves.toStrictEqual({ status: "none" });
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: request.goalId } }),
+    ).resolves.toMatchObject({ warmUpId: practitionerId });
+  });
+
   it("replays the linked deck after a retry decides on a different general goal", async () => {
     const { goals, scope } = await newGoals();
     const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
@@ -541,6 +569,7 @@ describe("shared warm-up writing", () => {
       goal: scope.generalGoal,
       kind: "exam",
       language: "en",
+      practitioner: false,
       serviceTier: "priority",
       subjects: ["Arithmetic"],
     });

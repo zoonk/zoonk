@@ -45,6 +45,7 @@ export async function loadGoalCurriculumStep(goalId: string): Promise<GoalCurric
 
 export function toPrivateScope(goal: GoalCurriculumInputs["goal"]): CurriculumScope {
   return {
+    audience: goal.audience ?? null,
     country: goal.contentCountry,
     generalGoal: null,
     language: goal.language,
@@ -74,6 +75,7 @@ export async function decideGoalScopeStep({
   const startedCourse = inputs.startedCourse ?? inputs.sourceCourse;
 
   const shared = {
+    audience: goal.audience ?? null,
     country: goal.contentCountry,
     language: goal.language,
     ownerId: null,

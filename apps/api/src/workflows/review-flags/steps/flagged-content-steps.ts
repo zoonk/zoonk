@@ -45,6 +45,7 @@ async function writeFlaggedDrillsStep({
     fillInTheBlank: group.format === "typed",
     language: group.language,
     law: group.law,
+    practitioner: group.practitioner,
     style: group.style,
   });
 

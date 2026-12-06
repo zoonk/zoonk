@@ -1,6 +1,7 @@
 import { type Skill } from "@zoonk/db";
 
 export const ITEM_WRITING_SKILL_SELECT = {
+  audience: true,
   country: true,
   description: true,
   id: true,
