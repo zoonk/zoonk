@@ -111,6 +111,14 @@ async function readRun({
     : null;
 }
 
+/**
+ * A spoken take still held in the lesson counts before the run's answers and streak are read, once
+ * the start is known to go ahead: a refused one leaves it to the run still open.
+ */
+function countLessonTakes({ lessonId, userId }: { lessonId: string; userId: string }) {
+  return countHeldTakes({ userId, where: { lessonId, surface: "lesson" } });
+}
+
 /** Requires a learner or guest session; retries within half an hour resume the run and restarts do not consume lesson allowance again. */
 export async function startLibraryLesson({
   input,
@@ -130,9 +138,6 @@ export async function startLibraryLesson({
   }
 
   const userId = session.user.id;
-
-  // A spoken take still held in the lesson counts before the run's answers and streak are read.
-  await countHeldTakes({ userId, where: { lessonId, surface: "lesson" } });
 
   // Continuing an admitted run does not repeat new-start admission when limits or the local day change.
   if (input.runId) {
@@ -160,6 +165,8 @@ export async function startLibraryLesson({
   if (!lesson) {
     return { status: "notFound" };
   }
+
+  await countLessonTakes({ lessonId, userId });
 
   // A standalone lesson settles the block of the day it began in, so the day saved here and the run's start share one instant.
   if (!input.opening) {
@@ -231,13 +238,16 @@ async function resumeLessonRun({
 }): Promise<LibraryLessonStartOutcome> {
   const requested = await findLessonRun({ lessonId, runId, userId });
 
-  const reopened =
-    requested && !requested.endedAt
-      ? await reopenRunClock({ claim: null, lessonId, run: requested, userId })
-      : null;
+  if (!requested || requested.endedAt) {
+    return { status: "notFound" };
+  }
+
+  await countLessonTakes({ lessonId, userId });
+
+  const reopened = await reopenRunClock({ claim: null, lessonId, run: requested, userId });
 
   const run =
-    reopened && "run" in reopened && !reopened.run.endedAt
+    "run" in reopened && !reopened.run.endedAt
       ? await readRun({ ...reopened, lessonId, userId })
       : null;
 

@@ -275,6 +275,34 @@ describe("held lesson takes", () => {
     ).resolves.toMatchObject({ userId: learner.id });
   });
 
+  it("leaves a held take to the open run when a resume or an answer is refused", async () => {
+    const { learner, lesson, steps } = await learnerInLesson(2);
+    const [step, next] = steps;
+    assert(step && next);
+
+    const held = await sayInLesson({ heard: MISSED, stepId: step.id });
+
+    const ended = await lessonRunFixture({
+      endedAt: new Date(),
+      lessonId: lesson.id,
+      userId: learner.id,
+    });
+
+    const resume = (runId: string) =>
+      startLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: lesson.id });
+
+    await expect(resume(crypto.randomUUID())).resolves.toStrictEqual({ status: "notFound" });
+    await expect(resume(ended.id)).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(typeRightAnswer({ runId: ended.id, stepId: next.id })).resolves.toStrictEqual({
+      status: "runEnded",
+    });
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+  });
+
   it("counts the last held take before the lesson's completion reads its answers", async () => {
     const { learner, lesson, run, steps } = await learnerInLesson();
     const [step] = steps;

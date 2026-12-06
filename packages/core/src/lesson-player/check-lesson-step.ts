@@ -226,17 +226,18 @@ export async function checkLessonStep({
 
   const { attemptId, saved } = await loadSavedCheck({ key: input.attemptId, stepId, userId });
 
+  // Saved answers remain replayable after their run ends. A refused answer moved past nothing, so
+  // it leaves the lesson's held takes to the run still open.
+  if (run.endedAt && !saved) {
+    return { status: "runEnded" };
+  }
+
   await countLessonTakesMovedPast({
     lessonId: row.lessonId,
     receivedAt,
     replayed: saved !== null,
     userId,
   });
-
-  // Saved answers remain replayable after their run ends.
-  if (run.endedAt && !saved) {
-    return { status: "runEnded" };
-  }
 
   const loaded = await loadStepToCheck({ row, saved });
 
