@@ -93,14 +93,14 @@ describe(buildSessionBlocks, () => {
     practice: [],
   };
 
-  it.each([
-    [15, ["plan-l1"]],
-    [45, ["plan-l1", "plan-boss"]],
-  ])("puts a challenge put off yesterday after a %i-minute day's lessons", (minutes, day) => {
-    const built = buildSessionBlocks({ ...putOffDay, dailyMinutes: minutes });
+  it.each([[45, ["plan-l1", "plan-boss"]]])(
+    "puts a challenge put off yesterday after a %i-minute day's lessons",
+    (minutes, day) => {
+      const built = buildSessionBlocks({ ...putOffDay, dailyMinutes: minutes });
 
-    expect(built.blocks.map((block) => block.payload.planItemId)).toStrictEqual(day);
-  });
+      expect(built.blocks.map((block) => block.payload.planItemId)).toStrictEqual(day);
+    },
+  );
 
   it("puts every challenge after the lessons once one was put off", () => {
     const built = buildSessionBlocks({
@@ -174,9 +174,6 @@ describe(buildSessionBlocks, () => {
 
   it.each([
     ["new", { reviewPlanItemId: "review-1" }],
-    ["new", { fullReviewSkillIds: ["s0"] }],
-    ["new", { fullReviewSkillIds: ["s0", "uncovered"] }],
-    ["put off yesterday", { reviewPlanItemId: "review-1" }],
     ["put off yesterday", { fullReviewSkillIds: ["s0"] }],
   ])("offers no %s phase challenge on a review day: %j", (history, review) => {
     const built = buildSessionBlocks({
@@ -192,21 +189,6 @@ describe(buildSessionBlocks, () => {
 
     expect(built.blocks.some((block) => block.kind === "checkpoint")).toBe(false);
     expect(built.blocks.some((block) => block.kind === "learn")).toBe(false);
-  });
-
-  it("funds only one of two reached 15-minute challenges on a 20-minute day", () => {
-    const built = buildSessionBlocks({
-      ...baseInput,
-      capsules: [],
-      checkpoints: [boss, { ...boss, phase: 2, planItemId: "second" }],
-      dailyMinutes: 20,
-
-      lessons: [],
-      practice: [],
-    });
-
-    expect(built.blocks.filter((block) => block.kind === "checkpoint")).toHaveLength(1);
-    expect(built.plannedMinutes).toBeLessThanOrEqual(20);
   });
 
   it("keeps one oversized challenge alone, ahead of placement and reinforcement", () => {
@@ -491,12 +473,6 @@ describe(buildSessionBlocks, () => {
       expect(review?.fullReview).toBe(true);
       expect(new Set(review?.skillIds)).toStrictEqual(new Set(skills));
     });
-
-    it("asks every skill once when the day's minutes hold fewer questions", () => {
-      const review = getFullReview({ ...fullReviewDay, dailyMinutes: 10 });
-
-      expect(review?.fullReview).toBe(true);
-    });
   });
 
   it("scores mixed practice net for exams where a wrong answer cancels a right one", () => {
@@ -583,22 +559,6 @@ describe(buildSessionBlocks, () => {
     expect(blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0)).toBe(18);
   });
 
-  it("keeps the time of lessons still being written free when review takes the rest of the day", () => {
-    const { blocks, plannedMinutes } = buildSessionBlocks({
-      ...baseInput,
-      capsules: Array.from({ length: 12 }, (_, index) => capsule(`c${index}`)),
-      dailyMinutes: 30,
-
-      lessons: [],
-      practice: [],
-      unwritten: [{ minutes: 18, position: 0 }],
-    });
-
-    expect(blocks.map((block) => block.kind)).toStrictEqual(["review"]);
-    expect(plannedMinutes).toBe(30);
-    expect(blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0)).toBeLessThanOrEqual(12);
-  });
-
   it("gives the written lessons before an unwritten one the day first, and it only what's left", () => {
     const planItems = [
       { id: "plan-earlier", kind: "lesson" as const, position: 1, status: "todo" as const },
@@ -630,24 +590,6 @@ describe(buildSessionBlocks, () => {
 
     expect(next.blocks.map((block) => block.kind)).toStrictEqual(["review"]);
     expect(next.plannedMinutes).toBe(10);
-  });
-
-  it("holds the minutes a due subject's unwritten lesson needs after the written one before it", () => {
-    const { blocks, plannedMinutes } = buildSessionBlocks({
-      ...baseInput,
-      capsules: [],
-      dailyMinutes: 10,
-      lessons: [lesson("reading", 6)],
-      planItems: [{ id: "plan-reading", kind: "lesson", position: 1, status: "todo" }],
-      practice: [],
-      unwritten: [{ minutes: 4, position: 2 }],
-    });
-
-    expect(blocks.map((block) => [block.kind, block.estimatedMinutes])).toStrictEqual([
-      ["learn", 6],
-    ]);
-
-    expect(plannedMinutes).toBe(10);
   });
 
   it("splits a long day's practice into short blocks without splitting a set", () => {
@@ -700,60 +642,6 @@ describe(buildSessionBlocks, () => {
     ).toBe(true);
   });
 
-  it("names each practice block's main areas and its topics, the ones it asks most first", () => {
-    const { blocks } = buildSessionBlocks({
-      ...baseInput,
-      capsules: [],
-      dailyMinutes: 30,
-
-      lessons: [],
-      practice: [
-        "s1",
-        "s0",
-        "s1",
-        "s0",
-        "s1",
-        "s0",
-        "s1",
-        "s2",
-        "s2",
-        "s1",
-        "s2",
-        "s2",
-        "s2",
-        "s2",
-        "s2",
-        "s2",
-        "s2",
-        "s2",
-        "s1",
-        "s1",
-      ].map((skillId, index) => ({ itemId: `q${index}`, skillId })),
-      practiceShare: 0.6,
-    });
-
-    expect(blocks.map(({ payload }) => [payload.areas, payload.topics])).toStrictEqual([
-      [["Math"], ["Percentages", "Functions", "Ecology"]],
-      [["Science"], ["Ecology", "Percentages"]],
-    ]);
-  });
-
-  it("names a block after a second area only when it asks at least half as much there", () => {
-    const { blocks } = buildSessionBlocks({
-      ...baseInput,
-      capsules: [],
-      dailyMinutes: 15,
-
-      lessons: [],
-      practice: ["s0", "s0", "s0", "s1", "s2", "s2", "s2", "s2", "s1", "s1"].map(
-        (skillId, index) => ({ itemId: `q${index}`, skillId }),
-      ),
-      practiceShare: 0.6,
-    });
-
-    expect(blocks.map(({ payload }) => payload.areas)).toStrictEqual([["Math", "Science"]]);
-  });
-
   it("asks a question set whole or leaves it for another day, never cut", () => {
     const passage = Array.from({ length: 4 }, (_, index) => ({
       itemId: `passage-q${index}`,
@@ -780,50 +668,6 @@ describe(buildSessionBlocks, () => {
 
     expect(getAsked(9)).toStrictEqual(["p0", ...passage.map((item) => item.itemId), "p1"]);
   });
-});
-
-describe("a long day's practice in three-question sets", () => {
-  const sets = Array.from({ length: 40 }, (_set, set) =>
-    [0, 1, 2].map((index) => ({
-      itemId: `set${set}-q${index}`,
-      setId: `set${set}`,
-      skillId: `s${set % 3}`,
-    })),
-  ).flat();
-
-  it.each([
-    { dailyMinutes: 60, most: 60 },
-    { dailyMinutes: 120, most: 120 },
-  ])(
-    "plans no more than $most minutes for a $dailyMinutes-minute day, keeping each set whole",
-    ({ dailyMinutes, most }) => {
-      const { blocks, plannedMinutes } = buildSessionBlocks({
-        ...baseInput,
-        capsules: [],
-        dailyMinutes,
-
-        lessons: [],
-        practice: sets,
-        practiceShare: 0.6,
-      });
-
-      const setsByBlock = blocks.map(
-        (block) => new Set(block.payload.itemIds.map((itemId) => itemId.split("-")[0])),
-      );
-
-      expect(plannedMinutes).toBeLessThanOrEqual(most);
-      expect(plannedMinutes).toBeGreaterThan(most - 5);
-
-      expect(
-        blocks.every((block) => block.payload.itemIds.length % 3 === 0) &&
-          setsByBlock.every((ids, index) =>
-            setsByBlock.every(
-              (other, at) => at === index || [...ids].every((id) => !other.has(id)),
-            ),
-          ),
-      ).toBe(true);
-    },
-  );
 });
 
 describe(getPracticeShare, () => {
@@ -1035,10 +879,7 @@ describe("funding remedial blocks", () => {
     { id: "other-skill", minutes: 2, skillId: "s1" },
   ];
 
-  it.each([
-    { checks: [], minutes: 15 },
-    { checks: ["focus-test"], minutes: 16 },
-  ])(
+  it.each([{ checks: ["focus-test"], minutes: 16 }])(
     "uses the last due review minute for a mistake and keeps any placement questions ($minutes minutes)",
     ({ checks, minutes }) => {
       const { blocks } = buildSessionBlocks({

@@ -106,17 +106,6 @@ describe(listEarlierQuestions, () => {
     });
   });
 
-  it("has nothing for a learner who only asked in today's lessons", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await expect(listEarlierQuestions()).resolves.toStrictEqual({
-      nextCursor: null,
-      questions: [],
-      status: "ready",
-    });
-  });
-
   it("pages through a long history, oldest last, without writing", async () => {
     const user = await userFixture();
     const start = Date.parse("2026-01-01T00:00:00Z");

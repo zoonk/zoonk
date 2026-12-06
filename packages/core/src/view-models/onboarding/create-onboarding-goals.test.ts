@@ -512,27 +512,6 @@ describe(createOnboardingGoals, () => {
 
       await expect(readMaterialIds(goalId)).resolves.toStrictEqual([shared.id]);
     });
-
-    it("still links the material a client sends with a card that kept none", async () => {
-      const user = await userFixture();
-      const notes = await uploadFixture(user.id);
-      const card = await onboardingDraftFixture({ userId: user.id });
-      mockSession(user.id);
-
-      const created = await createOnboardingGoals({
-        dailyMinutes: 30,
-        goals: [
-          { ...cardGoal(card.id), details: { materialIntent: "exam", onboardingId: card.id } },
-        ],
-        sourceIds: [notes],
-        timeZone: "UTC",
-      });
-
-      const goalId = created.status === "created" ? created.goals[0]?.id : undefined;
-
-      await expect(findDetails(goalId)).resolves.toMatchObject({ materialIntent: "exam" });
-      await expect(findLinkedGoalIds([notes])).resolves.toStrictEqual([[goalId]]);
-    });
   });
 
   it("links the material a client sends with an explanation", async () => {

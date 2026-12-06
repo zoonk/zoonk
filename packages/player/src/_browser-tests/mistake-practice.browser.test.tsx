@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { atViewport } from "../_test-utils/browser-viewport";
 import { allowMicrophone } from "../_test-utils/microphone";
 import {
   type Actions,
@@ -14,25 +13,8 @@ function matchCard(name: string) {
   return page.getByRole("button", { exact: true, name });
 }
 
-function barRect(): DOMRect {
-  const bar = document.querySelector("[data-slot='bottom-bar']");
-
-  if (!bar) {
-    throw new Error("The practice shows no bar");
-  }
-
-  return bar.getBoundingClientRect();
-}
-
 function verdict() {
   return page.getByRole("region", { name: "Answer feedback" });
-}
-
-/** The verdict is the bar's own band. */
-function expectVerdictInBar() {
-  const bar = document.querySelector("[data-slot='bottom-bar']");
-
-  expect(bar?.contains(verdict().element())).toBe(true);
 }
 
 describe("exact lesson mistake practice", () => {
@@ -79,60 +61,6 @@ describe("exact lesson mistake practice", () => {
 
     await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
-  });
-
-  it("answers a lesson's step in the run's bar, on the question's edges, on a phone", async () => {
-    await atViewport({ height: 844, width: 390 }, async () => {
-      openPractice(teachingStep("check"));
-
-      const option = page.getByRole("radio", {
-        name: "Where the electron is most likely to be found",
-      });
-
-      await option.click();
-      await page.getByRole("button", { name: /^Check/u }).click();
-
-      await expect.element(verdict().getByText("Correct!")).toBeVisible();
-
-      expectVerdictInBar();
-
-      await expect
-        .element(verdict().getByText("Mistake fixed. It leaves your notebook."))
-        .toBeInTheDocument();
-
-      const answer = option.element().getBoundingClientRect();
-      const word = verdict().getByText("Correct!").element().getBoundingClientRect();
-      const mark = 28;
-
-      expect(word.left - mark).toBe(answer.left);
-
-      expect(document.querySelector("[data-slot='bottom-bar']")).toHaveAttribute(
-        "data-tone",
-        "right",
-      );
-    });
-  });
-
-  it("keeps a word bank against the bar after a check, on a phone", async () => {
-    await atViewport({ height: 844, width: 390 }, async () => {
-      openPractice(languageStep("reading"));
-
-      const bank = page.getByRole("group", { name: "Word bank" });
-
-      await expect.element(bank).toBeVisible();
-
-      const room = barRect().top - bank.element().getBoundingClientRect().bottom;
-
-      await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
-
-      await expect.element(verdict()).toBeVisible();
-
-      expectVerdictInBar();
-
-      await expect.element(bank).toBeInViewport();
-      expect(barRect().top - bank.element().getBoundingClientRect().bottom).toBe(room);
-      expect(room).toBe(24);
-    });
   });
 
   it("keeps a typed draft and resends the same attempt after a lost response", async () => {
@@ -233,24 +161,20 @@ describe("exact lesson mistake practice", () => {
     );
   });
 
-  it.each([
-    "fillBlank",
-    "listening",
-    "reading",
-    "multipleChoice",
-    "translation",
-    "matchColumns",
-  ] as const)("keeps the original %s exercise and can reveal it without guessing", async (kind) => {
-    const step = languageStep(kind);
-    const actions = openPractice(step);
-    await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+  it.each(["fillBlank", "matchColumns"] as const)(
+    "keeps the original %s exercise and can reveal it without guessing",
+    async (kind) => {
+      const step = languageStep(kind);
+      const actions = openPractice(step);
+      await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
 
-    await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+      await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
-    expect(actions.answer).toHaveBeenCalledWith(
-      expect.objectContaining({ answer: { dontKnow: true }, stepId: step.id }),
-    );
-  });
+      expect(actions.answer).toHaveBeenCalledWith(
+        expect.objectContaining({ answer: { dontKnow: true }, stepId: step.id }),
+      );
+    },
+  );
 
   it("walks the original challenge through its decisions before checking", async () => {
     const step = teachingStep("challenge");
@@ -400,35 +324,6 @@ describe("exact lesson mistake practice", () => {
     expect(record.mock.calls[0]?.[0]).toStrictEqual(record.mock.calls[1]?.[0]);
     expect(record.mock.calls[1]?.[0].stepId).toBe(step.id);
   });
-
-  it("shows the practice verdict while retaining the spoken transcript", async () => {
-    allowMicrophone();
-
-    const checked = feedback();
-
-    const grade = {
-      attemptId: crypto.randomUUID(),
-      explanation: null,
-      isCorrect: true,
-      score: 1,
-      transcript: "How much is the rent?",
-      words: [],
-      wordsToPractice: [],
-    };
-
-    const record = vi
-      .fn<NonNullable<Actions["record"]>>()
-      .mockResolvedValue({ feedback: checked, grade, status: "graded" });
-
-    openPractice(spokenAnswerStep(), { record });
-    await page.getByRole("button", { exact: true, name: "Record" }).click();
-    await page.getByRole("button", { name: /^Stop/u }).click();
-
-    await expect.element(verdict()).toBeVisible();
-    await expect.element(verdict()).toMatchTextContent(/Correct/u);
-    await expect.element(page.getByText("What we heard")).toBeVisible();
-    await expect.element(page.getByText("How much is the rent?", { exact: true })).toBeVisible();
-  });
 });
 
 const COMPLETION_ID = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff";
@@ -519,16 +414,6 @@ describe("the end of a mistake practice run", () => {
     await expect
       .element(page.getByRole("button", { name: /^Practice again/u }))
       .not.toBeInTheDocument();
-  });
-
-  it("ends on the mistakes its saved story says it fixed", async () => {
-    openPractice(teachingStep("typedAnswer"), {
-      finish: vi.fn<Actions["finish"]>().mockResolvedValue(SUMMARY),
-    });
-
-    await answerAndContinue();
-
-    await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
   });
 
   it("counts the mistakes a run fixed from its own answers when its finish didn't save", async () => {

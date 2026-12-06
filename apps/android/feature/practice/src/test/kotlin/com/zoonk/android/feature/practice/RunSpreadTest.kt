@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -27,7 +26,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.practice.block.Runner
-import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
@@ -131,28 +129,6 @@ class RunSpreadTest {
         rule.onNodeWithText(appString(R.string.practice_check)).assertIsEnabled()
     }
 
-    @Test
-    @Config(qualifiers = BOOK)
-    fun theHelpBesideADrillsIdeasClosesWithTheBook() {
-        val restoration = StateRestorationTester(rule)
-        val app = signedInApp(rule.activity, TutorThreadKey.Lesson(IDEAS_LESSON))
-        show(planet("drill" to RETEACH, "mistakeId" to MISTAKE), star(), restoration = restoration, app = app)
-        val ask = asksZu()
-
-        rule.unfoldBook(folds)
-        rule.onNode(ask).assertDoesNotExist()
-        assertAfterFold("the help", text(appString(R.string.tutor_suggest_simpler)))
-
-        rule.onNodeWithText(appString(R.string.tutor_suggest_simpler)).performClick()
-        rule.onNodeWithText(appString(R.string.tutor_quote, "What makes a planet")).assertExists()
-        rule.onNode(hasSetTextAction()).assertTextContains(appString(R.string.tutor_suggest_simpler))
-
-        restoration.emulateSavedInstanceStateRestore()
-        rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.tutor_quote, "What makes a planet")).assertDoesNotExist()
-        rule.onNode(ask).assertExists()
-    }
-
     private fun planet(vararg fields: Pair<String, Any?>) =
         blockQuestion(FIRST, "question" to "Which is a planet?", "options" to strings("Mars", "Moon"), *fields)
 
@@ -164,7 +140,6 @@ class RunSpreadTest {
     private companion object {
         const val FIRST = "3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
         const val SECOND = "4b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
-        const val MISTAKE = "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
         /** A Galaxy Z Fold's inner display, whose fold runs down its middle: without one it's one column, as a narrower book. */
         const val BOOK = "w707dp-h823dp"

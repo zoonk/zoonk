@@ -1,17 +1,20 @@
 "use client";
 
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { getPathname, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { getLoginPath } from "@/lib/auth/login-href";
 import { usePageAsksForAccount } from "@zoonk/learn/_components/account-ask";
 import {
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRowContent,
-  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { LogInIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -73,18 +76,21 @@ export function SettingsAccountButton({ status }: { status: "guest" | "visitor" 
 export function SettingsAccountRow() {
   const t = useExtracted();
   const locale = useAppLocale();
-  const next = getPathname({ href: "/settings", locale });
 
   return (
     <ListGroup>
-      <ListRowLink className="min-h-14" href={`/login?next=${encodeURIComponent(next)}`}>
+      <DocumentLink
+        className={cn(LIST_ROW_INTERACTIVE_CLASS, "min-h-14")}
+        href={getLoginPath({ locale, next: "/settings" })}
+      >
         <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center self-center rounded-full">
           <UserPlusIcon aria-hidden="true" className="size-4" />
         </span>
         <ListRowContent>
           <ListRowTitle>{t("Create a free account")}</ListRowTitle>
         </ListRowContent>
-      </ListRowLink>
+        <RowChevron />
+      </DocumentLink>
     </ListGroup>
   );
 }

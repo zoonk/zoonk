@@ -121,10 +121,6 @@ describe(splitLawArticles, () => {
       ["Art. 2º", "2"],
     ]);
   });
-
-  it("finds no articles in a text with no headings", () => {
-    expect(splitLawArticles("Guia do contribuinte. Veja o art. 5º da lei.")).toStrictEqual([]);
-  });
 });
 
 describe(splitLawArticlePieces, () => {

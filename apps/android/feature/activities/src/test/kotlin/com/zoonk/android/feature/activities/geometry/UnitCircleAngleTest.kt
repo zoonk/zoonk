@@ -64,14 +64,6 @@ class UnitCircleAngleTest {
     }
 
     @Test
-    fun writesAnglesAsMultiplesOfPi() {
-        assertEquals(
-            listOf("0", "π/6", "π/4", "π/3", "π/2", "5π/6", "π", "3π/2", "11π/6", "2π", null, null),
-            listOf(0.0, 30.0, 45.0, 60.0, 90.0, 150.0, 180.0, 270.0, 330.0, 360.0, 7.0, 22.5).map(UnitCircleAngle::piFraction),
-        )
-    }
-
-    @Test
     fun valuesMatchCoreAndTheTangentCanBeUndefined() {
         assertEquals(
             listOf(

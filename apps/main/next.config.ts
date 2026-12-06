@@ -78,6 +78,7 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
+    requestInsights: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
@@ -135,6 +136,7 @@ const withNextIntl = createNextIntlPlugin({
 
 export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
   org: "zoonk",
   project: "zoonk",
   silent: true,

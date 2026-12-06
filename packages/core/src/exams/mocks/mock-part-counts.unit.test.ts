@@ -5,7 +5,6 @@ import { planOptionMock } from "./mock-option-plan";
 import { getSubjectShares, listMockOptions } from "./mock-options";
 import { type MockCandidate, countPlannedQuestions, planMock } from "./mock-plan";
 import { getMockQuestionsShortfall } from "./mock-shortfall";
-import { getMockSizeSource } from "./mock-size-source";
 
 const citation = { passage: "From the notice.", sourceId: "notice" };
 
@@ -124,26 +123,6 @@ describe("a notice that counts its tests' questions, not its subjects'", () => {
 
     expect(asked.filter((id) => id.startsWith("Língua Portuguesa#"))).toHaveLength(16);
     expect(asked.filter((id) => id.startsWith("Ética#"))).toHaveLength(8);
-  });
-
-  it("tells the learner the counts come from the notice", () => {
-    expect(
-      getMockSizeSource({
-        examName: "ENEM",
-        noticeQuestions: 170,
-        ownerId: null,
-        structure: BY_PARTS,
-      }).subjects,
-    ).toBe("notice");
-
-    expect(
-      getMockSizeSource({
-        examName: "ENEM",
-        noticeQuestions: 170,
-        ownerId: null,
-        structure: structureWith({ scoring: {} }),
-      }).subjects,
-    ).toBe("even");
   });
 });
 

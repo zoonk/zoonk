@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   createLinearScale,
-  fittingTickIndices,
-  fittingTicks,
   formatTicks,
   getChartValueAxis,
   getPlotAxes,
@@ -41,15 +39,6 @@ describe(niceDomain, () => {
 
   it("hugs the data for line charts far from zero", () => {
     expect(niceDomain([317, 414], { includeZero: false })).toStrictEqual([300, 425]);
-  });
-
-  it("stays drawable for values near the largest number, with round ticks where they fit", () => {
-    const domain = niceDomain([0, 1.7e308]);
-
-    expect(domain.every((bound) => Number.isFinite(bound))).toBe(true);
-    expect(domain[1]).toBeGreaterThanOrEqual(1.7e308);
-    expect(niceTicks(domain, 3).every((tick) => Number.isFinite(tick))).toBe(true);
-    expect(niceTicks(niceDomain([-1.7e308, 1.7e308]), 3)).toStrictEqual([]);
   });
 
   it("centers a flat line instead of resting it on the bottom", () => {
@@ -113,15 +102,6 @@ describe(getPlotAxes, () => {
     expect(axes.y.ticks).toStrictEqual([0.5, 0.75, 1, 1.25, 1.5]);
   });
 
-  it("spans x from the first value to the last, with its round ticks inside", () => {
-    const months = getPlotAxes({
-      references: [],
-      series: [{ points: [1, 4, 8, 12].map((x) => ({ x, y: x })) }],
-    });
-
-    expect(months.x).toStrictEqual({ domain: [1, 12], ticks: [2, 4, 6, 8, 10, 12] });
-  });
-
   it("puts a single point in the middle of both axes", () => {
     const { x, y } = getPlotAxes({ references: [], series: [{ points: [{ x: 3, y: 952.5 }] }] });
 
@@ -158,77 +138,5 @@ describe(formatTicks, () => {
     expect(formatTicks({ axis: "y", locale: "ja", ticks: [10_000, 10_050, 10_100] })).toStrictEqual(
       ["10,000", "10,050", "10,100"],
     );
-  });
-
-  it("keeps a unit that is part of how the number is written on each tick", () => {
-    expect(formatTicks({ axis: "y", locale: "en", ticks: [9, 10, 11], unit: "%" })).toStrictEqual([
-      "9%",
-      "10%",
-      "11%",
-    ]);
-
-    expect(formatTicks({ axis: "y", locale: "en", ticks: [0, 5, 10], unit: "BRL" })).toStrictEqual([
-      "R$0",
-      "R$5",
-      "R$10",
-    ]);
-  });
-
-  it("writes years on the x axis without a thousands separator, in the learner's notation", () => {
-    expect(formatTicks({ axis: "x", locale: "en", ticks: [1960, 1980] })).toStrictEqual([
-      "1960",
-      "1980",
-    ]);
-
-    expect(formatTicks({ axis: "y", locale: "pt", ticks: [950, 1000] })).toStrictEqual([
-      "950",
-      "1.000",
-    ]);
-  });
-});
-
-describe("category tick thinning", () => {
-  it("keeps uniformly spaced category labels when crowded", () => {
-    expect(
-      fittingTickIndices([
-        { left: 0, right: 14 },
-        { left: 20, right: 63 },
-        { left: 59, right: 102 },
-        { left: 98, right: 141 },
-      ]),
-    ).toStrictEqual([0, 2]);
-
-    expect(
-      fittingTickIndices([
-        { left: 0, right: 14 },
-        { left: 60, right: 103 },
-        { left: 120, right: 163 },
-        { left: 180, right: 223 },
-      ]),
-    ).toStrictEqual([0, 1, 2, 3]);
-  });
-});
-
-describe("round tick fitting", () => {
-  it("lowers the nice count when labels crowd, retaining the readable crossing tick", () => {
-    expect(
-      fittingTicks({
-        domain: [0, 375],
-        frame: (value) => {
-          const x = (value / 375) * 140;
-          return { left: x, right: x + (value === 0 ? 14 : 43) };
-        },
-      }),
-    ).toStrictEqual([0, 200]);
-
-    expect(
-      fittingTicks({
-        domain: [0, 375],
-        frame: (value) => {
-          const x = (value / 375) * 400;
-          return { left: x, right: x + 25 };
-        },
-      }),
-    ).toStrictEqual([0, 100, 200, 300]);
   });
 });

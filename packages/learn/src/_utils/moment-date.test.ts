@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getMomentDateOptions, getMomentDays } from "./moment-date";
+import { getMomentDays } from "./moment-date";
 
 describe(getMomentDays, () => {
   it("keeps two turns either side of UTC midnight on the device's one day", () => {
@@ -22,25 +22,5 @@ describe(getMomentDays, () => {
     expect(dayOf("2026-12-30T09:30:00Z")).toBe("2026-12-30");
     expect(dayOf("2026-12-30T11:00:00Z")).toBe("2026-12-31");
     expect(today).toBe("2027-01-01");
-  });
-});
-
-describe(getMomentDateOptions, () => {
-  const now = new Date("2026-12-31T12:00:00Z");
-  const moment = "2026-12-31T08:00:00Z";
-
-  it("shows the year of an instant from last year on the device's New Year's Day", () => {
-    const options = getMomentDateOptions({
-      clock: { now, timeZone: "Pacific/Kiritimati" },
-      moment,
-    });
-
-    expect(options).toMatchObject({ timeZone: "Pacific/Kiritimati", year: "numeric" });
-  });
-
-  it("leaves the year out where the instant and today share one", () => {
-    const options = getMomentDateOptions({ clock: { now, timeZone: "UTC" }, moment });
-
-    expect(options.year).toBeUndefined();
   });
 });

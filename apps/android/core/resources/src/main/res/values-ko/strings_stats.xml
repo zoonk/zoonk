@@ -22,14 +22,14 @@
   "stats_belt_yellow": "f4dec2345f0b0ec8c1893c8533e8e4b71ee3041c7e32badbfd6c25f05a627a0a",
   "stats_belts": "83dee5b48387345518fac7cc9ef23210432f4e43f8bab0c8e09e46b40f314850",
   "stats_best_day": "5594002f27e440769998407d05d75bfca5c7c26b77dd7206c12e030b91f58323",
-  "stats_best_day_readout": "124679a7dae038a78f4bfaf8db9c67ee9afcdf95a645faaf5b4bf8ccc7299808",
   "stats_best_day_same": "39dcc817fec493d84e57f36dfc63a4c41fd6c59d42033d59378cd7030de39a95",
   "stats_best_time": "6b7587fbbfc71cf0dc1c8619add2106ecb0090e77b90f75e317cee60532856a3",
   "stats_bp": "7024363e1464d765c2234048ba2c3cb38bb19b19222df4b225838cce97ddafd6",
   "stats_bp_to_go": "cafb7e777db00431f86a9cd02a7da7f6b1a49818bd0396908da304e6d87f44c3",
   "stats_by_day": "2544f421c95c7f02dbfecba487ca01007fb66233e3a01f5c65be5b6b43582627",
   "stats_by_time_of_day": "08782f4a3cac618f42dcdfe56bc391d3c657f9c273c31acc925d7c614e425202",
-  "stats_calendar_activity_summary": "aee3de24a7d2d68f1edec9620f6f6640a0241692026ad101fa23d79643b452d1",
+  "stats_calendar_activity_summary": "9bd29fa178ed9676b9f823415c64cf80575a94c9e5df71b6482f4e7268c73d81",
+  "stats_days_studied": "9948508a0cbd7904fbfd89c93669b3e2c5dcdb175254f8b7538d1c0f41516ef7",
   "stats_days_studied_count": "6a8be4d31e9242fda83cd294b5a730418beeca8279ccce70fa01fa6dced3f305",
   "stats_empty_line": "18f3060f30500a25c80c8ff73796578e348c19332b20b6dee694a950811ccc4e",
   "stats_empty_title": "d6dab6971f6c6c73df87d6d7004718a10721a9f4eb5b3a2e307caa2e88f70c9a",
@@ -59,11 +59,8 @@
   "stats_overview": "a6a615115eb749bc9c117fc5cec6cd9071c0218cef4b63cd75287e03b563d8d9",
   "stats_part_failed": "bb8f42070e64c2f4d76b2e4e6186514bd85a3c0e858e2d124d3a3e03c0481723",
   "stats_past_30_days": "dc8582f1cd76d27baba75132803f804de54d6aa09e8c94abfeee39d27fcb7ee5",
-  "stats_past_3_months": "2826627931370a825fc5d7dc25c0d07f3f3fb62d042305749c766e52713ff8a5",
   "stats_past_6_months": "3c73d4b58b785792e0d9c6505624b55346cb9f142df1f8544fbb919f9ce3fe81",
-  "stats_past_month": "72b9fb61ca85279aa0c6599cfa6f1456d46c14c009ac9ee40fbc8d1f094d0cf3",
   "stats_past_year": "299c03e60c939909aa7f332bb39db08f6b083658705d3eed0d93fe535dbbc072",
-  "stats_past_year_period": "747d129e8021ee0cafe1764fb28250038664d8a0934b05ed9963a2b235bb835a",
   "stats_patterns": "82e493daf98856c796c25c39b42b83f7e99d90e33e7f1d85b3d667296e612dca",
   "stats_percent_right_90_days": "06ef5619ac7d0c03231b62bb3ab190ff76db647f6a4bbfe277df9ddda5db7084",
   "stats_right_in_last_days": "dde05a89d3196422b65c682a3314c8ef47953571d0582b61579bc98d50c62689",
@@ -89,11 +86,10 @@
     <string name="stats_go_to_today">오늘</string>
     <string name="stats_not_yet">아직</string>
     <string name="stats_part_failed">이 부분을 불러오지 못했어요.</string>
+    <string name="stats_days_studied">학습한 날</string>
     <string name="stats_best_day">정답률이 가장 높은 요일</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">비슷</string>
-    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s 최고 요일</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">매일 %1$s</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
@@ -136,7 +132,7 @@
     <string name="stats_less">적음</string>
     <string name="stats_more">많음</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="other">지난 12개월 중 학습한 날 %1$s일</item>
+        <item quantity="other">지난 %2$d개월 동안 학습한 날 %1$s일</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">학습 없음</string>
@@ -205,10 +201,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">일별 에너지</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">지난 한 달</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">지난 3개월</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">지난 1년</string>
 </resources>

@@ -80,19 +80,6 @@ final class RefusalReceivedTests: XCTestCase {
     XCTAssertEqual(line(after: 90), "You can try again now.")
   }
 
-  /// Each short break ends its own wait after it arrived, so a second one while the first's notice
-  /// still shows counts its whole wait.
-  func testEachShortBreakCountsFromWhenItArrived() throws {
-    let first = try XCTUnwrap(slowDown(30, receivedAt: opens))
-    let second = try XCTUnwrap(slowDown(30, receivedAt: opens.addingTimeInterval(40)))
-
-    XCTAssertEqual(first.breakEnd, opens.addingTimeInterval(30))
-    XCTAssertEqual(second.breakEnd, opens.addingTimeInterval(70))
-    XCTAssertEqual(
-      second.words(now: opens.addingTimeInterval(45)).said,
-      "Take a short break. You can try again in 25 seconds.")
-  }
-
   /// A countdown asks for each second only as it comes, so a wait of a year costs no more than
   /// one of a minute, and it stops at the wait's end.
   func testACountdownMakesItsSecondsOneAtATimeAndStopsAtTheEnd() {
@@ -110,15 +97,6 @@ final class RefusalReceivedTests: XCTestCase {
     XCTAssertEqual(
       Array(BreakSeconds(end: opens).entries(from: opens.addingTimeInterval(5), mode: .normal)),
       [opens])
-  }
-
-  private func slowDown(_ seconds: Int, receivedAt: Date) throws -> HelpLimit? {
-    VoiceRefusal(
-      status: 429, code: "SLOW_DOWN",
-      details: try JSONDecoder().decode(
-        OpenAPIValueContainer.self, from: Data(#"{"retryAfterSeconds":\#(seconds)}"#.utf8)),
-      receivedAt: receivedAt
-    ).limit
   }
 
   private func refusal(_ status: Int, _ code: String, receivedAt: Date) -> VoiceRefusal {

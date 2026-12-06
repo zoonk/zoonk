@@ -40,14 +40,6 @@ class MatchPairsModelTest {
     }
 
     @Test
-    fun solvedRowsPutEachPairSideBySideInTheLeftOrder() {
-        val (left, right) = columns
-        val rows = solvedRows(left, right).map { (l, r) -> left[l].id to right[r].id }
-
-        assertEquals(listOf("c" to "c", "a" to "a", "b" to "b"), rows)
-    }
-
-    @Test
     fun answersOnceEveryPairIsMatchedWithTheFirstTries() {
         val (left, right) = columns
         val goesWith = { l: Int, r: Int -> left[l].id == right[r].id }

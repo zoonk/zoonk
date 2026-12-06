@@ -56,11 +56,6 @@ extension XCTestCase {
     accessibilityElements(in: element).compactMap(\.accessibilityLabel).filter { !$0.isEmpty }
   }
 
-  @MainActor
-  func spokenValues(in element: Any) -> [String] {
-    accessibilityElements(in: element).compactMap(\.accessibilityValue).filter { !$0.isEmpty }
-  }
-
   /// Picks `label` from the open menu as a tap on its row does: the menu closes, then the item's
   /// action runs. SwiftUI fills a menu's items only once it's open, and its rows ignore a selection
   /// that isn't a touch, so the test runs the item's action itself.

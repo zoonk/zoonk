@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countSkillStates, getMasteryState, isFadingRetrievability } from "./mastery-state";
+import { getMasteryState, isFadingRetrievability } from "./mastery-state";
 
 describe(getMasteryState, () => {
   it("is New until the first answer", () => {
@@ -24,25 +24,5 @@ describe(isFadingRetrievability, () => {
     expect(isFadingRetrievability(null)).toBe(false);
     expect(isFadingRetrievability(0.95)).toBe(false);
     expect(isFadingRetrievability(0.89)).toBe(true);
-  });
-});
-
-describe(countSkillStates, () => {
-  it("counts each state and the fading skills", () => {
-    const counts = countSkillStates([
-      { fading: false, state: "new" },
-      { fading: true, state: "learning" },
-      { fading: true, state: "mastered" },
-      { fading: false, state: "mastered" },
-    ]);
-
-    expect(counts).toStrictEqual({
-      fading: 2,
-      learning: 1,
-      mastered: 2,
-      new: 1,
-      solid: 0,
-      total: 4,
-    });
   });
 });

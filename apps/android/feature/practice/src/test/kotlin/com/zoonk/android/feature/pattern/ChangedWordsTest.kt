@@ -19,12 +19,4 @@ class ChangedWordsTest {
             changedWords("Eu comi dois pão", "Eu comi dois pães"),
         )
     }
-
-    @Test
-    fun marksNothingWhenTheSentencesMatch() {
-        assertEquals(
-            ChangedWords("Same here", "", "") to ChangedWords("Same here", "", ""),
-            changedWords("Same here", "Same here"),
-        )
-    }
 }

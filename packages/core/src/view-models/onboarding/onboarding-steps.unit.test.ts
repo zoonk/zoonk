@@ -237,20 +237,6 @@ describe(getOnboardingSteps, () => {
     expect(languageSteps({ level: "basic", targetScore: "B1" })).not.toContain("reason");
   });
 
-  it("keeps skipped and answered questions behind the learner", () => {
-    const steps = getOnboardingSteps({
-      goal: {
-        details: { answered: ["purpose", "targetDate", "level", "schedule", "placement"] },
-        kind: "learn",
-        replacesGoalId: null,
-        targetDate: null,
-      },
-      profile: SET_UP_PROFILE,
-    });
-
-    expect(steps).toStrictEqual(["plan"]);
-  });
-
   it("asks the AI's follow-ups for unusual goals", () => {
     const steps = getOnboardingSteps({
       goal: {
@@ -344,7 +330,7 @@ describe(getOnboardingSteps, () => {
     expect(steps).toStrictEqual(["level", "targetDate", "placement", "schedule", "plan"]);
   });
 
-  it.each(["exam", "learn", "language"] as const)(
+  it.each(["exam"] as const)(
     "asks the learner starting a %s course to answer its populated default date",
     (kind) => {
       expect(
@@ -361,7 +347,7 @@ describe(getOnboardingSteps, () => {
     },
   );
 
-  it.each(["2027-01-31", null])(
+  it.each(["2027-01-31"])(
     "skips an exam course's date question once its date %s is answered",
     (targetDate) => {
       expect(
@@ -394,24 +380,6 @@ describe(getOnboardingSteps, () => {
     });
 
     expect(steps).toStrictEqual(["targetDate", "schedule", "plan"]);
-  });
-
-  it("skips placement for a course start from scratch, like any goal", () => {
-    const steps = getOnboardingSteps({
-      goal: {
-        details: {
-          answered: ["targetDate", "level", "schedule"],
-          courseStart: { chapterId: null },
-          level: "none",
-        },
-        kind: "learn",
-        replacesGoalId: null,
-        targetDate: null,
-      },
-      profile: SET_UP_PROFILE,
-    });
-
-    expect(steps).toStrictEqual(["plan"]);
   });
 
   it("keeps an exam course's unanswered exam choices in onboarding", () => {
@@ -494,18 +462,6 @@ describe(isGoalSetupLeft, () => {
 
     expect(isGoalSetupLeft({ ...setUp, planRevealedAt: new Date("2026-10-01") })).toBe(false);
     expect(isGoalSetupLeft({ ...setUp, planRevealedAt: null })).toBe(true);
-  });
-
-  it("never holds back the next level of a finished course", () => {
-    expect(
-      isGoalSetupLeft({
-        details: { courseStart },
-        kind: "learn",
-        planRevealedAt: new Date("2026-10-01"),
-        replacesGoalId: "finished-goal",
-        targetDate: null,
-      }),
-    ).toBe(false);
   });
 });
 

@@ -104,14 +104,10 @@ private struct StatsOverview: View {
       let page = StatsPage {
         PageHeader(AppTab.statistics.title)
 
-        VStack(alignment: .leading, spacing: 16) {
-          DaysStudied(days: activity?.summary.learningDays ?? 0)
-          ActivityCalendar(days: activity?.days ?? [])
-        }
-
         DividedRows {
           LevelStatRow(level: progress.level.value)
           EnergyStatRow(energy: studied ? progress.energy.value : nil)
+          DaysStudiedStatRow(activity: activity)
           RightAnswersStatRow(score: progress.score.value?.performance)
           BestDayStatRow(patterns: progress.patterns.value)
         }
@@ -146,18 +142,6 @@ private struct StatsOverview: View {
     return settled(progress.activity.state) && settled(progress.level.state)
       && settled(progress.energy.state) && settled(progress.score.state)
       && settled(progress.patterns.state)
-  }
-}
-
-/// Main's `DaysStudied`: the page's one readout.
-struct DaysStudied: View {
-  let days: Int
-
-  var body: some View {
-    BigQuantity(
-      String(
-        localized: "\(days) days studied", table: "Progress", locale: .appLanguage,
-        comment: "The readout over a calendar of study days"))
   }
 }
 
@@ -277,6 +261,23 @@ private struct EnergyStatRow: View {
   }
 }
 
+private struct DaysStudiedStatRow: View {
+  let activity: ActivityProgress?
+
+  var body: some View {
+    let days = activity?.summary.learningDays ?? 0
+
+    StatRow(
+      section: .activity, title: Text("Days studied", tableName: "Progress"),
+      value: days > 0 ? days.formatted(.number.locale(.appLanguage)) : dash
+    ) {
+      Image(systemName: "calendar.badge.checkmark").foregroundStyle(.success)
+    } drawing: {
+      StatRowDays(days: activity?.days ?? [])
+    }
+  }
+}
+
 private struct RightAnswersStatRow: View {
   let score: ScorePerformance?
 
@@ -363,6 +364,34 @@ private struct StatRowBars: View {
       }
     }
     .frame(height: 20, alignment: .bottom)
+    .accessibilityHidden(true)
+  }
+}
+
+/// Main's `StatRowDays`: the last seven days as squares, oldest first, each shaded as the Activity
+/// calendar shades it, against the year's longest day.
+private struct StatRowDays: View {
+  let days: [ActivityProgressDay]
+
+  var body: some View {
+    let maximumSeconds = days.map(\.timeSpentSeconds).max() ?? 0
+    let week = Array(days.suffix(7))
+
+    HStack(spacing: 0) {
+      ForEach(week.indices, id: \.self) { index in
+        if index > 0 { Spacer(minLength: 0) }
+
+        let step = week[index].step(maximumSeconds: maximumSeconds)
+        let square = RoundedRectangle(cornerRadius: 2, style: .continuous)
+
+        square
+          .fill(ActivityCalendar.shades[0])
+          .overlay {
+            if step > 0 { square.fill(ActivityCalendar.shades[step]) }
+          }
+          .frame(width: 10, height: 10)
+      }
+    }
     .accessibilityHidden(true)
   }
 }
