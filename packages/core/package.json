@@ -376,6 +376,7 @@
     "./library/curriculum/skill-extensions": "./src/library/curriculum/skill-extensions.ts",
     "./library/curriculum/teaching-chapters": "./src/library/curriculum/teaching-chapters.ts",
     "./library/curriculum/write-skill-graph": "./src/library/curriculum/write-skill-graph.ts",
+    "./library/data-tables/load-data-tables": "./src/library/data-tables/load-data-tables.ts",
     "./library/exams/blueprint-content": "./src/library/exams/blueprint-content.ts",
     "./library/exams/blueprint-contract": "./src/library/exams/blueprint-contract.ts",
     "./library/exams/blueprint-facts": "./src/library/exams/blueprint-facts.ts",
