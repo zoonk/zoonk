@@ -82,10 +82,12 @@ const understoodGoalSchema = z
         description:
           "The countries a language goal can pick for `draft.targetRegion`, named in the learner's language; edit it with field targetRegion. Empty for other goals and languages without countries",
       }),
-    scriptChoices: readerScriptFields.scriptChoices.default([]).meta({
-      description:
-        "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
-    }),
+    scriptChoices: readerScriptFields.scriptChoices
+      .default([])
+      .meta({
+        description:
+          "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
+      }),
     suggested: suggestedCountriesSchema.default([]),
   })
   .meta({ id: "UnderstoodGoal" }) satisfies z.ZodType<UnderstoodGoalView>;

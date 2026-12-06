@@ -158,9 +158,11 @@ async function toGoalView({
   });
 
   const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId });
-  // A script the learner named (`sr-Latn`) goes in its own field, as a card edit keeps it.
-  const named = goal.targetLanguage ? splitTargetLanguage(goal.targetLanguage) : null;
-  const targetLanguage = named?.readingScript ? named.targetLanguage : goal.targetLanguage;
+
+  const { readingScript, regionChoices, scriptChoices, targetLanguage } = understoodLanguage({
+    goal,
+    language,
+  });
 
   return {
     ...(goal.breadth && { breadth: goal.breadth }),
@@ -183,18 +185,26 @@ async function toGoalView({
       kind: goal.kind,
       language,
       prompt: context.goal,
-      ...(named?.readingScript && { readingScript: named.readingScript }),
+      ...(readingScript && { readingScript }),
       targetDate: goal.targetDate ?? exam?.targetDate ?? undefined,
       targetLanguage,
       targetRegion: goal.targetRegion,
       title: goal.title,
     },
     examDates: exam?.dates ?? [],
-    languageAim: getUnderstoodAim({
-      details,
-      kind: goal.kind,
-      targetLanguage,
-    }),
+    languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),
+    regionChoices,
+    scriptChoices,
+  };
+}
+
+/** A script the learner named (`sr-Latn`) goes in its own field, as a card edit keeps it. */
+function understoodLanguage({ goal, language }: { goal: UnderstoodGoal; language: string }) {
+  const named = goal.targetLanguage ? splitTargetLanguage(goal.targetLanguage) : null;
+  const targetLanguage = named?.readingScript ? named.targetLanguage : goal.targetLanguage;
+
+  return {
+    readingScript: named?.readingScript ?? null,
     regionChoices: getGoalRegionChoices({
       kind: goal.kind,
       language,
@@ -204,6 +214,7 @@ async function toGoalView({
       goal.kind === "language" && targetLanguage
         ? getScriptChoices({ language: targetLanguage, userLanguage: language })
         : [],
+    targetLanguage,
   };
 }
 
