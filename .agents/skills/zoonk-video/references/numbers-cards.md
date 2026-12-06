@@ -1,0 +1,31 @@
+# Numbers cards
+
+A numbers card shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. Use it when a post's point is a number, such as a faster build, a cheaper task or a smaller app, not a moment in the app (that's a [social still](social-stills.md)). `example/next-16-5/numbers.js` is the Next.js 16.5 upgrade card; copy it to start one.
+
+## The look
+
+1. **A mono kicker naming what changed** (`Next.js <b>16.4.6 → 16.5.0</b>`), then **the claim as the headline**, at most two short sentences, one per line (`<br>` between them).
+2. **One chart:** a pair of thin bars per item on one axis from zero, the before in a quiet grey, the after in the text color, each value at its bar's end and the change at the row's right. The card computes the change from the raw numbers, so give it unrounded medians.
+3. **Up to three numbers beside it** (under it at 4:5): the strongest other results, each with what it measures in plain words. None is fine; the chart then takes the width.
+4. **The method in the footer:** what ran, how many times, on what, in a line or two, so nobody reads it as a general benchmark. The wordmark sits in the corner.
+5. **Names a stranger knows:** "Web app", not the repository's name for it.
+
+**Black is the default:** a card is mostly type. Light (`--schemes light,dark`) suits a light page's feed. The chart's two greys are emphasis, not identities, so every bar carries its value and the legend names both series.
+
+## Making one
+
+1. **Measure first.** Same code on both sides, the two versions alternated so machine load hits both alike, several runs each and the median. Keep the raw runs: the card's numbers must come from them.
+2. **Write the data file** in `films/<set>/numbers.js`: `name`, `series` (the two labels), `unit`, `digits`, `rows` (`key`, `before`, `after`), `stats` (the big numbers, written as they print) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `stats` captions in order, `foot`). Portuguese numbers print with a decimal comma on their own.
+3. **Render** every size and language; no harness needed:
+
+```sh
+node scripts/numbers.mjs --card films/<set>/numbers.js --out <dir>   # <dir>/<lang>/<name>-<16x9|4x5>-black.png
+```
+
+Narrow a try with `--langs en --formats 16x9`. Each card renders at 2× and is reduced with lanczos to its exact size; `<dir>/check/` holds a 400 px copy of each.
+
+## Checking
+
+- The render fails, with nothing saved, when a block's words overflow it or anything reaches past the card's margins. Shorten the words before shrinking the type.
+- Look at every card at full size and at 400 px, in both languages: the headline, the changes and the big numbers must read in the feed; bar values may not.
+- Every number against its measurement, every claim scoped to what was measured, no English in a Portuguese card.
