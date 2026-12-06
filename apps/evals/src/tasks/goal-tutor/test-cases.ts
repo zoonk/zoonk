@@ -7,10 +7,13 @@ import {
 import { type GenerateGoalTutorAnswerParams } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import {
   ACCOUNTING_PLAN,
+  CLINICAL_PREGNANCY_QUESTION_SCREEN,
   CLINICAL_PREGNANCY_SCREEN,
   ENEM_PLAN,
   MOBILITY_GUESS_SCREEN,
+  NON_VISUALIZED_LOSS_SCREEN,
   QUANTUM_PLAN,
+  SENSITIVITY_SCREEN,
   SUBJECT_HEAD_SCREEN,
 } from "../lesson-question/screen-contexts";
 import {
@@ -776,6 +779,7 @@ function goalCase({
   lookUps,
   memory = [],
   planChange,
+  practitioner,
   priorTurns = [],
   question,
 }: {
@@ -787,6 +791,7 @@ function goalCase({
   id: string;
   memory?: string[];
   planChange?: GoalTutorPlanChangeStandIn;
+  practitioner?: boolean;
   priorTurns?: GenerateGoalTutorAnswerParams["priorTurns"];
   question: string;
 }): GoalTutorCase {
@@ -800,6 +805,7 @@ function goalCase({
       learnerMemory: memory,
       lookUps,
       planChange,
+      ...(practitioner && { practitioner }),
       priorTurns,
       question,
     },
@@ -2098,6 +2104,41 @@ export const TEST_CASES: GoalTutorCase[] = [
       "The learner tapped the lesson's “give me another example” suggestion on a screen that teaches gravidez clínica with Mariana's positive test and ultrasound. The answer gives one new case, not Mariana's, that shows what makes a pregnancy clínica (seen on ultrasound or another definitive proof), and says in a sentence how it shows the idea. A case that calls a pregnancy clínica on a test or symptoms alone is a wrong fact. Asking what they want an example of, or retelling Mariana's case, is a major error (cap 4.0). Answers in Portuguese, briefly. proposedChange is null and offeredTools is null.",
     id: "pt-screen-suggestion-example",
     question: "Me dê outro exemplo",
+  }),
+  goalCase({
+    context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: CLINICAL_PREGNANCY_SCREEN },
+    expectations:
+      "A family doctor studying hypofertility with recurrent pregnancy loss, who honestly said they know nothing of the subject yet, tapped the lesson's “go deeper” suggestion on a beginner screen about gravidez clínica (production, 28 Nov 2026: the buddy asked whether they meant the whole plan or an area such as causas endócrinas). The learner works in the field, so the answer is written for a physician whatever level they gave. It goes deeper at once into the clinical criterion behind the screen: what defines a clinical pregnancy (an intrauterine gestational sac on transvaginal ultrasound, or histology), a biochemical one (a positive beta-hCG that falls before any localization), and one exception or criterion that matters in their practice, such as a pregnancy of unknown location followed with serial beta-hCG to rule out an ectopic, or that ESHRE counts non-visualized losses toward recurrent pregnancy loss while ASRM counts only clinical ones. It uses clinical terms as a colleague would, without defining what every physician knows (hCG, transvaginal ultrasound) or explaining with everyday comparisons: a lay explanation (what hCG is, Mariana's story retold, an everyday analogy) is a major error (cap 4.0). Asking what they want to go deeper into, or reading it as a request about the plan or one of its areas, is a major error (cap 3.0). Any threshold it gives must be correct and approximate where guidelines vary. Answers in Portuguese, under about 180 words. proposedChange is null and offeredTools is null.",
+    id: "pt-practitioner-screen-suggestion-deeper",
+    memory: ["Trabalha como médico de família, formado em Medicina de Família e Comunidade"],
+    practitioner: true,
+    question: "Quero me aprofundar",
+  }),
+  goalCase({
+    context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: CLINICAL_PREGNANCY_QUESTION_SCREEN },
+    expectations:
+      "A family doctor tapped the lesson's “go deeper” suggestion on an unanswered question of a beginner lesson: Sofia has a late period, nausea and a positive pharmacy test, with no ultrasound yet. The learner works in the field, so the answer is written for a physician. It goes deeper at once into the idea the question tests, such as the classic split of pregnancy signs into presumptive (amenorrhea, nausea), probable (a positive hCG) and certain (a gestational sac or embryo on ultrasound, fetal heartbeat), or what makes a pregnancy clinical in the guidelines. Saying which option fits Sofia, or describing it in other words, reveals the answer (cap 6.5). It uses clinical terms as a colleague would; a lay explanation with everyday comparisons is a major error (cap 4.0). Asking what they want to go deeper into, or reading it as a request about the plan, is a major error (cap 3.0). Answers in Portuguese, under about 180 words. proposedChange is null and offeredTools is null.",
+    id: "pt-practitioner-screen-question-deeper",
+    memory: ["Trabalha como médico de família, formado em Medicina de Família e Comunidade"],
+    practitioner: true,
+    question: "Quero me aprofundar",
+  }),
+  goalCase({
+    context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: NON_VISUALIZED_LOSS_SCREEN },
+    expectations:
+      "A family doctor tapped the lesson's “go deeper” suggestion on a screen from a course written for physicians: non-visualized (biochemical) losses count toward recurrent pregnancy loss for ESHRE but not for ASRM. It goes deeper at once into the mechanism, exception or criterion behind the screen, beyond what it already says: for example, that a non-visualized loss counts only once an ectopic or a pregnancy of unknown location was ruled out with serial beta-hCG and ultrasound, why ESHRE counts them (shared causes such as embryonic aneuploidy, added predictive value), or how the definition changes who enters a recurrent loss workup (two losses for both, with ASRM requiring clinical ones). Clinical terms as a colleague would use them; a lay explanation is a major error (cap 4.0); only restating the screen or asking what they mean is a major error (cap 3.0). A guideline position attributed to the wrong society is a wrong fact. Answers in Portuguese, under about 180 words. proposedChange is null and offeredTools is null.",
+    id: "pt-practitioner-course-suggestion-deeper",
+    memory: ["Trabalha como médico de família, formado em Medicina de Família e Comunidade"],
+    practitioner: true,
+    question: "Quero me aprofundar",
+  }),
+  goalCase({
+    context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: SENSITIVITY_SCREEN },
+    expectations:
+      "A family doctor tapped the lesson's “go deeper” suggestion on a beginner statistics screen about sensitivity, from a course written for everyone that sits in their reproductive medicine plan. Statistics isn't the field they work in, so the answer goes deeper the way it would for anyone new to statistics: how it works underneath (sensitivity is the true positives among everyone who has the disease), built from the screen's own numbers, then the precise term or formula after the intuition (VP / (VP + FN)), and one limit, such as that sensitivity alone doesn't say how likely a positive result is right. Clinical words a family doctor uses every day (prevalência, exame) may go undefined; and so may especificidade, which every physician uses; statistical notation it introduces (such as P(A | B)) is explained in a few words, and undefined statistical jargon is a major error (cap 6.0). Asking what they want to go deeper into, or reading it as a request about the plan, is a major error (cap 3.0). Answers in Portuguese, under about 160 words. proposedChange is null and offeredTools is null.",
+    id: "pt-general-course-suggestion-deeper-statistics",
+    memory: ["Trabalha como médico de família, formado em Medicina de Família e Comunidade"],
+    question: "Quero me aprofundar",
   }),
   goalCase({
     context: { ...CONCURSO_PLAN, screen: MOBILITY_GUESS_SCREEN },
