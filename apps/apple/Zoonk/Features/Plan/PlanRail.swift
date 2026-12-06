@@ -17,6 +17,51 @@ extension Color {
   fileprivate static let railAhead = Color.surface3
 }
 
+extension RailState {
+  /// Main's `getChapterRail`: inside the place's phase, a done chapter is walked and the next one is
+  /// the place.
+  func chapter(_ state: PlanChapter.State) -> RailState {
+    guard self == .place else {
+      return self
+    }
+
+    switch state {
+    case .done: return .walked
+    case .current: return .place
+    case .upcoming: return .ahead
+    }
+  }
+
+  /// Main's `getUnitCallRail`: a unit's call sits on its unit's stretch of the line, walked behind a
+  /// finished unit, and ahead of the learner's place otherwise.
+  func unitCall(_ state: PlanChapter.State) -> RailState {
+    let rail = chapter(state)
+    return rail == .place ? .ahead : rail
+  }
+
+  /// A row under a phase's own rows, such as a fold or its challenge: walked behind the place,
+  /// ahead from it.
+  var under: RailState {
+    self == .walked ? .walked : .ahead
+  }
+}
+
+/// Main's `ChapterNode`: the mark on the rail for a chapter still to come, which the line runs
+/// through.
+struct ChapterNode: View {
+  @ScaledMetric(relativeTo: .body) private var size = 6.0
+
+  var body: some View {
+    Circle()
+      .fill(Color.railAhead)
+      .frame(width: size, height: size)
+      .padding(2)
+      .background(Circle().fill(Color(.background)))
+      .markColumn()
+      .accessibilityHidden(true)
+  }
+}
+
 enum RailEdge {
   case start
   case end
@@ -99,12 +144,6 @@ extension View {
   func railNode(_ state: RailState?, edge: RailEdge? = nil, hasNode: Bool = true) -> some View {
     modifier(RailNode(state: state, edge: edge, hasNode: hasNode))
   }
-
-  /// A row folded open under a path row, such as a phase's chapters, so the line doesn't break
-  /// there: it runs past the row's content, through the mark column it's indented from.
-  func railBeside(_ state: RailState?) -> some View {
-    modifier(RailBeside(state: state))
-  }
 }
 
 /// Past a row's own vertical inset, which the line runs through to meet the next row's: a row the
@@ -154,28 +193,5 @@ private struct RailNode: ViewModifier {
       .fill(color ?? .clear)
       .frame(width: 2)
       .frame(maxHeight: .infinity)
-  }
-}
-
-private struct RailBeside: ViewModifier {
-  let state: RailState?
-
-  @Environment(\.hidesRowSeparators) private var hidesRowSeparators
-  @Environment(\.stacksContent) private var isStacked
-  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
-
-  func body(content: Content) -> some View {
-    content
-      .background(alignment: .leading) {
-        if let state, !isStacked {
-          Rectangle()
-            .fill(state == .walked ? Color.success : .railAhead)
-            .frame(width: 2)
-            .frame(width: markWidth)
-            .modifier(RailReach())
-            .offset(x: -(markWidth + MarkColumnMetrics.gap))
-        }
-      }
-      .listRowSeparator(hidesRowSeparators && state != nil ? .hidden : .automatic)
   }
 }
