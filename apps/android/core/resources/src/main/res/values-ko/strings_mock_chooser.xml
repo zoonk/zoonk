@@ -28,6 +28,7 @@
     <string name="mock_chooser_bar_title">추가 모의고사</string>
     <string name="mock_chooser_title">모의고사 보기</string>
     <string name="mock_chooser_line">실제 시험처럼 제한 시간이 있어요. 결과는 마지막에 확인할 수 있어요.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">시작하기</string>
     <string name="mock_chooser_one_subject">한 과목</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->

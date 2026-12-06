@@ -69,6 +69,7 @@
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Bats le Farceur</string>
     <string name="challenge_weekly_detail">Des questions sur ce que tu as étudié cette semaine.</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="challenge_questions">
         <item quantity="one">%d question</item>
         <item quantity="many">%d questions</item>
@@ -102,6 +103,7 @@
     <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->
     <string name="challenge_day_time">%1$s · %2$s</string>
     <string name="challenge_mock_start">Commencer l’examen blanc</string>
+    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="challenge_section_questions">Questions</string>
     <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
     <plurals name="challenge_section_size">
@@ -132,6 +134,7 @@
         <item quantity="many">%1$d objectifs sur %2$d</item>
         <item quantity="other">%1$d objectifs sur %2$d</item>
     </plurals>
+    <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Commencer</string>
     <string name="challenge_mock_gate">Les examens blancs nécessitent un abonnement</string>
     <string name="challenge_call_gate">Cet appel nécessite un abonnement</string>

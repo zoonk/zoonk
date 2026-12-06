@@ -12,7 +12,7 @@
 <resources>
     <!-- Screen reader name of the group of buddies to pick from. -->
     <string name="buddy_picker_label">Kumpel</string>
-    <!-- Label of the field for a custom buddy name. -->
+    <!-- [profile-or-buddy-name] Label of the field for a custom buddy name. -->
     <string name="buddy_picker_name">Imię</string>
     <!-- Under the buddy Zu, an alien, in the buddy picker. -->
     <string name="buddy_tagline_zu">Ciekawa świata istota z kosmosu</string>

@@ -77,6 +77,7 @@
   "player_explain_first": "cc912bbf4a3d3f444fdf2477a743bdf45bc277d981dc0c9fd4f69f09f90c0d9f",
   "player_finish": "6125fb5faa5b30cf9bbab8563006825d7a16f261c6dc22abdf7b9105c9e2eadd",
   "player_from_the_lesson": "0e11ee36bf56bbdeae293ebdfca7aa1392d21cc8e0df34ae94db9db98ade7ba0",
+  "player_generation_done": "7abe52eeea8d198fe7dabe2f45cdf75b78e190c0575afb81f58356feecd9459f",
   "player_get_it_ready": "c965c37d51cdbdb583e7b4633cda05582640b26a3b72ae04a76858d46354a6cf",
   "player_getting_challenge_ready": "c4f2efa5ab6dfa483060399838c85973037a60823d18db04371674f9a9f71b4e",
   "player_getting_lesson_ready": "52af08e49c675d8e4d78a639d86971ef63444d99dcc4e40aafeba8a7c18bb5f7",
@@ -214,10 +215,12 @@
     <string name="player_action_check">答え合わせ</string>
     <string name="player_action_confirm">確定する</string>
     <string name="player_action_continue">続ける</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="player_action_next">次へ</string>
     <string name="player_action_next_step">次のステップ</string>
     <string name="player_action_see_answer">答えを見る</string>
     <string name="player_action_see_how_it_went">結果を見る</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">始める</string>
     <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
     <string name="player_action_try_again">もう一度試す</string>
@@ -231,6 +234,7 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">声に出して答える問題は今日はお休みです。</string>
     <string name="player_turn_back_on">再開する</string>
+    <!-- [answer-verdict] Tells the learner that their answer was partly correct. -->
     <string name="player_verdict_almost">あと少し</string>
     <string name="player_verdict_correct">正解です！</string>
     <string name="player_verdict_guess">答えはこちらです</string>
@@ -290,11 +294,14 @@
     <string name="player_getting_challenge_ready">チャレンジを準備しています</string>
     <string name="player_lesson_ready">レッスンの準備ができました</string>
     <string name="player_wait_stopped">このレッスンを準備できませんでした</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">始める</string>
     <string name="player_challenge_not_written_title">このチャレンジはまだ準備ができていません</string>
     <string name="player_challenge_ready">チャレンジの準備ができました</string>
     <string name="player_challenge_wait_stopped">このチャレンジの準備ができませんでした</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_challenge">始める</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_the_lesson">始める</string>
     <string name="player_writing_lesson">レッスンを作成しています</string>
     <string name="player_phase_plan">レッスンの構成を考えています</string>
@@ -372,6 +379,7 @@
     <string name="player_challenge_you">自分：%1$s</string>
     <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
     <string name="player_challenge_said">%1$s：%2$s</string>
+    <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
     <string name="player_challenge_what_happened">結果</string>
     <!-- The name of the list of choices the learner picks from at a challenge's decision, for TalkBack. -->
     <string name="player_challenge_your_options">選択肢</string>
@@ -381,6 +389,7 @@
     <string name="player_challenge_improve">改善点</string>
     <string name="player_challenge_skills">練習した内容</string>
     <string name="player_challenge_practice">自分でやってみよう</string>
+    <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">完了</string>
     <string name="player_drawing_picture">絵を描いています…</string>
     <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
@@ -412,6 +421,7 @@
     <plurals name="player_course_size">
         <item quantity="other">%1$s章 · 今のペースで約%2$s</item>
     </plurals>
+    <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="other">%1$s / %2$sレッスン</item>
     </plurals>
@@ -420,10 +430,13 @@
     <string name="player_create_account_to_save">無料アカウントを作成する</string>
     <string name="player_nothing_left_title">すべての問題に回答しました</string>
     <string name="player_nothing_left_description">終了すると結果を確認できます。</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="player_finish">終了する</string>
     <!-- For TalkBack, under a lesson screen: where it comes from in the learner\'s own material. %1$s is a document\'s title, maybe with its page or slide, like "Biology.pdf, page 12". -->
     <string name="player_citation_from_material">参照した資料：%1$s</string>
     <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">資料には載っていません</string>
     <string name="player_not_found_description">リンクが古いか、正しく入力されていない可能性があります。</string>
+    <!-- [completion-status] Indicates that a generation run has finished. -->
+    <string name="player_generation_done">完了</string>
 </resources>

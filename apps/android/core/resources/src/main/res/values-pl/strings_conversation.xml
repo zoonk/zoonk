@@ -191,7 +191,7 @@
     <string name="conversation_start_failed">Nie udało się rozpocząć rozmowy. Spróbuj ponownie za chwilę.</string>
     <string name="conversation_challenge_gate_title">Ta rozmowa wymaga subskrypcji</string>
     <string name="conversation_challenge_gate_line">Możesz kontynuować plan bez niej.</string>
-    <!-- The microphone permission was denied; the character's name. -->
+    <!-- [android-permission] The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">Zezwól na dostęp do mikrofonu w Ustawieniach, by porozmawiać. Odpowie %1$s. Możesz też pisać.</string>
     <!-- Starts the call without the microphone, answering by typing. -->
     <string name="conversation_type_instead">Odpowiadaj pisemnie</string>
@@ -207,13 +207,15 @@
     <string name="conversation_phrases">Zwroty, których możesz użyć</string>
     <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">Wskazówka: %1$s</string>
-    <!-- Names the bar under the call's clock, which fills toward the call's length. -->
+    <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Czas rozmowy</string>
     <string name="conversation_scroll_to_latest">Przewiń do najnowszej wiadomości</string>
     <string name="conversation_goals">Cele rozmowy</string>
     <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s z %2$s</string>
+    <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Zrealizowany</string>
+    <!-- [goal-status] The conversation goal has yet to be met. -->
     <string name="conversation_goal_not_yet">Jeszcze nie</string>
     <string name="conversation_reconnecting">Łączymy ponownie…</string>
     <!-- The call is connecting; the character's name. -->
@@ -236,6 +238,7 @@
     <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">Wszystkie cele osiągnięte. %1$s zakończy rozmowę po twojej odpowiedzi.</string>
     <string name="conversation_call_ended">Rozmowa zakończona</string>
+    <!-- [call-hints] The control that reveals suggested phrases during a practice call. -->
     <string name="conversation_help">Pomoc</string>
     <!-- Asked when the learner goes back or closes the screen during a call. -->
     <string name="conversation_end_title">Zakończyć rozmowę?</string>
@@ -249,7 +252,7 @@
     <string name="conversation_taken_over">Zakończyła się po rozpoczęciu innej rozmowy.</string>
     <string name="conversation_ended">Rozpocznij nową rozmowę, by dalej ćwiczyć.</string>
     <string name="conversation_paused_title">Rozmowy są wstrzymane</string>
-    <!-- On a row whose calls can't start right now because calls are paused. -->
+    <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">Wstrzymano</string>
     <string name="conversation_paused">W tej chwili dotyczy to wszystkich. Spróbuj ponownie później.</string>
     <string name="conversation_in_progress_title">Trwa już inna rozmowa</string>
@@ -281,7 +284,7 @@
     <string name="conversation_star_finished">Ukończony</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">Bez pomocy</string>
-    <!-- Said by TalkBack after a star's label: the learner has that star. -->
+    <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">Zdobyty</string>
     <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">Nie zdobyto</string>
@@ -293,7 +296,7 @@
     <string name="conversation_to_improve">Do poprawy</string>
     <string name="conversation_still_to_get_across">Co jeszcze warto powiedzieć</string>
     <string name="conversation_words_to_practice">Słowa do ćwiczenia wymowy</string>
-    <!-- Labels of a correction: what the learner said, then a better way to say it. -->
+    <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Twoja wypowiedź</string>
     <string name="conversation_better">Lepiej</string>
     <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
@@ -304,6 +307,7 @@
     <string name="conversation_call_length">Czas trwania rozmowy</string>
     <string name="conversation_longer_calls_gate">Dłuższe rozmowy wymagają subskrypcji</string>
     <string name="conversation_opens_when_ready">Otworzymy twoją rozmowę, gdy tylko będzie gotowa.</string>
+    <!-- [start-button] Starts the speaking checkpoint. -->
     <string name="conversation_get_ready">Zacznij</string>
     <string name="conversation_get_ready_description">Krótka rozmowa głosowa z postacią AI o tym dziale.</string>
     <string name="conversation_getting_ready">Przygotowujemy twoją rozmowę</string>
@@ -318,6 +322,7 @@
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s · Zadanie %2$s z %3$s</string>
     <string name="conversation_your_card">Twoja karta</string>
+    <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">Przygotowanie</string>
     <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">%1$s, jak na egzaminie</string>
@@ -340,6 +345,7 @@
     <string name="conversation_criterion_grammar_vocabulary">Gramatyka i słownictwo</string>
     <string name="conversation_criterion_interaction">Interakcja</string>
     <string name="conversation_criterion_interviewer">Ogólna ocena egzaminatora</string>
+    <!-- [speaking-criterion] The language criterion on a speaking assessment result. -->
     <string name="conversation_criterion_language">Język</string>
     <string name="conversation_criterion_language_use">Posługiwanie się językiem</string>
     <string name="conversation_criterion_vocabulary">Słownictwo</string>

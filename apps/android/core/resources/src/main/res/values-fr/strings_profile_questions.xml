@@ -128,6 +128,7 @@
     <string name="profile_questions_support_note_help">Nous nous en souviendrons. Tu peux supprimer cette information à tout moment dans les paramètres.</string>
     <string name="profile_questions_support_note_help_settings">On gardera ça en mémoire. Tu peux l’effacer à tout moment.</string>
     <string name="profile_questions_lesson_ready">La leçon 1 est prête.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">Commencer</string>
     <string name="profile_questions_save_start_lesson">Enregistrer et commencer la leçon 1</string>
     <string name="profile_questions_your_day">Ta journée</string>
@@ -153,7 +154,7 @@
     <string name="profile_questions_row_address">Comment on s’adresse à toi</string>
     <string name="profile_questions_not_answered">Sans réponse</string>
     <string name="profile_questions_not_shared">Non renseigné</string>
-    <!-- An answer the learner saved, without showing it. -->
+    <!-- [item-status] An answer the learner saved, without showing it. -->
     <string name="profile_questions_saved">Enregistrée</string>
     <string name="profile_questions_add">Ajouter</string>
     <!-- Removes a tool the learner typed. {tool} is its name, such as Photoshop. -->

@@ -47,6 +47,7 @@
     <string name="speaking_opens_when_ready">카드가 준비되는 대로 과제가 열려요.</string>
     <string name="speaking_start_failed">과제가 시작되지 않았어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="speaking_official_format">공식 시험 형식</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">시작하기</string>
     <string name="speaking_last_result">최근 결과</string>
     <string name="speaking_last_none">지난 시도: 예상 점수 없음</string>
@@ -63,6 +64,7 @@
     <string name="speaking_mock_ielts">면접관과 짧은 말하기 시험을 봐요. 시험 후에는 평가 항목별 예상 밴드를 확인할 수 있어요.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">문장을 따라 말한 뒤 면접관과 짧은 면접을 봐요. 시험 후에는 평가 항목별 예상 밴드(1~6)를 확인할 수 있어요.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">시작하기</string>
     <string name="speaking_mock_opens">모의고사가 준비되면 바로 열려요.</string>
     <string name="speaking_mock_failed">모의고사가 시작되지 않았어요. 잠시 후에 다시 시도해 보세요.</string>

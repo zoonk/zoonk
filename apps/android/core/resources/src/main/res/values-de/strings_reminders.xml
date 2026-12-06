@@ -39,7 +39,7 @@
     <string name="reminders_row_detail">An deinen Lerntagen</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Benachrichtigungen für Zoonk sind deaktiviert.</string>
-    <!-- Opens Android's notification settings for Zoonk. -->
+    <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
     <string name="reminders_open_settings">Einstellungen öffnen</string>
     <!-- Turns on email reminders when the phone's notifications are off. -->
     <string name="reminders_email_instead">Stattdessen per E-Mail erinnern lassen</string>

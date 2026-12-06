@@ -300,6 +300,8 @@
   "plan_mock_exam": "a18d43d4b68a1343dd89d50210cae62f31a0d0b6f82485e792bccb054c8478db",
   "plan_mock_exams": "9dd5c6956f1ca2e7926b4039154a2c11bf8c49356f1268ea23c64adc7ec10f6c",
   "plan_mock_exams_count": "b5d410c915a0afbaccc60090642ad8610808c1f0cd5f124b0b70aca2f11a0578",
+  "plan_mocks_taken": "88442d41498be21296937e564b7945bd27aa2bd8ef3a9a2f47bee5fbbf6722bd",
+  "plan_month_estimate_spoken": "c8b7392943cf393bc4bdca70f9e4029f3ce7fcad35d0c0d12526b60e566cc44c",
   "plan_more": "8bea52958575ccf82d66408e54f8779c9d66144aa2cfc87168483708307f47a3",
   "plan_more_chapters": "adb297b2e6a118648cb64ce19c8b509f0158d418a2027a24386bc3e66c81ceef",
   "plan_more_lessons": "93b6d7beaec1e05f57cd4b40b99b45b3e83faafa8f5b39f1ea966d701904ae2f",
@@ -324,6 +326,7 @@
   "plan_not_yet": "10bd2ed41325fd31965fbce4c3777bfa080649b05ff3fbeafcd178d4fee3e013",
   "plan_nothing_planned_until_resume": "bacb95752bb9f0edd29215f8c1cca716d72f90ad13601641d4b3128ec8766f1e",
   "plan_options": "adb6f1c7e8160b647a1c0163c2b3d05224011ee6fbb752eab272eff5ee2c8e36",
+  "plan_outside_not_ready": "ce8b8b4c83b2c1f48429ee0887dd893bca32cfd633f07563fb3172522edeaad9",
   "plan_outside_others_first": "551194eadb97b4c3db455235e0d8d0c86e34bad8540f4c926fe6efd12ee7b736",
   "plan_outside_past_basics": "479850f16f5ee50f2b0a87e8ba0e30a023ebcb030f5db397d337962068fd8765",
   "plan_outside_skipped": "d9078f7e7831244ed866f4f28c80e1db40a7004fbc244e2f9ef9d6f2abe45594",
@@ -509,6 +512,7 @@
   "plan_written_not_measured_half": "70f9d2ac9e701221dcc007a387d8207ac1c63e5d88f47a6f5208390a877e27d7",
   "plan_written_not_measured_share": "efd1d19fb0e539e4a6c573d0bea81fee8f237e7ac04e7036dbd615409fed3406",
   "plan_written_objective": "c9ec7f11ca2c94d404a352535a20770366eb23add507187759469a7dd5b63a82",
+  "plan_year_estimate_spoken": "beb18f17d2d7df3a7e8e656738ad8c00518926a8ba5bcdec4cbdc015f811f774",
   "plan_you_are_here_suffix": "322e11b13faa1b0a66abc5fc83c0934f5d2d365b2a5191aa4ed36e88dbd56c6c",
   "plan_your_level": "35dd06b441fe0339368a4db98ce18196288602e9200e8100588844cf2ab0d32b",
   "plan_your_pace": "068099c5aef3b057080c748eb6b014d2e554424889423b50db56db23df9cc9c0",
@@ -531,18 +535,19 @@
         <item quantity="other">あと約%d日</item>
     </plurals>
     <string name="plan_date_estimate">%1$sごろ</string>
+    <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">%1$sごろ</string>
-    <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
+    <!-- [end-day] When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$sに終了</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
+    <!-- [estimated-end-day] When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends_about">%1$sごろに終了</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
+    <!-- [estimated-end-month] When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">%1$sごろに終了</string>
-    <!-- When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
+    <!-- [end-month] When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
     <string name="plan_ends_month">%1$sに終了</string>
-    <!-- When a phase of the plan ends. %1$s is a year, like "2031". -->
+    <!-- [end-year] When a phase of the plan ends. %1$s is a year, like "2031". -->
     <string name="plan_ends_year">%1$sに終了</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <!-- [estimated-end-year] When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
     <string name="plan_ends_about_year">終了は%1$sごろ</string>
     <string name="plan_later">その後</string>
     <string name="plan_ends_later">それ以降に終了</string>
@@ -559,7 +564,7 @@
     <string name="plan_full_course">コース全体を見る</string>
     <string name="plan_share">学習計画を共有する</string>
     <string name="plan_rename_goal">目標の名前を変更</string>
-    <!-- The label of the field holding a goal's name, not a person's. -->
+    <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">名前</string>
     <string name="plan_rename_description">わかりやすい名前を付けてください。学習計画は変わりません。</string>
     <string name="plan_pause_goal">目標を一時停止する</string>
@@ -594,6 +599,7 @@
     <string name="plan_phase_number">フェーズ%1$d</string>
     <string name="plan_phase_foundations">基礎</string>
     <string name="plan_phase_gaps">知識の穴を埋める</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="plan_phase_practice">演習</string>
     <string name="plan_phase_final_stretch">仕上げ</string>
     <string name="plan_phase_after_exam">試験後</string>
@@ -626,7 +632,9 @@
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">%1$sから再開</string>
     <string name="plan_up_next">次の予定</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">スキップ</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">完了</string>
     <plurals name="plan_skills_you_know">
         <item quantity="other">もともと知っていた%d章</item>
@@ -665,17 +673,18 @@
     <plurals name="plan_mock_exams_count">
         <item quantity="other">%d回の模試</item>
     </plurals>
-    <!-- %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
+    <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="other">%1$d / %2$dレッスン</item>
     </plurals>
     <string name="plan_date_to_be_confirmed">日程未定</string>
+    <!-- [other-options] Heading for additional options on the plan. -->
     <string name="plan_more">多い</string>
     <string name="plan_sources">出典</string>
     <string name="plan_mind_maps">マインドマップ</string>
     <string name="plan_your_plan">学習計画</string>
     <string name="plan_exam_date">試験日</string>
-    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <!-- [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
     <string name="plan_finish_row">終了日</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
     <string name="plan_finish_by">完了期限</string>
@@ -700,6 +709,7 @@
     <string name="plan_activity_writing">ライティング</string>
     <string name="plan_activity_speaking">スピーキング</string>
     <string name="plan_your_pace">学習スケジュール</string>
+    <!-- [status] Reports a pause as a standalone heading, schedule value, or call availability status. -->
     <string name="plan_pace_value_paused">一時停止中</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">この目標は一時停止中です</string>
@@ -764,14 +774,16 @@
     <string name="plan_not_yet">未受験</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s / %2$s</string>
+    <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
     <string name="plan_right_answers">正解率</string>
     <string name="plan_remembered">覚えている割合</string>
     <string name="plan_weekly_challenges">トリックスターとの対戦</string>
     <string name="plan_reviews_of_every_topic">すべてのトピックの復習</string>
+    <!-- [plan-test-count] Labels the count of weekly challenges taken on the plan. -->
     <plurals name="plan_tests_taken">
         <item quantity="other">%d回受験済み</item>
     </plurals>
-    <!-- How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
+    <!-- [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
     <plurals name="plan_reviews_done">
         <item quantity="other">%d回完了</item>
     </plurals>
@@ -781,7 +793,7 @@
     <string name="plan_measure_review_once">各科目の数値は、試験での配点に応じて決まります。その科目を学習し、問題により多く正解するほど数値は上がりますが、すべてのトピックを一度復習するまでは%1$sを超えません。</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_mock_exam">各科目の数値は、試験での配点に応じて決まります。その科目を学習し、問題により多く正解するほど数値は上がりますが、模試を受けるまでは%1$sを超えません。</string>
-    <!-- A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
+    <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
     <string name="plan_next">次にすること</string>
     <string name="plan_next_topics_count_most">配点の高いトピックを学習する</string>
     <string name="plan_next_keep_going">レッスンを続ける</string>
@@ -802,9 +814,9 @@
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
     <string name="plan_change_focus_test">重点診断の結果から、%1$sに多めに時間を充てるのがおすすめです。</string>
     <string name="plan_change_follows_guide">学習計画は試験の公式ガイドに沿っています。</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
+    <!-- [notice-title] Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
     <string name="plan_change_now_follows_notice">学習計画が公式要項に沿った内容になりました</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s official guide. -->
+    <!-- [guide-title] Says the plan already changed by itself. The document is the exam\'s official guide. -->
     <string name="plan_change_now_follows_guide">学習計画が公式ガイドに沿った内容になりました</string>
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">学習計画から外れた項目：%1$s</string>
@@ -866,7 +878,7 @@
     <plurals name="plan_change_tested_out">
         <item quantity="other">すでに知っている%dレッスンをスキップしました。</item>
     </plurals>
-    <!-- One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
+    <!-- [joined-parts] One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
     <string name="plan_change_skipped_and_back">%1$s %2$s</string>
     <plurals name="plan_change_relearn_topics">
         <item quantity="other">問題を間違えたため、%1$sが学習計画に戻ります。</item>
@@ -896,6 +908,7 @@
     <plurals name="plan_change_adds_about">
         <item quantity="other">約%dレッスン追加</item>
     </plurals>
+    <!-- [plan-change] Reports how many lessons a plan change adds. -->
     <plurals name="plan_change_more_lessons">
         <item quantity="other">%dレッスン増</item>
     </plurals>
@@ -916,6 +929,7 @@
         <item quantity="other">%1$s、計画から%2$dレッスンを除きます</item>
     </plurals>
     <string name="plan_change_more_and_fewer">%1$sと%2$s</string>
+    <!-- [sentence-ending] Add sentence-ending punctuation to the plan-change text. -->
     <string name="plan_change_sentence">%1$s。</string>
     <string name="plan_change_named">%1$s：%2$s。</string>
     <string name="plan_change_such_as">%1$s（%2$sなど）。</string>
@@ -966,6 +980,7 @@
     <string name="plan_base_studied_name">%1$s（学習済み）</string>
     <string name="plan_base_names_time">%1$s · %2$s</string>
     <string name="plan_different_choices">項目ごとに異なる</string>
+    <!-- [prerequisite-status] Status of a prerequisite the learner has already studied. -->
     <string name="plan_base_studied">学習済み</string>
     <string name="plan_checking_changes">変更内容を確認しています…</string>
     <string name="plan_check_failed">変更内容を確認できませんでした。</string>
@@ -976,6 +991,7 @@
     <string name="plan_tool_setup_first">まずはセットアップレッスン</string>
     <string name="plan_tool_examples_only">例のみ</string>
     <string name="plan_tool_needed">練習に必要</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">省略可能</string>
     <string name="plan_tool_change">変更する</string>
     <string name="plan_tool_change_how">%1$sの利用方法を変更する</string>
@@ -1024,7 +1040,7 @@
     <string name="plan_time_suggest_focus_exam">1日%1$sの学習がおすすめです。学習計画では、試験にとって特に大切な内容から取り組みます。</string>
     <!-- Under the time a day, when covering the whole goal by its date would take more than most people keep up: we suggest at most 4 hours, and the plan puts what the goal needs most first. %1$s is a daily study time, such as "4 h". -->
     <string name="plan_time_suggest_focus_goal">1日%1$sの学習がおすすめです。学習計画では、目標にとって特に大切な内容から取り組みます。</string>
-    <!-- A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
+    <!-- [duration-button] A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
     <string name="plan_use_suggested_time">%1$sを使う</string>
     <!-- After the line about the time a day, when two goals were typed together. %1$s is this goal's time, %2$s the other goal's, such as "20 min". -->
     <string name="plan_time_split_one">1日の学習時間は、この目標が%1$s、もう一つの目標が%2$sです。</string>
@@ -1062,6 +1078,7 @@
     <string name="plan_study_everything_goal_description">終了日を決めずに、目標の内容をすべて学びます。</string>
     <string name="plan_study_everything_exam_in_plan_description">学習計画にあるトピックをすべて学びます。試験前に終わらない分は、試験後に学びます。</string>
     <string name="plan_study_everything_goal_in_plan_description">期限を決めず、学習計画の内容をすべて学びます。</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="plan_sheet_done">完了</string>
     <string name="plan_choose_focus">重点的に学ぶ科目を選ぶ</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
@@ -1080,6 +1097,7 @@
     <string name="plan_extra_offer_title">試験対策も学習しますか？</string>
     <string name="plan_not_now">今はしない</string>
     <string name="plan_suggestion_previous">前へ</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="plan_suggestion_next">次へ</string>
     <string name="plan_suggestion_position">%1$s / %2$s</string>
     <!-- The title of a plan suggestion when the plan has more lessons than days left before its date; its button adjusts the plan. -->
@@ -1131,9 +1149,9 @@
     <string name="plan_effect_numbers_different">前回見たときから学習計画が変わりました。今この変更をすると、次のようになります。</string>
     <!-- {names} are a few of the lessons a plan change affects, as examples; the full count is shown beside them. -->
     <string name="plan_effect_names_and_more">%1$sなど</string>
-    <!-- %1$s is one topic\'s name. -->
+    <!-- [single-topic] %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_leaves">%1$sは学習計画に入りきらなくなります。</string>
-    <!-- %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
+    <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
     <string name="plan_effect_topics_leave">%1$sは学習計画に入りきらなくなります。</string>
     <!-- %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_added">%1$sが学習計画に追加されます。</string>
@@ -1288,4 +1306,14 @@
     <string name="plan_written_likely_below">必要な%1$s点に届かない可能性が高い</string>
     <string name="plan_written_close_to_minimum">必要な%1$s点を上回る可能性も下回る可能性もあります</string>
     <string name="plan_written_cant_say">必要な%1$s点に届くかどうかは、まだ判断できません</string>
+    <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
+    <string name="plan_month_estimate_spoken">%1$sごろ</string>
+    <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
+    <string name="plan_year_estimate_spoken">%1$sごろ</string>
+    <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
+    <string name="plan_outside_not_ready">まだ準備できていません</string>
+    <!-- [mock-exam-count] Labels the count of mock exams taken on the plan. -->
+    <plurals name="plan_mocks_taken">
+        <item quantity="other">%d回受験済み</item>
+    </plurals>
 </resources>

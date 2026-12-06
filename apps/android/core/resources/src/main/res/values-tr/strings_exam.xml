@@ -141,7 +141,7 @@
     <string name="exam_no_sitting_title">%1$s için sınav tarihi yok</string>
     <string name="exam_no_sitting_detail_one">En yakın tarihe geçmediğin sürece planın seçtiğin tarihle devam eder.</string>
     <string name="exam_no_sitting_detail_several">En yakın tarihlerden birine geçmediğin sürece planın seçtiğin tarihle devam eder.</string>
-    <!-- %1$s is a date, such as "November 8". -->
+    <!-- [date-button] %1$s is a date, such as "November 8". -->
     <string name="exam_use_date">%1$s tarihini kullan</string>
     <string name="exam_result_detail">Resmî sonucun açıklanınca ekle. Daha sonra değiştirebilirsin.</string>
     <string name="exam_result_saved">Sonucun kaydedildi. Bize bildirdiğin için teşekkürler.</string>
@@ -158,13 +158,16 @@
     <!-- %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT). -->
     <string name="exam_score_off_scale">Puanlar %1$s ile %2$s arasında %3$s puanlık aralıklarla değişir.</string>
     <string name="exam_did_you_pass">Sınavı geçtin mi?</string>
+    <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
     <string name="exam_passed_yes">Evet</string>
+    <!-- [pass-option] Negative answer to whether the learner passed the exam. -->
     <string name="exam_passed_no">Hayır</string>
+    <!-- [pass-status] The learner does not yet know whether they passed the exam. -->
     <string name="exam_passed_unknown">Henüz değil</string>
     <string name="exam_save_result">Sonucumu kaydet</string>
     <string name="exam_mocks_title">Deneme sınavları</string>
     <string name="exam_next_mock">Sıradaki deneme sınavı</string>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
@@ -179,7 +182,7 @@
     </plurals>
     <string name="exam_format_day">%1$d. gün</string>
     <string name="exam_about">Sınav hakkında</string>
-    <!-- Said by screen readers on the mock the learner is on or is next. -->
+    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Şu anki</string>
     <string name="exam_scoring_title">Puan nasıl hesaplanır</string>
     <string name="exam_rule_net_cancels">Bir yanlış cevap bir doğru cevabı götürür</string>
@@ -214,7 +217,7 @@
     <string name="exam_cutoff_source">%1$s, %2$s verilerine göre</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Hedefin: %1$s</string>
-    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
     <string name="exam_mocks_right_answers">Doğru cevaplar</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Puan</string>
@@ -229,7 +232,7 @@
     </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">Devam et</string>
-    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="one">%d deneme sınavına girildi</item>
         <item quantity="other">Girilen deneme sınavı sayısı: %d</item>

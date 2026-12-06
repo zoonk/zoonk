@@ -49,6 +49,7 @@
     <string name="speaking_opens_when_ready">Apriremo il tuo compito appena la scheda sarà pronta.</string>
     <string name="speaking_start_failed">Il compito non si è avviato. Riprova tra poco.</string>
     <string name="speaking_official_format">Vedi la struttura ufficiale</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Inizia</string>
     <string name="speaking_last_result">Ultimo risultato</string>
     <string name="speaking_last_none">Ultimo tentativo: nessuna stima</string>
@@ -65,6 +66,7 @@
     <string name="speaking_mock_ielts">Una breve prova orale con un esaminatore. Alla fine, un punteggio stimato per ogni criterio.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Ripeti alcune frasi, poi fai un breve colloquio con un esaminatore. Alla fine, un punteggio stimato da 1 a 6 per ogni criterio.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Inizia</string>
     <string name="speaking_mock_opens">Apriremo la tua simulazione appena sarà pronta.</string>
     <string name="speaking_mock_failed">La simulazione non è partita. Riprova tra poco.</string>

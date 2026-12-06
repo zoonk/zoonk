@@ -114,6 +114,7 @@
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
     <string name="catalog_goal_example">hazirana kadar veri analisti olmak</string>
     <string name="catalog_subtitle">Bir kursla başla ya da neye hazırlandığını Zoonk’a anlat.</string>
+    <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tümü</string>
     <string name="catalog_categories">Kurs kategorileri</string>
     <plurals name="catalog_course_meta">

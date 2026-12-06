@@ -29,8 +29,9 @@
     <string name="practice_progress">Question %1$d sur %2$d</string>
     <string name="practice_check">Vérifier</string>
     <string name="practice_continue">Continuer</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Terminer</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Suivant</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Terminer avec ces réponses</string>

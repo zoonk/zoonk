@@ -52,9 +52,9 @@
     <string name="feedback_email_optional">Deine E-Mail-Adresse, falls du eine Antwort möchtest</string>
     <!-- Names the Question, Problem and Idea choices on the Help page. -->
     <string name="feedback_topics">Worum geht es in deiner Nachricht?</string>
-    <!-- A kind of message on the Help page: a question about Zoonk. -->
+    <!-- [feedback-topic] A kind of message on the Help page: a question about Zoonk. -->
     <string name="feedback_topic_question">Frage</string>
-    <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
+    <!-- [feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong. -->
     <string name="feedback_topic_problem">Problem</string>
     <!-- A kind of message on the Help page: an idea for Zoonk. -->
     <string name="feedback_topic_idea">Idee</string>

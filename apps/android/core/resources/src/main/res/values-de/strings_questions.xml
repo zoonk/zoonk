@@ -58,9 +58,9 @@
     </plurals>
     <string name="questions_true">Wahr</string>
     <string name="questions_false">Falsch</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Richtig</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Falsch</string>
     <string name="questions_leave_blank">Leer lassen</string>
     <!-- The place a step was put in, read aloud. -->
@@ -73,7 +73,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Zuerst hast du zugeordnet:</string>
     <string name="questions_your_answer">Deine Antwort</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Richtig</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Falsch</string>
     <string name="questions_entry_round_to_whole">Runde auf die nächstgelegene ganze Zahl.</string>
     <plurals name="questions_entry_decimals">

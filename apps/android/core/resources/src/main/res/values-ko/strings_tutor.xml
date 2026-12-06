@@ -219,7 +219,9 @@
     <string name="tutor_step_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <string name="tutor_offer_open">열기</string>
     <string name="tutor_offer_choose">선택</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="tutor_offer_start">시작하기</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="tutor_offer_practice">연습하기</string>
     <string name="tutor_offer_call_paused">지금은 모든 학습자의 대화 기능이 일시 중지되어 있어요. 나중에 다시 시도해 보세요.</string>
     <string name="tutor_offer_start_goal">새 목표 시작하기</string>

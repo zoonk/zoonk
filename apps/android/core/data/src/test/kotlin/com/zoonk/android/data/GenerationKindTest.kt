@@ -43,7 +43,7 @@ class GenerationKindTest {
             GenerationKind.Lesson.stepLabel(run("planLesson" to StepState.Completed, "writeLesson" to StepState.Started)),
         )
         assertEquals(R.string.player_challenge_phase_plan, GenerationKind.Challenge.stepLabel(run()))
-        assertEquals(R.string.player_done, GenerationKind.Lesson.stepLabel(run(status = GenerationRun.Status.Ready)))
+        assertEquals(R.string.player_generation_done, GenerationKind.Lesson.stepLabel(run(status = GenerationRun.Status.Ready)))
         assertNull(
             GenerationKind.Lesson.stepLabel(
                 run("planLesson" to StepState.Started, status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation),

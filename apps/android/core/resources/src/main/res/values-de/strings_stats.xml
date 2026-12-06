@@ -80,11 +80,13 @@
     <string name="stats_level">Level</string>
     <string name="stats_energy">Energie</string>
     <string name="stats_activity">Aktivität</string>
+    <!-- [accuracy-rate] The share of answers that were correct. -->
     <string name="stats_score">Richtige Antworten</string>
     <string name="stats_patterns">Muster</string>
     <string name="stats_empty_title">Noch keine Statistiken</string>
     <string name="stats_empty_line">Sie erscheinen nach deiner ersten Lektion.</string>
     <string name="stats_go_to_today">Heute</string>
+    <!-- [stat-placeholder] The statistic has no value yet. -->
     <string name="stats_not_yet">Noch nicht</string>
     <string name="stats_part_failed">Diesen Teil konnten wir nicht laden.</string>
     <string name="stats_days_studied">Lerntage</string>
@@ -108,7 +110,9 @@
     <string name="stats_best_time">Beste Uhrzeit</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
     <string name="stats_every_belt">Alle Gürtel erreicht</string>
+    <!-- [belt-status] Indicates that the learner has earned the belt. -->
     <string name="stats_belt_earned">Verdient</string>
+    <!-- [belt-status] Label identifying the learner’s current belt. -->
     <string name="stats_belt_current">Aktuell</string>
     <!-- In place of the weekly score chart while it has fewer than two weeks to draw. -->
     <string name="stats_trend_after_two_weeks">Nach zwei Wochen Lernen siehst du deinen Trend</string>
@@ -130,9 +134,10 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Letzte 6 Monate</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <!-- [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
     <string name="stats_study_time">Lernzeit</string>
     <string name="stats_less">Weniger</string>
+    <!-- [activity-legend] The end of the calendar legend with more study activity. -->
     <string name="stats_more">Mehr</string>
     <plurals name="stats_calendar_activity_summary">
         <item quantity="one">%1$s Tag mit Lernaktivität in den letzten %2$d Monaten</item>
@@ -190,7 +195,7 @@
     </plurals>
     <!-- The bar's button on Statistics before the learner has studied. -->
     <string name="stats_start_lesson">Lektion starten</string>
-    <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
+    <!-- [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
     <string name="stats_level_readout">%1$s %2$s</string>
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s BP</string>
@@ -200,7 +205,7 @@
     <string name="stats_belts">Gürtel</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
     <string name="stats_belt_at">%1$s ab %2$s BP</string>
-    <!-- The buddy's Energy now, as a big number, such as “72% today”. -->
+    <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
     <string name="stats_energy_today">%1$s heute</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">Letzte 30 Tage</string>

@@ -42,6 +42,7 @@
   "goalcontent_not_in_plan": "d7a6ebd686a1cf0704d2beadf39d8aa1d25a92a79a8065bd7d8dc858429d888f",
   "goalcontent_optional_study": "f7d1705b81c180f5bd015fbe2dce14a4ac18dc761a5c2fd49afe82d79e7844c6",
   "goalcontent_practice": "cdd331e2252879b7b4e4b96bd289565e448433c74afb17abfc4ec97b4e5f364f",
+  "goalcontent_practice_action": "41f2b02a45fd5e4a990ac85daf9b2b10a869d29d7071f04c1431914571c03204",
   "goalcontent_practice_chapter": "c6d8e264bb265a90217040f615a86113b8ac8ff7f2d9efdbd97fda71b9caf791",
   "goalcontent_practice_failed": "934e900513c34349efed492b739b98ea1e2bcdc2c75258bec3578661bb459260",
   "goalcontent_practice_nothing": "525c72f7e3263eefda8ff31c0770790c8b8b03d459cbc964c47b7f78fe4312e0",
@@ -99,7 +100,7 @@
     <plurals name="goalcontent_topic_count">
         <item quantity="other">주제 %d개</item>
     </plurals>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="other">문제 %d개</item>
     </plurals>
@@ -114,15 +115,16 @@
     <plurals name="goalcontent_topics_studied_spoken">
         <item quantity="other">학습한 주제는 %1$s개이고 전체 주제는 %2$d개예요</item>
     </plurals>
-    <!-- Legend of a progress bar's parts. -->
+    <!-- [coverage-label] Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">학습한 것</string>
     <string name="goalcontent_known">이미 알던 것</string>
     <string name="goalcontent_new">신규</string>
     <string name="goalcontent_not_in_plan">계획에 없어요</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
+    <!-- [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">공식 공고에 없는 내용</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
+    <!-- [official-guide] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
     <string name="goalcontent_not_in_guide">공식 안내서에 없는 내용</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="goalcontent_optional_study">선택 사항</string>
     <!-- %1$s is a past exam edition, such as "2024 exam"; %2$s the site that counted its questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_edition">%1$s의 과목별 문제 수로, %2$s에서 집계한 수치예요.</string>
@@ -157,7 +159,7 @@
     </plurals>
     <!-- Opens the next chapter or lesson once some are done. -->
     <string name="goalcontent_continue">이어서 하기</string>
-    <!-- Opens the first chapter or lesson. -->
+    <!-- [start-button] Opens the first chapter or lesson. -->
     <string name="goalcontent_start">시작하기</string>
     <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
     <string name="goalcontent_right_of_answered">정답 %1$s개 / 전체 %2$s개</string>
@@ -166,12 +168,12 @@
     <!-- A subject's row that opens the topics the learner's own material covers. -->
     <string name="goalcontent_material_covers">자료에서 다루는 내용</string>
     <string name="goalcontent_details">상세 정보</string>
-    <!-- Labels the number of questions in an exam or a mock exam. -->
+    <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">문제</string>
     <string name="goalcontent_chapters">챕터</string>
     <!-- The next day the plan studies a subject. -->
     <string name="goalcontent_next_date">다음 학습일</string>
-    <!-- Lessons the learner skipped because they already knew them. -->
+    <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">건너뜀</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="other">%d개 레슨</item>
@@ -217,6 +219,7 @@
     <string name="goalcontent_matrix_title">문제에서 묻는 내용</string>
     <string name="goalcontent_see_all">%1$s개 모두 보기</string>
     <string name="goalcontent_chapter_number">챕터 %1$s</string>
+    <!-- [noun] Heading above the practice section in a chapter. -->
     <string name="goalcontent_practice">연습하기</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">다음 챕터</string>
@@ -231,6 +234,7 @@
     <string name="goalcontent_skills">스킬</string>
     <!-- A skill whose recall is fading. -->
     <string name="goalcontent_to_review">복습 필요</string>
+    <!-- [skill-status] A status indicating that the learner is currently acquiring the skill. -->
     <string name="goalcontent_skill_learning">학습 중</string>
     <string name="goalcontent_skill_solid">안정</string>
     <string name="goalcontent_skill_mastered">마스터</string>
@@ -238,6 +242,7 @@
     <string name="goalcontent_written_minimum">합격에 필요한 최소 점수: %1$s</string>
     <string name="goalcontent_written_minimum_of">합격에 필요한 최소 점수: %2$s점 중 %1$s점</string>
     <string name="goalcontent_written_levels">답변은 수준별로 채점해요. 아직 이 시험의 예상 점수는 확인할 수 없어요.</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="goalcontent_written_questions">
         <item quantity="other">%d개 질문</item>
     </plurals>
@@ -257,4 +262,6 @@
     <plurals name="goalcontent_written_versions">
         <item quantity="other">%d개 버전</item>
     </plurals>
+    <!-- [action] Button to practice a finished chapter or language unit. -->
+    <string name="goalcontent_practice_action">연습하기</string>
 </resources>

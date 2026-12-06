@@ -54,10 +54,12 @@
     <string name="placementtest_listening_range">Dinleme %1$s</string>
     <string name="placementtest_start_title">Zaten bildiklerini atla</string>
     <string name="placementtest_choose_description">Seviye tespit testi, atlayabileceğin dersleri bulur.</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="placementtest_about">Yaklaşık %1$s</string>
     <!-- A short test of one language level, such as “Test out of B2”. -->
     <string name="placementtest_test_out">%1$s düzeyini atlamak için teste gir</string>
     <string name="placementtest_test_out_description">Zaten biliyorsan %1$s düzeyini atla</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Başla</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_one">Bunu zaten biliyorsun. Tekrar çalışmalarında kalmaya devam eder.</string>
@@ -65,6 +67,7 @@
     <string name="placementtest_known_other">Bunları zaten biliyorsun. Tekrar çalışmalarında kalmaya devam eder.</string>
     <string name="placementtest_retake_tomorrow">Bugün bunları geri aldın. Atlamak için yarın yeniden cevapla.</string>
     <string name="placementtest_up_next">Sıradaki</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Tamamlandı</string>
     <string name="placementtest_not_now">Sonraya bırak</string>
     <string name="placementtest_your_level">%1$s seviyen</string>

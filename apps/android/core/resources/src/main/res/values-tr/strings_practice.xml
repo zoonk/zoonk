@@ -29,8 +29,9 @@
     <string name="practice_progress">Soru %1$d / %2$d</string>
     <string name="practice_check">Kontrol et</string>
     <string name="practice_continue">Devam et</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Bitir</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">İlerle</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Bu cevaplarla bitir</string>

@@ -219,7 +219,9 @@
     <string name="tutor_step_open_failed">Bu adımı açamadık. Tekrar dene.</string>
     <string name="tutor_offer_open">Aç</string>
     <string name="tutor_offer_choose">Seç</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="tutor_offer_start">Başla</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="tutor_offer_practice">Pratik yap</string>
     <string name="tutor_offer_call_paused">Sohbetler şu an herkese kapalı. Daha sonra tekrar dene.</string>
     <string name="tutor_offer_start_goal">Yeni bir hedefe başla</string>

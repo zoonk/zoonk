@@ -77,7 +77,7 @@
     <string name="activities_guess_real_value">Valeur réelle : %1$s</string>
     <string name="activities_guess_drag">Fais glisser pour estimer</string>
     <string name="activities_guess_yours">Ton estimation : %1$s</string>
-    <!-- The guess slider's name, for TalkBack. -->
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Ton estimation</string>
     <string name="activities_guess_none">Aucune estimation pour le moment</string>
     <string name="activities_guess_close">Ton estimation est proche de la valeur réelle.</string>
@@ -104,6 +104,7 @@
     <string name="activities_chart_rate">%1$s par %2$s</string>
     <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Quelqu’un a posé une question à un assistant IA</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problème</string>
     <string name="activities_find_error_ai_note">La réponse de l’IA. Une étape est incorrecte : repère l’erreur de l’IA.</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->

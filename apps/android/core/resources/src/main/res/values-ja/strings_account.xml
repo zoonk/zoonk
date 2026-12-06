@@ -94,6 +94,7 @@
     <string name="account_failure_code_locked">このコードは入力ミスが続いたため使えません。新しいコードを取得してください。</string>
     <string name="account_failure_sign_in">ログインできませんでした。もう一度試すか、hello@zoonk.comまでメールでお問い合わせください。</string>
     <string name="account_setup_title">何とお呼びすればいいですか？</string>
+    <!-- [profile-or-buddy-name] The label of the profile name field. -->
     <string name="account_name">名前</string>
     <string name="account_name_too_long">150文字以内で入力してください。</string>
     <string name="account_username">ユーザー名</string>
@@ -111,10 +112,12 @@
     <string name="account_menu_settings">設定</string>
     <string name="account_menu_subscription">サブスクリプション</string>
     <string name="account_menu_pricing">料金</string>
+    <!-- [support] Zoonk’s help area and the form for contacting Zoonk. -->
     <string name="account_menu_help">ヘルプ</string>
     <string name="account_menu_log_out">ログアウト</string>
     <string name="account_menu_create_account">無料アカウントを作成する</string>
     <string name="account_sign_out_failed">ログアウトできませんでした。接続状況を確認して、もう一度お試しください。</string>
+    <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
     <string name="account_name_required">名前</string>
     <string name="account_username_required">ユーザー名</string>
 </resources>

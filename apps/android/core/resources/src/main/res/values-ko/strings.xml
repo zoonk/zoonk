@@ -135,8 +135,10 @@
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, 레벨 %2$s</string>
     <string name="belt_level_words">레벨 %1$s</string>
+    <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">정답</string>
     <string name="answer_tag_your_answer">내 답</string>
+    <!-- [option-tag] Marks the option the learner picked when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">내 예상</string>
     <string name="load_failed_title">페이지를 불러오지 못했어요</string>
     <string name="load_failed_description">인터넷 연결을 확인하고 다시 시도해 보세요.</string>
@@ -160,9 +162,9 @@
     <string name="lessons_in_your_plan">내 계획에 포함</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">언제든</string>
-    <!-- A lesson's number in its list: "3." -->
+    <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
-    <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
+    <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
     <string name="lessons_done">완료</string>
     <string name="lessons_up_next">다음 레슨</string>
     <string name="lessons_coming_up">앞으로 배울 내용</string>
@@ -201,11 +203,11 @@
     <string name="verdict_right_answer">정답:</string>
     <!-- Read by TalkBack before the point a part-right written answer left out. -->
     <string name="verdict_missing">빠진 내용:</string>
-    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">저장됨</string>
     <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">오답 노트에 저장했어요</string>
-    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="verdict_fixed">고친 문제</string>
     <string name="verdict_fixed_said">오답을 고쳤어요. 오답 노트에서 지워져요.</string>
     <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->

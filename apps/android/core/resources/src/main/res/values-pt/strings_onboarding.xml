@@ -412,6 +412,7 @@
     <string name="onboarding_row_level">O que você sabe</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">você disse</string>
+    <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">Idioma</string>
     <string name="onboarding_row_you_speak">Você fala</string>
     <string name="onboarding_row_course">Curso</string>
@@ -453,9 +454,9 @@
         <item quantity="other">Faltam %d dias</item>
     </plurals>
     <string name="onboarding_row_to_be_confirmed">A confirmar</string>
-    <!-- %1$s is a year. -->
+    <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, a confirmar</string>
-    <!-- %1$s is a month and year, like "November 2027". -->
+    <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, a confirmar</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">Sabe a data? Defina aqui.</string>
@@ -479,6 +480,7 @@
     <string name="onboarding_instrument_title">A gente ainda não ensina %1$s</string>
     <string name="onboarding_instrument_description">Você pode começar pelo básico da música hoje: ler notas, aprender ritmo e treinar o ouvido.</string>
     <string name="onboarding_musicianship_card">Formação musical para %1$s: reconhecer acordes de ouvido, ler melodias curtas e manter o ritmo. Não precisa de microfone.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Começar</string>
     <string name="onboarding_join_waitlist">Entrar na lista de espera</string>
     <string name="onboarding_waitlist_joined">Você está na lista. A gente vai te avisar quando as aulas para tocar estiverem prontas.</string>
@@ -579,7 +581,7 @@
     <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
     <!-- %1$s is a duration, such as "30 min". -->
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
-    <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
+    <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Começar</string>
     <string name="onboarding_reveal_save_note">Salve seu plano para encontrar ele aqui na próxima vez.</string>
     <string name="onboarding_reveal_phases">Fases</string>
@@ -649,7 +651,7 @@
     <string name="onboarding_level_advanced">Conheço bem</string>
     <string name="onboarding_level_advanced_description">Só o que é novo ou difícil</string>
     <string name="onboarding_level_test">Não sei, quero fazer um teste rápido</string>
-    <!-- %1$s is a duration, like "2 min". -->
+    <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">Cerca de %1$s</string>
     <string name="onboarding_subjects_title">Quais matérias você já conhece bem?</string>
     <string name="onboarding_subjects_description">Seu plano começa depois do básico dessas matérias. Um teste rápido define por onde você começa nas outras.</string>
@@ -695,6 +697,7 @@
     <string name="onboarding_decide_later">Decidir depois</string>
     <string name="onboarding_buddy_title">Escolha seu colega</string>
     <string name="onboarding_buddy_description">Seu colega cresce enquanto você aprende.</string>
+    <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">Mais</string>
     <string name="onboarding_finish_later">Terminar depois</string>
     <string name="onboarding_finish_later_description">Suas respostas ficam salvas</string>

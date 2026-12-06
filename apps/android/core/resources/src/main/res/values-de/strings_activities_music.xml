@@ -247,6 +247,7 @@
     <string name="activities_music_sound_check_tap">Tippe bei jedem Klick · %1$d von %2$d</string>
     <string name="activities_music_sound_check_failed">Wir konnten nicht genug Klopfer den Klicks zuordnen. Versuch es noch einmal und klopfe zu jedem Klick mit.</string>
     <string name="activities_music_sound_check_done">Alles bereit.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">Starten</string>
     <string name="activities_music_skip_for_now">Vorerst überspringen</string>
     <string name="activities_music_continue">Weiter</string>

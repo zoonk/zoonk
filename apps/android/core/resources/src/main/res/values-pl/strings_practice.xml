@@ -29,8 +29,9 @@
     <string name="practice_progress">Pytanie %1$d z %2$d</string>
     <string name="practice_check">Sprawdź</string>
     <string name="practice_continue">Kontynuuj</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Zakończ</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Przejdź dalej</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Zakończ test z tymi odpowiedziami</string>

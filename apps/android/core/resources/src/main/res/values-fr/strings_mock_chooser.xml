@@ -28,6 +28,7 @@
     <string name="mock_chooser_bar_title">Un examen blanc supplémentaire</string>
     <string name="mock_chooser_title">Passer un examen blanc</string>
     <string name="mock_chooser_line">Chronométré comme l’examen officiel. Tu verras ton résultat à la fin.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Commencer</string>
     <string name="mock_chooser_one_subject">Une matière</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->

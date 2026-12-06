@@ -17,16 +17,17 @@
 -->
 <resources>
     <string name="savedlessons_save">저장</string>
-    <!-- Says the lesson is saved to do again later: the bookmark's state. -->
+    <!-- [item-status] Says the lesson is saved to do again later: the bookmark's state. -->
     <string name="savedlessons_saved">저장됨</string>
     <string name="savedlessons_save_named">%1$s 저장</string>
-    <!-- Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
+    <!-- [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
     <string name="savedlessons_saved_named">%1$s 저장됨</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">저장 목록에서 삭제</string>
     <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">아무 레슨에서나 북마크를 눌러 보세요.</string>
     <string name="savedlessons_no_longer_available">더 이상 볼 수 없음</string>
+    <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">삭제</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">저장한 레슨에서 %1$s 삭제</string>

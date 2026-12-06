@@ -50,5 +50,6 @@
     <string name="audio_microphone_blocked">Ayarlar’da mikrofona izin ver, ardından Kaydet’e dokun.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">Mikrofonunu kullanamıyoruz. Kontrol et, ardından Kaydet’e dokun.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Ayarlar’ı aç</string>
 </resources>

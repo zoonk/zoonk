@@ -8,7 +8,7 @@
 }
 -->
 <resources>
-    <!-- The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
+    <!-- [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">Wszystkie</string>
     <string name="completed_lessons_empty_description">Tutaj znajdziesz ukończone lekcje, które możesz powtórzyć w każdej chwili.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->

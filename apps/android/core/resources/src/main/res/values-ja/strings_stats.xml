@@ -80,11 +80,13 @@
     <string name="stats_level">レベル</string>
     <string name="stats_energy">エネルギー</string>
     <string name="stats_activity">学習量</string>
+    <!-- [accuracy-rate] The share of answers that were correct. -->
     <string name="stats_score">正解率</string>
     <string name="stats_patterns">傾向</string>
     <string name="stats_empty_title">まだ統計データがありません</string>
     <string name="stats_empty_line">最初のレッスンを終えると表示されます。</string>
     <string name="stats_go_to_today">今日</string>
+    <!-- [stat-placeholder] The statistic has no value yet. -->
     <string name="stats_not_yet">まだ</string>
     <string name="stats_part_failed">この部分を読み込めませんでした。</string>
     <string name="stats_days_studied">学習した日数</string>
@@ -108,7 +110,9 @@
     <string name="stats_best_time">調子のよい時間帯</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
     <string name="stats_every_belt">すべての帯を獲得済み</string>
+    <!-- [belt-status] Indicates that the learner has earned the belt. -->
     <string name="stats_belt_earned">獲得済み</string>
+    <!-- [belt-status] Label identifying the learner’s current belt. -->
     <string name="stats_belt_current">現在の帯</string>
     <!-- In place of the weekly score chart while it has fewer than two weeks to draw. -->
     <string name="stats_trend_after_two_weeks">2週間学習するとスコアの推移が表示されます</string>
@@ -130,9 +134,10 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">過去6か月</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <!-- [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
     <string name="stats_study_time">学習時間</string>
     <string name="stats_less">少ない</string>
+    <!-- [activity-legend] The end of the calendar legend with more study activity. -->
     <string name="stats_more">多い</string>
     <plurals name="stats_calendar_activity_summary">
         <item quantity="other">過去%2$dか月間に学習した日数：%1$s日</item>
@@ -182,7 +187,7 @@
     </plurals>
     <!-- The bar's button on Statistics before the learner has studied. -->
     <string name="stats_start_lesson">レッスンを始める</string>
-    <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
+    <!-- [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
     <string name="stats_level_readout">%1$s %2$s</string>
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s脳力</string>
@@ -192,7 +197,7 @@
     <string name="stats_belts">帯一覧</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
     <string name="stats_belt_at">%2$s脳力で%1$s</string>
-    <!-- The buddy's Energy now, as a big number, such as “72% today”. -->
+    <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
     <string name="stats_energy_today">今日のエナジー：%1$s</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">過去30日間</string>

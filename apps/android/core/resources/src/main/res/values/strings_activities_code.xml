@@ -64,9 +64,9 @@
     <string name="activities_code_snippet_one_of">One of these characters</string>
     <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">Repeat a number of times</string>
-    <!-- What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
     <string name="activities_code_snippet_group">Group</string>
-    <!-- What the regular expression symbol ? means, for TalkBack. -->
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">Optional</string>
     <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">One or more</string>

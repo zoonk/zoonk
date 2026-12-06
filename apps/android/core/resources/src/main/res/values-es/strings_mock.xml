@@ -168,6 +168,7 @@
     <!-- Shown once beside the mock_not_sure button, the first time the learner turns it on. -->
     <string name="mock_not_sure_tip">Vuelve a comprobarla antes de entregar. El resultado muestra cómo te fue con estas respuestas.</string>
     <string name="mock_not_sure_tip_forward_only">Tu resultado muestra cómo te fue en estas respuestas.</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mock_next">Siguiente</string>
     <string name="mock_hand_in_section">Entregar sección</string>
     <string name="mock_moves_review_any">Revisión: puedes volver a cualquier pregunta.</string>
@@ -234,6 +235,7 @@
         <item quantity="many">%d con dudas</item>
         <item quantity="other">%d con dudas</item>
     </plurals>
+    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="mock_questions">Preguntas</string>
     <!-- A cell on the answer sheet, for screen readers: "Question 12". -->
     <string name="mock_question_number">Pregunta %1$d</string>
@@ -274,6 +276,7 @@
     </plurals>
     <string name="mock_speaking">Expresión oral</string>
     <string name="mock_speaking_intro">Cada tarea es una llamada en vivo con un examinador, como en el examen: una IA ocupa el lugar de esa persona.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start">Empezar</string>
     <string name="mock_speaking_paper_opens">Tu prueba de expresión oral se abrirá en cuanto esté lista.</string>
     <string name="mock_speaking_writing_paper">Preparando tu prueba de expresión oral</string>
@@ -287,8 +290,9 @@
     <string name="mock_speaking_all_done">Completaste todas las tareas. Entrega esta sección para seguir.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Tarea %1$d · %2$s</string>
-    <!-- Status beside a speaking task the learner has finished. -->
+    <!-- [completion-status] Status beside a speaking task the learner has finished. -->
     <string name="mock_speaking_done">Completada</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start_task">Empezar</string>
     <string name="mock_speaking_start_task_number">Iniciar la tarea %1$d</string>
     <plurals name="mock_speaking_hand_in_left">
@@ -309,5 +313,6 @@
     <string name="mock_writing_questions">Preparando las preguntas</string>
     <string name="mock_writing_listening">Grabando la sección de Escucha</string>
     <string name="mock_writing_time_left">Quedan aproximadamente %1$s</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="mock_writing_done">Listo</string>
 </resources>

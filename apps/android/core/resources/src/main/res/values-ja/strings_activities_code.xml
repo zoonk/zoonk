@@ -172,9 +172,9 @@
     <string name="activities_code_snippet_one_of">これらの文字のいずれか</string>
     <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">指定した回数の繰り返し</string>
-    <!-- What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
     <string name="activities_code_snippet_group">グループ化</string>
-    <!-- What the regular expression symbol ? means, for TalkBack. -->
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">省略可能</string>
     <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">1回以上の繰り返し</string>

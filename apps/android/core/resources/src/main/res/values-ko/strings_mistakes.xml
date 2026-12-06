@@ -52,7 +52,7 @@
     <string name="mistakes_fixed_count">고친 문제 %1$s개</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">고칠 문제</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
     <string name="mistakes_tab_fixed">고친 문제</string>
     <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">기타 문제</string>
@@ -72,7 +72,7 @@
     <string name="mistakes_practice_later_day">확실히 익힐 수 있도록 이 문제는 다른 날 다시 나와요.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">다시 연습하기</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
+    <!-- [button] The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">완료</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">이 오답을 연습하려면 최신 Zoonk가 필요해요</string>

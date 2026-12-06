@@ -62,6 +62,7 @@
     <string name="search_group_mocks">모의고사</string>
     <string name="search_group_catalog">카탈로그에서</string>
     <string name="search_group_account">내 계정</string>
+    <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">도움말</string>
     <string name="search_group_ask">질문하기</string>
     <string name="search_continue">오늘의 학습 이어가기</string>
@@ -84,14 +85,16 @@
     <string name="search_blog">블로그</string>
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
     <string name="search_send_feedback_keywords">bug, 버그, 오류, 문제, 신고, 제보, 아이디어, 제안, 기능 요청, 문의</string>
+    <!-- [support] Opens Zoonk's Help page from search. -->
     <string name="search_help">도움말</string>
     <string name="search_settings">설정</string>
     <string name="search_profile">프로필</string>
     <string name="search_memory">메모리</string>
     <string name="search_subscription">구독</string>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">사용 환경</string>
     <string name="search_appearance">화면 설정</string>
+    <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">언어</string>
     <string name="search_ask_question">%1$s에게 물어보기: “%2$s”</string>
     <string name="search_ask_detail">채팅이 열려요</string>

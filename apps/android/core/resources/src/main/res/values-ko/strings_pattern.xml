@@ -25,9 +25,10 @@
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s회</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="pattern_practice">연습하기</string>
     <string name="pattern_rule">규칙</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
+    <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">이렇게 말했어요</string>
     <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">바르게 고친 문장</string>
@@ -35,7 +36,7 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">결과 보기</string>
     <string name="pattern_got_it">이 규칙을 잘 익혔어요.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
+    <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">완료</string>
     <string name="pattern_just_typos">단순한 오타</string>
     <string name="pattern_typos_detail">최근 실수는 규칙을 몰라서가 아니라 오타 때문이었어요. 따로 연습할 내용은 없어요.</string>

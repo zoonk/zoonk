@@ -240,6 +240,7 @@
     <string name="activities_music_sound_check_tap">클릭 소리마다 탭하세요 · %1$d/%2$d회</string>
     <string name="activities_music_sound_check_failed">클릭 소리에 맞춘 탭을 충분히 감지하지 못했어요. 소리가 날 때마다 탭하며 다시 시도해 보세요.</string>
     <string name="activities_music_sound_check_done">준비됐어요.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">시작하기</string>
     <string name="activities_music_skip_for_now">지금은 건너뛰기</string>
     <string name="activities_music_continue">계속하기</string>

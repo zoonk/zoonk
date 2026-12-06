@@ -53,7 +53,7 @@
     <string name="mistakes_fixed_count">%1$s korrigiert</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Noch offen</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
     <string name="mistakes_tab_fixed">Korrigiert</string>
     <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Andere Fragen</string>
@@ -73,7 +73,7 @@
     <string name="mistakes_practice_later_day">Diese Frage kommt an einem anderen Tag noch einmal, damit du sie wirklich kannst.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Noch einmal üben</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
+    <!-- [button] The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Fertig</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Für diesen Fehler brauchst du die aktuelle Version von Zoonk</string>

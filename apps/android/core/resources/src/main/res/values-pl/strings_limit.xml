@@ -99,7 +99,7 @@
     <string name="limit_more_on_or_subscribe">Możesz kontynuować %1$s lub już teraz, jeśli wykupisz subskrypcję.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_try_again_now">Możesz już spróbować ponownie.</string>
-    <!-- A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
+    <!-- [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
     <string name="limit_sentence">%1$s. %2$s</string>
     <string name="limit_still_review">Nadal możesz robić powtórki i pracować nad błędami.</string>
     <string name="limit_help_guest">To już wszystko, co możesz wypróbować bez konta</string>
@@ -168,7 +168,7 @@
     <string name="limit_label_messages">Wiadomości</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_explanations">Wyjaśnienia</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_questions">Pytania</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_runs">Uruchomienia kodu</string>
@@ -176,7 +176,7 @@
     <string name="limit_label_uploads">Wysłane pliki</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">Nowe mapy</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Czas rozmów</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Lekcje z wyprzedzeniem</string>

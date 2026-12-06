@@ -46,6 +46,7 @@
     <string name="explain_slow">평소보다 시간이 더 걸리고 있어요.</string>
     <string name="explain_still_writing">아직 설명을 준비하고 있어요.</string>
     <string name="explain_try_again">다시 시도</string>
+    <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
     <string name="explain_see">시작하기</string>
     <string name="explain_load_failed">이 설명을 불러오지 못했어요</string>
     <string name="explain_now_you_know">이제 알게 됐어요</string>

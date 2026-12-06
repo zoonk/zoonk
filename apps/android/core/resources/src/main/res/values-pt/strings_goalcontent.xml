@@ -42,6 +42,7 @@
   "goalcontent_not_in_plan": "17fba669ad3d569d50db8a8fde84b6bcaefb007203d2518572059bdce13cf226",
   "goalcontent_optional_study": "ff3994b38f43f3a3ad8f594e0405de9c2e803c441f1f3f16536a25d1903e8438",
   "goalcontent_practice": "1b0cdd67cec88ec9fa92c14ca63e4633dce3a2c52cff891b95d17a2ca26835c2",
+  "goalcontent_practice_action": "b92cc28d781a211319f8dc2e1b5df452da205ec99ade5e4501e3e8629ca36e0e",
   "goalcontent_practice_chapter": "bef8e786288e3eaddb4d48a2efe3a41788e84e6be1d16bca702870764703a756",
   "goalcontent_practice_failed": "2f7f7ebbbca89c3939210ca3a0a48724935392678cf27fabd60c882f759fc3f7",
   "goalcontent_practice_nothing": "696e23491ad42f464c6c31bc1c01ff0ddfc910fe00812742942b21f8dc0b3d5d",
@@ -101,7 +102,7 @@
         <item quantity="many">%d tópicos</item>
         <item quantity="other">%d tópicos</item>
     </plurals>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="one">%d questão</item>
         <item quantity="many">%d questões</item>
@@ -124,15 +125,16 @@
         <item quantity="many">Tópicos estudados: %1$s de %2$d</item>
         <item quantity="other">Tópicos estudados: %1$s de %2$d</item>
     </plurals>
-    <!-- Legend of a progress bar's parts. -->
+    <!-- [coverage-label] Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Estudado</string>
     <string name="goalcontent_known">Já sabia</string>
     <string name="goalcontent_new">Novo</string>
     <string name="goalcontent_not_in_plan">Fora do seu plano</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
+    <!-- [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Fora do edital</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
+    <!-- [official-guide] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
     <string name="goalcontent_not_in_guide">Fora do guia oficial</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="goalcontent_optional_study">Opcional</string>
     <!-- %1$s is a past exam edition, such as "2024 exam"; %2$s the site that counted its questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_edition">Perguntas por matéria na edição %1$s, segundo a contagem de %2$s.</string>
@@ -177,7 +179,7 @@
     </plurals>
     <!-- Opens the next chapter or lesson once some are done. -->
     <string name="goalcontent_continue">Continuar</string>
-    <!-- Opens the first chapter or lesson. -->
+    <!-- [start-button] Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Começar</string>
     <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
     <string name="goalcontent_right_of_answered">Acertou %1$s de %2$s</string>
@@ -186,12 +188,12 @@
     <!-- A subject's row that opens the topics the learner's own material covers. -->
     <string name="goalcontent_material_covers">O que o seu material aborda</string>
     <string name="goalcontent_details">Detalhes</string>
-    <!-- Labels the number of questions in an exam or a mock exam. -->
+    <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Questões</string>
     <string name="goalcontent_chapters">Capítulos</string>
     <!-- The next day the plan studies a subject. -->
     <string name="goalcontent_next_date">Próxima data</string>
-    <!-- Lessons the learner skipped because they already knew them. -->
+    <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">Puladas</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="one">%d aula</item>
@@ -245,6 +247,7 @@
     <string name="goalcontent_matrix_title">O que as questões cobram</string>
     <string name="goalcontent_see_all">Ver tudo em %1$s</string>
     <string name="goalcontent_chapter_number">Capítulo %1$s</string>
+    <!-- [noun] Heading above the practice section in a chapter. -->
     <string name="goalcontent_practice">Prática</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">Próximo capítulo</string>
@@ -259,6 +262,7 @@
     <string name="goalcontent_skills">Habilidades</string>
     <!-- A skill whose recall is fading. -->
     <string name="goalcontent_to_review">Para revisar</string>
+    <!-- [skill-status] A status indicating that the learner is currently acquiring the skill. -->
     <string name="goalcontent_skill_learning">Aprendendo</string>
     <string name="goalcontent_skill_solid">Firme</string>
     <string name="goalcontent_skill_mastered">Dominado</string>
@@ -266,6 +270,7 @@
     <string name="goalcontent_written_minimum">Mínimo para passar: %1$s</string>
     <string name="goalcontent_written_minimum_of">Mínimo para passar: %1$s de %2$s</string>
     <string name="goalcontent_written_levels">Suas respostas são avaliadas por nível. Ainda não há uma estimativa de pontuação para esta prova.</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="goalcontent_written_questions">
         <item quantity="one">%d questão</item>
         <item quantity="many">%d questões</item>
@@ -293,4 +298,6 @@
         <item quantity="many">%d versões</item>
         <item quantity="other">%d versões</item>
     </plurals>
+    <!-- [action] Button to practice a finished chapter or language unit. -->
+    <string name="goalcontent_practice_action">Prática</string>
 </resources>

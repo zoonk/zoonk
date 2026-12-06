@@ -128,6 +128,7 @@
     <string name="profile_questions_support_note_help">この内容を覚えておきます。設定でいつでも削除できます。</string>
     <string name="profile_questions_support_note_help_settings">この内容を覚えておきます。いつでも削除できます。</string>
     <string name="profile_questions_lesson_ready">レッスン1の準備ができました。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">始める</string>
     <string name="profile_questions_save_start_lesson">保存してレッスン1を始める</string>
     <string name="profile_questions_your_day">今日の学習</string>
@@ -153,7 +154,7 @@
     <string name="profile_questions_row_address">話しかけるときの表現</string>
     <string name="profile_questions_not_answered">未回答</string>
     <string name="profile_questions_not_shared">まだ教えていません</string>
-    <!-- An answer the learner saved, without showing it. -->
+    <!-- [item-status] An answer the learner saved, without showing it. -->
     <string name="profile_questions_saved">保存済み</string>
     <string name="profile_questions_add">追加</string>
     <!-- Removes a tool the learner typed. {tool} is its name, such as Photoshop. -->

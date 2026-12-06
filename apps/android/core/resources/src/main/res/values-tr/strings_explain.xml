@@ -46,6 +46,7 @@
     <string name="explain_slow">Normalden uzun sürüyor.</string>
     <string name="explain_still_writing">Açıklamanı hâlâ hazırlıyoruz.</string>
     <string name="explain_try_again">Tekrar dene</string>
+    <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
     <string name="explain_see">Başla</string>
     <string name="explain_load_failed">Bu açıklamayı yükleyemedik</string>
     <string name="explain_now_you_know">Artık biliyorsun</string>

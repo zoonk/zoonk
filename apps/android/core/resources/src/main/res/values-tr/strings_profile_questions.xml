@@ -128,6 +128,7 @@
     <string name="profile_questions_support_note_help">Bunu aklımızda tutacağız. İstediğin zaman Ayarlar’dan silebilirsin.</string>
     <string name="profile_questions_support_note_help_settings">Bunu hatırlayacağız. İstediğin zaman silebilirsin.</string>
     <string name="profile_questions_lesson_ready">1. ders hazır.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">Başla</string>
     <string name="profile_questions_save_start_lesson">Kaydet ve 1. derse başla</string>
     <string name="profile_questions_your_day">Günün</string>
@@ -153,7 +154,7 @@
     <string name="profile_questions_row_address">Sana hitap şeklimiz</string>
     <string name="profile_questions_not_answered">Cevaplanmadı</string>
     <string name="profile_questions_not_shared">Anlatılmadı</string>
-    <!-- An answer the learner saved, without showing it. -->
+    <!-- [item-status] An answer the learner saved, without showing it. -->
     <string name="profile_questions_saved">Kaydedildi</string>
     <string name="profile_questions_add">Ekle</string>
     <!-- Removes a tool the learner typed. {tool} is its name, such as Photoshop. -->

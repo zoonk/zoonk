@@ -178,8 +178,10 @@
     <string name="essay_from_notice">Aus der Prüfungsbeschreibung.</string>
     <string name="essay_from_notice_practice_key">Aus der Prüfungsbeschreibung. Den Lösungsschlüssel haben wir zum Üben erstellt.</string>
     <string name="essay_write">Schreiben</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Etwa %1$s</string>
     <string name="essay_continue">Weiter</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Frage</string>
     <string name="essay_rewrite_label">Überarbeite, was noch verbessert werden kann</string>
     <string name="essay_grade_answer">Antwort bewerten</string>

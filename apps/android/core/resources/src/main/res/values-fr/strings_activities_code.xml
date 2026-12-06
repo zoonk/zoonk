@@ -176,9 +176,9 @@
     <string name="activities_code_snippet_one_of">Un de ces caractères</string>
     <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">Répéter un certain nombre de fois</string>
-    <!-- What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
     <string name="activities_code_snippet_group">Groupe</string>
-    <!-- What the regular expression symbol ? means, for TalkBack. -->
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">Facultatif</string>
     <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">Une fois ou plus</string>

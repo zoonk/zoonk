@@ -166,6 +166,7 @@
     <!-- Shown once beside the mock_not_sure button, the first time the learner turns it on. -->
     <string name="mock_not_sure_tip">Teslim etmeden önce bir daha kontrol et. Sonucun bu cevapların nasıl gittiğini gösteriyor.</string>
     <string name="mock_not_sure_tip_forward_only">Sonucun bu cevapların nasıl geçtiğini gösteriyor.</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mock_next">Devam et</string>
     <string name="mock_hand_in_section">Oturumu teslim et</string>
     <string name="mock_moves_review_any">Gözden geçirme: istediğin soruya geri dönebilirsin.</string>
@@ -224,6 +225,7 @@
         <item quantity="one">Emin olmadığın %d cevap</item>
         <item quantity="other">Emin olmadığın %d cevap</item>
     </plurals>
+    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="mock_questions">Sorular</string>
     <!-- A cell on the answer sheet, for screen readers: "Question 12". -->
     <string name="mock_question_number">%1$d. soru</string>
@@ -263,6 +265,7 @@
     </plurals>
     <string name="mock_speaking">Konuşma</string>
     <string name="mock_speaking_intro">Her bölümde, sınavdaki gibi bir değerlendiriciyle canlı sohbet edersin: bu rolü yapay zekâ üstlenir.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start">Başla</string>
     <string name="mock_speaking_paper_opens">Konuşma sınavı kâğıdın hazır olur olmaz açılır.</string>
     <string name="mock_speaking_writing_paper">Konuşma sınavı kâğıdını hazırlıyoruz</string>
@@ -276,8 +279,9 @@
     <string name="mock_speaking_all_done">Tüm bölümler tamamlandı. Devam etmek için bu oturumu teslim et.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">%1$d. bölüm · %2$s</string>
-    <!-- Status beside a speaking task the learner has finished. -->
+    <!-- [completion-status] Status beside a speaking task the learner has finished. -->
     <string name="mock_speaking_done">Tamamlandı</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start_task">Başla</string>
     <string name="mock_speaking_start_task_number">%1$d. bölüme başla</string>
     <plurals name="mock_speaking_hand_in_left">
@@ -297,5 +301,6 @@
     <string name="mock_writing_questions">Sorular hazırlanıyor</string>
     <string name="mock_writing_listening">Dinleme bölümü kaydediliyor</string>
     <string name="mock_writing_time_left">Yaklaşık %1$s kaldı</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="mock_writing_done">Tamamlandı</string>
 </resources>

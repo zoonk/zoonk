@@ -172,9 +172,9 @@
     <string name="activities_code_snippet_one_of">이 문자들 중 하나</string>
     <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">지정한 횟수만큼 반복</string>
-    <!-- What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
     <string name="activities_code_snippet_group">그룹</string>
-    <!-- What the regular expression symbol ? means, for TalkBack. -->
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">생략 가능</string>
     <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">한 번 이상 반복</string>

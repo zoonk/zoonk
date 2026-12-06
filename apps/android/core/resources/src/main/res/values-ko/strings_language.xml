@@ -53,9 +53,11 @@
 <resources>
     <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
     <string name="language_unit_number">단원 %1$s</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="language_unit_start">시작하기</string>
     <string name="language_unit_continue">계속하기</string>
     <string name="language_unit_objectives">이 단원을 마치면</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="language_unit_practice">연습하기</string>
     <string name="language_unit_practice_nothing">아직 이 단원에서 연습할 내용이 없어요.</string>
     <string name="language_unit_mistakes">내 실수</string>
@@ -104,7 +106,7 @@
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">이제 할 수 있어요…</string>
-    <!-- Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
+    <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">아직 못 해요</string>
     <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
     <string name="language_level_toward_goal">%1$s, 목표 %2$s</string>

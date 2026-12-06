@@ -39,7 +39,7 @@
     <string name="reminders_row_detail">학습하는 날에</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonk 알림이 꺼져 있어요.</string>
-    <!-- Opens Android's notification settings for Zoonk. -->
+    <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
     <string name="reminders_open_settings">설정 열기</string>
     <!-- Turns on email reminders when the phone's notifications are off. -->
     <string name="reminders_email_instead">대신 이메일로 받기</string>

@@ -87,6 +87,7 @@
     <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
     <string name="focustest_session_questions">Me poser quelques questions de plus pendant mes séances d’étude</string>
     <string name="focustest_session_questions_when">Pendant ta première semaine</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Terminé</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">Répondre à d’autres questions</string>

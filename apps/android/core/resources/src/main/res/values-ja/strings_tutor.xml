@@ -219,7 +219,9 @@
     <string name="tutor_step_open_failed">このステップを開けませんでした。もう一度お試しください。</string>
     <string name="tutor_offer_open">開く</string>
     <string name="tutor_offer_choose">選ぶ</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="tutor_offer_start">始める</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="tutor_offer_practice">演習</string>
     <string name="tutor_offer_call_paused">現在、会話練習はどなたも利用できません。しばらくしてからもう一度お試しください。</string>
     <string name="tutor_offer_start_goal">新しい目標を始める</string>

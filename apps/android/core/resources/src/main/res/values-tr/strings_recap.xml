@@ -27,9 +27,9 @@
         <item quantity="one">%d gün çalıştın</item>
         <item quantity="other">%d gün çalıştın</item>
     </plurals>
-    <!-- Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
+    <!-- [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
     <string name="recap_time_more">%1$s daha</string>
-    <!-- Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
+    <!-- [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
     <string name="recap_questions_more">%1$s daha</string>
     <!-- The week's questions as a large number with its word, such as “106 questions”. -->
     <plurals name="recap_questions_count">
@@ -57,5 +57,6 @@
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · %2$s iken %3$s oldu</string>
     <string name="recap_up_next">Sıradaki</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="recap_start">Başla</string>
 </resources>

@@ -247,6 +247,7 @@
     <string name="activities_music_sound_check_tap">Her tık sesinde dokun · %1$d/%2$d</string>
     <string name="activities_music_sound_check_failed">Yeterli sayıda vuruşu tık sesleriyle eşleştiremedik. Her tık sesinde dokunarak tekrar dene.</string>
     <string name="activities_music_sound_check_done">Her şey hazır.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">Başla</string>
     <string name="activities_music_skip_for_now">Şimdilik atla</string>
     <string name="activities_music_continue">Devam et</string>

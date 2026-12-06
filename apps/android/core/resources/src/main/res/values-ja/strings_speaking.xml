@@ -47,6 +47,7 @@
     <string name="speaking_opens_when_ready">カードの準備ができ次第、タスクが開きます。</string>
     <string name="speaking_start_failed">タスクを開始できませんでした。少し待ってからもう一度試してください。</string>
     <string name="speaking_official_format">公式の試験形式</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">始める</string>
     <string name="speaking_last_result">前回の結果</string>
     <string name="speaking_last_none">前回：推定スコアなし</string>
@@ -63,6 +64,7 @@
     <string name="speaking_mock_ielts">試験官と短いスピーキングテストを行います。終了後、各評価項目の推定バンドスコアがわかります。</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">文を復唱してから、試験官と短い面接を行います。終了後、各評価項目の推定バンドスコア（1〜6）がわかります。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">始める</string>
     <string name="speaking_mock_opens">準備ができ次第、模試の画面が開きます。</string>
     <string name="speaking_mock_failed">模試を始められませんでした。少し待ってから、もう一度試してください。</string>

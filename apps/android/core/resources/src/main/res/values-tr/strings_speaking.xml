@@ -48,6 +48,7 @@
     <string name="speaking_opens_when_ready">Kart hazır olur olmaz bölümün açılır.</string>
     <string name="speaking_start_failed">Bölüm başlamadı. Birazdan tekrar dene.</string>
     <string name="speaking_official_format">Resmî formatı incele</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Başla</string>
     <string name="speaking_last_result">Son denemenin sonucu</string>
     <string name="speaking_last_none">Son deneme: tahmin yok</string>
@@ -64,6 +65,7 @@
     <string name="speaking_mock_ielts">Bir değerlendiriciyle kısa bir konuşma sınavı. Sonunda her ölçüt için tahmini bir puan.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Cümleleri tekrarla, ardından bir değerlendiriciyle kısa bir görüşme yap. Sonunda her ölçüt için 1 ile 6 arasında tahmini bir puan.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Başla</string>
     <string name="speaking_mock_opens">Deneme sınavın hazır olur olmaz açılacak.</string>
     <string name="speaking_mock_failed">Deneme sınavı başlamadı. Birazdan tekrar dene.</string>

@@ -138,7 +138,7 @@
     <string name="exam_no_sitting_title">%1$s에는 시험 일정이 없어요</string>
     <string name="exam_no_sitting_detail_one">가장 가까운 시험 날짜로 바꾸지 않으면 계획의 날짜는 그대로예요.</string>
     <string name="exam_no_sitting_detail_several">가장 가까운 시험 날짜 중 하나로 바꾸지 않으면 계획의 날짜는 그대로예요.</string>
-    <!-- %1$s is a date, such as "November 8". -->
+    <!-- [date-button] %1$s is a date, such as "November 8". -->
     <string name="exam_use_date">%1$s 사용하기</string>
     <string name="exam_result_detail">공식 결과가 나오면 입력해 주세요. 나중에 수정할 수 있어요.</string>
     <string name="exam_result_saved">결과를 저장했어요. 알려 주셔서 고마워요.</string>
@@ -155,13 +155,16 @@
     <!-- %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT). -->
     <string name="exam_score_off_scale">점수는 %1$s부터 %2$s까지 %3$s 간격으로 입력할 수 있어요.</string>
     <string name="exam_did_you_pass">합격했나요?</string>
+    <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
     <string name="exam_passed_yes">예</string>
+    <!-- [pass-option] Negative answer to whether the learner passed the exam. -->
     <string name="exam_passed_no">아니요</string>
+    <!-- [pass-status] The learner does not yet know whether they passed the exam. -->
     <string name="exam_passed_unknown">아직</string>
     <string name="exam_save_result">내 결과 저장하기</string>
     <string name="exam_mocks_title">모의고사</string>
     <string name="exam_next_mock">다음 모의고사</string>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="other">%d문제</item>
     </plurals>
@@ -174,7 +177,7 @@
     </plurals>
     <string name="exam_format_day">%1$d일 차</string>
     <string name="exam_about">시험 정보</string>
-    <!-- Said by screen readers on the mock the learner is on or is next. -->
+    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">현재</string>
     <string name="exam_scoring_title">점수 계산 방식</string>
     <string name="exam_rule_net_cancels">한 문제 틀리면 한 문제 맞힌 점수가 깎여요</string>
@@ -208,7 +211,7 @@
     <string name="exam_cutoff_source">%1$s, 출처: %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">내 목표: %1$s</string>
-    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
     <string name="exam_mocks_right_answers">정답</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">점수</string>
@@ -221,7 +224,7 @@
     </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">계속하기</string>
-    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="other">%d회 응시</item>
     </plurals>

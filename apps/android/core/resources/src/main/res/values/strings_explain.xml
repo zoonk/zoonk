@@ -20,6 +20,7 @@
     <string name="explain_slow">This is taking longer than usual.</string>
     <string name="explain_still_writing">Still getting your explanation ready.</string>
     <string name="explain_try_again">Try again</string>
+    <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
     <string name="explain_see">Start</string>
     <string name="explain_load_failed">We couldn\'t load this explanation</string>
     <string name="explain_now_you_know">Now you know</string>

@@ -53,7 +53,7 @@
     <string name="mistakes_fixed_count">Düzeltilen hata: %1$s</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Düzeltilecekler</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
     <string name="mistakes_tab_fixed">Düzeltilenler</string>
     <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Diğer sorular</string>
@@ -73,7 +73,7 @@
     <string name="mistakes_practice_later_day">Emin olmak için bu soru başka bir gün tekrar karşına çıkacak.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Tekrar çalış</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
+    <!-- [button] The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Tamam</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Bu hata için Zoonk’un en güncel sürümü gerekiyor</string>

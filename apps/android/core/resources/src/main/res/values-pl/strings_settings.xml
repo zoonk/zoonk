@@ -50,10 +50,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferencje</string>
     <string name="settings_memory">Pamięć</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Prywatność</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Wyłączone</string>
@@ -84,6 +84,7 @@
     <string name="settings_account_deleted_title">Konto usunięte</string>
     <string name="settings_apple_not_revoked">Twoje dane w Zoonku zostały usunięte, ale Apple nie mogło potwierdzić usunięcia Zoonka z twojego Apple ID. Aby dokończyć, usuń Zoonka z usługi Sign in with Apple.</string>
     <string name="settings_manage_apple">Zarządzaj usługą Sign in with Apple</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
     <string name="settings_done">Zakończ</string>
     <string name="settings_preferences_buddy">Twój kumpel</string>
     <string name="settings_preferences_change">Zmień</string>

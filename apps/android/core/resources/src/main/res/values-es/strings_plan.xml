@@ -300,6 +300,8 @@
   "plan_mock_exam": "bbc388778545ee60e3bc96b3b9646797aef68fe9d93e1adb91e444eded28b883",
   "plan_mock_exams": "d49f0891b2f2be590a7eb6d9a7c425bad960aa2cd8db4514e3ff5578a762d3a6",
   "plan_mock_exams_count": "6d3de14879157b8813d1c4ea6ba981f52c805bf337d0ec26afd1bfcc2292d50d",
+  "plan_mocks_taken": "33d8452460b306b02e90765354f31ace756f6b4ba3939ec9bae094fde482203e",
+  "plan_month_estimate_spoken": "81e0d898d175622a199f249fae0d6215205e212daf1556417f4fc4bdf2e0ee90",
   "plan_more": "018d58b2a8a367fbe386b482c579f8e1911a5acd60ceb053be9f4cace8ef740c",
   "plan_more_chapters": "0dcdfc73a7100cb96c66d5552f0bf8aa838541bc1a86a048689c16754d58d9b1",
   "plan_more_lessons": "221275034e30a71a0feef172cbf455e7c967768342044437a86beb840ff8347b",
@@ -324,6 +326,7 @@
   "plan_not_yet": "6005be2955279f51d6e303e37f9f465e2167871c2aa0a7830413a8bcf5119c8c",
   "plan_nothing_planned_until_resume": "4a9dd0e12d60e5de6fef787680b304dac510a01c9b7a8d5764e63d8f51841517",
   "plan_options": "c703bd1bf60cf761bff829d21d66567a1dccc97726c4a2dfd9dc0a13e29160f7",
+  "plan_outside_not_ready": "93a6a74a5d9b7a27ac08f1c0701e8ede529c7b728bae94f7470a8e9c1b7b7c77",
   "plan_outside_others_first": "b8cd01168d766c711eba7d83121f9f44a0905a24d7b4a34c4df31f8b9ad34ce6",
   "plan_outside_past_basics": "ebaded7dbed716aab09ea30ebe662c9cfae909087d48c6d3d8ecccbf3ace40c8",
   "plan_outside_skipped": "7796c65522705de39c906f5be28d81a2f492bf26888446e8f40e0b59dabbc744",
@@ -509,6 +512,7 @@
   "plan_written_not_measured_half": "994680cf6b10bc5c92746f131540c6288a94fb4965551f7078c695e2778ffac7",
   "plan_written_not_measured_share": "bba9430898072fc64134d0f6456a94ac88d0c2c742e18aaa95f87222930cd634",
   "plan_written_objective": "93b9d7e8954c96d4328524b35ef214b60f19752a0ad844defdd9ba64d8d146ce",
+  "plan_year_estimate_spoken": "5445b18e552a77b7070a27b3964ae6840eda56be00a1bca54975682f7db0d83c",
   "plan_you_are_here_suffix": "a1d5f649b8a32699abe62b3940107c03d22a0a2860fe6de4515ea928ec7f2d60",
   "plan_your_level": "a03f9c757029d9c9d51c38580bf1e548a6968184257b2889f4abd356f197cdd5",
   "plan_your_pace": "8dd25b8068a1b8882d61ec30c37593d6b661970a100c0075cacb1c1362f305c1",
@@ -537,18 +541,19 @@
         <item quantity="other">Quedan aproximadamente %d días</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">Aproximadamente %1$s</string>
-    <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
+    <!-- [end-day] When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Termina el %1$s</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
+    <!-- [estimated-end-day] When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends_about">Termina alrededor del %1$s</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
+    <!-- [estimated-end-month] When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Termina alrededor de %1$s</string>
-    <!-- When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
+    <!-- [end-month] When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
     <string name="plan_ends_month">Termina en %1$s</string>
-    <!-- When a phase of the plan ends. %1$s is a year, like "2031". -->
+    <!-- [end-year] When a phase of the plan ends. %1$s is a year, like "2031". -->
     <string name="plan_ends_year">Termina en %1$s</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <!-- [estimated-end-year] When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
     <string name="plan_ends_about_year">Termina hacia %1$s</string>
     <string name="plan_later">Más adelante</string>
     <string name="plan_ends_later">Termina más adelante</string>
@@ -565,7 +570,7 @@
     <string name="plan_full_course">Ver el curso completo</string>
     <string name="plan_share">Compartir el plan</string>
     <string name="plan_rename_goal">Cambiar el nombre del objetivo</string>
-    <!-- The label of the field holding a goal's name, not a person's. -->
+    <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">Nombre</string>
     <string name="plan_rename_description">Elige un nombre que reconozcas. Tu plan de estudio no cambia.</string>
     <string name="plan_pause_goal">Pausar objetivo</string>
@@ -600,6 +605,7 @@
     <string name="plan_phase_number">Fase %1$d</string>
     <string name="plan_phase_foundations">Bases</string>
     <string name="plan_phase_gaps">Cubrir lo que falta</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="plan_phase_practice">Práctica</string>
     <string name="plan_phase_final_stretch">Recta final</string>
     <string name="plan_phase_after_exam">Después del examen</string>
@@ -638,7 +644,9 @@
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">Continúa el %1$s</string>
     <string name="plan_up_next">A continuación</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Saltado</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Listo</string>
     <plurals name="plan_skills_you_know">
         <item quantity="one">%d capítulo que ya conocías</item>
@@ -687,19 +695,20 @@
         <item quantity="many">%d simulacros</item>
         <item quantity="other">%d simulacros</item>
     </plurals>
-    <!-- %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
+    <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d de %2$d lección</item>
         <item quantity="many">%1$d de %2$d lecciones</item>
         <item quantity="other">%1$d de %2$d lecciones</item>
     </plurals>
     <string name="plan_date_to_be_confirmed">Fecha por confirmar</string>
+    <!-- [other-options] Heading for additional options on the plan. -->
     <string name="plan_more">Más</string>
     <string name="plan_sources">Fuentes</string>
     <string name="plan_mind_maps">Mapas mentales</string>
     <string name="plan_your_plan">Tu plan</string>
     <string name="plan_exam_date">Fecha del examen</string>
-    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <!-- [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
     <string name="plan_finish_row">Fin</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
     <string name="plan_finish_by">Fecha límite</string>
@@ -724,6 +733,7 @@
     <string name="plan_activity_writing">Expresión escrita</string>
     <string name="plan_activity_speaking">Expresión oral</string>
     <string name="plan_your_pace">Tu calendario</string>
+    <!-- [status] Reports a pause as a standalone heading, schedule value, or call availability status. -->
     <string name="plan_pace_value_paused">En pausa</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">Este objetivo está en pausa</string>
@@ -806,16 +816,18 @@
     <string name="plan_not_yet">Aún no se evaluó</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s de %2$s</string>
+    <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
     <string name="plan_right_answers">Respuestas correctas</string>
     <string name="plan_remembered">Lo que recuerdas</string>
     <string name="plan_weekly_challenges">Combates contra el Tramposo</string>
     <string name="plan_reviews_of_every_topic">Revisiones de todos los temas</string>
+    <!-- [plan-test-count] Labels the count of weekly challenges taken on the plan. -->
     <plurals name="plan_tests_taken">
         <item quantity="one">%d realizada</item>
         <item quantity="many">%d realizadas</item>
         <item quantity="other">%d realizadas</item>
     </plurals>
-    <!-- How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
+    <!-- [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
     <plurals name="plan_reviews_done">
         <item quantity="one">%d completada</item>
         <item quantity="many">%d completadas</item>
@@ -827,7 +839,7 @@
     <string name="plan_measure_review_once">Cada materia cuenta según el valor que tiene en el examen. Su número aumenta a medida que estudias más y respondes mejor, y se mantiene por debajo de %1$s hasta que repases cada tema una vez.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_mock_exam">Cada materia cuenta según el valor que tiene en el examen. Su número aumenta a medida que estudias más y respondes mejor, y se mantiene por debajo de %1$s hasta que hagas un simulacro.</string>
-    <!-- A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
+    <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
     <string name="plan_next">Próximos pasos</string>
     <string name="plan_next_topics_count_most">Estudiar los temas con más peso</string>
     <string name="plan_next_keep_going">Seguir con tus lecciones</string>
@@ -850,9 +862,9 @@
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
     <string name="plan_change_focus_test">Tu Prueba de enfoque sugiere dedicar más tiempo a %1$s.</string>
     <string name="plan_change_follows_guide">Tu plan se basa en la guía oficial del examen.</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
+    <!-- [notice-title] Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
     <string name="plan_change_now_follows_notice">Tu plan ahora sigue la convocatoria</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s official guide. -->
+    <!-- [guide-title] Says the plan already changed by itself. The document is the exam\'s official guide. -->
     <string name="plan_change_now_follows_guide">Tu plan ahora sigue la guía oficial</string>
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Fuera de tu plan: %1$s</string>
@@ -924,7 +936,7 @@
         <item quantity="many">Se saltaron %d lecciones que ya conoces.</item>
         <item quantity="other">Se saltaron %d lecciones que ya conoces.</item>
     </plurals>
-    <!-- One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
+    <!-- [joined-parts] One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
     <string name="plan_change_skipped_and_back">%1$s %2$s</string>
     <plurals name="plan_change_relearn_topics">
         <item quantity="one">%1$s vuelve a tu plan: te equivocaste en una pregunta sobre ese tema.</item>
@@ -970,6 +982,7 @@
         <item quantity="many">Agrega aproximadamente %d lecciones</item>
         <item quantity="other">Agrega aproximadamente %d lecciones</item>
     </plurals>
+    <!-- [plan-change] Reports how many lessons a plan change adds. -->
     <plurals name="plan_change_more_lessons">
         <item quantity="one">%d lección más</item>
         <item quantity="many">%d lecciones más</item>
@@ -1002,6 +1015,7 @@
         <item quantity="other">%1$s y quita %2$d</item>
     </plurals>
     <string name="plan_change_more_and_fewer">%1$s y %2$s</string>
+    <!-- [sentence-ending] Add sentence-ending punctuation to the plan-change text. -->
     <string name="plan_change_sentence">%1$s.</string>
     <string name="plan_change_named">%1$s: %2$s.</string>
     <string name="plan_change_such_as">%1$s, como %2$s.</string>
@@ -1062,6 +1076,7 @@
     <string name="plan_base_studied_name">%1$s (ya se estudió)</string>
     <string name="plan_base_names_time">%1$s · %2$s</string>
     <string name="plan_different_choices">Mixto</string>
+    <!-- [prerequisite-status] Status of a prerequisite the learner has already studied. -->
     <string name="plan_base_studied">Estudiado</string>
     <string name="plan_checking_changes">Revisando los cambios…</string>
     <string name="plan_check_failed">No pudimos revisar los cambios.</string>
@@ -1072,6 +1087,7 @@
     <string name="plan_tool_setup_first">Primero, una lección de configuración</string>
     <string name="plan_tool_examples_only">Solo ejemplos</string>
     <string name="plan_tool_needed">Se necesita para practicar</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">Opcional</string>
     <string name="plan_tool_change">Cambiar</string>
     <string name="plan_tool_change_how">Cambiar cómo usarás %1$s</string>
@@ -1122,7 +1138,7 @@
     <string name="plan_time_suggest_focus_exam">Sugerimos estudiar %1$s al día. Tu plan empieza por lo más importante para tu examen.</string>
     <!-- Under the time a day, when covering the whole goal by its date would take more than most people keep up: we suggest at most 4 hours, and the plan puts what the goal needs most first. %1$s is a daily study time, such as "4 h". -->
     <string name="plan_time_suggest_focus_goal">Sugerimos estudiar %1$s al día. Tu plan empieza por lo más importante para tu objetivo.</string>
-    <!-- A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
+    <!-- [duration-button] A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
     <string name="plan_use_suggested_time">Usar %1$s</string>
     <!-- After the line about the time a day, when two goals were typed together. %1$s is this goal's time, %2$s the other goal's, such as "20 min". -->
     <string name="plan_time_split_one">Dedicas %1$s al día a este objetivo y %2$s a tu otro objetivo.</string>
@@ -1160,6 +1176,7 @@
     <string name="plan_study_everything_goal_description">Todo el contenido de tu objetivo, sin fecha de finalización.</string>
     <string name="plan_study_everything_exam_in_plan_description">Estudias todos los temas de tu plan. Lo que no alcances a estudiar antes del examen lo verás después.</string>
     <string name="plan_study_everything_goal_in_plan_description">Todo lo que incluye tu plan, sin fecha de finalización.</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="plan_sheet_done">Listo</string>
     <string name="plan_choose_focus">Elegir en qué enfocarte</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
@@ -1178,6 +1195,7 @@
     <string name="plan_extra_offer_title">¿Estudiar también estrategias para el examen?</string>
     <string name="plan_not_now">Ahora no</string>
     <string name="plan_suggestion_previous">Anterior</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="plan_suggestion_next">Siguiente</string>
     <string name="plan_suggestion_position">%1$s de %2$s</string>
     <!-- The title of a plan suggestion when the plan has more lessons than days left before its date; its button adjusts the plan. -->
@@ -1233,9 +1251,9 @@
     <string name="plan_effect_numbers_different">Tu plan cambió desde que viste esto. Así queda ahora.</string>
     <!-- {names} are a few of the lessons a plan change affects, as examples; the full count is shown beside them. -->
     <string name="plan_effect_names_and_more">%1$s y más</string>
-    <!-- %1$s is one topic\'s name. -->
+    <!-- [single-topic] %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_leaves">Tu plan ya no incluye %1$s.</string>
-    <!-- %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
+    <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
     <string name="plan_effect_topics_leave">Tu plan ya no incluye %1$s.</string>
     <!-- %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_added">Tu plan ahora incluye %1$s.</string>
@@ -1416,4 +1434,16 @@
     <string name="plan_written_likely_below">Probablemente no alcanza el mínimo de %1$s puntos</string>
     <string name="plan_written_close_to_minimum">Podría quedar por encima o por debajo del mínimo de %1$s puntos</string>
     <string name="plan_written_cant_say">Aún no podemos saber si alcanza el mínimo de %1$s puntos</string>
+    <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
+    <string name="plan_month_estimate_spoken">Aproximadamente %1$s</string>
+    <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
+    <string name="plan_year_estimate_spoken">Aproximadamente %1$s</string>
+    <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
+    <string name="plan_outside_not_ready">Aún no están listas</string>
+    <!-- [mock-exam-count] Labels the count of mock exams taken on the plan. -->
+    <plurals name="plan_mocks_taken">
+        <item quantity="one">%d realizada</item>
+        <item quantity="many">%d realizadas</item>
+        <item quantity="other">%d realizadas</item>
+    </plurals>
 </resources>

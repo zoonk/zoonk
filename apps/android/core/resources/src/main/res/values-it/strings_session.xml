@@ -76,6 +76,7 @@
 }
 -->
 <resources>
+    <!-- [noun] Title or type label for a review activity. -->
     <string name="session_block_review">Ripassa</string>
     <!-- A second go at the Trickster after losing. -->
     <string name="session_block_rematch">Rivincita</string>
@@ -91,9 +92,9 @@
     <string name="session_block_new_lesson">Nuova lezione</string>
     <string name="session_block_writing_draft_saved">La bozza è stata salvata</string>
     <string name="session_block_practice_mistakes">Esercitati sugli errori</string>
-    <!-- A block of the day's practice questions, when it's the day's only one -->
+    <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
     <string name="session_block_practice">Esercitazione</string>
-    <!-- One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
+    <!-- [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2". -->
     <string name="session_block_practice_number">Esercitazione %1$d</string>
     <!-- A block practising one subject the learner chose. {subject} names it, like "Percentages". -->
     <string name="session_block_practice_subject">Esercitazione: %1$s</string>
@@ -115,6 +116,7 @@
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
     <string name="session_block_returning_asked">Hai chiesto di ripetere questa lezione</string>
     <string name="session_block_returning_missed">Questo argomento è stato difficile</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d domanda</item>
         <item quantity="many">%d domande</item>
@@ -152,21 +154,24 @@
     <string name="session_opening_slow">Stiamo aprendo il prossimo passaggio…</string>
     <string name="session_opening_very_slow">Stiamo impiegando più tempo del solito. Si aprirà automaticamente, non serve toccare di nuovo.</string>
     <string name="session_summary_done_for_now">Per ora è tutto</string>
+    <!-- [readiness-summary] The learner’s readiness for the exam in the session summary. -->
     <string name="session_summary_preparation">Preparazione</string>
     <string name="session_summary_progress">Progressi</string>
     <string name="session_summary_tomorrow">Domani</string>
     <string name="session_summary_see_mistakes">Vedi gli errori</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="session_summary_finish">Termina</string>
     <!-- The day's end: the title once the day's list is done. -->
     <string name="session_day_done_today">Per oggi è tutto</string>
-    <!-- Under a duration such as "14 min": how long the learner studied today. -->
+    <!-- [duration-caption] Under a duration such as "14 min": how long the learner studied today. -->
     <string name="session_day_studied">hai studiato</string>
-    <!-- After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
+    <!-- [progress-gain] After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
     <string name="session_day_points_today">%1$s oggi</string>
     <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
     <string name="session_day_time_left">Ancora %1$s</string>
     <string name="session_summary_save_note">Salva il tuo piano per ritrovarlo qui la prossima volta.</string>
     <string name="session_summary_create_account">Crea un account gratuito</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Inizia</string>
     <string name="session_next_continue">Continua</string>
     <string name="session_review_intro_title">Come funzionano i ripassi</string>
@@ -192,7 +197,7 @@
     <string name="session_next_review_now">Ripassa ora</string>
     <!-- A button on the session's next step that starts the day's practice instead, while its lesson is written or when it can't be. -->
     <string name="session_next_practice_now">Esercitati ora</string>
-    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
+    <!-- [challenge-button] A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
     <string name="session_next_start_title">Inizia %1$s</string>
     <!-- A finished block's line about today's session. %1$s is how many of the day's blocks are done, shown larger; %2$s is how many the session has. A block can be a lesson, a review or practice, so no noun. -->
     <plurals name="session_day_done">
@@ -206,7 +211,7 @@
         <item quantity="many">%1$s da fare oggi</item>
         <item quantity="other">%1$s da fare oggi</item>
     </plurals>
-    <!-- Under "3 left today": %1$s of the session's %2$s blocks are done. -->
+    <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->
     <plurals name="session_day_done_caption">
         <item quantity="one">%1$s su %2$s completato</item>
         <item quantity="many">%1$s su %2$s completati</item>

@@ -67,6 +67,6 @@
     <string name="pronunciation_continue_studying">Kontynuuj naukę</string>
     <string name="pronunciation_practice_done">Ćwiczenia ukończone</string>
     <string name="pronunciation_nothing_said">Tym razem bez słów</string>
-    <!-- Closes the finished round. -->
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Zakończ</string>
 </resources>

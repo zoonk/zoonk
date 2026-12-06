@@ -50,10 +50,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">사용 환경</string>
     <string name="settings_memory">메모리</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">개인정보 보호</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">꺼짐</string>
@@ -84,6 +84,7 @@
     <string name="settings_account_deleted_title">계정 삭제 완료</string>
     <string name="settings_apple_not_revoked">Zoonk 데이터는 삭제됐지만, Apple에서 Apple ID와 Zoonk의 연결 해제를 확인하지 못했어요. 마무리하려면 ‘Apple로 로그인’에서 Zoonk를 삭제하세요.</string>
     <string name="settings_manage_apple">Apple로 로그인 관리</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
     <string name="settings_done">완료</string>
     <string name="settings_preferences_buddy">내 짝꿍</string>
     <string name="settings_preferences_change">바꾸기</string>

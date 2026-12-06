@@ -64,6 +64,6 @@
     <string name="pronunciation_continue_studying">학습 계속하기</string>
     <string name="pronunciation_practice_done">연습 완료</string>
     <string name="pronunciation_nothing_said">이번에는 말한 단어가 없어요</string>
-    <!-- Closes the finished round. -->
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">완료</string>
 </resources>

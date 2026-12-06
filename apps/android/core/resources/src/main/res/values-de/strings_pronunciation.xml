@@ -65,6 +65,6 @@
     <string name="pronunciation_continue_studying">Weiterlernen</string>
     <string name="pronunciation_practice_done">Übung abgeschlossen</string>
     <string name="pronunciation_nothing_said">Dieses Mal nichts gesagt</string>
-    <!-- Closes the finished round. -->
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Fertig</string>
 </resources>

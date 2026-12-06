@@ -28,6 +28,7 @@
     <string name="mock_chooser_bar_title">Zusätzliche Probeprüfung</string>
     <string name="mock_chooser_title">Probeprüfung machen</string>
     <string name="mock_chooser_line">Mit Zeitlimit wie in der echten Prüfung. Dein Ergebnis siehst du am Ende.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Starten</string>
     <string name="mock_chooser_one_subject">Ein Fach</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->

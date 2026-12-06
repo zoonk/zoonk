@@ -62,6 +62,7 @@
     <string name="search_group_mocks">模試</string>
     <string name="search_group_catalog">カタログ内</string>
     <string name="search_group_account">アカウント</string>
+    <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">ヘルプ</string>
     <string name="search_group_ask">質問</string>
     <string name="search_continue">今日の学習を続ける</string>
@@ -84,14 +85,16 @@
     <string name="search_blog">ブログ</string>
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
     <string name="search_send_feedback_keywords">bug, バグ, 不具合, 問題, 報告, アイデア, 提案, 機能リクエスト, 要望, 問い合わせ</string>
+    <!-- [support] Opens Zoonk's Help page from search. -->
     <string name="search_help">ヘルプ</string>
     <string name="search_settings">設定</string>
     <string name="search_profile">プロフィール</string>
     <string name="search_memory">メモリ</string>
     <string name="search_subscription">サブスクリプション</string>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">環境設定</string>
     <string name="search_appearance">外観</string>
+    <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">言語</string>
     <string name="search_ask_question">%1$sに「%2$s」と聞く</string>
     <string name="search_ask_detail">チャットを開きます</string>

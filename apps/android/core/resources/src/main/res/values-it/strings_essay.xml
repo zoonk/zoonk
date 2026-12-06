@@ -179,8 +179,10 @@
     <string name="essay_from_notice">Dal bando d’esame.</string>
     <string name="essay_from_notice_practice_key">Dal bando d’esame. La griglia di valutazione è nostra, per esercitarti.</string>
     <string name="essay_write">Scrivi</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Circa %1$s</string>
     <string name="essay_continue">Continua</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Domanda</string>
     <string name="essay_rewrite_label">Riscrivi le parti da migliorare</string>
     <string name="essay_grade_answer">Valuta la risposta</string>

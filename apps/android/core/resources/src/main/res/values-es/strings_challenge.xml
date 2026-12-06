@@ -69,6 +69,7 @@
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Vence al Tramposo</string>
     <string name="challenge_weekly_detail">Preguntas sobre lo que estudiaste esta semana.</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="challenge_questions">
         <item quantity="one">%d pregunta</item>
         <item quantity="many">%d preguntas</item>
@@ -102,6 +103,7 @@
     <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->
     <string name="challenge_day_time">%1$s · %2$s</string>
     <string name="challenge_mock_start">Empezar el simulacro</string>
+    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="challenge_section_questions">Preguntas</string>
     <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
     <plurals name="challenge_section_size">
@@ -132,6 +134,7 @@
         <item quantity="many">%1$d objetivos de %2$d</item>
         <item quantity="other">%1$d objetivos de %2$d</item>
     </plurals>
+    <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Empezar</string>
     <string name="challenge_mock_gate">Los simulacros requieren una suscripción</string>
     <string name="challenge_call_gate">Esta llamada requiere una suscripción</string>

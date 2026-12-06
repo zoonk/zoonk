@@ -49,6 +49,7 @@
     <string name="speaking_opens_when_ready">Tu tarea se abrirá en cuanto esté lista la tarjeta.</string>
     <string name="speaking_start_failed">La tarea no se inició. Vuelve a intentarlo en un momento.</string>
     <string name="speaking_official_format">Formato oficial</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Empezar</string>
     <string name="speaking_last_result">Último resultado</string>
     <string name="speaking_last_none">Último intento: sin estimación</string>
@@ -65,6 +66,7 @@
     <string name="speaking_mock_ielts">Una prueba breve de expresión oral con un examinador. Al terminar, una banda estimada para cada criterio.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Repite frases y luego participa en una breve entrevista con un examinador. Al terminar, una banda estimada del 1 al 6 para cada criterio.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Empezar</string>
     <string name="speaking_mock_opens">Tu simulacro se abrirá en cuanto esté listo.</string>
     <string name="speaking_mock_failed">El simulacro no se inició. Inténtalo de nuevo en un momento.</string>

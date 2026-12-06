@@ -177,8 +177,10 @@
     <string name="essay_from_notice">시험 공고에 나온 내용이에요.</string>
     <string name="essay_from_notice_practice_key">시험 공고에 나온 내용이에요. 답안 기준은 연습용으로 저희가 만들었어요.</string>
     <string name="essay_write">쓰기</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">약 %1$s</string>
     <string name="essay_continue">계속하기</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">문제</string>
     <string name="essay_rewrite_label">수정할 부분 다시 쓰기</string>
     <string name="essay_grade_answer">답안 채점하기</string>

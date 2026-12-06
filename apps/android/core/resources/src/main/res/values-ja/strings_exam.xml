@@ -138,7 +138,7 @@
     <string name="exam_no_sitting_title">%1$sには試験がありません</string>
     <string name="exam_no_sitting_detail_one">最も近い試験日に変更しない限り、学習計画は指定した日付のままです。</string>
     <string name="exam_no_sitting_detail_several">近い試験日のいずれかに変更しない限り、学習計画は指定した日付のままです。</string>
-    <!-- %1$s is a date, such as "November 8". -->
+    <!-- [date-button] %1$s is a date, such as "November 8". -->
     <string name="exam_use_date">%1$sにする</string>
     <string name="exam_result_detail">正式な結果が発表されたら入力してください。後から変更できます。</string>
     <string name="exam_result_saved">結果を保存しました。教えていただきありがとうございます。</string>
@@ -155,13 +155,16 @@
     <!-- %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT). -->
     <string name="exam_score_off_scale">スコアは%1$sから%2$sまで、%3$s刻みです。</string>
     <string name="exam_did_you_pass">合格しましたか？</string>
+    <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
     <string name="exam_passed_yes">はい</string>
+    <!-- [pass-option] Negative answer to whether the learner passed the exam. -->
     <string name="exam_passed_no">いいえ</string>
+    <!-- [pass-status] The learner does not yet know whether they passed the exam. -->
     <string name="exam_passed_unknown">まだ</string>
     <string name="exam_save_result">結果を保存する</string>
     <string name="exam_mocks_title">模試</string>
     <string name="exam_next_mock">次の模試</string>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="other">%d問</item>
     </plurals>
@@ -174,7 +177,7 @@
     </plurals>
     <string name="exam_format_day">%1$d日目</string>
     <string name="exam_about">試験について</string>
-    <!-- Said by screen readers on the mock the learner is on or is next. -->
+    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">現在</string>
     <string name="exam_scoring_title">スコアの仕組み</string>
     <string name="exam_rule_net_cancels">不正解1問で正解1問分の得点が差し引かれます</string>
@@ -208,7 +211,7 @@
     <string name="exam_cutoff_source">%1$s（出典：%2$s）</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">目標：%1$s</string>
-    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
     <string name="exam_mocks_right_answers">正解率</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">スコア</string>
@@ -221,7 +224,7 @@
     </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">続ける</string>
-    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="other">%d回受験済み</item>
     </plurals>

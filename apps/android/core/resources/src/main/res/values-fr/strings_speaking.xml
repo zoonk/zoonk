@@ -49,6 +49,7 @@
     <string name="speaking_opens_when_ready">Ta tâche s’ouvre dès que sa fiche est prête.</string>
     <string name="speaking_start_failed">La tâche n’a pas démarré. Réessaie dans un instant.</string>
     <string name="speaking_official_format">Format officiel</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Commencer</string>
     <string name="speaking_last_result">Dernier résultat</string>
     <string name="speaking_last_none">Dernier essai : aucune estimation</string>
@@ -65,6 +66,7 @@
     <string name="speaking_mock_ielts">Un court test d’expression orale avec un examinateur. À la fin, un score estimé pour chaque critère.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Répète des phrases, puis passe un court entretien avec un examinateur. À la fin, un score estimé de 1 à 6 pour chaque critère.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Commencer</string>
     <string name="speaking_mock_opens">Ton examen blanc s’ouvre dès qu’il est prêt.</string>
     <string name="speaking_mock_failed">L’examen blanc n’a pas démarré. Réessaie dans un instant.</string>

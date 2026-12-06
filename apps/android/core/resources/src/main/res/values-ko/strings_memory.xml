@@ -42,7 +42,9 @@
     <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">기본 정보</string>
     <string name="memory_category_routine">일상</string>
+    <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">선호 사항</string>
+    <!-- [memory-category] The category of memories about how the learner's studies are going. -->
     <string name="memory_category_learning">학습</string>
     <string name="memory_category_context">상황</string>
     <string name="memory_source_noticed">활동을 보고 알게 됐어요</string>

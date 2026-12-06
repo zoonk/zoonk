@@ -36,6 +36,6 @@
     <string name="pronunciation_continue_studying">Continue studying</string>
     <string name="pronunciation_practice_done">Practice done</string>
     <string name="pronunciation_nothing_said">Nothing said this time</string>
-    <!-- Closes the finished round. -->
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Done</string>
 </resources>

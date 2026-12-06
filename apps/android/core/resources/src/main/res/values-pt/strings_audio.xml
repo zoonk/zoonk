@@ -50,5 +50,6 @@
     <string name="audio_microphone_blocked">Permita o uso do microfone nas Configurações e toque em Gravar.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">Não conseguimos usar seu microfone. Confira se está funcionando e toque em Gravar.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Abrir configurações</string>
 </resources>

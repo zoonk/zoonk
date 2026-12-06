@@ -17,16 +17,17 @@
 -->
 <resources>
     <string name="savedlessons_save">Speichern</string>
-    <!-- Says the lesson is saved to do again later: the bookmark's state. -->
+    <!-- [item-status] Says the lesson is saved to do again later: the bookmark's state. -->
     <string name="savedlessons_saved">Gespeichert</string>
     <string name="savedlessons_save_named">%1$s speichern</string>
-    <!-- Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
+    <!-- [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
     <string name="savedlessons_saved_named">Lektion %1$s gespeichert</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Aus gespeicherten Lektionen entfernen</string>
     <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">Tippe in einer beliebigen Lektion auf das Lesezeichen.</string>
     <string name="savedlessons_no_longer_available">Nicht mehr verfügbar</string>
+    <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">Entfernen</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">%1$s aus gespeicherten Lektionen entfernen</string>

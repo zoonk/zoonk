@@ -42,6 +42,7 @@
   "goalcontent_not_in_plan": "0be63d04aee19a3bd8baa587c773742711ec19fd71196a096d29ece7a88f9bd4",
   "goalcontent_optional_study": "63ab4b34b1b1416a86d4e35492a21cfe96a5edf0c0c076800848e7f303f9393f",
   "goalcontent_practice": "9f623b586788014f46cc07fa870ede082545f678444c7665c5b674dd0a221afb",
+  "goalcontent_practice_action": "2525c278582ab91b57128371b4ff3f4bc6fb0f7d27f90f505ec71efbe3bcc410",
   "goalcontent_practice_chapter": "5216b7c2acf39bb89e6d4427d3ed9052de213825df9afafc23647cce0783c694",
   "goalcontent_practice_failed": "40dbe1b12f4656211d12dde576755ad0da328622bb520a123ffea6d3750eff85",
   "goalcontent_practice_nothing": "0f12a32e2a68ed66cb6dcec748d8c3c36968ca27cad8bf6c4f872ef9cf77159b",
@@ -99,7 +100,7 @@
     <plurals name="goalcontent_topic_count">
         <item quantity="other">%dトピック</item>
     </plurals>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="other">%d問</item>
     </plurals>
@@ -114,15 +115,16 @@
     <plurals name="goalcontent_topics_studied_spoken">
         <item quantity="other">%1$sトピックを学習済み（全%2$dトピック）</item>
     </plurals>
-    <!-- Legend of a progress bar's parts. -->
+    <!-- [coverage-label] Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">学習済み</string>
     <string name="goalcontent_known">知っていた</string>
     <string name="goalcontent_new">新規</string>
     <string name="goalcontent_not_in_plan">学習計画に含まれていません</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
+    <!-- [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">公式要項に含まれていない</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
+    <!-- [official-guide] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
     <string name="goalcontent_not_in_guide">公式ガイドに含まれていない</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="goalcontent_optional_study">省略可能</string>
     <!-- %1$s is a past exam edition, such as "2024 exam"; %2$s the site that counted its questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_edition">%1$sの科目別問題数は、%2$sの集計に基づいています。</string>
@@ -157,7 +159,7 @@
     </plurals>
     <!-- Opens the next chapter or lesson once some are done. -->
     <string name="goalcontent_continue">続ける</string>
-    <!-- Opens the first chapter or lesson. -->
+    <!-- [start-button] Opens the first chapter or lesson. -->
     <string name="goalcontent_start">始める</string>
     <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
     <string name="goalcontent_right_of_answered">%1$s問正解（全%2$s問）</string>
@@ -166,12 +168,12 @@
     <!-- A subject's row that opens the topics the learner's own material covers. -->
     <string name="goalcontent_material_covers">資料で扱う内容</string>
     <string name="goalcontent_details">詳細</string>
-    <!-- Labels the number of questions in an exam or a mock exam. -->
+    <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">問題</string>
     <string name="goalcontent_chapters">章</string>
     <!-- The next day the plan studies a subject. -->
     <string name="goalcontent_next_date">次の学習日</string>
-    <!-- Lessons the learner skipped because they already knew them. -->
+    <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">スキップ</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="other">%dレッスン</item>
@@ -217,6 +219,7 @@
     <string name="goalcontent_matrix_title">問題で問われる力</string>
     <string name="goalcontent_see_all">すべて見る（%1$s）</string>
     <string name="goalcontent_chapter_number">第%1$s章</string>
+    <!-- [noun] Heading above the practice section in a chapter. -->
     <string name="goalcontent_practice">演習</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">次の章</string>
@@ -231,6 +234,7 @@
     <string name="goalcontent_skills">スキル</string>
     <!-- A skill whose recall is fading. -->
     <string name="goalcontent_to_review">要復習</string>
+    <!-- [skill-status] A status indicating that the learner is currently acquiring the skill. -->
     <string name="goalcontent_skill_learning">学習中</string>
     <string name="goalcontent_skill_solid">定着</string>
     <string name="goalcontent_skill_mastered">習得済み</string>
@@ -238,6 +242,7 @@
     <string name="goalcontent_written_minimum">合格に必要な最低点：%1$s</string>
     <string name="goalcontent_written_minimum_of">合格に必要な最低点：%2$s点中%1$s点</string>
     <string name="goalcontent_written_levels">このテストは段階別に採点されます。現時点では推定スコアを確認できません。</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="goalcontent_written_questions">
         <item quantity="other">%d問</item>
     </plurals>
@@ -257,4 +262,6 @@
     <plurals name="goalcontent_written_versions">
         <item quantity="other">%d回分</item>
     </plurals>
+    <!-- [action] Button to practice a finished chapter or language unit. -->
+    <string name="goalcontent_practice_action">演習</string>
 </resources>

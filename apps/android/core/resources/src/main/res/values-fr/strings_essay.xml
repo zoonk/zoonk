@@ -179,8 +179,10 @@
     <string name="essay_from_notice">D’après l’avis d’examen.</string>
     <string name="essay_from_notice_practice_key">D’après l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner.</string>
     <string name="essay_write">Écrire</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Environ %1$s</string>
     <string name="essay_continue">Continuer</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Question</string>
     <string name="essay_rewrite_label">Réécris ce qui peut être amélioré</string>
     <string name="essay_grade_answer">Évaluer la réponse</string>

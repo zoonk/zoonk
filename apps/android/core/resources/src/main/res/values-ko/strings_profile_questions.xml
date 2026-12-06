@@ -128,6 +128,7 @@
     <string name="profile_questions_support_note_help">이 내용을 기억해 둘게요. 설정에서 언제든 삭제할 수 있어요.</string>
     <string name="profile_questions_support_note_help_settings">이 내용을 기억해 둘게요. 언제든 삭제할 수 있어요.</string>
     <string name="profile_questions_lesson_ready">레슨 1이 준비됐어요.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">시작하기</string>
     <string name="profile_questions_save_start_lesson">저장하고 레슨 1 시작하기</string>
     <string name="profile_questions_your_day">내 하루</string>
@@ -153,7 +154,7 @@
     <string name="profile_questions_row_address">성별에 따른 표현</string>
     <string name="profile_questions_not_answered">답변 없음</string>
     <string name="profile_questions_not_shared">알려 주지 않음</string>
-    <!-- An answer the learner saved, without showing it. -->
+    <!-- [item-status] An answer the learner saved, without showing it. -->
     <string name="profile_questions_saved">저장됨</string>
     <string name="profile_questions_add">추가</string>
     <!-- Removes a tool the learner typed. {tool} is its name, such as Photoshop. -->

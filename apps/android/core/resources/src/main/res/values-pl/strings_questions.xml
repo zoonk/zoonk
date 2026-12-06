@@ -60,9 +60,9 @@
     </plurals>
     <string name="questions_true">Prawda</string>
     <string name="questions_false">Fałsz</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Prawda</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Fałsz</string>
     <string name="questions_leave_blank">Zostaw bez odpowiedzi</string>
     <!-- The place a step was put in, read aloud. -->
@@ -75,7 +75,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Najpierw połączono:</string>
     <string name="questions_your_answer">Twoja odpowiedź</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Oznacz jako poprawną</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Oznacz jako błędną</string>
     <string name="questions_entry_round_to_whole">Zaokrąglij do najbliższej liczby całkowitej.</string>
     <plurals name="questions_entry_decimals">

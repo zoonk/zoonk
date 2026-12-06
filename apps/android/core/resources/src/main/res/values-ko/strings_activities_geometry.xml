@@ -99,7 +99,7 @@
     <string name="activities_geometry_badge_turn_it">돌리기</string>
     <!-- The unit circle's draggable point, for TalkBack. -->
     <string name="activities_geometry_unit_circle_point">원 위의 점</string>
-    <!-- The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
+    <!-- [text-pair] The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s. %2$s</string>
     <!-- The unit circle, for TalkBack: the angle, then the values at it, like "sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_description">반지름이 1인 원의 %1$s 위치에 점이 있어요. 점의 높이는 사인, 중심에서 점까지의 가로 거리는 코사인이에요: %2$s.</string>
@@ -159,7 +159,7 @@
     <string name="activities_geometry_molecule_target">목표: %1$s</string>
     <!-- The molecule built so far, like "Built: CO". -->
     <string name="activities_geometry_molecule_built">만든 분자: %1$s</string>
-    <!-- An atom: its element and its number, like "Oxygen 2". -->
+    <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
     <!-- An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds". -->
     <plurals name="activities_geometry_molecule_atom_bonds">
@@ -250,7 +250,7 @@
     <string name="activities_geometry_line_hint_up_down">손잡이를 잡고 선을 위아래로 옮기세요.</string>
     <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">이동 전</string>
-    <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->
+    <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">실제 변화</string>
     <!-- A chart of two lines, for TalkBack: the lines' names, then the vertical axis against the horizontal one, like "A chart of two lines, Supply and Demand, with Price per dozen against Eggs sold." -->
     <string name="activities_geometry_line_description">%1$s와(과) %2$s 두 선이 있는 그래프예요. 세로축에는 %3$s, 가로축에는 %4$s 값이 표시돼요.</string>

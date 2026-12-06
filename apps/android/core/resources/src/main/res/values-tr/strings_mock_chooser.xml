@@ -28,6 +28,7 @@
     <string name="mock_chooser_bar_title">Ek bir deneme sınavı</string>
     <string name="mock_chooser_title">Deneme sınavına gir</string>
     <string name="mock_chooser_line">Gerçek sınavdaki gibi süre tutulur. Sonucunu sınavın sonunda görürsün.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Başla</string>
     <string name="mock_chooser_one_subject">Tek branş</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->

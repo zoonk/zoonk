@@ -300,6 +300,8 @@
   "plan_mock_exam": "f124b7e3210a50105fd8d0558b6fd3bb14f1535f7f40d0c1eee88029e5e019d9",
   "plan_mock_exams": "8c2c0a483ecf3ac90558744531c223b1f5bb3b497e1f8223abc0c6eb51029276",
   "plan_mock_exams_count": "f7f3a076d871589b3266f403bc742b19592bafe4e16cdc005eade0771ea586b0",
+  "plan_mocks_taken": "6ba2f2c543ccd4bd2786ae4014856f23b399d543916285b5d47d2a9060247844",
+  "plan_month_estimate_spoken": "280ddf217d240ba9c9f9ce47465b098c1ad04ed8e4c568466ce9c2467c74bc75",
   "plan_more": "3f5e15d16cd4f43f8b43b63163549ed0d6d5ea1a40d754fe7f967d4ae1b03f66",
   "plan_more_chapters": "4ce2dc1adeb7f1b39d5db476ae4a885e6e4f73e46cebdcd3b72921cef8095268",
   "plan_more_lessons": "a0d587c04c59f1815e79059b3edb6ce7be912de2fcb24afddb654ee898850615",
@@ -324,6 +326,7 @@
   "plan_not_yet": "ba449d2bef832d36c1ddaf0ec35ea15d178031a458d39945b004d03a1407d208",
   "plan_nothing_planned_until_resume": "1e05571e0cb22cfbff285c94fad39f052e3ed27e5c722af8e81e59bf9e26bccd",
   "plan_options": "28ccaa73a83f60b4ca956808cf2d2c806638026d68f3789dc15d2b88baac8311",
+  "plan_outside_not_ready": "e2bc7c60cfae310557c565f6ee9648938cfa6d8a6a771d74424b164e3dfbdba5",
   "plan_outside_others_first": "0f3c491f1b9c601f31dbeb12fb4440110e69c6e36bc4a083a87de7279e508175",
   "plan_outside_past_basics": "86f1763ff675b5b2930ca22cae1f88baae16c07f08afc8fd5928d574cfbb4514",
   "plan_outside_skipped": "1403af12560bb269e5c1cc3da5c540fbc2676d4386aa6817d9bde0d85363d64e",
@@ -509,6 +512,7 @@
   "plan_written_not_measured_half": "0b48cfc6f22085f9888bfc04bd3691617512649473862b417772cccd15083076",
   "plan_written_not_measured_share": "8d3dc6038c3a9f5ddf252de2be8d21124fb090a06da4d07f2c212c17eff7d7ec",
   "plan_written_objective": "d2296c1b72bf30bd04d9de67c724edad17b81ee4fc9197ec6c658013d238fbc9",
+  "plan_year_estimate_spoken": "2b9278792f64778668bbdf9fae6220aa828ce58de14bcac2d6bfc9c05ecce4ba",
   "plan_you_are_here_suffix": "a5de9bea67715eb66aac362d6169bd878da55ee2e9144be4df4648b3e09619e7",
   "plan_your_level": "8d42ee1b842b7b2df49de28c84ddaf446bf1c17920c5a01443f825826ff36e47",
   "plan_your_pace": "71cca99cd65eff7ea3a1daabf04192de2ffe20b2df19f66851081b9cb21e98f7",
@@ -531,18 +535,19 @@
         <item quantity="other">약 %d일 남음</item>
     </plurals>
     <string name="plan_date_estimate">%1$s쯤</string>
+    <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">%1$s쯤</string>
-    <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
+    <!-- [end-day] When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$s에 끝나요</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
+    <!-- [estimated-end-day] When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends_about">%1$s쯤 끝나요</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
+    <!-- [estimated-end-month] When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">%1$s쯤 끝나요</string>
-    <!-- When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
+    <!-- [end-month] When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
     <string name="plan_ends_month">%1$s에 끝나요</string>
-    <!-- When a phase of the plan ends. %1$s is a year, like "2031". -->
+    <!-- [end-year] When a phase of the plan ends. %1$s is a year, like "2031". -->
     <string name="plan_ends_year">%1$s에 끝나요</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <!-- [estimated-end-year] When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
     <string name="plan_ends_about_year">%1$s쯤 끝나요</string>
     <string name="plan_later">나중에</string>
     <string name="plan_ends_later">나중에 종료</string>
@@ -559,7 +564,7 @@
     <string name="plan_full_course">전체 코스 보기</string>
     <string name="plan_share">계획 공유하기</string>
     <string name="plan_rename_goal">목표 이름 바꾸기</string>
-    <!-- The label of the field holding a goal's name, not a person's. -->
+    <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">이름</string>
     <string name="plan_rename_description">알아보기 쉬운 이름을 정하세요. 학습 계획은 그대로 유지돼요.</string>
     <string name="plan_pause_goal">목표 일시 중지</string>
@@ -594,6 +599,7 @@
     <string name="plan_phase_number">%1$d단계</string>
     <string name="plan_phase_foundations">기초 다지기</string>
     <string name="plan_phase_gaps">부족한 부분 채우기</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="plan_phase_practice">연습하기</string>
     <string name="plan_phase_final_stretch">마무리</string>
     <string name="plan_phase_after_exam">시험 후</string>
@@ -626,7 +632,9 @@
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">%1$s에 이어서 진행해요</string>
     <string name="plan_up_next">다음 순서</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">건너뜀</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">완료</string>
     <plurals name="plan_skills_you_know">
         <item quantity="other">이미 알던 챕터 %d개</item>
@@ -665,17 +673,18 @@
     <plurals name="plan_mock_exams_count">
         <item quantity="other">모의고사 %d회</item>
     </plurals>
-    <!-- %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
+    <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="other">레슨 %1$d개(총 %2$d개)</item>
     </plurals>
     <string name="plan_date_to_be_confirmed">날짜 미정</string>
+    <!-- [other-options] Heading for additional options on the plan. -->
     <string name="plan_more">많음</string>
     <string name="plan_sources">출처</string>
     <string name="plan_mind_maps">마인드맵</string>
     <string name="plan_your_plan">내 계획</string>
     <string name="plan_exam_date">시험일</string>
-    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <!-- [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
     <string name="plan_finish_row">종료일</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
     <string name="plan_finish_by">완료 기한</string>
@@ -700,6 +709,7 @@
     <string name="plan_activity_writing">쓰기</string>
     <string name="plan_activity_speaking">말하기</string>
     <string name="plan_your_pace">내 일정</string>
+    <!-- [status] Reports a pause as a standalone heading, schedule value, or call availability status. -->
     <string name="plan_pace_value_paused">일시 중지됨</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">이 목표는 일시 중지됐어요</string>
@@ -764,14 +774,16 @@
     <string name="plan_not_yet">아직 테스트 전</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s / %2$s</string>
+    <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
     <string name="plan_right_answers">정답</string>
     <string name="plan_remembered">기억하는 내용</string>
     <string name="plan_weekly_challenges">트릭스터 대결</string>
     <string name="plan_reviews_of_every_topic">모든 주제 복습</string>
+    <!-- [plan-test-count] Labels the count of weekly challenges taken on the plan. -->
     <plurals name="plan_tests_taken">
         <item quantity="other">%d회 응시</item>
     </plurals>
-    <!-- How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
+    <!-- [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
     <plurals name="plan_reviews_done">
         <item quantity="other">%d회 완료</item>
     </plurals>
@@ -781,7 +793,7 @@
     <string name="plan_measure_review_once">과목별 수치는 시험에서 해당 과목이 차지하는 비중을 반영해요. 해당 과목을 더 공부하고 문제를 더 잘 풀수록 수치가 올라가며, 모든 주제를 한 번씩 복습할 때까지는 %1$s 미만으로 유지돼요.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_mock_exam">과목별 수치는 시험에서 해당 과목이 차지하는 비중을 반영해요. 해당 과목을 더 공부하고 문제를 더 잘 풀수록 수치가 올라가며, 모의고사를 볼 때까지는 %1$s 미만으로 유지돼요.</string>
-    <!-- A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
+    <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
     <string name="plan_next">다음 단계</string>
     <string name="plan_next_topics_count_most">시험에서 비중이 큰 주제 공부하기</string>
     <string name="plan_next_keep_going">레슨 계속하기</string>
@@ -802,9 +814,9 @@
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
     <string name="plan_change_focus_test">집중 진단 결과, %1$s에 시간을 더 쓰는 걸 추천해요.</string>
     <string name="plan_change_follows_guide">계획은 시험 공식 안내서를 기준으로 해요.</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
+    <!-- [notice-title] Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
     <string name="plan_change_now_follows_notice">계획이 이제 공식 공고를 따르고 있어요</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s official guide. -->
+    <!-- [guide-title] Says the plan already changed by itself. The document is the exam\'s official guide. -->
     <string name="plan_change_now_follows_guide">계획이 이제 공식 안내서를 따르고 있어요</string>
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">계획에서 제외: %1$s</string>
@@ -866,7 +878,7 @@
     <plurals name="plan_change_tested_out">
         <item quantity="other">이미 아는 레슨 %d개 건너뜀</item>
     </plurals>
-    <!-- One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
+    <!-- [joined-parts] One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
     <string name="plan_change_skipped_and_back">%1$s %2$s</string>
     <plurals name="plan_change_relearn_topics">
         <item quantity="other">틀린 문제가 있어 %1$s을(를) 계획에 다시 포함해요.</item>
@@ -896,6 +908,7 @@
     <plurals name="plan_change_adds_about">
         <item quantity="other">레슨 약 %d개 추가</item>
     </plurals>
+    <!-- [plan-change] Reports how many lessons a plan change adds. -->
     <plurals name="plan_change_more_lessons">
         <item quantity="other">레슨 %d개 증가</item>
     </plurals>
@@ -916,6 +929,7 @@
         <item quantity="other">%1$s, %2$d개 제외</item>
     </plurals>
     <string name="plan_change_more_and_fewer">%1$s 및 %2$s</string>
+    <!-- [sentence-ending] Add sentence-ending punctuation to the plan-change text. -->
     <string name="plan_change_sentence">%1$s.</string>
     <string name="plan_change_named">%1$s: %2$s.</string>
     <string name="plan_change_such_as">%1$s, 예를 들어 %2$s.</string>
@@ -966,6 +980,7 @@
     <string name="plan_base_studied_name">%1$s (학습함)</string>
     <string name="plan_base_names_time">%1$s · %2$s</string>
     <string name="plan_different_choices">항목마다 다름</string>
+    <!-- [prerequisite-status] Status of a prerequisite the learner has already studied. -->
     <string name="plan_base_studied">공부했어요</string>
     <string name="plan_checking_changes">변경 사항을 확인하고 있어요…</string>
     <string name="plan_check_failed">변경 사항을 확인하지 못했어요.</string>
@@ -976,6 +991,7 @@
     <string name="plan_tool_setup_first">설정 레슨부터 시작</string>
     <string name="plan_tool_examples_only">예시로만 학습</string>
     <string name="plan_tool_needed">실습에 필요</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">생략 가능</string>
     <string name="plan_tool_change">바꾸기</string>
     <string name="plan_tool_change_how">%1$s 사용 방식 바꾸기</string>
@@ -1024,7 +1040,7 @@
     <string name="plan_time_suggest_focus_exam">하루 %1$s을 권해요. 계획은 시험에 가장 중요한 내용부터 시작해요.</string>
     <!-- Under the time a day, when covering the whole goal by its date would take more than most people keep up: we suggest at most 4 hours, and the plan puts what the goal needs most first. %1$s is a daily study time, such as "4 h". -->
     <string name="plan_time_suggest_focus_goal">하루 %1$s을 권해요. 계획은 목표에 가장 중요한 내용부터 시작해요.</string>
-    <!-- A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
+    <!-- [duration-button] A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
     <string name="plan_use_suggested_time">%1$s 사용하기</string>
     <!-- After the line about the time a day, when two goals were typed together. %1$s is this goal's time, %2$s the other goal's, such as "20 min". -->
     <string name="plan_time_split_one">하루에 이 목표는 %1$s, 다른 목표는 %2$s씩 공부해요.</string>
@@ -1062,6 +1078,7 @@
     <string name="plan_study_everything_goal_description">종료일을 정하지 않고 목표에 필요한 모든 내용을 공부해요.</string>
     <string name="plan_study_everything_exam_in_plan_description">계획의 모든 주제를 공부해요. 시험 전까지 다루지 못한 내용은 시험 후에 공부해요.</string>
     <string name="plan_study_everything_goal_in_plan_description">계획의 모든 내용을 공부해요. 종료일은 없어요.</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="plan_sheet_done">완료</string>
     <string name="plan_choose_focus">집중할 과목 선택하기</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
@@ -1080,6 +1097,7 @@
     <string name="plan_extra_offer_title">시험 전략도 공부할까요?</string>
     <string name="plan_not_now">나중에</string>
     <string name="plan_suggestion_previous">이전</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="plan_suggestion_next">다음</string>
     <string name="plan_suggestion_position">%1$s / %2$s</string>
     <!-- The title of a plan suggestion when the plan has more lessons than days left before its date; its button adjusts the plan. -->
@@ -1131,9 +1149,9 @@
     <string name="plan_effect_numbers_different">이 내용을 확인한 뒤 계획이 바뀌었어요. 지금 적용하면 이렇게 달라져요.</string>
     <!-- {names} are a few of the lessons a plan change affects, as examples; the full count is shown beside them. -->
     <string name="plan_effect_names_and_more">%1$s 등</string>
-    <!-- %1$s is one topic\'s name. -->
+    <!-- [single-topic] %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_leaves">%1$s(이)가 계획에 포함되지 않아요.</string>
-    <!-- %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
+    <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
     <string name="plan_effect_topics_leave">%1$s(이)가 계획에 포함되지 않아요.</string>
     <!-- %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_added">%1$s(이)가 계획에 추가돼요.</string>
@@ -1288,4 +1306,14 @@
     <string name="plan_written_likely_below">필요한 %1$s점에 못 미칠 가능성이 높아요</string>
     <string name="plan_written_close_to_minimum">필요한 %1$s점보다 높을 수도 낮을 수도 있어요</string>
     <string name="plan_written_cant_say">필요한 %1$s점에 도달할지 아직 알 수 없어요</string>
+    <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
+    <string name="plan_month_estimate_spoken">%1$s쯤</string>
+    <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
+    <string name="plan_year_estimate_spoken">%1$s쯤</string>
+    <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
+    <string name="plan_outside_not_ready">아직 준비되지 않았어요</string>
+    <!-- [mock-exam-count] Labels the count of mock exams taken on the plan. -->
+    <plurals name="plan_mocks_taken">
+        <item quantity="other">%d회 응시</item>
+    </plurals>
 </resources>

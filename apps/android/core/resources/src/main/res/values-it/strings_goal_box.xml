@@ -23,7 +23,7 @@
     <string name="goal_box_examples">Esempi</string>
     <!-- What TalkBack says a tap on an example does: it sends that example as the learner's goal. -->
     <string name="goal_box_example_pick">inizia questo obiettivo</string>
-    <!-- Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
+    <!-- [local-exam-goal] Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
     <string name="goal_box_example_exam">Supera la maturità</string>
     <!-- %1$s is a language name. -->
     <string name="goal_box_example_language">Parla %1$s a un colloquio di lavoro</string>

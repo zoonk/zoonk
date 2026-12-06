@@ -411,6 +411,7 @@
     <string name="onboarding_row_level">Bildiklerin</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">sen söyledin</string>
+    <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">Dil</string>
     <string name="onboarding_row_you_speak">Konuştuğun diller</string>
     <string name="onboarding_row_course">Kurs</string>
@@ -451,9 +452,9 @@
         <item quantity="other">%d gün kaldı</item>
     </plurals>
     <string name="onboarding_row_to_be_confirmed">Henüz kesinleşmedi</string>
-    <!-- %1$s is a year. -->
+    <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, henüz kesinleşmedi</string>
-    <!-- %1$s is a month and year, like "November 2027". -->
+    <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, henüz kesinleşmedi</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">Tarihi biliyor musun? Buradan ayarla.</string>
@@ -477,6 +478,7 @@
     <string name="onboarding_instrument_title">Henüz %1$s dersleri veremiyoruz</string>
     <string name="onboarding_instrument_description">Bugün müziğin temelleriyle başlayabilirsin: nota okuma, ritim ve kulak eğitimi.</string>
     <string name="onboarding_musicianship_card">%1$s için müzik temelleri: akorları dinle, kısa melodileri oku ve ritim tut. Mikrofon gerekmez.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Başla</string>
     <string name="onboarding_join_waitlist">Bekleme listesine katıl</string>
     <string name="onboarding_waitlist_joined">Listedesin. Çalmayı öğrenebileceğin dersler hazır olduğunda sana haber vereceğiz.</string>
@@ -577,7 +579,7 @@
     <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
     <!-- %1$s is a duration, such as "30 min". -->
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
-    <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
+    <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Başla</string>
     <string name="onboarding_reveal_save_note">Planını kaydet, bir dahaki gelişinde de burada olsun.</string>
     <string name="onboarding_reveal_phases">Aşamalar</string>
@@ -643,7 +645,7 @@
     <string name="onboarding_level_advanced">İyi biliyorum</string>
     <string name="onboarding_level_advanced_description">Sadece yeni ya da zor konular</string>
     <string name="onboarding_level_test">Emin değilim, kısa bir seviye tespit testi çözeyim</string>
-    <!-- %1$s is a duration, like "2 min". -->
+    <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">Yaklaşık %1$s</string>
     <string name="onboarding_subjects_title">Hangi branşları iyi biliyorsun?</string>
     <string name="onboarding_subjects_description">Planın bu branşların temel konularını atlar. Kısa bir testle diğer branşlardaki seviyeni belirleriz.</string>
@@ -689,6 +691,7 @@
     <string name="onboarding_decide_later">Sonra karar ver</string>
     <string name="onboarding_buddy_title">Arkadaşını seç</string>
     <string name="onboarding_buddy_description">Öğrendikçe arkadaşın da büyür.</string>
+    <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">Çok</string>
     <string name="onboarding_finish_later">Sonra tamamla</string>
     <string name="onboarding_finish_later_description">Cevapların korunur</string>

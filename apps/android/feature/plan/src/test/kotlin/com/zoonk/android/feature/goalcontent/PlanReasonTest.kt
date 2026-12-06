@@ -81,7 +81,7 @@ class PlanReasonTest {
             "known" to appString(R.string.plan_skipped_known),
             "skipped" to appString(R.string.plan_outside_skipped),
             "time" to appString(R.string.plan_outside_others_first),
-            "missing" to appString(R.string.today_coming_not_written),
+            "missing" to appString(R.string.plan_outside_not_ready),
         )) {
             compose.runOnIdle { reason.value = value }
             compose.onNodeWithText(label).assertExists()

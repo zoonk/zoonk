@@ -77,7 +77,7 @@
     <string name="activities_guess_real_value">Tatsächlicher Wert: %1$s</string>
     <string name="activities_guess_drag">Zum Schätzen ziehen</string>
     <string name="activities_guess_yours">Deine Schätzung: %1$s</string>
-    <!-- The guess slider's name, for TalkBack. -->
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Deine Schätzung</string>
     <string name="activities_guess_none">Noch keine Schätzung</string>
     <string name="activities_guess_close">Deine Schätzung liegt nah am tatsächlichen Wert.</string>
@@ -104,6 +104,7 @@
     <string name="activities_chart_rate">%1$s pro %2$s</string>
     <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Jemand hat einen KI-Assistenten gefragt</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Aufgabe</string>
     <string name="activities_find_error_ai_note">Die Antwort der KI. Ein Schritt ist falsch: Finde den Fehler der KI.</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->

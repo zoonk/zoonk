@@ -83,7 +83,7 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">인증서</string>
-    <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
+    <!-- [joined-parts] A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
     <string name="certificates_course_level">%1$s · %2$s</string>
@@ -145,7 +145,7 @@
     <string name="certificates_issued_on">%1$s에 발급한 수료 인증서예요.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">상세 정보</string>
-    <!-- Labels the learner's full name, as their certificates print it. -->
+    <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
     <string name="certificates_recipient_name">성명</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">레벨</string>
@@ -154,6 +154,7 @@
     <string name="certificates_detail_lessons_studied">학습한 레슨</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->
     <string name="certificates_detail_passed_by_test">테스트로 통과한 레슨</string>
+    <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">학습 시간</string>
     <string name="certificates_detail_id">인증서 ID</string>
     <!-- Labels the address of a certificate's public page. -->
@@ -193,7 +194,7 @@
     <string name="certificates_caption_level">Zoonk에서 %1$s 레벨의 %2$s 학습을 막 마쳤어요.</string>
     <string name="certificates_linkedin_title">LinkedIn 프로필에 추가하기</string>
     <string name="certificates_linkedin_description">LinkedIn에서 자격증이나 인증서를 추가하는 양식이 열려요. 각 항목을 복사해 양식에 붙여 넣으세요.</string>
-    <!-- The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
+    <!-- [item-name] The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
     <string name="certificates_linkedin_name">이름</string>
     <string name="certificates_linkedin_organization">발급 기관</string>
     <string name="certificates_linkedin_issue_date">발급일</string>

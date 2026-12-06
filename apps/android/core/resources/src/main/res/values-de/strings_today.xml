@@ -169,7 +169,7 @@
     </plurals>
     <string name="today_time_left">Noch %1$s</string>
     <string name="today_time_studied">%1$s gelernt</string>
-    <!-- %d is how many of today's session steps are done. -->
+    <!-- [session-step-count] %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
         <item quantity="one">%d erledigt</item>
         <item quantity="other">%d erledigt</item>
@@ -183,17 +183,20 @@
         <item quantity="one">%d weitere</item>
         <item quantity="other">%d weitere</item>
     </plurals>
+    <!-- [fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded. -->
     <plurals name="today_more_lessons">
         <item quantity="one">%d weitere Lektion</item>
         <item quantity="other">%d weitere Lektionen</item>
     </plurals>
     <!-- Folds the session's later steps back under today_more_count. -->
     <string name="today_show_less">Weniger anzeigen</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="today_step_done">Fertig</string>
     <!-- TalkBack's state for the session's next step. -->
     <string name="today_step_next">Nächster Schritt</string>
     <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
     <string name="today_step_extra">Extra</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Übersprungen</string>
     <!-- What TalkBack hears after a writing block's title on Today when the learner has a draft saved in it. -->
     <string name="today_step_draft_saved">Entwurf gespeichert</string>
@@ -206,6 +209,7 @@
     <string name="today_waiting">Wir bereiten die heutigen Lektionen vor…</string>
     <string name="today_nothing_new">Du hast alles aufgeholt.</string>
     <string name="today_up_next">Als Nächstes in deinem Plan</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">Starten</string>
     <string name="today_continue_session">Weiter</string>
     <string name="today_keep_learning">Weiterlernen</string>
@@ -223,6 +227,7 @@
     <!-- %1$s is a course's title. -->
     <string name="today_suggested_goal_question">%1$s fortsetzen?</string>
     <string name="today_suggested_goal_detail">Erstelle in 1 Minute einen Plan.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_suggested_goal_accept">Starten</string>
     <string name="today_not_now">Jetzt nicht</string>
     <string name="today_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
@@ -238,6 +243,7 @@
     <!-- "Saturday: the Trickster, not studied". -->
     <string name="today_week_challenge_day">%1$s: %2$s, %3$s</string>
     <string name="today_week_goal_reached">abgeschlossen</string>
+    <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="today_week_studied">gelernt</string>
     <string name="today_week_exam_day">Prüfungstag</string>
     <string name="today_week_deadline">Zieldatum</string>
@@ -308,7 +314,7 @@
     <string name="today_coming_title">Deine nächsten Lektionen</string>
     <!-- Under "Your next lessons" (plural) while those lessons are being written; it must agree with "lessons", or say it without a subject. -->
     <string name="today_coming_writing">Wir bereiten alles vor…</string>
-    <!-- Under "Your next lessons" when nobody is writing them, before the "Get lessons" link. -->
+    <!-- [upcoming-lessons] Under "Your next lessons" when nobody is writing them, before the "Get lessons" link. -->
     <string name="today_coming_not_written">Noch nicht bereit</string>
     <!-- Read by TalkBack for a part of today's progress bar: its step's title and what the popover says, such as "Review: 10 min". -->
     <string name="today_segment_label">%1$s: %2$s</string>
@@ -365,9 +371,9 @@
     <string name="today_time_a_day">Tägliche Lernzeit</string>
     <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
     <string name="today_weekly_summary">Wochenrückblick</string>
-    <!-- Today's title while the learner's goal is paused, under their sleeping buddy. -->
+    <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">Pausiert</string>
-    <!-- Today's title while the learner still has questions to answer before their plan is made. -->
+    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
     <string name="today_almost_there">Fast geschafft</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Dein Plan ist fertig</string>
@@ -383,5 +389,5 @@
         <item quantity="one">%1$d Tag diese Woche gelernt</item>
         <item quantity="other">%1$d Tage diese Woche gelernt</item>
     </plurals>
-    <!-- How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
+    <!-- [session-progress] How many of today's session steps are done (%1$d), out of the formatted total (%2$s): "2 of 5 done". -->
 </resources>

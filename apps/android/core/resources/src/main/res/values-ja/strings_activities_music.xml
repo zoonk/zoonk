@@ -240,6 +240,7 @@
     <string name="activities_music_sound_check_tap">クリック音に合わせてタップ · %1$d回目（全%2$d回）</string>
     <string name="activities_music_sound_check_failed">クリック音とタップのタイミングを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてみてください。</string>
     <string name="activities_music_sound_check_done">準備ができました。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">始める</string>
     <string name="activities_music_skip_for_now">今はスキップする</string>
     <string name="activities_music_continue">続ける</string>

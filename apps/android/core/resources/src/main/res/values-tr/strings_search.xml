@@ -62,6 +62,7 @@
     <string name="search_group_mocks">Deneme sınavları</string>
     <string name="search_group_catalog">Katalogda</string>
     <string name="search_group_account">Hesabım</string>
+    <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Yardım</string>
     <string name="search_group_ask">Sor</string>
     <string name="search_continue">Bugünkü çalışmana devam et</string>
@@ -84,14 +85,16 @@
     <string name="search_blog">Blog</string>
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
     <string name="search_send_feedback_keywords">bug, hata, sorun, hata bildir, fikir, öneri, özellik isteği, iletişim</string>
+    <!-- [support] Opens Zoonk's Help page from search. -->
     <string name="search_help">Yardım</string>
     <string name="search_settings">Ayarlar</string>
     <string name="search_profile">Profil</string>
     <string name="search_memory">Bellek</string>
     <string name="search_subscription">Abonelik</string>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Tercihler</string>
     <string name="search_appearance">Görünüm</string>
+    <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">Dil</string>
     <string name="search_ask_question">%1$s ile sohbette sor: “%2$s”</string>
     <string name="search_ask_detail">Sohbeti açar</string>

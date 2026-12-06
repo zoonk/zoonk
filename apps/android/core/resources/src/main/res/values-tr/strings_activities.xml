@@ -77,7 +77,7 @@
     <string name="activities_guess_real_value">Gerçek değer: %1$s</string>
     <string name="activities_guess_drag">Tahmin etmek için sürükle</string>
     <string name="activities_guess_yours">Tahminin: %1$s</string>
-    <!-- The guess slider's name, for TalkBack. -->
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Tahminin</string>
     <string name="activities_guess_none">Henüz tahmin yok</string>
     <string name="activities_guess_close">Tahminin gerçek değere yakın.</string>
@@ -104,6 +104,7 @@
     <string name="activities_chart_rate">%1$s / %2$s</string>
     <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Biri bir yapay zekâ asistanına sordu</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Soru</string>
     <string name="activities_find_error_ai_note">Yapay zekânın cevabı. Bir adım yanlış: yapay zekânın hatasını bul.</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->

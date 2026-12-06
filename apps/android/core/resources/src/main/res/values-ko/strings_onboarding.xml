@@ -410,6 +410,7 @@
     <string name="onboarding_row_level">이미 아는 것</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">직접 알려 준 정보</string>
+    <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">언어</string>
     <string name="onboarding_row_you_speak">사용하는 언어</string>
     <string name="onboarding_row_course">학과</string>
@@ -449,9 +450,9 @@
         <item quantity="other">%d일 남음</item>
     </plurals>
     <string name="onboarding_row_to_be_confirmed">추후 확정</string>
-    <!-- %1$s is a year. -->
+    <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s년, 추후 확정</string>
-    <!-- %1$s is a month and year, like "November 2027". -->
+    <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s년, 추후 확정</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">날짜를 알고 있나요? 여기서 설정해 주세요.</string>
@@ -475,6 +476,7 @@
     <string name="onboarding_instrument_title">아직 %1$s을(를) 가르쳐 드릴 수 없어요</string>
     <string name="onboarding_instrument_description">오늘부터 악보 읽기, 리듬 익히기, 음을 듣고 구별하기 같은 음악 기초를 배울 수 있어요.</string>
     <string name="onboarding_musicianship_card">%1$s 음악 기초로 화음 듣기, 짧은 멜로디의 악보 읽기, 박자 맞추기를 배워요. 마이크는 필요 없어요.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">시작하기</string>
     <string name="onboarding_join_waitlist">대기자 명단 등록하기</string>
     <string name="onboarding_waitlist_joined">대기 명단에 등록됐어요. 실기 레슨이 준비되면 알려 드릴게요.</string>
@@ -575,7 +577,7 @@
     <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
     <!-- %1$s is a duration, such as "30 min". -->
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
-    <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
+    <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">시작</string>
     <string name="onboarding_reveal_save_note">다음에도 볼 수 있도록 계획을 저장하세요.</string>
     <string name="onboarding_reveal_phases">단계</string>
@@ -637,7 +639,7 @@
     <string name="onboarding_level_advanced">잘 알아요</string>
     <string name="onboarding_level_advanced_description">새롭거나 어려운 내용만</string>
     <string name="onboarding_level_test">잘 모르겠어요. 짧은 테스트를 볼래요</string>
-    <!-- %1$s is a duration, like "2 min". -->
+    <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">약 %1$s</string>
     <string name="onboarding_subjects_title">이미 잘 아는 과목은 무엇인가요?</string>
     <string name="onboarding_subjects_description">잘 아는 과목은 기초를 건너뛰어요. 나머지 과목은 간단한 테스트로 어디서 시작할지 정해요.</string>
@@ -683,6 +685,7 @@
     <string name="onboarding_decide_later">나중에 결정하기</string>
     <string name="onboarding_buddy_title">짝꿍 고르기</string>
     <string name="onboarding_buddy_description">배울수록 짝꿍도 자라요.</string>
+    <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">많음</string>
     <string name="onboarding_finish_later">나중에 마무리하기</string>
     <string name="onboarding_finish_later_description">답변은 그대로 남아요</string>

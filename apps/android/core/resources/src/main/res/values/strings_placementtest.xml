@@ -17,10 +17,12 @@
     <string name="placementtest_level_range" translatable="false">%1$s–%2$s</string>
     <string name="placementtest_start_title">Skip what you already know</string>
     <string name="placementtest_choose_description">A test finds the lessons you can skip.</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="placementtest_about">About %1$s</string>
     <!-- A short test of one language level, such as “Test out of B2”. -->
     <string name="placementtest_test_out">Test out of %1$s</string>
     <string name="placementtest_test_out_description">Skip %1$s if you already know it</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Start</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_one">You already know it. It stays in your practice.</string>
@@ -28,6 +30,7 @@
     <string name="placementtest_known_other">You already know them. They stay in your practice.</string>
     <string name="placementtest_retake_tomorrow">You undid these today. Answer again tomorrow to skip them.</string>
     <string name="placementtest_up_next">Up next</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Done</string>
     <string name="placementtest_not_now">Not now</string>
     <string name="placementtest_your_level">Your %1$s level</string>

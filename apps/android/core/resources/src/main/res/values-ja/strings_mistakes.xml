@@ -52,7 +52,7 @@
     <string name="mistakes_fixed_count">修正済み：%1$s個</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">未克服</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
     <string name="mistakes_tab_fixed">克服済み</string>
     <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">その他の問題</string>
@@ -72,7 +72,7 @@
     <string name="mistakes_practice_later_day">定着を確認するため、この問題は別の日にもう一度出てきます。</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">もう一度練習する</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
+    <!-- [button] The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">完了</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">このミスには最新のZoonkが必要です</string>

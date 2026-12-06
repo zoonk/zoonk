@@ -128,6 +128,7 @@
     <string name="profile_questions_support_note_help">Lo terremo a mente. Puoi eliminarlo quando vuoi nelle Impostazioni.</string>
     <string name="profile_questions_support_note_help_settings">Lo terremo a mente. Puoi eliminarlo quando vuoi.</string>
     <string name="profile_questions_lesson_ready">La lezione 1 è pronta.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="profile_questions_start_lesson">Inizia</string>
     <string name="profile_questions_save_start_lesson">Salva e inizia la lezione 1</string>
     <string name="profile_questions_your_day">La tua giornata</string>
@@ -153,7 +154,7 @@
     <string name="profile_questions_row_address">Come ci rivolgiamo a te</string>
     <string name="profile_questions_not_answered">Nessuna risposta</string>
     <string name="profile_questions_not_shared">Nessun dato condiviso</string>
-    <!-- An answer the learner saved, without showing it. -->
+    <!-- [item-status] An answer the learner saved, without showing it. -->
     <string name="profile_questions_saved">Salvata</string>
     <string name="profile_questions_add">Aggiungi</string>
     <!-- Removes a tool the learner typed. {tool} is its name, such as Photoshop. -->

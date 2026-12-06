@@ -29,8 +29,9 @@
     <string name="practice_progress">%1$d번 문제 (총 %2$d문제)</string>
     <string name="practice_check">정답 확인</string>
     <string name="practice_continue">계속하기</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">끝내기</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">다음</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">이 답으로 제출하기</string>

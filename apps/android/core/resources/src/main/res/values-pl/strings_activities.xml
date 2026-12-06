@@ -77,7 +77,7 @@
     <string name="activities_guess_real_value">Rzeczywista wartość: %1$s</string>
     <string name="activities_guess_drag">Przeciągnij, żeby zgadnąć</string>
     <string name="activities_guess_yours">Twój strzał: %1$s</string>
-    <!-- The guess slider's name, for TalkBack. -->
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Twój strzał</string>
     <string name="activities_guess_none">Nie ma jeszcze strzału</string>
     <string name="activities_guess_close">Twój strzał jest bliski rzeczywistej wartości.</string>
@@ -104,6 +104,7 @@
     <string name="activities_chart_rate">%1$s na jednostkę osi: %2$s</string>
     <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Ktoś zadał pytanie asystentowi AI</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Zadanie</string>
     <string name="activities_find_error_ai_note">Odpowiedź AI. W jednym z kroków jest błąd: znajdź go.</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->

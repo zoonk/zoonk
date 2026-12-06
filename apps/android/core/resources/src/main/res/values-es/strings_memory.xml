@@ -42,7 +42,9 @@
     <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Perfil</string>
     <string name="memory_category_routine">Rutina</string>
+    <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Preferencias</string>
+    <!-- [memory-category] The category of memories about how the learner's studies are going. -->
     <string name="memory_category_learning">Aprendizaje</string>
     <string name="memory_category_context">Contexto</string>
     <string name="memory_source_noticed">Lo notamos por tu actividad</string>

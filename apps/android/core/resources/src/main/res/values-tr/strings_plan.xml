@@ -300,6 +300,8 @@
   "plan_mock_exam": "1c7c332ba3f7b2cd529a17322f9af0152f3356a25b8e725a9d74ebcc871828fb",
   "plan_mock_exams": "13036099ebdc32c3afaa9ebb332643f46a6a0fbd6080ade2bdcb0bd82bfa5579",
   "plan_mock_exams_count": "8110a4ab2523a7eabbf4673ac3aa971a962839360e2cc02d14476f1ebd541a69",
+  "plan_mocks_taken": "660f9e9c49965cef6f10e851fe053de359193255bf7eb884fd32e8f6818b1ece",
+  "plan_month_estimate_spoken": "b678e2350fe324c48db8cb87b70ceb8af7972acb7d4ce1eb2ea51f954cc33b92",
   "plan_more": "77852aca1ed9d6fb9d7fa86df94f821f88031943115ae64d6ceb92876a414b37",
   "plan_more_chapters": "c29a8a3105219660046e237ddcfd5f3d9b00c52a8482db3e51f00805bfd42c2f",
   "plan_more_lessons": "165daca0cb6e79a3c360f2f0f54cea384076c726ec1735164c959fef920cc15d",
@@ -324,6 +326,7 @@
   "plan_not_yet": "dbde02159cafb3c67b3330e5eb61b6ef1de0a0efd6be86f92cec2b21dcbd4068",
   "plan_nothing_planned_until_resume": "25d01992c9aec48c87528ea92a3e09acea22ed1a7771d5ffedc915124fe0b563",
   "plan_options": "0ab0904d38b130834c08c677a870b42596577759d08f0a93ca8bf8221de48890",
+  "plan_outside_not_ready": "312fd6510f6f386d5049cb0d90509a0b4c67297b6a3f3639d642b4570bc819a7",
   "plan_outside_others_first": "8f53f7da5ae9c327aedd4c3b3efc8dc0110b40a194b9885d80baea4ac6bc3ab8",
   "plan_outside_past_basics": "01d56c4bd6ccf4f24d9d30ef1b22f3d98bba59a6e90bfbd5891fd0b41fad593b",
   "plan_outside_skipped": "9d7473d664f2df57efaab6b64e8af0ff21d36f2922afa655b68d99aa1b9a0183",
@@ -509,6 +512,7 @@
   "plan_written_not_measured_half": "3d960db870809932a654a0f7e9aa0498d2ca55549bc0add75799a9b4e204e7a5",
   "plan_written_not_measured_share": "fa666f939823fbae65119eed5151bd9e0869c53de7c80308b4637b0e3b3c60c7",
   "plan_written_objective": "f14560237fd88c6164e71c40bc1f6769270a0fd38b296e78e060c46fecb01baa",
+  "plan_year_estimate_spoken": "56d0715053af8a20f85b736ff903c6e6cec8387d4e1ab334453fdcf9937eee4f",
   "plan_you_are_here_suffix": "b4bbc92b5333ed7afb16dbcafb380f29a355a161149af3547aaab24f2a60868c",
   "plan_your_level": "8bf9296150c876aeda940092bd996f58382add41a83f18421e5b4d0a0b662ed3",
   "plan_your_pace": "a9ccda368ec84a95b8680e4218b59fd99b13000ed53850abfeaae67d2ecdae60",
@@ -534,18 +538,19 @@
         <item quantity="other">Yaklaşık %d gün kaldı</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">Yaklaşık %1$s</string>
-    <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
+    <!-- [end-day] When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$s tarihinde biter</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
+    <!-- [estimated-end-day] When a phase of the plan is expected to end. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends_about">Yaklaşık %1$s tarihinde biter</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
+    <!-- [estimated-end-month] When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Yaklaşık %1$s ayında biter</string>
-    <!-- When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
+    <!-- [end-month] When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
     <string name="plan_ends_month">%1$s ayında biter</string>
-    <!-- When a phase of the plan ends. %1$s is a year, like "2031". -->
+    <!-- [end-year] When a phase of the plan ends. %1$s is a year, like "2031". -->
     <string name="plan_ends_year">%1$s yılında biter</string>
-    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <!-- [estimated-end-year] When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
     <string name="plan_ends_about_year">%1$s civarında bitiyor</string>
     <string name="plan_later">Daha sonra</string>
     <string name="plan_ends_later">Daha sonra sona eriyor</string>
@@ -562,7 +567,7 @@
     <string name="plan_full_course">Kursun tamamını gör</string>
     <string name="plan_share">Planı paylaş</string>
     <string name="plan_rename_goal">Hedefin adını değiştir</string>
-    <!-- The label of the field holding a goal's name, not a person's. -->
+    <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">Ad</string>
     <string name="plan_rename_description">Hedefini kolayca tanıyacağın bir ad seç. Çalışma planın aynı kalır.</string>
     <string name="plan_pause_goal">Hedefi duraklat</string>
@@ -597,6 +602,7 @@
     <string name="plan_phase_number">%1$d. aşama</string>
     <string name="plan_phase_foundations">Temeller</string>
     <string name="plan_phase_gaps">Eksikleri tamamlama</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="plan_phase_practice">Alıştırma</string>
     <string name="plan_phase_final_stretch">Son düzlük</string>
     <string name="plan_phase_after_exam">Sınav sonrası</string>
@@ -632,7 +638,9 @@
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">%1$s tarihinde devam edecek</string>
     <string name="plan_up_next">Sıradaki</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Atlandı</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Tamamlandı</string>
     <plurals name="plan_skills_you_know">
         <item quantity="other">Zaten bildiğin %d ünite</item>
@@ -676,18 +684,19 @@
         <item quantity="one">%d deneme sınavı</item>
         <item quantity="other">%d deneme sınavı</item>
     </plurals>
-    <!-- %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
+    <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d / %2$d ders</item>
         <item quantity="other">%1$d / %2$d ders</item>
     </plurals>
     <string name="plan_date_to_be_confirmed">Tarih henüz kesinleşmedi</string>
+    <!-- [other-options] Heading for additional options on the plan. -->
     <string name="plan_more">Çok</string>
     <string name="plan_sources">Kaynaklar</string>
     <string name="plan_mind_maps">Zihin haritaları</string>
     <string name="plan_your_plan">Planın</string>
     <string name="plan_exam_date">Sınav tarihi</string>
-    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <!-- [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
     <string name="plan_finish_row">Bitiş</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
     <string name="plan_finish_by">Şu tarihe kadar</string>
@@ -712,6 +721,7 @@
     <string name="plan_activity_writing">Yazma</string>
     <string name="plan_activity_speaking">Konuşma</string>
     <string name="plan_your_pace">Çalışma takvimin</string>
+    <!-- [status] Reports a pause as a standalone heading, schedule value, or call availability status. -->
     <string name="plan_pace_value_paused">Duraklatıldı</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">Bu hedef duraklatıldı</string>
@@ -785,15 +795,17 @@
     <string name="plan_not_yet">Henüz test edilmedi</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s / %2$s</string>
+    <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
     <string name="plan_right_answers">Doğru cevaplar</string>
     <string name="plan_remembered">Hatırlananlar</string>
     <string name="plan_weekly_challenges">Hilebaz mücadeleleri</string>
     <string name="plan_reviews_of_every_topic">Tüm konuların tekrarı</string>
+    <!-- [plan-test-count] Labels the count of weekly challenges taken on the plan. -->
     <plurals name="plan_tests_taken">
         <item quantity="one">%d tamamlandı</item>
         <item quantity="other">%d tamamlandı</item>
     </plurals>
-    <!-- How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
+    <!-- [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
     <plurals name="plan_reviews_done">
         <item quantity="one">%d tamamlandı</item>
         <item quantity="other">%d tamamlandı</item>
@@ -804,7 +816,7 @@
     <string name="plan_measure_review_once">Sınavda her branş, kendi ağırlığı kadar hesaba katılır. Üzerinde daha çok çalışıp daha iyi cevaplar verdikçe değeri artar; her konuyu bir kez gözden geçirene kadar %1$s değerine ulaşmaz.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_mock_exam">Sınavda her branş, kendi ağırlığı kadar hesaba katılır. Üzerinde daha çok çalışıp daha iyi cevaplar verdikçe değeri artar; bir deneme sınavına girene kadar %1$s değerine ulaşmaz.</string>
-    <!-- A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
+    <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
     <string name="plan_next">Sıradaki adımlar</string>
     <string name="plan_next_topics_count_most">En çok puan getiren konulara çalış</string>
     <string name="plan_next_keep_going">Derslerine devam et</string>
@@ -826,9 +838,9 @@
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
     <string name="plan_change_focus_test">Odak testine göre %1$s için daha fazla zaman ayırman iyi olur.</string>
     <string name="plan_change_follows_guide">Planın sınavın resmî kılavuzunu temel alır.</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
+    <!-- [notice-title] Says the plan already changed by itself. The document is the exam\'s public notice (Brazil\'s "edital"). -->
     <string name="plan_change_now_follows_notice">Planın artık resmi ilana göre ilerliyor</string>
-    <!-- Says the plan already changed by itself. The document is the exam\'s official guide. -->
+    <!-- [guide-title] Says the plan already changed by itself. The document is the exam\'s official guide. -->
     <string name="plan_change_now_follows_guide">Planın artık resmi kılavuza göre ilerliyor</string>
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Planından çıkarılanlar: %1$s</string>
@@ -895,7 +907,7 @@
         <item quantity="one">Zaten bildiğin %d ders atlandı.</item>
         <item quantity="other">Zaten bildiğin %d ders atlandı.</item>
     </plurals>
-    <!-- One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
+    <!-- [joined-parts] One day's plan change: %1$s says the lessons it skipped, %2$s the topics that came back. -->
     <string name="plan_change_skipped_and_back">%1$s %2$s</string>
     <plurals name="plan_change_relearn_topics">
         <item quantity="one">%1$s yeniden planında: bu konuyla ilgili bir soruya yanlış cevap verdin.</item>
@@ -933,6 +945,7 @@
         <item quantity="one">Yaklaşık %d ders ekleniyor</item>
         <item quantity="other">Yaklaşık %d ders ekleniyor</item>
     </plurals>
+    <!-- [plan-change] Reports how many lessons a plan change adds. -->
     <plurals name="plan_change_more_lessons">
         <item quantity="one">%d ders daha</item>
         <item quantity="other">%d ders daha</item>
@@ -959,6 +972,7 @@
         <item quantity="other">%1$s ve %2$d dersi çıkarır</item>
     </plurals>
     <string name="plan_change_more_and_fewer">%1$s ve %2$s</string>
+    <!-- [sentence-ending] Add sentence-ending punctuation to the plan-change text. -->
     <string name="plan_change_sentence">%1$s.</string>
     <string name="plan_change_named">%1$s: %2$s.</string>
     <string name="plan_change_such_as">%1$s, örneğin %2$s.</string>
@@ -1014,6 +1028,7 @@
     <string name="plan_base_studied_name">%1$s (çalışıldı)</string>
     <string name="plan_base_names_time">%1$s · %2$s</string>
     <string name="plan_different_choices">Karma</string>
+    <!-- [prerequisite-status] Status of a prerequisite the learner has already studied. -->
     <string name="plan_base_studied">Çalışıldı</string>
     <string name="plan_checking_changes">Nelerin değişeceğini kontrol ediyoruz…</string>
     <string name="plan_check_failed">Nelerin değişeceğini kontrol edemedik.</string>
@@ -1024,6 +1039,7 @@
     <string name="plan_tool_setup_first">Önce kurulum dersi</string>
     <string name="plan_tool_examples_only">Yalnızca örnekler</string>
     <string name="plan_tool_needed">Pratik yapmak için gerekli</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">İsteğe bağlı</string>
     <string name="plan_tool_change">Değiştir</string>
     <string name="plan_tool_change_how">%1$s kullanma şeklini değiştir</string>
@@ -1073,7 +1089,7 @@
     <string name="plan_time_suggest_focus_exam">Günde %1$s çalışmanı öneriyoruz. Planın, sınavında en çok önem taşıyan konularla başlıyor.</string>
     <!-- Under the time a day, when covering the whole goal by its date would take more than most people keep up: we suggest at most 4 hours, and the plan puts what the goal needs most first. %1$s is a daily study time, such as "4 h". -->
     <string name="plan_time_suggest_focus_goal">Günde %1$s çalışmanı öneriyoruz. Planın, hedefin için en çok önem taşıyan konularla başlıyor.</string>
-    <!-- A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
+    <!-- [duration-button] A button under the time a day that picks the suggested time. %1$s is a daily study time, such as "45 min". -->
     <string name="plan_use_suggested_time">%1$s kullan</string>
     <!-- After the line about the time a day, when two goals were typed together. %1$s is this goal's time, %2$s the other goal's, such as "20 min". -->
     <string name="plan_time_split_one">Bu hedefe günde %1$s, diğer hedefine ise %2$s ayrılır.</string>
@@ -1111,6 +1127,7 @@
     <string name="plan_study_everything_goal_description">Bitiş tarihi olmadan hedefindeki tüm konulara çalışırsın.</string>
     <string name="plan_study_everything_exam_in_plan_description">Planındaki tüm konuları çalışırsın. Sınavdan önce yetişmeyenler sınavdan sonraya kalır.</string>
     <string name="plan_study_everything_goal_in_plan_description">Bitiş tarihi olmadan planındaki her şeyi çalış.</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="plan_sheet_done">Tamam</string>
     <string name="plan_choose_focus">Neye odaklanacağını seç</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
@@ -1129,6 +1146,7 @@
     <string name="plan_extra_offer_title">Sınav stratejisini de çalışmak ister misin?</string>
     <string name="plan_not_now">Sonraya bırak</string>
     <string name="plan_suggestion_previous">Öncekine git</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="plan_suggestion_next">Sonrakine geç</string>
     <string name="plan_suggestion_position">%1$s / %2$s</string>
     <!-- The title of a plan suggestion when the plan has more lessons than days left before its date; its button adjusts the plan. -->
@@ -1182,9 +1200,9 @@
     <string name="plan_effect_numbers_different">Bunu gördüğünden beri planın değişti. Şimdiki etkisi şöyle.</string>
     <!-- {names} are a few of the lessons a plan change affects, as examples; the full count is shown beside them. -->
     <string name="plan_effect_names_and_more">%1$s ve diğerleri</string>
-    <!-- %1$s is one topic\'s name. -->
+    <!-- [single-topic] %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_leaves">%1$s planında yer almıyor.</string>
-    <!-- %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
+    <!-- [topic-list] %1$s lists topics, such as "Statistics and Geometry" or "Statistics, Geometry and 3 more topics". -->
     <string name="plan_effect_topics_leave">%1$s planında yer almıyor.</string>
     <!-- %1$s is one topic\'s name. -->
     <string name="plan_effect_topic_added">%1$s planına ekleniyor.</string>
@@ -1352,4 +1370,15 @@
     <string name="plan_written_likely_below">Gereken %1$s puanın altında görünüyor</string>
     <string name="plan_written_close_to_minimum">Gereken %1$s puan sınırının altında da üstünde de olabilir</string>
     <string name="plan_written_cant_say">Henüz gereken %1$s puana ulaşıp ulaşmadığını söyleyemiyoruz</string>
+    <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
+    <string name="plan_month_estimate_spoken">Yaklaşık %1$s</string>
+    <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
+    <string name="plan_year_estimate_spoken">Yaklaşık %1$s</string>
+    <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
+    <string name="plan_outside_not_ready">Henüz hazır değil</string>
+    <!-- [mock-exam-count] Labels the count of mock exams taken on the plan. -->
+    <plurals name="plan_mocks_taken">
+        <item quantity="one">%d tamamlandı</item>
+        <item quantity="other">%d tamamlandı</item>
+    </plurals>
 </resources>

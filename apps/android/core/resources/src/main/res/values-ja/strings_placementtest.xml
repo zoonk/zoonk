@@ -53,10 +53,12 @@
     <string name="placementtest_listening_range">リスニング %1$s</string>
     <string name="placementtest_start_title">すでに知っている内容をスキップする</string>
     <string name="placementtest_choose_description">テストで、スキップできるレッスンがわかります。</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="placementtest_about">約%1$s</string>
     <!-- A short test of one language level, such as “Test out of B2”. -->
     <string name="placementtest_test_out">「%1$s」のレベル診断を受ける</string>
     <string name="placementtest_test_out_description">すでに知っている%1$sをスキップする</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">始める</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_one">どれもすでに知っている内容です。練習でも引き続き復習できます。</string>
@@ -64,6 +66,7 @@
     <string name="placementtest_known_other">どれもすでに知っている内容です。練習でも引き続き復習できます。</string>
     <string name="placementtest_retake_tomorrow">今日スキップを取り消したレッスンは、明日もう一度答えるとスキップできます。</string>
     <string name="placementtest_up_next">次の学習</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">完了</string>
     <string name="placementtest_not_now">今はしない</string>
     <string name="placementtest_your_level">%1$sのレベル</string>

@@ -254,6 +254,7 @@
     <string name="activities_music_sound_check_tap">Appuie à chaque clic · %1$d sur %2$d</string>
     <string name="activities_music_sound_check_failed">Nous n’avons pas réussi à faire correspondre assez de frappes aux clics. Réessaie en tapant à chaque clic.</string>
     <string name="activities_music_sound_check_done">Tout est prêt.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">Commencer</string>
     <string name="activities_music_skip_for_now">Sauter pour l’instant</string>
     <string name="activities_music_continue">Continuer</string>

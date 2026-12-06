@@ -205,9 +205,9 @@
     <string name="activities_math_chance_exact">정확한 확률은 %1$s예요.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s. 전체 실험의 %3$s에서 나왔어요.</string>
-    <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">나옴</string>
-    <!-- Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">안 나옴</string>
     <!-- A button that runs the random simulation again with new random draws. -->
     <string name="activities_math_run_again">다시 실행하기</string>

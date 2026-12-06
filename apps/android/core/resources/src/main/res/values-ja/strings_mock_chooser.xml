@@ -28,6 +28,7 @@
     <string name="mock_chooser_bar_title">追加の模試</string>
     <string name="mock_chooser_title">模試を受ける</string>
     <string name="mock_chooser_line">本番と同じ制限時間です。結果は最後に表示されます。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">始める</string>
     <string name="mock_chooser_one_subject">1科目</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->

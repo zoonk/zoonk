@@ -411,6 +411,7 @@
     <string name="onboarding_row_level">Was du schon weißt</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">Das hast du gesagt</string>
+    <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">Sprache</string>
     <string name="onboarding_row_you_speak">Du sprichst</string>
     <string name="onboarding_row_course">Kurs</string>
@@ -451,9 +452,9 @@
         <item quantity="other">Noch %d Tage</item>
     </plurals>
     <string name="onboarding_row_to_be_confirmed">Noch nicht bestätigt</string>
-    <!-- %1$s is a year. -->
+    <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, noch nicht bestätigt</string>
-    <!-- %1$s is a month and year, like "November 2027". -->
+    <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, noch nicht bestätigt</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">Kennst du das Datum? Trag es hier ein.</string>
@@ -477,6 +478,7 @@
     <string name="onboarding_instrument_title">Wir können dir %1$s noch nicht beibringen</string>
     <string name="onboarding_instrument_description">Du kannst heute mit den musikalischen Grundlagen anfangen: Noten lesen, Rhythmus üben und dein Gehör trainieren.</string>
     <string name="onboarding_musicianship_card">Musikalische Grundlagen für %1$s: Akkorde erkennen, kurze Melodien lesen und den Takt halten. Kein Mikrofon nötig.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Starten</string>
     <string name="onboarding_join_waitlist">In Warteliste eintragen</string>
     <string name="onboarding_waitlist_joined">Du stehst auf der Liste. Wir sagen dir Bescheid, sobald die Lektionen zum Spielen bereit sind.</string>
@@ -577,7 +579,7 @@
     <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
     <!-- %1$s is a duration, such as "30 min". -->
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
-    <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
+    <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Starten</string>
     <string name="onboarding_reveal_save_note">Speichere deinen Plan, damit du ihn beim nächsten Mal wiederfindest.</string>
     <string name="onboarding_reveal_phases">Phasen</string>
@@ -643,7 +645,7 @@
     <string name="onboarding_level_advanced">Ich kenne mich gut aus</string>
     <string name="onboarding_level_advanced_description">Nur was neu oder schwierig ist</string>
     <string name="onboarding_level_test">Nicht sicher, kurzen Test machen</string>
-    <!-- %1$s is a duration, like "2 min". -->
+    <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">Etwa %1$s</string>
     <string name="onboarding_subjects_title">Welche Fächer kennst du schon gut?</string>
     <string name="onboarding_subjects_description">Bei diesen Fächern lässt dein Plan die Grundlagen aus. Bei den übrigen zeigt ein kurzer Test, wo du einsteigst.</string>
@@ -689,6 +691,7 @@
     <string name="onboarding_decide_later">Später entscheiden</string>
     <string name="onboarding_buddy_title">Wähle deinen Buddy</string>
     <string name="onboarding_buddy_description">Dein Buddy wächst, während du lernst.</string>
+    <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">Mehr</string>
     <string name="onboarding_finish_later">Später abschließen</string>
     <string name="onboarding_finish_later_description">Deine Antworten bleiben gespeichert</string>

@@ -60,7 +60,9 @@
     <string name="story_certificate_kind">修了証明書</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">レッスン</string>
+    <!-- [noun] Title or type label for a review activity. -->
     <string name="story_kind_review">復習</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">演習</string>
     <string name="story_kind_mistakes">間違い</string>
     <string name="story_kind_mock">模試</string>

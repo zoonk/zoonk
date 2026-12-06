@@ -77,6 +77,7 @@
   "player_explain_first": "fccc2a995158ab210dd96edb358f0f6d36a670fcac484c169dff921b6c46fcb5",
   "player_finish": "d5824258e72a7d853c32aa92a5fc617f6112d6df67613af917e22787cc0fa2d3",
   "player_from_the_lesson": "17d73ce0224daa289bc763099f2d2e6c1e671ed3564435a49d08dc3d3c5f6bb6",
+  "player_generation_done": "607fdb9493b4642f8f15c4c045f73699a5902e54111f07aabd5c3e1e3f699a2a",
   "player_get_it_ready": "e9fa73a25dc502edf114ae7600362b0507fcc6590b06031c117085a2561cae9e",
   "player_getting_challenge_ready": "f5476898657e9490977eb2667b1958cd893c149f30a94b4e03d3050a25178b4c",
   "player_getting_lesson_ready": "d9f1152b8ddfeb981957ca6ae7a1ad6e2684da0db2fbea9493ceb2ea8300772e",
@@ -214,10 +215,12 @@
     <string name="player_action_check">Kontrol et</string>
     <string name="player_action_confirm">Onayla</string>
     <string name="player_action_continue">Devam et</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="player_action_next">Devam et</string>
     <string name="player_action_next_step">Sonraki adım</string>
     <string name="player_action_see_answer">Cevabı gör</string>
     <string name="player_action_see_how_it_went">Sonucu gör</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Başla</string>
     <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
     <string name="player_action_try_again">Tekrar dene</string>
@@ -231,6 +234,7 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">Bugün konuşma kapalı.</string>
     <string name="player_turn_back_on">Yeniden aç</string>
+    <!-- [answer-verdict] Tells the learner that their answer was partly correct. -->
     <string name="player_verdict_almost">Çok yaklaştın</string>
     <string name="player_verdict_correct">Doğru!</string>
     <string name="player_verdict_guess">İşte cevap</string>
@@ -292,11 +296,14 @@
     <string name="player_getting_challenge_ready">Meydan okumanı hazırlıyoruz</string>
     <string name="player_lesson_ready">Dersin hazır</string>
     <string name="player_wait_stopped">Bu dersi hazırlayamadık</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">Başla</string>
     <string name="player_challenge_not_written_title">Bu meydan okuma henüz hazır değil</string>
     <string name="player_challenge_ready">Meydan okuman hazır</string>
     <string name="player_challenge_wait_stopped">Bu meydan okumayı hazırlayamadık</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_challenge">Başla</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_the_lesson">Başla</string>
     <string name="player_writing_lesson">Dersini hazırlıyoruz</string>
     <string name="player_phase_plan">Dersi planlıyoruz</string>
@@ -375,6 +382,7 @@
     <string name="player_challenge_you">Sen: %1$s</string>
     <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
     <string name="player_challenge_said">%1$s: %2$s</string>
+    <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
     <string name="player_challenge_what_happened">Ne oldu</string>
     <!-- The name of the list of choices the learner picks from at a challenge's decision, for TalkBack. -->
     <string name="player_challenge_your_options">Seçeneklerin</string>
@@ -384,6 +392,7 @@
     <string name="player_challenge_improve">Geliştirilecekler</string>
     <string name="player_challenge_skills">Çalıştıkların</string>
     <string name="player_challenge_practice">Kendin dene</string>
+    <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Tamam</string>
     <string name="player_drawing_picture">Resmi çiziyoruz…</string>
     <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
@@ -417,6 +426,7 @@
         <item quantity="one">%1$s ünite · senin temponla yaklaşık %2$s</item>
         <item quantity="other">%1$s ünite · senin temponla yaklaşık %2$s</item>
     </plurals>
+    <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="one">%1$s / %2$s ders</item>
         <item quantity="other">%1$s / %2$s ders</item>
@@ -426,10 +436,13 @@
     <string name="player_create_account_to_save">Ücretsiz hesap oluştur</string>
     <string name="player_nothing_left_title">Cevaplanacak soru kalmadı</string>
     <string name="player_nothing_left_description">Sonucunu görmek için bitir.</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="player_finish">Bitir</string>
     <!-- For TalkBack, under a lesson screen: where it comes from in the learner\'s own material. %1$s is a document\'s title, maybe with its page or slide, like "Biology.pdf, page 12". -->
     <string name="player_citation_from_material">Materyalinden: %1$s</string>
     <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">Materyalinde yer almıyor</string>
     <string name="player_not_found_description">Bağlantı eski veya yanlış yazılmış olabilir.</string>
+    <!-- [completion-status] Indicates that a generation run has finished. -->
+    <string name="player_generation_done">Tamam</string>
 </resources>

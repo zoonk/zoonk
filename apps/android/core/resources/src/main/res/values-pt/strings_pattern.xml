@@ -27,9 +27,10 @@
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="pattern_practice">Prática</string>
     <string name="pattern_rule">A regra</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
+    <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Você falou</string>
     <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Versão correta</string>
@@ -37,7 +38,7 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Ver resultado</string>
     <string name="pattern_got_it">Você aprendeu esta regra.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
+    <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">Concluir</string>
     <string name="pattern_just_typos">Só erros de digitação</string>
     <string name="pattern_typos_detail">Seus erros recentes foram só de digitação. Não tem nenhuma regra para aprender nem nada para praticar.</string>

@@ -29,8 +29,9 @@
     <string name="practice_progress">第%1$d問（全%2$d問）</string>
     <string name="practice_check">答え合わせ</string>
     <string name="practice_continue">続ける</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">終了する</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">次へ</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">この回答で提出する</string>

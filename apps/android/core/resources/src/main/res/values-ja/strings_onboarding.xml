@@ -410,6 +410,7 @@
     <string name="onboarding_row_level">知っていること</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">入力内容より</string>
+    <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">言語</string>
     <string name="onboarding_row_you_speak">話せる言語</string>
     <string name="onboarding_row_course">コース</string>
@@ -449,9 +450,9 @@
         <item quantity="other">残り%d日</item>
     </plurals>
     <string name="onboarding_row_to_be_confirmed">未確定</string>
-    <!-- %1$s is a year. -->
+    <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s年（未確定）</string>
-    <!-- %1$s is a month and year, like "November 2027". -->
+    <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s年（未確定）</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">日付がわかりますか？ここで設定できます。</string>
@@ -475,6 +476,7 @@
     <string name="onboarding_instrument_title">まだ%1$sは教えられません</string>
     <string name="onboarding_instrument_description">今日から、音符の読み方やリズム、音感を鍛える練習など、音楽の基礎を学べます。</string>
     <string name="onboarding_musicianship_card">%1$sに役立つ音楽の基礎を学びます。和音を聴き分けたり、短いメロディーの楽譜を読んだり、リズムをとったりします。マイクは不要です。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">始める</string>
     <string name="onboarding_join_waitlist">待機リストに登録</string>
     <string name="onboarding_waitlist_joined">事前登録が完了しました。演奏のレッスンの準備ができたらお知らせします。</string>
@@ -575,7 +577,7 @@
     <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
     <!-- %1$s is a duration, such as "30 min". -->
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
-    <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
+    <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">始める</string>
     <string name="onboarding_reveal_save_note">次回も見られるように、学習計画を保存しましょう。</string>
     <string name="onboarding_reveal_phases">フェーズ</string>
@@ -637,7 +639,7 @@
     <string name="onboarding_level_advanced">よく知っている</string>
     <string name="onboarding_level_advanced_description">知らないことや難しいことだけを学びます</string>
     <string name="onboarding_level_test">わからないので、短いテストを受ける</string>
-    <!-- %1$s is a duration, like "2 min". -->
+    <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">約%1$s</string>
     <string name="onboarding_subjects_title">すでによく理解している科目はどれですか？</string>
     <string name="onboarding_subjects_description">学習計画では、選んだ科目の基礎をスキップします。残りの科目は、短いテストでどこから学ぶかを決めます。</string>
@@ -683,6 +685,7 @@
     <string name="onboarding_decide_later">後で決める</string>
     <string name="onboarding_buddy_title">相棒を選ぶ</string>
     <string name="onboarding_buddy_description">学ぶにつれて、相棒も成長します。</string>
+    <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">多い</string>
     <string name="onboarding_finish_later">あとで続ける</string>
     <string name="onboarding_finish_later_description">回答は保存されます</string>

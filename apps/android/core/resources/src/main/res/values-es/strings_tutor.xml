@@ -219,7 +219,9 @@
     <string name="tutor_step_open_failed">No pudimos abrir este paso. Inténtalo de nuevo.</string>
     <string name="tutor_offer_open">Abrir</string>
     <string name="tutor_offer_choose">Elegir</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="tutor_offer_start">Empezar</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
     <string name="tutor_offer_practice">Práctica</string>
     <string name="tutor_offer_call_paused">Por ahora, las llamadas están en pausa para todos. Inténtalo de nuevo más tarde.</string>
     <string name="tutor_offer_start_goal">Crear un nuevo objetivo</string>

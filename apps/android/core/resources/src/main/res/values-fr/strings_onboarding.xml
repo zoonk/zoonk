@@ -412,6 +412,7 @@
     <string name="onboarding_row_level">Ce que tu sais</string>
     <!-- A small mark beside a fact the learner stated themselves. -->
     <string name="onboarding_row_you_said">tu as dit</string>
+    <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">Langue</string>
     <string name="onboarding_row_you_speak">Tu parles</string>
     <string name="onboarding_row_course">Cours</string>
@@ -453,9 +454,9 @@
         <item quantity="other">%d jours restants</item>
     </plurals>
     <string name="onboarding_row_to_be_confirmed">À confirmer</string>
-    <!-- %1$s is a year. -->
+    <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, à confirmer</string>
-    <!-- %1$s is a month and year, like "November 2027". -->
+    <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, à confirmer</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">Tu connais la date ? Indique-la ici.</string>
@@ -479,6 +480,7 @@
     <string name="onboarding_instrument_title">%1$s : pas encore de cours</string>
     <string name="onboarding_instrument_description">Tu peux commencer dès aujourd’hui par les bases de la musique : lire les notes, comprendre le rythme et développer ton oreille.</string>
     <string name="onboarding_musicianship_card">Bases musicales (%1$s) : reconnaître des accords, lire de courtes mélodies et garder le rythme. Pas besoin de micro.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Commencer</string>
     <string name="onboarding_join_waitlist">Rejoindre la liste d’attente</string>
     <string name="onboarding_waitlist_joined">Tu es sur la liste. Nous te préviendrons quand les leçons pour apprendre à jouer seront prêtes.</string>
@@ -579,7 +581,7 @@
     <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
     <!-- %1$s is a duration, such as "30 min". -->
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
-    <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
+    <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Commencer</string>
     <string name="onboarding_reveal_save_note">Enregistre ton plan pour le retrouver la prochaine fois.</string>
     <string name="onboarding_reveal_phases">Phases</string>
@@ -649,7 +651,7 @@
     <string name="onboarding_level_advanced">Je le connais bien</string>
     <string name="onboarding_level_advanced_description">Seulement ce qui est nouveau ou difficile</string>
     <string name="onboarding_level_test">Je ne sais pas, propose-moi un test rapide</string>
-    <!-- %1$s is a duration, like "2 min". -->
+    <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">Environ %1$s</string>
     <string name="onboarding_subjects_title">Quelles matières connais-tu déjà bien ?</string>
     <string name="onboarding_subjects_description">Ton plan commence après les bases de ces matières. Un test rapide détermine où tu en es pour la suite.</string>
@@ -695,6 +697,7 @@
     <string name="onboarding_decide_later">Décider plus tard</string>
     <string name="onboarding_buddy_title">Choisis ton binôme</string>
     <string name="onboarding_buddy_description">Ton binôme grandit à mesure que tu apprends.</string>
+    <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">Plus</string>
     <string name="onboarding_finish_later">Terminer plus tard</string>
     <string name="onboarding_finish_later_description">Tes réponses sont conservées</string>

@@ -48,6 +48,7 @@
     <string name="speaking_opens_when_ready">Deine Aufgabe öffnet sich, sobald die Aufgabenkarte bereit ist.</string>
     <string name="speaking_start_failed">Die Aufgabe wurde nicht gestartet. Versuch es gleich noch einmal.</string>
     <string name="speaking_official_format">Offizielles Format</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Starten</string>
     <string name="speaking_last_result">Letztes Ergebnis</string>
     <string name="speaking_last_none">Letzter Versuch: keine Einschätzung</string>
@@ -64,6 +65,7 @@
     <string name="speaking_mock_ielts">Eine kurze mündliche Prüfung mit einer prüfenden Person. Danach bekommst du für jedes Kriterium einen geschätzten Bandwert.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Sprich Sätze nach, dann folgt ein kurzes Interview mit einer prüfenden Person. Danach bekommst du für jedes Kriterium einen geschätzten Bandwert von 1 bis 6.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Starten</string>
     <string name="speaking_mock_opens">Deine Probeprüfung öffnet sich, sobald sie bereit ist.</string>
     <string name="speaking_mock_failed">Die Probeprüfung wurde nicht gestartet. Versuch es gleich noch einmal.</string>

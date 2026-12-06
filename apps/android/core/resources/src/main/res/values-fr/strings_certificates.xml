@@ -83,7 +83,7 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Certificats</string>
-    <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
+    <!-- [joined-parts] A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
     <string name="certificates_course_level">%1$s · %2$s</string>
@@ -145,7 +145,7 @@
     <string name="certificates_issued_on">Certificat de réussite, délivré le %1$s.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Détails</string>
-    <!-- Labels the learner's full name, as their certificates print it. -->
+    <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
     <string name="certificates_recipient_name">Nom complet</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">Niveau</string>
@@ -154,6 +154,7 @@
     <string name="certificates_detail_lessons_studied">Leçons étudiées</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->
     <string name="certificates_detail_passed_by_test">Leçons validées par test</string>
+    <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">Durée d’étude</string>
     <string name="certificates_detail_id">Identifiant du certificat</string>
     <!-- Labels the address of a certificate's public page. -->
@@ -199,7 +200,7 @@
     <string name="certificates_caption_level">Je viens de terminer le niveau %1$s en %2$s sur Zoonk.</string>
     <string name="certificates_linkedin_title">Ajouter à ton profil LinkedIn</string>
     <string name="certificates_linkedin_description">LinkedIn ouvre son formulaire d’ajout de licence ou de certification. Copie les informations dans les champs correspondants.</string>
-    <!-- The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
+    <!-- [item-name] The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
     <string name="certificates_linkedin_name">Nom</string>
     <string name="certificates_linkedin_organization">Organisme de délivrance</string>
     <string name="certificates_linkedin_issue_date">Date de délivrance</string>

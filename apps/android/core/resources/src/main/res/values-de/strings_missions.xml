@@ -40,6 +40,7 @@
     <string name="missions_brain_power_short">BP</string>
     <!-- %1$s is a formatted number of Brain Power points: "+50". -->
     <string name="missions_points">+%1$s</string>
+    <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Wiederholen</string>
     <string name="missions_something_new">Eine neue Lektion machen</string>
     <!-- %1$s is a chapter's title. -->
@@ -50,13 +51,13 @@
     <string name="missions_conversation">Gespräch führen</string>
     <string name="missions_mock">Die Probeprüfung ablegen</string>
     <string name="missions_essay">Schreiben üben</string>
-    <!-- A verb: a mission to practice. -->
+    <!-- [action] A verb: a mission to practice. -->
     <string name="missions_practice">Üben</string>
     <string name="missions_pronunciation">Aussprache üben</string>
     <string name="missions_call">Ein Gespräch führen</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_ask_buddy">%1$s etwas fragen</string>
-    <!-- %1$s is a skill area's title. -->
+    <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">%1$s üben</string>
     <string name="missions_after_lessons">Nach den heutigen Lektionen</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->

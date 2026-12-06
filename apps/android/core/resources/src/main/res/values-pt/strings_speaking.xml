@@ -49,6 +49,7 @@
     <string name="speaking_opens_when_ready">Sua tarefa abre assim que o cartão estiver pronto.</string>
     <string name="speaking_start_failed">A tarefa não começou. Tente de novo daqui a pouco.</string>
     <string name="speaking_official_format">Formato oficial</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Começar</string>
     <string name="speaking_last_result">Último resultado</string>
     <string name="speaking_last_none">Última tentativa: sem estimativa</string>
@@ -65,6 +66,7 @@
     <string name="speaking_mock_ielts">Uma prova curta de conversação com um examinador. Depois, uma pontuação estimada para cada critério.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Repita frases e depois faça uma entrevista curta com um examinador. Ao final, uma pontuação estimada de 1 a 6 para cada critério.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Começar</string>
     <string name="speaking_mock_opens">Seu simulado abre assim que estiver pronto.</string>
     <string name="speaking_mock_failed">O simulado não começou. Tente de novo em instantes.</string>

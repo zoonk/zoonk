@@ -17,16 +17,17 @@
 -->
 <resources>
     <string name="savedlessons_save">保存する</string>
-    <!-- Says the lesson is saved to do again later: the bookmark's state. -->
+    <!-- [item-status] Says the lesson is saved to do again later: the bookmark's state. -->
     <string name="savedlessons_saved">保存済み</string>
     <string name="savedlessons_save_named">%1$sを保存</string>
-    <!-- Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
+    <!-- [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved. -->
     <string name="savedlessons_saved_named">「%1$s」は保存済み</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">保存済みから削除</string>
     <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">どのレッスンでもブックマークをタップしてください。</string>
     <string name="savedlessons_no_longer_available">利用できなくなりました</string>
+    <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">保存を解除する</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">保存済みレッスンから%1$sを削除</string>

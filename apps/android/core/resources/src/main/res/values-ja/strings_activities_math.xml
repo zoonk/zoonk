@@ -205,9 +205,9 @@
     <string name="activities_math_chance_exact">正確な確率は%1$sです。</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s：%2$sとなったのは全体の%3$sでした。</string>
-    <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">起きた</string>
-    <!-- Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">起きなかった</string>
     <!-- A button that runs the random simulation again with new random draws. -->
     <string name="activities_math_run_again">もう一度実行する</string>

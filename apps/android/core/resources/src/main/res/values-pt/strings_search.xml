@@ -62,6 +62,7 @@
     <string name="search_group_mocks">Simulados</string>
     <string name="search_group_catalog">No catálogo</string>
     <string name="search_group_account">Minha conta</string>
+    <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Ajuda</string>
     <string name="search_group_ask">Perguntar</string>
     <string name="search_continue">Continuar a sessão de hoje</string>
@@ -84,14 +85,16 @@
     <string name="search_blog">Blog</string>
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
     <string name="search_send_feedback_keywords">bug, erro, problema, relatar, relato, ideia, sugestão, pedido de funcionalidade, contato</string>
+    <!-- [support] Opens Zoonk's Help page from search. -->
     <string name="search_help">Ajuda</string>
     <string name="search_settings">Configurações</string>
     <string name="search_profile">Perfil</string>
     <string name="search_memory">Memória</string>
     <string name="search_subscription">Assinatura</string>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Preferências</string>
     <string name="search_appearance">Aparência</string>
+    <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">Idioma</string>
     <string name="search_ask_question">Pergunte para %1$s: “%2$s”</string>
     <string name="search_ask_detail">Abre o chat</string>

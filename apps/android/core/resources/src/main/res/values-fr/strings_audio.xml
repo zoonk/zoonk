@@ -50,5 +50,6 @@
     <string name="audio_microphone_blocked">Autorise l’accès au micro dans Réglages, puis appuie sur Enregistrer.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">Impossible d’utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Ouvrir les paramètres</string>
 </resources>

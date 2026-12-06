@@ -41,6 +41,7 @@
     <string name="warm_up_first_lesson_writing">Przygotowujemy twoją pierwszą lekcję: %1$s</string>
     <string name="warm_up_first_lesson_ready">Twoja pierwsza lekcja jest gotowa</string>
     <string name="warm_up_plan_waiting">Gdy skończysz lekcję, twój plan będzie na ciebie czekać.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="warm_up_start_first_lesson">Zacznij</string>
     <string name="warm_up_first_lesson">Twoja pierwsza lekcja</string>
     <string name="warm_up_ready_to_start">Możesz zacząć</string>

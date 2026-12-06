@@ -188,6 +188,7 @@
     <string name="mindmaps_tab_chapters">Mapy rozdziałów</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
     <string name="mindmaps_tab_lessons">Mapy myśli do lekcji</string>
+    <!-- [saved-tab] The Saved tab that lists the learner's saved mind maps. -->
     <string name="mindmaps_tab_saved">Zapisane</string>
     <!-- What screen readers say for a tab: its name and how many maps it holds. -->
     <plurals name="mindmaps_tab_spoken">
@@ -213,7 +214,7 @@
     <string name="mindmaps_saved_empty">Nic jeszcze nie zapisano. Dotknij ikony zakładki na mapie, aby ją tu zapisać.</string>
     <!-- Over saved maps that can't open anymore, such as a chapter that left the plan. -->
     <string name="mindmaps_no_longer_available">Już niedostępna</string>
-    <!-- Removes a saved map that can't open anymore. -->
+    <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Usuń</string>
     <!-- What screen readers say for Remove, naming the map. -->
     <string name="mindmaps_remove_spoken">Usuń z zapisanych map: %1$s</string>
@@ -240,10 +241,10 @@
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Zapisz</string>
-    <!-- A map the learner saved; tapping it again removes it. -->
+    <!-- [map-status] A map the learner saved; tapping it again removes it. -->
     <string name="mindmaps_saved_state">Zapisano</string>
     <string name="mindmaps_save_named">Zapisz %1$s</string>
-    <!-- Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
+    <!-- [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
     <string name="mindmaps_saved_named">Zapisano: %1$s</string>
     <!-- Removes a map from the saved ones, from a row's menu. -->
     <string name="mindmaps_unsave">Usuń z zapisanych</string>
@@ -252,8 +253,9 @@
     <!-- The study screen's menu of other ways to go. -->
     <string name="mindmaps_options">Więcej opcji</string>
     <string name="mindmaps_previous">Pokaż poprzednią</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mindmaps_next">Dalej</string>
-    <!-- Closes the maps being studied after the last one. -->
+    <!-- [button] Closes the maps being studied after the last one. -->
     <string name="mindmaps_done">Zakończ</string>
     <!-- In the study menu: goes back to the first map. -->
     <string name="mindmaps_start_from_first">Zacznij od pierwszej mapy</string>
@@ -269,7 +271,7 @@
     <string name="mindmaps_shown_as">Pokaż mapę jako</string>
     <!-- The study screen's switch: shows a map as its picture. -->
     <string name="mindmaps_shown_map">Mapa</string>
-    <!-- The study screen's switch: shows a map as text. -->
+    <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Tekst</string>
     <!-- Under a map's picture on the study screen: tapping it opens the picture to zoom. -->
     <string name="mindmaps_zoom_hint">Stuknij mapę, aby ją powiększyć</string>

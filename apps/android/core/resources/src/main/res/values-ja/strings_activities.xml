@@ -77,7 +77,7 @@
     <string name="activities_guess_real_value">実際の値：%1$s</string>
     <string name="activities_guess_drag">ドラッグして予想する</string>
     <string name="activities_guess_yours">予想：%1$s</string>
-    <!-- The guess slider's name, for TalkBack. -->
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">予想</string>
     <string name="activities_guess_none">まだ予想していません</string>
     <string name="activities_guess_close">予想は実際の値に近いです。</string>
@@ -104,6 +104,7 @@
     <string name="activities_chart_rate">%1$s（%2$sあたり）</string>
     <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">ある人がAIアシスタントに質問しました</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">問題</string>
     <string name="activities_find_error_ai_note">AIの回答です。間違っているステップが1つあります。見つけてみましょう。</string>
     <!-- The name of the list of the AI's steps, for TalkBack. -->

@@ -42,6 +42,7 @@
   "goalcontent_not_in_plan": "2b6bc017200119929a583870ff96a64b513fe2d87a919be054c00d3f5de9398a",
   "goalcontent_optional_study": "7f987d369475fc6129e30e86c22a929ca278c3ec3edc7df7d716a222e032ffd9",
   "goalcontent_practice": "78a8a56d9f591a19c1d46ce03353fb0b9db299185b28b7392697c4a57f072f72",
+  "goalcontent_practice_action": "2886211cd3678b6412766dc24aa7ee2d05ac6dff3d988ce3ecf22f8b27cd2b3e",
   "goalcontent_practice_chapter": "f89519e0918ebf4f2bb5abfb217a7d177bd083ba7012eb8d93278e7b51e1d030",
   "goalcontent_practice_failed": "c2b7dd93ba37a471553d231d4dc1909c550189f9d4f0d2542e694de3b08cb794",
   "goalcontent_practice_nothing": "d5cd6110edaa91eeab72c37ba4716055855823b82f6165de4bcad88ff178737c",
@@ -100,7 +101,7 @@
         <item quantity="one">%d konu</item>
         <item quantity="other">%d konu</item>
     </plurals>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
@@ -119,15 +120,16 @@
         <item quantity="one">%1$s konu çalışıldı, toplam %2$d konu var</item>
         <item quantity="other">%1$s konu çalışıldı, toplam %2$d konu var</item>
     </plurals>
-    <!-- Legend of a progress bar's parts. -->
+    <!-- [coverage-label] Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Çalışıldı</string>
     <string name="goalcontent_known">Zaten biliyordun</string>
     <string name="goalcontent_new">Yeni</string>
     <string name="goalcontent_not_in_plan">Planında yok</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
+    <!-- [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Resmi ilanda yok</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
+    <!-- [official-guide] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
     <string name="goalcontent_not_in_guide">Resmi kılavuzda yok</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="goalcontent_optional_study">İsteğe bağlı</string>
     <!-- %1$s is a past exam edition, such as "2024 exam"; %2$s the site that counted its questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_edition">%1$s için branş başına soru sayısı, %2$s sayımına dayanır.</string>
@@ -167,7 +169,7 @@
     </plurals>
     <!-- Opens the next chapter or lesson once some are done. -->
     <string name="goalcontent_continue">Devam et</string>
-    <!-- Opens the first chapter or lesson. -->
+    <!-- [start-button] Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Başla</string>
     <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
     <string name="goalcontent_right_of_answered">%1$s / %2$s doğru</string>
@@ -176,12 +178,12 @@
     <!-- A subject's row that opens the topics the learner's own material covers. -->
     <string name="goalcontent_material_covers">Materyalinde neler var?</string>
     <string name="goalcontent_details">Ayrıntılar</string>
-    <!-- Labels the number of questions in an exam or a mock exam. -->
+    <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Sorular</string>
     <string name="goalcontent_chapters">Üniteler</string>
     <!-- The next day the plan studies a subject. -->
     <string name="goalcontent_next_date">Sonraki çalışma günü</string>
-    <!-- Lessons the learner skipped because they already knew them. -->
+    <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">Atlandı</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="one">%d ders</item>
@@ -231,6 +233,7 @@
     <string name="goalcontent_matrix_title">Sorularda istenenler</string>
     <string name="goalcontent_see_all">Tümünü gör (%1$s)</string>
     <string name="goalcontent_chapter_number">Ünite %1$s</string>
+    <!-- [noun] Heading above the practice section in a chapter. -->
     <string name="goalcontent_practice">Alıştırma</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">Sonraki ünite</string>
@@ -245,6 +248,7 @@
     <string name="goalcontent_skills">Beceriler</string>
     <!-- A skill whose recall is fading. -->
     <string name="goalcontent_to_review">Tekrar edilecek</string>
+    <!-- [skill-status] A status indicating that the learner is currently acquiring the skill. -->
     <string name="goalcontent_skill_learning">Öğreniliyor</string>
     <string name="goalcontent_skill_solid">Sağlam</string>
     <string name="goalcontent_skill_mastered">Tam öğrenildi</string>
@@ -252,6 +256,7 @@
     <string name="goalcontent_written_minimum">Geçmek için gereken minimum: %1$s</string>
     <string name="goalcontent_written_minimum_of">Geçmek için gereken minimum: %1$s / %2$s</string>
     <string name="goalcontent_written_levels">Cevapların düzeylerine göre değerlendiriliyor. Bu test için henüz puan tahmini yapılamıyor.</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="goalcontent_written_questions">
         <item quantity="one">%d soru</item>
         <item quantity="other">%d adet soru</item>
@@ -275,4 +280,6 @@
         <item quantity="one">%d sürüm</item>
         <item quantity="other">%d adet sürüm</item>
     </plurals>
+    <!-- [action] Button to practice a finished chapter or language unit. -->
+    <string name="goalcontent_practice_action">Alıştırma</string>
 </resources>

@@ -77,6 +77,7 @@
   "player_explain_first": "b3de64aa110d227ca39f32b3eb6da66050ef31edf8ffbb6cae60cb2ef329d8b1",
   "player_finish": "8d29d7d263c9b12062203bd70f7aae4928aa3774188f5281005f85e507faa516",
   "player_from_the_lesson": "594187847d9bc0f3f09dc9784d2d0855dba7f84136a4377016fae55a80bcd606",
+  "player_generation_done": "bb5debf46638ffbff1820e0c80356fdd121e75009b8fbce715e3b9f96472ad1b",
   "player_get_it_ready": "da504491f4261946b625e00ca839625e96f4d44013aac47a6fe885c8903d3975",
   "player_getting_challenge_ready": "61699e5b20b31e6bbbb62b02730a3badf37aa0836d1d78525bfbc8db23909005",
   "player_getting_lesson_ready": "7ca830b47eee47ad159f4b066ce622d7816c8b85e4298db1bdb230b4da1a1c21",
@@ -214,10 +215,12 @@
     <string name="player_action_check">Prüfen</string>
     <string name="player_action_confirm">Bestätigen</string>
     <string name="player_action_continue">Weiter</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="player_action_next">Weiter</string>
     <string name="player_action_next_step">Nächster Schritt</string>
     <string name="player_action_see_answer">Antwort anzeigen</string>
     <string name="player_action_see_how_it_went">Ergebnis ansehen</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Starten</string>
     <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
     <string name="player_action_try_again">Noch einmal versuchen</string>
@@ -231,6 +234,7 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">Sprechen ist für heute deaktiviert.</string>
     <string name="player_turn_back_on">Wieder einschalten</string>
+    <!-- [answer-verdict] Tells the learner that their answer was partly correct. -->
     <string name="player_verdict_almost">Fast geschafft</string>
     <string name="player_verdict_correct">Richtig!</string>
     <string name="player_verdict_guess">Hier ist die Antwort</string>
@@ -292,11 +296,14 @@
     <string name="player_getting_challenge_ready">Wir bereiten deine Herausforderung vor</string>
     <string name="player_lesson_ready">Deine Lektion ist bereit</string>
     <string name="player_wait_stopped">Wir konnten diese Lektion nicht vorbereiten</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">Starten</string>
     <string name="player_challenge_not_written_title">Diese Herausforderung ist noch nicht fertig</string>
     <string name="player_challenge_ready">Deine Herausforderung ist fertig</string>
     <string name="player_challenge_wait_stopped">Wir konnten diese Herausforderung nicht fertigstellen</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_challenge">Starten</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_the_lesson">Starten</string>
     <string name="player_writing_lesson">Wir erstellen deine Lektion</string>
     <string name="player_phase_plan">Wir planen die Lektion</string>
@@ -375,6 +382,7 @@
     <string name="player_challenge_you">Du: %1$s</string>
     <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
     <string name="player_challenge_said">%1$s: %2$s</string>
+    <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
     <string name="player_challenge_what_happened">Was passiert ist</string>
     <!-- The name of the list of choices the learner picks from at a challenge's decision, for TalkBack. -->
     <string name="player_challenge_your_options">Deine Auswahlmöglichkeiten</string>
@@ -384,6 +392,7 @@
     <string name="player_challenge_improve">Das kannst du verbessern</string>
     <string name="player_challenge_skills">Das hast du geübt</string>
     <string name="player_challenge_practice">Probier es selbst</string>
+    <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Fertig</string>
     <string name="player_drawing_picture">Wir zeichnen das Bild…</string>
     <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
@@ -417,6 +426,7 @@
         <item quantity="one">%1$s Kapitel · etwa %2$s in deinem Tempo</item>
         <item quantity="other">%1$s Kapitel · etwa %2$s in deinem Tempo</item>
     </plurals>
+    <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="one">%1$s von %2$s Lektion</item>
         <item quantity="other">%1$s von %2$s Lektionen</item>
@@ -426,10 +436,13 @@
     <string name="player_create_account_to_save">Kostenloses Konto erstellen</string>
     <string name="player_nothing_left_title">Keine Fragen mehr offen</string>
     <string name="player_nothing_left_description">Schließe ab, um dein Ergebnis zu sehen.</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="player_finish">Abschließen</string>
     <!-- For TalkBack, under a lesson screen: where it comes from in the learner\'s own material. %1$s is a document\'s title, maybe with its page or slide, like "Biology.pdf, page 12". -->
     <string name="player_citation_from_material">Aus deinem Material: %1$s</string>
     <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">Nicht in deinem Material</string>
     <string name="player_not_found_description">Der Link ist vielleicht veraltet oder falsch eingegeben.</string>
+    <!-- [completion-status] Indicates that a generation run has finished. -->
+    <string name="player_generation_done">Fertig</string>
 </resources>

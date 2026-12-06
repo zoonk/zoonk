@@ -191,7 +191,7 @@
     <string name="conversation_start_failed">Sohbet başlamadı. Biraz sonra tekrar dene.</string>
     <string name="conversation_challenge_gate_title">Bu sohbet için abonelik gerekiyor</string>
     <string name="conversation_challenge_gate_line">Planın onsuz da devam eder.</string>
-    <!-- The microphone permission was denied; the character's name. -->
+    <!-- [android-permission] The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">%1$s ile konuşmak için Ayarlar’dan mikrofon izni ver ya da sohbete yazarak katıl.</string>
     <!-- Starts the call without the microphone, answering by typing. -->
     <string name="conversation_type_instead">Yazarak devam et</string>
@@ -207,13 +207,15 @@
     <string name="conversation_phrases">Kullanabileceğin ifadeler</string>
     <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">İpucu: %1$s</string>
-    <!-- Names the bar under the call's clock, which fills toward the call's length. -->
+    <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Sohbet süresi</string>
     <string name="conversation_scroll_to_latest">Son mesaja git</string>
     <string name="conversation_goals">Sohbetin hedefleri</string>
     <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s / %2$s</string>
+    <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Tamamlandı</string>
+    <!-- [goal-status] The conversation goal has yet to be met. -->
     <string name="conversation_goal_not_yet">Henüz değil</string>
     <string name="conversation_reconnecting">Yeniden bağlanıyoruz…</string>
     <!-- The call is connecting; the character's name. -->
@@ -236,6 +238,7 @@
     <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">Tüm hedefler tamamlandı. %1$s cevabından sonra sohbeti bitirecek.</string>
     <string name="conversation_call_ended">Sohbet sona erdi</string>
+    <!-- [call-hints] The control that reveals suggested phrases during a practice call. -->
     <string name="conversation_help">Yardım</string>
     <!-- Asked when the learner goes back or closes the screen during a call. -->
     <string name="conversation_end_title">Sohbeti bitirelim mi?</string>
@@ -249,7 +252,7 @@
     <string name="conversation_taken_over">Başka bir sohbet başlatınca sona erdi.</string>
     <string name="conversation_ended">Pratik yapmaya devam etmek için yeni bir sohbet başlat.</string>
     <string name="conversation_paused_title">Sohbetlere ara verildi</string>
-    <!-- On a row whose calls can't start right now because calls are paused. -->
+    <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">Duraklatıldı</string>
     <string name="conversation_paused">Şu an herkes aynı durumda. Daha sonra tekrar dene.</string>
     <string name="conversation_in_progress_title">Başka bir sohbetin açık</string>
@@ -279,7 +282,7 @@
     <string name="conversation_star_finished">Tamamlandı</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">Yardım almadan</string>
-    <!-- Said by TalkBack after a star's label: the learner has that star. -->
+    <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">Kazanıldı</string>
     <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">Kazanılmadı</string>
@@ -291,7 +294,7 @@
     <string name="conversation_to_improve">Geliştirilecekler</string>
     <string name="conversation_still_to_get_across">Henüz söylemediklerin</string>
     <string name="conversation_words_to_practice">Sesli söyleyerek çalışacağın kelimeler</string>
-    <!-- Labels of a correction: what the learner said, then a better way to say it. -->
+    <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Söylediğin</string>
     <string name="conversation_better">Daha iyisi</string>
     <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
@@ -302,6 +305,7 @@
     <string name="conversation_call_length">Sohbet süresi</string>
     <string name="conversation_longer_calls_gate">Daha uzun sohbetler için abonelik gerekiyor</string>
     <string name="conversation_opens_when_ready">Sohbetin hazır olur olmaz açılır.</string>
+    <!-- [start-button] Starts the speaking checkpoint. -->
     <string name="conversation_get_ready">Başla</string>
     <string name="conversation_get_ready_description">Bu ünite hakkında bir yapay zekâ karakteriyle kısa bir sesli sohbet.</string>
     <string name="conversation_getting_ready">Sohbetini hazırlıyoruz</string>
@@ -316,6 +320,7 @@
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s · Bölüm %2$s / %3$s</string>
     <string name="conversation_your_card">Kartın</string>
+    <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">Hazırlık</string>
     <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">%1$s, sınavdaki gibi</string>
@@ -338,6 +343,7 @@
     <string name="conversation_criterion_grammar_vocabulary">Dil bilgisi ve kelime bilgisi</string>
     <string name="conversation_criterion_interaction">Etkileşim</string>
     <string name="conversation_criterion_interviewer">Değerlendiricinin genel değerlendirmesi</string>
+    <!-- [speaking-criterion] The language criterion on a speaking assessment result. -->
     <string name="conversation_criterion_language">Dil</string>
     <string name="conversation_criterion_language_use">Dil kullanımı</string>
     <string name="conversation_criterion_vocabulary">Kelime bilgisi</string>

@@ -50,10 +50,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">環境設定</string>
     <string name="settings_memory">メモリ</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">プライバシー</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">オフ</string>
@@ -84,6 +84,7 @@
     <string name="settings_account_deleted_title">アカウントを削除しました</string>
     <string name="settings_apple_not_revoked">Zoonkのデータは削除されましたが、Apple IDからZoonkが削除されたことをAppleが確認できませんでした。手続きを完了するには、「Appleでサインイン」からZoonkを削除してください。</string>
     <string name="settings_manage_apple">「Appleでサインイン」を管理する</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
     <string name="settings_done">完了</string>
     <string name="settings_preferences_buddy">相棒</string>
     <string name="settings_preferences_change">変更する</string>

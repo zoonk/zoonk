@@ -94,6 +94,7 @@
     <string name="account_failure_code_locked">Bu kodla çok fazla hatalı deneme yapıldı. Yeni bir kod al.</string>
     <string name="account_failure_sign_in">Giriş yapılamadı. Tekrar dene veya hello@zoonk.com adresine e-posta gönder.</string>
     <string name="account_setup_title">Sana nasıl hitap edelim?</string>
+    <!-- [profile-or-buddy-name] The label of the profile name field. -->
     <string name="account_name">Ad</string>
     <string name="account_name_too_long">En fazla 150 karakter kullan.</string>
     <string name="account_username">Kullanıcı adı</string>
@@ -111,10 +112,12 @@
     <string name="account_menu_settings">Ayarlar</string>
     <string name="account_menu_subscription">Abonelik</string>
     <string name="account_menu_pricing">Fiyatlar</string>
+    <!-- [support] Zoonk’s help area and the form for contacting Zoonk. -->
     <string name="account_menu_help">Yardım</string>
     <string name="account_menu_log_out">Çıkış yap</string>
     <string name="account_menu_create_account">Ücretsiz hesap oluştur</string>
     <string name="account_sign_out_failed">Çıkış yapılamadı. Bağlantını kontrol et ve tekrar dene.</string>
+    <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
     <string name="account_name_required">Ad</string>
     <string name="account_username_required">Kullanıcı adı</string>
 </resources>

@@ -94,6 +94,7 @@
     <string name="account_failure_code_locked">Troppi tentativi errati con questo codice. Richiedine uno nuovo.</string>
     <string name="account_failure_sign_in">Non siamo riusciti a farti accedere. Riprova o scrivi a hello@zoonk.com.</string>
     <string name="account_setup_title">Come vuoi che ti chiamiamo?</string>
+    <!-- [profile-or-buddy-name] The label of the profile name field. -->
     <string name="account_name">Nome</string>
     <string name="account_name_too_long">Usa al massimo 150 caratteri.</string>
     <string name="account_username">Nome utente</string>
@@ -111,10 +112,12 @@
     <string name="account_menu_settings">Impostazioni</string>
     <string name="account_menu_subscription">Abbonamento</string>
     <string name="account_menu_pricing">Prezzi</string>
+    <!-- [support] Zoonk’s help area and the form for contacting Zoonk. -->
     <string name="account_menu_help">Aiuto</string>
     <string name="account_menu_log_out">Esci</string>
     <string name="account_menu_create_account">Crea un account gratuito</string>
     <string name="account_sign_out_failed">Non siamo riusciti a disconnetterti. Controlla la connessione e riprova.</string>
+    <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
     <string name="account_name_required">Nome</string>
     <string name="account_username_required">Nome utente</string>
 </resources>

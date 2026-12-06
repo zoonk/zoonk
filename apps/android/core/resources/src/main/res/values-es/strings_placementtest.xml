@@ -55,10 +55,12 @@
     <string name="placementtest_listening_range">Escucha %1$s</string>
     <string name="placementtest_start_title">Sáltate lo que ya sabes</string>
     <string name="placementtest_choose_description">Una prueba identifica las lecciones que puedes saltarte.</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="placementtest_about">Aproximadamente %1$s</string>
     <!-- A short test of one language level, such as “Test out of B2”. -->
     <string name="placementtest_test_out">Hacer una prueba de %1$s</string>
     <string name="placementtest_test_out_description">Saltar %1$s si ya lo conoces</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Empezar</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_one">Ya conocías la lección. Se queda en tus repasos.</string>
@@ -66,6 +68,7 @@
     <string name="placementtest_known_other">Ya conocías las lecciones. Se quedan en tus repasos.</string>
     <string name="placementtest_retake_tomorrow">Hoy decidiste volver a hacer estas lecciones. Respóndelas de nuevo mañana para saltártelas.</string>
     <string name="placementtest_up_next">A continuación</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Listo</string>
     <string name="placementtest_not_now">Ahora no</string>
     <string name="placementtest_your_level">Tu nivel de %1$s</string>

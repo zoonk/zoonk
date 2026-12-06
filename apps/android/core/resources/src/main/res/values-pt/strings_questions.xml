@@ -59,9 +59,9 @@
     </plurals>
     <string name="questions_true">Verdadeiro</string>
     <string name="questions_false">Falso</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Certo</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Errado</string>
     <string name="questions_leave_blank">Deixar em branco</string>
     <!-- The place a step was put in, read aloud. -->
@@ -74,7 +74,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Você tinha combinado primeiro:</string>
     <string name="questions_your_answer">Sua resposta</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Correta</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Errada</string>
     <string name="questions_entry_round_to_whole">Arredonde para o número inteiro mais próximo.</string>
     <plurals name="questions_entry_decimals">

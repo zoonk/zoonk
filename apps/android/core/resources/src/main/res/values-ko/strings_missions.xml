@@ -40,6 +40,7 @@
     <string name="missions_brain_power_short">두뇌력</string>
     <!-- %1$s is a formatted number of Brain Power points: "+50". -->
     <string name="missions_points">+%1$s</string>
+    <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">복습</string>
     <string name="missions_something_new">새 레슨 하기</string>
     <!-- %1$s is a chapter's title. -->
@@ -50,13 +51,13 @@
     <string name="missions_conversation">대화하기</string>
     <string name="missions_mock">모의고사 보기</string>
     <string name="missions_essay">쓰기 연습</string>
-    <!-- A verb: a mission to practice. -->
+    <!-- [action] A verb: a mission to practice. -->
     <string name="missions_practice">연습하기</string>
     <string name="missions_pronunciation">발음 연습하기</string>
     <string name="missions_call">대화하기</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_ask_buddy">%1$s에게 질문하기</string>
-    <!-- %1$s is a skill area's title. -->
+    <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">%1$s 연습하기</string>
     <string name="missions_after_lessons">오늘 레슨을 마친 뒤</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->

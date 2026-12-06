@@ -141,7 +141,7 @@
     <string name="exam_no_sitting_title">Kein Prüfungstermin im %1$s</string>
     <string name="exam_no_sitting_detail_one">Dein Plan behält deinen Termin bei, solange du nicht zum nächstliegenden wechselst.</string>
     <string name="exam_no_sitting_detail_several">Dein Plan behält deinen Termin bei, solange du nicht zu einem der nächstliegenden wechselst.</string>
-    <!-- %1$s is a date, such as "November 8". -->
+    <!-- [date-button] %1$s is a date, such as "November 8". -->
     <string name="exam_use_date">%1$s verwenden</string>
     <string name="exam_result_detail">Trag dein offizielles Ergebnis ein, sobald es vorliegt. Du kannst es später ändern.</string>
     <string name="exam_result_saved">Ergebnis gespeichert. Danke, dass du es uns mitgeteilt hast.</string>
@@ -158,13 +158,16 @@
     <!-- %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT). -->
     <string name="exam_score_off_scale">Der Score reicht von %1$s bis %2$s in Schritten von %3$s.</string>
     <string name="exam_did_you_pass">Hast du bestanden?</string>
+    <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
     <string name="exam_passed_yes">Ja</string>
+    <!-- [pass-option] Negative answer to whether the learner passed the exam. -->
     <string name="exam_passed_no">Nein</string>
+    <!-- [pass-status] The learner does not yet know whether they passed the exam. -->
     <string name="exam_passed_unknown">Noch nicht</string>
     <string name="exam_save_result">Mein Ergebnis speichern</string>
     <string name="exam_mocks_title">Probeprüfungen</string>
     <string name="exam_next_mock">Nächste Probeprüfung</string>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d Frage</item>
         <item quantity="other">%d Fragen</item>
@@ -179,7 +182,7 @@
     </plurals>
     <string name="exam_format_day">Tag %1$d</string>
     <string name="exam_about">Über die Prüfung</string>
-    <!-- Said by screen readers on the mock the learner is on or is next. -->
+    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Aktuell</string>
     <string name="exam_scoring_title">So funktioniert der Score</string>
     <string name="exam_rule_net_cancels">Eine falsche Antwort hebt eine richtige auf</string>
@@ -214,7 +217,7 @@
     <string name="exam_cutoff_source">%1$s, laut %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Dein Ziel: %1$s</string>
-    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
     <string name="exam_mocks_right_answers">Richtige Antworten</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Score</string>
@@ -229,7 +232,7 @@
     </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">Weiter</string>
-    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="one">%d absolviert</item>
         <item quantity="other">%d absolviert</item>

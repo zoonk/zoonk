@@ -99,7 +99,7 @@
     <string name="activities_geometry_badge_turn_it">Obróć</string>
     <!-- The unit circle's draggable point, for TalkBack. -->
     <string name="activities_geometry_unit_circle_point">Punkt na okręgu</string>
-    <!-- The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
+    <!-- [text-pair] The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s. %2$s</string>
     <!-- The unit circle, for TalkBack: the angle, then the values at it, like "sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_description">Okrąg o promieniu 1 z punktem pod kątem %1$s. Wysokość punktu to sinus, a jego odległość od środka w poziomie to cosinus: %2$s.</string>
@@ -165,7 +165,7 @@
     <string name="activities_geometry_molecule_target">Cel: %1$s</string>
     <!-- The molecule built so far, like "Built: CO". -->
     <string name="activities_geometry_molecule_built">Zbudowano: %1$s</string>
-    <!-- An atom: its element and its number, like "Oxygen 2". -->
+    <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
     <!-- An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds". -->
     <plurals name="activities_geometry_molecule_atom_bonds">
@@ -268,7 +268,7 @@
     <string name="activities_geometry_line_hint_up_down">Przeciągnij uchwyt linii w górę lub w dół.</string>
     <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">Wcześniej</string>
-    <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->
+    <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">Co się stało</string>
     <!-- A chart of two lines, for TalkBack: the lines' names, then the vertical axis against the horizontal one, like "A chart of two lines, Supply and Demand, with Price per dozen against Eggs sold." -->
     <string name="activities_geometry_line_description">Wykres dwóch linii: %1$s i %2$s. Oś pionowa: %3$s, oś pozioma: %4$s.</string>

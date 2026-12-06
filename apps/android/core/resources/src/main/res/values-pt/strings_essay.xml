@@ -179,8 +179,10 @@
     <string name="essay_from_notice">Do edital da prova.</string>
     <string name="essay_from_notice_practice_key">Do edital da prova. O gabarito é nosso, para você praticar.</string>
     <string name="essay_write">Escrever</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Cerca de %1$s</string>
     <string name="essay_continue">Continuar</string>
+    <!-- [writing-prompt] Label for the question the learner answers in the writing exercise. -->
     <string name="essay_question">Questão</string>
     <string name="essay_rewrite_label">Reescreva o que precisa melhorar</string>
     <string name="essay_grade_answer">Corrigir resposta</string>

@@ -69,6 +69,7 @@
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">トリックスターに勝つ</string>
     <string name="challenge_weekly_detail">今週学んだ内容から出題されます。</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="challenge_questions">
         <item quantity="other">%d問</item>
     </plurals>
@@ -96,6 +97,7 @@
     <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->
     <string name="challenge_day_time">%1$s · %2$s</string>
     <string name="challenge_mock_start">模試を始める</string>
+    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="challenge_section_questions">問題</string>
     <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
     <plurals name="challenge_section_size">
@@ -120,6 +122,7 @@
     <plurals name="challenge_call_result">
         <item quantity="other">目標を%1$d / %2$d個達成</item>
     </plurals>
+    <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">始める</string>
     <string name="challenge_mock_gate">模試にはサブスクリプションが必要です</string>
     <string name="challenge_call_gate">この会話にはサブスクリプションが必要です</string>

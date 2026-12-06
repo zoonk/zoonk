@@ -50,6 +50,7 @@
     <string name="speaking_opens_when_ready">Zadanie otworzy się, gdy tylko karta będzie gotowa.</string>
     <string name="speaking_start_failed">Nie udało się rozpocząć zadania. Spróbuj ponownie za chwilę.</string>
     <string name="speaking_official_format">Sprawdź oficjalny format</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Zacznij</string>
     <string name="speaking_last_result">Ostatni wynik</string>
     <string name="speaking_last_none">Ostatnia próba: brak szacunkowego wyniku</string>
@@ -66,6 +67,7 @@
     <string name="speaking_mock_ielts">Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium.</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Powtórz zdania, a potem porozmawiaj krótko z egzaminatorem. Na koniec poznasz szacunkowy wynik od 1 do 6 dla każdego kryterium.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Zacznij</string>
     <string name="speaking_mock_opens">Twój egzamin próbny otworzy się, gdy tylko będzie gotowy.</string>
     <string name="speaking_mock_failed">Nie udało się rozpocząć egzaminu próbnego. Spróbuj ponownie za chwilę.</string>

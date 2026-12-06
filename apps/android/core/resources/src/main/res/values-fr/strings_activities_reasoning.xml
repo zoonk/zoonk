@@ -144,7 +144,7 @@
     <string name="activities_reasoning_source_to_mark">Passages à marquer : %1$s.</string>
     <!-- Legend once checked: the tint of the passages the question was about. -->
     <string name="activities_reasoning_source_what_to_mark">À marquer</string>
-    <!-- Legend once checked: the dashed line under a passage the learner should have marked. -->
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">Oubliés</string>
     <!-- Legend once checked: the tint of a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Marqué par erreur</string>
@@ -157,7 +157,7 @@
         <item quantity="other">%1$d sur %2$d explorés</item>
     </plurals>
     <string name="activities_reasoning_map_hint">Appuie sur un lieu numéroté pour voir ce qui s’y trouve.</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">

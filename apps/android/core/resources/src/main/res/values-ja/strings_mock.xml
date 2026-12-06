@@ -164,6 +164,7 @@
     <!-- Shown once beside the mock_not_sure button, the first time the learner turns it on. -->
     <string name="mock_not_sure_tip">提出する前にもう一度答えを見直しましょう。結果を見ると、これらの答えがどうだったかわかります。</string>
     <string name="mock_not_sure_tip_forward_only">結果を見ると、これらの答えがどうだったかわかります。</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mock_next">次へ</string>
     <string name="mock_hand_in_section">セクションを提出する</string>
     <string name="mock_moves_review_any">見直し：どの問題にも戻れます。</string>
@@ -214,6 +215,7 @@
     <plurals name="mock_unsure_count">
         <item quantity="other">自信なし：%d問</item>
     </plurals>
+    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="mock_questions">問題</string>
     <!-- A cell on the answer sheet, for screen readers: "Question 12". -->
     <string name="mock_question_number">問題%1$d</string>
@@ -252,6 +254,7 @@
     </plurals>
     <string name="mock_speaking">スピーキング</string>
     <string name="mock_speaking_intro">各タスクでは、本番と同じように、試験官役のAIとリアルタイムで会話します。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start">始める</string>
     <string name="mock_speaking_paper_opens">準備ができ次第、スピーキングの問題が表示されます。</string>
     <string name="mock_speaking_writing_paper">スピーキングの問題を作成しています</string>
@@ -265,8 +268,9 @@
     <string name="mock_speaking_all_done">すべてのタスクが終わりました。このセクションを提出して次に進んでください。</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">タスク%1$d · %2$s</string>
-    <!-- Status beside a speaking task the learner has finished. -->
+    <!-- [completion-status] Status beside a speaking task the learner has finished. -->
     <string name="mock_speaking_done">完了</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start_task">始める</string>
     <string name="mock_speaking_start_task_number">タスク%1$dを始める</string>
     <plurals name="mock_speaking_hand_in_left">
@@ -285,5 +289,6 @@
     <string name="mock_writing_questions">問題を作成しています</string>
     <string name="mock_writing_listening">リスニングを録音しています</string>
     <string name="mock_writing_time_left">残り約%1$s</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="mock_writing_done">達成</string>
 </resources>

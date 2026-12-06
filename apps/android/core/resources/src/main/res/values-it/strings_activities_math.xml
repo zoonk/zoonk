@@ -207,9 +207,9 @@
     <string name="activities_math_chance_exact">La probabilità esatta è pari a %1$s.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s. Percentuale di prove con questo risultato: %3$s.</string>
-    <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">Sì</string>
-    <!-- Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">No</string>
     <!-- A button that runs the random simulation again with new random draws. -->
     <string name="activities_math_run_again">Ripeti la simulazione</string>

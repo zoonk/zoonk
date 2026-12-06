@@ -46,6 +46,7 @@
     <string name="explain_slow">Está demorando mais que o normal.</string>
     <string name="explain_still_writing">Ainda preparando sua explicação.</string>
     <string name="explain_try_again">Tente de novo</string>
+    <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
     <string name="explain_see">Começar</string>
     <string name="explain_load_failed">Não conseguimos carregar esta explicação</string>
     <string name="explain_now_you_know">Agora você já sabe</string>

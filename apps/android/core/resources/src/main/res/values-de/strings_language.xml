@@ -53,9 +53,11 @@
 <resources>
     <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
     <string name="language_unit_number">Einheit %1$s</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="language_unit_start">Starten</string>
     <string name="language_unit_continue">Weiter</string>
     <string name="language_unit_objectives">Am Ende dieser Einheit</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="language_unit_practice">Üben</string>
     <string name="language_unit_practice_nothing">In dieser Einheit gibt es noch nichts zu üben.</string>
     <string name="language_unit_mistakes">Deine Fehler</string>
@@ -105,7 +107,7 @@
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">Das kann ich schon…</string>
-    <!-- Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
+    <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Noch nicht</string>
     <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
     <string name="language_level_toward_goal">%1$s, Ziel %2$s</string>
