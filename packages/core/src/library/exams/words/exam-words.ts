@@ -7,14 +7,10 @@ export type ExamWords = Readonly<Record<string, string>>;
 /** `officialName` is only for matching the exam, such as finding its scale; never for display. */
 export type LearnerExam = ExamText & { officialName: string };
 
+/** Its message carries no exam text: a notice read from a learner's own files is private. */
 export class MissingExamWordsError extends Error {
   constructor({ language, missing }: { language: string; missing: readonly ExamWord[] }) {
-    const sample = missing.slice(0, 3).map(({ text }) => JSON.stringify(text));
-
-    super(
-      `An exam has ${missing.length} text(s) with no ${language} wording yet: ${sample.join(", ")}`,
-    );
-
+    super(`An exam has ${missing.length} text(s) with no ${language} wording yet.`);
     this.name = "MissingExamWordsError";
   }
 }

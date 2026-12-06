@@ -59,13 +59,13 @@ function findLineProblem({
   }
 
   return NUMBER_KINDS.has(line.kind) && !keepsNumbers({ line: line.text, translation })
-    ? `Line ${number} loses a number of "${line.text}"`
+    ? `Line ${number} loses a number`
     : null;
 }
 
-function findSharedNames(
-  read: readonly { line: ExamWordLine; translation: string | undefined }[],
-): string[] {
+type ReadLine = { line: ExamWordLine; number: number; translation: string | undefined };
+
+function findSharedNames(read: readonly ReadLine[]): string[] {
   const named = read.filter(({ line, translation }) => KEY_KINDS.has(line.kind) && translation);
 
   const groups = Map.groupBy(
@@ -74,15 +74,14 @@ function findSharedNames(
   );
 
   return [...groups.values()].flatMap(([first, second]) =>
-    first && second
-      ? [`"${first.line.text}" and "${second.line.text}" are both "${first.translation}"`]
-      : [],
+    first && second ? [`Lines ${first.number} and ${second.number} read the same`] : [],
   );
 }
 
 /**
  * What the answer gives each line, with what code can repair repaired, and what makes it unusable:
- * a line with no wording, with two, a rule whose numbers changed, or two names made one.
+ * a line with no wording, with two, a rule whose numbers changed, or two names made one. A problem
+ * names lines by number, never by text: a notice read from a learner's own files is private.
  */
 export function readExamWordTranslations({
   lines,
@@ -98,7 +97,12 @@ export function readExamWordTranslations({
     const number = index + 1;
     const written = (byId.get(number) ?? []).map((entry) => cleanTranslation(entry.text));
 
-    return { line, problem: findLineProblem({ line, number, written }), translation: written[0] };
+    return {
+      line,
+      number,
+      problem: findLineProblem({ line, number, written }),
+      translation: written[0],
+    };
   });
 
   return {

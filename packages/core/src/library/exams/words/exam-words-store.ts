@@ -7,9 +7,10 @@ import { type ExamText } from "./exam-text";
 import { findExamWordProblems } from "./exam-word-problems";
 import { type ExamWords, toExamWords } from "./exam-words";
 
+/** Its message carries no exam text: a notice read from a learner's own files is private. */
 class ExamWordProblemsError extends Error {
   constructor(problems: readonly string[]) {
-    super(`An exam's new wording makes two of its names one: ${problems.join("; ")}`);
+    super(`${problems.length} of an exam's names would be taken for another in its new wording.`);
     this.name = "ExamWordProblemsError";
   }
 }

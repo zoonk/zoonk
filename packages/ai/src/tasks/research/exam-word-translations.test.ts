@@ -51,7 +51,7 @@ describe(readExamWordTranslations, () => {
       { id: 3, text: "Minimum score: 27." },
     ]);
 
-    expect(problems).toStrictEqual(['Line 3 loses a number of "Минимальный балл: 27 из 100."']);
+    expect(problems).toStrictEqual(["Line 3 loses a number"]);
   });
 
   it("refuses two names of one kind that read the same", () => {
@@ -61,6 +61,6 @@ describe(readExamWordTranslations, () => {
       { id: 3, text: "Minimum score: 27 out of 100." },
     ]);
 
-    expect(problems).toStrictEqual(['"Алгебра" and "Геометрия" are both "Mathematics"']);
+    expect(problems).toStrictEqual(["Lines 1 and 2 read the same"]);
   });
 });

@@ -49,7 +49,7 @@ describe(addExamWords, () => {
 
     await expect(
       addExamWords({ ...key, words: { Векторы: "Vectors", Геометрия: "Algebra" } }),
-    ).rejects.toThrow(/"Алгебра" and "Геометрия" are both written "Algebra"/u);
+    ).rejects.toThrow("would be taken for another");
 
     await expect(loadExamWords({ examBlueprintId, language: "en" })).resolves.toStrictEqual({
       Алгебра: "Algebra",

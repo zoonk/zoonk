@@ -48,13 +48,16 @@ export function toExamText(row: Partial<TextColumns>): ExamText {
   };
 }
 
+/** A notice read from a learner's own files is private, so the log names the exam by id only. */
 function localize({
   exam,
+  examBlueprintId,
   language,
   wording,
   words,
 }: {
   exam: ExamText;
+  examBlueprintId: string | null;
   language: string;
   wording: Wording;
   words: ExamWords;
@@ -70,10 +73,9 @@ function localize({
   }
 
   logError("[exam words] An exam is shown with text nobody wrote in the learner's language:", {
-    exam: exam.name,
+    examBlueprintId,
     language,
     missing: missing.length,
-    sample: missing.slice(0, 3).map(({ text }) => text),
   });
 
   return localized;
@@ -83,7 +85,7 @@ function localize({
  * Rewrites the text columns a row carries, and only those. `words` is null for an exam whose
  * documents are in the learner's language, which is read as it is.
  */
-function localizeBlueprint<Row extends Partial<TextColumns>>({
+function localizeBlueprint<Row extends Partial<TextColumns> & { id?: string }>({
   blueprint,
   language,
   wording = "read",
@@ -102,7 +104,14 @@ function localizeBlueprint<Row extends Partial<TextColumns>>({
   }
 
   const parsed = parseColumns(blueprint);
-  const exam = localize({ exam: toExamText(blueprint), language, wording, words });
+
+  const exam = localize({
+    exam: toExamText(blueprint),
+    examBlueprintId: blueprint.id ?? null,
+    language,
+    wording,
+    words,
+  });
 
   return {
     ...blueprint,
