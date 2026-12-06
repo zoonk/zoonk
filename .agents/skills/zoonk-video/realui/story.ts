@@ -66,7 +66,7 @@ export const story = {
       minutesPerDay: 45,
       coverage: 0.52,
       preparation: 0.13,
-      // getExamAreaColor for these areas, as the app colors them.
+      // Copied from core's getExamAreaColor on these areas; recompute when they change.
       areaColors: { "Reading and Writing": "general", Math: "languages" },
       subjects: [
         { name: "Reading and Writing", progress: 0.16, often: ["Words in context", "Transitions"] },
@@ -204,7 +204,7 @@ export const story = {
       minutesPerDay: 45,
       coverage: 0.49,
       preparation: 0.13,
-      // getExamAreaColor for these areas and the short names the mock uses, as the app colors them.
+      // Copied from core's getExamAreaColor on these areas and the mock's short names; recompute when they change.
       areaColors: {
         "Linguagens, Códigos e suas Tecnologias": "health",
         "Ciências Humanas e suas Tecnologias": "languages",
@@ -318,7 +318,6 @@ export const story = {
   },
 } as const;
 
-/** An exam area's color key, from the learner's exam data above. */
 export function areaColor(lang: Lang, name: string): ExamAreaColorKey {
   const colors: Record<string, ExamAreaColorKey> = story[lang].exam.areaColors;
   const color = colors[name];
