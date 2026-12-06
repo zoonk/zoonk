@@ -5,12 +5,12 @@ import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type UsageDecision } from "../../entitlements/contract";
+import { ANSWER_GRADE_CLAIM_TTL_MS } from "../../learner/_utils/answer-grade-rules";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../block-payload";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { type FoundSayIt } from "./say-it-answer";
 
-const CLAIM_TTL_MS = 360_000;
 type Claimed = { charged: boolean; createdAt: Date; key: string; status: "claimed" };
 
 type Refused =
@@ -65,7 +65,10 @@ export async function claimSayItGrade({
 
     const existing = await tx.testSubmissionClaim.findUnique({ where: { key } });
 
-    if (existing && existing.createdAt.getTime() > createdAt.getTime() - CLAIM_TTL_MS) {
+    if (
+      existing &&
+      existing.createdAt.getTime() > createdAt.getTime() - ANSWER_GRADE_CLAIM_TTL_MS
+    ) {
       return unchanged({ retryAfterSeconds: 1, status: "slowDown" as const });
     }
 

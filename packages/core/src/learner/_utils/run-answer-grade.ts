@@ -2,9 +2,8 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
+import { ANSWER_GRADE_CLAIM_TTL_MS } from "./answer-grade-rules";
 import { unchanged, writeLearnerChange } from "./write-learner-change";
-
-const CLAIM_TTL_MS = 360_000;
 
 export async function runAnswerGrade({
   attemptId,
@@ -34,7 +33,7 @@ export async function runAnswerGrade({
       return unchanged({ result: saved.result, status: "saved" as const });
     }
 
-    const liveSince = new Date(claimedAt.getTime() - CLAIM_TTL_MS);
+    const liveSince = new Date(claimedAt.getTime() - ANSWER_GRADE_CLAIM_TTL_MS);
     const existing = await tx.testSubmissionClaim.findUnique({ where: { key } });
 
     if (existing && existing.createdAt > liveSince) {
