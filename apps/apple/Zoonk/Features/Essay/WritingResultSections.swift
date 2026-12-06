@@ -438,13 +438,15 @@ private struct WritingCriteriaSection: View {
       HStack(spacing: 10) {
         if let points {
           RowMeter(
-            range: points.range ?? .init(high: points.earned, low: points.earned), max: points.max
+            range: points.range ?? .init(high: points.earned, low: points.earned), max: points.max,
+            muted: isZeroed
           )
           .frame(width: 64)
           valueColumn(score(points), widest: grade.points?.rows.map(score) ?? [])
             .typeStyle(.data)
+            .foregroundStyle(isZeroed ? Color.mutedForeground : Color(.foreground))
         } else {
-          LevelCells(level: criterion.level)
+          LevelCells(level: criterion.level, muted: isZeroed)
           valueColumn(
             WritingLabels.level(criterion.level),
             widest: [.complete, .strong, .partial, .missing].map(WritingLabels.level)
@@ -477,7 +479,17 @@ private struct WritingCriteriaSection: View {
     row.decimals ?? grade.points?.decimals
   }
 
+  /// A zeroed answer's criteria don't count, so they draw gray (main's `WritingCriteria`).
+  private var isZeroed: Bool {
+    grade.zeroReason != nil
+  }
+
   private var footer: String? {
+    if isZeroed {
+      return String(
+        localized: "None of these count while the answer breaks the rule above.", table: "Essay")
+    }
+
     if grade.points == nil, prompt.criteria.allSatisfy({ $0.points == nil }) {
       return String(
         localized: "The exam notice doesn't say how many points each criterion is worth.",
@@ -506,19 +518,22 @@ private struct WritingCriteriaSection: View {
   }
 }
 
-/// A criterion's points in ink: what's surely earned, then what may be, then the rest.
+/// A criterion's points in ink: what's surely earned, then what may be, then the rest. Gray on a
+/// zeroed answer, where they don't count.
 private struct RowMeter: View {
   let range: WritingRange
   let max: Double
+  let muted: Bool
 
   var body: some View {
     let low = Swift.max(0, Swift.min(1, range.low / max))
     let high = Swift.max(low, Swift.min(1, range.high / max))
+    let ink = muted ? Color.mutedForeground.opacity(0.5) : Color(.foreground)
 
     MeterParts(
       parts: [
-        low > 0 ? .init(weight: low, fill: .color(Color(.foreground))) : nil,
-        high > low ? .init(weight: high - low, fill: .color(Color(.foreground).opacity(0.3))) : nil,
+        low > 0 ? .init(weight: low, fill: .color(ink)) : nil,
+        high > low ? .init(weight: high - low, fill: .color(ink.opacity(muted ? 0.4 : 0.3))) : nil,
         high < 1 ? .init(weight: 1 - high, fill: .track) : nil,
       ].compactMap { $0 }
     )
@@ -526,15 +541,19 @@ private struct RowMeter: View {
   }
 }
 
-/// Four cells, filled by how fully a criterion is met.
+/// Four cells, filled by how fully a criterion is met; gray on a zeroed answer.
 private struct LevelCells: View {
   let level: WritingResult.Level
+  let muted: Bool
 
   var body: some View {
     HStack(spacing: 2) {
       ForEach(0..<4, id: \.self) { index in
         RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(index < WritingLabels.cells(level) ? Color.success : Color.surface3)
+          .fill(
+            index < WritingLabels.cells(level)
+              ? (muted ? Color.mutedForeground.opacity(0.5) : Color.success) : Color.surface3
+          )
           .frame(width: 8, height: 8)
       }
     }
