@@ -8,7 +8,8 @@ import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../pr
 import { type DataTableSearchRequest } from "./find-data-table";
 import systemPrompt from "./read-data-table.prompt.md";
 
-const defaultModel = "openai/gpt-6-luna";
+// Terra recovered both Census exports and led on confirmed readings. Haiku was the strongest low-cost alternate. Eval: results/read-data-table.
+const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
 const MAX_ROWS_SHOWN = 250;

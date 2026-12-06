@@ -125,7 +125,7 @@ function toFact({
       reading.unit && `with unit ${reading.unit}`,
       ". The quoted caption describes this same artifact and its selected cells, with these row labels and exact printed values.",
       reading.categorical
-        ? "These cells give the published category name for each row, rather than a numeric amount."
+        ? "Each selected cell contains the published category label or code for its row."
         : "The numbers are the requested published measure as printed, without any calculation.",
     ]
       .filter(Boolean)

@@ -6,7 +6,8 @@ import { type ResearchSearchTool } from "../research/research-search-tools";
 import { runSearchTask } from "../research/run-search-task";
 import systemPrompt from "./find-data-table.prompt.md";
 
-const defaultModel = "google/gemini-3.8-flash";
+// Terra found the exact Census export on both runs. Haiku matched its overall score at lower cost. Eval: results/find-data-table.
+const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 

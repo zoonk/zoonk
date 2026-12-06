@@ -13,8 +13,9 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { toDomain } from "../research/research-plan";
 import systemPrompt from "./name-data.prompt.md";
 
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
+// Flash-Lite met the learner wait budget and passed all naming cases. Luna was the cheaper alternate. Eval: results/name-data.
+const defaultModel = "google/gemini-3.5-flash-lite";
+const fallbackModels = ["openai/gpt-6-luna"] as const;
 
 const MAX_DATASETS = 2;
 const MAX_DOMAINS = 5;
