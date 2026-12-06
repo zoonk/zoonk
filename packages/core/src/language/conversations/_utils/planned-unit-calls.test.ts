@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { planChangeFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   studySessionBlockFixture,
@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { loadSessionWeeklyConversation } from "../../../checkpoints/_utils/weekly-conversation";
 import { isBalancedLanguageDue } from "../../../plans/_utils/balanced-language-due";
+import { proposeBalancedLanguageFocus } from "../../../plans/propose-balanced-language-focus";
 import { buildCheckpointBlock } from "../../../sessions/_utils/planned-checkpoint-block";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { setStudyBlockSkipped } from "../../../sessions/set-study-block-skipped";
@@ -236,11 +237,18 @@ describe(loadPlannedUnitCalls, () => {
       }),
     ).resolves.toBe(1);
 
-    await planChangeFixture({
-      payload: { source: "unitCallSkips" },
-      planId: plan.id,
-      status: "declined",
+    await proposeBalancedLanguageFocus({ goalId: goal.id, userId: user.id });
+
+    const proposal = await prisma.planChange.findFirstOrThrow({
+      where: { planId: plan.id, status: "proposed" },
     });
+
+    expect(proposal.payload).toMatchObject({
+      operations: [{ focus: "balanced", kind: "setLanguageFocus" }],
+      source: "unitCallSkips",
+    });
+
+    await prisma.planChange.update({ data: { status: "declined" }, where: { id: proposal.id } });
 
     await expect(isBalancedLanguageDue({ db: prisma, goal, now })).resolves.toBe(false);
   });

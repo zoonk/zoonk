@@ -2,7 +2,6 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isConversationGoal } from "../language/conversations/_utils/planned-unit-calls";
 import { BALANCED_LANGUAGE_SOURCE, isBalancedLanguageDue } from "./_utils/balanced-language-due";
-import { anyPlanOperationSchema } from "./plan-contract";
 import { proposePlanChange } from "./propose-plan-change";
 
 export async function proposeBalancedLanguageFocus({
@@ -18,20 +17,13 @@ export async function proposeBalancedLanguageFocus({
     return;
   }
 
-  const operation = anyPlanOperationSchema.safeParse({
-    focus: "balanced",
-    kind: "setLanguageFocus",
+  await proposePlanChange({
+    approval: "always",
+    goalId,
+    isDue: ({ goal: current }) => current.userId === userId && isConversationGoal(current),
+    operations: [{ focus: "balanced", kind: "setLanguageFocus" }],
+    reason: "",
+    retryOnConflict: false,
+    source: BALANCED_LANGUAGE_SOURCE,
   });
-
-  if (operation.success) {
-    await proposePlanChange({
-      approval: "always",
-      goalId,
-      isDue: ({ goal: current }) => current.userId === userId && isConversationGoal(current),
-      operations: [operation.data],
-      reason: "",
-      retryOnConflict: false,
-      source: BALANCED_LANGUAGE_SOURCE,
-    });
-  }
 }
