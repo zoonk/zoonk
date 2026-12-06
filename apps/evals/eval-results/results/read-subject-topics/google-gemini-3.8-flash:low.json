@@ -2,7 +2,379 @@
   "modelId": "google/gemini-3.8-flash:low",
   "results": [
     {
-      "outputHash": "ff88b4503800ce19fec58ae400738410c473ac58e63809b2e0cd300415912ecf",
+      "outputHash": "62dfab6bc4edb27b448603b7ef4d7ca317ab0e2c66f62368aaf24ee632a63591",
+      "steps": [
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "juros simples",
+            "governanca e estrutura das sociedades",
+            "garantias fundamentais: 3.1"
+          ],
+          "headings": [
+            "direito constitucional",
+            "direito penal"
+          ],
+          "minTopics": 260,
+          "present": [
+            "principios fundamentais",
+            "codigo de processo civil",
+            "teoria geral dos direitos humanos"
+          ]
+        },
+        "id": "pt-tjpb-judiciaria-specialty-4",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 4,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "5b4f1905c72bf761a890ce9f487ae2728b27d8316d1ff31244dc223d4bd43f71",
+      "steps": [
+        {
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "juros simples",
+            "governanca e estrutura das sociedades",
+            "garantias fundamentais: 3.1"
+          ],
+          "headings": [
+            "direito constitucional",
+            "direito penal"
+          ],
+          "minTopics": 260,
+          "present": [
+            "principios fundamentais",
+            "codigo de processo civil",
+            "teoria geral dos direitos humanos"
+          ]
+        },
+        "id": "pt-tjpb-judiciaria-specialty-5",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 4,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "842d795ddd9368efdca86d8d15dd4acd3cf86f450aa3a70c4b0dd2aff18ff2f9",
+      "steps": [
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "juros simples",
+            "governanca e estrutura das sociedades",
+            "garantias fundamentais: 3.1"
+          ],
+          "headings": [
+            "direito constitucional",
+            "direito penal"
+          ],
+          "minTopics": 260,
+          "present": [
+            "principios fundamentais",
+            "codigo de processo civil",
+            "teoria geral dos direitos humanos"
+          ]
+        },
+        "id": "pt-tjpb-judiciaria-specialty-6",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 4,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "8848d2872acf78d93c0fe0bf9a9b26f04214e374c9788518115644c13cff617a",
       "steps": [
         {
           "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
@@ -120,7 +492,7 @@
       }
     },
     {
-      "outputHash": "453d5e5da2fb0df6613853a81e396cc678a7f9dbaf0d595499029ea64878ff6a",
+      "outputHash": "a5a7fb0e3c9fa727a0a80105e1082f6241df97848b5995a9579dd3dd60d036c2",
       "steps": [
         {
           "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
@@ -238,7 +610,7 @@
       }
     },
     {
-      "outputHash": "95e40cd7420083e53c0110b01b18f7fb681c72bb04e255cec23a65e940107405",
+      "outputHash": "2716d1db79294332fff9c2bd3918748564f26018f411fabcbd7fdd2cf20fd7c9",
       "steps": [
         {
           "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
@@ -356,20 +728,20 @@
       }
     },
     {
-      "outputHash": "3d7cea30026bb0821ff0dfa00740ae87d68492af09c9dcc1c9fa5179076f5942",
+      "outputHash": "4a308574c55e0e92fa38eebd4a9296974ec625d8149868a2d3d2c267d0eb0469",
       "steps": [
         {
-          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -480,7 +852,7 @@
       }
     },
     {
-      "outputHash": "d2961edb598be009681d178493a0f47b3e0765a737756a3cc3f0850b03953721",
+      "outputHash": "36d791c0badd0dcb5f19f87a63e5af6e7c48851d2c84b068e72d18fb927a1d72",
       "steps": [
         {
           "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
@@ -604,20 +976,20 @@
       }
     },
     {
-      "outputHash": "28d122b52c2fdce3455bbbdebbf67c64fda86d92335bc9c7d2a682c11917b8a9",
+      "outputHash": "ca660efd121b0cd0d684792abc41171ffe53edc9f9cddf7c2f8af1ce932e9935",
       "steps": [
         {
-          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "conclusion": "Facts 9/9. 275 distinct topics (at least 260 expected). topics found in the documents 275/275",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -728,7 +1100,7 @@
       }
     },
     {
-      "outputHash": "347cb1653c85ceb4ab16d87a124569d05a51db2151d4d615f867a4773d64ed6a",
+      "outputHash": "025a43661277b4f0c63dc92b93ffbdb937bffc6f2f59c0be79f7b64af34683f6",
       "steps": [
         {
           "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
@@ -847,7 +1219,7 @@
       }
     },
     {
-      "outputHash": "ba074aaf7f07ad09ba43d22eade996b5532ded8c2eb60662fdb85ac9b9af7d38",
+      "outputHash": "e5fc226d197cf795c817803873f39e82cbc1e2caaf68edcb5089874da5270733",
       "steps": [
         {
           "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
@@ -966,7 +1338,7 @@
       }
     },
     {
-      "outputHash": "198a8a82f7703c5374849cb5486ffa4c487c64bca51e7552b020378277dd9d68",
+      "outputHash": "9b8f238be56f2a91a45805f9574c0a1fa8347729d31249ac62b6cbe7385c7c07",
       "steps": [
         {
           "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
@@ -1085,7 +1457,7 @@
       }
     },
     {
-      "outputHash": "9b4e783671a79f609493a5fbfb4b4bf8f063cb498892ff3e4a536d31ac07d25a",
+      "outputHash": "0a1a93c24a18a5bdb2391a56101dc639eab854113c9bf290c5c1bb1c31b5c054",
       "steps": [
         {
           "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
@@ -1154,7 +1526,7 @@
       }
     },
     {
-      "outputHash": "18aaca2dc09adf7559fc9a1152d380989556ea482ca2063b8e23044d700faf46",
+      "outputHash": "90c9a751f95bfe8467b981430782823eef7eb79424813e47c9b174bb4a07be4f",
       "steps": [
         {
           "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
@@ -1223,7 +1595,7 @@
       }
     },
     {
-      "outputHash": "ca6d5f79c92583a76c8fa8ccae407123c3968b4b9a3ef7d471f7d216dc67a5b7",
+      "outputHash": "3b5a2c7bba08e318d502945d65e9c1a06da4035f7e00a8d537277f5fccd6be04",
       "steps": [
         {
           "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
@@ -1292,7 +1664,7 @@
       }
     },
     {
-      "outputHash": "042f7e4d5a075dc9e917aed010a30c67135a59656aad921fa53c9e44edbbb15d",
+      "outputHash": "f7c8ff063a7316b6b7b2deffa6904b78e78c86847bd6e43068e08544da42ec5c",
       "steps": [
         {
           "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
@@ -1356,7 +1728,7 @@
       }
     },
     {
-      "outputHash": "7fb80b97a5f49fdaa7745c97ce0e22e93a699191649f968f05f3550488a1300f",
+      "outputHash": "f4b7c0271c398a97db08eabf8942f00fe0f56a35fd2dde6c1671857ab5f7974a",
       "steps": [
         {
           "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
@@ -1420,7 +1792,7 @@
       }
     },
     {
-      "outputHash": "dc8b9c82d70a56fa7642e6d0a4c921322761a681b711b87cf02b0880dfd9ebd2",
+      "outputHash": "398352f65d645af7e7cc89f09aedd3f721f92b0c7594c0d4355c5069a7a77e39",
       "steps": [
         {
           "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
@@ -1484,7 +1856,7 @@
       }
     },
     {
-      "outputHash": "15c54796ca0f9b61587760ac8ad89169d6b926fa550cfdfd4ee301645a6f917d",
+      "outputHash": "a6675a2959dd36e4f94c78e1155b522179627ac745720b13d4f6e1f53d522431",
       "steps": [
         {
           "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
@@ -1538,7 +1910,7 @@
       }
     },
     {
-      "outputHash": "fb1ab009ba009909b73a86595a33811ff808154e68e77a7ae4a6479e4ff344e0",
+      "outputHash": "e3c4e4edddaf183f2f48dbcb57dfc072de2614bdff6613fc92884b895e1120b1",
       "steps": [
         {
           "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
@@ -1592,7 +1964,7 @@
       }
     },
     {
-      "outputHash": "33d73857864f6bc0bb10b129398e63eaffaa039a4ad84cc9acb468730b9206b6",
+      "outputHash": "5b3ebe86f2058266366e322ac3821d04062a4db9a21b387d06c9866fd5e738f3",
       "steps": [
         {
           "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
@@ -1646,7 +2018,7 @@
       }
     },
     {
-      "outputHash": "35ede269750b8a2bb13907945bf52135f328b2fbecd729cf757d125e6743cd02",
+      "outputHash": "3908a3a4d0b413171ed758fb5d41af1731994ab1dad80cd31a6085a4e8cb8dff",
       "steps": [
         {
           "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
@@ -1700,7 +2072,7 @@
       }
     },
     {
-      "outputHash": "444b0b19f65ecaaa2f54b84fd0804e7ade9adf2c8dfaa4f642aea6370b464691",
+      "outputHash": "30d6c248bc8886764f42791512a1d2a8af1ccb7f6996cac1d8667e501dbd150a",
       "steps": [
         {
           "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
@@ -1754,7 +2126,7 @@
       }
     },
     {
-      "outputHash": "e46b0d26c0bd6c6ca5c833246b74b1a8573810db2eb91a8558cc57718114841b",
+      "outputHash": "2c0db263edac32671699129b0847a82f1f83e725c9b26f22ade2fd542dc0f1e0",
       "steps": [
         {
           "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
@@ -1808,7 +2180,7 @@
       }
     },
     {
-      "outputHash": "fe824bce829bcfbcf3780e35936c5f59f1273fbf8418f6c6cda0c70c2906a979",
+      "outputHash": "7cb51634179ecd0d4ae6cf58cd66d3a2cc6b07e8b3817f4c183ac43cfb5c2bae",
       "steps": [
         {
           "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
@@ -1862,7 +2234,7 @@
       }
     },
     {
-      "outputHash": "7a3e398d2cc5822c3363a59fd2dcec5fe25ce53f3a763dc9eef68ec82f969a3e",
+      "outputHash": "73b1b13feb14acd82a36ce986d3e134aa909b35e03f8a834fe9a1376512f9d6d",
       "steps": [
         {
           "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
@@ -1916,7 +2288,7 @@
       }
     },
     {
-      "outputHash": "ec5a152d162093f3b9e7e43a06f3cf3d0706c9824f7d59cfe52d1a452904f89c",
+      "outputHash": "8cf7788f796236e3e215b2af7dd45f0b13778b7f9762399c9914d947b92e0be7",
       "steps": [
         {
           "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",

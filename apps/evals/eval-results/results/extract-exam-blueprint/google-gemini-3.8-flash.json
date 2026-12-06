@@ -710,154 +710,6 @@
       }
     },
     {
-      "outputHash": "b4858a15d0b4de4db6d2c46066a7a6b9250cdba7f4c7e01dfc5a19e84387dd3c",
-      "steps": [
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 84/84. problems left 2",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 84/84. problems left 2",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 84/84. problems left 2",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Judiciária",
-                "Desenvolvimento de Sistemas",
-                "Banco de Dados",
-                "Infraestrutura de TI",
-                "Governança de TI",
-                "Segurança da Informação",
-                "Inteligência Artificial",
-                "Ciência e Análise de Dados",
-                "Contabilidade"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa",
-              "questions": 10
-            },
-            {
-              "kind": "questionCount",
-              "value": 60
-            },
-            {
-              "format": "multipleChoice",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "raw"
-            },
-            {
-              "kind": "topic",
-              "subject": "Judiciária",
-              "topic": "2. Princípios fundamentais"
-            }
-          ]
-        },
-        "id": "tjpb-2026-analista-specialties-1",
-        "language": "pt",
-        "origin": "production",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
-              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
-            }
-          ],
-          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
-        }
-      }
-    },
-    {
-      "outputHash": "9f2b2a7de5d8866b7e89abd8d84f8f778216cc1f8ce29ac56064ca9bab4420f1",
-      "steps": [
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 86/86. problems left 1",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 86/86. problems left 1",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 86/86. problems left 1",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Judiciária",
-                "Desenvolvimento de Sistemas",
-                "Banco de Dados",
-                "Infraestrutura de TI",
-                "Governança de TI",
-                "Segurança da Informação",
-                "Inteligência Artificial",
-                "Ciência e Análise de Dados",
-                "Contabilidade"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa",
-              "questions": 10
-            },
-            {
-              "kind": "questionCount",
-              "value": 60
-            },
-            {
-              "format": "multipleChoice",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "raw"
-            },
-            {
-              "kind": "topic",
-              "subject": "Judiciária",
-              "topic": "2. Princípios fundamentais"
-            }
-          ]
-        },
-        "id": "tjpb-2026-analista-specialties-2",
-        "language": "pt",
-        "origin": "production",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
-              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
-            }
-          ],
-          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
-        }
-      }
-    },
-    {
       "outputHash": "585a8f0d1fb1b20628eb19a9efe723964b0ad754841321be1167da1b65507f4a",
       "steps": [
         {
@@ -4578,80 +4430,6 @@
       }
     },
     {
-      "outputHash": "0a7e14a180e4cbc2ab793b929b9804de7f6a4b18aaeacc8c1663b10fb1690e03",
-      "steps": [
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 81/81. problems left 2",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 81/81. problems left 2",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 81/81. problems left 2",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Judiciária",
-                "Desenvolvimento de Sistemas",
-                "Banco de Dados",
-                "Infraestrutura de TI",
-                "Governança de TI",
-                "Segurança da Informação",
-                "Inteligência Artificial",
-                "Ciência e Análise de Dados",
-                "Contabilidade"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa",
-              "questions": 10
-            },
-            {
-              "kind": "questionCount",
-              "value": 60
-            },
-            {
-              "format": "multipleChoice",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "raw"
-            },
-            {
-              "kind": "topic",
-              "subject": "Judiciária",
-              "topic": "2. Princípios fundamentais"
-            }
-          ]
-        },
-        "id": "tjpb-2026-analista-specialties-3",
-        "language": "pt",
-        "origin": "production",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
-              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
-            }
-          ],
-          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
-        }
-      }
-    },
-    {
       "outputHash": "e6592b36b09548b8d1e0f625746effa65878fcb81908443394f2130e42bad5a9",
       "steps": [
         {
@@ -5335,255 +5113,6 @@
             }
           ],
           "exam": "ENEM"
-        }
-      }
-    },
-    {
-      "outputHash": "896527656f9314bc6e2025e74c305f6340d0f5a7ee244e4e5549054ddd854358",
-      "steps": [
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 96/96. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 96/96. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 96/96. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Auditoria",
-                "Ciência de Dados",
-                "Infraestrutura",
-                "Desenvolvimento de Sistemas"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Desenvolvimento de Sistemas",
-              "questions": 90
-            },
-            {
-              "group": "P3",
-              "kind": "group",
-              "subject": "Desenvolvimento de Sistemas"
-            },
-            {
-              "kind": "topic",
-              "subject": "Desenvolvimento de Sistemas",
-              "topic": "1.2 Requisitos funcionais e não funcionais"
-            },
-            {
-              "kind": "topic",
-              "subject": "Infraestrutura",
-              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Estado, Democracia, Direitos e Ciência Política"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Fundamentos de Auditoria Governamental"
-            },
-            {
-              "groups": [
-                "P2"
-              ],
-              "kind": "subjectGroups",
-              "subject": "Fundamentos de Auditoria Governamental"
-            }
-          ]
-        },
-        "id": "cgu-2026-auditor-specialties-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
-              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
-            }
-          ],
-          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
-        }
-      }
-    },
-    {
-      "outputHash": "995ac36ff42a49c86aeccfac089572706a6f3e750c2c819c47d1e55deb359be1",
-      "steps": [
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 90/90. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 90/90. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 90/90. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Auditoria",
-                "Ciência de Dados",
-                "Infraestrutura",
-                "Desenvolvimento de Sistemas"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Desenvolvimento de Sistemas",
-              "questions": 90
-            },
-            {
-              "group": "P3",
-              "kind": "group",
-              "subject": "Desenvolvimento de Sistemas"
-            },
-            {
-              "kind": "topic",
-              "subject": "Desenvolvimento de Sistemas",
-              "topic": "1.2 Requisitos funcionais e não funcionais"
-            },
-            {
-              "kind": "topic",
-              "subject": "Infraestrutura",
-              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Estado, Democracia, Direitos e Ciência Política"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Fundamentos de Auditoria Governamental"
-            },
-            {
-              "groups": [
-                "P2"
-              ],
-              "kind": "subjectGroups",
-              "subject": "Fundamentos de Auditoria Governamental"
-            }
-          ]
-        },
-        "id": "cgu-2026-auditor-specialties-2",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
-              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
-            }
-          ],
-          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
-        }
-      }
-    },
-    {
-      "outputHash": "03bbdaf34f2567d703e5a42adc70302d38a950a7988d61dbf7b8eb2b1bedcfb8",
-      "steps": [
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 91/91. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 91/91. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 8/8 (read 8). passages found 91/91. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "choice",
-              "options": [
-                "Auditoria",
-                "Ciência de Dados",
-                "Infraestrutura",
-                "Desenvolvimento de Sistemas"
-              ]
-            },
-            {
-              "kind": "subject",
-              "name": "Desenvolvimento de Sistemas",
-              "questions": 90
-            },
-            {
-              "group": "P3",
-              "kind": "group",
-              "subject": "Desenvolvimento de Sistemas"
-            },
-            {
-              "kind": "topic",
-              "subject": "Desenvolvimento de Sistemas",
-              "topic": "1.2 Requisitos funcionais e não funcionais"
-            },
-            {
-              "kind": "topic",
-              "subject": "Infraestrutura",
-              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Estado, Democracia, Direitos e Ciência Política"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Fundamentos de Auditoria Governamental"
-            },
-            {
-              "groups": [
-                "P2"
-              ],
-              "kind": "subjectGroups",
-              "subject": "Fundamentos de Auditoria Governamental"
-            }
-          ]
-        },
-        "id": "cgu-2026-auditor-specialties-3",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
-              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
-            }
-          ],
-          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
         }
       }
     },
@@ -7459,6 +6988,507 @@
             }
           ],
           "exam": "Concurso de Admissão à Carreira de Diplomata (CACD)"
+        }
+      }
+    },
+    {
+      "outputHash": "80ba26839165edfae7a7ef32d62aee2c86ee654f08fdfaa8a229e598a446533d",
+      "steps": [
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Auditoria",
+                "Ciência de Dados",
+                "Infraestrutura",
+                "Desenvolvimento de Sistemas"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Desenvolvimento de Sistemas",
+              "questions": 90
+            },
+            {
+              "group": "P3",
+              "kind": "group",
+              "subject": "Desenvolvimento de Sistemas"
+            },
+            {
+              "kind": "topic",
+              "subject": "Desenvolvimento de Sistemas",
+              "topic": "1.2 Requisitos funcionais e não funcionais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura",
+              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Fundamentos de Auditoria Governamental"
+            },
+            {
+              "groups": [
+                "P2"
+              ],
+              "kind": "subjectGroups",
+              "subject": "Fundamentos de Auditoria Governamental"
+            }
+          ]
+        },
+        "id": "cgu-2026-auditor-specialties-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
+              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
+        }
+      }
+    },
+    {
+      "outputHash": "fac432776dbc49b04b7525198d9364b71994521e8aa25557bd4faed93077c903",
+      "steps": [
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 82/82. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 82/82. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 82/82. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Auditoria",
+                "Ciência de Dados",
+                "Infraestrutura",
+                "Desenvolvimento de Sistemas"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Desenvolvimento de Sistemas",
+              "questions": 90
+            },
+            {
+              "group": "P3",
+              "kind": "group",
+              "subject": "Desenvolvimento de Sistemas"
+            },
+            {
+              "kind": "topic",
+              "subject": "Desenvolvimento de Sistemas",
+              "topic": "1.2 Requisitos funcionais e não funcionais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura",
+              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Fundamentos de Auditoria Governamental"
+            },
+            {
+              "groups": [
+                "P2"
+              ],
+              "kind": "subjectGroups",
+              "subject": "Fundamentos de Auditoria Governamental"
+            }
+          ]
+        },
+        "id": "cgu-2026-auditor-specialties-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
+              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
+        }
+      }
+    },
+    {
+      "outputHash": "fd83fbfca7d6ed702f6a38b1950d2ed9a2af461fc94bc49464741d995e71b790",
+      "steps": [
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 96/96. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 96/96. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 96/96. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Auditoria",
+                "Ciência de Dados",
+                "Infraestrutura",
+                "Desenvolvimento de Sistemas"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Desenvolvimento de Sistemas",
+              "questions": 90
+            },
+            {
+              "group": "P3",
+              "kind": "group",
+              "subject": "Desenvolvimento de Sistemas"
+            },
+            {
+              "kind": "topic",
+              "subject": "Desenvolvimento de Sistemas",
+              "topic": "1.2 Requisitos funcionais e não funcionais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura",
+              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Fundamentos de Auditoria Governamental"
+            },
+            {
+              "groups": [
+                "P2"
+              ],
+              "kind": "subjectGroups",
+              "subject": "Fundamentos de Auditoria Governamental"
+            }
+          ]
+        },
+        "id": "cgu-2026-auditor-specialties-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
+              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
+        }
+      }
+    },
+    {
+      "outputHash": "f8bba3f65eda8714f6a8bd65bfc25bc6bf31556283ca88c49cb38c8d8274e668",
+      "steps": [
+        {
+          "conclusion": "Facts kept 7/8 (read 7). passages found 85/85. problems left 2. missing: {\"kind\":\"topic\",\"subject\":\"Judiciária\",\"topic\":\"2. Princípios fundamentais\"}",
+          "kind": "majorErrors",
+          "score": 9.600000000000001
+        },
+        {
+          "conclusion": "Facts kept 7/8 (read 7). passages found 85/85. problems left 2. missing: {\"kind\":\"topic\",\"subject\":\"Judiciária\",\"topic\":\"2. Princípios fundamentais\"}",
+          "kind": "minorErrors",
+          "score": 9.600000000000001
+        },
+        {
+          "conclusion": "Facts kept 7/8 (read 7). passages found 85/85. problems left 2. missing: {\"kind\":\"topic\",\"subject\":\"Judiciária\",\"topic\":\"2. Princípios fundamentais\"}",
+          "kind": "potentialImprovements",
+          "score": 9.600000000000001
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Judiciária",
+                "Desenvolvimento de Sistemas",
+                "Banco de Dados",
+                "Infraestrutura de TI",
+                "Governança de TI",
+                "Segurança da Informação",
+                "Inteligência Artificial",
+                "Ciência e Análise de Dados",
+                "Contabilidade"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa",
+              "questions": 10
+            },
+            {
+              "kind": "questionCount",
+              "value": 60
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "raw"
+            },
+            {
+              "kind": "topic",
+              "subject": "Judiciária",
+              "topic": "2. Princípios fundamentais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura de TI",
+              "topic": "Engenharia de requisitos"
+            },
+            {
+              "kind": "topic",
+              "subject": "Governança de TI",
+              "topic": "Engenharia de requisitos"
+            }
+          ]
+        },
+        "id": "tjpb-2026-analista-specialties-1",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
+        }
+      }
+    },
+    {
+      "outputHash": "5831a9521f99bbe3304f18cff560a2d47820f9971dc1bdfad56d78afed64e90e",
+      "steps": [
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Judiciária",
+                "Desenvolvimento de Sistemas",
+                "Banco de Dados",
+                "Infraestrutura de TI",
+                "Governança de TI",
+                "Segurança da Informação",
+                "Inteligência Artificial",
+                "Ciência e Análise de Dados",
+                "Contabilidade"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa",
+              "questions": 10
+            },
+            {
+              "kind": "questionCount",
+              "value": 60
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "raw"
+            },
+            {
+              "kind": "topic",
+              "subject": "Judiciária",
+              "topic": "2. Princípios fundamentais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura de TI",
+              "topic": "Engenharia de requisitos"
+            },
+            {
+              "kind": "topic",
+              "subject": "Governança de TI",
+              "topic": "Engenharia de requisitos"
+            }
+          ]
+        },
+        "id": "tjpb-2026-analista-specialties-2",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
+        }
+      }
+    },
+    {
+      "outputHash": "3576e19b1ed6ad0311afa982615802a5c72a69f7cffff67c05db21aeedec8f21",
+      "steps": [
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 8/8 (read 8). passages found 85/85. problems left 2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Judiciária",
+                "Desenvolvimento de Sistemas",
+                "Banco de Dados",
+                "Infraestrutura de TI",
+                "Governança de TI",
+                "Segurança da Informação",
+                "Inteligência Artificial",
+                "Ciência e Análise de Dados",
+                "Contabilidade"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa",
+              "questions": 10
+            },
+            {
+              "kind": "questionCount",
+              "value": 60
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "raw"
+            },
+            {
+              "kind": "topic",
+              "subject": "Judiciária",
+              "topic": "2. Princípios fundamentais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura de TI",
+              "topic": "Engenharia de requisitos"
+            },
+            {
+              "kind": "topic",
+              "subject": "Governança de TI",
+              "topic": "Engenharia de requisitos"
+            }
+          ]
+        },
+        "id": "tjpb-2026-analista-specialties-3",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
         }
       }
     }
