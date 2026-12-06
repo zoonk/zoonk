@@ -69,7 +69,6 @@ export async function applyGoalContentCountryAction(
   return (await saveGoalUpdate(goalId, { contentCountry })) ? getLearnerSummary() : null;
 }
 
-/** The learner's own audience: a new one writes the lessons ahead again, the old ones stay meanwhile. */
 export async function setGoalAudienceAction(goalId: string, audience: unknown): Promise<boolean> {
   const input = ownLevelChangeInputSchema.safeParse({ audience });
 

@@ -520,12 +520,6 @@ msgid "What you'll learn"
 msgstr "Cosa imparerai"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, one {# lezione} other {# lezioni}} · {duration}"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
 msgid "Lessons in {chapter}"
 msgstr "Lezioni di {chapter}"
@@ -6879,6 +6873,11 @@ msgstr "Esempi"
 msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
 msgstr "Numero di registrazione dell’azienda in Brasile (CNPJ):"
+
+#: src/components/public/lesson-count-duration.tsx
+msgctxt "nxKjXi"
+msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
+msgstr "{count, plural, one {# lezione} other {# lezioni}} · {duration}"
 
 #: src/components/public/not-found-message.tsx
 msgctxt "EdX_cR"

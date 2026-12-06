@@ -2,6 +2,7 @@
 
 import { CatalogBackToTop } from "@/components/catalog/catalog-back-to-top";
 import { CourseMark } from "@/components/catalog/course-mark";
+import { LessonCountDuration } from "@/components/public/lesson-count-duration";
 import { Link } from "@/i18n/navigation";
 import { getTotalDuration } from "@/lib/public/total-duration";
 import { type CourseWithOrg } from "@zoonk/core/courses/list-courses";
@@ -63,11 +64,10 @@ function CourseMeta({ course }: { course: CourseWithOrg }) {
     <span className="text-muted-foreground mt-1.5 font-mono text-xs text-balance tabular-nums lg:mt-auto lg:pt-3">
       <FactSegments
         facts={[
-          course.lessonCount > 0 &&
-            t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
-              count: course.lessonCount,
-              duration,
-            }),
+          course.lessonCount > 0 && {
+            content: <LessonCountDuration count={course.lessonCount} duration={duration} />,
+            key: "lessonCountDuration",
+          },
         ]}
         lead={
           forProfessionals && (
