@@ -1,5 +1,6 @@
 import { type MasteryState } from "@zoonk/db";
 import { type ExamStructure, type TopicFrequency } from "../../library/exams/blueprint-contract";
+import { type ExamQuestionsSource } from "../../library/exams/blueprint-past-contract";
 import { getGroupLabel } from "../../library/exams/group-label";
 import {
   getPastQuestionsSource,
@@ -30,7 +31,7 @@ type ExamMapSubject = {
 
 export type ExamMap = {
   hasFrequency: boolean;
-  questionsSource: { edition: string | null; title: string | null; url: string } | null;
+  questionsSource: ExamQuestionsSource;
   subjects: ExamMapSubject[];
   topicCount: number;
 };

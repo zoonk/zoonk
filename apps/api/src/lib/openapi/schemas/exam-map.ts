@@ -1,5 +1,8 @@
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
-import { TOPIC_FREQUENCY_LEVELS } from "@zoonk/core/library/exams/blueprint-past-contract";
+import {
+  TOPIC_FREQUENCY_LEVELS,
+  examQuestionsSourceSchema,
+} from "@zoonk/core/library/exams/blueprint-past-contract";
 import { z } from "zod";
 
 const examMapLevelSchema = z.object({
@@ -35,13 +38,10 @@ const examMapSubjectSchema = z.object({
 export const examMapSchema = z
   .object({
     hasFrequency: z.boolean(),
-    questionsSource: z
-      .object({ edition: z.string().nullable(), title: z.string().nullable(), url: z.string() })
-      .nullable()
-      .meta({
-        description:
-          "Where the subjects' question counts come from when the notice gives none: the exam's latest edition, as one source counted it",
-      }),
+    questionsSource: examQuestionsSourceSchema.meta({
+      description:
+        "Where the subjects' question counts come from when the notice gives none: the exam's latest edition, as one source counted it",
+    }),
     subjects: z.array(examMapSubjectSchema),
     topicCount: z.number().int().min(0),
   })

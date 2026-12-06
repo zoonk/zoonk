@@ -3,6 +3,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import { getQuestionGroup, isWrittenOnly } from "../../exams/mocks/written-subject";
 import { type ExamStructure } from "./blueprint-contract";
+import { type ExamQuestionsSource } from "./blueprint-past-contract";
 import { getPartQuestions } from "./part-questions";
 
 type Subject = ExamStructure["subjects"][number];
@@ -152,7 +153,7 @@ export function getPastQuestionsSource({
 }: {
   examName: string;
   structure: ExamStructure;
-}): { edition: string | null; title: string | null; url: string } | null {
+}): ExamQuestionsSource {
   const past = structure.pastQuestions;
 
   const counted =
