@@ -213,7 +213,8 @@ private struct CodeRunnerCanvas: View {
     return fields.mistakes.first { CodeRunnerFields.sameOutput($0.output, run.output) }?.feedback
   }
 
-  /// A miss keeps its hint and marks after the check: the output they describe stays on screen.
+  /// A miss keeps its hint after the check, since the output it describes stays on screen; the
+  /// marks on the output go, as main's do.
   private var showsRunFeedback: Bool {
     run?.stop == .done && !matches && !isStale && !isExploring
   }
@@ -269,7 +270,7 @@ private struct CodeRunnerCanvas: View {
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
         language: language, isStale: isStale, isRunning: activeRun != nil, matches: matches,
-        mistake: mistake, showsOutputDifference: showsRunFeedback && mistake == nil,
+        mistake: mistake, showsOutputDifference: showsRunFeedback && mistake == nil && !isChecked,
         status: phaseLine, problem: problem)
     }
     .accessibilityElement(children: .contain)
@@ -326,37 +327,55 @@ private struct CodeRunnerCanvas: View {
   }
 
   /// A refusal's own way on takes Run's place, as Try again does; with none, Run stays, disabled,
-  /// until the refusal lifts, with the notice under it. Checked, Run stays, disabled, so nothing
-  /// moves at the verdict, and after a miss the working code's toggle takes Start over's place.
+  /// until the refusal lifts, with the notice under it. Checked, Run and the notice stay, so
+  /// nothing moves at the verdict, and after a miss the working code's toggle takes Start over's
+  /// place, and the bar takes back the place a way on took, in the room the taller of the two
+  /// holds from the start.
   private func runControls(refusal limit: HelpLimit?) -> some View {
-    // Start over stays once checked, unable, as Run does: the bar keeps its shape at the check.
-    let hasUndo = !edits.isEmpty || run != nil
-    let resetAction: (() -> Void)? = hasUndo ? { reset() } : nil
+    VStack(alignment: .leading, spacing: 12) {
+      if let limit, limit.hasWayOn {
+        ZStack(alignment: .topLeading) {
+          runBar(limit: limit)
+            .opacity(canRevealSolution ? 1 : 0)
+            .disabled(!canRevealSolution)
+            .accessibilityHidden(!canRevealSolution)
 
-    return VStack(alignment: .leading, spacing: 12) {
-      if limit?.hasWayOn != true || canRevealSolution {
-        CodeRunBar(
-          status: needsRetry ? .failed : runtime,
-          hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
-          canRun: !isChecked && limit == nil,
-          run: { startRun() },
-          retry: retry,
-          canRetry: !isChecked,
-          reset: resetAction,
-          canReset: !isChecked,
-          showsWorkingCode: isExploring ? nil : $showsWorkingCode,
-          offersWorkingCode: canRevealSolution,
-          shortcut: nil)
-      }
+          LimitNotice(limit: limit, kind: .runs, actionSize: .large)
+            .opacity(canRevealSolution ? 0 : 1)
+            .disabled(canRevealSolution)
+            .accessibilityHidden(canRevealSolution)
+        }
+      } else {
+        runBar(limit: limit)
 
-      if let limit, !isChecked {
-        LimitNotice(limit: limit, kind: .runs, actionSize: .large)
+        if let limit {
+          LimitNotice(limit: limit, kind: .runs, actionSize: .large)
+        }
       }
     }
     // The notice leaves as a short break ends, so the bar, which stays, says that Run is back.
     .announcesStatus(
       refusal?.isShortBreak == true && isRefusalLifted
         ? String(localized: HelpLimit.tryAgainNow) : nil)
+  }
+
+  private func runBar(limit: HelpLimit?) -> some View {
+    // Start over stays once checked, unable, as Run does: the bar keeps its shape at the check.
+    let hasUndo = !edits.isEmpty || run != nil
+    let resetAction: (() -> Void)? = hasUndo ? { reset() } : nil
+
+    return CodeRunBar(
+      status: needsRetry ? .failed : runtime,
+      hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
+      canRun: !isChecked && limit == nil,
+      run: { startRun() },
+      retry: retry,
+      canRetry: !isChecked,
+      reset: resetAction,
+      canReset: !isChecked,
+      showsWorkingCode: isExploring ? nil : $showsWorkingCode,
+      offersWorkingCode: canRevealSolution,
+      shortcut: nil)
   }
 
   private var header: some View {
