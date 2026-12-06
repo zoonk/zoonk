@@ -115,9 +115,12 @@ export function startGoalAudienceBuild({
     const { hash, state } = await readAudienceInputs({ goal, tx });
     const currentVerdict = hash !== null && hash === goal.audienceEvidenceHash;
 
-    const practitioner = goal.audienceChoice
-      ? goal.audienceChoice === "practitioner"
-      : !timedOut && currentVerdict && goal.audienceJudgedPractitioner === true;
+    const inferred =
+      currentVerdict && !timedOut
+        ? goal.audienceJudgedPractitioner
+        : goal.audience === "practitioner";
+
+    const practitioner = goal.audienceChoice ? goal.audienceChoice === "practitioner" : inferred;
 
     const audience = practitioner ? ("practitioner" as const) : null;
 

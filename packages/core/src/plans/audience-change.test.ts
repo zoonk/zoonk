@@ -6,6 +6,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
+import { getGoal } from "../goals/get-goal";
+import { updateGoal } from "../goals/update-goal";
 import { offerAudienceFromWindow } from "../sessions/_utils/audience-window-offer";
 import { type ClosedLivingPlanWindow } from "../sessions/_utils/living-plan-window";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -266,6 +268,67 @@ describe("audience changes", () => {
     ).resolves.toBeNull();
   });
 
+  it.each([
+    { kind: "language", targetLanguage: "es" },
+    { kind: "exam" },
+    { details: { courseStart: { chapterId: null } }, kind: "learn" },
+  ] as const)("hides and refuses an audience change for an unsupported goal (%j)", async (data) => {
+    const { goal, user } = await setup();
+    await prisma.goal.update({ data, where: { id: goal.id } });
+
+    await expect(getGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
+
+    await expect(
+      changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),
+    ).resolves.toMatchObject({ status: "notFound" });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audienceChoice: null,
+    });
+
+    await expect(listOwed(user.id)).resolves.not.toContainEqual(
+      expect.objectContaining({ kind: "rebuildGoalCurriculum" }),
+    );
+  });
+
+  it.each([true, false])(
+    "reverting a pending switch keeps only the separately owed country work (%s)",
+    async (changeCountry) => {
+      const { goal, user } = await setup({ subjectIsDiscipline: null });
+      const input = { timeZone: TIME_ZONE };
+
+      await expect(getGoal(goal.id)).resolves.toMatchObject({
+        goal: { audience: { built: "general", choice: null } },
+      });
+
+      await changeOwnLevel({ goalId: goal.id, input: { ...input, audience: "practitioner" } });
+
+      if (changeCountry) {
+        await updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
+      }
+
+      await expect(listOwed(user.id)).resolves.toContainEqual(
+        expect.objectContaining({
+          input: {
+            audience: "practitioner",
+            goalId: goal.id,
+            ...(changeCountry && { otherChanges: true }),
+          },
+          kind: "rebuildGoalCurriculum",
+        }),
+      );
+
+      await changeOwnLevel({ goalId: goal.id, input: { ...input, audience: "general" } });
+
+      const owed = await listOwed(user.id);
+      const rebuilds = owed.filter(({ kind }) => kind === "rebuildGoalCurriculum");
+
+      expect(rebuilds.map((task) => task.input)).toStrictEqual(
+        changeCountry ? [{ goalId: goal.id }] : [],
+      );
+    },
+  );
+
   it("choosing the audience the lessons are already written for only records the choice", async () => {
     const { goal, user } = await setup();
 
@@ -333,8 +396,8 @@ describe("audience changes", () => {
     await expect(offerFromWindow({ goal, planId: plan.id, result: "hard" })).resolves.toBeNull();
   });
 
-  it("offers lessons for the field after an easy window with go-deeper taps on two screens", async () => {
-    const { goal, plan, user } = await setup();
+  it("offers a legacy goal lessons for the field after go-deeper taps on two screens", async () => {
+    const { goal, plan, user } = await setup({ subjectIsDiscipline: null });
 
     const libraryStepId = await makeDeeperScreen();
 

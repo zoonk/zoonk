@@ -34,7 +34,12 @@ async function verifyAudienceReplacement({
 
   const current = await findAudienceGoal(tx, goalId);
 
-  if (!current || goal.audienceChoice || goal.planRevealedAt || !goal.audienceJudgedAt) {
+  if (
+    !current ||
+    goal.audienceChoice ||
+    goal.planRevealedAt ||
+    goal.audienceJudgedPractitioner === null
+  ) {
     throw new Error("The audience verdict no longer applies to this curriculum.");
   }
 

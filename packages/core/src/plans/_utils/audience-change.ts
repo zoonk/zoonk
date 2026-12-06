@@ -1,8 +1,7 @@
 import "server-only";
 import { type Goal, type PlanChange, type TransactionClient } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
-import { z } from "zod";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { findAudienceGoal, readAudienceInputs } from "../../goals/_utils/goal-audience-evidence";
+import { readGoalRebuildRequest, setGoalRebuildAudience } from "../../goals/goal-rebuild-follow-up";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type PlanOperation } from "../plan-contract";
 import { type AudienceCause, type AudienceMove, type LessonAudience } from "../planner/plan-effect";
@@ -23,8 +22,6 @@ type AudienceGoal = Pick<Goal, "audience" | "audienceChoice" | "id" | "userId">;
 
 type SetAudience = Extract<PlanOperation, { kind: "setAudience" }>;
 
-const owedAudienceSchema = z.object({ audience: z.enum(["general", "practitioner"]) });
-
 export function getBuiltAudience(goal: Pick<Goal, "audience">): LessonAudience {
   return goal.audience === "practitioner" ? "practitioner" : "general";
 }
@@ -35,25 +32,6 @@ export function findAudienceOperation(
   return operations.find((operation): operation is SetAudience => operation.kind === "setAudience");
 }
 
-export async function readOwedAudience({
-  db,
-  goal,
-}: {
-  db: TransactionClient;
-  goal: Pick<Goal, "id" | "userId">;
-}): Promise<LessonAudience | null> {
-  const owed = await db.followUp.findUnique({
-    select: { failedAt: true, input: true },
-    where: { userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId } },
-  });
-
-  if (!owed || owed.failedAt || !isJsonObject(owed.input)) {
-    return null;
-  }
-
-  return owedAudienceSchema.safeParse(owed.input).data?.audience ?? null;
-}
-
 async function readCurrentAudience({
   db,
   goal,
@@ -61,7 +39,8 @@ async function readCurrentAudience({
   db: TransactionClient;
   goal: AudienceGoal;
 }): Promise<LessonAudience> {
-  return (await readOwedAudience({ db, goal })) ?? getBuiltAudience(goal);
+  const owed = await readGoalRebuildRequest({ db, goal });
+  return (owed?.failed ? null : owed?.audience) ?? getBuiltAudience(goal);
 }
 
 function getCause(evidence: AudienceEvidence): AudienceCause {
@@ -154,6 +133,7 @@ export async function writeAudienceProposal({
   day,
   evidence,
   goal,
+  onDayTaken,
   planId,
   tx,
 }: {
@@ -161,6 +141,7 @@ export async function writeAudienceProposal({
   day?: string;
   evidence: AudienceEvidence;
   goal: AudienceGoal;
+  onDayTaken?: () => Promise<void>;
   planId: string;
   tx: TransactionClient;
 }): Promise<{ changeId: string } | null> {
@@ -177,6 +158,7 @@ export async function writeAudienceProposal({
   }
 
   if (day && (await hasDayCard({ day, planId, tx }))) {
+    await onDayTaken?.();
     return null;
   }
 
@@ -224,23 +206,15 @@ export async function writeAudienceChoice({
   goal: AudienceGoal;
   tx: TransactionClient;
 }): Promise<boolean> {
-  const current = await readCurrentAudience({ db: tx, goal });
-
   if (goal.audienceChoice !== audience) {
     await tx.goal.update({ data: { audienceChoice: audience }, where: { id: goal.id } });
   }
 
-  if (current === audience) {
-    return false;
-  }
-
-  await oweFollowUps({
+  return setGoalRebuildAudience({
+    audience: getBuiltAudience(goal) === audience ? undefined : audience,
     db: tx,
-    followUps: [{ input: { audience, goalId: goal.id }, kind: "rebuildGoalCurriculum" }],
-    userId: goal.userId,
+    goal,
   });
-
-  return true;
 }
 
 export async function acceptAudience({
@@ -255,12 +229,26 @@ export async function acceptAudience({
   const refusal = await writeLearnerChange(
     { lockPlanIds: [context.plan.id], userId: context.goal.userId },
     async (tx) => {
+      const goal = await findAudienceGoal(tx, context.goal.id);
+
+      if (!goal || goal.userId !== context.goal.userId) {
+        return unchanged({ status: "conflict" as const });
+      }
+
+      const payload = parsePlanChangePayload(change.payload);
+      const evidence = payload.audienceEvidence;
+
+      if (evidence?.startsWith("verdict:")) {
+        const { hash } = await readAudienceInputs({ goal, tx });
+
+        if (!hash || hash !== goal.audienceEvidenceHash || evidence !== `verdict:${hash}`) {
+          return unchanged({ status: "conflict" as const });
+        }
+      }
+
       const { count } = await tx.planChange.updateMany({
         data: {
-          payload: toPlanChangePayload({
-            ...parsePlanChangePayload(change.payload),
-            fromProposal: true,
-          }),
+          payload: toPlanChangePayload({ ...payload, fromProposal: true }),
           status: "applied",
         },
         where: { id: change.id, planId: context.plan.id, status: "proposed" },
@@ -270,7 +258,6 @@ export async function acceptAudience({
         return unchanged({ status: "conflict" as const });
       }
 
-      const goal = await tx.goal.findUniqueOrThrow({ where: { id: context.goal.id } });
       await writeAudienceChoice({ audience, goal, tx });
 
       return null;

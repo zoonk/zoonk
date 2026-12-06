@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { findAudienceGoal } from "../../goals/_utils/goal-audience-evidence";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getBuiltAudience, writeAudienceProposal } from "../../plans/_utils/audience-change";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
@@ -70,7 +71,7 @@ export async function offerAudienceFromWindow({
   tx: TransactionClient;
   window: ClosedLivingPlanWindow;
 }): Promise<{ changeId: string } | null> {
-  if (!goal.plan || !goal.planRevealedAt) {
+  if (!goal.plan || !goal.planRevealedAt || !(await findAudienceGoal(tx, goal.id))) {
     return null;
   }
 
@@ -82,7 +83,7 @@ export async function offerAudienceFromWindow({
     return writeAudienceProposal({ ...offer, audience: "general", evidence: "hardWindow" });
   }
 
-  if (window.result !== "easy" || built !== "general" || goal.subjectIsDiscipline !== true) {
+  if (window.result !== "easy" || built !== "general" || goal.subjectIsDiscipline === false) {
     return null;
   }
 

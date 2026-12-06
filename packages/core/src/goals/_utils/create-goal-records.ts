@@ -101,11 +101,12 @@ export async function insertGoalWithPlan(
   }: GoalRecord & {
     /** The learner reaches this goal's plan without a reveal, so none is owed. */
     planShown?: boolean;
-    replacesGoal?: Pick<Goal, "audience" | "id">;
+    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
   },
 ): Promise<void> {
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const { examSubjects, ...details } = draft.details ?? {};
+  const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
 
   const country = await resolveNewGoalCountry({
     courseCountry: courseStart?.country,
@@ -130,7 +131,8 @@ export async function insertGoalWithPlan(
 
   await tx.goal.create({
     data: {
-      audience: courseStart ? courseStart.audience : replacesGoal?.audience,
+      audience: courseStart ? courseStart.audience : audience,
+      audienceChoice,
       contentCountry: country.contentCountry,
       dailyMinutes,
       details: {
@@ -148,7 +150,7 @@ export async function insertGoalWithPlan(
       planRevealedAt: planShown ? new Date() : null,
       primaryCourseId: draft.primaryCourseId ?? null,
       prompt: draft.prompt,
-      replacesGoalId: replacesGoal?.id,
+      replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
       studyTime: input.studyTime,
       subjectIsDiscipline,

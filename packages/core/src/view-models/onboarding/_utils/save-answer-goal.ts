@@ -5,6 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { hasCountryReading } from "../../../goals/_utils/goal-content-country";
 import { saveMetadataInTransaction } from "../../../goals/_utils/goal-metadata";
+import { oweGoalCurriculumRebuild } from "../../../goals/goal-rebuild-follow-up";
 import { getPlacementPreparation } from "../../../learner/placement/_utils/placement-preparation";
 import { oweExamCountryResearch } from "../../../library/exams/exam-country";
 import { parsePlanGraph } from "../../../plans/planner/plan-state";
@@ -90,16 +91,11 @@ async function saveGoalAnswer({ current, data, input, own, tx }: AnswerGoal): Pr
       ? await getPlacementPreparation({ goal: current, plan: current.plan, tx })
       : [];
 
-  await oweFollowUps({
-    db: tx,
-    followUps: [
-      ...placement,
-      ...(needsCurriculumRebuild({ current, data, input })
-        ? [{ input: { goalId: current.id }, kind: "rebuildGoalCurriculum" as const }]
-        : []),
-    ],
-    userId: current.userId,
-  });
+  await oweFollowUps({ db: tx, followUps: placement, userId: current.userId });
+
+  if (needsCurriculumRebuild({ current, data, input })) {
+    await oweGoalCurriculumRebuild({ db: tx, goal: current });
+  }
 
   return true;
 }

@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
+import { canChooseGoalAudience, findAudienceGoal } from "../goals/_utils/goal-audience-evidence";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getOwnLevel } from "../learner/placement/placement-contract";
@@ -121,13 +122,18 @@ async function chooseAudience({
 }: {
   audience: LessonAudience;
   context: PlanContext;
-}): Promise<PlanChangeView | null> {
+}): Promise<PlanChangeView | null | "notFound"> {
   const { goal, plan } = context;
 
   const changeId = await writeLearnerChange(
     { lockPlanIds: [plan.id], userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const current = await findAudienceGoal(tx, goal.id);
+
+      if (!current || current.userId !== goal.userId || !canChooseGoalAudience(current)) {
+        return unchanged("notFound" as const);
+      }
+
       const switched = await writeAudienceChoice({ audience, goal: current, tx });
       const operations = [{ audience, kind: "setAudience" as const }];
 
@@ -160,6 +166,10 @@ async function chooseAudience({
       return change.id;
     },
   );
+
+  if (changeId === "notFound") {
+    return changeId;
+  }
 
   revalidatePlanTags(goal.userId);
 
@@ -215,6 +225,10 @@ export async function changeOwnLevel({
     const audienceChange = input.audience
       ? await chooseAudience({ audience: input.audience, context })
       : null;
+
+    if (audienceChange === "notFound") {
+      return { status: "notFound" };
+    }
 
     const levelChange = input.level
       ? await changeLevel({ context, goalId, level: input.level })
