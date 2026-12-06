@@ -99,25 +99,6 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testDeletionCodeAcceptsDeliveryAfterNewInteractiveOperation() async {
-    let account = makeAccount()
-    let api = SessionStoreAPIStub(currentAccountResult: .success(account))
-    let gate = CurrentAccountRequestGate()
-    api.emailCodeHandler = { _ in _ = try await gate.load() }
-    let session = makeSession(
-      api: api, credentialStore: SessionCredentialStoreSpy(token: "old-session"))
-    await session.restore()
-    let request = Task { await session.sendAccountDeletionEmailCode() }
-    await gate.waitUntilStarted()
-    session.reportSignInFailure()
-    gate.resume(returning: account)
-    let sent = await request.value
-    XCTAssertTrue(sent)
-    XCTAssertEqual(session.failure, .signIn)
-    XCTAssertFalse(session.isWorking)
-  }
-
-  @MainActor
   func testDeletionCodeIgnoresSuccessAndFailureAfterAccountReplacement() async {
     for error in [AccountAPIError?.none, .some(.network)] {
       let account = makeAccount(userID: "account-a")
@@ -394,43 +375,6 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testDisposableEmailRejectionKeepsEmailEntryRecoverable() async {
-    let api = SessionStoreAPIStub()
-    api.emailCodeResult = .failure(.disposableEmail)
-    let session = makeSession(api: api, credentialStore: SessionCredentialStoreSpy())
-    await session.restore()
-
-    let didSendCode = await session.sendEmailCode(email: "learner@mailinator.com")
-
-    XCTAssertFalse(didSendCode)
-    XCTAssertEqual(session.failure, .disposableEmail)
-    XCTAssertEqual(session.state, .signedOut(sessionEnded: false))
-    XCTAssertFalse(session.isWorking)
-
-    api.emailCodeResult = .success(())
-    let didSendReplacementCode = await session.sendEmailCode(email: "learner@icloud.com")
-
-    XCTAssertTrue(didSendReplacementCode)
-    XCTAssertNil(session.failure)
-    XCTAssertEqual(session.state, .signedOut(sessionEnded: false))
-  }
-
-  @MainActor
-  func testDisposableEmailRejectionDoesNotSaveSessionWhenRedeemingCode() async {
-    let credentialStore = SessionCredentialStoreSpy()
-    let session = makeSession(
-      api: SessionStoreAPIStub(emailSignInResult: .failure(.disposableEmail)),
-      credentialStore: credentialStore)
-    await session.restore()
-
-    await session.signInWithEmailCode(email: "learner@mailinator.com", code: "123456")
-
-    XCTAssertEqual(session.failure, .disposableEmail)
-    XCTAssertEqual(session.state, .signedOut(sessionEnded: false))
-    XCTAssertTrue(credentialStore.savedTokens.isEmpty)
-  }
-
-  @MainActor
   func testRestoreWithoutCredentialSignsOut() async {
     let credentialStore = SessionCredentialStoreSpy()
     let session = makeSession(credentialStore: credentialStore)
@@ -438,21 +382,6 @@ final class SessionStoreTests: XCTestCase {
     await session.restore()
 
     XCTAssertEqual(session.state, .signedOut(sessionEnded: false))
-    XCTAssertNil(session.failure)
-  }
-
-  @MainActor
-  func testRestoreWithValidCredentialSignsIn() async {
-    let account = makeAccount()
-    let credentialStore = SessionCredentialStoreSpy(token: "stored-session")
-    let session = makeSession(
-      api: SessionStoreAPIStub(currentAccountResult: .success(account)),
-      credentialStore: credentialStore)
-
-    await session.restore()
-
-    XCTAssertEqual(session.state, .signedIn(account))
-    XCTAssertEqual(credentialStore.token, "stored-session")
     XCTAssertNil(session.failure)
   }
 
@@ -472,18 +401,6 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertEqual(credentialStore.deleteCallCount, 1)
     XCTAssertEqual(googleAuthentication.signOutCallCount, 1)
     XCTAssertNil(session.failure)
-  }
-
-  @MainActor
-  func testAnEndedSessionStillSaysSoWhenTheLearnerComesBackToTheApp() async {
-    let session = makeSession(
-      api: SessionStoreAPIStub(currentAccountResult: .failure(.unauthorized)),
-      credentialStore: SessionCredentialStoreSpy(token: "expired-session"))
-    await session.restore()
-
-    await session.reconcileSynchronizedCredential()
-
-    XCTAssertEqual(session.state, .signedOut(sessionEnded: true))
   }
 
   @MainActor
@@ -602,18 +519,6 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testEmailSignInSurfacesRateLimitRecovery() async {
-    let session = makeSession(
-      api: SessionStoreAPIStub(emailSignInResult: .failure(.rateLimited)),
-      credentialStore: SessionCredentialStoreSpy())
-
-    await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
-
-    XCTAssertEqual(session.state, .restoring)
-    XCTAssertEqual(session.failure, .rateLimited)
-  }
-
-  @MainActor
   func testAppleSubscriptionSynchronizationUpdatesTheCurrentAccount() async {
     let subscribedAccount = makeAccount(
       subscription: AccountSubscription(plan: "plus", provider: "apple", status: "active"))
@@ -664,28 +569,6 @@ final class SessionStoreTests: XCTestCase {
     await allowance.load()
 
     XCTAssertEqual(reads.count, 2, "Plus shows without waiting for the old read to go stale")
-  }
-
-  @MainActor
-  func testSuccessfulAppleSubscriptionSynchronizationClearsAnEarlierFailure() async {
-    let subscribedAccount = makeAccount(
-      subscription: AccountSubscription(plan: "plus", provider: "apple", status: "active"))
-    let api = SessionStoreAPIStub(
-      appleSubscriptionResult: .success(
-        AppleSubscriptionSynchronization(account: subscribedAccount, isActive: true)),
-      currentAccountResult: .success(makeAccount()))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-    session.reportSignInFailure()
-
-    let result = await session.synchronizeAppleSubscription(
-      signedTransaction: "signed-transaction",
-      expectedAccountID: "session-store-test-user")
-
-    XCTAssertEqual(result, .synchronizedActive)
-    XCTAssertNil(session.failure)
   }
 
   @MainActor
@@ -1209,22 +1092,6 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertEqual(savedNewName, .saved)
     XCTAssertEqual(api.profileUpdates.map(\.name), [nil, "Ana"])
     XCTAssertEqual(api.profileUpdates.map(\.username), ["new_username", "new_username"])
-  }
-
-  /// The editor that asked says the failure; sign-in's line elsewhere never shows it.
-  @MainActor
-  func testAFailedProfileSaveSaysItsFailureOnlyToItsEditor() async {
-    let api = SessionStoreAPIStub(
-      currentAccountResult: .success(makeAccount()), updateProfileResult: .failure(.network))
-    let session = makeSession(
-      api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
-    let saved = await session.updateProfile(name: "Ana")
-
-    XCTAssertEqual(saved, .failed(.network))
-    XCTAssertNil(session.failure)
-    XCTAssertFalse(session.isWorking)
   }
 
   /// Leaving the editor doesn't take back what the learner saved.

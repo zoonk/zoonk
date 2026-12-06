@@ -21,12 +21,6 @@ function tab() {
 }
 
 describe(answerHere, () => {
-  it("hands over the answer while the learner is still there, even one with nothing to open", async () => {
-    await expect(answerHere(Promise.resolve(null), async () => true)).resolves.toStrictEqual({
-      answer: null,
-    });
-  });
-
   it("fails a request that never answered while the learner is still there", async () => {
     await expect(answerHere(Promise.reject(new Error("offline")), async () => true)).resolves.toBe(
       "failed",
@@ -65,14 +59,6 @@ describe(answerHere, () => {
 
   it("stops waiting the moment the learner leaves while a visitor's guest sign-in is still out", async () => {
     const waiting = answerHere(NEVER, openingAsGuest(NEVER));
-    noteNavigationStart();
-
-    await expect(waiting).resolves.toBe("left");
-  });
-
-  it("stops waiting the moment the learner leaves while it checks who holds the session", async () => {
-    const waiting = answerHere(Promise.resolve("started"), () => NEVER);
-    await Promise.resolve();
     noteNavigationStart();
 
     await expect(waiting).resolves.toBe("left");

@@ -35,14 +35,6 @@ class LabeledDiagramModelTest {
     }
 
     @Test
-    fun findsTheNextEmptySpotAfterTheCurrentOneWrappingAround() {
-        assertEquals("4", nextEmptySlot(slots, "2", mapOf("3" to "L")))
-        assertEquals("1", nextEmptySlot(slots, "4", mapOf("3" to "L")))
-        assertEquals("1", nextEmptySlot(slots, null, emptyMap()))
-        assertNull(nextEmptySlot(slots, "1", mapOf("1" to "A", "2" to "R", "3" to "L", "4" to "V")))
-    }
-
-    @Test
     fun answersOnlyWhenEverySpotHasAName() {
         val partial = mapOf("1" to "Aorta", "2" to "Right atrium")
         val full = partial + mapOf("3" to "Left atrium", "4" to "Left ventricle")

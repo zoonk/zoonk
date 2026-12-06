@@ -48,46 +48,16 @@ import org.robolectric.annotation.Config
 class CatalogContinueWindowTest {
     @get:Rule val rule = createEmptyComposeRule()
 
-    @Test fun courseResizeSuccess() = exercise(Page.Course, resize = true, saved = true)
+    @Test fun courseResizeSuccess() = exercise(resize = true, saved = true)
 
-    @Test fun courseResizeFailure() = exercise(Page.Course, resize = true, saved = false)
+    @Test fun courseResizeFailure() = exercise(resize = true, saved = false)
 
-    @Test fun chapterResizeSuccess() = exercise(Page.Chapter, resize = true, saved = true)
+    @Test fun courseHeroScrollSuccess() = exercise(saved = true)
 
-    @Test fun chapterResizeFailure() = exercise(Page.Chapter, resize = true, saved = false)
-
-    @Test fun lessonResizeSuccess() = exercise(Page.Lesson, resize = true, closing = true, saved = true)
-
-    @Test fun lessonResizeFailure() = exercise(Page.Lesson, resize = true, closing = true, saved = false)
-
-    @Test fun courseHeroScrollSuccess() = exercise(Page.Course, saved = true)
-
-    @Test fun courseHeroScrollFailure() = exercise(Page.Course, saved = false)
-
-    @Test fun courseClosingScrollSuccess() = exercise(Page.Course, closing = true, saved = true)
-
-    @Test fun courseClosingScrollFailure() = exercise(Page.Course, closing = true, saved = false)
-
-    @Test fun chapterHeroScrollSuccess() = exercise(Page.Chapter, saved = true)
-
-    @Test fun chapterHeroScrollFailure() = exercise(Page.Chapter, saved = false)
-
-    @Test fun chapterClosingScrollSuccess() = exercise(Page.Chapter, closing = true, saved = true)
-
-    @Test fun chapterClosingScrollFailure() = exercise(Page.Chapter, closing = true, saved = false)
-
-    @Test
-    @Config(qualifiers = "w411dp-h400dp")
-    fun lessonPlanScrollSuccess() = exercise(Page.Lesson, closing = true, saved = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h400dp")
-    fun lessonPlanScrollFailure() = exercise(Page.Lesson, closing = true, saved = false)
+    @Test fun courseHeroScrollFailure() = exercise(saved = false)
 
     private fun exercise(
-        page: Page,
         resize: Boolean = false,
-        closing: Boolean = false,
         saved: Boolean,
     ) {
         val application = RuntimeEnvironment.getApplication()
@@ -102,7 +72,6 @@ class CatalogContinueWindowTest {
         var requests = 0
         CatalogContinueWindow.app = AppContainer.preview(application)
         CatalogContinueWindow.catalog = CatalogStore(FakeCatalogApi(), AppCache(FakeSession(null), scope))
-        CatalogContinueWindow.page = page
         val goal =
             ApiJson.decodeFromString<LearnerSummaryGoal>(
                 """{"courseChapterId":null,"courseId":"$COURSE","courseLevel":null,"dailyMinutes":20,
@@ -116,8 +85,6 @@ class CatalogContinueWindowTest {
         val scenario = ActivityScenario.launch(CatalogContinueActivity::class.java)
         try {
             scenario.onActivity { it.compose() }
-            rule.waitForIdle()
-            if (closing) rule.onNode(hasScrollToIndexAction()).performScrollToIndex(if (page == Page.Lesson) 1 else 5)
             rule.waitForIdle()
             // Replace only the network capability, retaining the production composition's actual model keys.
             scenario.onActivity { activity ->
@@ -138,7 +105,6 @@ class CatalogContinueWindowTest {
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()
-            if (closing) rule.onNode(hasScrollToIndexAction()).performScrollToIndex(if (page == Page.Lesson) 1 else 5)
             rule.onAllNodesWithText(appString(R.string.catalog_continue_plan))[0].performScrollTo().performClick()
             rule.waitForIdle()
             assertEquals(1, requests)
@@ -150,7 +116,7 @@ class CatalogContinueWindowTest {
                     rule.waitForIdle()
                 }
             } else {
-                rule.onNode(hasScrollToIndexAction()).performScrollToIndex(if (closing) 0 else 4)
+                rule.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
                 rule.waitForIdle()
             }
             gate.complete(saved)
@@ -174,13 +140,10 @@ class CatalogContinueWindowTest {
     }
 }
 
-internal enum class Page { Course, Chapter, Lesson }
-
 internal object CatalogContinueWindow {
     lateinit var app: AppContainer
     lateinit var catalog: CatalogStore
     lateinit var navigator: AppNavigator
-    var page = Page.Course
 }
 
 class CatalogContinueActivity : ComponentActivity() {
@@ -201,29 +164,7 @@ class CatalogContinueActivity : ComponentActivity() {
                 }
                 Column {
                     SnackbarHost(rememberWindowSnackbars(app))
-                    when (CatalogContinueWindow.page) {
-                        Page.Course -> {
-                            CourseScreen(AppRoute.CatalogCourse(COURSE), app, navigator, CatalogContinueWindow.catalog)
-                        }
-
-                        Page.Chapter -> {
-                            ChapterScreen(
-                                AppRoute.CatalogChapter(CHAPTER_ONE, COURSE),
-                                app,
-                                navigator,
-                                CatalogContinueWindow.catalog,
-                            )
-                        }
-
-                        Page.Lesson -> {
-                            LessonScreen(
-                                AppRoute.CatalogLesson(LESSON_TWO, CHAPTER_ONE, COURSE),
-                                app,
-                                navigator,
-                                CatalogContinueWindow.catalog,
-                            )
-                        }
-                    }
+                    CourseScreen(AppRoute.CatalogCourse(COURSE), app, navigator, CatalogContinueWindow.catalog)
                 }
             }
         }

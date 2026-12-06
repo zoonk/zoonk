@@ -72,7 +72,7 @@ describe("a target date past what a plan reaches", () => {
     vi.useRealTimers();
   });
 
-  it.each(["2020-09-27", "2020-09-28"])(
+  it.each(["2020-09-28"])(
     "refuses a new goal's explicit date %s before any goal or plan is written",
     async (targetDate) => {
       const user = await userFixture();

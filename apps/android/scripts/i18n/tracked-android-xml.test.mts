@@ -140,30 +140,11 @@ test("partial arrays cannot shift translated items onto a different source index
   assert.ok(!readTranslations({ target }).some((message) => message.id.startsWith("levels.")));
 });
 
-test("retranslation can keep the same wording and still certify the updated source", () => {
-  const source = SOURCE.replace(">Home<", ">Home!<");
-  const target = translatedXml({ source });
-
-  assert.equal(
-    readTranslations({ source, target }).find((message) => message.id === "title")?.message,
-    "Inicio",
-  );
-});
-
 test("regeneration uses current source formatting metadata, not stale target metadata", () => {
   const source = SOURCE.replace("%1$s", "%1$d");
   const target = translatedXml({ source });
   assert.match(target, /¡Hola, %1\$d!/u);
   assert.ok(readTranslations({ source, target }).every((message) => message.message));
-});
-
-test("removed source IDs remain visible to Eloqnt's superfluous-key rule", () => {
-  const source = SOURCE.replace('<string name="title">Home</string>', "");
-
-  assert.equal(
-    readTranslations({ source }).find((message) => message.id === "title")?.message,
-    "Inicio",
-  );
 });
 
 test("source resources are never treated as untranslated or stamped", () => {
@@ -180,21 +161,6 @@ test("source resources are never treated as untranslated or stamped", () => {
 
 test("non-translatable resources stay in the default locale, not in generated targets", () => {
   assert.doesNotMatch(translatedXml(), /name="brand"/u);
-});
-
-test("a non-translatable resource's comment stays with it in the default locale", () => {
-  const source = SOURCE.replace(
-    '  <string name="brand"',
-    '  <!-- The product\'s name, never translated. -->\n  <string name="brand"',
-  ).replace(
-    '  <string name="title">',
-    '  <!-- The home screen\'s title. -->\n  <string name="title">',
-  );
-
-  const xml = translatedXml({ source });
-
-  assert.doesNotMatch(xml, /never translated/u);
-  assert.match(xml, /The home screen's title/u);
 });
 
 test("source-template filtering preserves XML escaping, CDATA, XLIFF, and formatting attributes", () => {

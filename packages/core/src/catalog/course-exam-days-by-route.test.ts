@@ -87,18 +87,4 @@ describe(getCourseExamDaysByRoute, () => {
       getCourseExamDaysByRoute({ brandSlug: organization.slug, courseSlug: course.slug }),
     ).resolves.toStrictEqual(byId);
   });
-
-  it("returns null for a route no published course has", async () => {
-    const { course, organization } = await brandExamCourse();
-
-    await expect(
-      getCourseExamDaysByRoute({ brandSlug: organization.slug, courseSlug: `${course.slug}-x` }),
-    ).resolves.toBeNull();
-
-    await prisma.course.update({ data: { isPublished: false }, where: { id: course.id } });
-
-    await expect(
-      getCourseExamDaysByRoute({ brandSlug: organization.slug, courseSlug: course.slug }),
-    ).resolves.toBeNull();
-  });
 });

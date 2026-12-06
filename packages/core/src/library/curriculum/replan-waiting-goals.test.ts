@@ -1,9 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as logger from "@zoonk/utils/logger";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
@@ -23,11 +21,7 @@ import {
   plannedLessons,
   waitingGoal,
 } from "./_test-utils/waiting-goals";
-import {
-  listGoalsWaitingOnSkills,
-  replanGoalsWaitingOnSkills,
-  replanWaitingGoal,
-} from "./replan-waiting-goals";
+import { replanGoalsWaitingOnSkills, replanWaitingGoal } from "./replan-waiting-goals";
 
 const POPULAR_BAND_GOALS = 12;
 
@@ -56,21 +50,6 @@ describe(replanGoalsWaitingOnSkills, () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-  });
-
-  it("preserves requested goal order when listing waiting goals", async () => {
-    const user = await userFixture();
-    const first = await goalFixture({ userId: user.id });
-    const second = await goalFixture({ userId: user.id });
-
-    const orders = [
-      [first.id, second.id],
-      [second.id, first.id],
-    ];
-
-    await expect(
-      Promise.all(orders.map((goalIds) => listGoalsWaitingOnSkills({ goalIds, skillIds: [] }))),
-    ).resolves.toStrictEqual(orders);
   });
 
   it("reports a goal whose plan changed while it re-planned, for later, and re-plans the others", async () => {

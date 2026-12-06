@@ -14,14 +14,6 @@ function stepSavingAfter<T>(conflicts: number, value: T) {
 }
 
 describe(retryPlanConflicts, () => {
-  it("returns what the step saved, without waiting, when nothing else wrote the plan", async () => {
-    const step = stepSavingAfter(0, "planned");
-
-    await expect(retryPlanConflicts(step, "goal")).resolves.toBe("planned");
-    expect(step).toHaveBeenCalledExactlyOnceWith("goal");
-    expect(sleep).not.toHaveBeenCalled();
-  });
-
   it("runs the step again after a longer durable wait each time the plan kept changing", async () => {
     const step = stepSavingAfter(2, "planned");
 

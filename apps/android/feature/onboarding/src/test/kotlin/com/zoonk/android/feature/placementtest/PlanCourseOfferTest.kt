@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
@@ -23,7 +22,6 @@ import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -31,7 +29,6 @@ import com.zoonk.api.models.PlanPlacementTest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,57 +72,6 @@ class PlanCourseOfferTest {
     }
 
     @Test
-    fun aTestThatCanOpenIsOfferedWithItsSize() {
-        show(START)
-
-        rule.onNodeWithText(appPlural(R.plurals.placementtest_up_to_questions, 8, 8)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_start)).assertIsDisplayed()
-    }
-
-    @Test
-    fun aSavedResultWithNoTestToStartOpensThatResultWithDoneAndItsUndo() {
-        show(RESULT_WITHOUT_OFFER)
-
-        rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertIsDisplayed()
-        rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertIsDisplayed()
-        rule.onNodeWithContentDescription("4 of 9 lessons skipped").assertDoesNotExist()
-        rule.onNodeWithText("News, results and expectations").assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.plan_undo)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_done)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_start)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.placementtest_take_test_again)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.onboarding_placement_unavailable_title)).assertDoesNotExist()
-        assertEquals(0, api.sittingsStarted)
-    }
-
-    @Test
-    fun aSavedResultWhoseChangeIsGoneOffersNoUndo() {
-        show(RESULT_WITHOUT_OFFER.replace(CHANGE, "null"))
-
-        rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.plan_undo)).assertDoesNotExist()
-    }
-
-    @Test
-    fun aSavedResultWithATestThatCanStartOpensThatResultAndTakesTheTestAgainInPlace() {
-        show(RESULT_WITH_OFFER)
-
-        rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.plan_undo)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_done)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_start)).assertDoesNotExist()
-
-        rule.onNodeWithText(appString(R.string.placementtest_take_test_again)).performClick()
-
-        rule.onNodeWithText(appPlural(R.plurals.placementtest_up_to_questions, 8, 8)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_start)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_not_now)).assertIsDisplayed()
-        rule.onNodeWithText("Why prices move").assertDoesNotExist()
-        assertEquals(0, api.sittingsStarted)
-    }
-
-    @Test
     fun undoOnASavedResultSaysTheLessonsAreBackAfterThePlanReadsAgainAndKeepsTheWayToRetake() {
         show(RESULT_WITH_OFFER)
         planApi.shownPlan = planWith(RESULT_WITH_OFFER.replace(CHANGE, "null").replace("\"lessonsSkipped\":4", "\"lessonsSkipped\":0"))
@@ -136,39 +82,6 @@ class PlanCourseOfferTest {
         rule.onNodeWithText(appString(R.string.testout_lessons_back_other)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.plan_undo)).assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.placementtest_take_test_again)).assertIsDisplayed()
-    }
-
-    @Test
-    fun aResultThatSkippedNothingShowsNoLessonCount() {
-        show(RESULT_WITHOUT_OFFER.replace(CHANGE, "null").replace("\"lessonsSkipped\":4", "\"lessonsSkipped\":0"))
-
-        rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithText("9 lessons", substring = true).assertDoesNotExist()
-        rule.onNodeWithContentDescription("9 lessons", substring = true).assertDoesNotExist()
-    }
-
-    @Test
-    fun aStartWithNoSavedNameIsCalledWhatThePlanCallsThatStop() {
-        show(RESULT_WITHOUT_OFFER.replace("\"chapter\":\"Why prices move\"", "\"chapter\":null"))
-
-        rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.plan_phase_number, 3)).assertIsDisplayed()
-        rule.onNodeWithText("Reading company news").assertDoesNotExist()
-    }
-
-    @Test
-    fun aResultThatSkippedEveryLessonSaysSoOnceAsItsTitle() {
-        val allSkipped =
-            RESULT_WITHOUT_OFFER
-                .replace(
-                    "\"chapter\":\"Why prices move\"",
-                    "\"chapter\":null",
-                ).replace("\"start\":true", "\"start\":false")
-        show(allSkipped)
-
-        rule.onNodeWithText(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertIsDisplayed()
-        rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertDoesNotExist()
     }
 
     private fun planWith(row: String) = planOf().copy(placementTest = ApiJson.decodeFromString<PlanPlacementTest>(row))

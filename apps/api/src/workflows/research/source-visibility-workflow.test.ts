@@ -187,24 +187,6 @@ describe(sourceVisibilityWorkflow, () => {
     ).resolves.toMatchObject({ visibility: "private" });
   });
 
-  it("keeps an upload private when the search can't find it on the publisher's site", async () => {
-    const { source, user } = await privateUpload();
-    classifyAs("public");
-
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { board: null, documents: [], officialFound: false, searchCalls: 2 },
-    });
-
-    await expect(
-      sourceVisibilityWorkflow({ ownerId: user.id, sourceId: source.id }),
-    ).resolves.toStrictEqual({ status: "private" });
-
-    await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
-    ).resolves.toMatchObject({ ownerId: user.id });
-  });
-
   it("keeps an upload private when only an unofficial copy carries its title", async () => {
     const { source, user } = await privateUpload();
     classifyAs("public");

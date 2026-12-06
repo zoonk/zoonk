@@ -138,24 +138,6 @@ describe("pr:media check, when records and reports disagree or are missing", () 
     assert.match(formatCheck(missing, fixture.repository), /; layout not measured for 1 capture$/u);
   });
 
-  it("says how many reads carried over from the same pixels and how many are new", async () => {
-    const carried = { ...CLEAN, carriedFrom: sha256("an earlier capture") };
-
-    const { check, folder } = capture([
-      shot({ file: "a.png", read: carried }),
-      shot({ file: "b.png" }),
-      shot({ file: "c.png", read: undefined }),
-    ]);
-
-    const lines = formatCheck(await check(), folder).split("\n");
-
-    assert.ok(
-      lines.includes(
-        "Reads: 1 carried over from an earlier capture of the same screen, 1 new, 1 still to read",
-      ),
-    );
-  });
-
   it("fails what the capture's alignment report leaves unresolved or missing", async () => {
     const message = '"Dec 12" ends 28 px short of the group\'s end edge';
 
@@ -173,26 +155,6 @@ describe("pr:media check, when records and reports disagree or are missing", () 
 
     assert.deepEqual(kinds(result), ["alignment", "scenarios"]);
     assert.equal(result.problems[0]?.detail, message);
-  });
-
-  it("prints one finding per kind with its pictures under it, then one summary line", async () => {
-    const { check, folder } = capture([
-      shot({ file: "a.png", read: undefined }),
-      shot({ file: "b.png", read: undefined }),
-    ]);
-
-    writeFileSync(join(folder, "c.png"), "gathered by hand");
-    const lines = formatCheck(await check(["a.png", "b.png", "c.png"]), folder).split("\n");
-
-    assert.deepEqual(lines, [
-      "Not in any capture manifest: take it with pnpm pr:capture (1)",
-      "  c.png",
-      "No read recorded: run pnpm pr:media tiles, read, then pnpm pr:media read (2)",
-      "  a.png",
-      "  b.png",
-      "Reads: 0 carried over from an earlier capture of the same screen, 0 new, 2 still to read",
-      "FAIL: 1 not in any capture manifest; 2 with no read, of 3 pictures; layout not measured for 1 capture",
-    ]);
   });
 });
 

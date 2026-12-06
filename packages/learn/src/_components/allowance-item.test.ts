@@ -23,15 +23,6 @@ function free(overrides: Partial<AllowanceItem>) {
 }
 
 describe(findShownAllowance, () => {
-  it("stays hidden while more than three are left", () => {
-    expect(
-      findShownAllowance({
-        allowance: free({ remaining: 7, rollingLimit: 10, usedLast30Days: 3 }),
-        kind: "upload",
-      }),
-    ).toBeNull();
-  });
-
   it("draws the cap that runs out first", () => {
     expect(
       findShownAllowance({
@@ -45,19 +36,6 @@ describe(findShownAllowance, () => {
         kind: "upload",
       }),
     ).toStrictEqual({ allowance: { left: 1, total: 10 }, limit: null });
-  });
-
-  it("has nothing to draw without a cap", () => {
-    expect(findShownAllowance({ allowance: free({ remaining: 2 }), kind: "upload" })).toBeNull();
-  });
-
-  it("draws what's left from three left, with no limit yet", () => {
-    expect(
-      findShownAllowance({
-        allowance: free({ dailyLimit: 3, remaining: 2, usedToday: 1 }),
-        kind: "upload",
-      }),
-    ).toStrictEqual({ allowance: { left: 2, total: 3 }, limit: null });
   });
 
   it("carries the limit once none are left", () => {

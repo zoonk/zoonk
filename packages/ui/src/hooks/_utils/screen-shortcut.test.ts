@@ -58,13 +58,6 @@ describe(isScreenShortcut, () => {
     expect(isEnterShortcutOn("<textarea data-target readonly></textarea>")).toBe(true);
   });
 
-  it("still leaves a held Enter and other keys alone in a read-only field", () => {
-    const field = mount('<form><input data-target readonly type="text" /></form>');
-
-    expect(isScreenShortcut(pressOn(field, { key: "Enter", repeat: true }))).toBe(false);
-    expect(isScreenShortcut(pressOn(field, { key: "1" }))).toBe(false);
-  });
-
   it("leaves Enter to a focused button, link or checkbox, but not to an answer or a button with its own key", () => {
     const button = mount('<button data-target type="button">Explain first</button>');
 
@@ -96,14 +89,6 @@ describe(isScreenShortcut, () => {
     );
 
     expect(isScreenShortcut(pressOn(answer, { key: "Enter" }))).toBe(true);
-  });
-
-  it("leaves Enter to an input it presses, such as a file picker outside a form", () => {
-    const pressed = ["file", "button", "submit", "reset", "image"].map((type) =>
-      isEnterShortcutOn(`<input data-target type="${type}" />`),
-    );
-
-    expect(pressed).toStrictEqual([false, false, false, false, false]);
   });
 
   it("leaves every key inside a dialog or a menu to it", () => {

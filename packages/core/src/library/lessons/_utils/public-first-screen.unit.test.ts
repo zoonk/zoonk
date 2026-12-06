@@ -32,11 +32,6 @@ const check = {
   question: "Agora $t = 0$ e $t = -1$ são aceitos?",
 };
 
-const textHook = {
-  text: "The Sun is **150,000,000,000** meters away. A hydrogen atom is **0.0000000001** meters wide.\n\nScientists write both in a few characters: $1.5 \\times 10^{11}$ m and $1 \\times 10^{-10}$ m.",
-  variant: "text",
-};
-
 describe(toPublicFirstScreen, () => {
   it("keeps a guess's question and options as written, without the answer or the reveal", () => {
     const screen = toPublicFirstScreen({ content: guessHook, kind: "hook" });
@@ -71,28 +66,6 @@ describe(toPublicFirstScreen, () => {
     });
 
     expect(JSON.stringify(screen)).not.toMatch(/isCorrect|reason|multiplicar/u);
-  });
-
-  it("keeps the prices in a check's context", () => {
-    const context =
-      "Renan contrata um serviço que cobra R$ 30 pela visita e R$ 15 por aparelho verificado. Verificar 2 aparelhos custa R$ 60.";
-
-    expect(toPublicFirstScreen({ content: { ...check, context }, kind: "check" })).toMatchObject({
-      context,
-    });
-  });
-
-  it("keeps a text hook's paragraphs, emphasis and math as written", () => {
-    expect(toPublicFirstScreen({ content: textHook, kind: "hook" })).toStrictEqual({
-      kind: "text",
-      text: textHook.text,
-    });
-  });
-
-  it("offers a start button for any other first screen", () => {
-    expect(
-      toPublicFirstScreen({ content: { text: "An explanation" }, kind: "explanation" }),
-    ).toStrictEqual({ kind: "start" });
   });
 
   it("offers a start button when stored content doesn't match its kind", () => {

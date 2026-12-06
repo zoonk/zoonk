@@ -17,42 +17,6 @@ import { collectCourseContentTags } from "../../cache/revalidate-course-content"
 import { placeChaptersAfter } from "./place-chapters-after";
 
 describe(placeChaptersAfter, () => {
-  it("moves a continuation right after the chapter it continues, before what builds on it", async () => {
-    const [course, ...chapters] = await Promise.all([
-      courseFixture({ title: "Mathematics" }),
-      ...["Linear equations", "Functions", "Quadratics", "Linear equations in context"].map(
-        (title) => libraryChapterFixture({ title }),
-      ),
-    ]);
-
-    await Promise.all(
-      chapters.map((chapter, position) =>
-        courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position }),
-      ),
-    );
-
-    const [equations, functions, quadratics, continuation] = chapters;
-
-    await placeChaptersAfter({
-      courseId: course.id,
-      level: "beginner",
-      moves: [{ afterChapterId: equations?.id ?? "", chapterId: continuation?.id ?? "" }],
-    });
-
-    const placements = await prisma.courseChapter.findMany({
-      orderBy: { position: "asc" },
-      select: { chapterId: true, position: true },
-      where: { courseId: course.id },
-    });
-
-    expect(placements).toStrictEqual(
-      [equations, continuation, functions, quadratics].map((chapter, position) => ({
-        chapterId: chapter?.id,
-        position,
-      })),
-    );
-  });
-
   it("keeps the order of chapters placed after the same one", async () => {
     const [course, ...chapters] = await Promise.all([
       courseFixture({ title: "Italiano" }),

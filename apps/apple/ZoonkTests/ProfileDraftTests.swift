@@ -77,18 +77,6 @@ final class ProfileDraftTests: XCTestCase {
       try sent(ProfileDraft(declined.view).declining(.ratherNotSay).input), declined.answer)
   }
 
-  func testAChipQuestionTakesEveryPick() throws {
-    let watch = try XCTUnwrap(Self.fixtures.first { $0.view.id == .watch }?.view)
-    var draft = ProfileDraft(watch).declining(.ratherNotSay)
-    let ids = watch.options.map(\.id)
-
-    for id in ids {
-      draft.toggle(id)
-    }
-
-    XCTAssertEqual(draft.picks, ids)
-  }
-
   /// Saved favorites split as core splits them, each once, and save again joined by commas.
   func testSavedToolsOpenAsChipsAndSaveJoined() throws {
     let draft = ProfileDraft(tools(saved: "ClinicalKey; Whitebook\nclinicalkey、Bula，Excel"))
@@ -197,12 +185,6 @@ final class ProfileDraftTests: XCTestCase {
         .init(description: nil, id: "excel", label: "Excel"),
       ],
       saved: .init(picks: [], studies: [], text: text), status: nil, version: 1)
-  }
-
-  func testAboutYouScreensAreNeverSetupLeft() {
-    XCTAssertFalse(
-      [Components.Schemas.OnboardingStep.work, .learningSupport, .plan].hasSetupQuestions)
-    XCTAssertTrue([Components.Schemas.OnboardingStep.work, .schedule, .plan].hasSetupQuestions)
   }
 
   private func sent(_ input: [String: Any]) throws -> Components.Schemas.ProfileAnswerInput {

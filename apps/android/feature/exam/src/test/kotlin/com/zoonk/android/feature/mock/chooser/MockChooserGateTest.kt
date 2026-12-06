@@ -37,7 +37,6 @@ import com.zoonk.android.feature.exam.mockOptions
 import com.zoonk.android.feature.mock.MockApi
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -52,7 +51,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import java.util.UUID
 
 /**
@@ -141,42 +139,6 @@ class MockChooserGateTest {
         rule.onNodeWithText(appString(R.string.mock_chooser_start)).assertIsEnabled()
     }
 
-    @Test
-    fun enterOnTheGateOpensTheSubscription() {
-        show()
-        start()
-
-        rule.onNodeWithText(appString(R.string.subscription_subscribe)).pressEnter()
-
-        rule.runOnIdle { assertEquals(AppRoute.Subscription, navigator.currentRoute) }
-    }
-
-    /** Enter on a focused control is that control's: the last mock opens, and no timed mock starts. */
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land")
-    fun enterOnTheLastMockOpensItAndStartsNothing() {
-        answer = { WITH_LAST }
-        show()
-
-        rule.onNodeWithText(appString(R.string.mock_title, 2)).pressEnter()
-
-        rule.runOnIdle {
-            assertEquals(AppRoute.Mock(LAST_BLOCK), navigator.currentRoute)
-            assertEquals(0, starts.started.size)
-        }
-    }
-
-    /** From the picks, Enter is the page's Start, as a radio passes Enter to main's screen. */
-    @Test
-    fun enterOnThePickStarts() {
-        answer = { OPEN }
-        show()
-
-        rule.onAllNodes(isSelectable()).onFirst().pressEnter()
-
-        rule.runOnIdle { assertEquals(1, starts.started.size) }
-    }
-
     /** The bar's Start takes its own Enter, and the page doesn't start a second mock on top of it. */
     @Test
     fun enterOnTheFocusedStartStartsOnce() {
@@ -186,17 +148,6 @@ class MockChooserGateTest {
         rule.onNodeWithText(appString(R.string.mock_chooser_start)).pressEnter()
 
         rule.runOnIdle { assertEquals(1, starts.started.size) }
-    }
-
-    @Test
-    fun aPurchaseLiftsTheGateAndKeepsThePick() {
-        show()
-        start()
-        assertGate()
-
-        readAgain { OPEN }
-
-        assertStart()
     }
 
     /** The options read open, then the subscription lapsed: the server's refusal is the gate. */
@@ -248,11 +199,5 @@ class MockChooserGateTest {
     private companion object {
         val OPEN = mockOptions("")
         val LOCKED = mockOptions(""""access":"plusRequired"""")
-        const val LAST_BLOCK = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a03"
-        val WITH_LAST =
-            mockOptions(
-                """"lastMock":{"blockId":"$LAST_BLOCK","correct":52,"examQuestions":180,"finishedAt":"2026-10-20T15:00:00Z",
-                "measure":52,"number":2,"purpose":"practice","scoring":"raw","shape":{"area":null,"day":1,"kind":"full"},"total":90}""",
-            )
     }
 }

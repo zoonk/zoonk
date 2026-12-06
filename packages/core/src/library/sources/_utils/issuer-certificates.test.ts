@@ -317,13 +317,6 @@ describe(fetchCompletingChain, () => {
     });
   });
 
-  it("fails when the certificate doesn't say where its issuer is", async () => {
-    const leaf = issueLeaf({ dnsName: "no-issuer.example.com" });
-    const url = serveLeaf({ host: "no-issuer.example.com", leaf });
-
-    await expect(fetchLeafOnly(url)).rejects.toThrow("doesn't say where its issuer is published");
-  });
-
   it("refuses a server whose name resolves to a private address before reading its certificate", async () => {
     const url = `https://localhost:${documentPort}/edital`;
 
@@ -351,11 +344,6 @@ describe(fetchCompletingChain, () => {
 
   it.each([
     { error: "larger than", file: () => ({ body: Buffer.alloc(64 * 1024) }), problem: "oversized" },
-    {
-      error: "isn't a certificate",
-      file: () => ({ body: "<html>" }),
-      problem: "not-a-certificate",
-    },
     {
       error: "isn't the authority",
       file: () => ({

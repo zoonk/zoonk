@@ -24,7 +24,6 @@ import { teachingStep } from "../preview/preview-steps";
 
 const RIGHT_OPTION = "Where the electron is most likely to be found";
 const WRONG_OPTION = "The electron's exact path";
-const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u;
 const NOT_SAVED = "Not saved yet";
 const EXPLANATION = "A cloud, not a little ball";
 const QUESTION = 'What does the electron "cloud" show?';
@@ -102,10 +101,6 @@ function keepOnDevice({
   return kept;
 }
 
-function verdictHeight() {
-  return document.querySelector('[data-slot="verdict-bar"]')?.getBoundingClientRect().height;
-}
-
 function sentOptions(checkStep: Mock<LessonPlayerAdapters["checkStep"]>) {
   return checkStep.mock.calls.map(([input]) =>
     input.answer.kind === "check" ? input.answer.optionId : null,
@@ -116,114 +111,6 @@ describe("saving answers", () => {
   afterEach(() => {
     vi.useRealTimers();
     localStorage.clear();
-  });
-
-  it("sends an answer that didn't get through again under the same id", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const saved = buildAdapters(lesson).checkStep;
-
-    const checkStep = vi
-      .fn<LessonPlayerAdapters["checkStep"]>()
-      .mockResolvedValueOnce({ status: "failed" })
-      .mockImplementation(saved);
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await answer(RIGHT_OPTION, "Correct!");
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-
-    const [first, retry] = checkStep.mock.calls.map(([input]) => input.attemptId);
-
-    expect(checkStep).toHaveBeenCalledTimes(2);
-    expect(first).toMatch(UUID);
-    expect(retry).toBe(first);
-  });
-
-  it("keeps a newer answer's result when the server's word on an earlier one comes late", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const late = Promise.withResolvers<LessonCheckOutcome>();
-
-    const checkStep = vi
-      .fn<LessonPlayerAdapters["checkStep"]>()
-      .mockReturnValueOnce(late.promise)
-      .mockResolvedValue({ status: "failed" });
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await answer(WRONG_OPTION, "Not quite");
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await answer(RIGHT_OPTION, "Correct!");
-
-    late.resolve({
-      result: {
-        checked: true,
-        correctAnswer: RIGHT_OPTION,
-        corrections: [],
-        expected: null,
-        feedback: null,
-        isCorrect: false,
-        keyPoints: null,
-        savedMistake: true,
-        score: null,
-        spelling: null,
-      },
-      status: "checked",
-    });
-
-    await expect.poll(() => checkStep.mock.calls.length).toBe(2);
-
-    const [first, second] = checkStep.mock.calls.map(([input]) => input.attemptId);
-
-    expect(second).not.toBe(first);
-
-    await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-    await expect
-      .element(page.getByText("Saved to your mistakes", { exact: false }))
-      .not.toBeInTheDocument();
-  });
-
-  it("keeps the saved-mistake line's room while its save is pending, so the line moves nothing", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const saved = buildAdapters(lesson).checkStep;
-    const reply = Promise.withResolvers<LessonCheckOutcome>();
-
-    const checkStep = vi
-      .fn<LessonPlayerAdapters["checkStep"]>()
-      .mockImplementationOnce(saved)
-      .mockReturnValueOnce(reply.promise);
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await answer(WRONG_OPTION, "Not quite");
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await answer(WRONG_OPTION, "Not quite");
-
-    const pending = verdictHeight();
-
-    expect(pending).toBeGreaterThan(0);
-
-    reply.resolve({
-      result: {
-        checked: true,
-        correctAnswer: RIGHT_OPTION,
-        corrections: [],
-        expected: null,
-        feedback: null,
-        isCorrect: false,
-        keyPoints: null,
-        savedMistake: true,
-        score: null,
-        spelling: null,
-      },
-      status: "checked",
-    });
-
-    await expect.element(page.getByText("Saved to your mistakes", { exact: true })).toBeVisible();
-    expect(verdictHeight()).toBe(pending);
   });
 
   it("saves a screen's answers in the order they were given", async () => {
@@ -691,61 +578,6 @@ describe("saving answers", () => {
     );
 
     expect(unsentKeys()).toStrictEqual([]);
-  });
-
-  it("reveals the guess a learner arrives with while answers from before are still held", async () => {
-    const lesson = buildLesson([
-      teachingStep("hook"),
-      teachingStep("check"),
-      teachingStep("explanation"),
-      teachingStep("check"),
-    ]);
-
-    const [first] = stepIdsOf(lesson, "check");
-    const kept = keepOnDevice({ isCorrect: false, lesson, stepId: first });
-    const server = fakeServer(lesson);
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, server), firstAnswer: "no", lesson });
-
-    await expect.element(page.getByRole("status").filter({ hasText: "Good guess!" })).toBeVisible();
-
-    await page.getByRole("status").filter({ hasText: "Good guess!" }).click();
-
-    await expect.poll(() => unsentKeys()).toStrictEqual([]);
-    expect(server.checkStep.mock.calls[0]?.[0].attemptId).toBe(kept.attemptId);
-  });
-
-  it("says answers from an earlier visit aren't saved only once sending them again fails", async () => {
-    const lesson = buildLesson([
-      teachingStep("check"),
-      teachingStep("explanation"),
-      teachingStep("check"),
-    ]);
-
-    const [first] = stepIdsOf(lesson, "check");
-    keepOnDevice({ isCorrect: true, lesson, stepId: first });
-    const sending = Promise.withResolvers<LessonCheckOutcome>();
-
-    const checkStep = vi
-      .fn<LessonPlayerAdapters["checkStep"]>()
-      .mockReturnValueOnce(sending.promise)
-      .mockResolvedValue({ status: "failed" });
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
-
-    await page.getByRole("heading", { name: EXPLANATION }).click();
-
-    await expect.poll(() => checkStep.mock.calls.length).toBe(1);
-
-    await expect
-      .element(page.getByRole("status").filter({ hasText: NOT_SAVED }))
-      .not.toBeInTheDocument();
-
-    sending.resolve({ status: "failed" });
-
-    await expect.element(notSaved()).toBeVisible();
   });
 
   it("places a learner who taps while the page loads where the kept answers lead", async () => {

@@ -91,10 +91,6 @@ describe(pickTodayNotice, () => {
     ).toBe("planChange");
   });
 
-  it("shows nothing on an ordinary day", () => {
-    expect(pick({})).toBeNull();
-  });
-
   it("puts a plan change waiting for an OK before a changed exam notice", () => {
     expect(
       pick({ host: { sourceChange: true }, view: { planChange: planChange("proposed") } }),

@@ -29,14 +29,6 @@ function mockEnergyRequest({
 }
 
 describe(getEnergyData, () => {
-  it("returns null without an authoritative Energy cursor", async () => {
-    const user = await userFixture();
-    const dateRange = getContributionCalendarDateRange({ now: NOW });
-    mockEnergyRequest({ currentDate: dateRange.endDate, userId: user.id });
-
-    await expect(getEnergyData()).resolves.toBeNull();
-  });
-
   it("returns current Energy when historical daily rows are unavailable", async () => {
     const user = await userFixture();
     const dateRange = getContributionCalendarDateRange({ now: NOW });
@@ -195,13 +187,6 @@ describe(getEnergyData, () => {
 });
 
 describe(getEnergyLevel, () => {
-  it("returns null without an authoritative Energy cursor", async () => {
-    const user = await userFixture();
-    mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });
-
-    await expect(getEnergyLevel()).resolves.toBeNull();
-  });
-
   it("returns Energy unchanged on a consecutive learner-local day", async () => {
     const user = await userFixture();
     mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });

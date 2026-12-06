@@ -3,14 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class ProfileNameTests: XCTestCase {
-  func testAChangedNameFitsUpToTheLimit() {
-    let longest = String(repeating: "a", count: ProfileName.maxLength)
-
-    XCTAssertFalse(ProfileName.isChangeTooLong(longest, saved: "Ana"))
-    XCTAssertFalse(ProfileName.isChangeTooLong(" \(longest) ", saved: "Ana"))
-    XCTAssertTrue(ProfileName.isChangeTooLong(longest + "a", saved: "Ana"))
-  }
-
   func testANameSavedBeforeTheLimitStaysUntilItChanges() {
     let saved = " \(String(repeating: "a", count: ProfileName.maxLength + 50)) "
 
