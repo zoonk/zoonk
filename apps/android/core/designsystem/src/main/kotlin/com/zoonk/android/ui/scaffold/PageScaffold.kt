@@ -44,6 +44,7 @@ import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.ui.components.ICON_BUTTON_BLANK
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.WithStatusAction
+import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
 
 /**
@@ -79,7 +80,7 @@ fun PageScaffold(
     TextStartsOnLayoutStart {
         WithStatusAction(enabled = bottomBar == null) { retry ->
             Scaffold(
-                modifier = Modifier.pageFocus(focus).then(modifier),
+                modifier = Modifier.pageFocus(focus).then(modifier).layoutPageMargin(pageMargin()),
                 topBar = {
                     // Across an unfolded book's fold the title ends at the fold. The actions keep their slot at the bar's end, past
                     // the fold, so what they opened stays open as the book folds.

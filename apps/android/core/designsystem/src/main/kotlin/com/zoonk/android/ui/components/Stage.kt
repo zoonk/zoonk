@@ -126,12 +126,14 @@ fun Stage(
                 BookStage(fold, room, center, content)
                 return@CompositionLocalProvider
             }
+            val margin = if (center) 24.dp else TASK_MARGIN
             Column(
                 Modifier
                     .fillMaxSize()
+                    .layoutPageMargin(margin)
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = room)
-                    .padding(horizontal = if (center) 24.dp else TASK_MARGIN)
+                    .padding(horizontal = margin)
                     .padding(
                         top =
                             if (center) {
@@ -171,7 +173,12 @@ private fun BookStage(
 ) {
     Layout(
         content = { BookPageScope.content() },
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = room),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .layoutPageMargin(BOOK_MARGIN)
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = room),
     ) { measurables, constraints ->
         val margin = BOOK_MARGIN.roundToPx()
         val before = fold.start.roundToPx()
