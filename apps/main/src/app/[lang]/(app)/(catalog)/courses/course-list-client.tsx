@@ -2,6 +2,7 @@
 
 import { CatalogBackToTop } from "@/components/catalog/catalog-back-to-top";
 import { CourseMark } from "@/components/catalog/course-mark";
+import { ForProfessionalsMark } from "@/components/catalog/for-professionals-mark";
 import { LessonCountDuration } from "@/components/public/lesson-count-duration";
 import { Link } from "@/i18n/navigation";
 import { getTotalDuration } from "@/lib/public/total-duration";
@@ -21,7 +22,7 @@ import {
 import { useInfiniteList } from "@zoonk/ui/hooks/use-infinite-list";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { getFirstSentence } from "@zoonk/utils/string";
-import { BriefcaseIcon, Loader2Icon, PencilLineIcon, RefreshCwIcon } from "lucide-react";
+import { Loader2Icon, PencilLineIcon, RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { loadMoreCourses } from "./actions";
 import {
@@ -52,7 +53,6 @@ function useDurationLabel(totalMinutes: number) {
  * share its title.
  */
 function CourseMeta({ course }: { course: CourseWithOrg }) {
-  const t = useExtracted();
   const duration = useDurationLabel(course.estimatedMinutes);
   const forProfessionals = course.audience === "practitioner";
 
@@ -69,18 +69,7 @@ function CourseMeta({ course }: { course: CourseWithOrg }) {
             key: "lessonCountDuration",
           },
         ]}
-        lead={
-          forProfessionals && (
-            <span className="inline-flex items-center gap-1 align-middle font-sans">
-              <BriefcaseIcon aria-hidden="true" className="size-3.5" />
-              {t({
-                description:
-                  "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.",
-                message: "For professionals",
-              })}
-            </span>
-          )
-        }
+        lead={forProfessionals && <ForProfessionalsMark />}
       />
     </span>
   );

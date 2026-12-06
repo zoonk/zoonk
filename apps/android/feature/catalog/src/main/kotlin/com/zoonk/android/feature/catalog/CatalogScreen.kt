@@ -27,7 +27,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -482,8 +480,6 @@ internal fun firstSentence(
 
 private const val LOAD_AHEAD = 4
 
-private const val PRACTITIONER = "practitioner"
-
 @Composable
 private fun CourseMeta(
     course: CourseResult,
@@ -493,10 +489,7 @@ private fun CourseMeta(
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         if (forProfessionals) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(painterResource(R.drawable.ic_work), contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
-                Text(stringResource(R.string.catalog_for_professionals), color = muted, style = MaterialTheme.typography.bodySmall)
-            }
+            ForProfessionalsMark(MaterialTheme.typography.bodySmall)
         }
         if (forProfessionals && course.lessonCount > 0) {
             Text(

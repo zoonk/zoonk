@@ -193,15 +193,15 @@ private struct ContentCountryFacts: View {
   let forProfessionals: Bool
 
   var body: some View {
-    FactSegments(facts)
+    FactSegments(facts: facts)
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
   }
 
-  private var facts: [String] {
+  private var facts: [FactSegments.Fact] {
     [
-      forProfessionals ? forProfessionalsText() : nil,
-      country.map { contentCountryLine($0.name) },
+      forProfessionals ? forProfessionalsFact() : nil,
+      country.map { FactSegments.Fact(text: contentCountryLine($0.name)) },
     ].compactMap(\.self)
   }
 }

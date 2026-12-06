@@ -1,3 +1,4 @@
+import { ForProfessionalsMark } from "@/components/catalog/for-professionals-mark";
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getExtracted } from "next-intl/server";
@@ -21,12 +22,6 @@ export async function ContentCountryLine({
   }
 
   const parts = [
-    forProfessionals &&
-      t({
-        description:
-          "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.",
-        message: "For professionals",
-      }),
     country &&
       t({
         description:
@@ -38,7 +33,7 @@ export async function ContentCountryLine({
 
   return (
     <p className="text-muted-foreground mt-3 text-sm">
-      <FactSegments facts={parts} />
+      <FactSegments facts={parts} lead={forProfessionals && <ForProfessionalsMark />} />
     </p>
   );
 }

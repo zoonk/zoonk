@@ -201,9 +201,7 @@ func firstSentence(_ text: String?) -> String? {
 }
 
 func courseCardFacts(_ course: CourseSummary) -> [FactSegments.Fact] {
-  let professionals =
-    course.audience == "practitioner"
-    ? [FactSegments.Fact(text: forProfessionalsText(), face: .sans, symbol: "briefcase")] : []
+  let professionals = course.audience == "practitioner" ? [forProfessionalsFact()] : []
 
   let length =
     courseLengthText(lessonCount: course.lessonCount, minutes: course.estimatedMinutes)
@@ -212,10 +210,14 @@ func courseCardFacts(_ course: CourseSummary) -> [FactSegments.Fact] {
   return professionals + length
 }
 
-func forProfessionalsText() -> String {
-  String(
-    localized: "For professionals", table: "Courses",
-    comment:
-      "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone."
-  )
+/// Two public courses can share a title: this tells the one written for people who work in its
+/// field apart, in the catalog and on its page.
+func forProfessionalsFact() -> FactSegments.Fact {
+  FactSegments.Fact(
+    text: String(
+      localized: "For professionals", table: "Courses",
+      comment:
+        "Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone."
+    ),
+    face: .sans, symbol: "briefcase")
 }
