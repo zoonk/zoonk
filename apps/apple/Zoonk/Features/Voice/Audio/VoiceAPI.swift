@@ -15,7 +15,8 @@ struct VoiceAPI: Sendable {
     studySessionId: String?,
     recording: VoiceRecording,
     token: String,
-    mistake: SpokenMistakeTarget? = nil
+    mistake: SpokenMistakeTarget? = nil,
+    sayItBlockId: String? = nil
   ) async throws -> Refusable<Components.Schemas.SpokenAnswerGrade> {
     try await clients.perform(token: token) { client in
       var parts: [Components.Schemas.SpokenAnswerRequest] = [
@@ -53,6 +54,11 @@ struct VoiceAPI: Sendable {
         if let mockId = mistake.mockId {
           parts.append(.mockId(.init(payload: .init(body: HTTPBody(mockId)))))
         }
+      }
+
+      // A practice or review block's say-it, graded once for its block.
+      if mistake == nil, let sayItBlockId {
+        parts.append(.blockId(.init(payload: .init(body: HTTPBody(sayItBlockId)))))
       }
 
       let output = try await client.createSpokenAnswer(

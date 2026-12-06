@@ -12,6 +12,7 @@ struct QuestionBlockScreen: View {
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
+  @Environment(\.spokenAnswerRecording) private var recording
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<QuestionBlockRun> = .loading
 
@@ -125,7 +126,8 @@ struct QuestionBlockScreen: View {
         QuestionBlockRun(
           detail: detail,
           client: LiveQuestionBlockClient(
-            practice: practice, sessionId: sessionId, blockId: blockId))
+            practice: practice, sessionId: sessionId, blockId: blockId),
+          canSayIt: SayItStepView.canSayIt(canRecord: recording.input != nil))
       )
     } catch let error as APIError {
       if error == .unauthorized { await session.expire(identity) }
@@ -168,6 +170,14 @@ struct QuestionBlockView: View {
         // In a session, the session's screen tells the block's story and ends on Up next.
         if onFinished == nil {
           BlockFinishedView(completion: completion) { dismiss() }
+        }
+      } else if run.state.isSayingIt, let sayIt = run.sayIt {
+        SayItStepView(
+          sayIt: sayIt, sessionId: sessionId, blockId: run.detail.block.id,
+          segments: run.state.segments, index: run.state.index, onCantAnswer: onRefresh,
+          onRefresh: onRefresh
+        ) { isCorrect in
+          Task { await run.saidIt(isCorrect: isCorrect) }
         }
       } else {
         PracticeTaskLayout(

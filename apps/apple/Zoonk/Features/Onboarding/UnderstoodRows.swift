@@ -11,6 +11,7 @@ enum UnderstoodField: String, Equatable, Sendable {
   case targetScore
   case targetRegion
   case contentCountry
+  case languageFocus
   case studyTime
 
   enum Editor {
@@ -43,6 +44,17 @@ struct UnderstoodRow: Identifiable, Equatable {
   var choiceDates: [String] = []
   /// A language goal's aim is edited by picking one of these levels, never as free text.
   var aimChoices: [String] = []
+  /// A language goal's focus, edited by picking one of the two, and whether its calls need a
+  /// subscription.
+  var focus: UnderstoodFocus?
+
+  /// Edited by picking from a list, which its button opens.
+  var picksFromList: Bool { !aimChoices.isEmpty || focus != nil }
+}
+
+struct UnderstoodFocus: Equatable {
+  let value: LanguageFocus
+  let callsRequirePlus: Bool
 }
 
 struct UnderstoodSource: Equatable {
@@ -106,9 +118,12 @@ struct UnderstoodFacts: Decodable {
 enum UnderstoodRows {
   /// `countryAsked` keeps the country's row after the learner clears it, so they can pick again.
   /// `today` is the draft's day in its zone, as core counts the goal's days.
+  /// `callsRequirePlus`: without a subscription a language plan's calls are locked, so its focus
+  /// says so.
   static func rows(
     for goal: Components.Schemas.UnderstoodGoal,
     countryAsked: Bool = false,
+    callsRequirePlus: Bool = false,
     today: String,
     locale: Locale = .current
   ) -> [UnderstoodRow] {
@@ -159,6 +174,10 @@ enum UnderstoodRows {
       }
     }
 
+    if let focus = goal.languageFocus.flatMap({ LanguageFocus(rawValue: $0.rawValue) }) {
+      rows.append(focusRow(focus, callsRequirePlus: callsRequirePlus))
+    }
+
     if let levelNote = text(facts.details?.levelNote) {
       rows.append(
         UnderstoodRow(
@@ -175,6 +194,24 @@ enum UnderstoodRows {
     }
 
     return rows
+  }
+
+  /// Main's focus row: shown for both values, so a reading that missed what the learner asked for
+  /// can be corrected before the plan is built.
+  static func focusRow(_ focus: LanguageFocus, callsRequirePlus: Bool) -> UnderstoodRow {
+    UnderstoodRow(
+      id: "languageFocus",
+      label: LocalizedStringResource(
+        "What to practice most", table: "Plan",
+        comment:
+          "Titles the choice of what a language plan practices most: conversation, or every skill evenly."
+      ),
+      value: focus.name,
+      note: focus == .conversation
+        ? LanguageFocus.conversationLine(callsRequirePlus: callsRequirePlus) : nil,
+      field: .languageFocus,
+      editValue: focus.rawValue,
+      focus: UnderstoodFocus(value: focus, callsRequirePlus: callsRequirePlus))
   }
 
   /// A country-dependent goal's country, once the words or where the learner lives named it; a

@@ -225,6 +225,10 @@ private struct PlanPhaseRow: View {
 
     ForEach(showsAll ? rows : Array(rows[window])) { chapter in
       PlanChapterRow(context: context, chapter: chapter)
+
+      if let call = chapter.unitCall {
+        PlanUnitCallRow(call: call, context: context)
+      }
     }
 
     if hidden > 0 {
@@ -1116,8 +1120,8 @@ struct PlanMarkedRow<Mark: View>: View {
 }
 
 /// Says what a challenge is under its row, since a learner meets one before they've ever taken one.
-/// Main's `PhaseCheckpointMark`: what ends a phase, a call for a language and the Trickster's face
-/// otherwise.
+/// Main's `PhaseCheckpointMark`: what ends a phase, a call for a language (the conversation mark
+/// every call wears) and the Trickster's face otherwise.
 struct PhaseCheckpointMark: View {
   let isLanguage: Bool
 
@@ -1126,10 +1130,7 @@ struct PhaseCheckpointMark: View {
   var body: some View {
     Group {
       if isLanguage {
-        Image(systemName: "mic")
-          .typeStyle(.rowTitle)
-          .imageScale(.medium)
-          .foregroundStyle(Color(.foreground))
+        KindMark(kind: .conversation)
       } else {
         TricksterCharacter(faceOnly: true)
           .frame(width: faceSize, height: faceSize)

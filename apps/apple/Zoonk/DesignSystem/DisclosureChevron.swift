@@ -45,19 +45,31 @@ extension View {
   func disclosurePlus() -> some View {
     HStack(spacing: 12) {
       self.environment(\.rowHasChevron, true)
-      DisclosurePlus()
+      DisclosureMark()
+    }
+    .contentShape(.rect)
+  }
+
+  /// A row that's locked: the lock in the chevron's slot, as main's locked path rows.
+  func disclosureLock() -> some View {
+    HStack(spacing: 12) {
+      self.environment(\.rowHasChevron, true)
+      DisclosureMark(symbol: "lock")
     }
     .contentShape(.rect)
   }
 }
 
-/// The plus that ends a row starting something new, drawn as `DisclosureChevron` is.
-struct DisclosurePlus: View {
+/// The plus that ends a row starting something new, or the lock on one that opens what it needs,
+/// drawn as `DisclosureChevron` is.
+struct DisclosureMark: View {
+  var symbol = "plus"
+
   @ScaledMetric(relativeTo: .body) private var systemInset = 5.0 / 3
   @ScaledMetric(relativeTo: .body) private var slot = 16.5
 
   var body: some View {
-    Image(systemName: "plus")
+    Image(systemName: symbol)
       .font(.body.weight(.semibold))
       .imageScale(.small)
       .foregroundStyle(Color(.tertiaryLabel))
