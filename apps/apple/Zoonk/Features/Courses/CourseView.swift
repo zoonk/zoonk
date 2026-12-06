@@ -310,7 +310,7 @@ struct CheckLine<Content: View>: View {
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
       Image(systemName: "checkmark")
-        .foregroundStyle(.success)
+        .foregroundStyle(.mutedForeground)
         .markColumn()
         .layoutPart(.mark)
         .accessibilityHidden(true)
