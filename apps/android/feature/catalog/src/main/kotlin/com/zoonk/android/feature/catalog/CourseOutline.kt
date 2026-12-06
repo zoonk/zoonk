@@ -40,6 +40,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimateAreas
 import com.zoonk.api.models.CoursePlanExample
@@ -75,7 +76,7 @@ internal fun CourseOutline(
         } else {
             listOfNotNull(
                 pluralStringResource(R.plurals.catalog_chapters, chapters.size, chapters.size),
-                pluralStringResource(R.plurals.catalog_short_lessons, lessonCount, lessonCount).takeIf { lessonCount > 0 },
+                pluralStringResource(R.plurals.catalog_plan_lessons, lessonCount, lessonCount).takeIf { lessonCount > 0 },
             ).factsLine()
         }
 
@@ -239,7 +240,7 @@ internal fun OutlineZone(
                     Text(
                         aside,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
                     )
                 }
                 if (closedSummary != null && !open) {

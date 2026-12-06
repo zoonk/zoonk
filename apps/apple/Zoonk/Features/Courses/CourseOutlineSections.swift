@@ -103,6 +103,7 @@ struct CourseOutlineSections: View {
     Section {
       if let lead {
         Text(lead)
+          .layoutSectionText()
       }
 
       if chapters.isEmpty {
@@ -115,10 +116,12 @@ struct CourseOutlineSections: View {
             .foregroundStyle(.mutedForeground)
             .accessibilityHidden(true)
         }
+        .layoutSectionText()
       }
     } header: {
       SectionTitle(
-        Text("Course outline", tableName: "Courses", comment: "Header of a course's outline")
+        Text("Course outline", tableName: "Courses", comment: "Header of a course's outline"),
+        role: .section
       ) {
         if let size = sizeFacts(chapters) {
           FactSegments(size)
@@ -163,8 +166,8 @@ struct CourseOutlineSections: View {
     }
 
     let lessonText = String(
-      localized: "\(lessons.count) short lessons", table: "Courses",
-      locale: .appLanguage, comment: "How many lessons a course or a chapter has")
+      localized: "\(lessons.count) lessons", table: "Courses",
+      locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
     return [chapterText, lessonText]
   }
 }
@@ -228,6 +231,7 @@ private struct OutlineZoneLabel<Title: View>: View {
           Text(verbatim: chapter.title)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .layoutPart(.note, text: Text(verbatim: chapter.title))
         }
       }
     }
@@ -287,6 +291,7 @@ private struct UnwrittenLevel: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.note)
       }
       .accessibilityElement(children: .combine)
     }
@@ -314,6 +319,7 @@ private struct LevelTitle: View {
   private var title: some View {
     Text(level.localizedTitle)
       .typeStyle(.body.weight(.semibold))
+      .layoutPart(.label, text: Text(level.localizedTitle))
   }
 
   @ViewBuilder
@@ -382,6 +388,7 @@ private struct CourseAreaOutline: View {
             OutlineZoneLabel(chapters: areaChapters, expanded: isExpanded.wrappedValue) {
               Text(name)
                 .typeStyle(.body.weight(.semibold))
+                .layoutPart(.label, text: Text(name))
             }
           }
         }
