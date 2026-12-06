@@ -4,11 +4,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { claimUsage } from "../../entitlements/claim-usage";
-import {
-  type RecordedOutcome,
-  type RefusedOutcome,
-  getAnswerAttemptId,
-} from "../../learner/_utils/answer-once";
+import { type RecordedOutcome, type RefusedOutcome } from "../../learner/_utils/answer-once";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import { findClosingAnswer } from "../../lesson-player/_utils/answer-recording";
@@ -22,7 +18,7 @@ import {
   namesGradedRecording,
 } from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
-import { readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
+import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
 import { gradeSpokenRecording } from "./_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
@@ -123,12 +119,10 @@ export async function gradeSpokenAnswer({
     return { status: "notFound" };
   }
 
-  const recordingId = fields.attemptId
-    ? getAnswerAttemptId({
-        key: fields.attemptId,
-        questionId: `lesson-recording:${stepId}`,
-        userId,
-      })
+  const { attemptId: lessonRecordingKey } = fields;
+
+  const recordingId = lessonRecordingKey
+    ? await getLessonRecordingId({ lessonRecordingKey, stepId, userId })
     : crypto.randomUUID();
 
   const usage = await claimUsage({ kind: "assist", targetId: recordingId });
@@ -165,7 +159,7 @@ export async function gradeSpokenAnswer({
     };
   };
 
-  if (!fields.attemptId) {
+  if (!lessonRecordingKey) {
     const result = await hear();
     return result.status === "heard" ? countOrHold({ ...result, step, userId }) : result;
   }
@@ -180,7 +174,7 @@ export async function gradeSpokenAnswer({
   let result = await runAnswerGrade({
     ...claim,
     acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
-    grade: hear,
+    grade: async () => ({ ...(await hear()), lessonRecordingKey }),
   });
 
   if (result.status === "ready" && result.result.status === "heard") {
@@ -189,7 +183,10 @@ export async function gradeSpokenAnswer({
     result = await runAnswerGrade({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
-      grade: () => countOrHold({ ...heard, step, userId }),
+      grade: async () => ({
+        ...(await countOrHold({ ...heard, step, userId })),
+        lessonRecordingKey,
+      }),
     });
   }
 

@@ -1,4 +1,5 @@
 import { del, list } from "@vercel/blob";
+import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -137,5 +138,27 @@ describe("held take lifecycle", () => {
     expect(deletedFiles).not.toContain(recordingUrl);
     expect(deletedFiles).not.toContain(recordingPath);
     expect(sweep?.status).toBe("fulfilled");
+  });
+
+  it("the same lesson recording retried after guest linking retains its original take", async () => {
+    const [{ grade, take, user }, account] = await Promise.all([
+      learnerInLesson({ guest: true }),
+      userFixture(),
+    ]);
+
+    await linkGuestAccount({ account, guestUserId: user.id });
+    mockSession(account.id);
+    vi.mocked(transcribeSpeech).mockClear();
+
+    await expect(sayInLesson(take)).resolves.toMatchObject({
+      attemptId: grade.attemptId,
+      disputeId: grade.attemptId,
+    });
+
+    expect(transcribeSpeech).not.toHaveBeenCalled();
+
+    await expect(disputeSpokenTake({ takeId: grade.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
   });
 });
