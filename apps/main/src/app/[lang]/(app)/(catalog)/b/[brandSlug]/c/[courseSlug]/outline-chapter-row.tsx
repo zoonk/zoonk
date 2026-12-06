@@ -38,8 +38,9 @@ const ROW_STATION_CLASS = "top-[1.6875rem]";
 const CHAPTER_LINK_CLASS =
   "focus-visible:ring-ring/50 relative inline-block rounded-md outline-none before:absolute before:inset-x-0 before:-top-4 before:-bottom-1.5 before:min-w-11 hover:underline hover:underline-offset-4 focus-visible:ring-[3px]";
 
+/** The same padding around every name, one line or two, so the space between names is even and each target 44px. */
 const LESSON_LINK_CLASS =
-  "hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-sm outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px]";
+  "hover:text-foreground focus-visible:ring-ring/50 block w-fit rounded-sm py-3 outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px]";
 
 function ChapterLessonLinks({
   chapter,
