@@ -61,6 +61,13 @@ const understoodGoalSchema = z
       description:
         "Ready for POST /goals once the learner confirms or edits it. `details` holds what the words said, the questions they already answered and the onboarding the goals share (`onboardingId`, the draft's id).",
     }),
+    examCountries: z
+      .array(z.string())
+      .optional()
+      .meta({
+        description:
+          "Exam goals the app asks whose exam it is: ISO 3166-1 alpha-2 codes of the countries the exam's name could belong to, offered first in that question. The goal takes it from the stored card, never from a request",
+      }),
     examDates: z
       .array(examDateSchema)
       .meta({

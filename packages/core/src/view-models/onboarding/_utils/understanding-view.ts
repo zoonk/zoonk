@@ -107,6 +107,11 @@ function understoodCountry({
   }
 }
 
+/** Beside the draft, not in its details: a stored card's details lose core-only keys when read back. */
+function withExamCountries({ examCountries }: UnderstoodGoal): { examCountries?: string[] } {
+  return examCountries && examCountries.length > 0 ? { examCountries } : {};
+}
+
 async function toGoalView({
   answered,
   context,
@@ -130,7 +135,6 @@ async function toGoalView({
   const details = compactDetails({
     answered: getGoalAnswered({ answered, goal }),
     classTest: goal.classTest,
-    examCountries: goal.examCountries,
     examDay: goal.examDay,
     examMonth: goal.examMonth,
     examName: goal.examName,
@@ -160,6 +164,7 @@ async function toGoalView({
 
   return {
     ...(goal.breadth && { breadth: goal.breadth }),
+    ...withExamCountries(goal),
     contentCountry: goal.countryDependent
       ? toContentCountryView({
           code: contentCountry,

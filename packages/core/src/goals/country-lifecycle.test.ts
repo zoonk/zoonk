@@ -281,11 +281,8 @@ describe("country onboarding lifecycle", () => {
           {
             contentCountry: null,
             countryDependent: true,
-            draft: {
-              details: { examCountries: ["PL", "AT"], examName: "Matura" },
-              kind: "exam",
-              title,
-            },
+            draft: { details: { examName: "Matura" }, kind: "exam", title },
+            examCountries: ["PL", "AT"],
           },
         ],
         status: "goals",

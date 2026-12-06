@@ -53,9 +53,12 @@ type NewGoalCountry = {
   source: CountrySource;
 };
 
-/** The countries whose exam the reading said the goal's could be, when it asked whose it is. */
-export function readExamCountries(details: unknown): string[] {
-  const codes = isJsonObject(details) ? details.examCountries : undefined;
+/**
+ * The countries whose exam the reading said the goal's could be, when it asks whose it is: from a
+ * goal's details or the stored card's goal entry.
+ */
+export function readExamCountries(holder: unknown): string[] {
+  const codes = isJsonObject(holder) ? holder.examCountries : undefined;
 
   return Array.isArray(codes)
     ? codes.filter((code): code is string => typeof code === "string" && isCountryCode(code))
@@ -94,8 +97,7 @@ function resolveExamCountry({
   const { countryDependent, saved } = readUnderstoodCountry(understood);
   const chosen = draft.contentCountry === undefined ? saved : draft.contentCountry;
   const country = isChosenCountry(chosen) ? chosen : null;
-  const card = isJsonObject(understood) && isJsonObject(understood.draft) ? understood.draft : {};
-  const examCountries = country ? [] : readExamCountries(card.details);
+  const examCountries = country ? [] : readExamCountries(understood);
 
   return {
     contentCountry: country,
