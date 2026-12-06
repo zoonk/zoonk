@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
+import { parseArgs } from "node:util";
 import { type ReadCatalog, packageAt, readCatalogs } from "./catalogs.ts";
 import {
   type Group,
@@ -8,6 +9,7 @@ import {
   addressOf,
   groupsOf,
   hasTranslation,
+  isWeb,
   wordingOf,
 } from "./groups.ts";
 import { withCatalogLock } from "./lock.ts";
@@ -30,32 +32,45 @@ function snapshotOf({
   );
 }
 
+type Run = { snapshot: Snapshot; retranslated: Set<string>; locales?: Set<string> };
+
+/** What Eloqnt wrote in this run, including a requested retranslation that came back word for word. */
 function isFresh({
   occurrence,
   locale,
-  snapshot,
+  run,
 }: {
   occurrence: Occurrence;
   locale: string;
-  snapshot: Snapshot;
+  run: Run;
 }) {
-  const before = snapshot.get(addressOf(occurrence))?.[locale];
-  return hasTranslation(occurrence, locale) && occurrence.message.translations[locale] !== before;
+  const before = run.snapshot.get(addressOf(occurrence))?.[locale];
+
+  const isRequested =
+    run.retranslated.has(occurrence.message.id) && (run.locales?.has(locale) ?? true);
+
+  const isChanged = occurrence.message.translations[locale] !== before;
+  return hasTranslation(occurrence, locale) && (isChanged || isRequested);
 }
 
 type Conflict = { group: Group; locale: string; fresh: Occurrence[] };
 
 /** What Eloqnt just wrote is the newest wording of its string, so it replaces every other copy's. */
-function spreadsOfFresh({ group, snapshot }: { group: Group<ReadCatalog>; snapshot: Snapshot }) {
+function spreadsOfFresh({ group, run }: { group: Group<ReadCatalog>; run: Run }) {
   const locales = group.occurrences[0]?.catalog.locales ?? [];
 
   return locales.map((locale) => {
     const fresh = group.occurrences.filter(
       (occurrence) =>
-        snapshot.has(addressOf(occurrence)) && isFresh({ locale, occurrence, snapshot }),
+        run.snapshot.has(addressOf(occurrence)) && isFresh({ locale, occurrence, run }),
     );
 
-    const wordings = new Set(fresh.map((occurrence) => wordingOf({ locale, occurrence })));
+    const keepAddedExact = fresh.every((occurrence) => isWeb(occurrence));
+
+    const wordings = new Set(
+      fresh.map((occurrence) => wordingOf({ keepAddedExact, locale, occurrence })),
+    );
+
     const [from] = fresh;
 
     if (!from) {
@@ -89,6 +104,20 @@ function reportConflicts(conflicts: Conflict[]) {
 
 const packageName = packageAt(process.cwd());
 const translateArguments = process.argv.slice(2);
+
+const { values: requested } = parseArgs({
+  allowPositionals: true,
+  args: translateArguments,
+  options: { id: { multiple: true, type: "string" }, locale: { multiple: true, type: "string" } },
+  strict: false,
+});
+
+/** Eloqnt takes comma-separated `--id` and `--locale` lists. */
+function listOf(value: unknown) {
+  const items = Array.isArray(value) ? value : [];
+  return items.flatMap((item) => (typeof item === "string" ? item.split(",") : []));
+}
+
 const isHelp = translateArguments.includes("--help") || translateArguments.includes("-h");
 
 if (isHelp) {
@@ -102,11 +131,18 @@ if (isHelp) {
       needsFill({ locale, occurrence: copy.native }),
     );
 
-    const snapshot = snapshotOf({ catalogs: await readCatalogs(), packageName });
+    const locales = listOf(requested.locale);
+
+    const run: Run = {
+      locales: locales.length > 0 ? new Set(locales) : undefined,
+      retranslated: new Set(listOf(requested.id)),
+      snapshot: snapshotOf({ catalogs: await readCatalogs(), packageName }),
+    };
+
     execFileSync("eloqnt", ["translate", ...translateArguments], { stdio: "inherit" });
 
     const results = groupsOf(await readCatalogs()).flatMap((group) =>
-      spreadsOfFresh({ group, snapshot }),
+      spreadsOfFresh({ group, run }),
     );
 
     const spreads = results.flatMap((result) => result.spreads);

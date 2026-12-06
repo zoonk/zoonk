@@ -60,6 +60,7 @@ function plainShape(english: string): Shape {
     numbers: new Set(),
     selectors: [],
     sourceExact: new Set(),
+    tags: [],
     words: english.trim().split(/\s+/u).length,
   };
 }

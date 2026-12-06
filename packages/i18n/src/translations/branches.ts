@@ -40,16 +40,45 @@ function hasPound(plural: PluralElement, key: string) {
   return found.value;
 }
 
-/** The message a learner reads when a plural takes the branch `key`, or undefined when that branch shows the count. */
-function branchMessage({ message, key }: { message: string; key: string }) {
+/**
+ * The message a learner reads when a plural takes the branch `key`. The English branch has to leave the count out to
+ * stand for a native string; a translation's branch that shows it reads with the number written as the locale writes
+ * it, as the web shows it at that count.
+ */
+function branchMessage({
+  message,
+  key,
+  shown,
+}: {
+  message: string;
+  key: string;
+  shown?: { count: number; locale: string };
+}) {
   const plural = topPlural(message);
   const option = plural?.options[key];
 
-  if (!plural?.location || !option?.location || hasPound(plural, key)) {
+  if (!plural?.location || !option?.location || (!shown && hasPound(plural, key))) {
     return;
   }
 
-  const inner = message.slice(option.location.start.offset + 1, option.location.end.offset - 1);
+  const start = option.location.start.offset + 1;
+  const end = option.location.end.offset - 1;
+  const number = shown ? new Intl.NumberFormat(shown.locale).format(shown.count) : "";
+  const pounds: number[] = [];
+
+  walk(option.value, (element) => {
+    if (element.type === TYPE.pound && element.location) {
+      pounds.push(element.location.start.offset);
+    }
+  });
+
+  const inner = pounds
+    .toSorted((first, second) => second - first)
+    .reduce(
+      (text, at) => `${text.slice(0, at - start)}${number}${text.slice(at - start + 1)}`,
+      message.slice(start, end),
+    );
+
   return `${message.slice(0, plural.location.start.offset)}${inner}${message.slice(plural.location.end.offset)}`;
 }
 
@@ -64,7 +93,7 @@ function branchFor({ message, count, locale }: { message: string; count: number;
   const exact = `=${count}`;
   const category = new Intl.PluralRules(locale, { type: plural.pluralType }).select(count);
   const key = [exact, category, "other"].find((candidate) => plural.options[candidate]);
-  return key ? branchMessage({ key, message }) : undefined;
+  return key ? branchMessage({ key, message, shown: { count, locale } }) : undefined;
 }
 
 function webBranches<Item extends Occurrence>(occurrences: Item[]) {
@@ -126,7 +155,7 @@ export function branchCopiesOf<Item extends Occurrence>(occurrences: Item[]): Br
     });
 }
 
-/** The web branch's translation in `locale`, written for the native copy, or undefined when that branch shows the count. */
+/** The web branch's translation in `locale`, written for the native copy. */
 export function branchTranslation({ copy, locale }: { copy: BranchCopy; locale: string }) {
   const translation = copy.web.message.translations[locale];
 

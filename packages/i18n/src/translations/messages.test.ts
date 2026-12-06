@@ -210,6 +210,85 @@ describe(rewrite, () => {
     ).toBe("{count, plural, one {Ouvre dans # jour} other {Ouvre dans # jours}}");
   });
 
+  it("reads a web tag's words as if the tag weren't there", () => {
+    const web = shape("Weights from <link>{publisher}</link>.");
+    const android = shape("Weights from {arg1}.", { arg1: "s" });
+
+    expect(web.key).toBe(android.key);
+
+    expect(
+      comparable({ locale: "pt", shape: web, translation: "Pesos de <link>{publisher}</link>." }),
+    ).toBe(comparable({ locale: "pt", shape: android, translation: "Pesos de {arg1}." }));
+  });
+
+  it("drops tags for a native copy and puts back a tag that wraps one argument", () => {
+    const web = shape("Weights from <link>{publisher}</link>.");
+    const android = shape("Weights from {arg1}.", { arg1: "s" });
+
+    expect(
+      rewrite({ from: web, to: android, translation: "Pesos de <link>{publisher}</link>." }),
+    ).toBe("Pesos de {arg1}.");
+
+    expect(rewrite({ from: android, to: web, translation: "Pesos de {arg1}." })).toBe(
+      "Pesos de <link>{publisher}</link>.",
+    );
+
+    const words = shape("<big>{day}</big><small> best day</small>");
+    const native = shape("{arg1} best day", { arg1: "s" });
+
+    expect(rewrite({ from: native, to: words, translation: "{arg1} melhor dia" })).toBeUndefined();
+  });
+
+  it("gives a native plural the =1 wording for one when it shows an argument", () => {
+    const web = shape("{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}");
+
+    const android = shape("{edit, plural, one {Edit line {arg1}} other {Edit lines {arg1}}}", {
+      arg1: "s",
+    });
+
+    const translation =
+      "{count, plural, =1 {Edite a linha {lines}} other {Edite as linhas {lines}}}";
+
+    const rewritten = rewrite({
+      from: web,
+      locale: "pt",
+      storesExact: false,
+      to: android,
+      translation,
+    });
+
+    expect(rewritten).toBe(
+      "{edit, plural, one {Edite a linha {arg1}} other {Edite as linhas {arg1}}}",
+    );
+
+    expect(comparable({ locale: "pt", shape: android, translation: rewritten ?? "" })).toBe(
+      comparable({ locale: "pt", shape: web, translation }),
+    );
+  });
+
+  it("matches each plural by its argument when a translation reorders them", () => {
+    const from = shape(
+      "Get {count, plural, one {# right} other {# right}} before {misses, plural, one {# miss} other {# misses}}",
+    );
+
+    const to = shape(
+      "Get {wins, plural, one {# right} other {# right}} before {losses, plural, one {# miss} other {# misses}}",
+    );
+
+    const translation =
+      "Avant {misses, plural, one {# erreur} other {# erreurs}}, obtiens {count, plural, one {# bonne réponse} other {# bonnes réponses}}";
+
+    const rewritten = rewrite({ from, to, translation });
+
+    expect(rewritten).toBe(
+      "Avant {losses, plural, one {# erreur} other {# erreurs}}, obtiens {wins, plural, one {# bonne réponse} other {# bonnes réponses}}",
+    );
+
+    expect(comparable({ locale: "fr", shape: from, translation })).toBe(
+      comparable({ locale: "fr", shape: to, translation: rewritten ?? "" }),
+    );
+  });
+
   it("keeps a native plural right at the number a dropped exact branch stood for", () => {
     const web = shape("{count, plural, one {It came up once.} other {It came up # times.}}");
 

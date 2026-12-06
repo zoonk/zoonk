@@ -50,23 +50,16 @@ export function createTrackedAndroidXmlCodec({
   reportUnwritable?: (report: string) => void;
   sourceLocale?: string;
 }) {
-  const decodedSources = new Map<string, ReturnType<typeof decodeXml>[]>();
+  const sources: { xml?: string[]; catalogs?: ReturnType<typeof decodeXml>[] } = {};
 
-  /** Every catalog decodes against all sources, so decoding them again per file made a full read take half a minute. */
+  /**
+   * Every catalog decodes against all sources, so the codec reads and decodes them once: a codec lives for one
+   * command, and no command changes the English sources while it reads or writes translations.
+   */
   function sourceCatalogs() {
-    const xml = readSources();
-    const key = xml.join("\u0000");
-
-    if (!decodedSources.has(key)) {
-      decodedSources.clear();
-
-      decodedSources.set(
-        key,
-        xml.map((source) => decodeXml(source)),
-      );
-    }
-
-    return { catalogs: decodedSources.get(key) ?? [], xml };
+    sources.xml ??= readSources();
+    sources.catalogs ??= sources.xml.map((source) => decodeXml(source));
+    return { catalogs: sources.catalogs, xml: sources.xml };
   }
 
   return defineCodec(() => ({

@@ -9,16 +9,24 @@ import {
 /** Web catalogs hold ICU, but Apple and Android hold a string without arguments as plain text, where ICU quotes would show. */
 const ICU_QUOTE = /'[{}'#]/u;
 
+function tryParse({ message, ignoreTag }: { message: string; ignoreTag: boolean }) {
+  try {
+    return parse(message, { captureLocation: true, ignoreTag });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Web messages mark parts of their text with tags (`<link>{publisher}</link>`); text where a `<` isn't a tag
+ * reads as plain text.
+ */
 export function parseMessage(message: string) {
   if (ICU_QUOTE.test(message)) {
     return null;
   }
 
-  try {
-    return parse(message, { captureLocation: true, ignoreTag: true });
-  } catch {
-    return null;
-  }
+  return tryParse({ ignoreTag: false, message }) ?? tryParse({ ignoreTag: true, message });
 }
 
 export function isBranching(
@@ -59,6 +67,10 @@ export function walk(
       for (const branch of branchesOf(element)) {
         walk(branch, visit, inner);
       }
+    }
+
+    if (element.type === TYPE.tag) {
+      walk(element.children, visit, plural);
     }
   }
 }

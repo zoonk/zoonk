@@ -3,6 +3,7 @@ import {
   type PluralElement,
   TYPE,
 } from "@formatjs/icu-messageformat-parser";
+import { type Edit, applyEdits } from "./edits.ts";
 import {
   isBranching,
   isNamed,
@@ -12,8 +13,7 @@ import {
   walk,
 } from "./elements.ts";
 import { MAIN_OF_ONE, type Shape } from "./messages.ts";
-
-type Edit = { start: number; end: number; text: string };
+import { withTagsOf } from "./tags.ts";
 
 function nameEdit({
   message,
@@ -60,6 +60,26 @@ function namedEdit({
 }
 
 /** Removes the exact plural branches `keep` lacks, for a catalog that can't store them. */
+function sliceOf({
+  message,
+  location,
+}: {
+  message: string;
+  location: { start: { offset: number }; end: { offset: number } };
+}) {
+  return message.slice(location.start.offset, location.end.offset);
+}
+
+function showsArgument(value: MessageFormatElement[]) {
+  const found = { value: false };
+
+  walk(value, (element) => {
+    found.value ||= element.type === TYPE.pound || isNamed(element);
+  });
+
+  return found.value;
+}
+
 function showsCount({ value, counts }: { value: MessageFormatElement[]; counts: Set<string> }) {
   const found = { value: false };
 
@@ -72,9 +92,9 @@ function showsCount({ value, counts }: { value: MessageFormatElement[]; counts: 
 }
 
 /**
- * Removes every exact plural branch, for a catalog that can't store them. When `=1` is removed and the category 1
- * falls in leaves the number out ("didn't come up" once `=1` says "once"), that category takes the `other` wording
- * instead, which reads right for every number in it.
+ * Removes every exact plural branch, for a catalog that can't store them. The category 1 falls in then takes the
+ * `=1` wording when that shows an argument ("Edite a linha {lines}"), keeps its own when it shows the number, and
+ * otherwise takes `other`'s ("didn't come up" was written for 0 once `=1` said "once").
  */
 function withoutExact({
   message,
@@ -93,21 +113,41 @@ function withoutExact({
 
   const edits: Edit[] = [];
 
-  function replaceWithOther(plural: PluralElement, keys: string[]) {
-    const rules = locale ? new Intl.PluralRules(locale, { type: plural.pluralType }) : undefined;
+  /** Mirrors `wordingForOne` in messages.ts: what the category 1 falls in shows once `=1` is gone. */
+  function keepOne(plural: PluralElement) {
+    const exactOne = plural.options[MAIN_OF_ONE];
     const other = plural.options.other?.location;
 
-    const categories = new Set(
-      keys.filter((key) => key === MAIN_OF_ONE).map((key) => rules?.select(Number(key.slice(1)))),
-    );
+    if (!locale || !exactOne?.location || !other) {
+      return;
+    }
 
-    for (const category of [...categories].filter((key) => key && key !== "other")) {
-      const option = category ? plural.options[category] : undefined;
+    const key = new Intl.PluralRules(locale, { type: plural.pluralType }).select(1);
+    const own = plural.options[key];
 
-      if (other && option?.location && !showsCount({ counts, value: option.value })) {
-        const text = message.slice(other.start.offset, other.end.offset);
-        edits.push({ end: option.location.end.offset, start: option.location.start.offset, text });
+    if (key === "other") {
+      return;
+    }
+
+    if (showsArgument(exactOne.value)) {
+      const text = sliceOf({ location: exactOne.location, message });
+
+      if (own?.location) {
+        edits.push({ end: own.location.end.offset, start: own.location.start.offset, text });
+      } else {
+        const at = message.lastIndexOf("other", other.start.offset);
+        edits.push({ end: at, start: at, text: `${key} ${text} ` });
       }
+
+      return;
+    }
+
+    if (own?.location && !showsCount({ counts, value: own.value })) {
+      edits.push({
+        end: own.location.end.offset,
+        start: own.location.start.offset,
+        text: sliceOf({ location: other, message }),
+      });
     }
   }
 
@@ -116,7 +156,7 @@ function withoutExact({
       const exact = Object.keys(element.options).filter((key) => key.startsWith("="));
 
       if (element.type === TYPE.plural && exact.length > 0) {
-        replaceWithOther(element, exact);
+        keepOne(element);
       }
 
       for (const [key, option] of Object.entries(element.options)) {
@@ -180,15 +220,6 @@ function withExact({
   return applyEdits({ edits, text: message });
 }
 
-function applyEdits({ edits, text }: { edits: Edit[]; text: string }) {
-  return edits
-    .toSorted((first, second) => second.start - first.start)
-    .reduce(
-      (result, edit) => `${result.slice(0, edit.start)}${edit.text}${result.slice(edit.end)}`,
-      text,
-    );
-}
-
 /**
  * Rewrites a translation of one copy for another copy of the same string: argument and selector names follow the
  * target's English, and a plural's count moves between `#` and a named argument as the target writes it. The
@@ -217,12 +248,19 @@ export function rewrite({
   }
 
   const selectors = selectorsOf(elements);
-  const selectorIndex = new Map(selectors.map((selector, index) => [selector, index] as const));
   const edits: Edit[] = [];
-  const isValid = { value: selectors.length === from.selectors.length };
+
+  /** A translation can reorder two plurals, so each is matched by the argument name its English gives it. */
+  const selectorIndex = (selector: { value: string }) => from.selectors.indexOf(selector.value);
+
+  const isValid = {
+    value:
+      selectors.length === from.selectors.length &&
+      selectors.every((selector) => selectorIndex(selector) !== -1),
+  };
 
   function visit(element: MessageFormatElement, plural: PluralElement | undefined) {
-    const pluralIndex = plural ? (selectorIndex.get(plural) ?? -1) : -1;
+    const pluralIndex = plural ? selectorIndex(plural) : -1;
     const fromCount = from.counts[pluralIndex];
     const toCount = to.counts[pluralIndex];
     const { location } = element;
@@ -251,7 +289,7 @@ export function rewrite({
     }
 
     if (isBranching(element)) {
-      const index = selectorIndex.get(element) ?? -1;
+      const index = selectorIndex(element);
       const name = to.selectors[index] ?? element.value;
       edits.push(...nameEdit({ element, message: translation, name }));
     }
@@ -263,7 +301,11 @@ export function rewrite({
     return;
   }
 
-  const renamed = applyEdits({ edits, text: translation });
+  const renamed = withTagsOf({ message: applyEdits({ edits, text: translation }), to });
+
+  if (renamed === undefined) {
+    return;
+  }
 
   if (!storesExact) {
     const counts = new Set(to.counts.filter((count) => count !== undefined));

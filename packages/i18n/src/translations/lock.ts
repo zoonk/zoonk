@@ -17,50 +17,65 @@ function isRunning(pid: number) {
 
 function holder() {
   try {
-    return Number(readFileSync(`${LOCK}/pid`, "utf8"));
+    return readFileSync(LOCK, "utf8").trim();
   } catch {
-    return Number.NaN;
+    return "";
   }
 }
 
+/** Creating the file and writing its pid is one exclusive step, so two runs can't both own it. */
 function claim() {
   try {
-    mkdirSync(LOCK, { recursive: false });
-    writeFileSync(`${LOCK}/pid`, String(process.pid));
+    writeFileSync(LOCK, String(process.pid), { flag: "wx" });
     return true;
   } catch {
     return false;
   }
 }
 
-/**
- * Runs `work` while no other translation run in this checkout writes catalogs. Each run rewrites whole catalog files,
- * so two at once would lose each other's changes; the second one stops and says so instead of waiting.
- */
-export async function withCatalogLock<Result>(work: () => Promise<Result>) {
-  mkdirSync(dirname(LOCK), { recursive: true });
+function claimOrExplain() {
+  if (claim()) {
+    return;
+  }
+
+  const pid = Number(holder());
+
+  // An empty file is a claim still being written, never a stale one.
+  if (!Number.isInteger(pid) || pid <= 0 || isRunning(pid)) {
+    throw new Error(
+      "Another translation run is writing this checkout's catalogs. Run this again once it ends.",
+    );
+  }
+
+  rmSync(LOCK, { force: true });
 
   if (!claim()) {
-    const pid = holder();
-
-    if (isRunning(pid)) {
-      throw new Error(
-        `Another translation run (process ${pid}) is writing this checkout's catalogs. Run this again once it ends.`,
-      );
-    }
-
-    rmSync(LOCK, { force: true, recursive: true });
-
-    if (!claim()) {
-      throw new Error(
-        "Another translation run took the catalog lock first. Run this again once it ends.",
-      );
-    }
+    throw new Error(
+      "Another translation run took the catalog lock first. Run this again once it ends.",
+    );
   }
+}
+
+/**
+ * Runs `work` while no other translation run in this checkout writes catalogs. Each run rewrites whole catalog files,
+ * so two at once would lose each other's changes; the second one stops and says so instead of waiting. Commands
+ * `work` starts inherit the lock through `ZOONK_I18N_LOCK_HELD`, so a nested run writes under its parent's.
+ */
+export async function withCatalogLock<Result>(work: () => Promise<Result>) {
+  const inherited = process.env.ZOONK_I18N_LOCK_HELD;
+
+  if (inherited && inherited === holder()) {
+    return work();
+  }
+
+  mkdirSync(dirname(LOCK), { recursive: true });
+  claimOrExplain();
+  process.env.ZOONK_I18N_LOCK_HELD = String(process.pid);
 
   try {
     return await work();
   } finally {
-    rmSync(LOCK, { force: true, recursive: true });
+    process.env.ZOONK_I18N_LOCK_HELD = "";
+    rmSync(LOCK, { force: true });
   }
 }

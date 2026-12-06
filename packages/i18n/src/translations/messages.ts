@@ -1,6 +1,7 @@
 import {
   type MessageFormatElement,
   type PluralElement,
+  type SelectElement,
   TYPE,
 } from "@formatjs/icu-messageformat-parser";
 import { canonicalText, distributed } from "./canonical.ts";
@@ -30,6 +31,8 @@ export type Shape = {
   exact: Set<string>;
   /** Every exact plural branch the English source writes, redundant ones included, which a web translation must keep. */
   sourceExact: Set<string>;
+  /** Each tag the English writes, with the argument it wraps when it wraps exactly one (`#` for a plural's count). */
+  tags: { name: string; wraps?: string }[];
   /** Arguments the English formats as `{name, number}`, which reads like a native `%d` and the same as `{name}`. */
   numbers: Set<string>;
   words: number;
@@ -71,9 +74,15 @@ function tokenize({
   elements: MessageFormatElement[];
   tokens: Tokens;
 }): MessageFormatElement[] {
-  const selectorIndex = new Map(
+  const positions = new Map(
     selectorsOf(elements).map((selector, index) => [selector, index] as const),
   );
+
+  /** A translation can reorder two plurals, so each is matched by its argument's name, as its English names it. */
+  function selectorIndex(element: PluralElement | SelectElement) {
+    const byName = tokens.selectors.indexOf(element.value);
+    return byName === -1 ? (positions.get(element) ?? -1) : byName;
+  }
 
   function rename(element: MessageFormatElement, count?: string): MessageFormatElement {
     if (element.type === TYPE.argument && count !== undefined && element.value === count) {
@@ -87,13 +96,13 @@ function tokenize({
     }
 
     if (isBranching(element)) {
-      const index = selectorIndex.get(element) ?? -1;
+      const index = selectorIndex(element);
       const inner = element.type === TYPE.plural ? tokens.counts[index] : count;
 
       const options = Object.fromEntries(
         Object.entries(element.options).map(([key, option]) => [
           key,
-          { value: option.value.map((child) => rename(child, inner)) },
+          { value: renameAll(option.value, inner) },
         ]),
       );
 
@@ -103,7 +112,14 @@ function tokenize({
     return element;
   }
 
-  return elements.map((element) => rename(element));
+  /** A tag only styles its text, so its words read as if it weren't there. */
+  function renameAll(list: MessageFormatElement[], count?: string): MessageFormatElement[] {
+    return list.flatMap((element) =>
+      element.type === TYPE.tag ? renameAll(element.children, count) : [rename(element, count)],
+    );
+  }
+
+  return renameAll(elements);
 }
 
 function namesOf({ elements, counts }: { elements: MessageFormatElement[]; counts: Set<string> }) {
@@ -166,6 +182,29 @@ function withoutRedundantExact(elements: MessageFormatElement[]): MessageFormatE
   });
 }
 
+function wrapped(element: MessageFormatElement | undefined) {
+  if (element?.type === TYPE.pound) {
+    return "#";
+  }
+
+  return element && isNamed(element) && "value" in element ? element.value : undefined;
+}
+
+function tagsOf(elements: MessageFormatElement[]) {
+  const tags: Shape["tags"] = [];
+
+  walk(elements, (element) => {
+    if (element.type !== TYPE.tag) {
+      return;
+    }
+
+    const [only, ...rest] = element.children;
+    tags.push({ name: element.value, wraps: rest.length === 0 ? wrapped(only) : undefined });
+  });
+
+  return tags;
+}
+
 function plainNumbers(elements: MessageFormatElement[]) {
   const numbers = new Set<string>();
 
@@ -208,8 +247,39 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
     numbers: plainNumbers(elements),
     selectors: tokens.selectors,
     sourceExact: exactBranches(parsed),
+    tags: tagsOf(parsed),
     words: key.split(/\s+/u).length,
   } satisfies Shape;
+}
+
+function hasArgument(elements: MessageFormatElement[]) {
+  const found = { value: false };
+
+  walk(elements, (element) => {
+    found.value ||= element.type === TYPE.pound || isNamed(element);
+  });
+
+  return found.value;
+}
+
+/**
+ * What a catalog that can't store `=1` shows for the category 1 falls in: the `=1` wording when it shows an argument
+ * ("Edite a linha {lines}"), else the category's own wording when it shows the number, else `other`'s.
+ */
+function wordingForOne({
+  plural,
+  key,
+  branchFor,
+}: {
+  plural: PluralElement;
+  key: string;
+  branchFor: (key: string) => MessageFormatElement[];
+}): MessageFormatElement[] {
+  if (hasArgument(branchFor(MAIN_OF_ONE))) {
+    return branchFor(MAIN_OF_ONE);
+  }
+
+  return plural.options[key] && hasPound(branchFor(key)) ? branchFor(key) : branchFor("other");
 }
 
 /** The number a plural's `one` exists for. */
@@ -282,12 +352,13 @@ function effectiveBranches({
       (key) => key.startsWith("=") && !kept.includes(key),
     );
 
-    const takenByOther = new Set<string>(
-      dropped.filter((key) => key === MAIN_OF_ONE).map((key) => rules.select(Number(key.slice(1)))),
-    );
+    const oneFallsIn = rules.select(1);
+
+    const categoryOfOne =
+      dropped.includes(MAIN_OF_ONE) && oneFallsIn !== "other" ? oneFallsIn : undefined;
 
     const wordingOf = (key: string) =>
-      takenByOther.has(key) && !hasPound(branchFor(key)) ? branchFor("other") : branchFor(key);
+      key === categoryOfOne ? wordingForOne({ branchFor, key, plural: element }) : branchFor(key);
 
     const options = Object.fromEntries(kept.map((key) => [key, { value: wordingOf(key) }]));
 
