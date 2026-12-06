@@ -2,25 +2,30 @@ import SwiftUI
 
 struct PlanPathSection: View {
   @Environment(PlanStore.self) private var store
+  @Environment(\.isGridBlock) private var isGridBlock
 
   let context: PlanContext
   var course: GoalPlan.Course?
   var testRow: PlanTestRow?
 
+  /// Main's section gap between the test's row and the path under it.
+  private static let testRowGap: CGFloat = 12
+
   var body: some View {
     // Main's order: the test of what the learner knows heads the path in its own group, since a
     // row without a mark and the path's marked rows don't share one label edge.
     if let testRow {
-      PageSection {
-        testRow
-      } header: {
-        title
-      }
-
-      PageSection {
-        rows
-      } header: {
-        EmptyView()
+      if isGridBlock {
+        VStack(alignment: .leading, spacing: Self.testRowGap) {
+          testSection(testRow, roomAbove: 0)
+          pathSection
+        }
+      } else {
+        // A list splits a section's spacing between its top and its bottom: none of the test's
+        // leaves the path's half under it, and its title takes back the half missing above.
+        testSection(testRow, roomAbove: listSectionGap / 2)
+          .sectionSpacing(0)
+        pathSection
       }
     } else {
       PageSection {
@@ -28,6 +33,22 @@ struct PlanPathSection: View {
       } header: {
         title
       }
+    }
+  }
+
+  private func testSection(_ testRow: PlanTestRow, roomAbove: CGFloat) -> some View {
+    PageSection {
+      testRow
+    } header: {
+      title.padding(.top, roomAbove)
+    }
+  }
+
+  private var pathSection: some View {
+    PageSection {
+      rows
+    } header: {
+      EmptyView()
     }
   }
 
