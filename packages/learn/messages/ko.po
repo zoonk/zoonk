@@ -648,7 +648,6 @@ msgid "This lesson isn't available"
 msgstr "이 레슨은 이용할 수 없어요"
 
 #: src/_components/lesson-not-written-notice.tsx
-#: src/journey/unit-call-row.tsx
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "-rTwFN"
 msgid "Your plan goes on without it."
@@ -5451,25 +5450,25 @@ msgstr "어느 수준까지 배우고 싶나요?"
 #: src/language-aim/language-focus.tsx
 msgctxt "r0q_a1"
 msgid "Balanced"
-msgstr ""
+msgstr "균형"
 
 #. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
 #: src/language-aim/language-focus.tsx
 msgctxt "mUFo4P"
 msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
-msgstr ""
+msgstr "소리 내어 말하는 연습을 더 많이 해요. 각 단원 후 짧은 대화는 구독해야 이용할 수 있어요."
 
 #. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
 #: src/language-aim/language-focus.tsx
 msgctxt "P-v23D"
 msgid "More speaking: a short call after each unit and practice you say out loud"
-msgstr ""
+msgstr "말하기 연습을 더 많이 해요. 각 단원 후 짧은 대화와 소리 내어 말하는 연습을 해요"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus.tsx
 msgctxt "8hQwmQ"
 msgid "What to practice most"
-msgstr ""
+msgstr "무엇을 가장 많이 연습할까요"
 
 #: src/language-aim/language-focus.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
@@ -11062,7 +11061,7 @@ msgstr "시험일을 {date}쯤으로 바꿀까요?"
 #: src/plan/use-change-sentence.ts
 msgctxt "8CYih_"
 msgid "You skipped most of your calls lately."
-msgstr ""
+msgstr "최근에 대화를 대부분 건너뛰었어요."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
@@ -11242,13 +11241,13 @@ msgstr "{level}까지 공부할까요?"
 #: src/plan/use-operation-question.ts
 msgctxt "qzofsr"
 msgid "Practice conversation most?"
-msgstr ""
+msgstr "대화를 가장 많이 연습할까요?"
 
 #. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
 #: src/plan/use-operation-question.ts
-msgctxt "PSLDPu"
+msgctxt "e2b5Nz"
 msgid "Practice reading, listening, writing and speaking evenly?"
-msgstr ""
+msgstr "읽기, 듣기, 쓰기, 말하기를 골고루 연습할까요?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
@@ -11421,12 +11420,12 @@ msgstr "이제 {level}까지 공부해요."
 #: src/plan/use-operation-statement.ts
 msgctxt "69u3lp"
 msgid "Your plan now practices conversation most."
-msgstr ""
+msgstr "이제 계획에서 대화를 가장 많이 연습해요."
 
 #: src/plan/use-operation-statement.ts
-msgctxt "K39euK"
+msgctxt "64eyfz"
 msgid "Your plan now practices reading, listening, writing and speaking evenly."
-msgstr ""
+msgstr "이제 계획에서 읽기, 듣기, 쓰기, 말하기를 골고루 연습해요."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12862,7 +12861,7 @@ msgstr "오늘 복습 건너뛰기"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "AsEGDY"
 msgid "Skip this call"
-msgstr ""
+msgstr "이 대화 건너뛰기"
 
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx

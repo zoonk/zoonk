@@ -648,7 +648,6 @@ msgid "This lesson isn't available"
 msgstr "Diese Lektion ist nicht verfügbar"
 
 #: src/_components/lesson-not-written-notice.tsx
-#: src/journey/unit-call-row.tsx
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "-rTwFN"
 msgid "Your plan goes on without it."
@@ -5451,25 +5450,25 @@ msgstr "Wie weit möchtest du kommen?"
 #: src/language-aim/language-focus.tsx
 msgctxt "r0q_a1"
 msgid "Balanced"
-msgstr ""
+msgstr "Ausgewogen"
 
 #. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
 #: src/language-aim/language-focus.tsx
 msgctxt "mUFo4P"
 msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
-msgstr ""
+msgstr "Mehr Sprechen: Übungen zum Lautsprechen. Ein kurzes Gespräch nach jeder Einheit ist nur mit einem Abo möglich."
 
 #. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
 #: src/language-aim/language-focus.tsx
 msgctxt "P-v23D"
 msgid "More speaking: a short call after each unit and practice you say out loud"
-msgstr ""
+msgstr "Mehr Sprechen: ein kurzes Gespräch nach jeder Einheit und Übungen zum Lautsprechen"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus.tsx
 msgctxt "8hQwmQ"
 msgid "What to practice most"
-msgstr ""
+msgstr "Was du am meisten üben möchtest"
 
 #: src/language-aim/language-focus.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
@@ -11062,7 +11061,7 @@ msgstr "Deinen Prüfungstermin auf etwa den {date} verschieben?"
 #: src/plan/use-change-sentence.ts
 msgctxt "8CYih_"
 msgid "You skipped most of your calls lately."
-msgstr ""
+msgstr "Du hast in letzter Zeit die meisten deiner Gespräche übersprungen."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
@@ -11242,13 +11241,13 @@ msgstr "Bis {level} lernen?"
 #: src/plan/use-operation-question.ts
 msgctxt "qzofsr"
 msgid "Practice conversation most?"
-msgstr ""
+msgstr "Möchtest du vor allem Gespräche üben?"
 
 #. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
 #: src/plan/use-operation-question.ts
-msgctxt "PSLDPu"
+msgctxt "e2b5Nz"
 msgid "Practice reading, listening, writing and speaking evenly?"
-msgstr ""
+msgstr "Möchtest du Lesen, Hören, Schreiben und Sprechen gleichmäßig üben?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
@@ -11421,12 +11420,12 @@ msgstr "Du lernst jetzt bis zum Level {level}."
 #: src/plan/use-operation-statement.ts
 msgctxt "69u3lp"
 msgid "Your plan now practices conversation most."
-msgstr ""
+msgstr "Dein Plan übt jetzt vor allem Gespräche."
 
 #: src/plan/use-operation-statement.ts
-msgctxt "K39euK"
+msgctxt "64eyfz"
 msgid "Your plan now practices reading, listening, writing and speaking evenly."
-msgstr ""
+msgstr "Dein Plan übt jetzt Lesen, Hören, Schreiben und Sprechen gleichmäßig."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12862,7 +12861,7 @@ msgstr "Diese Wiederholung heute überspringen"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "AsEGDY"
 msgid "Skip this call"
-msgstr ""
+msgstr "Gespräch überspringen"
 
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx

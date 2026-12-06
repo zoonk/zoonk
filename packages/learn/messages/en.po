@@ -648,7 +648,6 @@ msgid "This lesson isn't available"
 msgstr "This lesson isn't available"
 
 #: src/_components/lesson-not-written-notice.tsx
-#: src/journey/unit-call-row.tsx
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "-rTwFN"
 msgid "Your plan goes on without it."
@@ -11246,7 +11245,7 @@ msgstr "Practice conversation most?"
 
 #. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
 #: src/plan/use-operation-question.ts
-msgctxt "PSLDPu"
+msgctxt "e2b5Nz"
 msgid "Practice reading, listening, writing and speaking evenly?"
 msgstr "Practice reading, listening, writing and speaking evenly?"
 
@@ -11424,7 +11423,7 @@ msgid "Your plan now practices conversation most."
 msgstr "Your plan now practices conversation most."
 
 #: src/plan/use-operation-statement.ts
-msgctxt "K39euK"
+msgctxt "64eyfz"
 msgid "Your plan now practices reading, listening, writing and speaking evenly."
 msgstr "Your plan now practices reading, listening, writing and speaking evenly."
 
