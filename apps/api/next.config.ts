@@ -169,6 +169,7 @@ const withNextIntl = createNextIntlPlugin({
 
 export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
   org: "zoonk",
   project: "zoonk-api",
   silent: true,

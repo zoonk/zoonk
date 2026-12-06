@@ -136,6 +136,7 @@ const withNextIntl = createNextIntlPlugin({
 
 export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
   org: "zoonk",
   project: "zoonk",
   silent: true,
