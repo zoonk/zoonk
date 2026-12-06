@@ -2,21 +2,21 @@
 <!-- eloqnt-fingerprints-v1
 {
   "tutor_about_answer": "f0f3c54d6280b6b766a8e847028cd63f1923f5034dbee9fed286a626531c8b2a",
-  "tutor_about_call": "c2773e50a61202108fc5f377f8595a8531616893babde888c09bd5a29def383d",
+  "tutor_about_call": "e3d84b64580fb775aad2cf920d9141537beb042deb3845f6b07f00d96df436a8",
   "tutor_about_chapter": "4d769ac78bb1c154ca3dd7250ca8364c0c7b0554dbff3d08e8d14f8ccf0552d8",
   "tutor_about_lesson": "d5bf7a9d8d5fdb3b703e6dc1c7ce1ce35c4f131d596fd647bc7f993dde3b1d3f",
   "tutor_about_mock": "84ef83984cfa58d5a6c519d10d112a2e68e380c55c36b4a6f4b827d5d85cecb8",
   "tutor_about_module": "4324d88246cc5b02cbd4f5238bea552c461d423c8e56fdd4934d52571bba2d58",
   "tutor_about_plan": "bf34b106e1fde064e90bb8c7c65e35ede8f116bddae86e97b88922e468ca7f78",
   "tutor_about_question": "381d5f3746262f3ab5e2267da53df8c468cc02415eec65fe5d525a68bb272bc9",
-  "tutor_about_speaking_mock": "aa49bd75371fc44371cbec8d69254bc222b1c8cf1557f1a15d86de24df61f175",
+  "tutor_about_speaking_mock": "5b3a156f4671f475c60524626aa6c1e4ca6406b4a0422bfd34caca10e0d75bd3",
   "tutor_about_step": "7b88a43ca2d20b892bae0943fd4a76c007b5d4b71aa64c98dfa61a107e0d4832",
   "tutor_about_subject": "d085ae4a9b6934572af19810037a48aa35cec0d11a83041cb820918f899b4456",
-  "tutor_about_task": "ef6996fe659c292ef974d5281339b28a68210d37d384df1d3c5ab6d0560b41e4",
+  "tutor_about_task": "e95bc457a947c75567c9aba6da040f20303870f76e6f09c8245e72884bf3e14c",
   "tutor_answer_failed": "e668233d93855725065c107a7639c70f5ba6a645bfd49ed4ad2d9830845fa04a",
   "tutor_ask": "03c7eb043ecb7fa940943a12956f44e715dfddff43b0f99ea52fe5de679613fe",
   "tutor_ask_answer": "207cfc9be0c05764002dcec3228746689cd6d09e2917a240c4cfc158a583f156",
-  "tutor_ask_call": "555d6c3d1e51612793454ba4f49fdcfd6e361a99897cc04ca01318008f16cf9e",
+  "tutor_ask_call": "c065d984a7b0c17cd09d13fd2c4772471e2347394935917c58187c3958b91ad9",
   "tutor_ask_chapter": "4dc55bb774c73b47d36d8cf975590b2a026802a398bb1e591dd11c9fd9fb9075",
   "tutor_ask_for_help": "6b1a5484ba1fc43c74137bf0bd4f700c65442507fd2619e1bf6075e7acfbcb0f",
   "tutor_ask_mock": "e2a04a76adc0ec9649cae621ff24f5328e9eb5b791ca5589d73aaeb8078c0231",
@@ -40,7 +40,7 @@
   "tutor_deepen_redo_here": "b7b1471740919311c8f2d0a148e31251ed94e511bc65066f9f6856acccc8ebae",
   "tutor_deepen_written": "ef390e6db243d23b005d6f45871f850eef273afadec4096b4b1154cc48ba2f6f",
   "tutor_description_answer": "e5cadeadb945dc1e589de88461951cebc58d798ffe4a1f3974eb1a3e201eaaeb",
-  "tutor_description_call": "f9629e292b85c4a7be60aa6a9b23430070557ffd89791023654020debc52cf64",
+  "tutor_description_call": "61222bc3530062a491c04189ee934cec46f0d025942e65f1687933791a3c14a1",
   "tutor_description_chapter": "654bfe0175b59468ce6c1143df7d1073686e6431edadb59671d0e4e60777687f",
   "tutor_description_item": "2c0139756e2fea66d3d6b805ac7648ef610ee4d8bef8765ec851c97d52210638",
   "tutor_description_lesson": "36dd5cac609865da6e01a7648deb92ac1d9ecad04b8f436c8401a8923246005e",
@@ -127,11 +127,11 @@
   "tutor_sign_in": "ffb5f1786dec16850155a0e4446df26edf7c9feb263341529ee7680b2686b4a1",
   "tutor_step_closed": "b6f490947c4f148ee2cca7ccca6484384dba414f8bf6b986fc67c933a5732b53",
   "tutor_step_open_failed": "0a9667107e136c516fedcf922fe47f5fe287f82a02937cce88feaa56fd74f563",
-  "tutor_suggest_call_approach": "d2dcb442807f222524f1e9f3d78919a1d581a49a54b54a6f304b3b8bfd588bba",
-  "tutor_suggest_call_fix": "dd3354a0956877312c19250db8c3edac059fe81fb0b53ae3f4559def895f44e1",
-  "tutor_suggest_call_goals": "8cc4e2e74e859c50db94d98bcbcd3d25aa89b35ce0b7c86625c64956be1415be",
+  "tutor_suggest_call_approach": "acf6749de66a05120e6b0abb7d6d1d20969a2fce212c84e5363954a97325dabf",
+  "tutor_suggest_call_fix": "a36b2e10d55d912aa0f6ea008778fc4e29ef188934b7ade3d5a4a349ae96577e",
+  "tutor_suggest_call_goals": "a2d0e05b1c499acfdaf0fd5197cb0a281b7349b26803b9b0e27c1403a39e1b15",
   "tutor_suggest_call_next": "c1cc1c237fe1e270b5b9592cf082587d5c1480f0a03d4b500dcba10f57c039eb",
-  "tutor_suggest_call_word": "c782680d11730527ffa28d30fe2ef9d055cf692f47d2d1a73c84af4ff2737085",
+  "tutor_suggest_call_word": "7370b02c9ff4c7e486031d8b05af7687bc2a07f941229fd1dcb863ed40109607",
   "tutor_suggest_chapter": "c8d9c2bfcd36db4b63b5a2ed7c9c2ae471b6c1c9679a0319252ff432a2dfa9ab",
   "tutor_suggest_deeper": "783f7174aea190b429cdf36240b46253a09a356f6652d08050f34c894b9460dc",
   "tutor_suggest_estimate": "ab48399d32b4657001751ec096c1aeadde4ae3f95a4accb474d25312c6e75ce2",
@@ -167,11 +167,8 @@
     <string name="tutor_ask_answer">%1$s에게 내 답에 대해 물어보기</string>
     <string name="tutor_ask_question">%1$s에게 이 문제에 대해 물어보기</string>
     <string name="tutor_ask_screen">%1$s에게 이 화면에 대해 물어보기</string>
-    <!-- A call is a spoken role-play with a character in the language the learner studies, not a phone call. -->
-    <string name="tutor_ask_call">%1$s님에게 이 대화 연습에 대해 질문하기</string>
-    <!-- A speaking mock is a short practice of an exam's speaking test, such as IELTS. -->
+    <string name="tutor_ask_call">%1$s님에게 이 통화에 대해 질문하기</string>
     <string name="tutor_ask_speaking_mock">%1$s님에게 이 말하기 모의고사에 대해 질문하기</string>
-    <!-- A task is one speaking task of a language exam the learner just did. -->
     <string name="tutor_ask_task">%1$s님에게 이 과제에 대해 질문하기</string>
     <string name="tutor_description_answer">내 답에 대해 질문해 보세요</string>
     <string name="tutor_description_step">이 화면에 대해 질문해 보세요</string>
@@ -182,11 +179,8 @@
     <string name="tutor_description_subject">이 과목에 대해 질문해 보세요</string>
     <string name="tutor_description_module">이 모듈에 대해 질문하기</string>
     <string name="tutor_description_item">이 문제에 대해 질문해 보세요</string>
-    <!-- A call is a spoken role-play with a character in the language the learner studies, not a phone call. -->
-    <string name="tutor_description_call">이 대화 연습에 대해 질문하기</string>
-    <!-- A speaking mock is a short practice of an exam's speaking test, such as IELTS. -->
+    <string name="tutor_description_call">이 통화에 대해 질문하기</string>
     <string name="tutor_description_speaking_mock">이 말하기 모의고사에 대해 질문하기</string>
-    <!-- A task is one speaking task of a language exam the learner just did. -->
     <string name="tutor_description_task">이 과제에 대해 질문하기</string>
     <string name="tutor_close">질문 창 닫기</string>
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
@@ -201,11 +195,9 @@
     <string name="tutor_about_subject">이 과목에 대해</string>
     <string name="tutor_about_module">이 모듈 정보</string>
     <string name="tutor_about_question">이 문제에 대해</string>
-    <!-- Over a question the learner asked about a call: a spoken role-play with a character, not a phone call. -->
-    <string name="tutor_about_call">이 대화 연습에 대해</string>
-    <string name="tutor_about_speaking_mock">이 말하기 모의고사에 대해</string>
-    <!-- Over a question the learner asked about one speaking task of a language exam. -->
-    <string name="tutor_about_task">이 과제에 대해</string>
+    <string name="tutor_about_call">이 통화 관련</string>
+    <string name="tutor_about_speaking_mock">이 말하기 모의고사 관련</string>
+    <string name="tutor_about_task">이 과제 관련</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="tutor_empty_ai">AI 공부 짝꿍 %1$s도 실수할 수 있어요.</string>
     <string name="tutor_guest_title">무료 계정 만들고 질문하기</string>
@@ -239,16 +231,14 @@
     <string name="tutor_suggest_subject_cover">내 계획에 이 내용이 다 들어 있나요?</string>
     <string name="tutor_suggest_item_asking">이 문제는 무엇을 묻고 있나요?</string>
     <string name="tutor_suggest_item_idea">이 문제는 어떤 개념을 다루나요?</string>
-    <!-- A question the learner taps to ask the study buddy after a practice call where they didn't say everything the call's goals asked for. -->
-    <string name="tutor_suggest_call_goals">왜 목표를 전부 달성하지 못했을까요?</string>
-    <!-- A question the learner taps after a call whose result shows one better way to say something they said: it asks for other ways to say it too. -->
-    <string name="tutor_suggest_call_fix">다른 표현으로는 어떻게 말할 수 있어요?</string>
-    <!-- A question the learner taps after a call. %1$s is a word in the language they study that the result lists to practice saying. -->
-    <string name="tutor_suggest_call_word">“%1$s”을(를) 어떻게 말해요?</string>
+    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
+    <string name="tutor_suggest_call_goals">왜 모든 목표를 다 전달하지 못했을까요?</string>
+    <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
+    <string name="tutor_suggest_call_fix">다른 표현으로 어떻게 말할 수 있을까요?</string>
+    <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->
+    <string name="tutor_suggest_call_word">“%1$s”은(는) 어떻게 말하나요?</string>
     <string name="tutor_suggest_call_next">다음에는 무엇을 연습하면 좋을까요?</string>
-    <!-- A question the learner taps after a call that has no feedback: how to handle the call's situation, such as ordering at a café. -->
-    <string name="tutor_suggest_call_approach">이 상황에 어떻게 대처하면 좋을까요?</string>
-    <!-- A question the learner taps after a speaking mock or an exam's speaking task: why its estimated score is what it is. -->
+    <string name="tutor_suggest_call_approach">이 상황은 어떻게 대처하면 좋을까요?</string>
     <string name="tutor_suggest_estimate">왜 이런 예상 점수가 나왔을까요?</string>
     <string name="tutor_suggest_simpler">더 쉽게 설명해 주세요</string>
     <string name="tutor_suggest_deeper">더 깊이 알고 싶어요</string>

@@ -16,7 +16,7 @@
   "tutor_answer_failed": "c3cd11498dd54b41e4262391c14c08e14d79164b1c95a75aa821625c33c7f768",
   "tutor_ask": "59535619a20b04f59e18d7ebeaad5657a6a1cb16e5c80cef157140047f9d36a2",
   "tutor_ask_answer": "6f35e9b1597406d492791a90803c494f4f85492288d4c720e9d71c2ff58199e5",
-  "tutor_ask_call": "fdd5c9a77387b1b9fd555cb805f002f9f8364ed577d68c50e9cafcbc513c36b2",
+  "tutor_ask_call": "4134775ba773a4ba3c23955c6d3fddf61ae4b2602f6ceda2995407fee3ed6de6",
   "tutor_ask_chapter": "2c0b225f97aae02a088a8fab2ea66ecd934df3264be3585f605d8b271b1c9652",
   "tutor_ask_for_help": "67369a362951ef6cad291865dca17b78b3e96d601cdf749b41574bb8abd95c97",
   "tutor_ask_mock": "4421028a0a2f9023361aa5a025d5d85a2a3bf2583b668ae403b2dff2762d3973",
@@ -24,9 +24,9 @@
   "tutor_ask_plan": "31e376549564968038e9943694373051e347c9081b1064963d2f02f425d3e99d",
   "tutor_ask_question": "3ae2f5bd4fac07614e0bbd90b774613d63ae46243481c5ba122f8b752517c40b",
   "tutor_ask_screen": "a8a0c82aa8cf09d425965ab89533659daa23f96a86cbbbd6362451f9e698ad96",
-  "tutor_ask_speaking_mock": "7cd0244e4627f9fb2375961dfd3fc2a4e436cbd36d5680ac48928d22ea8775fa",
+  "tutor_ask_speaking_mock": "b1fd5433ac61f7df39cbe16944d9d848b4d40e7203da68657629d665da9d9b0a",
   "tutor_ask_subject": "7a61f1886a1ab55e8a1697962827caf9ccb35882183de2a670cb642ef002eb2b",
-  "tutor_ask_task": "e2602056f746bbf3a72971b1ad991c5a35ca262a7534a8ed820c30c7a6c9261e",
+  "tutor_ask_task": "eca11c7bdbaeefae2e783a9d2135d371ed36984ea40727684b006dcc7210701c",
   "tutor_check_again": "fe9069f0bb77e81ea3f4575a6145755c65630ee2819cf6bae7b88754adeb5ced",
   "tutor_close": "82c7a586aac5330be66b587dc9ae69ecf22464ffad9625701581980ceb015374",
   "tutor_deepen_added": "813a00a8cda3f5aa21b60427d36b877f00e05fbfaa0f3f240cd097245cea43d0",
@@ -127,14 +127,14 @@
   "tutor_sign_in": "46f49052a82172b1d802b39c05f7fc487249bcefe65d95934968779635025a42",
   "tutor_step_closed": "59afccee97f23c809956abce74c090bfba68062caa2566bb0ab04b502e50b184",
   "tutor_step_open_failed": "a454883fec6353a1da6ed178f5424bb40c3a1477447090099ac0f5a4e43a161f",
-  "tutor_suggest_call_approach": "47aec61fc5be99c267f36bfacf0c61dcd87dc04606f5b80878edfbef0d3321cf",
+  "tutor_suggest_call_approach": "e35a7826a2a905f33641e99a60adf9ce1be5ec9db0ae42c276460648aeab8df8",
   "tutor_suggest_call_fix": "22806e96ca743387f4429982f9db06c309374ecbb2b32d7d4ec7c77ef5ec1e72",
-  "tutor_suggest_call_goals": "28eff2a70e02173082c929b5f953b23f3b56b4863b33967b58499a8d7204091a",
+  "tutor_suggest_call_goals": "bac7c0e513585d979855d968fe39491743dae3910e5709ae046ba0407db07d01",
   "tutor_suggest_call_next": "02a8914ac618d9647090d8e052f735706f04ac1a23e171a2a1f43f13fec74925",
-  "tutor_suggest_call_word": "6d58f88afc10af68116269fb9b3e34f0a39e34afd9d5a1d9e9abfb28fcc82c0b",
+  "tutor_suggest_call_word": "3698815c0fb883ee00003ec5c578840a9710bedeaa553e5d2e3419bf3a0efc7d",
   "tutor_suggest_chapter": "0610b647a7d6162dd2153d4ee2802faf815ff3f1df0f2b9913469a1d42b34d25",
   "tutor_suggest_deeper": "39a53ae2307cf692a117898902176e95286b2033a7dd23086e4c374925da1228",
-  "tutor_suggest_estimate": "0824265b2cd26674c0a110f9980d3b1b44edffac4460abcc9bae64ad0619d356",
+  "tutor_suggest_estimate": "863aca6dc9d2c432f5d10aa1a071bec44a4e10f84ec94136314f5fbffbddfa38",
   "tutor_suggest_example": "642a96bff76cedbf7de42b553c58a1bfe1f1501267ef8adacc1cfa5398e967ed",
   "tutor_suggest_item_asking": "dac01d585de4bdcf832eca35be4525a006253ad077f367d12c5ab19c6555a437",
   "tutor_suggest_item_idea": "8628f3a88f1fc917edb2ffb271a56fab8e08e2540cf44d86a09e09f52cfb8a84",
@@ -167,12 +167,9 @@
     <string name="tutor_ask_answer">Pregunta a %1$s sobre tu respuesta</string>
     <string name="tutor_ask_question">Pregunta a %1$s sobre esta pregunta</string>
     <string name="tutor_ask_screen">Pregunta a %1$s sobre esta pantalla</string>
-    <!-- A call is a spoken role-play with a character in the language the learner studies, not a phone call. -->
-    <string name="tutor_ask_call">Preguntar a %1$s sobre esta llamada</string>
-    <!-- A speaking mock is a short practice of an exam's speaking test, such as IELTS. -->
-    <string name="tutor_ask_speaking_mock">Preguntar a %1$s sobre este simulacro de expresión oral</string>
-    <!-- A task is one speaking task of a language exam the learner just did. -->
-    <string name="tutor_ask_task">Preguntar a %1$s sobre esta tarea</string>
+    <string name="tutor_ask_call">Preguntarle a %1$s sobre esta llamada</string>
+    <string name="tutor_ask_speaking_mock">Preguntarle a %1$s sobre este simulacro de expresión oral</string>
+    <string name="tutor_ask_task">Preguntarle a %1$s sobre esta tarea</string>
     <string name="tutor_description_answer">Pregunta sobre tu respuesta</string>
     <string name="tutor_description_step">Pregunta sobre esta pantalla</string>
     <string name="tutor_description_chapter">Haz preguntas sobre este capítulo</string>
@@ -182,11 +179,8 @@
     <string name="tutor_description_subject">Haz preguntas sobre esta materia</string>
     <string name="tutor_description_module">Haz preguntas sobre este módulo</string>
     <string name="tutor_description_item">Consultar sobre esta pregunta</string>
-    <!-- A call is a spoken role-play with a character in the language the learner studies, not a phone call. -->
     <string name="tutor_description_call">Hacer preguntas sobre esta llamada</string>
-    <!-- A speaking mock is a short practice of an exam's speaking test, such as IELTS. -->
     <string name="tutor_description_speaking_mock">Hacer preguntas sobre este simulacro de expresión oral</string>
-    <!-- A task is one speaking task of a language exam the learner just did. -->
     <string name="tutor_description_task">Hacer preguntas sobre esta tarea</string>
     <string name="tutor_close">Cerrar preguntas</string>
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
@@ -201,10 +195,8 @@
     <string name="tutor_about_subject">Sobre esta materia</string>
     <string name="tutor_about_module">Acerca de este módulo</string>
     <string name="tutor_about_question">Sobre esta pregunta</string>
-    <!-- Over a question the learner asked about a call: a spoken role-play with a character, not a phone call. -->
     <string name="tutor_about_call">Sobre esta llamada</string>
     <string name="tutor_about_speaking_mock">Sobre este simulacro de expresión oral</string>
-    <!-- Over a question the learner asked about one speaking task of a language exam. -->
     <string name="tutor_about_task">Sobre esta tarea</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="tutor_empty_ai">%1$s es tu compa de estudio con IA y puede cometer errores.</string>
@@ -239,17 +231,15 @@
     <string name="tutor_suggest_subject_cover">¿Mi plan cubre todo?</string>
     <string name="tutor_suggest_item_asking">¿Qué me pide esta pregunta?</string>
     <string name="tutor_suggest_item_idea">¿Con qué concepto se relaciona esta pregunta?</string>
-    <!-- A question the learner taps to ask the study buddy after a practice call where they didn't say everything the call's goals asked for. -->
-    <string name="tutor_suggest_call_goals">¿Por qué no logré cumplir todos los objetivos?</string>
-    <!-- A question the learner taps after a call whose result shows one better way to say something they said: it asks for other ways to say it too. -->
+    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
+    <string name="tutor_suggest_call_goals">¿Por qué no comuniqué todos los objetivos?</string>
+    <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
     <string name="tutor_suggest_call_fix">¿De qué otra forma podría decirlo?</string>
-    <!-- A question the learner taps after a call. %1$s is a word in the language they study that the result lists to practice saying. -->
-    <string name="tutor_suggest_call_word">¿Cómo se dice “%1$s”?</string>
+    <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->
+    <string name="tutor_suggest_call_word">¿Cómo digo “%1$s”?</string>
     <string name="tutor_suggest_call_next">¿Qué debería practicar después?</string>
-    <!-- A question the learner taps after a call that has no feedback: how to handle the call's situation, such as ordering at a café. -->
-    <string name="tutor_suggest_call_approach">¿Cómo podría manejar esta situación?</string>
-    <!-- A question the learner taps after a speaking mock or an exam's speaking task: why its estimated score is what it is. -->
-    <string name="tutor_suggest_estimate">¿Por qué obtuve este puntaje estimado?</string>
+    <string name="tutor_suggest_call_approach">¿Cómo podría abordar esta situación?</string>
+    <string name="tutor_suggest_estimate">¿Por qué obtuve esta estimación?</string>
     <string name="tutor_suggest_simpler">Explícamelo de forma más sencilla</string>
     <string name="tutor_suggest_deeper">Quiero profundizar</string>
     <string name="tutor_suggest_example">Dame otro ejemplo</string>
