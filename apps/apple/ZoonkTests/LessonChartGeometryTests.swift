@@ -3,6 +3,16 @@ import XCTest
 @testable import Zoonk
 
 final class LessonChartGeometryTests: XCTestCase {
+  func testBarsGoSidewaysWhenNamesFitButValuesNeedMoreRoom() throws {
+    let chart = try chart(
+      values: [91.84, 85.79, 96.08, 96.55, 94.94],
+      categories: ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"], unit: "%")
+    let format = LessonChartFormat(chart: chart) { _, text in Double(text.count) * 8 }
+
+    XCTAssertFalse(format.barsFitUpright(65))
+    XCTAssertTrue(format.barsFitUpright(80))
+  }
+
   func testScaleStartsBarsAtZeroOrWhereACutAxisStarts() throws {
     let regions = LessonChartScale(try chart(values: [18, 42, 64, 30, 22]))
     XCTAssertEqual(regions.domain, 0...80)
@@ -101,13 +111,14 @@ final class LessonChartGeometryTests: XCTestCase {
       LessonPlot.self, from: JSONSerialization.data(withJSONObject: json))
   }
 
-  private func chart(values: [Double], axisStart: Double? = nil, style: String = "bar") throws
-    -> LessonChart
-  {
+  private func chart(
+    values: [Double], axisStart: Double? = nil, style: String = "bar", categories: [String]? = nil,
+    unit: String? = nil
+  ) throws -> LessonChart {
     let json: [String: Any?] = [
       "chart": style, "title": "Title", "categoryLabel": "Group", "valueLabel": "Value",
-      "unit": nil, "axisStart": axisStart, "source": nil,
-      "categories": values.indices.map { "Category \($0)" },
+      "unit": unit, "axisStart": axisStart, "source": nil,
+      "categories": categories ?? values.indices.map { "Category \($0)" },
       "series": [["name": "Series", "values": values]],
     ]
 

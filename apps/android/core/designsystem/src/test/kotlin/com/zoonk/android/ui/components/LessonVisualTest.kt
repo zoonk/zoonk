@@ -142,23 +142,27 @@ class LessonVisualTest {
 
     @Test
     fun barNamesStandUnderTheirBarsInAtMostTwoLines() {
-        assertEquals(listOf(listOf("2019"), listOf("2020")), uprightBarLabels(40f, listOf("2019", "2020"), width))
+        assertEquals(listOf(listOf("2019"), listOf("2020")), uprightBarLabels(50f, listOf("2019", "2020"), 1, 16, 1f, width))
         assertEquals(
             listOf(listOf("Gross", "income"), listOf("Net", "income")),
-            uprightBarLabels(50f, listOf("Gross income", "Net income"), width),
+            uprightBarLabels(50f, listOf("Gross income", "Net income"), 1, 16, 1f, width),
         )
     }
 
     @Test
     fun barsLieOnTheirSideWhenANameDoesntFitUnderItsBar() {
-        assertNull(uprightBarLabels(30f, listOf("Brazilian", "Argentinian", "Chilean"), width))
-        assertNull(uprightBarLabels(60f, listOf("North America", "South-East Asia"), width))
+        assertNull(uprightBarLabels(50f, listOf("Brazilian", "Argentinian", "Chilean"), 1, 16, 1f, width))
+        assertNull(uprightBarLabels(60f, listOf("North America", "South-East Asia"), 1, 16, 1f, width))
     }
 
     @Test
-    fun barsLieOnTheirSideOnceTooManySeriesWouldThinThemToSlivers() {
-        assertTrue(barsFitSideBySide(band = 70f, series = 7, dp = 1f))
-        assertFalse(barsFitSideBySide(band = 70f, series = 8, dp = 1f))
+    fun barsLieOnTheirSideWhenNamesFitButValuesNeedMoreRoom() {
+        val regions = listOf("Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste")
+        val widestValue = width("85.79%").toInt()
+
+        assertNull(uprightBarLabels(62f, regions, 1, widestValue, 1f, width))
+        val upright = uprightBarLabels(80f, regions, 1, widestValue, 1f, width)
+        assertEquals(regions, upright?.map { it.joinToString("") })
     }
 
     @Test

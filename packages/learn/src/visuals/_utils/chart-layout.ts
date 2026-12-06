@@ -29,7 +29,7 @@ export const BAR_THICKNESS = 14;
 export const VALUE_GAP = 4;
 export const GROUP_SHARE = 0.68;
 export const BAR_GAP = 2;
-const MIN_BAR_WIDTH = 4;
+const MIN_BAR_VALUE_WIDTH = 30;
 const BAR_SPACING = 2;
 const NAME_GAP = 4;
 const ROW_GAP = 12;
@@ -81,11 +81,6 @@ export function fitsLabel({
   textWidth?: TextWidth;
 }): boolean {
   return textWidth(label, "medium") <= room;
-}
-
-/** Upright bars share their category's band, so each series thins them; past this they're slivers. */
-function fitsBarsSideBySide({ band, seriesCount }: { band: number; seriesCount: number }): boolean {
-  return (band * GROUP_SHARE) / seriesCount - BAR_GAP >= MIN_BAR_WIDTH;
 }
 
 function getWidestLabel(labels: string[], labelWidth: LabelWidth): number {
@@ -273,11 +268,16 @@ export function getLayout({
   const plotWidth = Math.max(width - left - PADDING.right, 1);
   const band = plotWidth / visual.categories.length;
   const labels = getCategoryLabels({ band, categories: visual.categories, labelWidth });
+  const barWidth = (band * GROUP_SHARE) / visual.series.length;
 
-  const upright =
-    fitsUnderBars(labels) && fitsBarsSideBySide({ band, seriesCount: visual.series.length });
-
-  if (visual.chart === "bar" && !upright) {
+  if (
+    visual.chart === "bar" &&
+    !(
+      fitsUnderBars(labels) &&
+      barWidth >= MIN_BAR_VALUE_WIDTH &&
+      values.every((value) => fitsLabel({ label: formatValue(value), room: barWidth, textWidth }))
+    )
+  ) {
     return getRowLayout({ axis, formatValue, textWidth, visual, width });
   }
 

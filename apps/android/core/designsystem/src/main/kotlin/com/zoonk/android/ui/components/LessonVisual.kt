@@ -284,9 +284,14 @@ private fun plotLayout(
 
     val categoryLines =
         if (visual.chart == LessonVisual.Chart.Kind.Bar) {
-            uprightBarLabels(band, visual.categories, labelWidth)
-                ?.takeIf { barsFitSideBySide(band, visual.series.size, with(text.density) { 1.dp.toPx() }) }
-                ?.let { CategoryLabels(it, 1) }
+            uprightBarLabels(
+                band = band,
+                categories = visual.categories,
+                series = visual.series.size,
+                widestValue = axis.widestValue,
+                dp = with(text.density) { 1.dp.toPx() },
+                width = labelWidth,
+            )?.let { CategoryLabels(it, 1) }
         } else {
             categoryLabels(band, visual.categories, labelWidth)
         }
@@ -322,6 +327,8 @@ private class ValueAxis(
                 )
             }
         }
+
+    val widestValue = valueLabels.flatten().maxOfOrNull { it.size.width } ?: 0
 }
 
 private class UprightLayout(
@@ -360,25 +367,15 @@ private class UprightLayout(
     val group = band * GROUP_SHARE
     val barWidth = group / visual.series.size
 
-    /** Main's rule: a bar's value stands over it only while bars are wide enough that neighbors' values don't touch. */
     val valueLabels: List<List<TextLayoutResult>>? =
-        axis.valueLabels.takeIf { labels ->
-            val bars = visual.chart == LessonVisual.Chart.Kind.Bar
-            val room = if (bars) barWidth else band
-            val wideEnough =
-                if (bars) {
-                    barWidth >= with(text.density) { MIN_LABEL_WIDTH.toPx() }
-                } else {
-                    visual.series.size == 1 &&
-                        band >= with(text.density) { MIN_POINT_LABEL_BAND.toPx() }
-                }
-            wideEnough && labels.flatten().all { it.size.width <= room }
+        axis.valueLabels.takeIf {
+            visual.chart == LessonVisual.Chart.Kind.Bar ||
+                (visual.series.size == 1 && band >= with(text.density) { MIN_POINT_LABEL_BAND.toPx() } && axis.widestValue <= band)
         }
 
     fun center(index: Int): Float = left + band * index + band / 2
 }
 
-/** Bars on their side, each full name above its category's bars, for names that don't fit under upright bars. */
 private class SidewaysLayout(
     val visual: LessonVisual.Chart,
     val width: Float,
@@ -390,7 +387,7 @@ private class SidewaysLayout(
     val names = visual.categories.map { text.wrappedLabel(it, width) }
 
     val valueLabels: List<List<TextLayoutResult>>? =
-        axis.valueLabels.takeIf { labels -> (labels.flatten().maxOfOrNull { it.size.width } ?: 0) + gap <= width * VALUE_SHARE }
+        axis.valueLabels.takeIf { axis.widestValue + gap <= width * VALUE_SHARE }
 
     // Grows with the font, so a large font's value labels beside neighboring bars don't overlap.
     val thickness = max(with(text.density) { SIDEWAYS_BAR.toPx() }, (valueLabels?.flatten()?.maxOf { it.size.height } ?: 0) - barGap)
@@ -606,25 +603,16 @@ fun categoryLabels(
     return CategoryLabels(categories.map { wrapLabel(it, band * step, width) }, step)
 }
 
-/**
- * Upright bars share their category's band, so each series thins them; under [MIN_BAR_WIDTH] they're
- * slivers, and the chart lays its bars on their side instead (main's `fitsBarsSideBySide`). [dp] is one dp in pixels.
- */
-fun barsFitSideBySide(
-    band: Float,
-    series: Int,
-    dp: Float,
-): Boolean = band * GROUP_SHARE / series - 2 * BAR_INSET.value * dp >= MIN_BAR_WIDTH.value * dp
-
-/**
- * Each bar's name wrapped to stand under it, or null when one can't: a word wider than the bar, or more
- * than two lines. Every bar must keep its name, so such a chart lays its bars on their side instead.
- */
-fun uprightBarLabels(
+internal fun uprightBarLabels(
     band: Float,
     categories: List<String>,
+    series: Int,
+    widestValue: Int,
+    dp: Float,
     width: (String) -> Float,
 ): List<List<String>>? {
+    val barWidth = band * GROUP_SHARE / series
+    if (barWidth < MIN_BAR_VALUE_WIDTH.value * dp || widestValue > barWidth) return null
     if (categories.flatMap(::labelWords).any { width(it.trim()) > band }) return null
     return categories.map { wrapLabel(it, band, width) }.takeIf { labels -> labels.all { it.size <= UPRIGHT_NAME_LINES } }
 }
@@ -721,8 +709,7 @@ private val TIMELINE_DOT = 12.dp
 
 private const val GROUP_SHARE = 0.68f
 private val BAR_INSET = 1.dp
-private val MIN_BAR_WIDTH = 4.dp
-private val MIN_LABEL_WIDTH = 30.dp
+private val MIN_BAR_VALUE_WIDTH = 30.dp
 private val MIN_POINT_LABEL_BAND = 45.dp
 
 private const val UPRIGHT_NAME_LINES = 2

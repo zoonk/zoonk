@@ -25,7 +25,6 @@ import { BarRows } from "./chart-bar-rows";
 import { ChartDrawing, ChartFigure, ScreenReaderData, ValueGrid } from "./chart-frame";
 import { SeriesBar, SeriesLegend, SeriesLine, SeriesPoint } from "./series-marks";
 
-const MIN_LABEL_WIDTH = 30;
 const MIN_POINT_LABEL_BAND = 45;
 const POINT_RADIUS = 3.5;
 
@@ -60,12 +59,10 @@ function CategoryLabels({ layout, visual }: { layout: ColumnLayout; visual: Char
 
 function Bars({
   layout,
-  textWidth,
   unit,
   visual,
 }: {
   layout: ColumnLayout;
-  textWidth: TextWidth;
   unit: string | null;
   visual: ChartVisual;
 }) {
@@ -73,14 +70,6 @@ function Bars({
   const group = layout.band * GROUP_SHARE;
   const barWidth = group / visual.series.length;
   const zero = layout.y.toPixel(Math.max(layout.y.domain[0], 0));
-
-  const showValues =
-    barWidth >= MIN_LABEL_WIDTH &&
-    visual.series.every((series) =>
-      series.values.every((value) =>
-        fitsLabel({ label: format(value, { unit: unit ?? undefined }), room: barWidth, textWidth }),
-      ),
-    );
 
   return visual.series.flatMap((series, seriesIndex) =>
     series.values.map((value, index) => {
@@ -97,16 +86,14 @@ function Bars({
             x={x + BAR_GAP / 2}
             y={Math.min(zero, top)}
           />
-          {showValues && (
-            <text
-              className="fill-foreground font-medium"
-              textAnchor="middle"
-              x={x + barWidth / 2}
-              y={Math.min(zero, top) - LABEL_GAP}
-            >
-              {format(value, { unit: unit ?? undefined })}
-            </text>
-          )}
+          <text
+            className="fill-foreground font-medium"
+            textAnchor="middle"
+            x={x + barWidth / 2}
+            y={Math.min(zero, top) - LABEL_GAP}
+          >
+            {format(value, { unit: unit ?? undefined })}
+          </text>
         </g>
       );
     }),
@@ -260,7 +247,7 @@ export function ChartVisualView({
                 y={layout.y}
               />
               {visual.chart === "bar" ? (
-                <Bars layout={layout} textWidth={textWidth} unit={numberUnit} visual={visual} />
+                <Bars layout={layout} unit={numberUnit} visual={visual} />
               ) : (
                 <Lines layout={layout} textWidth={textWidth} unit={numberUnit} visual={visual} />
               )}
