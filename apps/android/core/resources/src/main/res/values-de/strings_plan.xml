@@ -66,9 +66,6 @@
   "plan_audience_practitioner": "a0ed5edcb9ac79cb262affdaf089def61fe47d99506969db6d03f70b7aaa6bd4",
   "plan_audience_practitioner_detail": "d6caf8913af10412ff022f02a76e10809ee4fe1e57d07a3c8a72e6200995031a",
   "plan_audience_title": "e0fb63acc460e373d6458de4dfea893149e1bac664cb22cd4cbde68f0e701e3b",
-  "plan_audience_why_background": "df0b01dcc44f645edb6b3c997705a4312ef8df405d3da97a9b75642891e3293b",
-  "plan_audience_why_go_deeper": "b7500d9989f221b1ade9651fe2d15b847cafa306f93f5f526ecade78797987b4",
-  "plan_audience_why_hard_lessons": "35c346dc61bc1065927b188a6b7854c09c25b8fc37bf5e3005a9959766758a21",
   "plan_base_deep": "20a101600e84ce0b9a5fe842ef4e8c64f2cb6254bbd94a72fed5dd0ce965421a",
   "plan_base_essential": "74ad5032f1acda139983031a4ed7ccddf5672617db0bda78ad0ef096704c6327",
   "plan_base_names_time": "86d4df2a954c2097b8d9f83c29cf8690b2ab150fe3d0a399b77b5ff6443d7088",
@@ -209,7 +206,11 @@
   "plan_done_suffix": "359ece91c3f0653f641edf9bc5b67852c6883d0235ad1fc7251bd29ff3cf911d",
   "plan_editor_close": "ae26216a81d7ffa447aec80503f4a52e065791ff87da8ed51d3d6e78d9b54c98",
   "plan_effect_audience_general": "ace35b2fc20cb49b1d64098a94e1fb6e32c1c7079784dd54e211e8c6f017269b",
+  "plan_effect_audience_general_background": "3f695cbc575efe6a9057fb624bcc6b60d6731916188e9b7a3c996544350af75e",
+  "plan_effect_audience_general_hard_lessons": "5356e200d8574a390ebec7e3f1501308e283b6fcc0f94ed9782d6a67702dcca1",
   "plan_effect_audience_practitioner": "e1b9962e9ceb0c4c12d34719814267e700c9f1f78f1d42ad674beb2b3afedcc4",
+  "plan_effect_audience_practitioner_background": "80fe8afc20bd571451bf729dac7e0d2a84ece29dadb77d8a7be3a465a710acff",
+  "plan_effect_audience_practitioner_go_deeper": "3dd0c09f5076ca973d0e33f9b843c230fc26953f8b3c71d3f6401fbf7826612c",
   "plan_effect_fewer": "5e4f6df960c87c7d90797478cf65bd4f33f97c9a36ac321ee15f18dad79ae4ea",
   "plan_effect_fewer_before_end_date": "be39eb2c409d2844d48d8d3da09b559537d340fa53a6ce6408bf7a9a61dac0cd",
   "plan_effect_fewer_before_exam": "f44dba9ee3a24ce0e610148cab373c94d363242bd06419f621f938a80e8837da",
@@ -1293,6 +1294,14 @@
     <string name="plan_effect_audience_practitioner">In deinen nächsten Lektionen verwenden wir Fachbegriffe und Fallbeispiele aus diesem Fachgebiet. Abgeschlossene Lektionen bleiben abgeschlossen.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
     <string name="plan_effect_audience_general">In deinen nächsten Lektionen erklären wir die Fachbegriffe, sobald sie auftauchen. Abgeschlossene Lektionen bleiben abgeschlossen.</string>
+    <!-- Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does -->
+    <string name="plan_effect_audience_practitioner_background">Aufgrund dessen, was du uns über deine Arbeit erzählt hast, verwenden deine nächsten Lektionen Fachbegriffe und Fallbeispiele aus deinem Fachgebiet. Bereits abgeschlossene Lektionen bleiben abgeschlossen.</string>
+    <!-- Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does -->
+    <string name="plan_effect_audience_general_background">Aufgrund dessen, was du uns über deine Arbeit erzählt hast, erklären deine nächsten Lektionen Fachbegriffe aus deinem Fachgebiet, sobald sie vorkommen. Bereits abgeschlossene Lektionen bleiben abgeschlossen.</string>
+    <!-- Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does -->
+    <string name="plan_effect_audience_practitioner_go_deeper">Du hast ein paarmal darum gebeten, tiefer einzusteigen. Deshalb verwenden deine nächsten Lektionen Begriffe und Beispiele aus deinem Fachgebiet. Abgeschlossene Lektionen bleiben abgeschlossen.</string>
+    <!-- Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does -->
+    <string name="plan_effect_audience_general_hard_lessons">Deine ersten Lektionen waren schwierig. Deshalb erklären deine nächsten Lektionen Fachbegriffe aus deinem Fachgebiet, sobald sie vorkommen. Bereits abgeschlossene Lektionen bleiben abgeschlossen.</string>
     <string name="plan_change_topics_added">%1$s wurde zu deinem Plan hinzugefügt.</string>
     <!-- %1$s is one subject. -->
     <string name="plan_change_area_left_out">%1$s ist nicht in deinem Plan.</string>
@@ -1359,12 +1368,6 @@
     <string name="plan_ask_audience_practitioner">Lektionen für jemanden, der in diesem Fachgebiet arbeitet?</string>
     <!-- Asks to write the lessons for someone new to the goal's field -->
     <string name="plan_ask_audience_general">Lektionen für jemanden, der neu in diesem Fachgebiet ist?</string>
-    <!-- Why the app offers lessons for someone in or new to the goal's field -->
-    <string name="plan_audience_why_background">Nach dem, was du uns über deine Arbeit erzählt hast.</string>
-    <!-- Why the app offers lessons for someone who works in the goal's field -->
-    <string name="plan_audience_why_go_deeper">Du wolltest einige Seiten vertiefen.</string>
-    <!-- Why the app offers lessons for someone new to the goal's field -->
-    <string name="plan_audience_why_hard_lessons">Deine ersten Lektionen waren schwierig.</string>
     <string name="plan_ask_fit_lessons">Die Lektionen hinzufügen, die in deine Lernzeit passen?</string>
     <string name="plan_ask_remove_extras">Prüfungsstrategie aus deinem Plan nehmen?</string>
     <string name="plan_ask_change">Deinen Plan ändern?</string>

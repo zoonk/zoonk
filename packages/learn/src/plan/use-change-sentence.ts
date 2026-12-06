@@ -31,34 +31,6 @@ function useEstimatedDateQuestion() {
   };
 }
 
-function useAudienceWhy() {
-  const t = useExtracted();
-
-  return function audienceWhy(effect: PlanChangeView["effect"]): string | null {
-    switch (effect?.audience?.cause) {
-      case "background":
-        return t({
-          description: "Why the app offers lessons for someone in or new to the goal's field",
-          message: "From what you told us about your work.",
-        });
-      case "goDeeper":
-        return t({
-          description: "Why the app offers lessons for someone who works in the goal's field",
-          message: "You asked to go deeper on a few screens.",
-        });
-      case "hardLessons":
-        return t({
-          description: "Why the app offers lessons for someone new to the goal's field",
-          message: "Your first lessons were hard.",
-        });
-      case undefined:
-        return null;
-      default:
-        return null;
-    }
-  };
-}
-
 export function useAppliedLine() {
   const t = useExtracted();
 
@@ -104,7 +76,6 @@ export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKi
   const estimatedDateQuestion = useEstimatedDateQuestion();
   const systemSentence = useSystemChangeSentence();
   const phaseDatesQuestion = usePhaseDatesQuestion();
-  const audienceWhy = useAudienceWhy();
   const space = useSentenceSpace();
 
   const statements = (change: PlanChangeContent): string =>
@@ -129,7 +100,7 @@ export function useChangeWords({ dateKind = "unknown" }: { dateKind?: GoalDateKi
     const own = first && others.length === 0 ? question(first, dateKind) : null;
 
     if (own) {
-      return { title: own, why: change.reason ?? audienceWhy(change.effect) };
+      return { title: own, why: change.reason };
     }
 
     return {

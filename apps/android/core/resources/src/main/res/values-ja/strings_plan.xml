@@ -66,9 +66,6 @@
   "plan_audience_practitioner": "3ece801b8d5e84859c91a753d57d908e5c67ce0bfb44da68ec0f7c21c6c23115",
   "plan_audience_practitioner_detail": "0c27ae013e16e0db173f48e0a317a16d0557f14cf44613cc9edeca280de83e1c",
   "plan_audience_title": "47f06c8fe5266fa9ab7d6154c1ab566e93aaaec3e91454ec6560aaf19cd4b54a",
-  "plan_audience_why_background": "72b177655b04684969d185da1ebdfbfb79c39e41f24ff97316ec7b28b2ffec6a",
-  "plan_audience_why_go_deeper": "f7c16213974882d7ae6ebcb5f2eeb4b89971f8ca15097114b7af227cdb187c08",
-  "plan_audience_why_hard_lessons": "9a65aee72c9f751903242570f1fef85e1b0ae6b9e083fcd17f4f4265c6447bd6",
   "plan_base_deep": "379c23c7d57aaaae0a5e39bee2d9fb892d0e4e68d5f6b487fc58b2ccd07082c5",
   "plan_base_essential": "e51123050dee923b557f58495ef04a2486c91197103ab9450e6eaf8013eb0bab",
   "plan_base_names_time": "8100c871024673d233809ca02fcb7bada9b1e624917bb9c6584ef9a98d121c79",
@@ -209,7 +206,11 @@
   "plan_done_suffix": "107922df34cbd292a664041f564e348ee321720be16a62d26732d299213ad224",
   "plan_editor_close": "94e707d613681e75c4dbba5e16de63f58f5600b0d58300158ce8f59c677586ea",
   "plan_effect_audience_general": "2750a76cb9861f46f2555d605f95f32be09ffbb24bad87f36a16bb5c1a918a19",
+  "plan_effect_audience_general_background": "080a7de93c205e21191eb97c56b95da94ec0d34e33e4c27a3a28c1659d0543c0",
+  "plan_effect_audience_general_hard_lessons": "5a7183857e45f91f3bbef5fc1711f67a391fb07b63f99d5f42356bf29a94c447",
   "plan_effect_audience_practitioner": "8dd17c1b524cb0c3f5516a2bed2e4bc21fa49c93f202bef51995df51366f897d",
+  "plan_effect_audience_practitioner_background": "7703efa79726c1d1f48a9ca80b118357fd1b9c9eca91f466f9b9972ff999a846",
+  "plan_effect_audience_practitioner_go_deeper": "9bf417070eb672db359166e7f26458a4cec10c77ff57f69d5cc1e689a94f3fe6",
   "plan_effect_fewer": "16a52b63a862100b18f533942dada99c710450df6187b3e60151e453866149cb",
   "plan_effect_fewer_before_end_date": "f420045ddc4f2de7b80cd86c7321472357620c2014bffabe2308c79af9b5bf34",
   "plan_effect_fewer_before_exam": "e01a3f1d36bb1ae657667cb01fa2f479fae88f383825676e54408a5814863e46",
@@ -1230,6 +1231,14 @@
     <string name="plan_effect_audience_practitioner">これからのレッスンでは、分野の用語や事例を使います。完了したレッスンはそのまま完了です。</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
     <string name="plan_effect_audience_general">これからのレッスンでは、分野の用語をその都度説明します。完了したレッスンはそのまま完了です。</string>
+    <!-- Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does -->
+    <string name="plan_effect_audience_practitioner_background">仕事について教えてもらった内容をもとに、次のレッスンではその分野の用語や事例を使います。完了したレッスンはそのまま完了です。</string>
+    <!-- Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does -->
+    <string name="plan_effect_audience_general_background">仕事について教えてもらった内容をもとに、次のレッスンではその分野の用語を出てくるたびに説明します。完了したレッスンはそのまま完了です。</string>
+    <!-- Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does -->
+    <string name="plan_effect_audience_practitioner_go_deeper">何度かもっと詳しく知りたいと伝えてくれたので、次のレッスンではこの分野の用語や事例を使います。完了したレッスンはそのまま完了です。</string>
+    <!-- Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does -->
+    <string name="plan_effect_audience_general_hard_lessons">最初のレッスンが難しかったため、次のレッスンではその分野の用語を出てくるたびに説明します。完了したレッスンはそのまま完了です。</string>
     <string name="plan_change_topics_added">%1$sを学習計画に追加しました。</string>
     <!-- %1$s is one subject. -->
     <string name="plan_change_area_left_out">%1$sは学習計画に入りきりません。</string>
@@ -1296,12 +1305,6 @@
     <string name="plan_ask_audience_practitioner">この分野で働く人向けのレッスン？</string>
     <!-- Asks to write the lessons for someone new to the goal's field -->
     <string name="plan_ask_audience_general">この分野が初めての人向けのレッスン？</string>
-    <!-- Why the app offers lessons for someone in or new to the goal's field -->
-    <string name="plan_audience_why_background">仕事について教えてもらった内容をもとにしています。</string>
-    <!-- Why the app offers lessons for someone who works in the goal's field -->
-    <string name="plan_audience_why_go_deeper">いくつかの画面で、もっと詳しく学びたいと伝えてくれました。</string>
-    <!-- Why the app offers lessons for someone new to the goal's field -->
-    <string name="plan_audience_why_hard_lessons">最初のレッスンは難しかったようです。</string>
     <string name="plan_ask_fit_lessons">時間内にできるレッスンを追加しますか？</string>
     <string name="plan_ask_remove_extras">学習計画から試験対策を外しますか？</string>
     <string name="plan_ask_change">学習計画を変更しますか？</string>

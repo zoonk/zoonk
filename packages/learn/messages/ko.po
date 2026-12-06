@@ -10351,6 +10351,30 @@ msgctxt "wFp-C7"
 msgid "The Trickster will be on {day}."
 msgstr "트릭스터는 {day}에 등장해요."
 
+#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "wEr1sG"
+msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어와 사례를 다뤄요. 이미 완료한 레슨은 그대로 완료 상태예요."
+
+#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "lHx69x"
+msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요."
+
+#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "iuXLr1"
+msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "더 깊이 다뤄 달라고 몇 차례 요청하셔서, 다음 레슨부터 해당 분야의 용어와 사례를 다뤄요. 완료한 레슨은 계속 완료 상태로 남아요."
+
+#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "Jo3L0d"
+msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "첫 레슨이 어려웠던 만큼, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요."
+
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "ftO1OT"
@@ -11089,24 +11113,6 @@ msgstr "{count, plural, other {사전 지식 #가지}} · 첫 레슨만 · {ti
 msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "시험일을 {date}쯤으로 바꿀까요?"
-
-#. Why the app offers lessons for someone in or new to the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "d3Sogn"
-msgid "From what you told us about your work."
-msgstr "일에 관해 알려 주신 내용을 바탕으로 했어요."
-
-#. Why the app offers lessons for someone who works in the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "9HIOql"
-msgid "You asked to go deeper on a few screens."
-msgstr "몇몇 화면을 더 깊이 다뤄 달라고 하셨어요."
-
-#. Why the app offers lessons for someone new to the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "tG13ay"
-msgid "Your first lessons were hard."
-msgstr "초반 레슨이 어려웠어요."
 
 #. The learner switched whom their lessons are written for; new ones are being written
 #: src/plan/use-change-sentence.ts

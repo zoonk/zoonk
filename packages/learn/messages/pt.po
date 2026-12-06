@@ -10351,6 +10351,30 @@ msgctxt "wFp-C7"
 msgid "The Trickster will be on {day}."
 msgstr "O Pegadinha vai aparecer na {day}."
 
+#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "wEr1sG"
+msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Pelo que você contou sobre seu trabalho, suas próximas aulas vão usar os termos e as situações da área. As aulas concluídas continuam concluídas."
+
+#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "lHx69x"
+msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Pelo que você contou sobre seu trabalho, suas próximas aulas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas."
+
+#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "iuXLr1"
+msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Você pediu para aprofundar algumas vezes, então suas próximas aulas vão usar os termos e exemplos da área. As aulas que você já concluiu continuam concluídas."
+
+#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "Jo3L0d"
+msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Suas primeiras aulas foram difíceis, então as próximas vão explicar os termos da área conforme eles aparecerem. As aulas concluídas continuam concluídas."
+
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "ftO1OT"
@@ -11089,24 +11113,6 @@ msgstr "{count, plural, one {# base} other {# bases}} · só as primeiras aulas
 msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "Mudar a data da sua prova para perto de {date}?"
-
-#. Why the app offers lessons for someone in or new to the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "d3Sogn"
-msgid "From what you told us about your work."
-msgstr "Pelo que você contou sobre seu trabalho."
-
-#. Why the app offers lessons for someone who works in the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "9HIOql"
-msgid "You asked to go deeper on a few screens."
-msgstr "Você pediu para aprofundar alguns tópicos."
-
-#. Why the app offers lessons for someone new to the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "tG13ay"
-msgid "Your first lessons were hard."
-msgstr "Suas primeiras aulas foram difíceis."
 
 #. The learner switched whom their lessons are written for; new ones are being written
 #: src/plan/use-change-sentence.ts

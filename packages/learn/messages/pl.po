@@ -10351,6 +10351,30 @@ msgctxt "wFp-C7"
 msgid "The Trickster will be on {day}."
 msgstr "Spryciarz będzie w {day}."
 
+#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "wEr1sG"
+msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Na podstawie tego, co opowiedziano nam o twojej pracy, kolejne lekcje będą używać terminów i przykładów z tej branży. Ukończone lekcje pozostaną ukończone."
+
+#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "lHx69x"
+msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Na podstawie tego, co opowiedziano nam o twojej pracy, kolejne lekcje będą wyjaśniać terminy z tej branży, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+
+#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "iuXLr1"
+msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgstr "Kilka razy prosisz o dokładniejsze omówienie, więc w kolejnych lekcjach pojawią się pojęcia i przykłady z dziedziny związanej z twoim celem. Ukończone lekcje pozostają ukończone."
+
+#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "Jo3L0d"
+msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
+msgstr "Pierwsze lekcje sprawiały trudność, więc kolejne będą wyjaśniać terminy z tej branży, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "ftO1OT"
@@ -11089,24 +11113,6 @@ msgstr "{count, plural, one {# podstawa} many {# podstaw} other {# podstawy}} �
 msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "Przesunąć termin egzaminu na około {date}?"
-
-#. Why the app offers lessons for someone in or new to the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "d3Sogn"
-msgid "From what you told us about your work."
-msgstr "Na podstawie informacji o twojej pracy."
-
-#. Why the app offers lessons for someone who works in the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "9HIOql"
-msgid "You asked to go deeper on a few screens."
-msgstr "Na kilku ekranach prosisz o więcej szczegółów."
-
-#. Why the app offers lessons for someone new to the goal's field
-#: src/plan/use-change-sentence.ts
-msgctxt "tG13ay"
-msgid "Your first lessons were hard."
-msgstr "Pierwsze lekcje sprawiały trudność."
 
 #. The learner switched whom their lessons are written for; new ones are being written
 #: src/plan/use-change-sentence.ts

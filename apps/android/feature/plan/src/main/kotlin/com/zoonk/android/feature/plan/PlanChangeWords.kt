@@ -72,7 +72,7 @@ fun planChangeWords(
         return ChangeWords(phaseDates.title, change.reason ?: phaseDates.why)
     }
     val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it, dateKind) }
-    if (own != null) return ChangeWords(own, change.reason ?: audienceWhy(change.effect))
+    if (own != null) return ChangeWords(own, change.reason)
     return ChangeWords(stringResource(R.string.plan_ask_change), change.reason ?: statements().ifEmpty { null }, general = true)
 }
 
@@ -84,15 +84,6 @@ fun planChangeSentence(
 ): String = planChangeWords(change, dateKind).title
 
 private const val PRACTITIONER = "practitioner"
-
-@Composable
-private fun audienceWhy(effect: PlanEffect?): String? =
-    when (effect?.audience?.cause?.value) {
-        "background" -> stringResource(R.string.plan_audience_why_background)
-        "goDeeper" -> stringResource(R.string.plan_audience_why_go_deeper)
-        "hardLessons" -> stringResource(R.string.plan_audience_why_hard_lessons)
-        else -> null
-    }
 
 @Composable
 fun planChangeAppliedLine(

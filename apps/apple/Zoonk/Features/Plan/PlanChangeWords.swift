@@ -132,7 +132,7 @@ enum PlanChangeWords {
     if let only = operations.first, operations.count == 1,
       let own = question(only, dateKind: dateKind)
     {
-      return Words(title: own, why: reason ?? audienceWhy(effect))
+      return Words(title: own, why: reason)
     }
 
     return Words(
@@ -140,25 +140,6 @@ enum PlanChangeWords {
         localized: "Change your plan?", table: "Plan",
         comment: "Title of a plan change that makes several changes at once"),
       why: reason ?? (operations.isEmpty ? nil : statements(operations, dateKind: dateKind)))
-  }
-
-  private static func audienceWhy(_ effect: PlanEffect?) -> String? {
-    switch effect?.audience?.cause {
-    case "background":
-      String(
-        localized: "From what you told us about your work.", table: "Plan",
-        comment: "Why the app offers lessons for someone in or new to the goal's field")
-    case "goDeeper":
-      String(
-        localized: "You asked to go deeper on a few screens.", table: "Plan",
-        comment: "Why the app offers lessons for someone who works in the goal's field")
-    case "hardLessons":
-      String(
-        localized: "Your first lessons were hard.", table: "Plan",
-        comment: "Why the app offers lessons for someone new to the goal's field")
-    default:
-      nil
-    }
   }
 
   /// A change the plan made by itself says why in one sentence.
