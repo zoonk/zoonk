@@ -85,7 +85,6 @@ fun planChangeSentence(
 
 private const val PRACTITIONER = "practitioner"
 
-/** What made the app offer lessons for another reader, in the learner's terms. */
 @Composable
 private fun audienceWhy(effect: PlanEffect?): String? =
     when (effect?.audience?.cause?.value) {
@@ -95,10 +94,6 @@ private fun audienceWhy(effect: PlanEffect?): String? =
         else -> null
     }
 
-/**
- * Main's `useAppliedLine`: whether today's session took the change. New lessons for another reader
- * are written after the answer, and the current ones stay meanwhile.
- */
 @Composable
 fun planChangeAppliedLine(
     todaySession: PlanChange.TodaySession?,

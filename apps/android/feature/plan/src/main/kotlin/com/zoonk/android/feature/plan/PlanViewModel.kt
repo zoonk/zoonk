@@ -238,7 +238,6 @@ class PlanViewModel(
     fun setContentCountry(country: String) =
         saveGoal(PlanPart.Country, outcomes.countryPicker, outcomes.countrySaved) { store.setContentCountry(goalId, country) }
 
-    /** The learner's own background: a new one rebuilds the plan, which stays until the new one saves. */
     fun setAudience(audience: String) =
         saveGoal(PlanPart.Audience, outcomes.editor, outcomes.audienceSaved) { store.setAudience(goalId, audience) }
 

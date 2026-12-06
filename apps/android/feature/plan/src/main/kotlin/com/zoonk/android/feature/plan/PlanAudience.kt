@@ -34,15 +34,9 @@ private val AUDIENCE_CHOICES =
         AudienceChoice(GENERAL, R.string.plan_audience_general, R.string.plan_audience_general_detail),
     )
 
-/** What the learner's choice shows: the audience being written for, else the one written for. */
 private val GoalAudience.shown: String
     get() = switching?.value ?: built.value
 
-/**
- * Main's `PlanAudienceChoice`: whom the lessons are written for, as the learner says it about
- * themselves. A new answer rebuilds the plan, so it asks first; the old answer stays picked until
- * the new one saves, and the question closes once the server has it.
- */
 @Composable
 internal fun PlanAudienceChoice(
     audience: GoalAudience,

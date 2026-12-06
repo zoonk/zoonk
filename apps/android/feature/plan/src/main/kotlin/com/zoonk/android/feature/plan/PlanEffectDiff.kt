@@ -213,7 +213,6 @@ private fun consequence(
     return endConsequence(effect, goalDate) ?: lessons ?: eventConsequence(effect)
 }
 
-/** Whom the lessons ahead are written for: no count or date moves until they're written. */
 @Composable
 private fun audienceConsequence(effect: PlanEffect): Consequence? {
     val audience = effect.audience ?: return null

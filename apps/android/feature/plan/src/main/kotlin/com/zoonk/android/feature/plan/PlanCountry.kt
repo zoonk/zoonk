@@ -134,7 +134,6 @@ internal fun CountryFacts(
     }
 }
 
-/** What the top of the Plan says while a new plan is prepared for a new country or audience, once it's ready, or when it failed. */
 internal enum class CountryRebuild { Preparing, Ready, Failed }
 
 /**

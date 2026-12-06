@@ -456,10 +456,6 @@ private const val LOAD_AHEAD = 4
 
 private const val PRACTITIONER = "practitioner"
 
-/**
- * Main's catalog card line: a course written for people who work in its field says so before its
- * length, since another course for everyone can share its title.
- */
 @Composable
 private fun CourseMeta(
     course: CourseResult,

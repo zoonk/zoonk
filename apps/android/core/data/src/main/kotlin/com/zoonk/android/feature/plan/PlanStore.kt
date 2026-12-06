@@ -138,10 +138,6 @@ interface PlanApi {
         country: String?,
     ): Goal
 
-    /**
-     * Whom the goal's lessons are written for (`practitioner` or `general`), as the learner's own
-     * choice. A new one owes a rebuild, which keeps the current lessons until the new ones save.
-     */
     suspend fun setAudience(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -479,7 +475,6 @@ class PlanStore(
             )
         }
 
-    /** From the Plan's Your background; the plan shown stays until its rebuild saves the new one. */
     suspend fun setAudience(
         goalId: UUID,
         audience: String,

@@ -148,7 +148,6 @@ sealed interface PlanOp {
         val aim: String,
     ) : PlanOp
 
-    /** Whom the lessons are written for: `practitioner` or `general`. */
     data class Audience(
         val audience: String,
     ) : PlanOp
