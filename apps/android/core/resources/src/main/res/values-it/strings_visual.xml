@@ -5,9 +5,6 @@
   "visual_chart_series_value": "90487aba6036208bd6fd35bd847ccad58fce958356c06078d1f578c219994b01",
   "visual_chart_summary": "21144633c235dccb2a196bd640c4b571c46b099f7244312f6b3db6964f108e7f",
   "visual_map_enlarge": "54776f62294532e2fbb287de684b2947e7884de0d276271e8b1c6321037c4d50",
-  "visual_map_fit": "9feef7a96ee2bfafbaed2c605cd57820c8082425ce1adfb30c3656ed54118110",
-  "visual_map_zoom_in": "177a98a6f1ceaf73da9ff63518c5b5d7475a580e0b12b6388990fc6348faa1a3",
-  "visual_map_zoom_out": "fbc596b6c1596fc35be1e92c788472ec153d91c08df6f9dd92820486cd65f3d6",
   "visual_plot_horizontal_axis": "3f693055471203e75ec395d6444d4655eafb3977237358deea743fc68ef6301c",
   "visual_plot_point": "3279f81b223f037f4b62f720077a3e2c5bea6d8c789e8bbc921f1dc78de0678f",
   "visual_plot_references": "3b4eead5ed95ff7acc98043a20790fa428ca5f75b8cc74272ad132cac1aa6992",
@@ -33,10 +30,4 @@
     <string name="visual_plot_references">Linee di riferimento: %1$s</string>
     <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
     <string name="visual_map_enlarge">Ingrandisci mappa</string>
-    <!-- On a map opened full screen: the button that zooms in. -->
-    <string name="visual_map_zoom_in">Ingrandisci</string>
-    <!-- On a map opened full screen: the button that zooms out. -->
-    <string name="visual_map_zoom_out">Riduci</string>
-    <!-- On a map opened full screen: the button that puts the whole map back in view. -->
-    <string name="visual_map_fit">Adatta allo schermo</string>
 </resources>

@@ -24,12 +24,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.R
 import com.zoonk.android.feature.maps.MapFit
 import com.zoonk.android.feature.maps.regionAtTap
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -74,9 +72,6 @@ internal fun MapEnlargedPage(
                 onZoomIn = { view = view.zoomedIn(frame) },
                 onZoomOut = { view = view.zoomedOut(frame) },
                 onFit = { view = PanZoom.FIT },
-                zoomOutLabel = stringResource(R.string.visual_map_zoom_out),
-                fitLabel = stringResource(R.string.visual_map_fit),
-                zoomInLabel = stringResource(R.string.visual_map_zoom_in),
             )
             HorizontalDivider()
             BoxWithConstraints(Modifier.fillMaxWidth()) {

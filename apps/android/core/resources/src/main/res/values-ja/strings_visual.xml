@@ -5,9 +5,6 @@
   "visual_chart_series_value": "66053d228cba5d22035aef059d5311f3527926f4e4bf832529684ed4ec5eb1d7",
   "visual_chart_summary": "c13ff2de84f5776764012c23db6faf9415bf8c6ab6e5d676c01f299dd33a0cfc",
   "visual_map_enlarge": "c52c1c0d6c2d3b966c16374194c75f806eb34f34d4f7bfef804f3aa5c9b627f9",
-  "visual_map_fit": "44f430fe855cc6fc8ff857a99796e3ad956e792bbd22b501e1a127eb899dce84",
-  "visual_map_zoom_in": "c2b50c18f8543c1144e081005e67617b1b75f763b7ad92ca2e1ea26afb05b71f",
-  "visual_map_zoom_out": "6e91d3c61027a0ae4e22bb1a92b4d33a4a498781ec7b480f8faa11c8870b6366",
   "visual_plot_horizontal_axis": "4facc25b1546babed561265b608ba2acf0b0d9d7cb9c1ed71f01d697fda1d105",
   "visual_plot_point": "e6eb3da3981928f2dee978ffb5db7d50e5fb40dfe07ecc492c848d61a9f5617d",
   "visual_plot_references": "72c4c16f8f6d3ce519486e3df580fc70703cb7c917d0995d2c4996f942ae323e",
@@ -33,10 +30,4 @@
     <string name="visual_plot_references">基準線：%1$s</string>
     <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
     <string name="visual_map_enlarge">マップを拡大表示</string>
-    <!-- On a map opened full screen: the button that zooms in. -->
-    <string name="visual_map_zoom_in">拡大</string>
-    <!-- On a map opened full screen: the button that zooms out. -->
-    <string name="visual_map_zoom_out">縮小</string>
-    <!-- On a map opened full screen: the button that puts the whole map back in view. -->
-    <string name="visual_map_fit">画面に合わせる</string>
 </resources>

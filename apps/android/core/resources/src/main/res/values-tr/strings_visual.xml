@@ -5,9 +5,6 @@
   "visual_chart_series_value": "6c487ce70ce83a9bd1977139bdb21598313777d0511d6bd8a68a80ee17ab8d39",
   "visual_chart_summary": "3d9ba3cd91d01199fbed0340d7ded29ce7f34ad4aadb685b0784f529a2e56e3c",
   "visual_map_enlarge": "7c4c23d7f785d35cb2684a272a5db8526ee6cd09a95c8c21e6b04f2c02b72221",
-  "visual_map_fit": "5acf0ab8d80741c551c8ece714dcd670fe092899c7628a70e562bfd7bf81ca1d",
-  "visual_map_zoom_in": "a5d732c804d799d46b1f23c061ab75b85e38464bdb3264a77c0037de4561bec0",
-  "visual_map_zoom_out": "250b1719f6e45d672fc96ece58258fdf33611cbea8ef5e4e02003e37d24de8ef",
   "visual_plot_horizontal_axis": "b52dd00fbead4287123fd50d4b14a40872f115fbd4bb0577d76163a52509839f",
   "visual_plot_point": "f77348ac5d9de99d7fdd59f6adfc03716fd1c9c2378192b305aa81cfbe8dc57d",
   "visual_plot_references": "29a4a36f8bb449005d87804bcd7a5e47f39b9b1ca4c9d008500f0f49c10016fd",
@@ -33,10 +30,4 @@
     <string name="visual_plot_references">Referans çizgileri: %1$s</string>
     <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
     <string name="visual_map_enlarge">Haritayı büyüt</string>
-    <!-- On a map opened full screen: the button that zooms in. -->
-    <string name="visual_map_zoom_in">Yakınlaştır</string>
-    <!-- On a map opened full screen: the button that zooms out. -->
-    <string name="visual_map_zoom_out">Uzaklaştır</string>
-    <!-- On a map opened full screen: the button that puts the whole map back in view. -->
-    <string name="visual_map_fit">Ekrana sığdır</string>
 </resources>

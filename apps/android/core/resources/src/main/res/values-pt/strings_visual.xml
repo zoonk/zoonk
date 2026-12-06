@@ -5,9 +5,6 @@
   "visual_chart_series_value": "d2fc05989df49f309495435948d39f75048ce8ff26d149ee57562e2380a1b09f",
   "visual_chart_summary": "396f6b30c6c39452238c00216718a6c7800d551a4fb5963b5527f4bdf4b26b82",
   "visual_map_enlarge": "da11bd6f076ce1db935b5bf3ff3b17508c6952a384d01569e6a3fb157b68c63f",
-  "visual_map_fit": "f07fe39e4386fbd9be4c8d8a8e76dc96c6b6c0a1dddcda15e7bcd11fd2813a01",
-  "visual_map_zoom_in": "1bfa93a6609518a16c59bf68cad1fd544967edff037358e011986e094bafe67d",
-  "visual_map_zoom_out": "e2acc2bbd5259a88eac0da90e826ba33a0da35c844aa601ba50f23992c9bfb14",
   "visual_plot_horizontal_axis": "39a37b3e8bdc6bfc6f7202afa639fb0f0f06e964f7aab3b579aa069c84f6430b",
   "visual_plot_point": "34c5f364becd3c2d3a208a9fbdf0cbc5477a596ab800c5e4eb796acd8cc091cf",
   "visual_plot_references": "ad88ec8d24383109bc5167cb7bba381e523fe32cbf29d1df07a0b1048295467d",
@@ -33,10 +30,4 @@
     <string name="visual_plot_references">Linhas de referência: %1$s</string>
     <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
     <string name="visual_map_enlarge">Ampliar mapa</string>
-    <!-- On a map opened full screen: the button that zooms in. -->
-    <string name="visual_map_zoom_in">Aumentar zoom</string>
-    <!-- On a map opened full screen: the button that zooms out. -->
-    <string name="visual_map_zoom_out">Diminuir zoom</string>
-    <!-- On a map opened full screen: the button that puts the whole map back in view. -->
-    <string name="visual_map_fit">Ajustar à tela</string>
 </resources>

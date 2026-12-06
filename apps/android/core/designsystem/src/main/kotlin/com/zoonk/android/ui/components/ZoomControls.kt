@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -31,9 +31,6 @@ fun ZoomControls(
     onZoomOut: () -> Unit,
     onFit: () -> Unit,
     onZoomIn: () -> Unit,
-    zoomOutLabel: String,
-    fitLabel: String,
-    zoomInLabel: String,
     modifier: Modifier = Modifier,
     maxScale: Float = PanZoom.MAX_SCALE,
     canFit: Boolean = scale > 1f,
@@ -54,10 +51,10 @@ fun ZoomControls(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalIconButton(modifier = Modifier.size(height), onClick = onZoomOut, enabled = scale > 1f, shape = ICON_BUTTON_SHAPE) {
-                Icon(painterResource(R.drawable.ic_remove), contentDescription = zoomOutLabel)
+            OutlinedIconButton(modifier = Modifier.size(height), onClick = onZoomOut, enabled = scale > 1f) {
+                Icon(painterResource(R.drawable.ic_remove), contentDescription = stringResource(R.string.mindmaps_zoom_out))
             }
-            val fit = fitLabel
+            val fit = stringResource(R.string.mindmaps_fit)
             OutlinedButton(
                 onClick = onFit,
                 enabled = canFit,
@@ -74,13 +71,12 @@ fun ZoomControls(
                     maxLines = 1,
                 )
             }
-            FilledTonalIconButton(
+            OutlinedIconButton(
                 modifier = Modifier.size(height),
                 onClick = onZoomIn,
                 enabled = scale < maxScale,
-                shape = ICON_BUTTON_SHAPE,
             ) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = zoomInLabel)
+                Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.mindmaps_zoom_in))
             }
         }
     }

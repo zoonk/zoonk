@@ -235,9 +235,6 @@ internal fun MindMapViewer(
                                 onFit = { view = PanZoom.FIT },
                                 onZoomIn = { view = view.zoomedIn(frame) },
                                 modifier = beforeFold,
-                                zoomOutLabel = stringResource(R.string.mindmaps_zoom_out),
-                                fitLabel = stringResource(R.string.mindmaps_fit),
-                                zoomInLabel = stringResource(R.string.mindmaps_zoom_in),
                             )
                         }
                     }
