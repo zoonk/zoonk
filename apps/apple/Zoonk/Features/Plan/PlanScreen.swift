@@ -481,7 +481,7 @@ private struct PlanRebuildNotice: View {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
         Group {
           if failed {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: "exclamationmark.triangle")
               .foregroundStyle(.warning)
           } else {
             ProgressView()
@@ -499,7 +499,7 @@ private struct PlanRebuildNotice: View {
             .foregroundStyle(.mutedForeground)
 
           if failed {
-            BusyButton(isBusy: retry.isRunning, action: startAgain) {
+            BusyButton(isBusy: retry.isRunning, icon: .retry, action: startAgain) {
               Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
             }
             .buttonStyle(.outline)
