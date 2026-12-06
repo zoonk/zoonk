@@ -255,9 +255,13 @@ struct PlanEditorLatestSection: View {
               options: PlanChangeOptions(
                 byDate: plan.schedule.targetDate != nil, dateKind: dateKind))
 
-            Text(PlanChangeWords.appliedLine(todaySession: change.todaySession))
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+            Text(
+              PlanChangeWords.appliedLine(
+                todaySession: change.todaySession,
+                switchesAudience: change.effect?.audience != nil)
+            )
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
           }
 
           if change.canUndo {
@@ -287,7 +291,9 @@ struct PlanEditorLatestSection: View {
       today: plan.today)
 
     return [
-      sentence, consequence?.text, PlanChangeWords.appliedLine(todaySession: change.todaySession),
+      sentence, consequence?.text,
+      PlanChangeWords.appliedLine(
+        todaySession: change.todaySession, switchesAudience: change.effect?.audience != nil),
     ]
     .compactMap(\.self).joinedSentences()
   }
