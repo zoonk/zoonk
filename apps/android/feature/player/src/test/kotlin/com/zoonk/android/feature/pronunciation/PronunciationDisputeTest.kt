@@ -161,6 +161,29 @@ class PronunciationDisputeTest {
             assertEquals(TaskSegment.Right, round.outcomes[0])
         }
 
+    @Test
+    fun seeResultIsBusyWhileTheLastSentencesDisputeIsOut() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            api.dispute = {
+                gate.await()
+                DisputeAnswer.Disputed(recordingWanted = false)
+            }
+            val round = round(grade(isCorrect = false, disputeId = TAKE))
+            round.record(round.attempt, RECORDING)
+            launch { round.disputeTake() }
+            advanceUntilIdle()
+
+            launch { round.next() }
+            advanceUntilIdle()
+            assertTrue("Try again is off while the round waits to end", round.pending)
+
+            gate.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(Unit, round.ended.value)
+            assertFalse(round.pending)
+        }
+
     private companion object {
         const val TAKE = "00000000-0000-4000-8000-000000000099"
     }

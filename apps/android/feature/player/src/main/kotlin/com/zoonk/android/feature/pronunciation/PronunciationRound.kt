@@ -223,15 +223,16 @@ class PronunciationRound(
         finish()
     }
 
+    /** Busy from the tap, as the web's See result is while the last dispute decides: no new take starts under a round that's ending. */
     suspend fun finish() {
         val started = visit.number
-        disputes.withLock {}
-        if (counted == 0) {
-            ended.send(started, Unit)
-            return
-        }
         pending = true
         try {
+            disputes.withLock {}
+            if (counted == 0) {
+                ended.send(started, Unit)
+                return
+            }
             when (val result = complete(roundId)) {
                 is MutationResult.Done -> {
                     finishFailures = 0
