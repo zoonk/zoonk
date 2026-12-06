@@ -123,8 +123,9 @@ function quotesReplacedSentence({
 
 /**
  * Internal workflow bridge: the lesson's writer fixes what `problems` name. It may leave the lesson
- * unchanged when it finds them wrong; its answer is final. A fix code can't use, or one whose recap
- * quotes a sentence it replaced, is `unfixed`.
+ * unchanged when it finds them wrong; its answer is final. A fix code can't use, one whose recap
+ * quotes a sentence it replaced, or one still writing outside its language's stored script, is
+ * `unfixed`.
  */
 export async function fixLanguageLessonDraft({
   problems,
@@ -146,7 +147,11 @@ export async function fixLanguageLessonDraft({
 
   const lesson = cleanWrittenLanguageLesson({ content: data, inputs: draft.inputs });
 
-  if (!lesson || quotesReplacedSentence({ after: lesson, before: draft.lesson })) {
+  if (
+    !lesson ||
+    quotesReplacedSentence({ after: lesson, before: draft.lesson }) ||
+    findScriptProblems({ ...draft, lesson }).length > 0
+  ) {
     return { status: "unfixed" };
   }
 
