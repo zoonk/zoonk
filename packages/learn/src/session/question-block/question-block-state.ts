@@ -25,7 +25,12 @@ export type QuestionBlockState = {
   hyperdrive: number;
   index: number;
   phase: QuestionBlockPhase;
+  /** The say-it's answer, once given in this run. */
+  saidIt: { isCorrect: boolean } | null;
 };
+
+/** Where the block's say-it plays among its questions, and whether it was already answered. */
+export type SayItSlot = { answered: boolean; index: number };
 
 type QuestionBlockAction =
   | ({ type: "check" } & SentAnswer)
@@ -35,23 +40,56 @@ type QuestionBlockAction =
   | { type: "next" }
   | { type: "finish" }
   | { type: "finishFailed" }
-  | { moment: StudyMomentView; type: "finished" };
+  | { moment: StudyMomentView; type: "finished" }
+  | { isCorrect: boolean; type: "saidIt" };
 
-function firstUnanswered(detail: StudyBlockDetail): number {
-  const index = detail.questions.findIndex((question) => question.answered === null);
-  return index === -1 ? detail.questions.length : index;
+/** The question at a run's position: the say-it's slot holds none, and the questions after it move one on. */
+export function getQuestionAt<TQuestion>({
+  index,
+  questions,
+  sayIt,
+}: {
+  index: number;
+  questions: readonly TQuestion[];
+  sayIt: SayItSlot | null;
+}): TQuestion | null {
+  if (sayIt && index === sayIt.index) {
+    return null;
+  }
+
+  return questions[sayIt && index > sayIt.index ? index - 1 : index] ?? null;
+}
+
+export function countSlots(detail: StudyBlockDetail, sayIt: SayItSlot | null): number {
+  return detail.questions.length + (sayIt ? 1 : 0);
+}
+
+function firstUnanswered(detail: StudyBlockDetail, sayIt: SayItSlot | null): number {
+  const total = countSlots(detail, sayIt);
+
+  const index = Array.from({ length: total }, (_, slot) => slot).find((slot) =>
+    sayIt?.index === slot
+      ? !sayIt.answered
+      : getQuestionAt({ index: slot, questions: detail.questions, sayIt })?.answered === null,
+  );
+
+  return index ?? total;
 }
 
 /** A fully answered block still needs a click before completion can start any AI work. */
-export function createQuestionBlockState(detail: StudyBlockDetail): QuestionBlockState {
-  const index = firstUnanswered(detail);
+export function createQuestionBlockState(
+  detail: StudyBlockDetail,
+  sayIt: SayItSlot | null = null,
+): QuestionBlockState {
+  const index = firstUnanswered(detail, sayIt);
 
   return {
     answers: {},
     failures: 0,
     hyperdrive: 1,
     index,
-    phase: index >= detail.questions.length ? { kind: "finishReady" } : { kind: "answering" },
+    phase: index >= countSlots(detail, sayIt) ? { kind: "finishReady" } : { kind: "answering" },
+    saidIt: null,
   };
 }
 
@@ -113,6 +151,8 @@ export function questionBlockReducer(
         return { ...state, failures: state.failures + 1, phase: { kind: "finishFailed" } };
       case "finished":
         return { ...state, failures: 0, phase: { kind: "finished", moment: action.moment } };
+      case "saidIt":
+        return advance({ state: { ...state, saidIt: { isCorrect: action.isCorrect } }, total });
       default:
         return state;
     }

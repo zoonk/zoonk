@@ -1,11 +1,15 @@
 import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
+import { isJsonObject } from "@zoonk/utils/json";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { asStoredJson } from "../_utils/stored-json";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
+import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
+import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
@@ -62,6 +66,26 @@ const checkpointSchema = z.object({
   unitCall: unitCallBlockSchema.optional(),
   weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   written: z.literal(true).optional(),
+});
+
+export type SayItLesson = Omit<MistakeLessonReplay, "step"> & { step: PlayableSpokenAnswerStep };
+
+function isSpokenLesson(value: unknown): boolean {
+  return isJsonObject(value) && isJsonObject(value.step) && value.step.kind === "spokenAnswer";
+}
+
+const sayItLessonSchema = z.custom<SayItLesson>(isSpokenLesson);
+
+const sayItSchema = z.object({
+  /** Its one answer, spoken or listened, once given. */
+  attemptId: uuidSchema().optional(),
+  /** The lesson's speaking screen as the learner met it, with its listening version (a `SayItLesson`). */
+  lesson: z.json().refine(isSpokenLesson),
+  /** The questions it takes the place of; they stay in the block, so apps that can't show it ask them. */
+  replacesItemIds: z.array(z.string()).min(1),
+  skillId: z.string(),
+  /** A sentence the learner missed saying, or one on a skill due today. */
+  source: z.enum(["missed", "due"]),
 });
 
 /** Freeze question ids at build time so revisits ask the same questions. */
@@ -133,6 +157,8 @@ const blockPayloadSchema = z.object({
   reinforcement: z.boolean().default(false),
   replacedOnlyLesson: z.literal(true).optional(),
   returning: returningLessonSchema.nullable().default(null),
+  /** A conversation-focused learner's sentence to say out loud, decided when the block was built. */
+  sayIt: sayItSchema.optional(),
   settledBySkip: z.literal(true).optional(),
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */
   shufflesOptions: z.literal(true).optional(),
@@ -171,6 +197,7 @@ const blockPayloadSchema = z.object({
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
+export type BlockSayIt = z.infer<typeof sayItSchema>;
 
 export function isLearnerSkipped(block: { status: string; payload?: unknown }): boolean {
   return (
@@ -238,6 +265,15 @@ export function readBlockPayload(
   }
 
   return parsed.data;
+}
+
+/** Only core writes a say-it, always from a `SayItLesson`. */
+export function readSayItLesson(sayIt: BlockSayIt): SayItLesson {
+  return sayItLessonSchema.parse(sayIt.lesson);
+}
+
+export function toStoredSayItLesson(lesson: SayItLesson): BlockSayIt["lesson"] {
+  return z.json().parse(asStoredJson(lesson));
 }
 
 export function getBlockItemIds(payload: BlockPayload): string[] {

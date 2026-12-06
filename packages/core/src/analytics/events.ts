@@ -129,6 +129,18 @@ type LearningEvents = {
   "Writing Prompt Wait Viewed": { generation_id: string; surface: "practice" | "mock" };
   "Pronunciation Tip Shown": { skill_id: string | null; target_language: string };
   /**
+   * A conversation-focused learner's sentence to say in practice or review, answered once: out
+   * loud, or on its listening screen and why. `charged` is a help check claimed for it.
+   */
+  "Say It Answered": {
+    block_kind: "practice" | "review";
+    charged: boolean;
+    fallback_reason: "cantTalk" | "helpRefused" | "noMicrophone" | null;
+    is_correct: boolean;
+    mode: "listening" | "spoken";
+    source: "due" | "missed";
+  };
+  /**
    * Sent by the app once per connection, best effort, however it ended. A reply gap runs from the
    * learner's microphone going quiet to the next character transcript arriving: a proxy for the
    * wait the learner heard, not audible latency. Gaps after an app cue are left out, and

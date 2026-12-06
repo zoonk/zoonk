@@ -3,6 +3,7 @@
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { useRouter } from "@/i18n/navigation";
+import { requestCodeRun } from "@/lib/code-runs/code-run-request";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -15,6 +16,7 @@ import {
   moveDayEntry,
 } from "@/lib/session/day-entry-registry";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
+import { getSayItRequests } from "@/lib/session/say-it-request";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { toStudyBlockSkip } from "@/lib/session/study-block-skip";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
@@ -45,6 +47,7 @@ import {
 } from "@zoonk/learn/session/session-types";
 import { StoryReadback } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
+import { SayItStep, useCanSayIt } from "@zoonk/player/lesson/say-it-step";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useEffectEvent, useTransition } from "react";
@@ -67,6 +70,7 @@ export function SessionBlockClient({
   const questionTutor = useQuestionTutor(tutor);
   const ids = { blockId: detail.block.id, sessionId: session.id };
   const firstUnanswered = detail.questions.find((question) => question.answered === null)?.itemId;
+  const canSayIt = useCanSayIt();
 
   useEffect(() => {
     endDayEntry();
@@ -121,8 +125,19 @@ export function SessionBlockClient({
         buddy={tutor.buddy}
         detail={detail}
         exitHref={SESSION_EXIT_HREF}
-        key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
+        key={`${detail.block.id}:${firstUnanswered ?? "answered"}:${canSayIt}`}
         lessonHref={lessonHref}
+        renderSayIt={
+          canSayIt
+            ? (props) => (
+                <SayItStep
+                  {...props}
+                  actions={getSayItRequests({ ...ids, refresh: () => router.refresh() })}
+                  runCode={requestCodeRun}
+                />
+              )
+            : undefined
+        }
         tutor={questionTutor}
       />
     </TaskStudyBlockSkip>

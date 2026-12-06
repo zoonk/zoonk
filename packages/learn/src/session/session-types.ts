@@ -1,9 +1,11 @@
+import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { type QuestionAnswer, type StudyAnswerResult } from "@zoonk/core/sessions/contract";
 import { type DayBlockView, type DayView } from "@zoonk/core/sessions/day-view";
 import { type StudyBlockResult } from "@zoonk/core/sessions/get-study-block";
 import { type StudySessionResult } from "@zoonk/core/sessions/get-study-session";
 import { type StudySessionSummaryResult } from "@zoonk/core/sessions/get-study-session-summary";
+import { type ReactNode } from "react";
 
 export type StudySession = Extract<StudySessionResult, { status: "ready" }>["session"];
 
@@ -17,6 +19,14 @@ export type DayStep = StudyBlock | DayBlockView;
 export type StudyBlockDetail = Extract<StudyBlockResult, { status: "ready" }>["detail"];
 
 export type StudyQuestion = StudyBlockDetail["questions"][number];
+
+export type StudySayIt = NonNullable<StudyBlockDetail["sayIt"]>;
+
+/** Plays a block's say-it in place of the questions it replaces; `onDone` goes on once it's answered. */
+export type SayItRenderer = (props: {
+  onDone: (answer: { isCorrect: boolean }) => void;
+  sayIt: StudySayIt;
+}) => ReactNode;
 
 export type StudyAnswerFeedback = Extract<StudyAnswerResult, { status: "ready" }>["feedback"];
 
@@ -51,6 +61,11 @@ export type StudyQuestionAnswer = QuestionAnswer;
 
 export type StudyAnswerOutcome =
   | { feedback: StudyAnswerFeedback; status: "answered" }
+  | { status: "alreadyAnswered" | "blockNotActive" }
+  | { status: "failed" };
+
+export type SayItListenOutcome =
+  | { result: LessonStepCheckResult; status: "answered" }
   | { status: "alreadyAnswered" | "blockNotActive" }
   | { status: "failed" };
 

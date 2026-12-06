@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getSessionAttemptTarget } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
@@ -9,7 +9,12 @@ import {
   publishLearnerAnswer,
 } from "../../learner/record-learner-answer";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
-import { getBlockItemIds, readBlockPayload } from "../block-payload";
+import {
+  type BlockPayload,
+  getBlockItemIds,
+  readBlockPayload,
+  readSayItLesson,
+} from "../block-payload";
 
 type SessionAttemptResult =
   | { created: boolean; recorded: RecordedLearnerAnswer; status: "ready" }
@@ -48,13 +53,54 @@ export async function lockSessionAnswerBlock({
 `;
 }
 
+function isBlockQuestion(payload: BlockPayload, input: SessionAttemptInput): boolean {
+  if (payload.checkpoint?.mock) {
+    return false;
+  }
+
+  if (input.itemId) {
+    return getBlockItemIds(payload).includes(input.itemId);
+  }
+
+  return Boolean(payload.sayIt && readSayItLesson(payload.sayIt).step.id === input.stepId);
+}
+
+async function findSessionAttempt(
+  tx: TransactionClient,
+  { input, payload }: { input: SessionAttemptInput; payload: BlockPayload },
+) {
+  if (input.itemId) {
+    return tx.attempt.findFirst({
+      orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
+      where: {
+        fromLesson: false,
+        ...getSessionAttemptTarget(payload, input.itemId),
+        studySessionId: input.studySessionId,
+        userId: input.userId,
+      },
+    });
+  }
+
+  const attemptId = payload.sayIt?.attemptId;
+
+  return attemptId
+    ? tx.attempt.findFirst({ where: { id: attemptId, userId: input.userId } })
+    : null;
+}
+
+/** A question of the block (`itemId`), or the block's say-it (`stepId`), whose answer the block keeps. */
+type SessionAttemptInput = LearnerAnswer & { studySessionId: string };
+
 /** Atomically accepts one verdict per session question, serializing duplicate tabs; run models and effects outside its locks. */
 export async function recordSessionAttempt({
   blockId,
   input,
+  withAnswer,
 }: {
   blockId: string;
-  input: LearnerAnswer & { itemId: string; studySessionId: string };
+  input: SessionAttemptInput;
+  /** Writes that belong with a new answer, in its transaction. */
+  withAnswer?: (tx: TransactionClient, attempt: Attempt) => Promise<void>;
 }): Promise<SessionAttemptResult> {
   const { data: result, error } = await safeAsync(() =>
     prisma.$transaction(async (tx) => {
@@ -77,19 +123,11 @@ export async function recordSessionAttempt({
 
       const payload = readBlockPayload(block);
 
-      if (payload.checkpoint?.mock || !getBlockItemIds(payload).includes(input.itemId)) {
+      if (!isBlockQuestion(payload, input)) {
         throw new SessionAnswerUnchangedError({ status: "invalidItem" });
       }
 
-      const existing = await tx.attempt.findFirst({
-        orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
-        where: {
-          fromLesson: false,
-          ...getSessionAttemptTarget(payload, input.itemId),
-          studySessionId: input.studySessionId,
-          userId: input.userId,
-        },
-      });
+      const existing = await findSessionAttempt(tx, { input, payload });
 
       if (existing && block.kind !== "checkpoint") {
         throw new SessionAnswerUnchangedError({ status: "alreadyAnswered" });
@@ -115,8 +153,9 @@ export async function recordSessionAttempt({
       }
 
       const { events, recorded } = await persistLearnerAnswer({ input, transaction: tx });
+      await withAnswer?.(tx, recorded.attempt);
 
-      if (block.kind === "checkpoint") {
+      if (block.kind === "checkpoint" && input.itemId) {
         await tx.studySessionBlock.update({
           data: {
             payload: {
@@ -126,6 +165,15 @@ export async function recordSessionAttempt({
                 { attemptId: recorded.attempt.id, itemId: input.itemId },
               ],
             },
+          },
+          where: { id: blockId },
+        });
+      }
+
+      if (!input.itemId && payload.sayIt) {
+        await tx.studySessionBlock.update({
+          data: {
+            payload: { ...payload, sayIt: { ...payload.sayIt, attemptId: recorded.attempt.id } },
           },
           where: { id: blockId },
         });

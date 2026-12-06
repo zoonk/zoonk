@@ -26690,6 +26690,132 @@
         }
       }
     },
+    "/study-sessions/{sessionId}/blocks/{blockId}/say-it-answers": {
+      "post": {
+        "description": "Checks the answer to an active block's say-it on its listening screen (`sayIt.lesson.step.listening`), in place of saying it out loud. It uses no help and is the say-it's one answer, recorded as learning like the block's questions.",
+        "operationId": "createStudySayItAnswer",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Answer a say-it by listening",
+        "tags": [
+          "Study sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session ID"
+            },
+            "required": true,
+            "description": "Study session ID"
+          },
+          {
+            "in": "path",
+            "name": "blockId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session block ID"
+            },
+            "required": true,
+            "description": "Study session block ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SayItListeningInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonStepCheckResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already answered or block not started. Error codes: ALREADY_ANSWERED, BLOCK_NOT_ACTIVE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The answer isn't one to the say-it's listening screen. Error code: INVALID_ITEM.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
       "post": {
         "description": "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a mind map review with the map-review feature token freezes its deck. Other starts prepare the session's next lessons on the server.",
@@ -28658,13 +28784,13 @@
             "maxLength": 4096
           },
           "attemptId": {
-            "description": "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice.",
+            "description": "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice and a say-it.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "blockId": {
-            "description": "The day block for notebook practice",
+            "description": "The day block for notebook practice. Without `mistakeId`, the practice or review block whose say-it this recording answers (`sayIt`), sent with `studySessionId`",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -32207,6 +32333,53 @@
           "answer",
           "durationMs",
           "itemId"
+        ],
+        "additionalProperties": false
+      },
+      "SayItListeningInput": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/LessonStepAnswer"
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Your id for this answer: sent again with it (a retry), it's recorded once"
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Milliseconds from showing the question to the answer; anything over an hour counts as an hour"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "cantTalk",
+              "noMicrophone",
+              "helpRefused"
+            ],
+            "description": "Why the learner listened instead of speaking: they can't talk today (`cantTalk`), the device has no microphone they can use (`noMicrophone`), or a spoken answer's check was refused for its help limit (`helpRefused`)"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The say-it's speaking screen (`sayIt.step.id`)"
+          },
+          "timeZone": {
+            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "attemptId",
+          "durationMs",
+          "reason",
+          "stepId"
         ],
         "additionalProperties": false
       },
@@ -68514,6 +68687,15 @@
               ]
             }
           },
+          "sayIt": {
+            "description": "For a goal focused on conversation: a sentence to say out loud in place of some of the block's questions, answered once (POST /v1/steps/{stepId}/spoken-answers with `blockId` and `studySessionId`, or its listening screen with POST /v1/study-sessions/{sessionId}/blocks/{blockId}/say-it-answers). Null or absent for other blocks",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyBlockSayIt"
+              }
+            ]
+          },
           "trueFalseLabels": {
             "$ref": "#/components/schemas/TrueFalseLabels"
           }
@@ -68523,6 +68705,76 @@
           "hints",
           "questions",
           "trueFalseLabels"
+        ]
+      },
+      "StudyBlockSayIt": {
+        "type": "object",
+        "properties": {
+          "answered": {
+            "nullable": true,
+            "description": "Its one answer, out loud or on its listening screen; null until given",
+            "type": "object",
+            "properties": {
+              "isCorrect": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "isCorrect"
+            ]
+          },
+          "lesson": {
+            "type": "object",
+            "properties": {
+              "language": {
+                "type": "string"
+              },
+              "lessonId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "overview",
+                  "beginner",
+                  "intermediate",
+                  "advanced",
+                  "__unknown_api_value__"
+                ]
+              },
+              "step": {
+                "$ref": "#/components/schemas/PlayableLibraryStep"
+              },
+              "targetLanguage": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "language",
+              "lessonId",
+              "level",
+              "step",
+              "targetLanguage"
+            ],
+            "description": "The lesson speaking screen (`step.kind` `spokenAnswer`) the learner met, with its listening version (`step.listening`)"
+          },
+          "replacesItemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "The block's questions it takes the place of. They stay in `questions` for apps that don't know this field"
+          }
+        },
+        "required": [
+          "answered",
+          "lesson",
+          "replacesItemIds"
         ]
       },
       "StudyAnswerFeedback": {
