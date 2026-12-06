@@ -15,7 +15,8 @@ function startsSubject(prompt: ReturnType<typeof toScopedGraphPrompt>): boolean 
 
 /**
  * Internal workflow bridge: the inputs and scope are the ones the goal's skill graph reads, so a
- * shared opening gets only the goal's general form, never the learner's words.
+ * shared opening gets only the goal's general form, never the learner's words. Its course teaches
+ * the goal's own subject, so it's written for the goal's audience.
  */
 export async function writeGoalOpening({
   analytics,
@@ -36,5 +37,13 @@ export async function writeGoalOpening({
     serviceTier: chooseServiceTier({ wait: "learner" }),
   });
 
-  return { ...data, provenance, startsSubject: startsSubject(prompt) };
+  const practitioner = scope.audience === "practitioner";
+  const courses = data.graph.courses.map((course) => ({ ...course, practitioner }));
+
+  return {
+    ...data,
+    graph: { ...data.graph, courses },
+    provenance,
+    startsSubject: startsSubject(prompt),
+  };
 }

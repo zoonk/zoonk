@@ -306,6 +306,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       },
       maxHours: 25,
       noSkillTerms: ["anatomia", "janela fertil", "ciclo menstrual", "procurar atendimento"],
+      outcomeWithinLessons: 6,
       practitionerCourse: true,
     },
     id: "pt-practitioner-hypofertility-with-recurrent-loss",
@@ -364,6 +365,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       ask: { terms: [["join"], ["plan", "planner"]], withinLessons: 6 },
       maxHours: 15,
       noSkillTerms: ["write a sql", "basic sql", "what an index"],
+      outcomeWithinLessons: 6,
       practitionerCourse: true,
     },
     id: "en-practitioner-postgres-join-planning",
@@ -372,6 +374,39 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       goal: "How PostgreSQL's query planner chooses join strategies",
       goalKind: "learn",
       language: "en",
+      ownLevel: "none",
+      practitioner: true,
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Written for an accountant: recognizing revenue under CPC 47 in a contract with several performance obligations, such as identifying distinct obligations, allocating the price by standalone selling prices, variable consideration, recognizing over time or at a point in time, contract modifications and the disclosures auditors ask for
+      - No skill teaches what accounting training already covers: double entry, debits and credits, reading a balance sheet or an income statement, what revenue is
+      - The course on revenue recognition or accounting standards is marked for practitioners
+      ${NARROW_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      ask: {
+        terms: [
+          ["obrigac", "desempenho", "performance"],
+          ["receita", "preco"],
+        ],
+        withinLessons: 6,
+      },
+      maxHours: 15,
+      noSkillTerms: ["partidas dobradas", "debito e credito", "balanco patrimonial"],
+      outcomeWithinLessons: 6,
+      practitionerCourse: true,
+    },
+    id: "pt-practitioner-revenue-multiple-obligations",
+    userInput: {
+      breadth: "bounded",
+      goal: "Reconhecimento de receita pelo CPC 47 em contratos com várias obrigações de desempenho",
+      goalKind: "learn",
+      language: "pt",
       ownLevel: "none",
       practitioner: true,
       purpose: "deep",

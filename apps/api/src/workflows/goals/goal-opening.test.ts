@@ -14,6 +14,8 @@ import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { judgePractitionerAudience } from "@zoonk/ai/tasks/profile/practitioner-audience";
 import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
+import { goalOpeningSkillSchema } from "@zoonk/core/library/curriculum/opening-graph";
+import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
 import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
 import { skipProfileQuestions } from "@zoonk/core/profile/questions/skip-profile-questions";
 import { prisma } from "@zoonk/db";
@@ -210,6 +212,79 @@ describe("a learn goal's opening", () => {
     });
   });
 
+  it("builds a practitioner goal from practitioner courses and keeps an outside course general", async () => {
+    const { goal, user } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
+    mockSession(user.id);
+
+    await answerProfileQuestion({
+      input: {
+        answer: { declined: false, job: "Family doctor", status: "work" },
+        question: "work",
+      },
+      locale: "en",
+    });
+
+    const [field] = graph.courses;
+    const outsideSkill = graph.skills.at(-1);
+
+    if (!field || !outsideSkill) {
+      throw new Error("The recorded graph has a course and skills.");
+    }
+
+    const outside = {
+      countrySpecific: false,
+      key: "statistics",
+      levels: field.levels,
+      practitioner: false,
+      title: `Statistics ${outsideSkill.name}`,
+    };
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
+      ...taskResult({
+        ...graph,
+        courses: [{ ...field, practitioner: true }, outside],
+        skills: graph.skills.map((skill) =>
+          skill.key === outsideSkill.key ? { ...skill, course: outside.key } : skill,
+        ),
+      }),
+      repaired: [],
+    });
+
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(taskResult({ practitioner: true }));
+    await goalContentWorkflow({ goalId: goal.id });
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const start = goalOpeningSkillSchema.parse(saved.openingSkill);
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const planSkillIds = parsePlanGraph(plan.graph).skills.map((skill) => skill.skillId);
+
+    const [courses, openingSkill, planSkills, outsideCourse] = await Promise.all([
+      prisma.course.findMany({
+        select: { audience: true },
+        where: { id: { in: [saved.primaryCourseId ?? "", start.course.id] } },
+      }),
+      prisma.skill.findUniqueOrThrow({ where: { id: start.skill.id } }),
+      prisma.skill.findMany({ where: { id: { in: planSkillIds } } }),
+      prisma.course.findFirstOrThrow({ where: { title: outside.title } }),
+    ]);
+
+    expect(saved.audience).toBe("practitioner");
+    expect(start.course.practitioner).toBe(true);
+    expect(courses.map((course) => course.audience)).toStrictEqual(["practitioner"]);
+    expect(openingSkill.audience).toBe("practitioner");
+    expect(outsideCourse.audience).toBeNull();
+
+    expect(
+      planSkills.map((skill) => [skill.name === outsideSkill.name, skill.audience]),
+    ).toStrictEqual(
+      planSkills.map((skill) =>
+        skill.name === outsideSkill.name ? [true, null] : [false, "practitioner"],
+      ),
+    );
+
+    expect(planSkills).toHaveLength(graph.skills.length);
+  });
+
   it("holds all audience-dependent work while the first-time learner answers work and studies", async () => {
     const { goal, user } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
     mockSession(user.id);
@@ -306,18 +381,7 @@ describe("a learn goal's opening", () => {
 
     const replacement = isolated();
 
-    vi.mocked(generateGoalOpening).mockResolvedValue(
-      taskResult({
-        ...replacement.opening,
-        graph: {
-          ...replacement.opening.graph,
-          courses: replacement.opening.graph.courses.map((course) => ({
-            ...course,
-            practitioner: true,
-          })),
-        },
-      }),
-    );
+    vi.mocked(generateGoalOpening).mockResolvedValue(taskResult(replacement.opening));
 
     vi.mocked(generateWholeSkillGraph).mockResolvedValue({
       ...taskResult(replacement.graph),

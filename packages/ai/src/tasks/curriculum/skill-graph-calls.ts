@@ -10,13 +10,15 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { getVerbForm } from "../_utils/verb-form";
 import { buildsBoundedPath, getGraphCourseLevel } from "./_utils/bounded-path";
 import { COURSE_LEVELS } from "./_utils/course-levels";
+import { courseSchema, graphCourseSchema, toAudienceCourses } from "./_utils/graph-courses";
 import { normalizeDraft } from "./_utils/graph-drafts";
+import { type GraphFrame, graphFrameSchema, phaseSchema } from "./_utils/graph-frame";
 import { type ExamLibrary, type LibraryCourse, formatCoursesPart } from "./_utils/library-skills";
 import { writesExamExtras } from "./_utils/skill-graph-extras";
 import { type GraphFrameSection } from "./_utils/skill-graph-sections";
 import { type OnSkillNamed, finishStreamedPart } from "./_utils/streamed-skill-names";
 import { type ExamOutline, formatExamOutline, hasWrittenOptions } from "./exam-outline";
-import { buildSkillGraphSystemPrompt, startsWithSubject } from "./skill-graph-system-prompt";
+import { buildSkillGraphSystemPrompt } from "./skill-graph-system-prompt";
 
 /**
  * On 37 cases (8 Nov 2026), Terra scored 8.73 (EN 8.94, PT 8.69) at $56.40/1k against Luna's 8.49
@@ -31,16 +33,6 @@ export const skillGraphFallbackModels = [
   "openai/gpt-6-luna",
   "anthropic/claude-haiku-5.5",
 ] as const;
-
-export const courseSchema = z.object({
-  countrySpecific: z.boolean(),
-  key: z.string(),
-  levels: z.array(z.enum(COURSE_LEVELS)),
-  practitioner: z.boolean().optional(),
-  title: z.string(),
-});
-
-const phaseSchema = z.object({ milestone: z.string(), title: z.string() });
 
 export const skillSchema = z.object({
   area: z.string(),
@@ -63,27 +55,8 @@ const schema = z.object({
   skills: z.array(skillSchema),
 });
 
-const subjectStartSchema = schema.extend({
-  courses: z.array(courseSchema.extend({ supporting: z.boolean() })),
-});
-
 const boundedSchema = schema.extend({
   skills: z.array(skillSchema.extend({ supporting: z.boolean() })),
-});
-
-const frameSchema = z.object({
-  courses: z.array(courseSchema),
-  phases: z.array(phaseSchema),
-  sections: z.array(
-    z.object({
-      area: z.string(),
-      course: z.string(),
-      estimatedLessons: z.number(),
-      phases: z.array(z.number()),
-      skills: z.number(),
-      subject: z.string(),
-    }),
-  ),
 });
 
 const examSkillSchema = skillSchema.extend({ extra: z.boolean() });
@@ -95,8 +68,6 @@ function sectionSkillsSchema(params: SkillGraphParams) {
     ? skills.extend({ subject: z.string().nullable() })
     : skills;
 }
-
-type GraphFrame = z.infer<typeof frameSchema>;
 
 export { type ExamLibrary, type LibraryCourse, type LibrarySkill } from "./_utils/library-skills";
 
@@ -321,13 +292,13 @@ async function writePart<TOutput>({
 }
 
 function wholeSchema(params: SkillGraphParams) {
+  const courses = z.array(graphCourseSchema(params));
+
   if (buildsBoundedPath(params)) {
-    return boundedSchema;
+    return boundedSchema.extend({ courses });
   }
 
-  return startsWithSubject(params)
-    ? subjectStartSchema
-    : schema.extend({ skills: z.array(sectionSkillsSchema(params)) });
+  return schema.extend({ courses, skills: z.array(sectionSkillsSchema(params)) });
 }
 
 export async function generateWholeSkillGraph(params: SkillGraphParams) {
@@ -337,8 +308,10 @@ export async function generateWholeSkillGraph(params: SkillGraphParams) {
     partSchema: wholeSchema(params),
   });
 
+  const courses = toAudienceCourses({ courses: whole.output.courses, params });
+
   return {
-    ...normalizeDraft({ params, raw: whole.output }),
+    ...normalizeDraft({ params, raw: { ...whole.output, courses } }),
     provenance: whole.provenance,
     systemPrompt: whole.systemPrompt,
     usage: whole.usage,
@@ -348,8 +321,16 @@ export async function generateWholeSkillGraph(params: SkillGraphParams) {
 
 export type SkillsPart = Omit<Extract<GraphPart, { kind: "skills" }>, "kind">;
 
-export function generateSkillGraphFrame(params: SkillGraphParams) {
-  return writePart({ params, part: { kind: "frame" }, partSchema: frameSchema });
+export async function generateSkillGraphFrame(params: SkillGraphParams) {
+  const frame = await writePart({
+    params,
+    part: { kind: "frame" },
+    partSchema: graphFrameSchema(params),
+  });
+
+  const courses = toAudienceCourses({ courses: frame.output.courses, params });
+
+  return { ...frame, output: { ...frame.output, courses } };
 }
 
 export function generateSkillGraphSection({

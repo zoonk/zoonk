@@ -288,15 +288,42 @@ function checkAsk({
     return { criterion: "orderAndPrerequisites", problem: "No skill names what the goal asks." };
   }
 
-  const lessonsBefore = graph.skills
-    .slice(0, askAt)
-    .reduce((total, skill) => total + skill.estimatedLessons, 0);
+  const lessonsBefore = countLessonsBefore({ graph, index: askAt });
 
   return {
     criterion: "orderAndPrerequisites",
     problem:
       lessonsBefore > within
         ? `What the goal asks first appears after ${lessonsBefore} lessons (skill ${askAt + 1}, "${graph.skills[askAt]?.name}"); expected within ${within}.`
+        : null,
+  };
+}
+
+function countLessonsBefore({ graph, index }: { graph: SkillGraphOutput; index: number }): number {
+  return graph.skills.slice(0, index).reduce((total, skill) => total + skill.estimatedLessons, 0);
+}
+
+/** A practitioner works a whole case of what they asked in their first lessons, not after its parts. */
+function checkOutcomeStart({
+  graph,
+  within,
+}: {
+  graph: SkillGraphOutput;
+  within: number;
+}): ExpectedCheck {
+  const outcomeAt = graph.skills.findIndex((skill) => skill.outcome);
+
+  if (outcomeAt === -1) {
+    return { criterion: "orderAndPrerequisites", problem: "No skill works a whole case." };
+  }
+
+  const lessonsBefore = countLessonsBefore({ graph, index: outcomeAt });
+
+  return {
+    criterion: "orderAndPrerequisites",
+    problem:
+      lessonsBefore > within
+        ? `The first whole case starts after ${lessonsBefore} lessons (skill ${outcomeAt + 1}, "${graph.skills[outcomeAt]?.name}"); expected within ${within}.`
         : null,
   };
 }
@@ -354,11 +381,16 @@ function checkNarrowShape({
   expected: SkillGraphExpected;
   graph: SkillGraphOutput;
 }): ExpectedCheck[] {
-  const { ask, maxHours, minHours, noSkillTerms, practitionerCourse } = expected;
+  const { ask, maxHours, minHours, noSkillTerms, outcomeWithinLessons, practitionerCourse } =
+    expected;
+
   const hours = graph.estimatedHours;
 
   return [
     ...(ask ? [checkAsk({ ask, graph })] : []),
+    ...(outcomeWithinLessons === undefined
+      ? []
+      : [checkOutcomeStart({ graph, within: outcomeWithinLessons })]),
     ...(noSkillTerms ? [checkNoSkillTerms({ graph, terms: noSkillTerms })] : []),
     ...(practitionerCourse === undefined
       ? []
