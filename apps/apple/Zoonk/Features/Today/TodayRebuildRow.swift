@@ -27,6 +27,7 @@ struct TodayRebuildRow: View {
         }
       }
       .markColumn()
+      .layoutPart(.mark)
       .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 2) {
@@ -35,6 +36,7 @@ struct TodayRebuildRow: View {
             ? String(localized: "Your new plan couldn't be made", table: "Plan")
             : String(localized: "Getting your new plan ready", table: "Plan")
         )
+        .layoutPart(.label)
         .typeStyle(.rowTitle)
         .foregroundStyle(Color(.foreground))
 
@@ -43,6 +45,7 @@ struct TodayRebuildRow: View {
             ? String(localized: "Your plan is as it was.", table: "Plan")
             : String(localized: "Keep studying this one until then.", table: "Plan")
         )
+        .layoutPart(.note)
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
 
@@ -57,6 +60,7 @@ struct TodayRebuildRow: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .layoutRow(.listGroup)
     .paddedAsDividedRow()
     .accessibilityElement(children: .contain)
     .onChange(of: rebuild) {
