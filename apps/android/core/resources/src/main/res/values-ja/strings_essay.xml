@@ -18,6 +18,7 @@
   "essay_criteria_complete": "8086fd15141099311240633a2afb3cbec7a83b5492a90af0b66629f0e5f6912e",
   "essay_criteria_from_notice": "83a8b6efe682e87fb3d35d6c38bc434760a72f64e03e3ce32c6761ac4adcf839",
   "essay_criteria_from_notice_practice_key": "03a69a007ee31989d7c23de19f6793ed71ded59b5f89e2e2d405007fad80fa43",
+  "essay_criteria_zeroed": "5c37b8d00d4da75be932f56c7fda50d1106a079511593c0ada1bff6c3ef47585",
   "essay_depends_on_choice": "9d2906fce3b8ca0b8b529fa4d41e3fb86b67d3dabe6c4150b818aa7c58eabfda",
   "essay_errors": "146cac22d674fdb717dcb6f154660e5f66605129dc9f58c05696c8721feb5557",
   "essay_estimated_score": "1ed0850d416158ef65a9cf0c0181950dafb5ed7fd40131f19c319e2b95fb0107",
@@ -113,19 +114,13 @@
   "essay_you_wrote": "b33e12e5a41984c40129f35ee0e476f36489ef7a5c5106d436729a9564957038",
   "essay_your_answer": "8d75c5c0bfb6a90c8ffff44e75d6009fe2a6cf70ffe5e21b49306d46ee299cdb",
   "essay_your_text": "0741229ac53703a02420d1c340e31c6c18c1b34ac6e23238cb406f91e23dea88",
-  "essay_zero_blank_text": "5833e17abb7f64664c618d1ca0e0f0d1f7ebffe7c5a952ca410f32d58729c329",
   "essay_zero_blank_title": "8b7fb6cf3bd3b23c7da274f23126e2f887ed47cf3f001712a1b3d7840d22e143",
-  "essay_zero_copied_support_text": "190697df0e0d9b7aecf3dc40413c1506a805e7732e952ed0795c44dfc755e81d",
   "essay_zero_copied_support_title": "ab522e1295cf517d5cffe3351cec45108bc3485c05fde7c5ce0ba3e625feb676",
-  "essay_zero_identification_text": "1fb80dc44026b736827929bce815216489cab14508196c49047c53069ba5e2ae",
   "essay_zero_identification_title": "5912424805510f345cc6df889b85b6d11a919ee30a096c935006c006296b00a0",
-  "essay_zero_off_topic_text": "ed8774c7acc4ff88c94f5997eb255ca074dac17f19ccd46a9a148b70c02e5998",
   "essay_zero_text": "f7dbf3417fbea39f984801a7d797649b5a34461b600c41a35a4c5a7e1d0574fa",
   "essay_zero_title": "82ebb6edfcfa47a7abb2e883b64c5fed50c835cf74c373fa782c90e5d795ccf2",
   "essay_zero_to_minus": "967289f886434d624242ede488cbbb6cdf19546e9c4700b873de3d4961cedbc9",
-  "essay_zero_too_few_lines_text": "d897f20e0a17827faa91e6cbda3e97ec709593eaab383bfb25991b9a9db8b224",
   "essay_zero_too_few_lines_title": "d5e14853d8e8d7c9c8d1257498cfb90fa12685958da1d1529632267b40abe35d",
-  "essay_zero_wrong_form_text": "6d82045999c0f850a0b807ac0ce61d2c63fa629fa7b7e6cbe7c5fd0eadcf9afe",
   "essay_zero_wrong_form_title": "54abaa8e36013af7c5b832c781a9c7d338c0d256e6cd8681acf0f8b441790b1e"
 }
 -->
@@ -264,18 +259,12 @@
     <string name="essay_zero_title">質問に答える</string>
     <string name="essay_zero_text">上のルールに従って書き直す。</string>
     <string name="essay_zero_blank_title">回答を書く</string>
-    <string name="essay_zero_blank_text">問題で求められているポイントから書き始めましょう。</string>
-    <string name="essay_zero_off_topic_text">問題を読み直し、求められていることについて書きましょう。</string>
     <!-- The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked. -->
     <string name="essay_zero_wrong_form_title">指定された形式で書く</string>
-    <string name="essay_zero_wrong_form_text">問題で求められている文章の種類を確認し、その形式で書きましょう。</string>
     <!-- The next step of a written answer zeroed for being shorter than the exam's minimum number of lines. -->
     <string name="essay_zero_too_few_lines_title">最低限の長さに達する</string>
-    <string name="essay_zero_too_few_lines_text">問題で求められている各ポイントを、必要な長さに達するまで詳しく書きましょう。</string>
     <string name="essay_zero_copied_support_title">自分の言葉で書く</string>
-    <string name="essay_zero_copied_support_text">参考文を出発点にして、自分の回答としてそのまま使わないようにしましょう。</string>
     <string name="essay_zero_identification_title">自分だとわかる情報を入れない</string>
-    <string name="essay_zero_identification_text">回答に関係のない名前、署名、印を取り除きましょう。</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
         <item quantity="other">%2$d個の基準のうち%1$d個を達成</item>
@@ -292,6 +281,7 @@
     <string name="essay_no_points_in_notice">試験要項には、各採点基準の配点が記載されていません。</string>
     <string name="essay_criteria_from_notice">採点基準と配点は試験要項に記載されています。</string>
     <string name="essay_criteria_from_notice_practice_key">採点基準と配点は試験要項に記載されています。解答例は練習用にこちらで用意しています。</string>
+    <string name="essay_criteria_zeroed">回答が上のルールに反している場合、これらはどれも採点されません。</string>
     <string name="essay_graded_by_level_why">レベル別に評価されています。この回答のポイントはまだ推定できません。</string>
     <string name="essay_see_comments">コメントを見る</string>
     <string name="essay_comments">コメント</string>

@@ -18,6 +18,7 @@
   "essay_criteria_complete": "401143498cda0746d53b6409af98a4a5d2bc9463969a96e8c1a45e8932de3f25",
   "essay_criteria_from_notice": "f250563d25b53b4ae9aee53cb538ed123bd4fc9c1460702d7f3a6aad0b902887",
   "essay_criteria_from_notice_practice_key": "f9305d7efc0a07a0685c17e474b4166167a412d0867c17480abd05fd54fc4791",
+  "essay_criteria_zeroed": "5eabc552790b0d7531f3354331ed2caa7209d19bf5811da1b3f136958eef7610",
   "essay_depends_on_choice": "d40b3be8a7d9e59c06001d3b52939a7700b96f5a276be42f34e8187a480f6e26",
   "essay_errors": "48ffe2e2d853d9cf907de70bf776b813a5b4b31449dd401a17ac31090a30d573",
   "essay_estimated_score": "dbd0295720e1637acadac323a8e758181adfd7fba568721abc80f2730a7f06d8",
@@ -113,19 +114,13 @@
   "essay_you_wrote": "38a8b31bac1fafa5486ee9c36c1d30ccf1d2de3290266bea535f586c8841322a",
   "essay_your_answer": "d8840b4c37d478cc8b77814e31ccddc82fe87f13890004cc314af4903b582cea",
   "essay_your_text": "10b88f939db6b4a5f16d0398a248865f025295e8f19233f48c7bd904ffbcd1d9",
-  "essay_zero_blank_text": "d84300cff083a73927d20e254fdf86479bbeee648f18b986342c4513a3e58b41",
   "essay_zero_blank_title": "f3242ce68ee59923bebf0a4ee17232cae0e76e7b6c33a10a82f74974ad5ebd1c",
-  "essay_zero_copied_support_text": "2ad7eb4a9224627e5903a3b39bf33a1aed5975470f84ef68672e69a4c6a5d160",
   "essay_zero_copied_support_title": "2a6d08ca51cc30825f8840983b2ce84e9d44d418e66eaf2ac3e1891cde8b71d3",
-  "essay_zero_identification_text": "8e0254f1c0b4860604f19c08929f05c3b2027eeb24fde4195c3263135927b3e4",
   "essay_zero_identification_title": "ca9e5080f0e084850811c6c208999ad7e7997512222d2c03dd5e35e19dd3e9a9",
-  "essay_zero_off_topic_text": "d55cadd0b1ee1ef4b3c3eddd58c2bd2a640dc63af09f0ebdd8e42b66a9465f7d",
   "essay_zero_text": "603cb8de7240d793db8d9c52f48e1297c09a91632304a551084a29dadecd3410",
   "essay_zero_title": "b51f474521abf037e827d74fd02ac54ced54aabd959abc942e6a0a7213c864b6",
   "essay_zero_to_minus": "b7e65c8cb30a26d53a1113ed658944877679a4564a63101ccdcfdc862db7d84c",
-  "essay_zero_too_few_lines_text": "cfa2abf087767f0fcd846a2fd42430398e0f0f08f27db9f8c14c833d67571cf7",
   "essay_zero_too_few_lines_title": "4a0285e22737e18b4c3ffd00fce94929f9caa0b98c9d09706d69f72aeb522b05",
-  "essay_zero_wrong_form_text": "5871703e1d72420f553199ff09159b4f6f21a1e9942388e91d6b7378a56e1ecc",
   "essay_zero_wrong_form_title": "311385bcef8d8292018091945d080abfe382ef1b7ac2620e6b2c76dca171795f"
 }
 -->
@@ -264,18 +259,12 @@
     <string name="essay_zero_title">질문에 맞게 답하기</string>
     <string name="essay_zero_text">위 규칙에 따라 다시 써 보세요.</string>
     <string name="essay_zero_blank_title">답안 작성</string>
-    <string name="essay_zero_blank_text">문제에서 요구한 항목부터 써 보세요.</string>
-    <string name="essay_zero_off_topic_text">문제를 다시 읽고, 요구하는 내용에 대해 써 보세요.</string>
     <!-- The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked. -->
     <string name="essay_zero_wrong_form_title">요구한 형식으로 작성하기</string>
-    <string name="essay_zero_wrong_form_text">문제에서 요구하는 글의 형식을 확인하고, 그 형식에 맞춰 써 보세요.</string>
     <!-- The next step of a written answer zeroed for being shorter than the exam's minimum number of lines. -->
     <string name="essay_zero_too_few_lines_title">최소 분량 채우기</string>
-    <string name="essay_zero_too_few_lines_text">문제에서 요구한 각 항목을 충분히 풀어 써 보세요.</string>
     <string name="essay_zero_copied_support_title">내 말로 쓰기</string>
-    <string name="essay_zero_copied_support_text">참고 자료는 답안 대신 쓰지 말고, 글을 시작할 때 참고해 보세요.</string>
     <string name="essay_zero_identification_title">나를 알아볼 수 있는 내용 빼기</string>
-    <string name="essay_zero_identification_text">답안에 필요하지 않은 이름, 서명, 표시를 지우세요.</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
         <item quantity="other">%2$d개 기준 중 %1$d개 완료</item>
@@ -292,6 +281,7 @@
     <string name="essay_no_points_in_notice">시험 공고에 각 기준의 배점이 나와 있지 않아요.</string>
     <string name="essay_criteria_from_notice">시험 공고에 나온 채점 기준과 배점이에요.</string>
     <string name="essay_criteria_from_notice_practice_key">시험 공고에 나온 채점 기준과 배점이에요. 답안 기준은 연습용으로 저희가 만들었어요.</string>
+    <string name="essay_criteria_zeroed">답변이 위 규칙을 어기면 이 항목들은 점수에 반영되지 않아요.</string>
     <string name="essay_graded_by_level_why">등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요.</string>
     <string name="essay_see_comments">평가 의견 보기</string>
     <string name="essay_comments">평가 의견</string>

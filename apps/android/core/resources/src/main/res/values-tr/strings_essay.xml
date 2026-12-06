@@ -18,6 +18,7 @@
   "essay_criteria_complete": "df32e2daaca548e9fc49fa23b8754269e3634c29b3df1831e8c27ab8091996b4",
   "essay_criteria_from_notice": "7621a90b8a38c93a2175f71d67de27591d54de7079dd2a565faa33e1fe446996",
   "essay_criteria_from_notice_practice_key": "cfbda53f0a502cd11b6c516e8904619cf339395766370dd514e5b25c1aba7ac9",
+  "essay_criteria_zeroed": "1dfaf09eac0befa31c6ee01b835cd468b0a17905728614c4f3f5e31f45a9ce16",
   "essay_depends_on_choice": "686945295d50bf8f2cd12d7b763bf0e4fdd2228ad831c2b51c5630fa46b97d41",
   "essay_errors": "db2b3d5b913c84be1f72a9bcaadddc21fb5df17dd3bad151424a936d14005ba1",
   "essay_estimated_score": "df6e8ffac3e4cff9fed23a3f5521571ab390623ff8079b1866fa0a27a0ff59c4",
@@ -113,19 +114,13 @@
   "essay_you_wrote": "a3a69f95ece8ad4fc11f489c81e51a62bd93b51a206c8374c4af98ace63e3708",
   "essay_your_answer": "e186183a2b983253026ecfcc29923515a92a825f9a57eca5b904db3378f9926c",
   "essay_your_text": "1532e26279ab1e47fd3f346ab6a65db6c7dc9b2a2c69cf880a6d42ecd4caa4b0",
-  "essay_zero_blank_text": "809ec5651453344f64447b6b1a88830e1385838d8719860f48d96a4fce16fee1",
   "essay_zero_blank_title": "c166fd3e34741ad062c9e796d6fa41cf1123380bb63df4a6ed5e31df33bfe837",
-  "essay_zero_copied_support_text": "981eca16a20466480c58a3ece666388affaa910a8b3b315d369cd8154164f5dd",
   "essay_zero_copied_support_title": "b0dc206c48c68ab2529e7b255036688915159e73a70513e9bc58c8c371ccbf12",
-  "essay_zero_identification_text": "84eb4eb654719f0129297b0ca909039bb4915423a58013ebfc85ee3a793f4473",
   "essay_zero_identification_title": "1109ba11cf83c37cabca87711e81348ce7935fe14be3435097427e640345a700",
-  "essay_zero_off_topic_text": "9a670ec3829a76d71215de584ceaca563e5af8ef6e191e073ac318d9b6255573",
   "essay_zero_text": "c718ce8e594c757f1492656e918d854af5c4c4f9bf946381142c5a90969c4df7",
   "essay_zero_title": "109c117fadb66b29c7e5bf9d7d74c96aa60af08b71b553ba5f88519ffac9c6d9",
   "essay_zero_to_minus": "7cd8afb8a01af26c5e7fc2d3b6359941cf0e8e2ff3ffe4fa3926596afe3dfd19",
-  "essay_zero_too_few_lines_text": "564510866a10fe4d9714c0fe790f33ba0804fbb9880f4992da5fffefb6d74d7b",
   "essay_zero_too_few_lines_title": "1f19135a754a09aeb2c59d84b8e6786a45f5bd16ba3eeb79ee1bc06a4fadb8aa",
-  "essay_zero_wrong_form_text": "36aed5d6052e5023d9dc1c0a9ea8420ae3cd552a34b7eb3de843745f4f99d616",
   "essay_zero_wrong_form_title": "b36f26d1a3776d52cbde6d230b52a399b0e77ac55e2e031fa87f618d2a10225a"
 }
 -->
@@ -273,18 +268,12 @@
     <string name="essay_zero_title">Sorulan soruyu cevapla</string>
     <string name="essay_zero_text">Yukarıdaki kurala göre yeniden yaz.</string>
     <string name="essay_zero_blank_title">Cevap yaz</string>
-    <string name="essay_zero_blank_text">Sorunun istediği noktalarla başla.</string>
-    <string name="essay_zero_off_topic_text">Soruyu yeniden oku ve istediği konu hakkında yaz.</string>
     <!-- The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked. -->
     <string name="essay_zero_wrong_form_title">İstenen biçimde yaz</string>
-    <string name="essay_zero_wrong_form_text">Sorunun istediği metin türünü kontrol et ve o türde yaz.</string>
     <!-- The next step of a written answer zeroed for being shorter than the exam's minimum number of lines. -->
     <string name="essay_zero_too_few_lines_title">Asgari uzunluğa ulaş</string>
-    <string name="essay_zero_too_few_lines_text">Sorunun istediği her noktayı, istenen uzunluğa ulaşana kadar geliştir.</string>
     <string name="essay_zero_copied_support_title">Kendi sözcüklerini kullan</string>
-    <string name="essay_zero_copied_support_text">Destek metnini cevabın olarak değil, başlangıç noktası olarak kullan.</string>
     <string name="essay_zero_identification_title">Seni tanıtabilecek şeyleri çıkar</string>
-    <string name="essay_zero_identification_text">Cevabın parçası olmayan adları, imzaları ve işaretleri kaldır.</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
         <item quantity="one">%1$d / %2$d ölçüt tamamlandı</item>
@@ -302,6 +291,7 @@
     <string name="essay_no_points_in_notice">Sınav ilanında her ölçütün kaç puan değerinde olduğu belirtilmiyor.</string>
     <string name="essay_criteria_from_notice">Sınav ilanındaki ölçütler ve puanlar.</string>
     <string name="essay_criteria_from_notice_practice_key">Sınav ilanındaki ölçütler ve puanlar. Cevap anahtarı bize ait, pratik yapman için hazırlandı.</string>
+    <string name="essay_criteria_zeroed">Cevap yukarıdaki kuralı ihlal ettiği sürece bunların hiçbiri sayılmaz.</string>
     <string name="essay_graded_by_level_why">Düzeye göre değerlendirildi. Bu cevap için henüz puan tahmini yapılamıyor.</string>
     <string name="essay_see_comments">Yorumları gör</string>
     <string name="essay_comments">Yorumlar</string>

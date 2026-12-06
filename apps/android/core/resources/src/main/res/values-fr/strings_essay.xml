@@ -18,6 +18,7 @@
   "essay_criteria_complete": "228f6dd759478e97848dd424c19452aa317194d58d8c882736924bf3a77ef15d",
   "essay_criteria_from_notice": "b4d2199bee4df5dc8f430bfd4b649d066325ffd9730a5f18fe7bb8cd750bd278",
   "essay_criteria_from_notice_practice_key": "31841a14f7735302e0d3a1c031bea171b3d8fa5b3ba9453b494763cc6105db5f",
+  "essay_criteria_zeroed": "c70bc5b0f51cbfdb3a2686df95dd976c0a4b93ec2a48a6ef321bcf5a28e00e07",
   "essay_depends_on_choice": "f0ffa5bacfda4d7f14fa6dc4d5dfd38435b8c8d9afd252c7246a71348f5a2e3e",
   "essay_errors": "cf5a9705e449dbd78b7681c75f96248835b56981b2c45a4f06d089a91fb40287",
   "essay_estimated_score": "3fe0d3212142b00a385a803a5bd566110a5dea8cc64c138e1a0627036e19a25b",
@@ -113,19 +114,13 @@
   "essay_you_wrote": "cb2fcdab15c0bb96348501a608b5805745222085c2606526d0310e8b3ff0b17d",
   "essay_your_answer": "0761c14e5904802344589a465191dee0910b49af55247fdf0ffdded6f6d03aa6",
   "essay_your_text": "051f17b1ab2a34d2e55663b01da2d10e023a9e3cf40704a397fd2f5068ac2d4e",
-  "essay_zero_blank_text": "f92cb0e41cf2d33cb12c9113c4923a9e79b6b4307c316751922cbb0011b8be8c",
   "essay_zero_blank_title": "d64b61d47d57f69c6a89c0d400d12771dc81bc7466380ffbd295d84ef5dfce2c",
-  "essay_zero_copied_support_text": "16e4b9131f598c326ab031e23bf5adbacfd3cb14d7428dd27b7723f14617defd",
   "essay_zero_copied_support_title": "0ba9ae78cdc9d97cf4ba55ced72225ac595a762a96cc47b0619300b7fac00a60",
-  "essay_zero_identification_text": "46ce00fda2dde4f3d1106ff0b437fd877068708f99e4ba38f144899bda4adc0e",
   "essay_zero_identification_title": "27b34c85d4e87ef5d9c238fe9fc203540e7fd3c40e4dde5fc9a246700f9a2792",
-  "essay_zero_off_topic_text": "a1b5d8def901c1e7efac0f96eeb8b1b512dab7fdb8f8e1257feee0103f32ce11",
   "essay_zero_text": "27bca3d47d090b9a54df8233828180ba8b97cbe43b17c99d89d1585d31f32d40",
   "essay_zero_title": "85f76700b0c6be3e0a8acfcd6e1e035dc300fee3cb21402ef1a2e0f21afa1f4b",
   "essay_zero_to_minus": "c7e05241105a786624b0776c10da2a0d9ae5179666acf6bf24fa30a271ceafc7",
-  "essay_zero_too_few_lines_text": "13a9f2737c642108519a8b2e9966fb6267571dba26509f31785dea14de990980",
   "essay_zero_too_few_lines_title": "1358400ae55bfecc27d2f183ded1e577f983517350736331c668f9a47d1d43aa",
-  "essay_zero_wrong_form_text": "21ff9669810183eab8e5627182e13e61f99071bc80a00b4a46944d3226546368",
   "essay_zero_wrong_form_title": "853d11edf10c970153fe5fa94742eb292575046bd987881896742c266d2c2968"
 }
 -->
@@ -282,18 +277,12 @@
     <string name="essay_zero_title">Réponds à la question posée</string>
     <string name="essay_zero_text">Réécris ta réponse en suivant la règle ci-dessus.</string>
     <string name="essay_zero_blank_title">Rédiger une réponse</string>
-    <string name="essay_zero_blank_text">Commence par les points demandés dans la question.</string>
-    <string name="essay_zero_off_topic_text">Relis la question et réponds à ce qui est demandé.</string>
     <!-- The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked. -->
     <string name="essay_zero_wrong_form_title">Rédige dans le format demandé</string>
-    <string name="essay_zero_wrong_form_text">Vérifie quel type de texte est demandé et rédige-le.</string>
     <!-- The next step of a written answer zeroed for being shorter than the exam's minimum number of lines. -->
     <string name="essay_zero_too_few_lines_title">Atteindre la longueur minimale</string>
-    <string name="essay_zero_too_few_lines_text">Développe chaque point demandé jusqu’à atteindre la longueur minimale.</string>
     <string name="essay_zero_copied_support_title">Utilise tes propres mots</string>
-    <string name="essay_zero_copied_support_text">Prends le texte fourni comme point de départ, pas comme réponse.</string>
     <string name="essay_zero_identification_title">Enlève tout ce qui permet de t’identifier</string>
-    <string name="essay_zero_identification_text">Supprime les noms, signatures et marques qui ne font pas partie de la réponse.</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
         <item quantity="one">%1$d critère sur %2$d rempli</item>
@@ -312,6 +301,7 @@
     <string name="essay_no_points_in_notice">L’avis d’examen ne précise pas le nombre de points attribués à chaque critère.</string>
     <string name="essay_criteria_from_notice">Critères et points indiqués dans l’avis d’examen.</string>
     <string name="essay_criteria_from_notice_practice_key">Critères et points indiqués dans l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner.</string>
+    <string name="essay_criteria_zeroed">Aucun de ces critères ne compte si la réponse enfreint la règle ci-dessus.</string>
     <string name="essay_graded_by_level_why">Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse.</string>
     <string name="essay_see_comments">Voir les commentaires</string>
     <string name="essay_comments">Commentaires</string>

@@ -294,9 +294,8 @@ private fun WritingNextStep(
             }
 
             is NextStep.Zero -> {
-                zeroStep(step.zeroKind) ?: (
-                    stringResource(R.string.essay_zero_title) to step.text.ifEmpty { stringResource(R.string.essay_zero_text) }
-                )
+                zeroTitle(step.zeroKind)?.let { it to null }
+                    ?: (stringResource(R.string.essay_zero_title) to step.text.ifEmpty { stringResource(R.string.essay_zero_text) })
             }
 
             is NextStep.Criterion -> {
@@ -310,11 +309,11 @@ private fun WritingNextStep(
             Text(title, heading.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
         }
         if (step == NextStep.Done) {
-            Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+            Text(text.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
             return
         }
         (step as? NextStep.Criterion)?.quote?.let { QuotedLine(it, MaterialTheme.zoonk.warning) }
-        Text(text, style = MaterialTheme.typography.bodyLarge)
+        text?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         (step as? NextStep.Criterion)?.example?.let {
             Text(
                 stringResource(R.string.essay_for_example, it),
@@ -325,36 +324,39 @@ private fun WritingNextStep(
     }
 }
 
-/** A zeroed answer's next step, by the rule it broke: the notice's rule shows above it, so this says what to do. */
+/**
+ * A zeroed answer's next step, by the rule it broke: the notice's rule shows above it, so the step is the one action,
+ * with no line restating it (main's `useZeroStepCopy`).
+ */
 @Composable
-private fun zeroStep(kind: WritingZeroKind?): Pair<String, String>? =
+private fun zeroTitle(kind: WritingZeroKind?): String? =
     when (kind) {
         WritingZeroKind.UNKNOWN_DEFAULT_OPEN_API -> {
             null
         }
 
         WritingZeroKind.BLANK -> {
-            stringResource(R.string.essay_zero_blank_title) to stringResource(R.string.essay_zero_blank_text)
+            stringResource(R.string.essay_zero_blank_title)
         }
 
         WritingZeroKind.OFF_TOPIC -> {
-            stringResource(R.string.essay_zero_title) to stringResource(R.string.essay_zero_off_topic_text)
+            stringResource(R.string.essay_zero_title)
         }
 
         WritingZeroKind.WRONG_FORM -> {
-            stringResource(R.string.essay_zero_wrong_form_title) to stringResource(R.string.essay_zero_wrong_form_text)
+            stringResource(R.string.essay_zero_wrong_form_title)
         }
 
         WritingZeroKind.TOO_FEW_LINES -> {
-            stringResource(R.string.essay_zero_too_few_lines_title) to stringResource(R.string.essay_zero_too_few_lines_text)
+            stringResource(R.string.essay_zero_too_few_lines_title)
         }
 
         WritingZeroKind.COPIED_SUPPORT -> {
-            stringResource(R.string.essay_zero_copied_support_title) to stringResource(R.string.essay_zero_copied_support_text)
+            stringResource(R.string.essay_zero_copied_support_title)
         }
 
         WritingZeroKind.IDENTIFICATION -> {
-            stringResource(R.string.essay_zero_identification_title) to stringResource(R.string.essay_zero_identification_text)
+            stringResource(R.string.essay_zero_identification_title)
         }
 
         null -> {
@@ -396,13 +398,14 @@ private val WritingResultOutputLevelsCriteriaInner.Level.cells: Int
             WritingResultOutputLevelsCriteriaInner.Level.MISSING -> 0
         }
 
-/** A criterion's points: what's sure in full, what the range leaves open in light. */
+/** A criterion's points: what's sure in full, what the range leaves open in light; gray on a zeroed answer, where they don't count. */
 @Composable
 private fun RowMeter(
     range: WritingRangeOutput,
     max: Double,
+    muted: Boolean,
 ) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    val ink = if (muted) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = MUTED_ALPHA) else MaterialTheme.colorScheme.onSurface
     val low = if (max > 0) (range.low / max).toFloat().coerceIn(0f, 1f) else 0f
     val high = if (max > 0) (range.high / max).toFloat().coerceIn(low, 1f) else 0f
     MeterParts(
@@ -415,10 +418,16 @@ private fun RowMeter(
     )
 }
 
-/** A level as four small cells, so it reads at a glance and never by color alone: its name stands beside it. */
+/**
+ * A level as four small cells, so it reads at a glance and never by color alone: its name stands beside it. Gray on a
+ * zeroed answer, where levels don't count.
+ */
 @Composable
-private fun LevelCells(level: WritingResultOutputLevelsCriteriaInner.Level) {
-    val filled = MaterialTheme.colorScheme.tertiary
+private fun LevelCells(
+    level: WritingResultOutputLevelsCriteriaInner.Level,
+    muted: Boolean,
+) {
+    val filled = if (muted) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = MUTED_ALPHA) else MaterialTheme.colorScheme.tertiary
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         repeat(LEVEL_CELLS) { index ->
@@ -433,6 +442,7 @@ private fun criteriaFooter(
     prompt: WritingPromptOutput,
 ): String? =
     when {
+        grade.zeroReason != null -> stringResource(R.string.essay_criteria_zeroed)
         grade.points == null && prompt.criteria.all { it.points == null } -> stringResource(R.string.essay_no_points_in_notice)
         grade.points == null && grade.turnedBack -> null
         grade.points == null -> stringResource(R.string.essay_graded_by_level_why)
@@ -449,6 +459,7 @@ private fun WritingCriteria(
     val locale = currentLocale()
     var comments by rememberSaveable { mutableStateOf(false) }
     val source = criteriaFooter(grade, prompt)
+    val zeroed = grade.zeroReason != null
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.essay_criteria))
@@ -469,7 +480,7 @@ private fun WritingCriteria(
                     if (row != null) {
                         val decimals = row.decimals?.toInt() ?: grade.points.decimals
                         val range = row.range ?: WritingRangeOutput(high = row.earned, low = row.earned)
-                        RowMeter(range, row.max)
+                        RowMeter(range, row.max, muted = zeroed)
                         Text(
                             stringResource(
                                 R.string.essay_score_of,
@@ -478,10 +489,11 @@ private fun WritingCriteria(
                             ),
                             Modifier.sizeIn(minWidth = 64.dp),
                             textAlign = TextAlign.End,
+                            color = if (zeroed) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                             style = MaterialTheme.zoonkType.data,
                         )
                     } else {
-                        LevelCells(criterion.level)
+                        LevelCells(criterion.level, muted = zeroed)
                         Text(
                             level,
                             Modifier.sizeIn(minWidth = 64.dp),
@@ -665,3 +677,4 @@ private fun markText(
 private const val LEVEL_CELLS = 4
 private const val ERROR_TINT = 0.1f
 private const val OPEN_ALPHA = 0.3f
+private const val MUTED_ALPHA = 0.5f
