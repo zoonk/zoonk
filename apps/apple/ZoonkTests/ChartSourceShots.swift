@@ -92,7 +92,6 @@ final class ChartSourceShots: XCTestCase {
   }
 }
 
-/// A lesson that opens on a chart, and a practice whose one mistake is a question about it.
 private struct ChartSourceServer: ClientTransport {
   static let lessonId = "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b5b"
 

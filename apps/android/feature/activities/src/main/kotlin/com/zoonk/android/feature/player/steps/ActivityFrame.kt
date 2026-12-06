@@ -389,7 +389,7 @@ internal fun ExploredActivityCanvas(
     }
 }
 
-/** Main's `ActivityDataNote`: an activity's data, drawn by the note charts use. */
+/** Main's `ActivityDataNote`. */
 @Composable
 private fun ActivityDataNote(frame: ActivityFrame) {
     when (val data = frame.data ?: return) {

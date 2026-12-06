@@ -148,7 +148,7 @@ extension ActivityStepView {
   }
 }
 
-/// Main's `ActivityDataNote`: an activity's data, drawn by the note charts use.
+/// Main's `ActivityDataNote`.
 struct ActivityDataNote: View {
   let data: ActivityData?
 

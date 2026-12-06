@@ -84,7 +84,6 @@ private fun ChartVisual(
     }
 }
 
-/** A chart's card: its title over the drawing. */
 @Composable
 internal fun ChartCard(
     title: String,

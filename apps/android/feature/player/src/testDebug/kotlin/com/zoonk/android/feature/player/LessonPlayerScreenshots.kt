@@ -189,7 +189,7 @@ class LessonPlayerScreenshots {
                 { onMap(NESTED_MAP, NESTED_TITLE, LessonAction.Continue, LessonAction.CompletionSaved(completion(COMPLETION))) },
             "explanation" to { at(*pastHook()) },
             "explanation-sourced-chart" to { played(listOf(explanationStep("idea", visual = LITERACY))) },
-            "explanation-old-sourced-chart" to { played(listOf(explanationStep("idea", visual = LITERACY_WITHOUT_LINK))) },
+            "explanation-old-sourced-chart" to { played(listOf(explanationStep("idea", visual = LITERACY_SAVED_BEFORE_LINKS))) },
             "worked-example" to { at(*toWorked(), LessonAction.Continue) },
             "check-wrong" to {
                 val wrong = checkResult(false, "That's the trap.").toStepResult("Wrong").copy(correctAnswer = "Right")
@@ -581,9 +581,7 @@ private const val LITERACY_JSON =
     "series":[{"name":"Literacy rate","values":[91.84,85.79,96.08,96.55,94.94]}],"source":"IBGE, Censo Demográfico 2022"
     """
 
-/** A chart drawn from IBGE's table, with the page it opens. */
 private val LITERACY: StepVisual =
     ApiJson.decodeFromString("""$LITERACY_JSON,"sourceUrl":"https://sidra.ibge.gov.br/tabela/10091"}""")
 
-/** The same chart saved before charts carried their table's page. */
-private val LITERACY_WITHOUT_LINK: StepVisual = ApiJson.decodeFromString("$LITERACY_JSON}")
+private val LITERACY_SAVED_BEFORE_LINKS: StepVisual = ApiJson.decodeFromString("$LITERACY_JSON}")
