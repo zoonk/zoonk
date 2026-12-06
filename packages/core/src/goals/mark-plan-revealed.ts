@@ -8,7 +8,7 @@ import { parsePlanGraph } from "../plans/planner/plan-state";
 import { updateLearningProfile } from "../profile/update-learning-profile";
 import { writeRevealedAudienceProposal } from "./_utils/goal-audience-proposal";
 import { findActiveGoalId } from "./_utils/goal-view";
-import { getAudienceRebuildTarget } from "./goal-rebuild-follow-up";
+import { readGoalRebuildRequest, setGoalRebuildAudience } from "./goal-rebuild-follow-up";
 
 export type PlanRevealedResult = { status: "notFound" | "ready" | "unauthorized" };
 
@@ -43,22 +43,17 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
         if (
           !goal.audienceChoice &&
           goal.audienceEvidenceHash &&
-          goal.audienceJudgedAt &&
+          goal.audienceJudgedPractitioner !== null &&
           goal.plan &&
           parsePlanGraph(goal.plan.graph).skills.length > 0
         ) {
-          const owed = await tx.followUp.findUnique({
-            where: {
-              userKindKey: { key: goalId, kind: "rebuildGoalCurriculum", userId: owned.userId },
-            },
-          });
-
-          const audience = getAudienceRebuildTarget(owed?.input);
+          const owed = await readGoalRebuildRequest({ db: tx, goal });
+          const audience = owed?.audience;
 
           const judged = goal.audienceJudgedPractitioner ? "practitioner" : "general";
 
           if (owed && audience && audience === judged) {
-            await tx.followUp.delete({ where: { id: owed.id } });
+            await setGoalRebuildAudience({ db: tx, goal });
 
             await writeRevealedAudienceProposal({
               audience,

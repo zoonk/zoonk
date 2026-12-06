@@ -3,9 +3,9 @@ import { isDeepStrictEqual } from "node:util";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { type GoalUpdateInput, onlyCoreDetails, withoutCoreDetails } from "../goal-contract";
+import { oweGoalCurriculumRebuild } from "../goal-rebuild-follow-up";
 import { hasCountryReading, isCountryGoal } from "./goal-content-country";
 import { ActiveGoalLimitError, findActiveGoalLimit, moveActiveGoalAway } from "./goal-status";
 
@@ -93,11 +93,7 @@ export async function saveMetadataInTransaction(
   const firstCountryChoice = input.contentCountry !== undefined && !hasCountryReading(current);
 
   if ((changedCountry || firstCountryChoice) && isCountryGoal(updated)) {
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { goalId: current.id }, kind: "rebuildGoalCurriculum" }],
-      userId,
-    });
+    await oweGoalCurriculumRebuild({ db: tx, goal: current });
   }
 
   const moved = input.status

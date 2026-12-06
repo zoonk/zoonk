@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+// oxlint-disable-next-line zoonk/no-current-prompt-version -- The go-deeper cache must skip older replies that ask for clarification.
+import { getLessonQuestionPromptVersion } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -10,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { findMemoryForTask } from "../memory/get-memory-for-task";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
+import { getLessonScreen } from "./_utils/lesson-screen";
 import {
   claimLessonQuestionAnswer,
   completeLessonQuestionAnswer,
@@ -291,6 +294,48 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     await expect(countTutorMessages(second.id)).resolves.toBe(0);
     expect(findMemoryForTask).not.toHaveBeenCalled();
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
+  });
+
+  it("replaces a stale go-deeper reply and serves the new version without another generation", async () => {
+    const [shared, first, second] = await Promise.all([
+      sharedLesson(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    const ask = (userId: string) =>
+      askOnScreen({ question: "I want to go deeper", shared, suggestion: "deeper", userId });
+
+    await prisma.tutorSharedAnswer.create({
+      data: {
+        answer: "Which aspect would you like to explore?",
+        model: MODEL,
+        promptVersion: "before-deeper-answered-directly",
+        question: "I want to go deeper",
+        runId: randomUUID(),
+        stepId: shared.step.id,
+        suggestion: "deeper",
+      },
+    });
+
+    const asked = await ask(first.id);
+
+    expect(asked).toMatchObject({ answer: null, status: "pending" });
+
+    const claim = await claimReady(asked.id);
+
+    const answer = "Here is a deeper explanation.";
+
+    await completeLessonQuestionAnswer({
+      ...answerRun(answer),
+      promptVersion: getLessonQuestionPromptVersion(getLessonScreen(claim.contextSnapshot)),
+      questionId: asked.id,
+      revision: claim.revision,
+      shareAnswer: claim.shareAnswer,
+    });
+
+    await expect(ask(second.id)).resolves.toMatchObject({ answer, status: "completed" });
+    await expect(countTutorMessages(second.id)).resolves.toBe(0);
   });
 
   it("answers a guest's tapped suggestion from its shared answer, though guests have no allowance", async () => {

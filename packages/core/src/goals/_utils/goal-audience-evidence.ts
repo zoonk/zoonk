@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
 import { type PractitionerAudienceParams } from "@zoonk/ai/tasks/profile/practitioner-audience";
-import { AnyNull, type MemoryFact, type TransactionClient } from "@zoonk/db";
+import { AnyNull, type Goal, type MemoryFact, type TransactionClient } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import {
   type ProfileQuestionState,
   getStateProfileSteps,
   loadProfileQuestionState,
 } from "../../profile/questions/_utils/profile-question-state";
 import { readWorkAndStudies } from "../../profile/questions/_utils/work-and-studies";
+import { readCourseStart } from "../course-start-details";
 
 const MAX_BACKGROUND_STATEMENTS = 6;
 const MAX_BACKGROUND_LENGTH = 500;
@@ -24,11 +26,27 @@ export type AudienceEvidence = Omit<
   "analytics" | "model" | "useFallback"
 >;
 
-export function findAudienceGoal(tx: TransactionClient, goalId: string) {
-  return tx.goal.findUnique({
+export function supportsGoalAudience(goal: Pick<Goal, "details">): boolean {
+  return !(isJsonObject(goal.details) && readCourseStart(goal.details));
+}
+
+export function canChooseGoalAudience(goal: Goal): boolean {
+  return (
+    supportsGoalAudience(goal) &&
+    (goal.subjectIsDiscipline !== false ||
+      goal.audience === "practitioner" ||
+      goal.audienceChoice !== null ||
+      goal.audienceJudgedPractitioner === true)
+  );
+}
+
+export async function findAudienceGoal(tx: TransactionClient, goalId: string) {
+  const goal = await tx.goal.findUnique({
     include: { plan: { select: { graph: true, id: true } } },
     where: { id: goalId, ...AUDIENCE_GOALS },
   });
+
+  return goal && supportsGoalAudience(goal) ? goal : null;
 }
 
 export type AudienceGoal = NonNullable<Awaited<ReturnType<typeof findAudienceGoal>>>;

@@ -67,8 +67,7 @@ model Goal {
   audienceChoice             GoalAudienceChoice?    @map("audience_choice")
   audienceJudgedPractitioner Boolean?               @map("audience_judged_practitioner")
   audienceEvidenceHash       String?                @map("audience_evidence_hash")
-  audienceJudgedAt           DateTime?              @map("audience_judged_at")
-  audienceClaimId            String?                @map("audience_claim_id") @db.Uuid
+  audienceClaimId            String?                @map("audience_claim_id")
   audienceWaitUntil          DateTime?              @map("audience_wait_until")
   audienceWaitReleasedAt     DateTime?              @map("audience_wait_released_at")
   /// Once opening generation starts, an inferred change needs a replacement curriculum.

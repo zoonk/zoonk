@@ -5,12 +5,14 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { type GoalAudience } from "../audience-contract";
 import { type GoalContentCountry, type GoalCountryFields } from "../country-contract";
+import { getAudienceRebuildTarget } from "../goal-rebuild-follow-up";
 import { toContentCountryView, toCountryChoice } from "./content-country-view";
 import {
   type RecentCountries,
   getCountrySuggestions,
   loadRecentCountries,
 } from "./country-suggestions";
+import { AUDIENCE_GOALS, canChooseGoalAudience } from "./goal-audience-evidence";
 
 function getSource(details: Goal["details"]): GoalContentCountry["source"] {
   const source = isJsonObject(details) ? details.contentCountrySource : null;
@@ -80,11 +82,6 @@ function toGoalCountries({
   };
 }
 
-function readSwitching(input: unknown): GoalAudience["switching"] {
-  const audience = isJsonObject(input) ? input.audience : null;
-  return audience === "general" || audience === "practitioner" ? audience : null;
-}
-
 function toGoalAudience({
   goal,
   owedInput,
@@ -93,18 +90,11 @@ function toGoalAudience({
   goal: Goal;
   owedInput: unknown;
   rebuild: GoalAudience["rebuild"];
-}): GoalAudience | null {
+}): GoalAudience {
   const built = goal.audience === "practitioner" ? "practitioner" : "general";
-  const switching = rebuild === "none" ? null : readSwitching(owedInput);
+  const switching = rebuild === "none" ? null : (getAudienceRebuildTarget(owedInput) ?? null);
 
-  const shown =
-    goal.kind === "learn" &&
-    (built === "practitioner" ||
-      goal.subjectIsDiscipline === true ||
-      goal.audienceChoice !== null ||
-      switching !== null);
-
-  return shown ? { built, choice: goal.audienceChoice, rebuild, switching } : null;
+  return { built, choice: goal.audienceChoice, rebuild, switching };
 }
 
 /** GET callers pass `readRecentCountries`; writes read the goals fresh. */
@@ -123,14 +113,22 @@ export async function loadGoalCountryViews({
     return [];
   }
 
-  const [savedProfile, recent, rebuilds] = await Promise.all([
+  const ids = goals.map(({ id }) => id);
+
+  const [savedProfile, recent, rebuilds, audienceGoals] = await Promise.all([
     profile === undefined ? prisma.userLearningProfile.findUnique({ where: { userId } }) : profile,
     readRecentCountries(userId),
     prisma.followUp.findMany({
       select: { failedAt: true, input: true, key: true },
-      where: { key: { in: goals.map((goal) => goal.id) }, kind: "rebuildGoalCurriculum", userId },
+      where: { key: { in: ids }, kind: "rebuildGoalCurriculum", userId },
+    }),
+    prisma.goal.findMany({
+      select: { id: true },
+      where: { ...AUDIENCE_GOALS, id: { in: ids }, userId },
     }),
   ]);
+
+  const eligibleIds = new Set(audienceGoals.map(({ id }) => id));
 
   return goals.map((goal) => {
     const owed = rebuilds.find((row) => row.key === goal.id);
@@ -142,7 +140,10 @@ export async function loadGoalCountryViews({
     }
 
     return {
-      audience: toGoalAudience({ goal, owedInput: owed?.input, rebuild }),
+      audience:
+        eligibleIds.has(goal.id) && canChooseGoalAudience(goal)
+          ? toGoalAudience({ goal, owedInput: owed?.input, rebuild })
+          : null,
       countries: toGoalCountries({
         examCode: recent.find((row) => row.id === goal.id)?.examBlueprint?.country ?? null,
         goal,

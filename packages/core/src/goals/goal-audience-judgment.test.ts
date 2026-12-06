@@ -6,14 +6,20 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
+import { updateMemoryFact } from "../memory/update-memory-fact";
 import { updateMemorySettings } from "../memory/update-memory-settings";
 import { decidePlanChange } from "../plans/decide-plan-change";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
 import { skipProfileQuestions } from "../profile/questions/skip-profile-questions";
-import { judgeGoalAudience, saveGoalAudienceVerdict } from "./goal-audience-judgment";
+import {
+  judgeGoalAudience,
+  offerSavedGoalAudience,
+  saveGoalAudienceVerdict,
+} from "./goal-audience-judgment";
 import { readGoalAudienceWait, startGoalAudienceBuild } from "./goal-audience-wait";
 
 function result(practitioner: boolean): Awaited<ReturnType<typeof judgePractitionerAudience>> {
@@ -260,6 +266,196 @@ describe("judging the current evidence", () => {
     });
   });
 
+  it("admits a judge retry and a lost workflow response under one usage claim", async () => {
+    const { goal, user } = await setupDoctorGoal();
+
+    await memoryFactFixture({
+      category: "background",
+      statement: "Works as a family doctor",
+      userId: user.id,
+    });
+
+    vi.mocked(judgePractitionerAudience)
+      .mockRejectedValueOnce(new Error("gateway timeout"))
+      .mockResolvedValue(result(true));
+
+    const input = { goalId: goal.id, runId: "same-workflow-step" };
+
+    await expect(judgeGoalAudience(input)).rejects.toThrow("gateway timeout");
+    await expect(judgeGoalAudience(input)).resolves.toMatchObject({ practitioner: true });
+    await expect(judgeGoalAudience({ goalId: goal.id })).resolves.toBeNull();
+
+    const verdict = await judgeGoalAudience(input);
+
+    if (!verdict) {
+      throw new Error("The retried workflow step must return a verdict");
+    }
+
+    await saveGoalAudienceVerdict({ goalId: goal.id, verdict });
+
+    await expect(judgeGoalAudience(input)).resolves.toBeNull();
+
+    await expect(startGoalAudienceBuild({ goalId: goal.id, timedOut: false })).resolves.toBe(
+      "practitioner",
+    );
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+    ).resolves.toBe(1);
+
+    expect(judgePractitionerAudience).toHaveBeenCalledTimes(3);
+  });
+
+  it("recovers an expired claim from a stopped workflow without charging again", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      const { goal, user } = await setupDoctorGoal();
+
+      await memoryFactFixture({
+        category: "background",
+        statement: "Works as a family doctor",
+        userId: user.id,
+      });
+
+      vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+
+      const abandoned = await judgeGoalAudience({ goalId: goal.id });
+
+      expect(abandoned).not.toBeNull();
+
+      vi.setSystemTime(Date.now() + 20 * 60_000);
+      await finishJudging(goal.id);
+
+      await expect(startGoalAudienceBuild({ goalId: goal.id, timedOut: false })).resolves.toBe(
+        "practitioner",
+      );
+
+      await expect(
+        prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      ).resolves.toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("makes the offer on a later day without judging the same evidence again", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const today = new Date("2026-10-20T16:00:00Z");
+    const tomorrow = new Date("2026-10-21T03:00:00Z");
+    vi.setSystemTime(today);
+
+    try {
+      const { goal, user } = await setupDoctorGoal({
+        planRevealedAt: today,
+        timezone: "America/Sao_Paulo",
+      });
+
+      const plan = await planFixture({
+        goalId: goal.id,
+        graph: { skills: plannedSkills([await skillFixture()]) },
+      });
+
+      await prisma.planChange.create({
+        data: {
+          kind: "edited",
+          payload: { livingPlanDay: "2026-10-20", operations: [], source: "livingPlan" },
+          planId: plan.id,
+          reason: "A topic came back.",
+          status: "applied",
+        },
+      });
+
+      vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+      await replyWithJob("Family doctor");
+      await finishJudging(goal.id);
+
+      await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(1);
+
+      await expect(listOwed(user.id)).resolves.toContainEqual({
+        input: { goalId: goal.id, offerAt: tomorrow.toISOString() },
+        key: `${goal.id}:offer:${tomorrow.toISOString()}`,
+        kind: "judgeGoalAudience",
+      });
+
+      vi.setSystemTime(tomorrow);
+      await offerSavedGoalAudience(goal.id);
+      await offerSavedGoalAudience(goal.id);
+
+      await expect(
+        prisma.planChange.findMany({ where: { planId: plan.id, status: "proposed" } }),
+      ).resolves.toMatchObject([{ payload: { audienceDay: "2026-10-21", source: "audience" } }]);
+
+      expect(judgePractitionerAudience).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("retires an inferred offer when the learner withdraws its only supporting fact", async () => {
+    const { goal, user } = await setupDoctorGoal({ planRevealedAt: new Date() });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: { skills: plannedSkills([await skillFixture()]) },
+    });
+
+    const fact = await memoryFactFixture({
+      category: "background",
+      statement: "Works as a family doctor",
+      userId: user.id,
+    });
+
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+    await finishJudging(goal.id);
+
+    const offer = await prisma.planChange.findFirstOrThrow({
+      where: { planId: plan.id, status: "proposed" },
+    });
+
+    await updateMemoryFact({ factId: fact.id, input: { category: "context" } });
+
+    await expect(
+      decidePlanChange({
+        changeId: offer.id,
+        goalId: goal.id,
+        input: { quote: null, status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ status: "conflict" });
+
+    await finishJudging(goal.id);
+    await offerSavedGoalAudience(goal.id);
+
+    await expect(
+      prisma.planChange.findUniqueOrThrow({ where: { id: offer.id } }),
+    ).resolves.toMatchObject({ status: "replaced" });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      audienceEvidenceHash: null,
+      audienceJudgedPractitioner: null,
+    });
+
+    expect(judgePractitionerAudience).toHaveBeenCalledOnce();
+  });
+
+  it("rechecking an unchanged About you answer recovers a legacy goal without rewriting the answer", async () => {
+    const { goal, user } = await setupDoctorGoal({ subjectIsDiscipline: null });
+    await replyWithJob("Family doctor");
+    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
+
+    await expect(listOwed(user.id)).resolves.not.toContainEqual(
+      expect.objectContaining({ kind: "judgeGoalAudience" }),
+    );
+
+    await expect(replyWithJob("Family doctor")).resolves.toMatchObject({ changed: false });
+
+    await expect(listOwed(user.id)).resolves.toContainEqual({
+      input: { goalId: goal.id },
+      key: goal.id,
+      kind: "judgeGoalAudience",
+    });
+  });
+
   it("keeps the newest verdict even when an older call finishes last", async () => {
     const { goal } = await setupDoctorGoal();
     await replyWithJob("Family doctor");
@@ -286,7 +482,6 @@ describe("judging the current evidence", () => {
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       audienceEvidenceHash: newer.audienceEvidenceHash,
-      audienceJudgedAt: newer.audienceJudgedAt,
       audienceJudgedPractitioner: false,
     });
   });

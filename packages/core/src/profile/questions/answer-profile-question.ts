@@ -12,6 +12,10 @@ import {
   getMemoryCacheTag,
 } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import {
+  changesAudienceAnswers,
+  releaseGoalAudienceWaits,
+} from "../../goals/_utils/release-goal-audience-waits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSession } from "../../users/get-session";
 import { toProfileQuestionSavedEvent } from "./_utils/profile-question-event";
@@ -128,12 +132,19 @@ export async function answerProfileQuestion({
         comparable(input, sounds, memoryEnabled),
       )
     ) {
-      return unchanged({
+      const result = {
         changed: false,
         checked: false,
         question: toProfileQuestionView({ locale, question: input.question, state }),
         status: "saved" as const,
-      });
+      };
+
+      if (changesAudienceAnswers([input.question])) {
+        await releaseGoalAudienceWaits({ tx, userId });
+        return result;
+      }
+
+      return unchanged(result);
     }
 
     const checked = await writeProfileAnswer({

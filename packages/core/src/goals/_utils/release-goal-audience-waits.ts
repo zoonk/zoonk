@@ -1,7 +1,11 @@
 import { type Goal, type ProfileQuestion, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { loadProfileQuestionState } from "../../profile/questions/_utils/profile-question-state";
-import { AUDIENCE_GOALS, hasAudienceQuestions } from "./goal-audience-evidence";
+import {
+  AUDIENCE_GOALS,
+  hasAudienceQuestions,
+  supportsGoalAudience,
+} from "./goal-audience-evidence";
 
 const GOAL_PAGE_SIZE = 50;
 
@@ -63,7 +67,7 @@ async function forEachAudienceGoalPage({
     return;
   }
 
-  await onPage(goals);
+  await onPage(goals.filter((goal) => supportsGoalAudience(goal)));
 
   if (goals.length === GOAL_PAGE_SIZE) {
     await forEachAudienceGoalPage({ afterId: last.id, onPage, tx, userId, waitingAt });
@@ -134,6 +138,8 @@ export async function releaseGoalAudienceWaitsForMemoryOff({
     data: { audienceClaimId: null },
     where: { audienceClaimId: { not: null }, userId },
   });
+
+  await oweAudienceBackgroundReview({ tx, userId });
 }
 
 export async function oweAudienceBackgroundReview({

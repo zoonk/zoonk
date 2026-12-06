@@ -214,7 +214,7 @@ export function isLevelNoneOpen(
   const answered = Array.isArray(details.answered) ? details.answered : [];
 
   return (
-    (goal.kind === "learn" || goal.kind === "exam") &&
+    goal.kind === "exam" &&
     details.level === "none" &&
     goal.planRevealedAt === null &&
     goal.replacesGoalId === null &&

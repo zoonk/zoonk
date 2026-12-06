@@ -54,11 +54,7 @@ type Due = { evidence: WorkAndStudies; source: string } | { evidence: null; sour
  * is read then: before the placement step, which it decides.
  */
 function readDue({ goal, state }: { goal: Goal; state: ProfileQuestionState }): Due | null {
-  if (
-    goal.kind !== "exam" ||
-    !isLevelNoneOpen(goal) ||
-    getStateProfileSteps({ goal, state }).length > 0
-  ) {
+  if (!isLevelNoneOpen(goal) || getStateProfileSteps({ goal, state }).length > 0) {
     return null;
   }
 

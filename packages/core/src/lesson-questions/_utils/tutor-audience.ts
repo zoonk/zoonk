@@ -131,17 +131,19 @@ function leansPractitioner({
   audienceSwitch: AudienceSwitch | null;
   goal: AudienceGoal;
 }): boolean {
+  if (goal.audienceChoice) {
+    return goal.audienceChoice === "practitioner";
+  }
+
   if (goal.audience === "practitioner") {
-    return false;
+    return true;
   }
 
   if (audienceSwitch?.audience === "practitioner") {
     return audienceSwitch.open;
   }
 
-  return goal.audienceChoice === null
-    ? goal.audienceJudgedPractitioner === true
-    : goal.audienceChoice === "practitioner";
+  return goal.audienceJudgedPractitioner === true;
 }
 
 function decide({
@@ -153,19 +155,24 @@ function decide({
   goal: AudienceGoal | null;
   screen: ScreenCourse | null;
 }): Omit<TutorAudience, "switchId"> {
-  const leans = goal ? leansPractitioner({ audienceSwitch, goal }) : false;
-
   if (!screen) {
-    return { practitioner: goal?.audience === "practitioner" || leans, private: false };
+    return {
+      practitioner: goal ? leansPractitioner({ audienceSwitch, goal }) : false,
+      private: false,
+    };
   }
 
   if (screen.practitioner) {
     return { practitioner: true, private: false };
   }
 
-  const inField = screen.id !== null && screen.id === goal?.primaryCourseId;
+  const inGeneralPlan =
+    goal &&
+    goal.audience !== "practitioner" &&
+    screen.id !== null &&
+    screen.id === goal.primaryCourseId;
 
-  return inField && leans
+  return inGeneralPlan && leansPractitioner({ audienceSwitch, goal })
     ? { practitioner: true, private: true }
     : { practitioner: false, private: false };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { getFromBrowser } from "@/lib/api/browser-api";
+import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
 import {
   type GoalContentCountry,
   goalContentCountrySchema,
@@ -8,6 +9,7 @@ import {
 import { z } from "zod";
 
 const goalRebuildSchema = z.object({
+  audience: goalAudienceSchema.pick({ rebuild: true }).nullish(),
   contentCountry: goalContentCountrySchema.pick({ rebuild: true }).nullable(),
 });
 
@@ -20,5 +22,6 @@ export async function readGoalRebuild(goalId: string): Promise<GoalContentCountr
   }
 
   const body: unknown = await response.json();
-  return goalRebuildSchema.parse(body).contentCountry?.rebuild ?? "none";
+  const { audience, contentCountry } = goalRebuildSchema.parse(body);
+  return contentCountry?.rebuild ?? audience?.rebuild ?? "none";
 }
