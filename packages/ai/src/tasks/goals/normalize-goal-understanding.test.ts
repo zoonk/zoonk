@@ -28,11 +28,11 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     level: null,
     nativeLanguage: null,
     ownLevel: null,
-    practitionerSubject: false,
     purpose: null,
     reason: null,
     role: null,
     subject: "Quantum physics",
+    subjectIsDiscipline: false,
     targetCourse: null,
     targetDate: null,
     targetLanguage: null,
@@ -458,14 +458,14 @@ describe(normalizeGoalUnderstanding, () => {
     });
   });
 
-  it("keeps the practitioner subject mark only on learn goals", () => {
+  it("keeps the discipline mark only on learn goals", () => {
     const result = normalizeGoalUnderstanding({
       dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
-          rawGoal({ practitionerSubject: true, title: "Hipofertilidade" }),
-          rawGoal({ practitionerSubject: false, title: "Fazer pão" }),
-          rawGoal({ examName: "OAB", kind: "exam", practitionerSubject: true, title: "OAB" }),
+          rawGoal({ subjectIsDiscipline: true, title: "Hipofertilidade" }),
+          rawGoal({ subjectIsDiscipline: false, title: "Fazer pão" }),
+          rawGoal({ examName: "OAB", kind: "exam", subjectIsDiscipline: true, title: "OAB" }),
         ],
       }),
       today: TODAY,
@@ -473,9 +473,9 @@ describe(normalizeGoalUnderstanding, () => {
 
     expect(result).toMatchObject({
       goals: [
-        { practitionerSubject: true },
-        { practitionerSubject: undefined },
-        { practitionerSubject: undefined },
+        { subjectIsDiscipline: true },
+        { subjectIsDiscipline: undefined },
+        { subjectIsDiscipline: undefined },
       ],
     });
   });
