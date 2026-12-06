@@ -1,5 +1,6 @@
 import { writeGoalConnections } from "@zoonk/ai/tasks/curriculum/goal-connections";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
+import { listGoalsOwingConnections } from "@zoonk/core/plans/plan-goal-connections";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -110,6 +111,20 @@ describe(goalConnectionsWorkflow, () => {
         connections: [undefined, undefined],
       })),
     );
+  });
+
+  it("marks the plan when the writer fails every retry, so no sweep pays for it again", async () => {
+    const { goal, plan } = await owedPlan();
+    vi.mocked(writeGoalConnections).mockRejectedValue(new Error("The model refused the input"));
+
+    await expect(goalConnectionsWorkflow({ goalId: goal.id })).rejects.toThrow("refused");
+
+    await expect(readPlan(plan.id)).resolves.toStrictEqual({
+      checkedAt: expect.any(Date),
+      connections: [undefined, undefined],
+    });
+
+    await expect(listGoalsOwingConnections()).resolves.not.toContain(goal.id);
   });
 
   it("does nothing for a plan already marked", async () => {

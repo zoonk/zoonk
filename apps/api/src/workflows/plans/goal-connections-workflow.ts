@@ -41,7 +41,7 @@ async function readGeneralGoal({
  * Writes why a narrow goal's plan needs each skill, for the learner to read before a lesson the
  * shared Library wrote for everyone. It reads only the goal's general form and the Library's names
  * for its skills, never the learner's words. A goal with neither still gets marked, so it isn't
- * owed again; a failed run leaves it owed to the daily sweep.
+ * owed again. A writer that fails every retry marks the plan too, so no sweep pays for it again.
  */
 export async function goalConnectionsWorkflow({
   analytics,
@@ -73,6 +73,12 @@ export async function goalConnectionsWorkflow({
         generalGoal: goal,
         language: inputs.goal.language,
         request,
+      }).catch(async (error: unknown) => {
+        // A writer that fails every retry (a refusal, a blank line it keeps leaving) won't do
+        // better tomorrow: the plan is marked so the sweep stops paying for it, and a skill the
+        // plan gains later owes its sentences again.
+        await savePlanConnectionsStep({ connections: {}, request });
+        throw error;
       })
     : {};
 
