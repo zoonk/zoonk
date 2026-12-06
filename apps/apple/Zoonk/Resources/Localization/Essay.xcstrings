@@ -3927,60 +3927,61 @@
         }
       }
     },
-    "None of these count while the answer breaks the rule above." : {
+    "not counted" : {
+      "comment" : "Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keines davon zählt, solange die Antwort gegen die obige Regel verstößt."
+            "value" : "nicht gewertet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ninguno de estos cuenta mientras la respuesta incumpla la regla anterior."
+            "value" : "no cuenta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun de ces critères ne compte si la réponse enfreint la règle ci-dessus."
+            "value" : "non pris en compte"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuno di questi viene conteggiato se la risposta non rispetta la regola qui sopra."
+            "value" : "non conteggiati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答が上のルールに反している場合、これらはどれも採点されません。"
+            "value" : "スコアに含まれません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "답변이 위 규칙을 어기면 이 항목들은 점수에 반영되지 않아요."
+            "value" : "점수에 반영되지 않음"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Żadne z nich się nie liczy, gdy odpowiedź łamie powyższą zasadę."
+            "value" : "nie wlicza się do wyniku"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum desses critérios conta enquanto a resposta desrespeitar a regra acima."
+            "value" : "não contabilizados"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevap yukarıdaki kuralı ihlal ettiği sürece bunların hiçbiri sayılmaz."
+            "value" : "Puana dahil değil"
           }
         }
       }

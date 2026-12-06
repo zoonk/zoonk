@@ -418,7 +418,15 @@ private struct WritingCriteriaSection: View {
         }
       }
     } header: {
-      SectionTitle(Text("Criteria", tableName: "Essay"))
+      SectionTitle(Text("Criteria", tableName: "Essay")) {
+        if isZeroed {
+          Text(
+            "not counted", tableName: "Essay",
+            comment:
+              "Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score."
+          )
+        }
+      }
     } footer: {
       if let footer {
         SectionFooter { Text(footer) }
@@ -485,11 +493,6 @@ private struct WritingCriteriaSection: View {
   }
 
   private var footer: String? {
-    if isZeroed {
-      return String(
-        localized: "None of these count while the answer breaks the rule above.", table: "Essay")
-    }
-
     if grade.points == nil, prompt.criteria.allSatisfy({ $0.points == nil }) {
       return String(
         localized: "The exam notice doesn't say how many points each criterion is worth.",
