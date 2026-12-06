@@ -29,12 +29,23 @@ export async function getTotalDurationLabel(totalMinutes: number): Promise<strin
 }
 
 /** Read once: looking each up on its own would run the translations inside `Promise.all`. */
-export async function getLevelLabels(locale?: string): Promise<Record<CourseLevel, string>> {
+export async function getLevelLabels({
+  audience,
+  locale,
+}: { audience?: string | null; locale?: string } = {}): Promise<Record<CourseLevel, string>> {
   const t = await getExtracted(locale === undefined ? undefined : { locale });
 
   return {
     advanced: t("Advanced"),
-    beginner: t("Beginner"),
+    // A course for professionals starts from its field's essentials, never as a beginner's.
+    beginner:
+      audience === "practitioner"
+        ? t({
+            description:
+              "Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong",
+            message: "Essentials",
+          })
+        : t("Beginner"),
     intermediate: t("Intermediate"),
     overview: t("Overview"),
   };

@@ -41,7 +41,7 @@ export async function LibraryLessonPage({
   const subject = getSubject(course.categories);
 
   const t = await getExtracted();
-  const levelLabels = await getLevelLabels();
+  const levelLabels = await getLevelLabels({ audience: course.audience });
 
   const urls = await getLessonUrls({
     ...params,

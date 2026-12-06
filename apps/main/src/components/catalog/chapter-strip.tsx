@@ -97,7 +97,7 @@ export async function ChapterStrip({
   params: { brandSlug: string; courseSlug: string };
 }) {
   const t = await getExtracted();
-  const levelLabels = await getLevelLabels();
+  const levelLabels = await getLevelLabels({ audience: outline.audience });
   const chapters = outline.levels.flatMap((band) => band.chapters);
   const index = chapters.findIndex((chapter) => chapter.id === chapterId);
   const chapter = chapters[index];

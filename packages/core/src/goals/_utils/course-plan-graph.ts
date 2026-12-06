@@ -102,7 +102,7 @@ export function toCoursePlanGraph({
   startChapterId,
 }: {
   chapters: readonly CourseOutlineChapter[];
-  course: { id: string; language: string; title: string };
+  course: { audience?: string | null; id: string; language: string; title: string };
   examGraph?: PlanGraph | null;
   startChapterId: string | null;
 }): PlanGraph {
@@ -113,7 +113,7 @@ export function toCoursePlanGraph({
     ownTags,
   } = getCoursePlanOutline({ chapters, startChapterId });
 
-  const names = getCourseLevelNames(course.language);
+  const names = getCourseLevelNames(course.language, course.audience);
   const examSkills = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill]));
   const skillAreas = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill.area]));
   const extras = new Set(examGraph?.extraSkills?.map((skill) => skill.skillId));

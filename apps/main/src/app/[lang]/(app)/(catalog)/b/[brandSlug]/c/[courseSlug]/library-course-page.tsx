@@ -204,7 +204,7 @@ export async function LibraryCoursePage({
   const outlineLead = promise === course.description ? null : course.description;
 
   const t = await getExtracted();
-  const levelLabels = await getLevelLabels();
+  const levelLabels = await getLevelLabels({ audience: course.audience });
 
   const [tryLesson, plan] = await Promise.all([
     pickTryLesson(outline.levels.flatMap((band) => band.chapters)),
