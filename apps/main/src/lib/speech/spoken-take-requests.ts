@@ -1,6 +1,6 @@
 "use client";
 
-import { postFromBrowser } from "@/lib/api/browser-api";
+import { postFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
 import {
   type SpokenTakeDispute,
   type SpokenTakeRecording,
@@ -22,9 +22,17 @@ async function readJson<T>(response: Response): Promise<T | null> {
   return (await response.json().catch(() => null)) as T | null;
 }
 
-/** A take the server can't find (already counted and gone, or never disputable) keeps its verdict. */
+/**
+ * A take the server can't find (already counted and gone, or never disputable) keeps its verdict.
+ * The request outlives the page, so a tap just before leaving still reaches the server before the
+ * lesson's next visit counts the take.
+ */
 async function requestSpokenDispute(takeId: string): Promise<SpokenDisputeOutcome> {
-  const response = await postFromBrowser({ path: takePath(takeId, "dispute") });
+  const response = await sendFromBrowser({
+    keepalive: true,
+    method: "POST",
+    path: takePath(takeId, "dispute"),
+  });
 
   if (response?.status === NOT_FOUND) {
     return { status: "counted" };
