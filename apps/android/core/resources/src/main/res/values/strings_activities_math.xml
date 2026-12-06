@@ -81,6 +81,8 @@
     </plurals>
     <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">Together they make %1$s.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Drag to split</string>
     <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
     <string name="activities_math_area_split_width">Split across the width</string>
     <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->

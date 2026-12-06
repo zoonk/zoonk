@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "8091313dc4a1a51d38080fef40b859d43ea5f747c01ac9c32369e6d910c84279",
   "activities_math_area_parts": "f39716882a11ebbb9b724b91597316188451e43ab0ac0be427ec5d8cb2ed3774",
   "activities_math_area_split_height": "7caf46c41b5c4f1feb275af521fa345bd7f74fa41f5f6b6d9fe81a9d93aa6d6d",
   "activities_math_area_split_width": "c4cf140c39c3a8cef086b2e47a563c1a064907c2596340c128f97f32307541a0",
@@ -158,6 +159,8 @@
     </plurals>
     <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">Toplamları %1$s.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Bölmek için sürükle</string>
     <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
     <string name="activities_math_area_split_width">Genişliği bölme noktası</string>
     <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->

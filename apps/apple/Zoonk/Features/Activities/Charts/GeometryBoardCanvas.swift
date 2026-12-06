@@ -40,12 +40,15 @@ struct GeometryBoardCanvas: View {
     ChartsCanvas {
       board(reading: reading, summary: summary)
 
+      // Checked, the corners no longer move, so the hint goes, in room it keeps.
       Text(
         "Drag a corner to move it one grid step at a time.", tableName: "ActivitiesCharts",
         comment: "How to use a geometry board"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
+      .opacity(isChecked ? 0 : 1)
+      .accessibilityHidden(isChecked)
 
       sumLine(reading)
         .accessibilityHidden(true)
@@ -338,7 +341,7 @@ struct GeometryBoardCanvas: View {
 
   @ViewBuilder
   private func sumLine(_ reading: GeometryBoardModel.Reading) -> some View {
-    let total = hidesTotal ? "?" : ActivityNumberFormat.format(reading.total, unit: unit)
+    let total = ActivityNumberFormat.format(reading.total, unit: unit)
     let isAnswer =
       isChecked
       && {
@@ -350,7 +353,8 @@ struct GeometryBoardCanvas: View {
       HStack(alignment: .firstTextBaseline) {
         Text("Area", tableName: "ActivitiesCharts", comment: "Label of a shape's area")
           .foregroundStyle(.mutedForeground)
-        ChartsReadout(text: total, style: isAnswer ? .successText : .primary)
+        ChartsAskedTotal(
+          total: total, style: isAnswer ? .successText : .primary, hides: hidesTotal)
       }
     } else {
       VStack(alignment: .leading, spacing: 12) {
@@ -364,27 +368,18 @@ struct GeometryBoardCanvas: View {
           .accessibilityHidden(hidesTotal)
         }
 
-        Text(sumText(reading, total: total, isAnswer: isAnswer))
-          .typeStyle(.readout)
-          .minimumScaleFactor(0.6)
-          .lineLimit(2)
+        ChartsSum(
+          parts: reading.parts.indices.map {
+            ChartsSum.Part(
+              text: ActivityNumberFormat.format(reading.parts[$0], unit: unit),
+              style: partColor($0, reading: reading))
+          },
+          total: total,
+          totalStyle: isAnswer
+            ? .successText : fields.measure == .pythagoras ? .vizHighlight : .primary,
+          hidesTotal: hidesTotal)
       }
     }
-  }
-
-  private func sumText(_ reading: GeometryBoardModel.Reading, total: String, isAnswer: Bool)
-    -> AttributedString
-  {
-    var sum = reading.parts.indices.reduce(into: AttributedString()) { sum, index in
-      var part = AttributedString(ActivityNumberFormat.format(reading.parts[index], unit: unit))
-      part.foregroundColor = partColor(index, reading: reading)
-      sum += index == 0 ? part : AttributedString(" + ") + part
-    }
-    var totalText = AttributedString(total)
-    totalText.foregroundColor =
-      isAnswer ? Color.successText : fields.measure == .pythagoras ? Color.vizHighlight : .primary
-    sum += AttributedString(" = ") + totalText
-    return sum
   }
 
   private func describe(_ reading: GeometryBoardModel.Reading) -> String {

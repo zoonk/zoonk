@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "bbec7cbdc54602b1cbe572110045da72828c11cad6f20bc96d13b970274cffaf",
   "activities_math_area_parts": "2ca5ea0a8c95ea1f54ebef23cb6184ede3e88c6af2b4a03e87992f6966b8aab7",
   "activities_math_area_split_height": "cbe7d67ead56c7cb9183542a14ddc4ddbc5f8da481e9b10f81fc999e90028a75",
   "activities_math_area_split_width": "ac9aaa8a7a6a65bbf1fa89bfafe47e090d1370b9dd8d8c94ac427ec5341f9c47",
@@ -160,6 +161,8 @@
     </plurals>
     <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">Razem dają %1$s.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Przeciągnij, aby podzielić</string>
     <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
     <string name="activities_math_area_split_width">Podział szerokości</string>
     <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->

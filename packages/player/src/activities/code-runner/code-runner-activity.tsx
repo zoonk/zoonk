@@ -7,6 +7,8 @@ import {
   hasWayOn,
 } from "@zoonk/learn/_components/help-limit-notice";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
+import { Code } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
@@ -37,7 +39,7 @@ function baseProgram({
   return phase === "explore" || reopenedRight ? fields.solution : fields.starterCode;
 }
 
-/** A refused run: its notice under Run, or in Run's place when it offers a way on. */
+/** A refused run's notice, which stays once the answer is checked. */
 function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: boolean }) {
   return (
     <>
@@ -50,16 +52,67 @@ function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: 
   );
 }
 
-function canReset({
-  edited,
-  isChecked,
-  run,
+/**
+ * Run's place: the bar with the notice of a refused run under it, or, for a refusal that offers a
+ * way on, the notice in the bar's place. Those two share room that holds both, so the bar coming
+ * back after a missed check, for the working code, moves nothing under them.
+ */
+function RunPlace({
+  bar,
+  limit,
+  notice,
+  showsBar,
 }: {
-  edited: boolean;
-  isChecked: boolean;
-  run: ProgramRun | null;
+  bar: React.ReactNode;
+  limit: HelpLimit | null;
+  notice: React.ReactNode;
+  showsBar: boolean;
 }) {
-  return !isChecked && (edited || run !== null);
+  if (!limit || !hasWayOn(limit)) {
+    return (
+      <>
+        {bar}
+        {notice}
+      </>
+    );
+  }
+
+  return (
+    <div className="grid *:col-start-1 *:row-start-1">
+      <div className={cn("flex flex-col gap-3", !showsBar && "invisible")}>{bar}</div>
+      <div className={cn("flex flex-col gap-3", showsBar && "invisible")}>{notice}</div>
+    </div>
+  );
+}
+
+/** Start over's place after a miss, holding the room of both its labels. */
+function SolutionToggle({
+  onToggle,
+  showsSolution,
+}: {
+  onToggle: () => void;
+  showsSolution: boolean;
+}) {
+  const t = useExtracted();
+
+  return (
+    <Button
+      className="min-h-control h-auto max-w-full py-1.5 text-start text-balance whitespace-normal"
+      icon={<Code aria-hidden="true" />}
+      onClick={onToggle}
+      size="lg"
+      variant="outline"
+    >
+      <span className="grid *:col-start-1 *:row-start-1">
+        <span className={cn(!showsSolution && "invisible")}>{t("Show your code")}</span>
+        <span className={cn(showsSolution && "invisible")}>{t("Show working code")}</span>
+      </span>
+    </Button>
+  );
+}
+
+function hasUndo({ edited, run }: { edited: boolean; run: ProgramRun | null }) {
+  return edited || run !== null;
 }
 
 function authoredRunHint({
@@ -114,7 +167,7 @@ export function CodeRunnerActivity({
 
   const canShowSolution = isChecked && !matches;
   const comparesOutput = phase === "answering" && !matches;
-  const hint = authoredRunHint({ enabled: comparesOutput, fields, run: shownRun });
+  const hint = authoredRunHint({ enabled: !isExploring && !matches, fields, run: shownRun });
 
   function handleRun() {
     void codeRun.start(program);
@@ -144,27 +197,38 @@ export function CodeRunnerActivity({
         showsSolution={showsSolution}
       />
 
-      {canShowSolution ? (
-        <Button onClick={() => setShowsSolution(!showsSolution)} size="lg" variant="outline">
-          {showsSolution ? t("Show your code") : t("Show working code")}
-        </Button>
-      ) : (
-        !(limit && hasWayOn(limit)) && (
+      <RunPlace
+        bar={
           <SandboxRunBar
-            canRun={!isChecked && limit === null}
+            canRun={limit === null}
+            isLocked={isChecked}
             hasRun={run !== null}
             isRunning={isRunning}
             isExploring={isExploring}
-            onReset={canReset({ edited, isChecked, run }) ? reset : undefined}
+            onReset={hasUndo({ edited, run }) ? reset : undefined}
             onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
             onRun={handleRun}
             problem={codeRun.problem}
             runtimeStatus={codeRun.runtimeStatus}
+            swap={
+              isExploring
+                ? undefined
+                : {
+                    content: (
+                      <SolutionToggle
+                        onToggle={() => setShowsSolution(!showsSolution)}
+                        showsSolution={showsSolution}
+                      />
+                    ),
+                    isShown: canShowSolution,
+                  }
+            }
           />
-        )
-      )}
-
-      {!isChecked && <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
+        }
+        limit={limit}
+        notice={<RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
+        showsBar={canShowSolution}
+      />
 
       <CodeRunnerOutput
         comparesOutput={comparesOutput}

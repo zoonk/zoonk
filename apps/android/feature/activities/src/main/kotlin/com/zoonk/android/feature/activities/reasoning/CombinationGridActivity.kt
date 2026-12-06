@@ -74,6 +74,7 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityCheck
@@ -125,39 +126,42 @@ private fun CombinationGridActivity(props: ActivityProps) {
             activeCell = activeCell.takeIf { editable && !props.isChecked },
             checked = counted?.let { GridChecked(it, right) },
             onSelectCell = if (editable && !props.isChecked) ({ activeCell = it }) else null,
+            holdsMiss = !isReadOnly,
         )
-        val caption = captionRoom(grid, props.isExploring, props.isChecked, counts.size)
-        if (caption != CaptionRoom.None) {
-            GridCaption(
-                grid = grid,
-                fill = fill,
-                counted = (counted ?: counts.takeIf { caption == CaptionRoom.Held })?.size?.takeIf { check !is InteractionCheckValue },
-                expected = if (props.isChecked && !isReadOnly) right else emptyList(),
-                outputName = outputName(grid, output),
-                modifier = if (caption == CaptionRoom.Held) Modifier.reservesRoom() else Modifier,
-            )
-        }
+
+        @Composable
+        fun captionAt(isChecked: Boolean): String? =
+            if (showsCaption(grid, props.isExploring, isChecked, counts.size)) {
+                gridCaption(
+                    grid = grid,
+                    fill = fill,
+                    counted = counts.size.takeIf { isChecked && check !is InteractionCheckValue },
+                    expected = if (isChecked && !isReadOnly) right else emptyList(),
+                    outputName = outputName(grid, output),
+                )
+            } else {
+                null
+            }
+        // The caption holds the room of what it says before and after the check, so the check moves nothing under it.
+        val room = (if (props.isExploring) listOf(false) else listOf(false, true)).mapNotNull { captionAt(it) }
+        if (room.isNotEmpty()) GridCaption(captionAt(props.isChecked), room)
         if (!isReadOnly) {
             GridPalette(grid, activeCell, enabled = editable && !props.isChecked, isChecked = props.isChecked, onPick = ::pick)
         }
     }
 }
 
-private enum class CaptionRoom { Shown, Held, None }
-
-/** A grid read, not filled, says what its check counted; that line's room is held from the start, so the check moves nothing. */
-private fun captionRoom(
+/** A grid being filled always says how far it's come; a grid read, not filled, says what its check counted once checked. */
+private fun showsCaption(
     grid: CombinationGrid,
     isExploring: Boolean,
     isChecked: Boolean,
     counts: Int,
-): CaptionRoom =
+): Boolean =
     when {
-        grid.isFillable && !isExploring -> CaptionRoom.Shown
-        isExploring -> if (grid.isAllele) CaptionRoom.Shown else CaptionRoom.None
-        counts == 0 -> CaptionRoom.None
-        isChecked -> CaptionRoom.Shown
-        else -> CaptionRoom.Held
+        grid.isFillable && !isExploring -> true
+        isExploring -> grid.isAllele
+        else -> isChecked && counts > 0
     }
 
 private val FillSaver = listSaver<GridFill, String?>(save = { it }, restore = { it })
@@ -226,6 +230,7 @@ private fun GridBoard(
     activeCell: Int?,
     checked: GridChecked?,
     onSelectCell: ((Int) -> Unit)?,
+    holdsMiss: Boolean,
 ) {
     val active = activeCell?.let(grid.places::getOrNull)
     val compact = grid.columns.values.size > ROOMY_COLUMNS
@@ -274,6 +279,7 @@ private fun GridBoard(
                                 counted = checked?.counted?.contains(index) == true,
                                 grid = grid,
                                 compact = compact,
+                                holdsMiss = holdsMiss,
                             )
                         } else {
                             CellButton(
@@ -283,6 +289,7 @@ private fun GridBoard(
                                 active = activeCell == index,
                                 grid = grid,
                                 compact = compact,
+                                holdsMiss = holdsMiss,
                                 onClick = { onSelectCell(index) },
                             )
                         }
@@ -386,6 +393,7 @@ private fun RowScope.CellButton(
     active: Boolean,
     grid: CombinationGrid,
     compact: Boolean,
+    holdsMiss: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -436,14 +444,16 @@ private fun RowScope.CellButton(
             }.clip(RoundedCornerShape(CORNER))
             .selectable(selected = active, role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description }
-            .padding(4.dp),
+            .padding(horizontal = 4.dp, vertical = if (compact) 4.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (value != null) {
-            CellValue(value, grid.isAllele, cellStyle(compact))
-            grid.traits?.let { Trait(value, it) }
-        }
+        // An empty square holds a filled one's room, so filling or checking it moves nothing at any text size.
+        val shown = value ?: grid.options.firstOrNull() ?: return@Column
+        val room = if (value == null) Modifier.reservesRoom() else Modifier
+        Box(room) { CellValue(shown, grid.isAllele, cellStyle(compact)) }
+        grid.traits?.let { Box(room) { Trait(shown, it) } }
+        if (holdsMiss) MissedAnswer(shown, Modifier.reservesRoom())
     }
 }
 
@@ -454,6 +464,7 @@ private fun RowScope.CheckedCell(
     counted: Boolean,
     grid: CombinationGrid,
     compact: Boolean,
+    holdsMiss: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val wrong = learner != null && !sameCell(learner, expected)
@@ -466,7 +477,7 @@ private fun RowScope.CheckedCell(
         }
     val fill =
         when {
-            counted -> MaterialTheme.zoonk.vizHighlight.copy(alpha = SOFT)
+            counted -> colors.tertiaryContainer
             wrong -> colors.errorContainer.copy(alpha = WRONG_ALPHA)
             else -> colors.surface
         }
@@ -477,7 +488,7 @@ private fun RowScope.CheckedCell(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .heightIn(min = if (compact) 44.dp else ROOMY_HEIGHT)
+            .heightIn(min = if (compact) 48.dp else ROOMY_HEIGHT)
             .clip(shape)
             .background(fill)
             .border(1.dp, border, shape)
@@ -488,14 +499,25 @@ private fun RowScope.CheckedCell(
     ) {
         CellValue(expected, grid.isAllele, cellStyle(compact))
         grid.traits?.let { Trait(expected, it) }
-        if (wrong) {
-            Text(
-                learner,
-                color = colors.error,
-                style = MaterialTheme.typography.labelSmall.copy(textDecoration = TextDecoration.LineThrough),
-            )
+        when {
+            wrong -> MissedAnswer(learner)
+            holdsMiss -> MissedAnswer(expected, Modifier.reservesRoom())
         }
     }
+}
+
+/** A wrong square's answer, struck under the right one. Every square of a grid the learner fills holds its line from the start, so a miss moves nothing. */
+@Composable
+private fun MissedAnswer(
+    learner: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        learner,
+        modifier,
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.labelSmall.copy(textDecoration = TextDecoration.LineThrough),
+    )
 }
 
 @Composable
@@ -571,50 +593,63 @@ private fun Trait(
 
 /** Main's `GridCaption`: how far the fill has come, the right squares once checked, or what the check counted. */
 @Composable
-private fun GridCaption(
+private fun gridCaption(
     grid: CombinationGrid,
     fill: GridFill,
     counted: Int?,
     expected: List<String>,
     outputName: String?,
-    modifier: Modifier,
-) {
+): String {
     val total = fill.size
-    val text =
-        when {
-            counted != null && outputName != null -> {
-                stringResource(R.string.activities_reasoning_grid_counted, counted, total, outputName)
-            }
-
-            expected.isNotEmpty() -> {
-                val right = fill.indices.count { fill[it]?.let { cell -> sameCell(cell, expected[it]) } == true }
-                pluralStringResource(R.plurals.activities_reasoning_grid_right, total, right, total)
-            }
-
-            grid.traits == null -> {
-                pluralStringResource(R.plurals.activities_reasoning_grid_filled, total, fill.count { it != null }, total)
-            }
-
-            else -> {
-                val counts = traitCounts(fill)
-                stringResource(
-                    R.string.activities_reasoning_grid_traits,
-                    grid.traits.dominant,
-                    counts.dominant,
-                    grid.traits.recessive,
-                    counts.recessive,
-                    total,
-                )
-            }
+    return when {
+        counted != null && outputName != null -> {
+            stringResource(R.string.activities_reasoning_grid_counted, counted, total, outputName)
         }
 
-    Text(
-        text,
-        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
-    )
+        expected.isNotEmpty() -> {
+            val right = fill.indices.count { fill[it]?.let { cell -> sameCell(cell, expected[it]) } == true }
+            pluralStringResource(R.plurals.activities_reasoning_grid_right, total, right, total)
+        }
+
+        grid.traits == null -> {
+            pluralStringResource(R.plurals.activities_reasoning_grid_filled, total, fill.count { it != null }, total)
+        }
+
+        else -> {
+            val counts = traitCounts(fill)
+            stringResource(
+                R.string.activities_reasoning_grid_traits,
+                grid.traits.dominant,
+                counts.dominant,
+                grid.traits.recessive,
+                counts.recessive,
+                total,
+            )
+        }
+    }
+}
+
+/** [text] in the room of the tallest of [room]. */
+@Composable
+private fun GridCaption(
+    text: String?,
+    room: List<String>,
+) {
+    val style =
+        MaterialTheme.typography.bodyMedium
+            .withTabularFigures()
+            .balanced()
+    Box(Modifier.fillMaxWidth()) {
+        room.forEach { Text(it, Modifier.fillMaxWidth().reservesRoom(), style = style) }
+        text?.let {
+            Text(
+                it,
+                Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = style,
+            )
+        }
+    }
 }
 
 @Composable
@@ -669,5 +704,4 @@ private val UNDERLINE = 2.dp
 private const val RING_ALPHA = 0.25f
 private const val MARK_ALPHA = 0.6f
 private const val WRONG_ALPHA = 0.4f
-private const val SOFT = 0.16f
 private const val DISABLED_ALPHA = 0.6f
