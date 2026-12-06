@@ -33,11 +33,14 @@ export function splitPartShares({
   candidates: readonly MockCandidate[];
   shares: readonly SubjectShare[];
 }): CountedShare[] {
-  const parts = shares.flatMap((share): CountedShare[] => {
-    if (share.questions !== null || !share.partOf) {
-      return [];
-    }
+  const nested = shares.filter(
+    (share, index) =>
+      share.questions === null &&
+      Boolean(share.partOf) &&
+      shares.findIndex((other) => other.questions === null && other.name === share.name) === index,
+  );
 
+  const parts = nested.flatMap((share): CountedShare[] => {
     const wholes = shares.filter((other) => other.name === share.partOf);
 
     if (wholes.length === 0) {
@@ -57,7 +60,7 @@ export function splitPartShares({
 
   return shares.flatMap((share): CountedShare[] => {
     if (share.questions === null) {
-      return parts.filter((part) => part.name === share.name);
+      return nested.includes(share) ? parts.filter((part) => part.name === share.name) : [];
     }
 
     const carved = parts
