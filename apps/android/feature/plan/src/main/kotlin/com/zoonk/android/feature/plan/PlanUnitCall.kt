@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.unitCallName
 import com.zoonk.android.feature.subscription.SubscribeGateSheet
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.KindMark
@@ -25,30 +26,11 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.PlanPhaseChaptersInner
 import com.zoonk.api.models.PlanPhaseChaptersInnerUnitCall
-
-/**
- * Main's `useUnitCallName`: a unit's call, named on the Plan, on Today and on its button by who the learner calls, with
- * the situation beside it once both are written; until then, by what it is.
- */
-data class UnitCallName(
-    val title: String,
-    val situation: String?,
-)
-
-@Composable
-fun unitCallName(
-    characterName: String?,
-    scenarioTitle: String?,
-): UnitCallName =
-    if (characterName != null) {
-        UnitCallName(stringResource(R.string.conversation_call, characterName), scenarioTitle)
-    } else {
-        UnitCallName(stringResource(R.string.conversation_practice_call), null)
-    }
 
 /**
  * Main's `getUnitCallRail`: a unit's call sits on its unit's stretch of the line, walked behind a finished unit, so the
@@ -85,7 +67,7 @@ internal fun UnitCallRow(
                 buildAnnotatedString {
                     append(name.title)
                     name.situation?.let {
-                        withStyle(SpanStyle(color = quiet)) { append(" · $it") }
+                        withStyle(SpanStyle(color = quiet)) { append("$FACT_SEPARATOR$it") }
                     }
                 },
                 color = ink,
