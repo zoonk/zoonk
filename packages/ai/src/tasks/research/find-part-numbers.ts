@@ -8,8 +8,8 @@ import taskPrompt from "./find-part-numbers.prompt.md";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
- * Its own read, since the blueprint reading's schema is at the most states Gemini serves. The same
- * narrow read as `find-domain-shares`, so the same chain; untuned beyond one smoke run of its eval.
+ * Its own read, since the blueprint reading's schema is at the most states Gemini serves. Models
+ * from its eval, run against OpenAI and Anthropic models.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
