@@ -69,6 +69,9 @@ h1 .line {
 #card.no-stats .body {
   grid-template-columns: 1fr;
 }
+#card.no-stats .stats {
+  display: none;
+}
 .chart-head {
   display: flex;
   justify-content: space-between;
@@ -101,7 +104,7 @@ h1 .line {
 }
 .row {
   display: grid;
-  grid-template-columns: var(--label-width, 112px) 1fr 92px;
+  grid-template-columns: var(--label-width, 112px) 1fr var(--delta-width, 92px);
   align-items: center;
   column-gap: 20px;
   padding: 13px 0;
@@ -126,6 +129,7 @@ h1 .line {
   height: 18px;
 }
 .fill {
+  flex: none;
   height: 100%;
   border-radius: 0 4px 4px 0;
 }

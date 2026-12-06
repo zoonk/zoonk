@@ -23,9 +23,19 @@ function load(src) {
 
 /** The change from before to after, rounded half away from zero, as the card prints it. */
 function change(before, after) {
-  const percent = (after / before - 1) * 100;
-  const rounded = Math.round(Math.abs(percent));
+  if (before === 0) {
+    if (after === 0) return "0%";
+    throw new Error(`A row going from 0 to ${after} has no percent change: show it another way`);
+  }
+  const percent = ((after - before) / before) * 100;
+  // A nudge past float noise, so 0.5 and 2.5 round up as written.
+  const rounded = Math.round(Math.abs(percent) + 1e-9);
   return rounded === 0 ? "0%" : `${percent < 0 ? MINUS : "+"}${rounded}%`;
+}
+
+/** The widest of these elements' content, for a column every row shares. */
+function widest(nodes, floor) {
+  return `${Math.max(floor, ...[...nodes].map((node) => Math.ceil(node.scrollWidth)))}px`;
 }
 
 function draw(data) {
@@ -53,9 +63,9 @@ function draw(data) {
   const value = (n) => `${number.format(n)}${data.unit ? ` ${data.unit}` : ""}`;
   const max = Math.max(...data.rows.flatMap((row) => [row.before, row.after]));
   const bar = (side, n) =>
-    `<div class="bar ${side}"><div class="fill" style="width:${(n / max) * 82}%"></div><span class="val">${value(n)}</span></div>`;
+    `<div class="bar ${side}"><div class="fill" data-value="${n}"></div><span class="val">${value(n)}</span></div>`;
 
-  card.querySelector(".legend").innerHTML = data.series
+  card.querySelector(".legend").innerHTML = copy.series
     .map((name, i) => `<span><i class="swatch ${i ? "after" : "before"}"></i>${name}</span>`)
     .join("");
   card.querySelector(".rows").innerHTML = data.rows
@@ -68,19 +78,27 @@ function draw(data) {
     )
     .join("");
 
-  const stats = data.stats ?? [];
+  const stats = copy.stats ?? [];
   card.classList.toggle("no-stats", stats.length === 0);
   card.style.setProperty("--stat-count", String(Math.max(stats.length, 1)));
   card.querySelector(".stats").innerHTML = stats
     .map(
-      (stat, i) =>
-        `<div class="stat"><div class="num">${stat}</div><div class="what">${copy.stats[i]}</div></div>`,
+      ({ value: big, what }) =>
+        `<div class="stat"><div class="num">${big}</div><div class="what">${what}</div></div>`,
     )
     .join("");
 
-  const labels = [...card.querySelectorAll(".label")];
-  const widest = Math.max(...labels.map((label) => label.scrollWidth));
-  card.style.setProperty("--label-width", `${Math.max(112, Math.ceil(widest))}px`);
+  card.style.setProperty("--label-width", widest(card.querySelectorAll(".label"), 112));
+  card.style.setProperty("--delta-width", widest(card.querySelectorAll(".delta"), 92));
+
+  // Every bar shares one track: the row's bar area less room for the widest value, so a longer
+  // value label never shrinks its own bar.
+  const values = card.querySelectorAll(".val");
+  const gap = parseFloat(getComputedStyle(card.querySelector(".bar")).columnGap) || 0;
+  const track = card.querySelector(".bars").clientWidth - parseFloat(widest(values, 0)) - gap;
+  for (const fill of card.querySelectorAll(".fill")) {
+    fill.style.width = `${(Number(fill.dataset.value) / max) * track}px`;
+  }
 }
 
 function problems() {
@@ -93,6 +111,16 @@ function problems() {
     right: box.right - parseFloat(style.paddingRight),
     top: box.top + parseFloat(style.paddingTop),
   };
+  // The chart and the numbers keep clear of the footnote and the wordmark, not only of the margins.
+  const footer = [...card.querySelectorAll("footer > *")].map((node) =>
+    node.getBoundingClientRect(),
+  );
+  const CLEARANCE = 12;
+  const near = (a, b) =>
+    a.left < b.right + CLEARANCE &&
+    b.left < a.right + CLEARANCE &&
+    a.top < b.bottom + CLEARANCE &&
+    b.top < a.bottom + CLEARANCE;
   const found = [];
   for (const node of card.querySelectorAll("header *, .body *, footer *")) {
     if (getComputedStyle(node).display === "inline") continue;
@@ -108,6 +136,9 @@ function problems() {
     }
     for (const side of ["bottom", "right"]) {
       if (rect[side] > inner[side] + 1) found.push(`${name} "${text}" crosses the ${side} margin`);
+    }
+    if (node.matches(".chart-head, .row, .stat") && footer.some((part) => near(rect, part))) {
+      found.push(`${name} "${text}" runs into the footer`);
     }
   }
   return [...new Set(found)];

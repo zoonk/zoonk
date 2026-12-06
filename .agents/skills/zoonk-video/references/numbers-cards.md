@@ -15,7 +15,7 @@ A numbers card shows one measured result: a before and an after per item, the fe
 ## Making one
 
 1. **Measure first.** Same code on both sides, the two versions alternated so machine load hits both alike, several runs each and the median. Keep the raw runs: the card's numbers must come from them.
-2. **Write the data file** in `films/<set>/numbers.js`: `name`, `series` (the two labels), `unit`, `digits`, `rows` (`key`, `before`, `after`), `stats` (the big numbers, written as they print) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `stats` captions in order, `foot`). Portuguese numbers print with a decimal comma on their own.
+2. **Write the data file** in `films/<set>/numbers.js`: `name`, `unit`, `digits`, `rows` (`key`, `before`, `after`) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `series` (the two legend labels), `stats` as `{ value, what }` written as they print in that language, `foot`). Bar values print in each language's format on their own. A row that starts at 0 has no percent change, and the render refuses it.
 3. **Render** every size and language; no harness needed:
 
 ```sh
@@ -26,6 +26,6 @@ Narrow a try with `--langs en --formats 16x9`. Each card renders at 2× and is r
 
 ## Checking
 
-- The render fails, with nothing saved, when a block's words overflow it or anything reaches past the card's margins. Shorten the words before shrinking the type.
+- The render fails, with nothing saved, when a block's words overflow it, anything reaches past the card's margins, or the chart or numbers run into the footer. Cut rows or words before shrinking the type.
 - Look at every card at full size and at 400 px, in both languages: the headline, the changes and the big numbers must read in the feed; bar values may not.
 - Every number against its measurement, every claim scoped to what was measured, no English in a Portuguese card.

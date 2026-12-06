@@ -54,7 +54,7 @@ try {
     const problems = await tab.evaluate(() => window.__ready).catch((error) => [error.message]);
     const name = await tab.evaluate(() => window.NUMBERS?.name);
     const label = `${lang} ${fmt} ${NAMES[scheme]}`;
-    for (const problem of [...errors, ...problems]) failures.push(`${label}: ${problem}`);
+    for (const problem of new Set([...errors, ...problems])) failures.push(`${label}: ${problem}`);
     shots.push({ height, lang, name, png: await tab.screenshot(), width, fmt, scheme });
     await context.close();
   }
