@@ -112,7 +112,7 @@ async function toSummaryGoals({
     countries
       .filter(({ goal }) => goal.status !== "archived")
       .toSorted((a, b) => Number(b.goal.id === activeGoalId) - Number(a.goal.id === activeGoalId))
-      .map(async ({ countries: countryView, goal }) => {
+      .map(async ({ audience, countries: countryView, goal }) => {
         const next = followsCourse(goal)
           ? phaseFacts.find((facts) => facts.goalId === goal.id)
           : undefined;
@@ -126,6 +126,7 @@ async function toSummaryGoals({
 
         return {
           ...countryView,
+          audience,
           courseChapterId: next?.nextChapterId ?? null,
           courseId: followsCourse(goal) ? goal.primaryCourseId : null,
           courseLevel: next?.nextLevel ?? null,
