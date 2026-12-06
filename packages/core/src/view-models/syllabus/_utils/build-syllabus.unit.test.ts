@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSyllabus } from "./build-syllabus";
 import { type SyllabusInput, type SyllabusItem } from "./syllabus-input";
-import { getSkillSubjects } from "./syllabus-subjects";
+import { findWrittenPart, getSkillSubjects } from "./syllabus-subjects";
 
 const PT = "Língua Portuguesa";
 
@@ -40,6 +40,7 @@ const notice: SyllabusInput["notice"] = {
       share: 0.5,
       shortName: null,
       topics: ["Ortografia", "Coesão textual", "Tempos verbais"],
+      writtenSections: [],
       writtenTasks: [],
     },
     {
@@ -49,6 +50,7 @@ const notice: SyllabusInput["notice"] = {
       share: 0.3,
       shortName: null,
       topics: ["Princípios fundamentais", "Regimento Interno da Câmara dos Deputados"],
+      writtenSections: [],
       writtenTasks: [],
     },
     {
@@ -58,6 +60,7 @@ const notice: SyllabusInput["notice"] = {
       share: 0.2,
       shortName: null,
       topics: ["Procedimento legislativo", "Regimento Interno da Câmara dos Deputados"],
+      writtenSections: [],
       writtenTasks: [],
     },
   ],
@@ -558,6 +561,7 @@ describe(buildSyllabus, () => {
       share: null,
       shortName: null,
       topics: ["Questões discursivas sobre os conhecimentos específicos"],
+      writtenSections: [],
       writtenTasks: [
         "questões discursivas sobre conhecimentos específicos, de até 20 linhas",
         "peça técnica sobre conhecimentos específicos, de até 50 linhas",
@@ -905,6 +909,7 @@ describe(buildSyllabus, () => {
             share: 0.1,
             shortName: "Ética Profissional",
             topics: [],
+            writtenSections: [],
             writtenTasks: [],
           },
         ],
@@ -943,6 +948,7 @@ describe(buildSyllabus, () => {
       share: null,
       shortName: null,
       topics: ["Membrana plasmática", "Organelas", "Teoria celular", "Vírus"],
+      writtenSections: [],
       writtenTasks: [],
     };
 
@@ -1248,6 +1254,7 @@ describe(buildSyllabus, () => {
             share: null,
             shortName: "Natureza",
             topics: ["Moléculas, células e tecidos", "Hereditariedade e diversidade da vida"],
+            writtenSections: [],
             writtenTasks: [],
           },
         ],
@@ -1300,6 +1307,7 @@ describe(buildSyllabus, () => {
             share: 0.4,
             shortName: null,
             topics: ["Estudo do texto argumentativo"],
+            writtenSections: [],
             writtenTasks: [],
           },
           {
@@ -1310,6 +1318,7 @@ describe(buildSyllabus, () => {
             share: 0.05,
             shortName: "Inglês",
             topics: ["Vocábulos e expressões de textos em inglês e seu tema"],
+            writtenSections: [],
             writtenTasks: [],
           },
           {
@@ -1320,6 +1329,7 @@ describe(buildSyllabus, () => {
             share: 0.45,
             shortName: null,
             topics: ["Razões e proporções"],
+            writtenSections: [],
             writtenTasks: [],
           },
         ],
@@ -1407,6 +1417,7 @@ function noticeSubjectOf(name: string, partOf: string | null, share: number) {
     share,
     shortName: null,
     topics: [],
+    writtenSections: [],
     writtenTasks: [],
   };
 }
@@ -1480,5 +1491,20 @@ describe("an exam subject out of the plan", () => {
     expect(
       readLaw({ items: [ethics, lawDone], lawWeight: 0.3, skippedAreas: ["Direito"] }),
     ).toStrictEqual({ mastery: null, preparation: null, reason: "skipped" });
+  });
+});
+
+describe(findWrittenPart, () => {
+  const essayPart = "Prova de Conhecimentos Específicos e Redação";
+  const practice = { subjects: [{ points: { name: essayPart } }] };
+
+  it("gives a written part only to the subject that answers its tasks, not to another subject of that part", () => {
+    expect(findWrittenPart({ areas: ["Redação"], writtenSections: [essayPart] }, practice)).toBe(
+      essayPart,
+    );
+
+    expect(
+      findWrittenPart({ areas: ["Linguagens"], writtenSections: [] }, practice),
+    ).toBeUndefined();
   });
 });
