@@ -643,12 +643,19 @@ class LessonPlayerViewModel(
 
     /** "Latin letters": every text of the language comes back in [script], this lesson too, which then shows in it. */
     fun setReadingScript(script: ReadingScript) {
-        val store = readingScripts ?: return
+        val scripts = readingScripts ?: return
         val language = lesson?.targetLanguage ?: return
         if (scriptAsked != null || script == lesson?.readingScript) return
         scriptAsked = script
-        viewModelScope.launch {
-            if (store.set(language, script) !is MutationResult.Done) scriptAsked = null
+        work.launch {
+            if (scripts.set(language, script) !is MutationResult.Done) {
+                scriptAsked = null
+                return@launch
+            }
+            val read = store.lesson(lessonId)
+            read.refresh()
+            val fresh = (read.state.value.value as? LessonLoad.Ready)?.lesson
+            if (fresh?.readingScript != script) scriptAsked = null
         }
     }
 

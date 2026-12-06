@@ -2,18 +2,24 @@ package com.zoonk.android.feature.player
 
 import androidx.lifecycle.SavedStateHandle
 import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.language.ReadingScriptApi
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -149,6 +155,44 @@ class ReadingScriptReloadTest {
             val state = vm.state.value!!
             assertEquals(TWO, state.currentStep?.id)
             assertTrue(state.results.getValue(ONE).isCorrect)
+        }
+
+    @Test fun aSavedAlphabetTheLessonDoesntComeBackInFreesTheSwitchToTryAgain() =
+        runTest(dispatcher) {
+            val cache = AppCache(session, backgroundScope)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            drafts.follow { DraftsChange("ana") }
+            val saves =
+                object : ReadingScriptApi {
+                    override suspend fun set(
+                        session: AuthenticatedSession,
+                        language: String,
+                        script: ReadingScript,
+                    ) = Unit
+                }
+            val summary = cache.resource<LearnerSummary>(Audience.SignedIn, setOf(DataDomain.Goals)) { null }
+            val vm =
+                LessonPlayerViewModel(
+                    lessonId = LESSON_ID,
+                    studySessionId = null,
+                    firstAnswer = null,
+                    tapped = true,
+                    store = LessonPlayerStore(api, cache),
+                    cache = cache,
+                    sessions = session,
+                    choices = TodayChoices(drafts),
+                    drafts = drafts,
+                    saved = SavedStateHandle(),
+                    readingScripts = ReadingScriptStore(saves, cache, summary),
+                )
+            vm.open(cyrillic)
+            advanceUntilIdle()
+
+            vm.setReadingScript(ReadingScript.LATN)
+            advanceTimeBy(60_000)
+            advanceUntilIdle()
+
+            assertNull("The lesson still came back in Cyrillic, so the switch can be tapped again", vm.scriptAsked)
         }
 
     private companion object {
