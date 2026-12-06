@@ -9,7 +9,7 @@ export function listScoredParts(structure: Structure) {
   return structure.mock?.scoring.parts ?? [];
 }
 
-const LABEL_PATTERN = /\((?<label>[^()]+)\)\s*$/u;
+export const LABEL_PATTERN = /\((?<label>[^()]+)\)\s*$/u;
 const PIECE_SEPARATOR = /\s*(?::|\s[-–—]\s)\s*/u;
 
 /**

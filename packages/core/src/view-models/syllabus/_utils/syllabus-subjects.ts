@@ -24,7 +24,6 @@ export type SubjectDraft = Pick<
   topicFrequency?: NoticeSubject["topicFrequency"];
   topicHeadings?: NoticeSubject["topicHeadings"];
   topics: readonly string[];
-  /** The written sections that are the notice subject's own test. */
   writtenSections?: readonly string[];
 };
 

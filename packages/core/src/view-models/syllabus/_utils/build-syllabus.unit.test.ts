@@ -1498,7 +1498,7 @@ describe(findWrittenPart, () => {
   const essayPart = "Prova de Conhecimentos Específicos e Redação";
   const practice = { subjects: [{ points: { name: essayPart } }] };
 
-  it("gives a written part only to the subject that answers its tasks, not to another subject of that part", () => {
+  it("gives a written part only to the subject whose own test it is, not to another subject of that part", () => {
     expect(findWrittenPart({ areas: ["Redação"], writtenSections: [essayPart] }, practice)).toBe(
       essayPart,
     );

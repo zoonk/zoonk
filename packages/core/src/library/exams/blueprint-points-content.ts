@@ -11,6 +11,7 @@ import { isPartialRow } from "./blueprint-points-facts";
 import { coversPlace } from "./final-share-cover";
 import { getMarkingPenalty } from "./marking-penalty";
 import { getPartMaxPoints } from "./part-points";
+import { LABEL_PATTERN } from "./part-writings";
 import { listSubjectParts } from "./subject-membership";
 
 type Mock = NonNullable<BlueprintExtraction["mock"]>;
@@ -20,8 +21,6 @@ const MAX_PERCENT = 100;
 
 /** Shares a reading rounds, such as 0.67 and 0.34, can add up to a little over the whole. */
 const MAX_SHARES_TOTAL = 1.01;
-
-const LABEL_PATTERN = /\((?<label>[^()]+)\)\s*$/u;
 
 function toLabel(name: string): string | null {
   const label = LABEL_PATTERN.exec(name)?.groups?.label;

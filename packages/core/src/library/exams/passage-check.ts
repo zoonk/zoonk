@@ -3,7 +3,7 @@ const MIN_PASSAGE_LENGTH = 8;
 /** PDF text breaks lines and words, so a passage may lose a few words and still be the same one. */
 const MIN_WORD_SHARE = 0.9;
 
-const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
+export const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 const NUMBER_PATTERN = /\d+(?:[.,]\d+)*/gu;
 
 /** Normalized text that keeps the page's line breaks, a table row or a list item per line. */
@@ -268,6 +268,7 @@ function widenToNumbers({ page, span }: { page: string; span: Span }): Span {
   const endsWithDigit = /\d/u.test(page[span.end - 1] ?? "");
   const from = Math.max(0, span.start - MAX_NUMBER_LENGTH);
   const before = startsWithDigit ? NUMBER_BEFORE.exec(page.slice(from, span.start)) : null;
+
   const after = endsWithDigit
     ? NUMBER_AFTER.exec(page.slice(span.end, span.end + MAX_NUMBER_LENGTH))
     : null;

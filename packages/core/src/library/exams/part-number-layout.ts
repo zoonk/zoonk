@@ -1,5 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type PageName, type Span, findNamesInDocument } from "./passage-check";
+import { type PageName, type Span, WORD_PATTERN, findNamesInDocument } from "./passage-check";
 
 const DIGIT = /\d/u;
 const SENTENCE_END = /(?<!\d)[.!?](?=\s|$|\d)/u;
@@ -12,7 +12,6 @@ const LABEL_BEFORE = /[^\d,;.()|\n]*:?\s*$/u;
 
 /** How far before a number its label may start, so a long line isn't searched for each number. */
 const MAX_LABEL_LENGTH = 120;
-const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 
 export function lineAt({ page, position }: { page: string; position: number }): Span {
   const start = page.lastIndexOf("\n", position - 1) + 1;
