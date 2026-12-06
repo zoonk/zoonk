@@ -622,13 +622,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozostało %@"
+            "value" : "%@ do końca"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faltam %@"
+            "value" : "Restam %@"
           }
         },
         "tr" : {
