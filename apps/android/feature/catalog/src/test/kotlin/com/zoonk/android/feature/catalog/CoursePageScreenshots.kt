@@ -99,8 +99,14 @@ private class PlanCatalogApi(
                     ),
                 )
             }
-        // Without a lesson to try, the plan follows the hero, as main shows it.
-        val changed = JsonObject(course.with(listOf("examplePlan", "pace", "estimate", "firstDay"), JsonArray(firstDay)) - "tryLesson")
+        val estimate = listOf("examplePlan", "pace", "estimate")
+        // A course this small takes a week. Without a lesson to try, the plan follows the hero, as main shows it.
+        val changed =
+            JsonObject(
+                course
+                    .with(estimate + "firstDay", JsonArray(firstDay))
+                    .with(estimate + "weeks", JsonPrimitive(1)) - "tryLesson",
+            )
         return ApiJson.decodeFromJsonElement(CourseResource.serializer(), changed)
     }
 }

@@ -124,7 +124,7 @@ final class CatalogPageShots: XCTestCase {
         exam: nil,
         pace: CoursePlanExample.Pace(
           estimate: CoursePlanEstimate(
-            reach: .toEnd(weeks: 14, firstDay: lessons),
+            reach: .toEnd(weeks: 1, firstDay: lessons),
             chapters: [CoursePlanEstimate.ChapterPlace(area: nil, chapterID: chapter)]),
           minutes: 15)),
       generationStatus: .completed, id: fixture.id, imageURL: nil, isExam: false,
