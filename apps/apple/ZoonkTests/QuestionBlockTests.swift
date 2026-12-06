@@ -68,6 +68,34 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertEqual(state.netTally.net, 0)
   }
 
+  func testResumesAtTheSayItOnceTheQuestionsBeforeItAreAnswered() {
+    let answered = makeQuestion("a", answered: .init(blank: false, isCorrect: true))
+
+    let waiting = QuestionBlockState(
+      questions: [answered], sayIt: SayItSlot(index: 1, answer: nil))
+    XCTAssertEqual(waiting.index, 1)
+    XCTAssertTrue(waiting.isSayingIt)
+    XCTAssertNil(waiting.question)
+    XCTAssertEqual(waiting.segments, [.right, .current])
+
+    let said = QuestionBlockState(questions: [answered], sayIt: SayItSlot(index: 1, answer: false))
+    XCTAssertEqual(said.phase, .finishReady)
+    XCTAssertEqual(said.segments, [.right, .wrong])
+  }
+
+  func testTheSayItGoesOnWithItsAnswerToTheEndWhenItsLast() {
+    var state = QuestionBlockState(
+      questions: [makeQuestion("a")], sayIt: SayItSlot(index: 1, answer: nil))
+
+    state.answered(.choice(0), feedback: makeFeedback(isCorrect: true), itemId: "a")
+    state.next()
+    XCTAssertTrue(state.isSayingIt)
+
+    state.saidIt(isCorrect: true)
+    XCTAssertEqual(state.phase, .finishing)
+    XCTAssertEqual(state.segments, [.right, .right])
+  }
+
   func testDrillStages() {
     let ideas = PracticeDrill(
       kind: .reteach, lesson: .init(id: "l", ideas: ["One"], title: "T"))

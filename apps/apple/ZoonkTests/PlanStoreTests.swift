@@ -202,6 +202,14 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertTrue(object?["targetDate"] is NSNull)
   }
 
+  func testAFocusChangeSendsItsFocus() throws {
+    let json = try JSONEncoder().encode(PlanEdit.languageFocus(.conversation))
+    let object = try JSONSerialization.jsonObject(with: json) as? [String: Any]
+
+    XCTAssertEqual(object?["kind"] as? String, "setLanguageFocus")
+    XCTAssertEqual(object?["focus"] as? String, "conversation")
+  }
+
   func testUndoThePlanMovedPastFlagsIt() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
