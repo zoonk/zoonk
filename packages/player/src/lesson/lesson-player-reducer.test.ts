@@ -2092,6 +2092,7 @@ describe(lessonPlayerReducer, () => {
     });
 
     expect(back.results.hello?.feedback).toBe("Say it to a friend.");
+
     expect(back.results.hello?.corrections).toStrictEqual([
       { right: "Добар дан", wrong: "добр дан" },
     ]);
