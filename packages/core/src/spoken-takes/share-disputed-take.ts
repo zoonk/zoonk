@@ -13,7 +13,11 @@ import {
 } from "../library/language/_utils/hear-spoken-sentence";
 import { getSession } from "../users/get-session";
 import { hashSpokenAudio } from "./_utils/held-takes";
-import { keptRecordingsWhere, unexpiredTakesWhere } from "./_utils/kept-recordings";
+import {
+  getRecordingOfferStart,
+  keptRecordingsWhere,
+  unexpiredTakesWhere,
+} from "./_utils/kept-recordings";
 import { MAX_STORED_SPOKEN_TAKES, type ShareDisputedTakeResult } from "./spoken-take-contract";
 
 /** Blob reads a file's type from its extension. */
@@ -154,7 +158,9 @@ export async function shareDisputedTake({
     return { status: "stored" };
   }
 
-  if (!isPrivateBlobStoreConfigured()) {
+  const offered = take.disputedAt !== null && take.disputedAt >= getRecordingOfferStart();
+
+  if (!offered || !isPrivateBlobStoreConfigured()) {
     return { status: "notWanted" };
   }
 

@@ -2,7 +2,7 @@ import { del, list, put } from "@vercel/blob";
 import { deleteUserBlobs } from "@zoonk/auth/user-blobs";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
@@ -19,7 +19,11 @@ import {
 } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { shareDisputedTake } from "./share-disputed-take";
-import { MAX_STORED_SPOKEN_TAKES, SPOKEN_TAKE_RETENTION_DAYS } from "./spoken-take-contract";
+import {
+  MAX_STORED_SPOKEN_TAKES,
+  RECORDING_OFFER_HOURS,
+  SPOKEN_TAKE_RETENTION_DAYS,
+} from "./spoken-take-contract";
 import { deleteExpiredSpokenTakes } from "./spoken-take-sweeps";
 
 const MISSED = "How much is the hent?";
@@ -289,6 +293,26 @@ describe(shareDisputedTake, () => {
     await expect(
       prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
     ).resolves.toMatchObject({ recordingUrl: expect.any(String), sharedAt: expect.any(Date) });
+  });
+
+  it("takes no recording a day after the dispute, so no upload is on its way when retention ends", async () => {
+    const { takeId } = await learnerTake();
+
+    await prisma.spokenTake.update({
+      data: { disputedAt: new Date(Date.now() - (RECORDING_OFFER_HOURS + 1) * MS_PER_HOUR) },
+      where: { id: takeId },
+    });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "notWanted",
+    });
+
+    await expect(disputeSpokenTake({ takeId })).resolves.toMatchObject({
+      recording: "notWanted",
+      status: "disputed",
+    });
+
+    expect(put).not.toHaveBeenCalled();
   });
 
   it("deletes the file it wrote when the take went while it was being sent", async () => {

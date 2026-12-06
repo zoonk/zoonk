@@ -12,7 +12,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { addUncheckedBlockMistakes } from "../mistakes/_utils/practice-block";
 import { getSession } from "../users/get-session";
 import { DISPUTED_REVIEW_GRADE } from "./_utils/held-takes";
-import { getRetentionStart, keptRecordingsWhere } from "./_utils/kept-recordings";
+import { getRecordingOfferStart, keptRecordingsWhere } from "./_utils/kept-recordings";
 import {
   type DisputeSpokenTakeResult,
   MAX_STORED_SPOKEN_TAKES,
@@ -25,7 +25,7 @@ async function readRecordingWish(
   take: Pick<SpokenTake, "disputedAt" | "sharedAt" | "userId">,
   now: Date,
 ): Promise<SpokenTakeDispute["recording"]> {
-  if (take.disputedAt && take.disputedAt < getRetentionStart(now)) {
+  if (take.disputedAt && take.disputedAt < getRecordingOfferStart(now)) {
     return "notWanted";
   }
 

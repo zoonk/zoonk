@@ -7,6 +7,12 @@ export const SPOKEN_TAKE_RETENTION_DAYS = 90;
 /** A learner keeps at most this many sent recordings at once. */
 export const MAX_STORED_SPOKEN_TAKES = 20;
 
+/**
+ * A recording is asked for on the screen the learner disputed from, so it's taken only this many
+ * hours after the dispute: no upload is still on its way when retention deletes the take.
+ */
+export const RECORDING_OFFER_HOURS = 24;
+
 export const spokenTakeDisputeSchema = z
   .object({
     recording: z
@@ -33,7 +39,7 @@ export const spokenTakeRecordingSchema = z
     status: z
       .enum(["stored", "notWanted"])
       .meta({
-        description: `\`stored\`: the recording is kept for our team, until ${SPOKEN_TAKE_RETENTION_DAYS} days after the dispute or until the account is deleted. \`notWanted\`: it wasn't kept, because the learner already has ${MAX_STORED_SPOKEN_TAKES} recordings kept or recordings can't be kept right now`,
+        description: `\`stored\`: the recording is kept for our team, until ${SPOKEN_TAKE_RETENTION_DAYS} days after the dispute or until the account is deleted. \`notWanted\`: it wasn't kept, because the learner already has ${MAX_STORED_SPOKEN_TAKES} recordings kept, the take was disputed more than ${RECORDING_OFFER_HOURS} hours ago, or recordings can't be kept right now`,
       }),
   })
   .meta({ id: "SpokenTakeRecording" });

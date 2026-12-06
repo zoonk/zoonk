@@ -46485,7 +46485,7 @@
               "stored",
               "notWanted"
             ],
-            "description": "`stored`: the recording is kept for our team, until 90 days after the dispute or until the account is deleted. `notWanted`: it wasn't kept, because the learner already has 20 recordings kept or recordings can't be kept right now"
+            "description": "`stored`: the recording is kept for our team, until 90 days after the dispute or until the account is deleted. `notWanted`: it wasn't kept, because the learner already has 20 recordings kept, the take was disputed more than 24 hours ago, or recordings can't be kept right now"
           }
         },
         "required": [

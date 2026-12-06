@@ -1,10 +1,15 @@
 import { type SpokenTakeWhereInput } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { SPOKEN_TAKE_RETENTION_DAYS } from "../spoken-take-contract";
+import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
+import { RECORDING_OFFER_HOURS, SPOKEN_TAKE_RETENTION_DAYS } from "../spoken-take-contract";
 
 /** Takes disputed before this are past retention, even before the sweep deletes them. */
 export function getRetentionStart(now: Date = new Date()): Date {
   return new Date(now.getTime() - SPOKEN_TAKE_RETENTION_DAYS * MS_PER_DAY);
+}
+
+/** A take disputed before this no longer takes a recording. */
+export function getRecordingOfferStart(now: Date = new Date()): Date {
+  return new Date(now.getTime() - RECORDING_OFFER_HOURS * MS_PER_HOUR);
 }
 
 /** When a take disputed at `disputedAt` and its recording are deleted. */
