@@ -322,8 +322,10 @@ struct TodayPlanChangeSection: View {
     if switchedAudience {
       TodayRebuildRow(goalID: view.goal.id, rebuild: view.rebuild ?? .preparing)
     } else if let decision = shown.decision {
+      // The suggestion keeps its own mark once answered, as main's does: an answer isn't progress,
+      // and a withdrawn one isn't done.
       SuggestionLine {
-        StatusMark(status: .done)
+        SuggestionMark(kind: proposalMark)
       } summary: {
         SuggestionResult(text: result(decision))
           .accessibilityFocused($isResultFocused)
@@ -373,10 +375,14 @@ struct TodayPlanChangeSection: View {
 
   private var title: String { words.title }
 
+  private var proposalMark: SuggestionMark.Kind {
+    change.source == "notice" ? .symbol("doc.badge.clock") : .sparkle
+  }
+
   /// Main's row: the question, with its reason, what changes and the answers in its sheet.
   private var proposalRow: some View {
     SuggestionRow(
-      mark: change.source == "notice" ? .symbol("doc.badge.clock") : .sparkle, title: Text(title),
+      mark: proposalMark, title: Text(title),
       isOpen: $isOpen, note: failed ? BarNote(SuggestionSaveError.message) : nil
     ) {
       proposal
