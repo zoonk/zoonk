@@ -17657,7 +17657,7 @@
       }
     },
     "End date" : {
-      "comment" : "A row of a plan change's details: the goal's end date\nSetting: the goal's end date",
+      "comment" : "A row of a plan change's details: the goal's end date\nSpoken before the goal's end date over the plan's meter of phases, where a flag marks it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

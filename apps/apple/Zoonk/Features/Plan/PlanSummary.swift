@@ -131,8 +131,8 @@ struct PlanSummary: View {
 
   // MARK: The phases
 
-  /// For an exam it's the door to the whole path, named over the bar (the phase and the exam's day)
-  /// so it isn't read as the "% prepared" above it.
+  /// For an exam it's the door to the whole path, named over the bar (the phase and the day it ends
+  /// by) so it isn't read as the "% prepared" above it.
   @ViewBuilder private var meter: some View {
     let phases = context.plan.meterPhases
 
@@ -181,7 +181,9 @@ struct PlanSummary: View {
         Text(
           verbatim: [
             phases.firstIndex { $0.state == .current }.map { String(localized: phaseCaption($0)) },
-            finishDay.map { _ in String(localized: Self.examDay) }, finishDay,
+            finishDay.map { _ in
+              String(localized: context.goal.kind == .exam ? Self.examDay : Self.endDate)
+            }, finishDay,
           ].compactMap(\.self).joinedFacts()))
     } else {
       PhasesMeter(phases: phases)
@@ -192,6 +194,11 @@ struct PlanSummary: View {
     "Exam day", table: "Plan",
     comment:
       "Spoken before the exam's date over the plan's meter of phases, where a flag marks it.")
+
+  private static let endDate = LocalizedStringResource(
+    "End date", table: "Plan",
+    comment:
+      "Spoken before the goal's end date over the plan's meter of phases, where a flag marks it.")
 
   /// Main's caption over the meter: the phase at `index`, of how many, and its name.
   private func phaseCaption(_ index: Int) -> LocalizedStringResource {
@@ -226,9 +233,14 @@ struct PlanSummary: View {
     }
   }
 
-  /// The day the path ends, in full: an exam's is a fixed day, not an estimate.
+  /// The day the readout counts down to: the readout gives the days, this the date. A finish the
+  /// readout already shows as its month isn't said twice.
   private var finishDay: String? {
-    guard let finish = context.plan.roadmapFinish(isExam: context.goal.kind == .exam) else {
+    let isExam = context.goal.kind == .exam
+
+    guard context.plan.readoutDaysLeft(isExam: isExam, isPaused: context.isPaused) != nil,
+      let finish = context.plan.roadmapFinish(isExam: isExam)
+    else {
       return nil
     }
 
@@ -248,7 +260,7 @@ struct PlanEndReadout: View {
     let plan = context.plan
     let isExam = context.goal.kind == .exam
 
-    if let days = daysLeft, isExam || !plan.schedule.targetDateEstimated {
+    if let days = plan.readoutDaysLeft(isExam: isExam, isPaused: context.isPaused) {
       FigureLine(
         days == 0
           ? AttributedString(
@@ -275,10 +287,6 @@ struct PlanEndReadout: View {
         ))
     }
   }
-
-  private var daysLeft: Int? {
-    context.plan.daysLeft(isExam: context.goal.kind == .exam, isPaused: context.isPaused)
-  }
 }
 
 extension GoalPlan {
@@ -290,6 +298,12 @@ extension GoalPlan {
     }
 
     return PlanDate.days(from: today, to: targetDate)
+  }
+
+  /// The days the Plan's readout counts down: to a date the learner or the exam set, never to an
+  /// estimated one of the learner's.
+  func readoutDaysLeft(isExam: Bool, isPaused: Bool) -> Int? {
+    isExam || !schedule.targetDateEstimated ? daysLeft(isExam: isExam, isPaused: isPaused) : nil
   }
 }
 

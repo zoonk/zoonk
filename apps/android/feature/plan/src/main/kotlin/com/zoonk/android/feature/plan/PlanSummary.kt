@@ -206,14 +206,10 @@ private fun PlanEndReadout(
     isExam: Boolean,
     isPaused: Boolean = false,
 ) {
-    val schedule = plan.schedule
     val style = MaterialTheme.typography.headlineSmall
-    val days =
-        schedule.targetDate
-            ?.let { ChronoUnit.DAYS.between(plan.today, it.toJavaLocalDate()).toInt() }
-            ?.takeIf { it >= 0 && !(isPaused && !isExam) }
+    val days = readoutDaysLeft(plan, isExam, isPaused)
 
-    if (days != null && (isExam || !schedule.targetDateEstimated)) {
+    if (days != null) {
         Readout(
             if (days == 0) stringResource(R.string.plan_today) else pluralStringResource(R.plurals.plan_days_left, days, days),
             style = style,
@@ -242,9 +238,23 @@ private fun PlanEndReadout(
     }
 }
 
+/** The days the Plan's readout counts down: to a date the learner or the exam set, never to an estimated one of the learner's. */
+private fun readoutDaysLeft(
+    plan: Plan,
+    isExam: Boolean,
+    isPaused: Boolean,
+): Int? {
+    val schedule = plan.schedule
+    if (!isExam && schedule.targetDateEstimated) return null
+    return schedule.targetDate
+        ?.let { ChronoUnit.DAYS.between(plan.today, it.toJavaLocalDate()).toInt() }
+        ?.takeIf { it >= 0 && !(isPaused && !isExam) }
+}
+
 /**
  * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path, named over the bar
- * (the phase and the exam's day, flagged as the path's end) so it isn't read as the "% prepared" above it.
+ * (the phase and the day it ends by, flagged as the path's end) so it isn't read as the "% prepared" above it. The
+ * readout gives the days and the flag the date; a finish the readout already shows as its month isn't said twice.
  */
 @Composable
 private fun PlanMeter(
@@ -287,9 +297,10 @@ private fun PlanMeter(
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
             )
-            page.finish?.let {
-                val date = formatDate(it.date, locale, DateStyle.Short)
-                val spoken = "${stringResource(R.string.plan_exam_day)} $date"
+            page.finish?.takeIf { readoutDaysLeft(page.plan, page.isExam, page.isPaused) != null }?.let {
+                val date = formatDate(it.date, locale, if (it.month) DateStyle.MonthShort else DateStyle.Short)
+                val label = if (page.isExam) R.string.plan_exam_day else R.string.plan_effect_row_end_date
+                val spoken = "${stringResource(label)} $date"
                 Row(
                     Modifier.clearAndSetSemantics { contentDescription = spoken },
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

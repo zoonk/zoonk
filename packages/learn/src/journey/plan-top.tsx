@@ -21,16 +21,23 @@ export const READOUT_CLASS = "text-readout text-4xl leading-none";
 /** The meter's end, a step under the readout at its start so that one is read first. */
 const END_READOUT_CLASS = "text-readout text-2xl leading-none";
 
-/** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
-export function PlanEndReadout() {
-  const t = useExtracted();
+/** The days left to a date the learner or the exam set, when the readout counts them. */
+function useDaysLeft(): number | null {
   const { goal, paused = false, plan, today } = usePlanScreen();
-  const finish = useRoadmapFinish();
   const { targetDate, targetDateEstimated } = plan.schedule;
   const exam = goal.kind === "exam";
   const days = getPlanDaysLeft({ exam, paused, targetDate, today });
 
-  if (days !== null && (exam || !targetDateEstimated)) {
+  return exam || !targetDateEstimated ? days : null;
+}
+
+/** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
+export function PlanEndReadout() {
+  const t = useExtracted();
+  const finish = useRoadmapFinish();
+  const days = useDaysLeft();
+
+  if (days !== null) {
     return (
       <span className={cn(END_READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
         <BigQuantity>
@@ -78,28 +85,37 @@ function usePhaseParts(): { current: PlanPhaseView | null; parts: PhasePart[] } 
 }
 
 /**
- * The exam's day under the meter's end, in full: it's a fixed day, not an estimate. The flag is the
- * path's own mark for the end, so the date isn't read as the current phase's.
+ * The day the readout counts down to, under the meter's end: the readout gives the days, this the
+ * date. A finish the readout already shows as its month isn't said twice. The flag is the path's
+ * own mark for the end, so the date isn't read as the current phase's.
  */
-function ExamDayLabel() {
+function EndDayLabel() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
+  const { goal } = usePlanScreen();
   const finish = useRoadmapFinish();
+  const days = useDaysLeft();
 
-  return finish ? (
+  if (!finish || days === null) {
+    return null;
+  }
+
+  return (
     <span className="flex items-center gap-1">
       <FlagIcon aria-hidden="true" className="size-3.5" />
-      <span className="sr-only">{t("Exam day")}</span>
+      <span className="sr-only">{goal.kind === "exam" ? t("Exam day") : t("End date")}</span>
       <span className="font-mono tabular-nums">
-        {formatDate(finish.isoDate, "row", { year: "always" })}
+        {formatDate(finish.isoDate, finish.precision === "month" ? "rowMonth" : "row", {
+          year: "always",
+        })}
       </span>
     </span>
-  ) : null;
+  );
 }
 
 /**
  * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path,
- * named over the bar (the phase and the exam's day) so it isn't read as the "% prepared" above it.
+ * named over the bar (the phase and the day it ends by) so it isn't read as the "% prepared" above it.
  */
 export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
   const t = useExtracted();
@@ -141,7 +157,7 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
             })}
         </span>
         <span className="flex shrink-0 items-center gap-2">
-          <ExamDayLabel />
+          <EndDayLabel />
           <RowChevron />
         </span>
       </span>
