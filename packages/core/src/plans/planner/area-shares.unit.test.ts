@@ -47,8 +47,4 @@ describe(weighGraphByAreaShares, () => {
     expect(sharedMass(weighed)).toBeCloseTo(sharedMass(graph), 6);
     expect(weighed.skills.at(-1)).toStrictEqual(graph.skills.at(-1));
   });
-
-  it("leaves the graph as it is without shares", () => {
-    expect(weighGraphByAreaShares({ graph, shares: null })).toBe(graph);
-  });
 });

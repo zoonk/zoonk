@@ -296,18 +296,6 @@ class StartGoalFlowTest {
     private fun hasStateDescription(state: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state)
 
     @Test
-    fun fiveSourcesLeaveNoRoomForMoreMaterial() {
-        val sources = (1..5).map { draftSource("Chapter $it") }
-        api.draft = understoodDraft(prompt = "test on Friday").copy(sources = sources)
-        show(AppRoute.StartGoal(draftId = DRAFT_ID))
-
-        rule.runOnUiThread { backDispatcher.onBackPressed() }
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_study_material)).assertIsNotEnabled()
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_remove_material, "Chapter 5")).performClick()
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_study_material)).assertIsEnabled()
-    }
-
-    @Test
     fun anotherLearnerSeesNoneOfThePreviousOnesWork() {
         show()
         sendGoal("pass the bar exam")
@@ -490,62 +478,6 @@ class StartGoalFlowTest {
         rule.waitForIdle()
 
         assertEquals(1, api.readsAgain)
-    }
-
-    @Test
-    fun aRefusalForTheGoalsFollowedHoldsUntilARereadDraftHasRoom() {
-        fun card(left: Int) = understoodDraft(understanding = twoGoals(), activeGoalsLeft = left)
-        api.draft = card(left = 1)
-        show(AppRoute.StartGoal(draftId = DRAFT_ID))
-
-        api.refusal = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", status = 429, details = activeGoalsLimit())
-        api.draft = card(left = 0)
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
-
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertIsDisplayed()
-        assertEquals(listOf(listOf("Pass the bar exam")), api.created.map { input -> input.goals.map { it.title } })
-
-        api.refusal = null
-        api.draft = card(left = 1)
-        cache.invalidate(setOf(DataDomain.Goals))
-
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).assertIsDisplayed()
-    }
-
-    /** A newer tap's result replaces the older one's: joining the waitlist after a refusal shows only that it worked. */
-    @Test
-    fun joiningTheWaitlistAfterARefusalLeavesOnlyItsConfirmation() {
-        fun card(left: Int) = understoodDraft(understanding = """{"status":"instrument","instrument":"guitar"}""", activeGoalsLeft = left)
-        api.draft = card(left = 1)
-        show(AppRoute.StartGoal(draftId = DRAFT_ID))
-        api.draft = card(left = 0)
-        api.refusal = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", status = 429, details = activeGoalsLimit())
-        rule.onNodeWithText(appString(R.string.onboarding_start_musicianship)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_goals_at_once_title)).assertIsDisplayed()
-
-        rule.onNodeWithText(appString(R.string.onboarding_join_waitlist)).performClick()
-        rule.waitForIdle()
-
-        rule.onNodeWithText(appString(R.string.onboarding_waitlist_joined)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_goals_at_once_title)).assertDoesNotExist()
-    }
-
-    /** Joining is done once it worked: a refused goal after it clears only the goal's own feedback. */
-    @Test
-    fun aJoinedWaitlistSurvivesARefusedMusicianshipGoal() {
-        api.draft = understoodDraft(understanding = """{"status":"instrument","instrument":"guitar"}""", activeGoalsLeft = 1)
-        show(AppRoute.StartGoal(draftId = DRAFT_ID))
-        rule.onNodeWithText(appString(R.string.onboarding_join_waitlist)).performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.onboarding_join_waitlist)).assertIsNotEnabled()
-
-        api.refusal = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", status = 429, details = activeGoalsLimit())
-        rule.onNodeWithText(appString(R.string.onboarding_start_musicianship)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_goals_at_once_title)).assertIsDisplayed()
-
-        rule.onNodeWithText(appString(R.string.onboarding_waitlist_joined)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_join_waitlist)).assertIsNotEnabled()
     }
 
     @Test

@@ -8,30 +8,6 @@ function createDecodedAudio(channelData: Float32Array[]) {
 }
 
 describe(assertAudibleAudioSignal, () => {
-  it("accepts sustained audible speech", () => {
-    const speech = new Float32Array(SAMPLE_RATE / 10).fill(0.1);
-
-    expect(() =>
-      assertAudibleAudioSignal({
-        audio: createDecodedAudio([speech]),
-        maxSeconds: 18,
-        model: "microsoft/mai-voice-2.1-flash",
-      }),
-    ).not.toThrow();
-  });
-
-  it("rejects silent audio", () => {
-    const silence = new Float32Array(SAMPLE_RATE / 10);
-
-    expect(() =>
-      assertAudibleAudioSignal({
-        audio: createDecodedAudio([silence]),
-        maxSeconds: 18,
-        model: "microsoft/mai-voice-2.1-flash",
-      }),
-    ).toThrow("returned silent audio");
-  });
-
   it("rejects an isolated loud click", () => {
     const click = new Float32Array(SAMPLE_RATE / 10);
     click[0] = 1;

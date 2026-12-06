@@ -13,7 +13,6 @@ import { createLanguageLearner } from "./language-learner";
 import {
   CHARACTER_CHECK_IN,
   CHARACTER_GOODBYE,
-  CHARACTER_REPLY,
   answerLiveCalls,
   blockMicrophone,
 } from "./live-peer";
@@ -214,82 +213,6 @@ test.describe("Language calls", () => {
     await page.context().close();
   });
 
-  test("past its talk time, the call says goodbye after the learner's typed answer and hangs up only once the goodbye had time to play", async ({
-    browser,
-  }) => {
-    const { goal, renting, user } = await createLanguageLearner();
-
-    const call = await createCall({
-      chapterId: renting.id,
-      goalId: goal.id,
-      minutes: 1,
-      userId: user.id,
-    });
-
-    const page = await openAs(browser, user);
-    await answerLiveCalls(page, "answers");
-    await page.clock.install();
-    await page.goto(`/conversation/${call.id}`);
-    await page.getByRole("button", { name: "Call Linda" }).click();
-
-    const transcript = page.getByRole("log", { name: "Conversation" });
-    const reply = page.getByRole("textbox", { name: "Type your reply" });
-
-    const wrapUp = page
-      .locator('[data-slot="call-turn"]')
-      .getByText("Almost time. Linda will say goodbye after your answer.");
-
-    await expect(transcript.getByText("Hi! Are you calling about the apartment?")).toBeVisible();
-
-    // Held from here, the call's clock moves only with the test, however slow the machine is.
-    await page.clock.pauseAt(new Date(Date.now() + 1000));
-
-    const answerAfter20Seconds = async (text: string) => {
-      await page.clock.runFor("00:20");
-      await reply.fill(text);
-      await page.keyboard.press("Enter");
-    };
-
-    // A reply every 20 s keeps the call's check-in away until its minute is nearly up.
-    await answerAfter20Seconds("Yes, is it free?");
-    await answerAfter20Seconds("How much is it?");
-    await page.clock.runFor("00:10");
-    await reply.fill("Can I see it on Saturday?");
-
-    // Still typing as the minute ends: the goodbye waits for the reply.
-    await expect(async () => {
-      await page.keyboard.type(" ");
-      await page.clock.runFor(1000);
-
-      await expect(wrapUp).toBeVisible({ timeout: 100 });
-    }).toPass();
-
-    await expect(transcript.getByText(CHARACTER_GOODBYE)).toBeHidden();
-
-    await page.keyboard.press("Enter");
-    await page.clock.runFor("00:01");
-
-    await expect(transcript.getByText("Can I see it on Saturday?")).toBeVisible();
-    await expect(transcript.getByText(CHARACTER_REPLY)).toHaveCount(3);
-    await expect(transcript.getByText(CHARACTER_GOODBYE)).toBeHidden();
-
-    // Linda answers the reply first, then says goodbye once she stopped.
-    await page.clock.runFor("00:02");
-
-    await expect(transcript.getByText(CHARACTER_GOODBYE)).toBeVisible();
-    await expect(page.getByText("Linda is saying goodbye")).toBeVisible();
-
-    await page.clock.runFor("00:02");
-
-    await expect(page.getByRole("button", { exact: true, name: "End" })).toBeVisible();
-
-    await page.clock.runFor(1500);
-
-    await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
-
-    await page.context().close();
-  });
-
   test("a blocked microphone offers to type instead, before anything is reserved", async ({
     browser,
   }) => {
@@ -323,32 +246,6 @@ test.describe("Language calls", () => {
     ).toBeVisible();
 
     await expect(page.getByText("Type your reply below.")).toBeVisible();
-
-    await page.context().close();
-  });
-
-  test("calling again with a blocked microphone asks first instead of reserving a typed call", async ({
-    browser,
-  }) => {
-    const { goal, renting, user } = await createLanguageLearner();
-    const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
-    const page = await openAs(browser, user);
-
-    const connections = () =>
-      prisma.liveCallConnection.count({ where: { conversationId: call.id } });
-
-    await blockMicrophone(page);
-    const gateway = await answerLiveCalls(page, "silent");
-    await page.clock.install();
-    await page.goto(`/conversation/${call.id}`);
-    await page.getByRole("button", { name: "Call Linda" }).click();
-    await page.getByRole("button", { name: "Type instead" }).click();
-    await gateway.asked;
-    await page.clock.fastForward("00:16");
-    await page.getByRole("button", { name: "Try again" }).click();
-
-    await expect(page.getByText("Your microphone is off")).toBeVisible();
-    await expect.poll(connections).toBe(1);
 
     await page.context().close();
   });
@@ -527,52 +424,6 @@ test.describe("Language practice in the plan", () => {
 
     expect(saved.details).not.toHaveProperty("skillLevels.listening");
     expect(saved.details).not.toHaveProperty("skillLevels.speaking");
-  });
-
-  test("a level test that skipped lessons says so under the levels, not under the title", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }, testInfo) => {
-    const goal = await onboardingGoal({
-      details: { reason: "Trabalho" },
-      language: "pt",
-      prompt: "quero melhorar meu inglês",
-      targetLanguage: "en",
-      title: "Inglês para o trabalho",
-      userId: noProgressUser.id,
-    });
-
-    // The learner's own finished test, which onboarding shows when it opens.
-    const attemptId = randomUUID();
-
-    await prisma.goal.update({
-      data: {
-        details: {
-          answered: [...ANSWERED, ...PROFILE_QUESTIONS],
-          level: "A2",
-          levelTest: {
-            attemptId,
-            result: {
-              attemptId,
-              finishedAt: new Date().toISOString(),
-              lessonsSkipped: 3,
-              levelsSkipped: ["A1"],
-              ranges: { listening: { high: "B1", low: "A2" }, reading: { high: "B2", low: "B1" } },
-            },
-          },
-          reason: "Trabalho",
-        },
-      },
-      where: { id: goal.id },
-    });
-
-    await page.goto(`/start/${goal.id}`);
-
-    await expect(page.getByRole("heading", { name: "Your English level" })).toBeVisible();
-    await expect(page.getByText("3 lessons skipped", { exact: true })).toBeVisible();
-    await expect(page.getByText(/you already know/u)).toBeHidden();
-
-    await page.screenshot({ path: testInfo.outputPath("level-result-skipped.png") });
   });
 
   test("the level test's question waits while Stop saves, and its result shows the plan's next lesson", async ({

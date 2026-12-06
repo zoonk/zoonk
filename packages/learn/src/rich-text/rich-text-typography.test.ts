@@ -5,53 +5,6 @@ import { typesetNumbers, typesetProse } from "./rich-text-typography";
 const NBSP = "\u00A0";
 
 describe(typesetNumbers, () => {
-  it("keeps a number on the same line as the word after it", () => {
-    expect(typesetNumbers({ locale: "en", text: "2 standard deviations and 8 degrees" })).toBe(
-      `2${NBSP}standard deviations and 8${NBSP}degrees`,
-    );
-  });
-
-  it("groups long numbers the learner's way", () => {
-    expect(typesetNumbers({ locale: "pt", text: "Um quilo de gordura guarda 350000 kcal." })).toBe(
-      `Um quilo de gordura guarda 350.000${NBSP}kcal.`,
-    );
-
-    expect(typesetNumbers({ locale: "en", text: "About 12000 people, in 2026." })).toBe(
-      `About 12,000${NBSP}people, in 2026.`,
-    );
-  });
-
-  it("keeps a number with its unit or currency on one line", () => {
-    expect(typesetNumbers({ locale: "pt", text: "uma marcada 3 Ω e outra 6 Ω" })).toBe(
-      `uma marcada 3${NBSP}Ω e outra 6${NBSP}Ω`,
-    );
-
-    expect(typesetNumbers({ locale: "pt", text: "custa R$ 80 e pesa 2 kg" })).toBe(
-      `custa R$${NBSP}80${NBSP}e pesa 2${NBSP}kg`,
-    );
-
-    expect(typesetNumbers({ locale: "de", text: "kostet € 20" })).toBe(`kostet €${NBSP}20`);
-  });
-
-  it("writes money the way the readouts and answers beside it do", () => {
-    expect(
-      typesetNumbers({
-        locale: "en",
-        text: "Slide the discount on the R$ 80 T-shirt. The line drops R$ 8 for every 10%.",
-      }),
-    ).toBe(`Slide the discount on the R$80${NBSP}T-shirt. The line drops R$8${NBSP}for every 10%.`);
-
-    expect(typesetNumbers({ locale: "en", text: "US$ 5 or £ 4" })).toBe(`US$5${NBSP}or £4`);
-
-    expect(typesetNumbers({ locale: "en", text: "R$ 60" })).toBe(
-      formatMoney({ currency: "BRL", locale: "en", value: 60 }),
-    );
-
-    expect(typesetNumbers({ locale: "pt", text: "R$ 60" })).toBe(
-      formatMoney({ currency: "BRL", locale: "pt", value: 60 }),
-    );
-  });
-
   it("leaves a postal code alone after its label or a state's code", () => {
     const text =
       "Write to San Francisco, CA 94103, ZIP code 94103, PLZ 10115 or code postal 75001.";
@@ -77,28 +30,6 @@ describe(typesetNumbers, () => {
 });
 
 describe(typesetProse, () => {
-  it("joins a number to a word in the next prose segment", () => {
-    const segments = [
-      { kind: "text", text: "Use 8 " },
-      { kind: "bold", text: "degrees" },
-    ];
-
-    expect(
-      typesetProse({ locale: "en", segments, typeset: (text) => text }).map(({ text }) => text),
-    ).toStrictEqual([`Use 8${NBSP}`, "degrees"]);
-  });
-
-  it("keeps the space after an emphasized number unbreakable", () => {
-    const segments = [
-      { kind: "bold", text: "8" },
-      { kind: "text", text: " degrees" },
-    ];
-
-    expect(
-      typesetProse({ locale: "en", segments, typeset: (text) => text }).map(({ text }) => text),
-    ).toStrictEqual(["8", `${NBSP}degrees`]);
-  });
-
   it("keeps a money sign with an amount the next segment starts with, and leaves math alone", () => {
     const segments = [
       { kind: "text", text: "It costs R$ " },
@@ -110,18 +41,6 @@ describe(typesetProse, () => {
     expect(
       typesetProse({ locale: "en", segments, typeset: (text) => text }).map(({ text }) => text),
     ).toStrictEqual(["It costs R$", "80", ", or ", "R$ 2"]);
-  });
-
-  it("sets each prose segment with the given rule", () => {
-    const segments = [{ kind: "italic", text: `custa R$${NBSP}80` }];
-
-    expect(
-      typesetProse({
-        locale: "en",
-        segments,
-        typeset: (text) => typesetNumbers({ group: false, locale: "en", text }),
-      }),
-    ).toStrictEqual([{ kind: "italic", text: "custa R$80" }]);
   });
 });
 

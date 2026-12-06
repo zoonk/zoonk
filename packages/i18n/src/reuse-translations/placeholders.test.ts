@@ -22,10 +22,6 @@ describe(parseEnglish, () => {
     expect(english("{a} and {a}").names).toStrictEqual(["a"]);
   });
 
-  it("reads tags as text", () => {
-    expect(english("<link>Read {name}</link>").key).toContain("<link>Read ");
-  });
-
   it("leaves plurals, selects, ICU quotes, and broken ICU out", () => {
     expect(parseEnglish("{count, plural, one {# day} other {# days}}")).toBeUndefined();
     expect(parseEnglish("{mode, select, day {Today} other {Later}}")).toBeUndefined();

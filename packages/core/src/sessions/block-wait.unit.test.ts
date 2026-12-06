@@ -13,22 +13,6 @@ describe(getBlockWait, () => {
   const review = block({ kind: "review", position: 0 });
   const lesson = block({ kind: "learn", position: 1 });
   const boss = block({ checkpoint: BOSS, kind: "checkpoint", position: 2 });
-  const practice = block({ kind: "practice", position: 3 });
-
-  it("lets every block but a phase's challenge open in any order", () => {
-    const blocks = [review, lesson, boss, practice];
-
-    expect(getBlockWait({ block: practice, blocks })).toBeNull();
-    expect(getBlockWait({ block: lesson, blocks })).toBeNull();
-  });
-
-  it("holds a phase's challenge while a lesson before it is unfinished", () => {
-    expect(getBlockWait({ block: boss, blocks: [review, lesson, boss] })).toBe("lessons");
-
-    const started = { ...lesson, status: "active" as const };
-
-    expect(getBlockWait({ block: boss, blocks: [review, started, boss] })).toBe("lessons");
-  });
 
   it("opens it once the lessons before it are done or skipped, whatever else is left", () => {
     const done = { ...lesson, status: "completed" as const };

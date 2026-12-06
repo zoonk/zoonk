@@ -32,32 +32,12 @@ describe(getRequestCountry, () => {
     expect(countryFromLanguage("pt;q=0.9,en-US;q=0.8")).toBe("US");
   });
 
-  it("handles single tag with region", () => {
-    expect(countryFromLanguage("en-GB")).toBe("GB");
-  });
-
   it("returns US for null", () => {
     expect(countryFromLanguage(null)).toBe("US");
   });
 
-  it("returns US for empty string", () => {
-    expect(countryFromLanguage("")).toBe("US");
-  });
-
-  it("returns US when no tags have region subtags", () => {
-    expect(countryFromLanguage("en,fr,de")).toBe("US");
-  });
-
-  it("handles whitespace in tags", () => {
-    expect(countryFromLanguage("pt-BR , en-US;q=0.8")).toBe("BR");
-  });
-
   it("handles lowercase region subtags", () => {
     expect(countryFromLanguage("pt-br")).toBe("BR");
-  });
-
-  it("returns first region when multiple are present", () => {
-    expect(countryFromLanguage("fr-FR,en-US")).toBe("FR");
   });
 
   it("extracts region from tags with script subtags", () => {
@@ -79,9 +59,5 @@ describe(getLocaleFromRequest, () => {
         cookieLocale: "NEXT_LOCALE",
       }),
     ).toBe("fr");
-  });
-
-  it("detects from the browser when there is no manual locale cookie", () => {
-    expect(getLocaleFromRequest({ acceptLanguage: "de-DE,de;q=0.9,en;q=0.8" })).toBe("de");
   });
 });

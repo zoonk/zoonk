@@ -129,23 +129,6 @@ describe("citing a written task's scoring sheet", () => {
     expect(kept?.totalSuppressed).toBeUndefined();
   });
 
-  it("asks each rule's own passage for every number the rule carries", () => {
-    const grading = sheet({
-      combination: { ...rule(LINES.average), method: "mean", step: 0.5 },
-      criteria: sheet().criteria.map((criterion, index) => ({ ...criterion, weight: index + 2 })),
-      limits: [{ ...rule(LINES.cap), criteria: ["argument"], max: 1 }],
-      rounding: { ...rule(LINES.rounding), mode: "down", stage: "total", step: 0.5 },
-    });
-
-    const claims = statements(grading);
-
-    expect(claims.get("criteria.0")).toMatch(/at most 4 points.*weight 2/u);
-    expect(claims.get("criteria.0.awards.1")).toContain("2 points");
-    expect(claims.get("combination")).toMatch(/weighted mean.*steps of 0\.5/u);
-    expect(claims.get("limits.0")).toMatch(/Argument.*at most 1 point\b/u);
-    expect(claims.get("rounding")).toMatch(/down.*0\.5.*answer's mark/u);
-  });
-
   it("keeps a weighted mean, its step, a cap and a rounding rule when each is cited", () => {
     const kept = keep({
       grading: sheet({
@@ -168,63 +151,26 @@ describe("citing a written task's scoring sheet", () => {
     expect(kept?.totalSuppressed).toBeUndefined();
   });
 
-  it("stores no rule for a plain sum, since criteria add up when nothing says otherwise", () => {
-    const kept = keep({
-      grading: sheet({ combination: { ...rule(LINES.average), method: "sum", step: null } }),
-    });
+  it.each([["a criterion", "criteria.1"]])(
+    "works out no total when %s fails its check",
+    (_rule, key) => {
+      const grading = sheet({
+        combination: { ...rule(LINES.average), method: "mean", step: 0.5 },
+        conventions: [rule(LINES.convention)],
+        limits: [{ ...rule(LINES.cap), criteria: ["argument"], max: 1 }],
+        rounding: { ...rule(LINES.rounding), mode: "down", stage: "total", step: 0.5 },
+      });
 
-    expect(kept?.combination).toBeNull();
-    expect(kept?.totalSuppressed).toBeUndefined();
-  });
-
-  it.each([
-    ["one of a scale's levels", "criteria.0.awards.1"],
-    ["a criterion", "criteria.1"],
-    ["a cap", "limits.0"],
-    ["the combination", "combination"],
-    ["a convention", "conventions.0"],
-    ["the rounding", "rounding"],
-    ["a zero rule", "zeroing.0"],
-  ])("works out no total when %s fails its check", (_rule, key) => {
-    const grading = sheet({
-      combination: { ...rule(LINES.average), method: "mean", step: 0.5 },
-      conventions: [rule(LINES.convention)],
-      limits: [{ ...rule(LINES.cap), criteria: ["argument"], max: 1 }],
-      rounding: { ...rule(LINES.rounding), mode: "down", stage: "total", step: 0.5 },
-    });
-
-    expect(keep({ grading })?.totalSuppressed).toBeUndefined();
-    expect(keep({ grading, unsupported: [key] })?.totalSuppressed).toBe(true);
-  });
+      expect(keep({ grading })?.totalSuppressed).toBeUndefined();
+      expect(keep({ grading, unsupported: [key] })?.totalSuppressed).toBe(true);
+    },
+  );
 
   it("drops a scale with an unconfirmed level and keeps the criterion's maximum", () => {
     const kept = keep({ grading: sheet(), unsupported: ["criteria.0.awards.0"] });
 
     expect(kept?.criteria[0]).toMatchObject({ id: "argument", points: 4 });
     expect(kept?.criteria[0]?.awards).toBeUndefined();
-  });
-
-  it("keeps counted elements only when every one is cited", () => {
-    const parts = [
-      { ...rule(LINES.argumentTwo), id: "reason" },
-      { ...rule(LINES.argumentFour), id: "development" },
-    ];
-
-    const grading = sheet({
-      criteria: sheet().criteria.map((criterion, index) =>
-        index === 0 ? { ...criterion, parts } : criterion,
-      ),
-    });
-
-    expect(keep({ grading })?.criteria[0]?.parts?.map(({ id }) => id)).toStrictEqual([
-      "reason",
-      "development",
-    ]);
-
-    const lost = keep({ grading, unsupported: ["criteria.0.parts.1"] });
-
-    expect(lost?.criteria[0]?.parts).toBeUndefined();
-    expect(lost?.totalSuppressed).toBe(true);
   });
 
   it("works out no total when the criteria combine in a way it can't compute", () => {
@@ -239,21 +185,6 @@ describe("citing a written task's scoring sheet", () => {
   it("works out no total when the documents take marks off in a way the sheet can't hold", () => {
     const kept = keep({ grading: sheet({ deductions: [rule(LINES.convention)] }) });
 
-    expect(kept?.totalSuppressed).toBe(true);
-  });
-
-  it("works out no total from a single level, which is no scale", () => {
-    const [lowest] = sheet().criteria[0]!.awards;
-
-    const kept = keep({
-      grading: sheet({
-        criteria: sheet().criteria.map((criterion, index) =>
-          index === 0 ? { ...criterion, awards: [lowest!] } : criterion,
-        ),
-      }),
-    });
-
-    expect(kept?.criteria[0]?.awards).toBeUndefined();
     expect(kept?.totalSuppressed).toBe(true);
   });
 

@@ -5,6 +5,7 @@ import {
   createStepOptionPicture,
   listLessonImageSteps,
   listLessonOptionPictures,
+  showCheckedStepImage,
 } from "@zoonk/core/library/media/lesson-images";
 
 export type ImageAnalytics = Parameters<typeof createStepImage>[0]["analytics"];
@@ -26,6 +27,15 @@ export async function createStepImageStep({
   "use step";
 
   return createStepImage({ analytics, stepId });
+}
+
+export async function showCheckedStepImageStep(input: {
+  mediaAssetId: string;
+  stepId: string;
+}): Promise<void> {
+  "use step";
+
+  return showCheckedStepImage(input);
 }
 
 export async function listLessonOptionPicturesStep(

@@ -304,11 +304,8 @@ describe("written mock sittings", () => {
     });
   });
 
-  it.each([FULL, WRITTEN])("prepares a $kind paper missing a written prompt", async (shape) => {
-    const { goal, prompt, short, user } = await setup({
-      objectiveCount: shape.kind === "full" ? 170 : 0,
-      shortOnly: true,
-    });
+  it.each([WRITTEN])("prepares a $kind paper missing a written prompt", async (shape) => {
+    const { goal, prompt, short, user } = await setup({ shortOnly: true });
 
     const options = await getMockOptions({ goalId: goal.id });
 

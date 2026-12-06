@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -133,6 +134,10 @@ internal fun PatternChart(
                     }
                 }
             }
+        }
+
+        if (drawing is PatternDrawing.Bars && columns.any { it.state == PatternState.Empty }) {
+            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
         }
     }
 }

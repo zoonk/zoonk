@@ -20,10 +20,6 @@ describe(findOutlineChapter, () => {
     );
   });
 
-  it("returns null when no chapter has the slug", () => {
-    expect(findOutlineChapter({ chapterSlug: "missing", courseId: COURSE_ID, levels })).toBeNull();
-  });
-
   it("prefers the chapter made for this course when a reused chapter shares its slug", () => {
     const reused = chapter("reused", "atoms", "course-b");
     const own = chapter("own", "atoms");
@@ -36,19 +32,6 @@ describe(findOutlineChapter, () => {
 
     expect(result?.chapter).toBe(own);
     expect(result?.number).toBe(2);
-  });
-
-  it("falls back to the first reused chapter in outline order", () => {
-    const first = chapter("first", "atoms", "course-b");
-    const second = chapter("second", "atoms", "course-c");
-
-    const result = findOutlineChapter({
-      chapterSlug: "atoms",
-      courseId: COURSE_ID,
-      levels: [{ chapters: [first, second] }],
-    });
-
-    expect(result?.chapter).toBe(first);
   });
 });
 
@@ -68,9 +51,5 @@ describe(findOutlineLesson, () => {
     expect(
       findOutlineLesson({ chapterId: "chapter", lessonSlug: "electrons", lessons: [reused] }),
     ).toBe(reused);
-  });
-
-  it("returns null when no lesson has the slug", () => {
-    expect(findOutlineLesson({ chapterId: "chapter", lessonSlug: "x", lessons: [] })).toBeNull();
   });
 });

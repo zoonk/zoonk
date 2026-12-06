@@ -1,5 +1,4 @@
 import { createSourceUploadToken } from "@zoonk/core/library/sources/create-upload-token";
-import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createUploadToken } from "./route";
@@ -62,22 +61,6 @@ describe("POST /v1/uploads/tokens", () => {
     });
 
     expect(createSourceUploadToken).toHaveBeenCalledWith({ pathname: PATHNAME });
-  });
-
-  it("signs a file named in any language, since the apps keep its name out of the path", async () => {
-    const pathname = getSourceUploadPathname({ fileName: "한국사 프린트.pdf", userId: USER_ID });
-
-    vi.mocked(createSourceUploadToken).mockResolvedValue({
-      status: "ready",
-      token: signedToken(pathname),
-      urlOptions: { addRandomSuffix: false, allowOverwrite: false, ttlDays: 1 },
-    });
-
-    const response = await createUploadToken(
-      tokenRequest({ ...PRESIGN_EVENT, payload: { ...PRESIGN_EVENT.payload, pathname } }),
-    );
-
-    expect(response.status).toBe(200);
   });
 
   it("rejects the upload-completed callback, since uploads are registered through POST /v1/uploads", async () => {

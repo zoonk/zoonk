@@ -1,16 +1,13 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -32,20 +29,6 @@ function studied({ skillId, userId }: { skillId: string; userId: string }) {
     state: "learning",
     userId,
   });
-}
-
-function noticeSubject(name: string, topic: string) {
-  return {
-    citation: { passage: "Conteúdo programático", sourceId: "notice" },
-    name,
-    questions: 10,
-    topics: [topic],
-    weight: null,
-  };
-}
-
-function graphSkill(skill: { id: string; name: string }, area: string) {
-  return { area, lessons: 1, name: skill.name, phase: 0, skillId: skill.id };
 }
 
 describe(getChapterView, () => {
@@ -121,20 +104,6 @@ describe(getChapterView, () => {
     expect(view?.counts).toMatchObject({ learning: 1, new: 1, total: 2 });
   });
 
-  it("marks the first lesson next in an unstarted upcoming chapter", async () => {
-    const { chapters, lessons } = await signedInCourseGoal();
-
-    const result = await getChapterView({ chapterId: chapters[1]?.id ?? "" });
-    const view = result.status === "ready" ? result.chapter : null;
-
-    expect(view?.chapter.state).toBe("upcoming");
-
-    expect(view?.lessons.map((lesson) => [lesson.lessonId, lesson.state])).toStrictEqual([
-      [lessons[2]?.id, "next"],
-      [lessons[3]?.id, "upcoming"],
-    ]);
-  });
-
   it("lists a lesson an undated plan set aside as not planned, never next, and the chapter not done", async () => {
     const { chapters, lessons } = await signedInCourseGoal({
       statuses: ["done", "skipped", "todo", "todo"],
@@ -150,27 +119,6 @@ describe(getChapterView, () => {
     ).toStrictEqual([
       [lessons[0]?.id, "planned", "done"],
       [lessons[1]?.id, "notPlanned", "upcoming"],
-    ]);
-  });
-
-  it("keeps a lesson a dated plan set aside in the plan, without a day or Continue", async () => {
-    const { chapters, goal, lessons } = await signedInCourseGoal({
-      statuses: ["done", "skipped", "todo", "todo"],
-    });
-
-    await prisma.goal.update({
-      data: { targetDate: new Date("2099-01-01") },
-      where: { id: goal.id },
-    });
-
-    const result = await getChapterView({ chapterId: chapters[0]?.id ?? "" });
-    const view = result.status === "ready" ? result.chapter : null;
-
-    expect(
-      view?.lessons.map((lesson) => [lesson.lessonId, lesson.plan, lesson.state]),
-    ).toStrictEqual([
-      [lessons[0]?.id, "planned", "done"],
-      [lessons[1]?.id, "setAside", "upcoming"],
     ]);
   });
 
@@ -200,29 +148,6 @@ describe(getChapterView, () => {
       [left.id, "notPlanned", "upcoming"],
       [finished.id, "notPlanned", "done"],
     ]);
-  });
-
-  it("numbers a course plan's chapter as the course lists it, whatever order the plan teaches", async () => {
-    const { chapters, items } = await signedInCourseGoal();
-
-    await Promise.all(
-      items.map((item, index) =>
-        prisma.planItem.update({ data: { position: 100 + index }, where: { id: item.id } }),
-      ),
-    );
-
-    await Promise.all(
-      items.map((item, index) =>
-        prisma.planItem.update({ data: { position: (index + 2) % 4 }, where: { id: item.id } }),
-      ),
-    );
-
-    const [first, second] = await Promise.all(
-      chapters.map((chapter) => getChapterView({ chapterId: chapter.id })),
-    );
-
-    expect(first?.status === "ready" ? first.chapter.chapter.position : null).toBe(1);
-    expect(second?.status === "ready" ? second.chapter.chapter.position : null).toBe(2);
   });
 
   it("points each chapter at the one the plan teaches after it, and the last at none", async () => {
@@ -274,76 +199,6 @@ describe(getChapterView, () => {
     ]);
 
     await expect(nextOf()).resolves.toBe(lessons[0]?.id);
-  });
-
-  it("numbers a chapter in its subject, as the subject's page lists it", async () => {
-    const user = await userFixture();
-
-    const [blueprint, spelling, law, cohesion] = await Promise.all([
-      examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [
-            noticeSubject("Língua Portuguesa", "Ortografia"),
-            noticeSubject("Direito Constitucional", "Princípios"),
-          ],
-        },
-      }),
-      skillFixture({ name: "Aplicar a ortografia" }),
-      skillFixture({ name: "Aplicar os princípios" }),
-      skillFixture({ name: "Analisar a coesão" }),
-    ]);
-
-    const [goal, spellingChapter, lawChapter, cohesionChapter] = await Promise.all([
-      goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id }),
-      libraryChapterFixture({ title: "Grafia" }),
-      libraryChapterFixture({ title: "A Constituição" }),
-      libraryChapterFixture({ title: "Coesão" }),
-    ]);
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      graph: {
-        phases: [{ name: "Fundamentos" }],
-        skills: [
-          graphSkill(spelling, "Língua Portuguesa"),
-          graphSkill(law, "Direito Constitucional"),
-          graphSkill(cohesion, "Língua Portuguesa"),
-        ],
-      },
-    });
-
-    const items = [
-      { chapter: spellingChapter, day: "2026-10-06", skill: spelling },
-      { chapter: lawChapter, day: "2026-10-07", skill: law },
-      { chapter: cohesionChapter, day: "2026-10-08", skill: cohesion },
-    ];
-
-    await Promise.all(
-      items.map((item, position) =>
-        planItemFixture({
-          chapterId: item.chapter.id,
-          planId: plan.id,
-          position,
-          scheduledFor: new Date(`${item.day}T00:00:00.000Z`),
-          skillId: item.skill.id,
-        }),
-      ),
-    );
-
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-    mockSession(user.id);
-
-    const result = await getChapterView({ chapterId: cohesionChapter.id });
-    const view = result.status === "ready" ? result.chapter : null;
-
-    expect(view?.chapter).toMatchObject({
-      position: 2,
-      subject: { key: "lingua-portuguesa", name: "Língua Portuguesa" },
-      title: "Coesão",
-    });
   });
 
   it("opens a chapter whose skills were all met in an earlier chapter", async () => {

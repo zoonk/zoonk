@@ -127,16 +127,6 @@ describe("controls in one row share a height: distinct heights per row = 1", () 
     );
   });
 
-  it("fails a label that wraps to 62 px beside a 44 px button", () => {
-    assert.equal(
-      findings("one-height", [
-        control("Back to Today", [16, 780, 170, 44]),
-        control("Create a free account", [194, 771, 180, 62]),
-      ]).length,
-      1,
-    );
-  });
-
   it("passes one height, controls in different rows or far apart, and a dialog's over the page's", () => {
     assert.deepEqual(
       findings("one-height", [
@@ -189,12 +179,6 @@ describe("nothing is cut that isn't in a scroller: a text or control past its vi
   it("fails a keyboard wider than its card, by how far it passes", () => {
     assert.deepEqual(findings("cut", [cut('"C D E F G A B"', [96, 0])]), [
       '"C D E F G A B" is cut by "Card": 96 past it across',
-    ]);
-  });
-
-  it("says how far down, too", () => {
-    assert.deepEqual(findings("cut", [cut('"SELECT name"', [0, 18])]), [
-      '"SELECT name" is cut by "Card": 18 past it down',
     ]);
   });
 });

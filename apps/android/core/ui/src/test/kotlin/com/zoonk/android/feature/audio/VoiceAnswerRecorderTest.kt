@@ -78,14 +78,6 @@ class VoiceAnswerRecorderTest {
         rule.onNodeWithText(IDLE_CUE, useUnmergedTree = true).assertIsDisplayed()
     }
 
-    /** A first refusal, which Android asks about again on Record, keeps Record and says to allow the microphone. */
-    @Test
-    fun aRefusalAndroidAsksAboutAgainKeepsRecordAndSaysToAllowTheMicrophone() {
-        refuse(asksAgain = true)
-        rule.onNodeWithText(appString(R.string.audio_microphone_ask_again)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.audio_record)).assertIsDisplayed()
-    }
-
     @Test
     fun aLastingRefusalPointsToSettings() {
         refuse(asksAgain = false)

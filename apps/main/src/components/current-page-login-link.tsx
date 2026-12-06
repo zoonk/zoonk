@@ -1,6 +1,7 @@
 "use client";
 
-import { getPathname, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { getLoginPath } from "@/lib/auth/login-href";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { DocumentLink, PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useSearchParams } from "next/navigation";
@@ -14,20 +15,16 @@ function CurrentPageLink({ link: Link, ...props }: AnchorProps & { link: Anchor 
   const locale = useAppLocale();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const loginPath = getPathname({ href: "/login", locale });
+  const next = { pathname, query: searchParams.toString() };
 
-  const returnPath = getPathname({ href: pathname, locale });
-  const query = searchParams.toString();
-  const next = query ? `${returnPath}?${query}` : returnPath;
-
-  return <Link {...props} href={`${loginPath}?next=${encodeURIComponent(next)}`} />;
+  return <Link {...props} href={getLoginPath({ locale, next })} />;
 }
 
 function LoginLink({ link: Link, ...props }: AnchorProps & { link: Anchor }) {
   const locale = useAppLocale();
 
   return (
-    <Suspense fallback={<Link {...props} href={getPathname({ href: "/login", locale })} />}>
+    <Suspense fallback={<Link {...props} href={getLoginPath({ locale })} />}>
       <CurrentPageLink {...props} link={Link} />
     </Suspense>
   );

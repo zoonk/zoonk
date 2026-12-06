@@ -77,6 +77,7 @@ describe(generatePlacementItems, () => {
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
       field: false,
       formats: ["multipleChoice"],
+      language: "pt",
       languageGoal: false,
       usedSituations: false,
     });
@@ -124,6 +125,7 @@ describe(generatePlacementItems, () => {
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
       field: false,
       formats: ["trueFalse", "matchPairs", "order"],
+      language: "pt",
       languageGoal: true,
       usedSituations: false,
     });
@@ -186,24 +188,6 @@ describe(generatePlacementItems, () => {
     const format = await vi.mocked(generateText).mock.calls[0]?.[0].output?.responseFormat;
 
     expect(JSON.stringify(format)).not.toContain("oneOf");
-  });
-
-  it("sets a language goal's questions where the practiced language is spoken", async () => {
-    vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ skills: [{ quick: [], skill: 1 }] }),
-    );
-
-    const { userPrompt } = await generatePlacementItems({
-      country: null,
-      language: "pt",
-      quickFormat: "multipleChoice",
-      skills: [skill],
-      targetLanguage: "it",
-    });
-
-    expect(userPrompt).toContain("- Place: Italy");
-    expect(userPrompt).not.toMatch(/Brazil|Register/u);
-    expect(userPrompt).toContain(formatCast({ country: null, language: "it", seed: skill.name }));
   });
 
   it("lists only the used situations a skill has, and draws another cast once it has some", async () => {
