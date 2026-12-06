@@ -58,6 +58,7 @@
     "./tasks/curriculum/skill-graph-calls": "./src/tasks/curriculum/skill-graph-calls.ts",
     "./tasks/curriculum/skill-graph-generation": "./src/tasks/curriculum/skill-graph-generation.ts",
     "./tasks/curriculum/teaching-chapters": "./src/tasks/curriculum/teaching-chapters.ts",
+    "./tasks/data-tables/confirmed-data-table": "./src/tasks/data-tables/confirmed-data-table.ts",
     "./tasks/explain/question-generality": "./src/tasks/explain/question-generality.ts",
     "./tasks/explain/quick-explanation": "./src/tasks/explain/quick-explanation.ts",
     "./tasks/explain/quick-explanation-checks": "./src/tasks/explain/quick-explanation-checks.ts",
