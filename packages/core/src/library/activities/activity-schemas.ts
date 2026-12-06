@@ -62,7 +62,12 @@ export const namedValueSchema = z.object({ name: identifierSchema, value: z.numb
 /** The confirmed table and cells an activity's values were drawn from, in the template's order. */
 const activityDrawnFromSchema = z
   .object({ observations: z.array(z.string()), sourceHash: z.string(), table: z.string() })
-  .strict();
+  .strict()
+  .meta({
+    description:
+      "The confirmed table and its cells the values were copied from, in the order the template lists its values",
+    id: "ActivityDrawnFrom",
+  });
 
 /** Activities saved before tables existed name a `source` without `drawnFrom`. */
 export const activityDataSchema = z

@@ -108,23 +108,30 @@ const timelineVisualSchema = z.object({
     .min(MIN_EVENTS),
 });
 
-/**
- * The confirmed table and cells a visual was drawn from, one row of cell ids per series in the
- * order of its values or points, so a source change flags it and a correction draws it again.
- */
-const drawnFromSchema = z.object({
-  table: z.string(),
-  sourceHash: z.string(),
-  observations: z.array(z.array(z.string())),
-});
+const drawnFromSchema = z
+  .object({ table: z.string(), sourceHash: z.string(), observations: z.array(z.array(z.string())) })
+  .meta({ id: "VisualDrawnFrom" });
 
 /** Visuals saved before tables existed have neither `sourceUrl` nor `drawnFrom`; core sets both on new ones. */
 const drawnSource = {
-  /** Who published the table and where, such as "IBGE, Censo Demográfico 2022"; null for example data. */
-  source: title.nullable(),
-  /** The official page of the table; null for example data. */
-  sourceUrl: z.string().nullable().optional(),
-  drawnFrom: drawnFromSchema.nullable().optional(),
+  source: title
+    .nullable()
+    .meta({
+      description:
+        'Who published the official table the values were copied from, and in which publication, such as "IBGE, Censo Demográfico 2022"; null when the values are a made-up example',
+    }),
+  sourceUrl: z
+    .string()
+    .nullable()
+    .optional()
+    .meta({ description: "The official page of that table; null or absent for example data" }),
+  drawnFrom: drawnFromSchema
+    .nullable()
+    .optional()
+    .meta({
+      description:
+        "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+    }),
 };
 
 const chartVisualSchema = exampleChartSchema.extend(drawnSource);
