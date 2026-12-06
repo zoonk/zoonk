@@ -256,6 +256,17 @@ msgctxt "_BQlil"
 msgid "Daily study time"
 msgstr "1日の学習時間"
 
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "例として示した数値で、実際のデータではありません"
+
+#: src/_components/data-note.tsx
+#: src/onboarding/understood/understood-source-link.tsx
+msgctxt "_gUYR-"
+msgid "Source: {source}"
+msgstr "出典：{source}"
+
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
@@ -10116,12 +10127,6 @@ msgstr "このように理解しました"
 msgctxt "GFj9pN"
 msgid "These goals share your daily time."
 msgstr "これらの目標で1日の学習時間を分け合います。"
-
-#: src/onboarding/understood/understood-source-link.tsx
-#: src/visuals/chart-frame.tsx
-msgctxt "_gUYR-"
-msgid "Source: {source}"
-msgstr "出典：{source}"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"

@@ -57,16 +57,6 @@ msgctxt "82b3Fd"
 msgid "Turn it"
 msgstr "Turn it"
 
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "Example numbers, not real data"
-
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "WFoGUE"
-msgid "Source:"
-msgstr "Source:"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."

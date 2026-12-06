@@ -256,6 +256,17 @@ msgctxt "_BQlil"
 msgid "Daily study time"
 msgstr "Tiempo diario de estudio"
 
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Números de ejemplo, no datos reales"
+
+#: src/_components/data-note.tsx
+#: src/onboarding/understood/understood-source-link.tsx
+msgctxt "_gUYR-"
+msgid "Source: {source}"
+msgstr "Fuente: {source}"
+
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
@@ -10116,12 +10127,6 @@ msgstr "Esto es lo que entendimos"
 msgctxt "GFj9pN"
 msgid "These goals share your daily time."
 msgstr "Estos objetivos comparten tu tiempo diario."
-
-#: src/onboarding/understood/understood-source-link.tsx
-#: src/visuals/chart-frame.tsx
-msgctxt "_gUYR-"
-msgid "Source: {source}"
-msgstr "Fuente: {source}"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
