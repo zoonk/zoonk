@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,6 @@ import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.remedialLine
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.FOOTER_GAP
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowSentence
@@ -115,14 +115,13 @@ fun DayStepRow(
             }
         },
         trailing = trailing,
+        headlineStyle = if (isNext) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall,
         supporting = if (openFailed) ({ StepOpenFailed() }) else null,
         footer =
             if (!openFailed && (connection != null || line != null)) {
                 {
-                    Column(verticalArrangement = Arrangement.spacedBy(FOOTER_GAP)) {
-                        connection?.let { ListRowSentence(it) }
-                        line?.invoke()
-                    }
+                    connection?.let { ListRowSentence(it) }
+                    line?.invoke()
                 }
             } else {
                 null
@@ -271,6 +270,7 @@ fun DayQueueRow(
     stateDescription: String? = null,
     supporting: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    headlineStyle: TextStyle = MaterialTheme.typography.titleSmall,
     meta: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     headline: @Composable () -> Unit,
@@ -287,6 +287,7 @@ fun DayQueueRow(
             leading = leading,
             supporting = supporting,
             footer = footer,
+            headlineStyle = headlineStyle,
             meta = meta,
             trailing = trailing,
             chevron = false,

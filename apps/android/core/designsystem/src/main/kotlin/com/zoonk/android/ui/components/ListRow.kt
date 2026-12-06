@@ -82,7 +82,9 @@ import kotlin.math.roundToInt
  * or two lines (the title however it wraps, a value moved under it, each description) and on the first line
  * beside three or more (E5); a text lead is always on the first. A [footer] runs under the row's first line, from where
  * its words start to its end, past its value and its end control, which stay on that line: Today's next block holds
- * what it settles in the learner's question, its subject and its test there, as main's next row does.
+ * what it settles in the learner's question, its subject and its test there, as main's next row does. Each of the
+ * footer's children is a line of its own, [FOOTER_GAP] apart, and counts toward E5's lines. A headline set larger than
+ * `titleSmall` passes its style as [headlineStyle], so a mark on the first line sits on a line of its size.
  */
 @Composable
 fun ListRow(
@@ -105,6 +107,7 @@ fun ListRow(
     lead: (@Composable () -> Unit)? = null,
     supporting: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    headlineStyle: TextStyle = MaterialTheme.typography.titleSmall,
     meta: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     chevron: Boolean = onClick != null && expanded == null && trailing == null,
@@ -163,11 +166,11 @@ fun ListRow(
             .indication(interaction, ripple())
             .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
             .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING)
+    val parts = remember { RowParts() }
     val line: @Composable RowScope.() -> Unit = {
-        val parts = remember { RowParts() }
         RowContent(
             parts = parts,
-            firstLine = MaterialTheme.typography.titleSmall,
+            firstLine = headlineStyle,
             headlineBasis = headlineBasis,
             leadingOnFirstLine = lead != null,
             modifier = Modifier.weight(1f),
@@ -242,18 +245,46 @@ fun ListRow(
     }
 
     if (footer == null) {
+        parts.footerLines = 0
         Row(row, horizontalArrangement = Arrangement.spacedBy(LEADING_GAP), verticalAlignment = Alignment.CenterVertically, content = line)
     } else {
-        Column(row, verticalArrangement = Arrangement.spacedBy(FOOTER_GAP)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(LEADING_GAP),
-                verticalAlignment = Alignment.CenterVertically,
-                content = line,
-            )
-            CompositionLocalProvider(LocalContentColor provides quiet) {
-                ProvideTextStyle(MaterialTheme.typography.bodySmall) {
-                    Box(Modifier.padding(start = if (leading != null || lead != null) markSize() + LEADING_GAP else 0.dp)) { footer() }
+        val footerStart = if (leading != null || lead != null) markSize() + LEADING_GAP else 0.dp
+        Layout(
+            contents =
+                listOf(
+                    {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(LEADING_GAP),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = line,
+                        )
+                    },
+                    {
+                        CompositionLocalProvider(LocalContentColor provides quiet) {
+                            ProvideTextStyle(MaterialTheme.typography.bodySmall) { footer() }
+                        }
+                    },
+                ),
+            modifier = row,
+        ) { (lines, footers), constraints ->
+            val gap = FOOTER_GAP.roundToPx()
+            val start = footerStart.roundToPx()
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            // The footer first: the row's first line places its mark by how many lines the footer adds.
+            val footerPlaceables =
+                footers
+                    .map { it.measure(loose.copy(maxWidth = (constraints.maxWidth - start).coerceAtLeast(0))) }
+                    .filter { it.width > 0 && it.height > 0 }
+            parts.footerLines = footerPlaceables.size
+            val linePlaceable = lines.first().measure(loose)
+            val height = linePlaceable.height + footerPlaceables.sumOf { it.height + gap }
+            layout(constraints.maxWidth, maxOf(height, constraints.minHeight)) {
+                linePlaceable.placeRelative(0, 0)
+                var y = linePlaceable.height + gap
+                footerPlaceables.forEach {
+                    it.placeRelative(start, y)
+                    y += it.height + gap
                 }
             }
         }
@@ -440,12 +471,13 @@ private fun RowContent(
 
 /**
  * What a row's words hold, counted as E5 counts lines: the title (wrapped or not), a value moved under it,
- * and each description. Its layouts write it while they measure, before the mark is placed.
+ * each description and each line of its footer. Its layouts write it while they measure, before the mark is placed.
  */
 private class RowParts {
     var stacked = false
     var descriptions = 0
-    val lines get() = 1 + (if (stacked) 1 else 0) + descriptions
+    var footerLines = 0
+    val lines get() = 1 + (if (stacked) 1 else 0) + descriptions + footerLines
 }
 
 /**
@@ -558,7 +590,7 @@ private const val STACKED_REMS = 11
 private const val THREE_LINES = 3
 
 /** Between a row's first line and its [ListRow] footer, and between the footer's own lines. */
-val FOOTER_GAP = 8.dp
+private val FOOTER_GAP = 8.dp
 
 /** Main's `gap-3` between a row's mark and its words. */
 private val LEADING_GAP = 12.dp
