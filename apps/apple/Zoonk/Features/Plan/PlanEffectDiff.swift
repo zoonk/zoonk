@@ -171,12 +171,12 @@ enum PlanChangeEffect {
         text: topicsIn.count == 1
           ? String(
             localized: "\(topics) will be added to your plan.", table: "Plan",
-            comment: "A plan change's consequence: one topic joins the plan")
+            comment: "[single-topic] A plan change's consequence: one topic joins the plan")
           : String(
             localized: "planChangeTopicsJoin",
             defaultValue: "\(topics) will be added to your plan.", table: "Plan",
             comment:
-              "A plan change's consequence: several topics join the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
+              "[topic-list] A plan change's consequence: several topics join the plan, named as a list such as \"Statistics, Geometry and 3 more topics\""
           ),
         whole: topicsIn.count <= namedInSentence && added == 0 && removed == 0)
     }

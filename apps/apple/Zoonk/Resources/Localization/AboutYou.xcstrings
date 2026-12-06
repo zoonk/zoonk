@@ -78,7 +78,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ : cours ou matière (facultatif)"
+            "value" : "%@ : formation ou matière (facultatif)"
           }
         },
         "it" : {
@@ -96,7 +96,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: 전공 또는 과목 (선택 사항)"
+            "value" : "%@: 전공이나 과목(선택)"
           }
         },
         "pl" : {
@@ -114,7 +114,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: bölüm veya konu (isteğe bağlı)"
+            "value" : "%@: ders veya konu (isteğe bağlı)"
           }
         }
       }
@@ -155,19 +155,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld/%2$lld問 回答済み"
+            "value" : "%1$lld / %2$lld問に回答済み"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld/%2$lld개 답변함"
+            "value" : "%1$lld / %2$lld개 응답"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedzi: %1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld pytań ma już odpowiedź"
           }
         },
         "pt" : {
@@ -179,7 +179,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld cevaplandı"
+            "value" : "%1$lld %2$lld sorudan cevaplandı"
           }
         }
       }
@@ -331,7 +331,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld kayıtlı"
+                  "value" : "%lld kaydedildi"
                 }
               }
             }
@@ -369,7 +369,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プロフィール"
+            "value" : "自分について"
           }
         },
         "ko" : {
@@ -493,7 +493,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그 밖에 관심 있는 것이 있나요? (선택 사항)"
+            "value" : "그 밖에 관심 있는 게 있나요? (선택)"
           }
         },
         "pl" : {
@@ -505,7 +505,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que mais você gosta de fazer? (opcional)"
+            "value" : "Do que mais você gosta? (opcional)"
           }
         },
         "tr" : {
@@ -522,7 +522,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps und Programme"
+            "value" : "Apps und Tools"
           }
         },
         "es" : {
@@ -581,7 +581,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesundheitliche Besonderheiten"
+            "value" : "Erkrankungen und Behinderungen"
           }
         },
         "es" : {
@@ -593,7 +593,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Problèmes de santé"
+            "value" : "Santé et handicaps"
           }
         },
         "it" : {
@@ -605,19 +605,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "健康状態"
+            "value" : "健康状態・障がい"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "건강 상태"
+            "value" : "건강 상태와 장애"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stan zdrowia"
+            "value" : "Zdrowie i niepełnosprawności"
           }
         },
         "pt" : {
@@ -652,13 +652,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Est-ce que l’un de ces cas te concerne ?"
+            "value" : "Est-ce que l’une de ces situations te concerne ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una di queste condizioni ti riguarda?"
+            "value" : "Qualcuna di queste condizioni ti riguarda?"
           }
         },
         "ja" : {
@@ -670,7 +670,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 중 해당하는 항목이 있나요?"
+            "value" : "이 중 해당하는 게 있나요?"
           }
         },
         "pl" : {
@@ -699,7 +699,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Fragen nicht mehr stellen"
+            "value" : "Diese Fragen nicht noch einmal stellen"
           }
         },
         "es" : {
@@ -729,7 +729,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다시 묻지 않기"
+            "value" : "이 질문들 다시 묻지 않기"
           }
         },
         "pl" : {
@@ -776,7 +776,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad es., fare il pane, auto, astronomia"
+            "value" : "Es. fare il pane, auto, astronomia"
           }
         },
         "ja" : {
@@ -788,7 +788,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예: 빵 만들기, 자동차, 천문학"
+            "value" : "예: 빵 굽기, 자동차, 천문학"
           }
         },
         "pl" : {
@@ -835,7 +835,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad es., Catan, Valorant"
+            "value" : "Es. Catan, Valorant"
           }
         },
         "ja" : {
@@ -888,7 +888,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Par ex. : Coldplay, TED Talks Daily"
+            "value" : "Ex. : Coldplay, TED Talks Daily"
           }
         },
         "it" : {
@@ -953,7 +953,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad es., Dune, The Economist"
+            "value" : "Es. Dune, The Economist"
           }
         },
         "ja" : {
@@ -994,7 +994,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z. B. verstehe ich Diagramme besser als Texte"
+            "value" : "Z. B. verstehe ich Diagramme besser als Text"
           }
         },
         "es" : {
@@ -1012,13 +1012,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad es., capisco meglio gli schemi che i testi"
+            "value" : "Per esempio, capisco meglio gli schemi che i testi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例：文章より図のほうが理解しやすい"
+            "value" : "例：文章より図のほうがわかりやすいです"
           }
         },
         "ko" : {
@@ -1042,7 +1042,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Örn. Şemaları metinlerden daha iyi anlıyorum"
+            "value" : "Örneğin, şemaları metinlerden daha iyi anlıyorum"
           }
         }
       }
@@ -1071,7 +1071,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad es., giornalismo"
+            "value" : "Es. giornalismo"
           }
         },
         "ja" : {
@@ -1130,7 +1130,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad es., Photoshop, Python, SAP"
+            "value" : "Es. Photoshop, Python, SAP"
           }
         },
         "ja" : {
@@ -1201,13 +1201,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예: 소프트웨어 개발자, 간호사"
+            "value" : "예: 소프트웨어 엔지니어, 간호사"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Np. programista, pielęgniarka"
+            "value" : "Np. inżynier oprogramowania, pielęgniarka"
           }
         },
         "pt" : {
@@ -1295,7 +1295,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artistas o pódcasts favoritos (opcional)"
+            "value" : "Artistas o pódcast favoritos (opcional)"
           }
         },
         "fr" : {
@@ -1319,13 +1319,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "좋아하는 아티스트나 팟캐스트 (선택 사항)"
+            "value" : "좋아하는 아티스트나 팟캐스트 (선택)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulubieni artyści lub podcasty (opcjonalnie)"
+            "value" : "Ulubieni wykonawcy lub podcasty (opcjonalnie)"
           }
         },
         "pt" : {
@@ -1354,7 +1354,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libros, escritores o sitios favoritos (opcional)"
+            "value" : "Libros, autores o sitios web favoritos (opcional)"
           }
         },
         "fr" : {
@@ -1378,7 +1378,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "좋아하는 책, 작가, 웹사이트 (선택 사항)"
+            "value" : "좋아하는 책, 작가 또는 사이트 (선택)"
           }
         },
         "pl" : {
@@ -1437,7 +1437,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "좋아하는 게임 (선택 사항)"
+            "value" : "좋아하는 게임 (선택)"
           }
         },
         "pl" : {
@@ -1466,7 +1466,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine liebsten Serien, Filme, Teams oder Kanäle (optional)"
+            "value" : "Deine liebsten Sendungen, Filme, Teams oder Kanäle (optional)"
           }
         },
         "es" : {
@@ -1496,7 +1496,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "좋아하는 프로그램, 영화, 팀, 채널 (선택 사항)"
+            "value" : "좋아하는 프로그램, 영화, 팀 또는 채널 (선택)"
           }
         },
         "pl" : {
@@ -1531,7 +1531,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para divertirte"
+            "value" : "Por diversión"
           }
         },
         "fr" : {
@@ -1543,13 +1543,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nel tempo libero"
+            "value" : "Tempo libero"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "趣味"
+            "value" : "趣味や好きなこと"
           }
         },
         "ko" : {
@@ -1561,13 +1561,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla przyjemności"
+            "value" : "Zainteresowania"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para se divertir"
+            "value" : "Por diversão"
           }
         },
         "tr" : {
@@ -1608,7 +1608,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以前の回答から"
+            "value" : "前の回答を反映しています"
           }
         },
         "ko" : {
@@ -1797,7 +1797,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak się uczysz"
+            "value" : "Sposób nauki"
           }
         },
         "pt" : {
@@ -1809,7 +1809,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öğrenme biçimin"
+            "value" : "Öğrenme şeklin"
           }
         }
       }
@@ -1844,13 +1844,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "答えない"
+            "value" : "回答を控える"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "답하고 싶지 않아요"
+            "value" : "말하고 싶지 않아요"
           }
         },
         "pl" : {
@@ -1868,7 +1868,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Söylemek istemiyorum"
+            "value" : "Söylememeyi tercih ederim"
           }
         }
       }
@@ -1950,13 +1950,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non précisé"
+            "value" : "Tu ne l’as pas dit"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non dichiarato"
+            "value" : "Non raccontato"
           }
         },
         "ja" : {
@@ -1997,7 +1997,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional. Wir nutzen deine Auswahl, um die Inhalte an deine Bedürfnisse anzupassen. Du kannst sie jederzeit in den Einstellungen löschen."
+            "value" : "Optional. Mit deiner Auswahl passen wir die Inhalte an deine Bedürfnisse an. Du kannst deine Angaben jederzeit in den Einstellungen löschen."
           }
         },
         "es" : {
@@ -2009,19 +2009,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facultatif. Nous utilisons tes choix pour adapter le contenu à tes besoins. Tu peux les supprimer à tout moment dans les Réglages."
+            "value" : "Facultatif. Tes choix nous permettent d’adapter le contenu à tes besoins. Tu peux les supprimer à tout moment dans les Paramètres."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facoltativo. Usiamo le tue scelte per adattare i contenuti alle tue esigenze. Puoi eliminarle quando vuoi nelle Impostazioni."
+            "value" : "Facoltativo. Usiamo le tue scelte per adattare i contenuti alle tue esigenze. Puoi rimuoverle quando vuoi nelle Impostazioni."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "任意です。選んだ内容に合わせて学習内容を調整します。設定からいつでも削除できます。"
+            "value" : "任意です。選んだ項目をもとに、学びやすいように内容を調整します。設定でいつでも削除できます。"
           }
         },
         "ko" : {
@@ -2033,19 +2033,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To opcjonalne. Dzięki tym informacjom dopasowujemy treści do twoich potrzeb. Możesz je w każdej chwili usunąć w Ustawieniach."
+            "value" : "Opcjonalnie. Na podstawie twoich wyborów dostosowujemy treści do twoich potrzeb. Te informacje możesz w każdej chwili usunąć w Ustawieniach."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional. A gente usa o que você escolher para adaptar o conteúdo às suas necessidades. Você pode remover essas informações quando quiser em Ajustes."
+            "value" : "Opcional. A gente usa suas escolhas para adaptar o conteúdo às suas necessidades. Você pode remover essas informações quando quiser nas Configurações."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İsteğe bağlı. Seçtiklerine göre içeriği ihtiyaçlarına uyarlıyoruz. Bunları istediğin zaman Ayarlar’dan kaldırabilirsin."
+            "value" : "İsteğe bağlı. İçeriği ihtiyaçlarına göre uyarlamak için seçtiklerini kullanıyoruz. Bunları istediğin zaman Ayarlar’dan kaldırabilirsin."
           }
         }
       }
@@ -2145,7 +2145,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기타 (선택 사항)"
+            "value" : "기타 (선택)"
           }
         },
         "pl" : {
@@ -2239,7 +2239,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige todo lo que te ayude."
+            "value" : "Elige lo que te ayude."
           }
         },
         "fr" : {
@@ -2263,7 +2263,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "도움이 되는 것을 모두 선택하세요."
+            "value" : "도움이 되는 항목은 모두 고르세요."
           }
         },
         "pl" : {
@@ -2275,7 +2275,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha o que ajudar."
+            "value" : "Escolha o que te ajuda."
           }
         },
         "tr" : {
@@ -2316,19 +2316,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を削除"
+            "value" : "%@を取り除く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 삭제"
+            "value" : "%@ 제거"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń %@"
+            "value" : "Usuń: %@"
           }
         },
         "pt" : {
@@ -2375,7 +2375,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存する"
+            "value" : "保存"
           }
         },
         "ko" : {
@@ -2416,7 +2416,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuesta guardada"
+            "value" : "Guardado"
           }
         },
         "fr" : {
@@ -2428,7 +2428,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvata"
+            "value" : "Salvato"
           }
         },
         "ja" : {
@@ -2452,7 +2452,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva"
+            "value" : "Salvo"
           }
         },
         "tr" : {
@@ -2475,7 +2475,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saltar todas"
+            "value" : "Saltar todo"
           }
         },
         "fr" : {
@@ -2511,7 +2511,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pular tudo"
+            "value" : "Pular todas"
           }
         },
         "tr" : {
@@ -2558,7 +2558,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나에 대한 나머지 질문 건너뛰기"
+            "value" : "나에 대한 남은 질문 건너뛰기"
           }
         },
         "pl" : {
@@ -2570,7 +2570,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pular as perguntas restantes sobre você"
+            "value" : "Pular o resto das perguntas sobre você"
           }
         },
         "tr" : {
@@ -2611,13 +2611,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ほかに学習の助けになること"
+            "value" : "ほかに役立つこと"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그 밖에 도움이 되는 방법"
+            "value" : "도움이 되는 다른 방법"
           }
         },
         "pl" : {
@@ -2676,7 +2676,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시작하기"
+            "value" : "시작"
           }
         },
         "pl" : {
@@ -2776,25 +2776,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On a coché les options qui aident souvent selon tes réponses. Modifie ce que tu veux."
+            "value" : "On a coché ce qui aide souvent dans les situations que tu as indiquées. Change ce que tu veux."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In base alle tue scelte, abbiamo selezionato ciò che spesso aiuta. Cambia quello che vuoi."
+            "value" : "In base a ciò che hai indicato, abbiamo selezionato le opzioni che spesso aiutano. Cambia quello che vuoi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選んだ内容に合わせて、学習に役立つことが多い項目にチェックを入れました。自由に変更できます。"
+            "value" : "選んだ内容に合わせて、役立つことの多い項目にチェックを入れました。自由に変更できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택한 항목에 보통 도움이 되는 방법을 골라 뒀어요. 원하는 대로 바꿔 보세요."
+            "value" : "선택한 내용에 맞춰 도움이 되는 경우가 많은 방법을 미리 골라 뒀어요. 원하는 대로 바꿔 보세요."
           }
         },
         "pl" : {
@@ -2806,13 +2806,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gente marcou as opções que costumam ajudar com as condições que você escolheu. Mude o que quiser."
+            "value" : "Com base nas suas escolhas, a gente marcou o que costuma ajudar. Mude o que quiser."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçtiklerine göre genellikle işe yarayanları işaretledik. Dilediğini değiştirebilirsin."
+            "value" : "Seçtiklerine göre genellikle işe yarayan seçenekleri işaretledik. İstediğin gibi değiştirebilirsin."
           }
         }
       }
@@ -2835,7 +2835,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ces informations nous aident à choisir des exemples qui t’intéressent."
+            "value" : "On s’en sert pour choisir des exemples qui t’intéressent."
           }
         },
         "it" : {
@@ -2853,13 +2853,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "흥미를 느낄 만한 예시를 고를 때 참고해요."
+            "value" : "이 정보를 바탕으로 관심이 갈 만한 예시를 골라요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzięki temu dobierzemy przykłady, które cię zainteresują."
+            "value" : "Dzięki temu dobieramy przykłady, które cię zainteresują."
           }
         },
         "pt" : {
@@ -2882,7 +2882,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir merken uns das. Du kannst es jederzeit in den Einstellungen löschen."
+            "value" : "Das merken wir uns. Du kannst es jederzeit in den Einstellungen löschen."
           }
         },
         "es" : {
@@ -2894,25 +2894,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous garderons ces informations en mémoire. Tu peux les supprimer à tout moment dans les Réglages."
+            "value" : "On gardera cette information en mémoire. Tu peux la supprimer à tout moment dans les Paramètres."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo terremo a mente. Puoi eliminarlo quando vuoi nelle Impostazioni."
+            "value" : "Lo terremo a mente. Puoi cancellarlo quando vuoi nelle Impostazioni."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この内容を覚えておきます。設定からいつでも削除できます。"
+            "value" : "この内容を覚えておきます。設定でいつでも削除できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기억해 둘게요. 설정에서 언제든 삭제할 수 있어요."
+            "value" : "이 내용을 기억해 둘게요. 설정에서 언제든 삭제할 수 있어요."
           }
         },
         "pl" : {
@@ -2924,7 +2924,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gente vai lembrar disso. Você pode apagar quando quiser em Ajustes."
+            "value" : "A gente vai lembrar disso. Você pode apagar quando quiser nas Configurações."
           }
         },
         "tr" : {
@@ -3011,7 +3011,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que fais-tu en ce moment ?"
+            "value" : "Que fais-tu dans la vie actuellement ?"
           }
         },
         "it" : {
@@ -3023,7 +3023,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今はどんなことをしていますか？"
+            "value" : "今はどんな仕事や活動をしていますか？"
           }
         },
         "ko" : {
@@ -3070,7 +3070,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’aimes-tu faire ?"
+            "value" : "Qu’est-ce que tu aimes faire ?"
           }
         },
         "it" : {
@@ -3088,7 +3088,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무엇을 하는 걸 좋아하나요?"
+            "value" : "무엇을 즐겨 하나요?"
           }
         },
         "pl" : {
@@ -3129,7 +3129,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’aimes-tu écouter ?"
+            "value" : "Qu’est-ce que tu aimes écouter ?"
           }
         },
         "it" : {
@@ -3141,13 +3141,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を聴くのが好きですか？"
+            "value" : "どんなものを聴くのが好きですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무엇을 듣는 걸 좋아하나요?"
+            "value" : "무엇을 즐겨 듣나요?"
           }
         },
         "pl" : {
@@ -3200,13 +3200,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どんなスポーツやゲームが好きですか？"
+            "value" : "どんなスポーツやゲームをするのが好きですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 운동이나 게임을 좋아하나요?"
+            "value" : "어떤 운동이나 게임을 즐기나요?"
           }
         },
         "pl" : {
@@ -3247,7 +3247,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’aimes-tu lire ?"
+            "value" : "Qu’est-ce que tu aimes lire ?"
           }
         },
         "it" : {
@@ -3259,13 +3259,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を読むのが好きですか？"
+            "value" : "どんなものを読むのが好きですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무엇을 읽는 걸 좋아하나요?"
+            "value" : "무엇을 즐겨 읽나요?"
           }
         },
         "pl" : {
@@ -3306,7 +3306,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’aimes-tu regarder ?"
+            "value" : "Qu’est-ce que tu aimes regarder ?"
           }
         },
         "it" : {
@@ -3318,13 +3318,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を見るのが好きですか？"
+            "value" : "どんなものを見るのが好きですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무엇을 보는 걸 좋아하나요?"
+            "value" : "무엇을 즐겨 보나요?"
           }
         },
         "pl" : {
@@ -3353,19 +3353,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was hast du studiert?"
+            "value" : "Was hast du gelernt oder studiert?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué estudiaste?"
+            "value" : "¿Qué has estudiado?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’as-tu étudié ?"
+            "value" : "Qu’est-ce que tu as étudié ?"
           }
         },
         "it" : {
@@ -3377,19 +3377,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これまでに何を学びましたか？"
+            "value" : "どんなことを学んできましたか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 분야를 공부했나요?"
+            "value" : "무엇을 공부했나요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jakie masz wykształcenie?"
+            "value" : "Czego dotyczyła twoja dotychczasowa nauka?"
           }
         },
         "pt" : {
@@ -3436,7 +3436,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学びやすくなること"
+            "value" : "学習の助けになること"
           }
         },
         "ko" : {
@@ -3519,7 +3519,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öğrenirken sana ne yardımcı olur?"
+            "value" : "Öğrenmene neler yardımcı olur?"
           }
         }
       }
@@ -3530,13 +3530,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was dir hilft, in deinen Worten (optional)"
+            "value" : "Was dir hilft, in deinen eigenen Worten (optional)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué te ayuda, con tus palabras (opcional)"
+            "value" : "Lo que te ayuda, con tus propias palabras (opcional)"
           }
         },
         "fr" : {
@@ -3554,7 +3554,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学びやすくなること（自由記入・任意）"
+            "value" : "学びやすくなることを自分の言葉で（任意）"
           }
         },
         "ko" : {
@@ -3566,7 +3566,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opisz własnymi słowami, co ci pomaga (opcjonalnie)"
+            "value" : "Napisz własnymi słowami, co ci pomaga (opcjonalnie)"
           }
         },
         "pt" : {
@@ -3578,7 +3578,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sana neyin yardımcı olduğunu kendi sözlerinle yaz (isteğe bağlı)"
+            "value" : "Sana neyin yardımcı olduğunu kendi sözlerinle anlat (isteğe bağlı)"
           }
         }
       }
@@ -3601,7 +3601,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que doit-on savoir ?"
+            "value" : "Qu’est-ce qu’on devrait savoir ?"
           }
         },
         "it" : {
@@ -3619,7 +3619,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "알아 두면 좋을 점이 있나요?"
+            "value" : "어떤 점을 알아 두면 좋을까요?"
           }
         },
         "pl" : {
@@ -3631,13 +3631,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que a gente deve saber?"
+            "value" : "O que a gente precisa saber?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bilmemiz gereken ne var?"
+            "value" : "Bilmemiz gereken neler var?"
           }
         }
       }
@@ -3719,7 +3719,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que tu fais en ce moment"
+            "value" : "Ce que tu fais actuellement"
           }
         },
         "it" : {
@@ -3737,7 +3737,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재 하는 일"
+            "value" : "지금 하는 일"
           }
         },
         "pl" : {
@@ -3749,7 +3749,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que você faz atualmente"
+            "value" : "O que você faz hoje"
           }
         },
         "tr" : {
@@ -4002,7 +4002,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was du studiert hast"
+            "value" : "Was du bisher gelernt hast"
           }
         },
         "es" : {
@@ -4026,19 +4026,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これまでに学んだこと"
+            "value" : "これまで学んだこと"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공부한 분야"
+            "value" : "지금까지 공부한 내용"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje wykształcenie"
+            "value" : "Dotychczasowa nauka"
           }
         },
         "pt" : {
@@ -4179,7 +4179,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst sie weiterhin jederzeit unter Einstellungen › Über dich beantworten."
+            "value" : "Du kannst sie trotzdem jederzeit unter Einstellungen › Über dich beantworten."
           }
         },
         "es" : {
@@ -4191,7 +4191,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peux y répondre à tout moment dans Réglages › À propos de toi."
+            "value" : "Tu peux toujours y répondre quand tu veux dans Paramètres › À propos de toi."
           }
         },
         "it" : {
@@ -4215,13 +4215,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W każdej chwili możesz na nie odpowiedzieć w sekcji Ustawienia › O tobie."
+            "value" : "Nadal możesz na nie odpowiedzieć w dowolnej chwili w Ustawieniach › O tobie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você ainda pode responder quando quiser em Ajustes › Sobre você."
+            "value" : "Você ainda pode responder quando quiser em Configurações › Sobre você."
           }
         },
         "tr" : {
@@ -4385,7 +4385,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "직업 (선택)"
+            "value" : "직업(선택)"
           }
         },
         "pl" : {

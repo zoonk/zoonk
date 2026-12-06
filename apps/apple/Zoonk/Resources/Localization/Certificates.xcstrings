@@ -887,7 +887,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ID certyfikatu"
+            "value" : "Identyfikator certyfikatu"
           }
         },
         "pt" : {
@@ -993,7 +993,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@発行の修了証明書です。"
+            "value" : "%@に発行された修了証明書です。"
           }
         },
         "ko" : {
@@ -1005,7 +1005,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certyfikat ukończenia, wystawiony %@."
+            "value" : "Certyfikat ukończenia, wydany %@."
           }
         },
         "pt" : {
@@ -1017,7 +1017,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitirme sertifikası %@ tarihinde düzenlendi."
+            "value" : "Bitirme sertifikası, %@ tarihinde verildi."
           }
         }
       }
@@ -1129,13 +1129,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certificados exigem uma assinatura"
+            "value" : "Para ter certificados, é preciso assinar"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sertifikalar için abonelik gerekir"
+            "value" : "Sertifikalar için abonelik gerekiyor"
           }
         }
       }
@@ -1170,7 +1170,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変更する"
+            "value" : "変更"
           }
         },
         "ko" : {
@@ -1406,7 +1406,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コピーする"
+            "value" : "コピー"
           }
         },
         "ko" : {
@@ -1418,7 +1418,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skopiuj"
+            "value" : "Kopiuj"
           }
         },
         "pt" : {
@@ -3612,7 +3612,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存する"
+            "value" : "保存"
           }
         },
         "ko" : {
@@ -3841,7 +3841,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualcosa non ha funzionato. Riprova tra un momento."
+            "value" : "Non ha funzionato. Riprova tra poco."
           }
         },
         "ja" : {
@@ -3853,7 +3853,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잘되지 않았어요. 잠시 후 다시 시도해 보세요."
+            "value" : "문제가 생겼어요. 잠시 후 다시 시도해 보세요."
           }
         },
         "pl" : {
@@ -3871,7 +3871,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir sorun oldu. Birazdan tekrar dene."
+            "value" : "Olmadı. Birazdan tekrar dene."
           }
         }
       }

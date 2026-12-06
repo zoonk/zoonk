@@ -155,7 +155,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "완료한 레슨이 여기에 모여요. 언제든 다시 학습할 수 있어요."
+            "value" : "레슨을 완료하면 여기에 표시돼요. 언제든 다시 해 볼 수 있어요."
           }
         },
         "pl" : {
@@ -249,7 +249,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intentar de nuevo"
+            "value" : "Reintentar"
           }
         },
         "fr" : {

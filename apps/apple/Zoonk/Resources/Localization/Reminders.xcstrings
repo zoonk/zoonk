@@ -208,7 +208,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変更する"
+            "value" : "変更"
           }
         },
         "ko" : {
@@ -301,13 +301,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stattdessen per E-Mail erinnern"
+            "value" : "Stattdessen per E-Mail erinnern lassen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recibir recordatorios por correo"
+            "value" : "Recibirlos por correo"
           }
         },
         "fr" : {
@@ -418,7 +418,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilungen für Zoonk sind deaktiviert."
+            "value" : "Benachrichtigungen für Zoonk sind deaktiviert."
           }
         },
         "es" : {
@@ -489,7 +489,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Réglages"
+            "value" : "Ouvrir les réglages"
           }
         },
         "it" : {
@@ -519,13 +519,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Ajustes"
+            "value" : "Abrir configurações"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarlar’ı aç"
+            "value" : "Ayarları aç"
           }
         }
       }
@@ -712,7 +712,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erinnerungszeit"
+            "value" : "Uhrzeit der Erinnerung"
           }
         },
         "es" : {
@@ -801,7 +801,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습 알림"
+            "value" : "알림"
           }
         },
         "pl" : {
@@ -860,7 +860,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습 일수"
+            "value" : "학습 요일"
           }
         },
         "pl" : {
@@ -878,7 +878,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalıştığın günler"
+            "value" : "Çalışma günleri"
           }
         }
       }
@@ -1006,13 +1006,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ließ sich nicht speichern. Versuch es noch einmal."
+            "value" : "Das Speichern hat nicht geklappt. Versuch es noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó el cambio. Inténtalo de nuevo."
+            "value" : "No se guardó. Inténtalo de nuevo."
           }
         },
         "fr" : {
@@ -1024,7 +1024,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La modifica non è stata salvata. Riprova."
+            "value" : "Il salvataggio non è riuscito. Riprova."
           }
         },
         "ja" : {
@@ -1036,13 +1036,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장하지 못했어요. 다시 시도해 보세요."
+            "value" : "저장되지 않았어요. 다시 시도해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zapisać zmiany. Spróbuj ponownie."
+            "value" : "Nie udało się zapisać. Spróbuj ponownie."
           }
         },
         "pt" : {

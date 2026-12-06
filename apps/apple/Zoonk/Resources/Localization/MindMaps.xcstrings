@@ -60,6 +60,376 @@
         }
       }
     },
+    "%lld chapters with no map" : {
+      "comment" : "The one row the chapters without a map fold behind once no new map can start",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kapitel ohne Mindmap"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kapitel ohne Mindmap"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld chapter with no map"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld chapters with no map"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capítulo sin mapa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capítulos sin mapa"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapitre sans carte mentale"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapitres sans carte mentale"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capitolo senza mappa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capitoli senza mappa"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "マップのないチャプター%lld件"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "마인드맵이 없는 챕터 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rozdziały bez mapy"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rozdziałów bez mapy"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rozdział bez mapy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rozdziału bez mapy"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capítulo sem mapa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capítulos sem mapa"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Haritası olmayan %lld ünite"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Haritası olmayan %lld ünite"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld left today" : {
+      "comment" : "Beside the cells of mind maps a free learner can still start today, as in “2 left today”.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld heute übrig"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld heute übrig"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left today"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disponible hoy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disponibles hoy"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carte mentale disponible aujourd’hui"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cartes mentales disponibles aujourd’hui"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disponibile oggi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disponibili oggi"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今日あと%lld件"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "오늘 %lld개 남음"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld do wykorzystania dziś"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld do wykorzystania dziś"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld do wykorzystania dziś"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld do wykorzystania dziś"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld restante hoje"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld restantes hoje"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld tane kaldı"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld tane kaldı"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld lesson maps" : {
       "comment" : "How many of a chapter's lessons have a map",
       "localizations" : {
@@ -105,13 +475,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lección con mapa"
+                  "value" : "%lld mapa de lección"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lecciones con mapa"
+                  "value" : "%lld mapas de lecciones"
                 }
               }
             }
@@ -123,13 +493,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld carte de leçon"
+                  "value" : "%lld carte mentale de leçon"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld cartes de leçons"
+                  "value" : "%lld cartes mentales de leçons"
                 }
               }
             }
@@ -141,13 +511,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lezione con mappa"
+                  "value" : "%lld mappa della lezione"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lezioni con mappa"
+                  "value" : "%lld mappe delle lezioni"
                 }
               }
             }
@@ -833,13 +1203,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mappa"
+                  "value" : "%lld mappa mentale"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mappe"
+                  "value" : "%lld mappe mentali"
                 }
               }
             }
@@ -851,7 +1221,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld件のマップ"
+                  "value" : "%lld個のマインドマップ"
                 }
               }
             }
@@ -863,7 +1233,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld개 마인드맵"
+                  "value" : "마인드맵 %lld개"
                 }
               }
             }
@@ -905,13 +1275,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mapa mental"
+                  "value" : "%lld mapa"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mapas mentais"
+                  "value" : "%lld mapas"
                 }
               }
             }
@@ -920,10 +1290,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld harita"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zihin haritası"
+                  "value" : "%lld harita"
                 }
               }
             }
@@ -1109,7 +1485,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Mindmap mit den wichtigsten Gedanken"
+            "value" : "Eine Mindmap mit den wichtigsten Inhalten"
           }
         },
         "es" : {
@@ -1157,7 +1533,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ana kavramları gösteren bir zihin haritası"
+            "value" : "Ana kavramlarını gösteren bir zihin haritası"
           }
         }
       }
@@ -1251,13 +1627,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テキストで表示"
+            "value" : "テキスト表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "텍스트로 보기"
+            "value" : "텍스트로"
           }
         },
         "pl" : {
@@ -1334,7 +1710,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ünite %lld"
+            "value" : "%lld. ünite"
           }
         }
       }
@@ -1774,7 +2150,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea tutte"
+            "value" : "Creale tutte"
           }
         },
         "ja" : {
@@ -1804,7 +2180,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tümünü oluştur"
+            "value" : "Hepsini oluştur"
           }
         }
       }
@@ -1815,7 +2191,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindmaps erstellen zählt zu deinen kostenlosen Lektionen."
+            "value" : "Wenn du Mindmaps erstellst, bleiben dir weniger kostenlose Lektionen."
           }
         },
         "es" : {
@@ -1827,7 +2203,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer des cartes mentales compte dans tes leçons gratuites."
+            "value" : "Créer des cartes mentales est décompté de tes leçons gratuites."
           }
         },
         "it" : {
@@ -1845,7 +2221,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "맵을 만들면 무료 레슨 횟수에 포함돼요."
+            "value" : "맵을 만들면 무료 레슨 이용 횟수에 포함돼요."
           }
         },
         "pl" : {
@@ -1863,7 +2239,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harita oluşturmak, ücretsiz ders hakkından düşer."
+            "value" : "Harita oluşturmak ücretsiz ders hakkından düşer."
           }
         }
       }
@@ -1880,7 +2256,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminar"
+            "value" : "Listo"
           }
         },
         "fr" : {
@@ -1892,7 +2268,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi"
+            "value" : "Fine"
           }
         },
         "ja" : {
@@ -1910,7 +2286,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakończ"
+            "value" : "Gotowe"
           }
         },
         "pt" : {
@@ -1922,7 +2298,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitir"
+            "value" : "Tamam"
           }
         }
       }
@@ -2057,7 +2433,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finalizar revisión"
+            "value" : "Terminar repaso"
           }
         },
         "fr" : {
@@ -2099,7 +2475,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gözden geçirmeyi bitir"
+            "value" : "Tekrarı tamamla"
           }
         }
       }
@@ -2376,7 +2752,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체 %2$lld개 중 %1$lld번째 마인드맵"
+            "value" : "전체 %2$lld개 맵 중 %1$lld번째"
           }
         },
         "pl" : {
@@ -2394,7 +2770,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld zihin haritası arasından %1$lld. harita"
+            "value" : "Harita %1$lld / %2$lld"
           }
         }
       }
@@ -2547,7 +2923,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa mentale di %@"
+            "value" : "Mappa mentale: %@"
           }
         },
         "ja" : {
@@ -2559,7 +2935,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@의 마인드맵"
+            "value" : "%@ 마인드맵"
           }
         },
         "pl" : {
@@ -2718,13 +3094,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suivante"
+            "value" : "Suivant"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vai avanti"
+            "value" : "Avanti"
           }
         },
         "ja" : {
@@ -2742,7 +3118,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejdź dalej"
+            "value" : "Dalej"
           }
         },
         "pt" : {
@@ -2848,7 +3224,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "利用できなくなったマップ"
+            "value" : "利用できなくなりました"
           }
         },
         "ko" : {
@@ -3367,13 +3743,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Précédente"
+            "value" : "Précédent"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vai indietro"
+            "value" : "Indietro"
           }
         },
         "ja" : {
@@ -3391,7 +3767,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wróć"
+            "value" : "Poprzednia"
           }
         },
         "pt" : {
@@ -3438,7 +3814,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存を解除"
+            "value" : "保存を解除する"
           }
         },
         "ko" : {
@@ -3532,7 +3908,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus gespeicherten Mindmaps entfernen"
+            "value" : "Aus gespeicherten Inhalten entfernen"
           }
         },
         "es" : {
@@ -3544,13 +3920,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer des cartes enregistrées"
+            "value" : "Retirer des éléments enregistrés"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimuovi dalle mappe salvate"
+            "value" : "Rimuovi dai salvati"
           }
         },
         "ja" : {
@@ -3562,7 +3938,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장 취소하기"
+            "value" : "저장 해제"
           }
         },
         "pl" : {
@@ -3630,13 +4006,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revisar %lld mapa mental"
+                  "value" : "Repasar %lld mapa mental"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revisar %lld mapas mentales"
+                  "value" : "Repasar %lld mapas mentales"
                 }
               }
             }
@@ -3684,7 +4060,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld件のマインドマップを復習"
+                  "value" : "マインドマップを%lld個復習する"
                 }
               }
             }
@@ -3753,10 +4129,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zihin haritasını tekrar et"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zihin haritasını gözden geçir"
+                  "value" : "%lld zihin haritasını tekrar et"
                 }
               }
             }
@@ -4064,7 +4446,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansichtsoptionen"
+            "value" : "Seitenoptionen"
           }
         },
         "es" : {
@@ -4076,31 +4458,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Options d’affichage"
+            "value" : "Options de l’écran"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opzioni di visualizzazione"
+            "value" : "Opzioni della schermata"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表示設定"
+            "value" : "画面のオプション"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면 설정"
+            "value" : "화면 옵션"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcje widoku"
+            "value" : "Opcje ekranu"
           }
         },
         "pt" : {
@@ -4135,7 +4517,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les %lld cartes"
+            "value" : "Tout afficher (%lld)"
           }
         },
         "it" : {
@@ -4147,7 +4529,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全%lld枚を表示"
+            "value" : "全%lld件を表示する"
           }
         },
         "ko" : {
@@ -4171,7 +4553,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm %lld haritayı göster"
+            "value" : "Tümünü göster (%lld)"
           }
         }
       }
@@ -4253,7 +4635,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revenir à la première carte"
+            "value" : "Repartir de la première carte mentale"
           }
         },
         "it" : {
@@ -4606,7 +4988,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette carte n’est plus disponible."
+            "value" : "Cette carte mentale n’est plus disponible."
           }
         },
         "it" : {
@@ -4718,7 +5100,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volver a intentar"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -4895,7 +5277,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos conectarnos con el servidor. Revisa tu conexión."
+            "value" : "No pudimos conectarnos al servidor. Revisa tu conexión."
           }
         },
         "fr" : {
@@ -4931,7 +5313,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível conectar ao servidor. Confira sua conexão."
+            "value" : "Não conseguimos acessar o servidor. Confira sua conexão."
           }
         },
         "tr" : {
@@ -5229,376 +5611,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planındaki üniteler hazır oldukça zihin haritalarıyla birlikte burada görünür."
-          }
-        }
-      }
-    },
-    "%lld chapters with no map" : {
-      "comment" : "The one row the chapters without a map fold behind once no new map can start",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Kapitel ohne Mindmap"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Kapitel ohne Mindmap"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld chapter with no map"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld chapters with no map"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulo sin mapa"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulos sin mapa"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld chapitre sans carte mentale"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld chapitres sans carte mentale"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capitolo senza mappa"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capitoli senza mappa"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "マップのないチャプター%lld件"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "마인드맵 없는 챕터 %lld개"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rozdział bez mapy"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rozdziały bez mapy"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rozdziałów bez mapy"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rozdziału bez mapy"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulo sem mapa"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld capítulos sem mapa"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Haritası olmayan %lld ünite"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Haritası olmayan %lld ünite"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld left today" : {
-      "comment" : "Beside the cells of mind maps a free learner can still start today, as in “2 left today”.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld heute übrig"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld heute übrig"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld left today"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld left today"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld disponible hoy"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld disponibles hoy"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld carte mentale disponible aujourd’hui"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld cartes mentales disponibles aujourd’hui"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld disponibile oggi"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld disponibili oggi"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "今日あと%lld件"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "오늘 %lld개 남음"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld do wykorzystania dziś"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld do wykorzystania dziś"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld do wykorzystania dziś"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld do wykorzystania dziś"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld restante hoje"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld restantes hoje"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bugün %lld tane kaldı"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bugün %lld tane kaldı"
-                }
-              }
-            }
           }
         }
       }

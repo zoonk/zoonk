@@ -161,7 +161,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "モノクル"
+            "value" : "片眼鏡"
           }
         },
         "ko" : {
@@ -373,7 +373,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Pilotenbrille"
+            "value" : "Pilotenbrille"
           }
         },
         "es" : {
@@ -385,7 +385,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lunettes aviateur"
+            "value" : "Lunettes d’aviateur"
           }
         },
         "it" : {
@@ -609,7 +609,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katzenaugen"
+            "value" : "Katzenaugenbrille"
           }
         },
         "es" : {
@@ -704,7 +704,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie kocich oczu"
+            "value" : "Okulary typu kocie oczy"
           }
         },
         "pt" : {
@@ -810,7 +810,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変更を取り消しました"
+            "value" : "変更を元に戻しました"
           }
         },
         "ko" : {
@@ -828,7 +828,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteração desfeita"
+            "value" : "Mudança desfeita"
           }
         },
         "tr" : {
@@ -950,7 +950,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ders arkadaşını seç"
+            "value" : "Arkadaşını seç"
           }
         }
       }
@@ -991,7 +991,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "짝꿍과 함께 제공돼요"
+            "value" : "짝꿍이 처음부터 갖고 있어요"
           }
         },
         "pl" : {
@@ -1137,7 +1137,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rückgängig machen nicht möglich. Der Eintrag wurde inzwischen geändert."
+            "value" : "Das ließ sich nicht rückgängig machen. Der Eintrag wurde inzwischen geändert."
           }
         },
         "es" : {
@@ -1155,7 +1155,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non possiamo annullare la modifica. Il dato è cambiato nel frattempo."
+            "value" : "Impossibile annullare. Il dato è cambiato nel frattempo."
           }
         },
         "ja" : {
@@ -1179,13 +1179,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível desfazer. A memória mudou desde então."
+            "value" : "Não foi possível desfazer. A informação mudou desde então."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri alınamadı. Arada başka bir değişiklik yapıldı."
+            "value" : "Geri alınamadı. Bu bilgi sonradan değişti."
           }
         }
       }
@@ -1502,7 +1502,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termine 50 révisions"
+            "value" : "Terminer 50 révisions"
           }
         },
         "it" : {
@@ -1538,7 +1538,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50 tekrarı tamamla"
+            "value" : "50 tekrar tamamla"
           }
         }
       }
@@ -1555,13 +1555,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Completa todas las misiones en 7 días distintos"
+            "value" : "Completa todas las misiones del día en 7 días diferentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termine toutes les missions pendant 7 jours différents"
+            "value" : "Terminer toutes les missions pendant 7 jours différents"
           }
         },
         "it" : {
@@ -2162,7 +2162,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "モノクル"
+            "value" : "片眼鏡"
           }
         },
         "ko" : {
@@ -2292,7 +2292,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie podano"
+            "value" : "Nie ustawiono"
           }
         },
         "pt" : {
@@ -2608,7 +2608,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personalisierung"
+            "value" : "Vorlieben"
           }
         },
         "es" : {
@@ -2632,13 +2632,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "環境設定"
+            "value" : "好み"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용 환경"
+            "value" : "선호 사항"
           }
         },
         "pl" : {
@@ -2756,7 +2756,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레트로"
+            "value" : "복고풍"
           }
         },
         "pl" : {
@@ -2815,7 +2815,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레트로 안경"
+            "value" : "복고풍 안경"
           }
         },
         "pl" : {
@@ -2868,7 +2868,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "丸形"
+            "value" : "丸型"
           }
         },
         "ko" : {
@@ -2933,7 +2933,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "원형 안경"
+            "value" : "동그란 안경"
           }
         },
         "pl" : {
@@ -3044,7 +3044,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存する"
+            "value" : "保存"
           }
         },
         "ko" : {
@@ -3173,7 +3173,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udostępniam dane o użytkowaniu"
+            "value" : "Udostępniasz dane o korzystaniu z aplikacji"
           }
         },
         "pt" : {
@@ -3207,7 +3207,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous aide à améliorer Zoonk en montrant comment tu l’utilises"
+            "value" : "Nous montre comment tu utilises Zoonk et nous aide à l’améliorer"
           }
         },
         "it" : {
@@ -3319,7 +3319,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estrella"
+            "value" : "De estrella"
           }
         },
         "fr" : {
@@ -3337,7 +3337,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "星形"
+            "value" : "星型"
           }
         },
         "ko" : {
@@ -3349,7 +3349,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W kształcie gwiazdek"
+            "value" : "Gwiazdki"
           }
         },
         "pt" : {
@@ -3378,7 +3378,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lentes con forma de estrella"
+            "value" : "Lentes de estrella"
           }
         },
         "fr" : {
@@ -3430,13 +3430,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ließ sich nicht speichern. Versuch es noch einmal."
+            "value" : "Das Speichern hat nicht geklappt. Versuch es noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó el cambio. Inténtalo de nuevo."
+            "value" : "No se guardó. Inténtalo de nuevo."
           }
         },
         "fr" : {
@@ -3448,7 +3448,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La modifica non è stata salvata. Riprova."
+            "value" : "Il salvataggio non è riuscito. Riprova."
           }
         },
         "ja" : {
@@ -3460,13 +3460,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장하지 못했어요. 다시 시도해 보세요."
+            "value" : "저장되지 않았어요. 다시 시도해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zapisać zmiany. Spróbuj ponownie."
+            "value" : "Nie udało się zapisać. Spróbuj ponownie."
           }
         },
         "pt" : {
@@ -3846,7 +3846,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donde vives"
+            "value" : "Dónde vives"
           }
         },
         "fr" : {
@@ -3864,19 +3864,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お住まいの国"
+            "value" : "住んでいる国"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "거주 국가"
+            "value" : "사는 나라"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu mieszkasz"
+            "value" : "Kraj zamieszkania"
           }
         },
         "pt" : {
@@ -3982,7 +3982,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "初めてのチャレンジに勝つ"
+            "value" : "チャレンジで初めて勝つ"
           }
         },
         "ko" : {

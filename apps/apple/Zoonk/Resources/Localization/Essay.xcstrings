@@ -1,6 +1,71 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "**%@** of %@" : {
+      "comment" : "Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@** von %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "**%1$@** of %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@** de %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@** sur %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@** su %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@**／%2$@点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "총 %2$@점 중 **%1$@**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@** z %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@** de %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%1$@** / %2$@"
+          }
+        }
+      }
+    },
     "%@ depends on your choice of %@" : {
       "comment" : "Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as \"The 60-line question\"; {groups} names the choices.",
       "localizations" : {
@@ -102,13 +167,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@／%2$@"
+            "value" : "%1$@/%2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ / %2$@"
+            "value" : "%1$@/%2$@"
           }
         },
         "pl" : {
@@ -295,7 +360,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@–%2$@"
+            "value" : "%1$@~%2$@"
           }
         },
         "pl" : {
@@ -327,13 +392,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sprachlicher Fehler"
+                  "value" : "%lld Fehler"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sprachliche Fehler"
+                  "value" : "%lld Fehler"
                 }
               }
             }
@@ -429,7 +494,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld개 오류"
+                  "value" : "오류 %lld개"
                 }
               }
             }
@@ -1062,7 +1127,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ほど"
+            "value" : "約%@"
           }
         },
         "ko" : {
@@ -1190,7 +1255,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld行ほど"
+                  "value" : "約%lld行"
                 }
               }
             }
@@ -1214,25 +1279,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "mniej więcej %lld linijki"
+                  "value" : "około %lld wierszy"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "mniej więcej %lld linijek"
+                  "value" : "około %lld wierszy"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "około %lld linijki"
+                  "value" : "około %lld wiersza"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "w przybliżeniu %lld linijki"
+                  "value" : "około %lld wiersza"
                 }
               }
             }
@@ -1262,13 +1327,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Yaklaşık %lld satır"
+                  "value" : "yaklaşık %lld satır"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Yaklaşık %lld satır"
+                  "value" : "yaklaşık %lld satır"
                 }
               }
             }
@@ -3362,7 +3427,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書き続ける"
+            "value" : "続きを書く"
           }
         },
         "ko" : {
@@ -3880,7 +3945,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prochaine étape"
+            "value" : "Étape suivante"
           }
         },
         "it" : {
@@ -3892,7 +3957,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次に取り組むこと"
+            "value" : "次のステップ"
           }
         },
         "ko" : {
@@ -4055,7 +4120,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à améliorer"
+            "value" : "Plus rien à améliorer"
           }
         },
         "it" : {
@@ -4067,7 +4132,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "改善が必要な点はありません"
+            "value" : "直すところはありません"
           }
         },
         "ko" : {
@@ -4774,7 +4839,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다시 쓰기"
+            "value" : "고쳐 쓰기"
           }
         },
         "pl" : {
@@ -4867,7 +4932,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reescribe lo que necesite mejorar"
+            "value" : "Reescribe lo que necesite ajustes"
           }
         },
         "fr" : {
@@ -4897,7 +4962,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Popraw to, co wymaga dopracowania"
+            "value" : "Popraw fragmenty, które tego wymagają"
           }
         },
         "pt" : {
@@ -5212,7 +5277,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir bewerten deinen Text noch. Das dauert länger als üblich."
+            "value" : "Wir bewerten noch. Das dauert länger als üblich."
           }
         },
         "es" : {
@@ -5224,7 +5289,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La correction est toujours en cours. Cela prend plus de temps que d’habitude."
+            "value" : "La correction est toujours en cours. Elle prend plus de temps que d’habitude."
           }
         },
         "it" : {
@@ -5254,7 +5319,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda estamos corrigindo. Está levando mais tempo que o normal."
+            "value" : "Ainda estamos corrigindo. Está demorando mais que o normal."
           }
         },
         "tr" : {
@@ -5469,7 +5534,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "うまく処理できませんでした。少し待ってからもう一度試してください。"
+            "value" : "うまくいきませんでした。少し待ってからもう一度試してください。"
           }
         },
         "ko" : {
@@ -5487,7 +5552,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não deu certo. Tente de novo em instantes."
+            "value" : "Não deu certo. Tente de novo daqui a pouco."
           }
         },
         "tr" : {
@@ -5528,13 +5593,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "うまく処理できませんでした。書いた文章は残っています。少し待ってからもう一度試してください。"
+            "value" : "うまくいきませんでした。文章はここに残っています。少し待ってからもう一度試してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "처리하지 못했어요. 작성한 글은 그대로 있어요. 잠시 후에 다시 시도해 보세요."
+            "value" : "처리하지 못했어요. 쓴 글은 그대로 남아 있어요. 잠시 후 다시 시도해 보세요."
           }
         },
         "pl" : {
@@ -6153,7 +6218,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intentar de nuevo"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -6299,7 +6364,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld行まで"
+                  "value" : "最大%lld行"
                 }
               }
             }
@@ -6323,25 +6388,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie więcej niż %lld linijki"
+                  "value" : "Nie więcej niż %lld wiersze"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie więcej niż %lld linijek"
+                  "value" : "Nie więcej niż %lld wierszy"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie więcej niż %lld linijka"
+                  "value" : "Nie więcej niż %lld wiersz"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie więcej niż %lld linijki"
+                  "value" : "Nie więcej niż %lld wiersza"
                 }
               }
             }
@@ -7217,7 +7282,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînement à l’écriture"
+            "value" : "Entraînement à la rédaction"
           }
         },
         "it" : {
@@ -7241,7 +7306,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenie pisania"
+            "value" : "Ćwiczenia z pisania"
           }
         },
         "pt" : {
@@ -7585,13 +7650,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解答"
+            "value" : "答え"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 답안"
+            "value" : "내 답"
           }
         },
         "pl" : {
@@ -7765,7 +7830,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 텍스트"
+            "value" : "내 글"
           }
         },
         "pl" : {
@@ -7784,71 +7849,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Metnin"
-          }
-        }
-      }
-    },
-    "**%@** of %@" : {
-      "comment" : "Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@** von %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "**%1$@** of %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@** de %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@** sur %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@** su %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@**／%2$@点"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "총 %2$@점 중 **%1$@**"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@** z %2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@** de %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%1$@** / %2$@"
           }
         }
       }
