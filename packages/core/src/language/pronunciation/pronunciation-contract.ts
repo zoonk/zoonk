@@ -7,7 +7,7 @@ import {
 } from "../../library/language/spoken-answer-contract";
 import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
-import { disputeIdSchema } from "../../spoken-takes/spoken-take-contract";
+import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
 
 const sentencePieceSchema = z
   .object({

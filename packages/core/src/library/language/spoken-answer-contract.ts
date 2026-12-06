@@ -5,7 +5,7 @@ import { type RefusedUsage } from "../../entitlements/contract";
 import { answerDurationSchema, answerTimeZoneSchema } from "../../learner/contract";
 import { MAX_PRACTICE_ANSWERS } from "../../mistakes/contract";
 import { mistakePracticeFeedbackSchema } from "../../mistakes/practice-feedback";
-import { disputeIdSchema } from "../../spoken-takes/spoken-take-contract";
+import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
 
 /** What every app records: Opus in WebM, or AAC in MP4. */
 const SPOKEN_AUDIO_MEDIA_TYPES = ["audio/webm", "audio/mp4", "audio/m4a", "audio/x-m4a"] as const;

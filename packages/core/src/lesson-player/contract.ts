@@ -14,7 +14,7 @@ import {
 } from "../sessions/open-block-contract";
 import { openStudyDayInputSchema } from "../sessions/open-day-contract";
 import { progressCelebrationShape } from "../sessions/progress-celebration";
-import { disputedAnswerSchema } from "../spoken-takes/spoken-take-contract";
+import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
 
 export const MAX_TYPED_ANSWER_LENGTH = 1000;
