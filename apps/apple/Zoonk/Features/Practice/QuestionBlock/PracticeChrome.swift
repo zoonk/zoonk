@@ -148,7 +148,6 @@ private struct PracticeBar: ViewModifier {
       .frame(maxWidth: readableWidth)
       // The bottom bar's inset, so a run's actions sit where every screen's do.
       .scenePadding()
-      .barHalfWindowCap()
       .frame(maxWidth: .infinity)
       .barBackdrop(hairline: !hasNote, tone: tone)
   }
@@ -279,6 +278,8 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
           )
           .bandArrival(band)
         }
+        // At the largest text the bar is taller than the room the page offers it: at its own height
+        // it reaches up over the page, as main's does, instead of squeezing its note and its band.
         .fixedSize(horizontal: false, vertical: true)
       } else {
         actions()

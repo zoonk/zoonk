@@ -38,12 +38,18 @@ struct BarBandView: View {
   @Environment(\.windowHeight) private var windowHeight
   @ScaledMetric(relativeTo: .body) private var em = 16.0
 
+  /// Main's band: its words take at most half the window and scroll past it, fading where more
+  /// waits, and the buttons under them never count toward that half. Squeezed further, the words
+  /// keep their first lines, the verdict's own line and a little more.
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      ViewThatFits(in: .vertical) {
-        content
-        BandScroll {
+      HeightCap(cap: windowHeight > 0 ? windowHeight / 2 : nil) {
+        ViewThatFits(in: .vertical) {
           content
+          BandScroll {
+            content
+          }
+          .frame(minHeight: 4 * em)
         }
       }
 
@@ -205,7 +211,6 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .barColumn(column, listMargins: listMargins, isTask: isTask)
       .scenePadding(.vertical)
     }
-    .barHalfWindowCap()
     .background(ListMarginsReader { listMargins = $0 })
     .keepsOffFold()
     .barBackdrop(hairline: note == nil, tone: band?.tone)
